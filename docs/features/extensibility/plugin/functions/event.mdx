@@ -181,13 +181,13 @@ How often your `event()` runs depends on the event:
 
 So the classic footgun: an Event function that logs signups, sends a "server is up" alert, or provisions a resource on startup will do it **once per replica**, not once globally, the moment you scale past a single instance.
 
-The fix is a shared lock or idempotency key. In a correctly configured multi-instance deployment `REDIS_URL` is already set (websockets and shared caches require it), so use Redis to claim the work for exactly one replica:
+The fix is a shared lock or idempotency key. In a correctly configured multi-instance deployment Redis is already configured (websockets and shared caches require it), so use Redis to claim the work for exactly one replica:
 
 ```python
-from open_webui.utils.redis import get_redis_connection
-from open_webui.env import REDIS_URL, REDIS_KEY_PREFIX
+from open_webui.utils.redis import get_redis_client
+from open_webui.env import REDIS_KEY_PREFIX
 
-_redis = get_redis_connection(REDIS_URL, decode_responses=True) if REDIS_URL else None
+_redis = get_redis_client()
 
 
 def run_once(key: str, ttl: int = 300) -> bool:
