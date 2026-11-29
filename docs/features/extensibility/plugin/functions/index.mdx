@@ -43,9 +43,10 @@ A single Pipe can also expose **multiple models** (called a "manifold") by defin
 
 ### Filter Functions
 
-A Filter sits between the user and the model, intercepting data at three stages:
+A Filter sits between the user and the model, intercepting data at four stages:
 
 - **`inlet()`**: Modifies the request **before** it reaches the model (add context, sanitize input, detect language, enforce rate limits, estimate token costs).
+- **`request()`**: Runs before **every call** to the model, including each call of a tool loop. See [The `request` step](/features/extensibility/plugin/functions/filter#the-request-step).
 - **`stream()`**: Intercepts **streamed chunks** from the model in real time (censor content, replace terms, track token usage).
 - **`outlet()`**: Processes the completed response **after** it's generated (log to observability platforms, format citations, append disclaimers, cache responses).
 

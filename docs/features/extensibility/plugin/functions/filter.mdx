@@ -146,7 +146,7 @@ Transformations that are naturally idempotent (clamping a value, downscaling an 
 
 `request` runs on every provider call, so anything expensive in it is paid for repeatedly inside a single answer. Because each call re-scans the full history, cost grows with both conversation length and tool-call count. Cache on a content hash if the work is heavy.
 
-What a raised exception does depends on the hook. From `inlet`, or from the first `request` call of a turn, it aborts the turn. From `request` on a later tool-loop hop it ends the loop with an error while what was already streamed stays. From `stream` it drops that one event in the WebUI path, but ends the whole stream for a direct API streaming caller. From `outlet` it is logged at debug level and otherwise ignored, except through `/api/chat/completed`, where it becomes an HTTP 400. If your filter can fail on malformed input and you would rather degrade than kill the answer, catch it yourself and return the body unchanged.
+What a raised exception does depends on the hook. From `inlet`, or from the first `request` call of a turn, it aborts the turn. From `request` on a later tool-loop hop it ends the loop with an error while what was already streamed stays. From `stream` it drops that one event in the WebUI path, but ends the whole stream for a direct API streaming caller. From `outlet` it is logged as an error and ends the whole outlet pass: no later outlet filter runs, and no change from any outlet filter is saved or sent to the browser. Through `/api/chat/completed` it becomes an HTTP 400. If your filter can fail on malformed input and you would rather degrade than kill the answer, catch it yourself and return the body unchanged.
 
 `file_handler` has no effect on a `request` filter; see [the note below](#owning-retrieval-with-file_handler).
 
@@ -1298,7 +1298,7 @@ If `stream()` raises, Open WebUI drops that whole event, and losing `response.co
 The `outlet` function is like a **proofreader**: tidy up the AI's response (or make final changes) *after it’s processed by the LLM.*
 
 **Input**:
-- **`body`**: This contains **all current messages** in the chat (user history + LLM replies).
+- **`body`**: This contains **all current messages** in the chat (user history + LLM replies). Next to `messages`, it carries `model`, `chat_id`, `session_id`, `filter_ids` and `id`, the id of the reply that just finished. Only changes to a message's `content` and `output` are saved to the chat. Changes to other fields are not stored.
 
 Each message carries its `id`, `role`, `content`, `info` and `timestamp`, plus `output`, `usage` and `sources` when it has them. Only the reply that just finished carries **`finish_reason`**: the reason the provider gave for ending the reply, such as `stop`, `length` (the reply hit the token limit) or `tool_calls`. When the reply involved tool calls, it is the value from the last model call of the turn.
 
