@@ -72,9 +72,17 @@ class Filter:
 
 </details>
 
+## How Saved Values Reach Your Code
+
+Before each call, Open WebUI loads the saved Valves into `self.valves`, but only when `__init__` sets `self.valves = self.Valves()` as in the example. Without that attribute your code never sees the values an admin saved.
+
+`__user__["valves"]` is only set when your handler declares a `__user__` parameter and the class defines `UserValves`. When the values a user saved no longer validate against your `UserValves`, a Pipe gets the defaults instead, while a Filter or an Action gets no `valves` key at all, so read it there with `__user__.get("valves")`.
+
+Saving Valves publishes a `function.valves_updated` or `tool.valves_updated` event whose subject is the plugin's id, with `data.scope` set to `"user"` when a user saved their UserValves. The values are not in the event, so an [Event function](/features/extensibility/plugin/functions/event) that reacts to it reads them from the database.
+
 ## Changing Valves in Existing Code
 
-Saving a tool or function checks the Valve values already stored for it against the new code. When a stored value does not validate, for example because the new code changed a field's type or limits, the save is refused with `Current Valves are incompatible with this code: <field>: <message>` and the saved code stays as it was. Keep changed fields compatible with the values already stored, or adjust the Valves first. Only fields with a stored value are checked. Setting an older version as Production runs the same check.
+Saving a tool or function checks the Valve values already stored for it against the new code. When a stored value does not validate, for example because the new code changed a field's type or limits, the save is refused with `Current Valves are incompatible with this code: <field>: <message>` and the saved code stays as it was. Keep changed fields compatible with the values already stored, or adjust the Valves first. Only fields with a stored value are checked. Setting an older version as Production runs the same check. Values users saved for `UserValves` are not checked.
 
 ## Translating valve labels
 
@@ -84,7 +92,9 @@ Valve titles, help text and dropdown option labels can be stored per language, f
 
 Valves support special input types that change how fields are rendered in the UI. You can configure these using `json_schema_extra` with the `input` key in your Pydantic `Field` definitions.
 
-The renderer picks the control in a fixed order. A `Literal` or enum field always renders as a select, a `bool` as a switch, a multiselect as its own control, a range as a slider and any other non-string type as a plain text box that ignores `input.type`. The `password` and `select` input types therefore only take effect on `str` fields.
+The renderer picks the control in a fixed order. A `Literal` or enum field always renders as a select, a `bool` as a switch, a multiselect as its own control, a range as a slider and any other non-string type as a plain text box that ignores `input.type`. The `password`, `select` and `color` input types therefore only take effect on `str` fields, and on a plain `str` only: an `Optional[str]` field has no string type of its own in the schema, so it renders as a plain text box too. Use `str` with `default=""` instead.
+
+A `str` field without `input` renders as a multi-line text box. A `str` field whose `input.type` is none of the types on this page renders no control at all, and so does a `select` without options.
 
 ### Password Input (Masked Fields)
 
@@ -110,7 +120,7 @@ Use password input types for any credential or secret that users configure in th
 
 ### Encrypting Valve Values at Rest
 
-Password input only masks values **in the UI**, it does not change how they are stored. By default, Valve values (including secrets) are saved as plaintext JSON in the database. To encrypt them at rest, an administrator can set [`ENABLE_VALVE_ENCRYPTION=true`](/reference/env-configuration#enable_valve_encryption), which encrypts Tool and Function Valve values with Fernet (AES-128) using a key derived from [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key).
+Password input only masks values **in the UI**, it does not change how they are stored. By default, Valve values (including secrets) are saved as plaintext JSON in the database. To encrypt them at rest, an administrator can set [`ENABLE_VALVE_ENCRYPTION=true`](/reference/env-configuration#enable_valve_encryption), which encrypts Tool and Function Valve and UserValve values with Fernet (AES-128) using a key derived from [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key).
 
 :::warning
 A `WEBUI_SECRET_KEY` of any length is hashed into a valid Fernet key, with one exception: a key exactly 44 characters long is used verbatim and must therefore be url-safe base64 that decodes to 32 bytes. What matters most is that it stays stable, since rotating it makes previously encrypted Valve values unreadable and they have to be re-entered. See [`ENABLE_VALVE_ENCRYPTION`](/reference/env-configuration#enable_valve_encryption) for details.
@@ -290,3 +300,19 @@ class Tools:
 ```
 
 `step` is optional. Without it the slider moves in whole steps of 1. Always set `ge` and `le`; without them the slider runs from 0 to 100. It works in `Valves` and `UserValves`.
+
+### Color Input
+
+A `str` field with the color input type renders a color picker next to the hex value it holds. The picker stores the value as an uppercase hex string such as `#FF0000`, and the hex box beside it is read only:
+
+```python
+from pydantic import BaseModel, Field
+
+class Filter:
+    class UserValves(BaseModel):
+        accent: str = Field(
+            default="#2563EB",
+            description="Accent color",
+            json_schema_extra={"input": {"type": "color"}}
+        )
+```
