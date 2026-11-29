@@ -206,7 +206,7 @@ await __event_emitter__({"type": "status", "data": {"description": "Fetching dat
 
 #### 长状态文本 {#long-status-text}
 
-回复上方的状态行会被截断为一行，用户可以单击它阅读完整文本。当一条消息包含多个状态时，单击会打开状态历史记录，其中完整显示每个条目。这样，即使多个模型并排作答，令牌用量报告等较长摘要也依然清晰可读。
+回复上方的状态行会被截断为一行，用户可以单击它阅读完整文本。当一条消息包含多个状态时，单击会打开状态历史记录，其中完整显示每个条目。这样，即使多个模型并排作答，Token 用量报告等较长摘要也依然清晰可读。
 
 ---
 
@@ -369,9 +369,9 @@ await __event_emitter__(
 
 #### 注意事项 {#notes}
 
-- **持久化需要使用短名称。**可以发出 `"embeds"`（或 `"chat:message:embeds"`），但请注意，只有短名称 `"embeds"` 会持久化到数据库。参见下方的[持久化表](#which-event-types-are-persisted-to-the-database)。`replace` 标志对不会持久化的别名无效。
-- **沙盒和尺寸。**每个嵌入内容都在沙盒 iframe 中渲染，并启用 `allow-scripts` 和 `allow-downloads`；附加到助手消息的嵌入内容还会启用 `allow-popups`。同源访问由用户切换；无论用户如何设置，该界面始终允许提交表单。有关自动调整大小、高度报告以及 Chart.js / Alpine 自动注入的详细信息，请参阅 [Rich UI 嵌入 → 沙盒与安全](/features/extensibility/plugin/development/rich-ui#sandbox-and-security)。
-- **外部工具。**外部工具调用方可以将相同的 `embeds` 负载（包括 `replace: true`）POST 到 `/api/v1/chats/{chatId}/messages/{messageId}/event`。请参阅下文的[外部工具](#external-tools-openapi--mcp)。
+- **持久化需要使用短名称。** 可以发出 `"embeds"`（或 `"chat:message:embeds"`），但请注意，只有短名称 `"embeds"` 会持久化到数据库。参见下方的[持久化表](#which-event-types-are-persisted-to-the-database)。`replace` 标志对不会持久化的别名无效。
+- **沙箱和尺寸。** 每个嵌入内容都在沙箱 iframe 中渲染，并启用 `allow-scripts` 和 `allow-downloads`；附加到助手消息的嵌入内容还会启用 `allow-popups`。同源访问由用户切换；无论用户如何设置，该界面始终允许提交表单。有关自动调整大小、高度报告以及 Chart.js / Alpine 自动注入的详细信息，请参阅 [Rich UI 嵌入 → 沙箱与安全](/features/extensibility/plugin/development/rich-ui#sandbox-and-security)。
+- **外部工具。** 外部工具调用方可以将相同的 `embeds` 负载（包括 `replace: true`）POST 到 `/api/v1/chats/{chatId}/messages/{messageId}/event`。请参阅下文的[外部工具](#external-tools-openapi--mcp)。
 
 ---
 
@@ -392,7 +392,7 @@ await __event_emitter__(
 
 ### `chat:tags` {#chattags}
 
-**刷新聊天标签。**浏览器会忽略此事件的 `data`，并从服务器重新加载聊天和标签列表；Open WebUI 在标签生成后也采用这种方式使用该事件。请先将标签写入数据库，然后发出事件作为刷新信号：
+**刷新聊天标签。** 浏览器会忽略此事件的 `data`，并从服务器重新加载聊天和标签列表；Open WebUI 在标签生成后也采用这种方式使用该事件。请先将标签写入数据库，然后发出事件作为刷新信号：
 
 ```python
 from open_webui.models.chats import Chats
@@ -646,7 +646,7 @@ except Exception:
 `execute` 事件使用 `new Function()` **直接在主页面上下文中**运行 JavaScript。这意味着：
 
 - 它可以**完全访问**页面的 DOM、Cookie、localStorage 和会话
-- 它**不在沙盒中运行**，不受 iframe 限制
+- 它**不在沙箱中运行**，不受 iframe 限制
 - 它可以直接操作 Open WebUI 界面（显示/隐藏元素、读取表单数据、触发下载）
 - 代码作为异步函数运行，因此你可以使用 `await`，并通过 `return` 将值返回后端（使用 `__event_call__` 时）
 
@@ -694,10 +694,10 @@ result = await __event_call__(
 
 | | `execute` 事件 | Rich UI 嵌入内容 |
 |---|---|---|
-| **运行位置** | 主页面上下文（无沙盒） | 沙盒 iframe |
+| **运行位置** | 主页面上下文（无沙箱） | 沙箱 iframe |
 | **持久性** | 临时，重新加载/导航后消失 | 持久，保存在聊天历史记录中 |
 | **页面访问** | 完全访问（DOM、Cookie、localStorage） | 默认与父页面隔离 |
-| **表单** | 始终可用（无沙盒） | 需要启用 `allowForms` 设置 |
+| **表单** | 始终可用（无沙箱） | 需要启用 `allowForms` 设置 |
 | **最适用场景** | 临时交互、副作用、下载、DOM 操作 | 持久化的视觉内容、仪表板、图表 |
 
 临时交互（确认、自定义对话框、触发下载、读取页面状态）使用 `execute`；需要保留在对话中的持久视觉内容使用 Rich UI 嵌入内容。
@@ -705,7 +705,7 @@ result = await __event_call__(
 :::warning
 如果 JavaScript 抛出异常，浏览器会记录错误且不再发送回复，因此 `__event_call__` 会一直等到 `WEBSOCKET_EVENT_CALLER_TIMEOUT` 到期；该值默认为无限期。请用 `try` 和 `catch` 包装代码，并从 `catch` 分支 `return` 一个错误值。
 
-由于 `execute` 在用户浏览器会话中运行非沙盒 JavaScript，它可以完全访问 Open WebUI 页面上下文。请仅在受信任的函数中使用。切勿通过此事件执行不受信任或用户提供的代码。
+由于 `execute` 在用户浏览器会话中运行非沙箱 JavaScript，它可以完全访问 Open WebUI 页面上下文。请仅在受信任的函数中使用。切勿通过此事件执行不受信任或用户提供的代码。
 :::
 
 ---
@@ -751,9 +751,9 @@ async def pipe(self, body: dict, __event_emitter__=None):
 
 ## 提示与高级说明 {#tips--advanced-notes}
 
-- **每条消息可使用多种类型：**你可以为一条消息发出多个不同类型的事件。例如，先显示 `status` 更新，再使用 `chat:message:delta` 流式传输，最后用 `chat:message` 完成。
-- **自定义事件类型：**上述列表是标准类型，你也可以使用自己的类型，并在自定义 UI 代码中检测和处理它们。
-- **可扩展性：**事件系统会持续演进，请始终查阅 [Open WebUI 文档](https://github.com/open-webui/open-webui)，获取最新列表和高级用法。
+- **每条消息可使用多种类型：** 你可以为一条消息发出多个不同类型的事件。例如，先显示 `status` 更新，再使用 `chat:message:delta` 流式传输，最后用 `chat:message` 完成。
+- **自定义事件类型：** 上述列表是标准类型，你也可以使用自己的类型，并在自定义 UI 代码中检测和处理它们。
+- **可扩展性：** 事件系统会持续演进，请始终查阅 [Open WebUI 文档](https://github.com/open-webui/open-webui)，获取最新列表和高级用法。
 
 ---
 
@@ -794,7 +794,7 @@ response = await __event_call__({
 ### 问：可以更新会话标题或标签吗？ {#q-can-i-update-the-conversation-title-or-tags}
 标题可以：发出 `"chat:title"`，并将新标题字符串作为 `data`。标签的处理方式不同：`"chat:tags"` 只会让浏览器从服务器重新加载标签，因此请先将标签写入聊天，再发出该事件。
 
-### 问：可以向用户流式传输响应（部分令牌）吗？ {#q-can-i-stream-responses-partial-tokens-to-the-user}
+### 问：可以向用户流式传输响应（部分 Token）吗？ {#q-can-i-stream-responses-partial-tokens-to-the-user}
 可以，在循环中发出 `"chat:message:delta"` 事件，最后用 `"chat:message"` 完成。
 
 ---
@@ -826,7 +826,7 @@ Open WebUI 调用外部工具时（已启用标头转发），会包含以下标
 
 **端点：**`POST /api/v1/chats/{chat_id}/messages/{message_id}/event`
 
-**身份验证：**需要有效的 Open WebUI API 密钥或会话令牌。
+**身份验证：** 需要有效的 Open WebUI API 密钥或会话令牌。
 
 :::warning Open WebUI **不会**将用户凭据转发给外部工具
 转发到工具的 `X-OpenWebUI-User-*` 和 `X-OpenWebUI-Chat-Id` / `X-OpenWebUI-Message-Id` 标头**仅用于标识**：它们不携带 API 密钥或会话令牌。MCP 自定义标头模板令牌（`{{USER_ID}}`、`{{USER_NAME}}`、`{{USER_EMAIL}}`、`{{USER_ROLE}}`、`{{CHAT_ID}}`、`{{MESSAGE_ID}}`）同样如此：没有 `{{API_KEY}}` 或 `{{TOKEN}}` 占位符，用户自己的 API 密钥/会话也绝不会发送给工具服务器。

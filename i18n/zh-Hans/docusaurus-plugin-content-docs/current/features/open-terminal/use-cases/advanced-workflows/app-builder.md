@@ -12,12 +12,12 @@ title: "应用构建器"
 
 ## AI 会执行哪些操作 {#what-the-ai-does}
 
-1. 设计数据库架构
+1. 设计数据库 schema
 2. 构建带有 CRUD 端点的 Python API（Flask）
 3. 创建精致的前端，包含仪表板、图表和搜索
 4. 填充示例数据
 5. 启动服务器并测试每个端点
-6. 可从[浏览器标签页](../web-development.md#the-browser-tab)的**端口（Ports）**列表中打开正在运行的应用
+6. 可从[浏览器标签页](../web-development.md#the-browser-tab)的**端口（Ports）** 列表中打开正在运行的应用
 
 ![浏览器标签页中正在运行的库存仪表板](/images/open-terminal-app-builder-dashboard.png)
 

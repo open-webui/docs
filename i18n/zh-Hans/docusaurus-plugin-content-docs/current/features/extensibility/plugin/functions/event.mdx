@@ -229,7 +229,7 @@ class Event:
 
 ## 使用 Valves 配置 {#configuration-with-valves}
 
-与其他函数一样，事件函数支持通过 [Valves](/features/extensibility/plugin/development/valves) 提供管理员可配置的设置。它们不支持 `UserValves`，因为调用 `event()` 时不存在用户上下文。请将端点、允许列表、计划、API 密钥和开关放入 `Valves`，以便从**管理员面板 > 函数 >**配置行为，而不是硬编码。
+与其他函数一样，事件函数支持通过 [Valves](/features/extensibility/plugin/development/valves) 提供管理员可配置的设置。它们不支持 `UserValves`，因为调用 `event()` 时不存在用户上下文。请将端点、允许列表、计划、API 密钥和开关放入 `Valves`，以便从**管理员面板 > 函数 >** 配置行为，而不是硬编码。
 
 管理员保存新的 Valve 值时也会触发 `function.valves_updated` 事件，因此函数可以**响应自身配置的变化**并立即应用。
 

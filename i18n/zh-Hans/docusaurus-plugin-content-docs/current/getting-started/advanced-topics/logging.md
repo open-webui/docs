@@ -13,7 +13,7 @@ Open WebUI 有两个日志来源：用于前端调试的**浏览器控制台**�
 
 ## 前端日志 {#frontend-logging}
 
-前端使用标准的浏览器 `console` 调用。打开浏览器的开发者工具（按 **F12**，macOS 上按 **Cmd+Option+I**），然后转到 **Console（控制台）**选项卡。除非前端使用 `ENV=dev` 构建，否则生产构建（包括 Docker 镜像）会在构建时移除 `console.log`、`console.debug` 和 `console.error` 调用，因此你主要会看到 `console.warn` 和 `console.info` 的输出，以及浏览器自身的错误。
+前端使用标准的浏览器 `console` 调用。打开浏览器的开发者工具（按 **F12**，macOS 上按 **Cmd+Option+I**），然后转到 **Console（控制台）** 选项卡。除非前端使用 `ENV=dev` 构建，否则生产构建（包括 Docker 镜像）会在构建时移除 `console.log`、`console.debug` 和 `console.error` 调用，因此你主要会看到 `console.warn` 和 `console.info` 的输出，以及浏览器自身的错误。
 
 特定浏览器的文档：
 
@@ -66,7 +66,7 @@ Python 的 `logging` 模块无法识别的值（例如 `TRACE`）会回退到 `I
 
 ### 日志级别的开销 {#what-the-log-level-costs}
 
-提高日志级别既能减少日志量，也能减少处理工作，因为被该级别过滤掉的消息不会被构建。知识搜索仅在 `DEBUG` 级别写入找到的文件名和完整结果，External、Firecrawl、Kagi、Mojeek、SearchApi、SerpApi、Serply 和 Yandex 网络搜索引擎也是如此。`DEBUG` 是运行开销最高的级别，其中还包括完整的聊天请求负载，因此在查明启用它所针对的问题后，请将其调回原来的级别。
+提高日志级别既能减少日志量，也能减少处理工作，因为被该级别过滤掉的消息不会被构建。知识搜索仅在 `DEBUG` 级别写入找到的文件名和完整结果，External、Firecrawl、Kagi、Mojeek、SearchApi、SerpApi、Serply 和 Yandex 联网搜索引擎也是如此。`DEBUG` 是运行开销最高的级别，其中还包括完整的聊天请求负载，因此在查明启用它所针对的问题后，请将其调回原来的级别。
 
 ---
 

@@ -41,7 +41,7 @@ helm upgrade --install open-webui open-webui/open-webui \
 ```
 
 :::tip 自动配置的连接
-当 `terminals.enabled` 为 `true` 时，Chart 会设置 `TERMINAL_SERVER_CONNECTIONS`，使其指向集群内的编排器。在**设置 > 集成**（管理员区域）中打开该连接并保存一次，以便 Open WebUI 将其识别为编排器。请在连接的**访问权限（Access）**设置中为创建终端的人员授予**写入（Write）**权限，请参阅[创建机器](/features/open-terminal/terminals/orchestration/creating-terminals)。
+当 `terminals.enabled` 为 `true` 时，Chart 会设置 `TERMINAL_SERVER_CONNECTIONS`，使其指向集群内的编排器。在**设置 > 集成**（管理员区域）中打开该连接并保存一次，以便 Open WebUI 将其识别为编排器。请在连接的**访问权限（Access）** 设置中为创建终端的人员授予**写入（Write）** 权限，请参阅[创建机器](/features/open-terminal/terminals/orchestration/creating-terminals)。
 :::
 
 Terminal CRD 必须定义 `spec.templateId`。Helm Chart 附带的 CRD 要求提供 `spec.userId`，因此请根据你的 Terminals 版本，从 [Terminals 仓库](https://github.com/open-webui/terminals/blob/main/manifests/terminal-crd.yaml)安装 CRD，并设置 `terminals.crd.install: false`。

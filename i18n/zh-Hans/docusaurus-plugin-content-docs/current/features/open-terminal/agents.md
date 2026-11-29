@@ -53,10 +53,10 @@ export OPEN_TERMINAL_ACP_AGENTS='{"kiro":{"name":"Kiro","command":"kiro-cli acp"
 
 在聊天中选择一台机器，然后打开模型选择器。每个智能体模型的名称均为 `<agent>/<model>`。
 
-- **每次对话使用一个智能体。**一个聊天中只添加一个智能体模型。智能体不能在多模型聊天中与其他模型组合。
-- **重新生成、编辑或分叉。**自 Open WebUI 0.13.4 起，可以重新生成回复、编辑较早的消息，以及分叉或克隆智能体聊天。使用最新的 Codex CLI 时，Codex 可以从所选轮次继续。Claude Code 需要最新的 [Open Terminal](/features/open-terminal/setup/updating) 才能执行相同操作。其他智能体会使用该时间点之前的聊天历史开始新会话。文件更改会保留在工作区中。[版本要求](https://github.com/open-webui/open-webui/releases/tag/v0.13.4)
-- **缺少智能体。**当机器或其智能体模型不可用时，该智能体会从选择中移除，并使用默认模型。
-- **仅限已保存的聊天。**智能体对话需要已保存的聊天，因此无法在临时聊天中使用。
+- **每次对话使用一个智能体。** 一个聊天中只添加一个智能体模型。智能体不能在多模型聊天中与其他模型组合。
+- **重新生成、编辑或分叉。** 自 Open WebUI 0.13.4 起，可以重新生成回复、编辑较早的消息，以及分叉或克隆智能体聊天。使用最新的 Codex CLI 时，Codex 可以从所选轮次继续。Claude Code 需要最新的 [Open Terminal](/features/open-terminal/setup/updating) 才能执行相同操作。其他智能体会使用该时间点之前的聊天历史开始新会话。文件更改会保留在工作区中。[版本要求](https://github.com/open-webui/open-webui/releases/tag/v0.13.4)
+- **缺少智能体。** 当机器或其智能体模型不可用时，该智能体会从选择中移除，并使用默认模型。
+- **仅限已保存的聊天。** 智能体对话需要已保存的聊天，因此无法在临时聊天中使用。
 
 ## 阅读步骤 {#reading-the-steps}
 
@@ -74,10 +74,10 @@ export OPEN_TERMINAL_ACP_AGENTS='{"kiro":{"name":"Kiro","command":"kiro-cli acp"
 
 ## 与智能体协作 {#working-with-an-agent}
 
-- **附件。**你附加的文件会上传到机器，并将其路径告知智能体。图像（PNG、JPEG、GIF 和 WebP）也会直接发送给智能体，每条消息的总大小上限为 10 MB。
-- **工作区。**新对话从消息输入框中**选择工作目录**下选择的文件夹开始。现有智能体对话会保留其工作区，即使你在[文件浏览器](./file-browser.md)中浏览到其他文件夹也是如此。
-- **工具请求。**智能体要运行工具时，请求会显示在聊天中，并遵循[工具权限模式](/features/extensibility/plugin/tools#tool-approval)。在**自动**模式下（启用 [`ENABLE_TOOL_PERMISSIONS`](/reference/env-configuration#enable_tool_permissions) 和 [`ENABLE_TOOL_PERMISSIONS_AUTO`](/reference/env-configuration#enable_tool_permissions_auto) 时提供），Codex 使用自己的审查器，仅转发其上报的请求。支持此功能的 Claude Code 和 Grok 智能体版本也会这样做。上报的操作仍会通过 Open WebUI 的审批检查。除非管理员在[自动权限](/features/extensibility/plugin/tools#auto)下设置**引擎**，否则其他 ACP 智能体在**自动**模式下会继续请求审批。
-- **工作期间发送消息。**开启[消息队列](/features/chat-conversations/chat-features/message-queue)后，在 Claude Code 或 Codex 工作时发送的消息会在其下一个工具步骤送达智能体，后续操作则成为对该消息的回复。带附件的消息会等到智能体本轮结束。其他智能体和较早版本的 Claude Code 会在本轮结束后回复排队消息。
-- **问题。**智能体向你提问时，问题会显示在聊天中，智能体会等待你的回答。无论设置哪种权限模式，问题都会始终显示。
-- **语音。**选择机器后，智能体可在[实时语音通话](/features/chat-conversations/chat-features/voice-mode#realtime-calls)中工作。
-- **聊天标题。**新聊天使用第一条消息的前 50 个字符作为标题。设置[任务模型](/features/administration/task-models)并开启自动标题生成后，生成的标题会将其替换。
+- **附件。** 你附加的文件会上传到机器，并将其路径告知智能体。图像（PNG、JPEG、GIF 和 WebP）也会直接发送给智能体，每条消息的总大小上限为 10 MB。
+- **工作区。** 新对话从消息输入框中**选择工作目录**下选择的文件夹开始。现有智能体对话会保留其工作区，即使你在[文件浏览器](./file-browser.md)中浏览到其他文件夹也是如此。
+- **工具请求。** 智能体要运行工具时，请求会显示在聊天中，并遵循[工具权限模式](/features/extensibility/plugin/tools#tool-approval)。在**自动**模式下（启用 [`ENABLE_TOOL_PERMISSIONS`](/reference/env-configuration#enable_tool_permissions) 和 [`ENABLE_TOOL_PERMISSIONS_AUTO`](/reference/env-configuration#enable_tool_permissions_auto) 时提供），Codex 使用自己的审查器，仅转发其上报的请求。支持此功能的 Claude Code 和 Grok 智能体版本也会这样做。上报的操作仍会通过 Open WebUI 的审批检查。除非管理员在[自动权限](/features/extensibility/plugin/tools#auto)下设置**引擎**，否则其他 ACP 智能体在**自动**模式下会继续请求审批。
+- **工作期间发送消息。** 开启[消息队列](/features/chat-conversations/chat-features/message-queue)后，在 Claude Code 或 Codex 工作时发送的消息会在其下一个工具步骤送达智能体，后续操作则成为对该消息的回复。带附件的消息会等到智能体本轮结束。其他智能体和较早版本的 Claude Code 会在本轮结束后回复排队消息。
+- **问题。** 智能体向你提问时，问题会显示在聊天中，智能体会等待你的回答。无论设置哪种权限模式，问题都会始终显示。
+- **语音。** 选择机器后，智能体可在[实时语音通话](/features/chat-conversations/chat-features/voice-mode#realtime-calls)中工作。
+- **聊天标题。** 新聊天使用第一条消息的前 50 个字符作为标题。设置[任务模型](/features/administration/task-models)并开启自动标题生成后，生成的标题会将其替换。

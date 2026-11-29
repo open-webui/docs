@@ -10,7 +10,7 @@ title: "Docker Swarm"
 
 ChromaDB 作为独立的 HTTP 服务器运行，Open WebUI 通过 [`CHROMA_HTTP_HOST`](/reference/env-configuration#chroma_http_host) 访问它。默认的本地 ChromaDB 无法由多个工作进程或副本共享。将 `openWebUI` 服务扩展到多个副本之前，还需改用 PostgreSQL、Redis 和共享文件存储；请参阅[扩展 Open WebUI](/getting-started/advanced-topics/scaling)。
 
-`chromadb/chroma` 镜像固定为 Open WebUI 镜像内 `chromadb` 客户端对应的版本，因为 1.x 客户端仅支持 v2 API。更新其中任意一个时，请保持两者的版本匹配。1.x 服务器将数据存储在 `/data` 下。Open WebUI 的**重置向量存储/知识库（Reset Vector Storage/Knowledge）**和**重置上传目录（Reset Upload Directory）**操作会调用 Chroma 的重置端点；除非在挂载到 `/config.yaml` 的配置文件中设置 `allow_reset: true`，否则 1.x 服务器会拒绝该请求（请参阅 [Chroma 的 Docker 指南](https://docs.trychroma.com/guides/deploy/docker)）。
+`chromadb/chroma` 镜像固定为 Open WebUI 镜像内 `chromadb` 客户端对应的版本，因为 1.x 客户端仅支持 v2 API。更新其中任意一个时，请保持两者的版本匹配。1.x 服务器将数据存储在 `/data` 下。Open WebUI 的**重置向量存储/知识库（Reset Vector Storage/Knowledge）** 和**重置上传目录（Reset Upload Directory）** 操作会调用 Chroma 的重置端点；除非在挂载到 `/config.yaml` 的配置文件中设置 `allow_reset: true`，否则 1.x 服务器会拒绝该请求（请参阅 [Chroma 的 Docker 指南](https://docs.trychroma.com/guides/deploy/docker)）。
 
 嵌入在 Ollama 中运行，因此 Open WebUI 容器不会加载本地嵌入模型。堆栈启动后，使用 `docker exec <ollama-container> ollama pull nomic-embed-text` 拉取一次模型。
 

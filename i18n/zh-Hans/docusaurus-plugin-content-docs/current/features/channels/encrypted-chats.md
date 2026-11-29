@@ -27,7 +27,7 @@ title: "加密聊天"
 
 ### 加入加密聊天 {#join-an-encrypted-chat}
 
-加密聊天进行期间，其他成员会在对话名称下方看到**加密聊天进行中 · 加入（Encrypted chat in progress · Join）**。点击**加入（Join）**即可进入。发起者的浏览器会将你添加到加密群组，你可以看到此后发送的消息。一个加密聊天最多容纳 128 名参与者，每人同一时间只能从一个标签页或设备参与。
+加密聊天进行期间，其他成员会在对话名称下方看到**加密聊天进行中 · 加入（Encrypted chat in progress · Join）**。点击**加入（Join）** 即可进入。发起者的浏览器会将你添加到加密群组，你可以看到此后发送的消息。一个加密聊天最多容纳 128 名参与者，每人同一时间只能从一个标签页或设备参与。
 
 ### 消息 {#messages}
 
@@ -40,7 +40,7 @@ title: "加密聊天"
 
 每位参与者都有一个根据其加密密钥生成的代码。打开**参与者（Participants）**（标题栏中的参与者人数），点击某位参与者即可查看其代码。通过其他渠道与本人核对该代码，例如当面或通话时核对。代码一致时，点击**代码一致（Codes match）**，该参与者就会显示为**已验证（Verified）**。验证结果仅针对当前聊天保存在你的设备上。
 
-同一面板中的**刷新加密密钥（Refresh encryption keys）**会在群组中为你的设备生成新的加密密钥。长时间聊天期间需要更换密钥时，可使用此功能。
+同一面板中的**刷新加密密钥（Refresh encryption keys）** 会在群组中为你的设备生成新的加密密钥。长时间聊天期间需要更换密钥时，可使用此功能。
 
 ### 聊天结束时 {#when-a-chat-ends}
 
@@ -48,7 +48,7 @@ title: "加密聊天"
 
 - 你点击**离开（Leave）**、重新加载页面、关闭标签页或失去连接；
 - 发起者离开；
-- 有成员被移出频道、频道被编辑或删除，或私信通过**隐藏对话（Hide conversation）**被隐藏；
+- 有成员被移出频道、频道被编辑或删除，或私信通过**隐藏对话（Hide conversation）** 被隐藏；
 - 参与者失去访问权限，例如角色或权限发生变化；或
 - 服务器无法协调会话。
 
@@ -61,14 +61,14 @@ title: "加密聊天"
 ### 启用加密聊天 {#enable-encrypted-chats}
 
 1. 前往**设置 > 通用（Settings > General）**（管理员区域）。
-2. 开启**频道（Channels）**。其下方会出现**加密频道（Encrypted channels）**开关。
-3. 开启**加密频道（Encrypted channels）**并保存。
+2. 开启**频道（Channels）**。其下方会出现**加密频道（Encrypted channels）** 开关。
+3. 开启**加密频道（Encrypted channels）** 并保存。
 
 同一开关也可通过 [`ENABLE_ENCRYPTED_CHANNELS`](/reference/env-configuration#enable_encrypted_channels) 配置。该功能默认关闭。
 
 ### 谁可以使用 {#who-can-use-it}
 
-管理员始终可以发起和加入加密聊天。普通用户需要同时拥有**频道（Channels）**和**加密频道（Encrypted Channels）**权限（[`USER_PERMISSIONS_FEATURES_CHANNELS`](/reference/env-configuration#user_permissions_features_channels) 和 [`USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`](/reference/env-configuration#user_permissions_features_encrypted_channels)）。**加密频道（Encrypted Channels）**默认关闭；请在默认权限中或按[用户组](/features/authentication-access/rbac/groups)授予。请参阅[权限](/features/authentication-access/rbac/permissions#4-features-permissions)。
+管理员始终可以发起和加入加密聊天。普通用户需要同时拥有**频道（Channels）** 和**加密频道（Encrypted Channels）** 权限（[`USER_PERMISSIONS_FEATURES_CHANNELS`](/reference/env-configuration#user_permissions_features_channels) 和 [`USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`](/reference/env-configuration#user_permissions_features_encrypted_channels)）。**加密频道（Encrypted Channels）** 默认关闭；请在默认权限中或按[用户组](/features/authentication-access/rbac/groups)授予。请参阅[权限](/features/authentication-access/rbac/permissions#4-features-permissions)。
 
 加密聊天仅在私信和私有群组频道中可用，且仅向该对话的成员开放。
 

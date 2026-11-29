@@ -9,7 +9,7 @@ title: "安全"
 
 Open WebUI 将安全作为核心优先事项。无论你需要满足严格的监管要求，还是致力于保护组织的知识产权，Open WebUI 都提供了相关控制项，帮助你放心地部署 AI。与任何自托管软件一样，部署组织负责保护其环境、基础设施和配置。
 
-有关聊天存储、管理员可见性、静态加密、临时聊天、模型服务提供方数据暴露和建议控制项的详细说明，请参阅[聊天数据隐私与加密](/security/chat-data-privacy-and-encryption)。
+有关聊天存储、管理员可见性、静态加密、临时聊天、对模型服务提供方的数据暴露和建议控制项的详细说明，请参阅[聊天数据隐私与加密](/security/chat-data-privacy-and-encryption)。
 
 ### 安全架构 {#security-architecture}
 
@@ -86,9 +86,9 @@ Open WebUI 中的安全问题通过单一、明确的流程处理，而不是临
 
 * **唯一权威渠道。** 漏洞通过 [GitHub Security Advisories](https://github.com/open-webui/open-webui/security) 报告和协调。核心团队会对照代码手动分类和验证报告，而不是自动分类。
 * **修复、标识符与披露。** 已确认的问题会在切实可行的情况下尽快修补，在符合条件时分配 CVE 标识符，并在修复发布后以安全公告的形式公开。完整历史记录可在[安全公告页面](https://github.com/open-webui/open-webui/security/advisories)审计：你可以查看发现了什么问题、如何解决，以及哪个版本包含修复。
-* **公开回应有争议的论断。** 当外部 CVE 曲解软件或威胁模型时，团队会发布有理有据的[供应商立场说明](/security/vendor-dispositions)，而不是任由不实的公开记录流传。
+* **公开回应有争议的论断。** 当外部 CVE 曲解软件或威胁模型时，团队会发布有理有据的[厂商处置结论](/security/vendor-dispositions)，而不是任由不实的公开记录流传。
 
-交互规则、受支持版本、威胁模型，以及哪些问题会被视为漏洞，均记录在[安全政策](/security/security-policy)中。
+交互规则、受支持版本、威胁模型，以及哪些问题会被视为漏洞、哪些不会，均记录在[安全策略](/security/security-policy)中。
 
 ### 供应链与软件包完整性 {#supply-chain--package-integrity}
 
@@ -96,7 +96,7 @@ Open WebUI 发布的制品均根据 [open-webui/open-webui](https://github.com/o
 
 自动化供应链扫描器（例如 socket.dev）会定期针对这些软件包提出行为风险指标、未经确认的分类，以及许可证或维护者评分。这些内容反映的是软件设计上具备的能力和元数据表象，而不是已确认的漏洞或恶意代码。如果你的审查中出现此类标记，[供应链与安全扫描器](/security/supply-chain-security)解释了我们对各类标记的立场及其解读方式。第三方依赖通过日常维护进行跟踪和更新。
 
-### 代码执行与沙盒隔离 {#code-execution--sandboxing}
+### 代码执行与沙箱隔离 {#code-execution--sandboxing}
 
 Open WebUI 中的服务器端代码执行需要管理员显式操作才能启用，不会向任意用户开放：
 
@@ -104,7 +104,7 @@ Open WebUI 中的服务器端代码执行需要管理员显式操作才能启用
 * **编写服务器端工具和函数被视为等同于授予服务器代码执行权限。** 此能力受 `workspace.tools` 权限限制，默认对非管理员禁用，文档明确说明其等同于向该用户授予服务器的 shell 访问权限。
 * **生产环境的代码和 shell 执行应使用 Terminals 编排器。** [Terminals 编排器](/features/open-terminal/terminals)在容器隔离的实例中运行执行任务，并设置资源限制，因此不会暴露共享服务器运行时。这是企业部署的推荐模式；其他引擎的通用隔离指导请参阅我们的[安全加固文档](/getting-started/advanced-topics/hardening)。
 
-完整模型请参阅[工具与函数安全模型](/features/extensibility/plugin/tools)。
+完整的安全模型请参阅[工具与函数安全模型](/features/extensibility/plugin/tools)。
 
 ### 这对你的组织意味着什么 {#what-this-means-for-your-organization}
 

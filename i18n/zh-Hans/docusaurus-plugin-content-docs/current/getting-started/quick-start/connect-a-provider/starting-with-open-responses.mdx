@@ -24,19 +24,19 @@ Open Responses 以 OpenAI Responses API 格式为基础，但设计上适用于�
 
 ## 步骤 1：添加或编辑连接 {#step-1-add-or-edit-a-connection}
 
-1. 前往**设置（Settings）> 连接（Connections）**（管理员区域），找到**管理 OpenAI API 连接（Manage OpenAI API Connections）**列表。
-2. 点击**添加连接（Add Connection）**创建连接，或点击现有连接上的**配置（Configure）**（齿轮图标）进行编辑。
+1. 前往**设置（Settings）> 连接（Connections）**（管理员区域），找到**管理 OpenAI API 连接（Manage OpenAI API Connections）** 列表。
+2. 点击**添加连接（Add Connection）** 创建连接，或点击现有连接上的**配置（Configure）**（齿轮图标）进行编辑。
 
 ---
 
 ## 步骤 2：选择 API 类型 {#step-2-select-the-api-type}
 
-在连接模态框中，找到 **API 类型（API Type）**设置：
+在连接模态框中，找到 **API 类型（API Type）** 设置：
 
 - **Chat Completions**（默认）：使用标准 OpenAI Chat Completions API 格式。
 - **Responses**：使用 Open Responses API 格式。
 
-点击 **API 类型（API Type）**开关在两者之间切换。对于其他服务提供方，点击一次以选择 **Responses**。输入 `api.openai.com` URL 会自动选择 **Responses**，因此输入 URL 后，请检查开关并保持选择 **Responses**。
+点击 **API 类型（API Type）** 开关在两者之间切换。对于其他服务提供方，点击一次以选择 **Responses**。输入 `api.openai.com` URL 会自动选择 **Responses**，因此输入 URL 后，请检查开关并保持选择 **Responses**。
 
 ![API 类型开关](/images/getting-started/quick-start/api-type-responses.gif)
 
@@ -54,13 +54,13 @@ Open Responses 以 OpenAI Responses API 格式为基础，但设计上适用于�
 
 ## 步骤 4（可选）：启用原生服务器端工具 {#step-4-optional-enable-native-server-side-tools}
 
-某些服务提供方（最典型的是 **OpenAI**）通过 Responses API 提供**服务器端工具**。最具代表性的示例是**原生 Web 搜索**：模型自行执行搜索，然后返回有依据并附带来源引用的回答。Open WebUI 会将这些工具转发给服务提供方，并原生渲染其结果，因此无需进行任何其他接入。
+某些服务提供方（最典型的是 **OpenAI**）通过 Responses API 提供**服务器端工具**。最具代表性的示例是**原生联网搜索**：模型自行执行搜索，然后返回有依据并附带来源引用的回答。Open WebUI 会将这些工具转发给服务提供方，并原生渲染其结果，因此无需进行任何其他接入。
 
-:::info 这与 Open WebUI 的 Web 搜索相互独立
-原生服务器端工具完全在服务提供方一侧运行，并且仅适用于 **API 类型：Responses** 连接（上述步骤 1 和 2）。它们**独立于** Open WebUI 自己的 [Web 搜索](/features/chat-conversations/web-search)服务提供方（Tavily、SearXNG 等），你无需配置或启用这些服务提供方。请将模型的 **Web 搜索（Web Search）**能力保持**关闭**；原生工具会取代它，同时启用两者属于冗余。
+:::info 这与 Open WebUI 的联网搜索相互独立
+原生服务器端工具完全在服务提供方一侧运行，并且仅适用于 **API 类型：Responses** 连接（上述步骤 1 和 2）。它们**独立于** Open WebUI 自己的 [联网搜索](/features/chat-conversations/web-search)服务提供方（Tavily、SearXNG 等），你无需配置或启用这些服务提供方。请将模型的 **联网搜索（Web Search）** 能力保持**关闭**；原生工具会取代它，同时启用两者属于冗余。
 :::
 
-要为模型启用原生 Web 搜索：
+要为模型启用原生联网搜索：
 
 1. 前往**工作区（Workspace）→ 模型（Models）**，编辑使用你的 Responses 连接的模型。
 2. 展开**高级参数（Advanced Params）**。
@@ -71,9 +71,9 @@ Open Responses 以 OpenAI Responses API 格式为基础，但设计上适用于�
 
 模型会保留 Open WebUI 自身的工具。笔记、知识、任务、附加到模型的工具以及所附文件的上下文都会继续工作，自定义 `tools` 会与它们一起发送。
 
-与该模型聊天时，服务提供方会在服务器端执行 Web 搜索，Open WebUI 会以流式方式显示：
+与该模型聊天时，服务提供方会在服务器端执行联网搜索，Open WebUI 会以流式方式显示：
 
-- 展示模型所执行查询的**“Web 搜索（Web Search）”**状态块。
+- 展示模型所执行查询的 **“联网搜索（Web Search）”** 状态块。
 - 根据结果生成的**可点击来源引用**。
 - 模型有依据的回答。
 
@@ -84,7 +84,7 @@ Open Responses 以 OpenAI Responses API 格式为基础，但设计上适用于�
 [{"type": "web_search"}, {"type": "code_interpreter"}]
 ```
 
-你还可以在工具对象中包含服务提供方特有的选项（例如 Web 搜索的 `search_context_size` 或 `user_location`）。请参阅服务提供方的 Responses API 文档。较旧的 OpenAI 模型快照可能需要使用 `{"type": "web_search_preview"}`，而不是 `web_search`。
+你还可以在工具对象中包含服务提供方特有的选项（例如联网搜索的 `search_context_size` 或 `user_location`）。请参阅服务提供方的 Responses API 文档。较旧的 OpenAI 模型快照可能需要使用 `{"type": "web_search_preview"}`，而不是 `web_search`。
 :::
 
 :::warning 自定义参数会原样转发
@@ -92,7 +92,7 @@ Open Responses 以 OpenAI Responses API 格式为基础，但设计上适用于�
 :::
 
 :::info 实例范围的自定义参数仍然适用
-**设置（Settings）> 模型（Models）**（管理员区域）的**模型默认值（Model Defaults）**下也有相同的按钮，其设置适用于每个模型。来自这两个位置的自定义参数会按名称合并，因此在此处添加 `tools` 时，模型未指定名称的实例范围参数仍会保留。如果在两个位置使用相同名称，则发送模型的值。请参阅[全局模型默认值](/features/workspace/models#global-model-defaults-admin)。
+**设置（Settings）> 模型（Models）**（管理员区域）的**模型默认值（Model Defaults）** 下也有相同的按钮，其设置适用于每个模型。来自这两个位置的自定义参数会按名称合并，因此在此处添加 `tools` 时，模型未指定名称的实例范围参数仍会保留。如果在两个位置使用相同名称，则发送模型的值。请参阅[全局模型默认值](/features/workspace/models#global-model-defaults-admin)。
 :::
 
 以相同方式添加值为 `["reasoning.encrypted_content"]` 的 `include` 自定义参数，可让模型跨轮次保留其推理内容。请参阅[如何回传推理内容](/features/chat-conversations/chat-features/reasoning-models#how-reasoning-is-sent-back)。

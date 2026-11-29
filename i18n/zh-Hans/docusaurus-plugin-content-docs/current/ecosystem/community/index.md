@@ -41,12 +41,12 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 ## 分享你构建的内容 {#share-what-you-built}
 
-**分享（Share）**会在新标签页中打开 openwebui.com，并预先填好一篇新帖子。在你于该网站完成发布前，不会公开任何内容。
+**分享（Share）** 会在新标签页中打开 openwebui.com，并预先填好一篇新帖子。在你于该网站完成发布前，不会公开任何内容。
 
-- **模型预设、提示词或工具：**在**工作区**中，打开该条目的菜单并点击**分享（Share）**。
-- **技能：**在**工作区 > 技能**中，打开该技能的菜单并点击**分享（Share）**。这需要**导出技能（Export Skills）**权限。帖子会包含该技能及其所有文件，总大小上限为 15 MiB。
-- **函数（仅限管理员）：**在**管理员面板 > 函数**中，打开该函数的菜单并点击**分享（Share）**。
-- **聊天：**在聊天的**分享（Share）**对话框中，点击**分享到 Open WebUI 社区（Share to Open WebUI Community）**。
+- **模型预设、提示词或工具：** 在**工作区**中，打开该条目的菜单并点击**分享（Share）**。
+- **技能：** 在**工作区 > 技能**中，打开该技能的菜单并点击**分享（Share）**。这需要**导出技能（Export Skills）** 权限。帖子会包含该技能及其所有文件，总大小上限为 15 MiB。
+- **函数（仅限管理员）：** 在**管理员面板 > 函数**中，打开该函数的菜单并点击**分享（Share）**。
+- **聊天：** 在聊天的**分享（Share）** 对话框中，点击**分享到 Open WebUI 社区（Share to Open WebUI Community）**。
 
 分享工具或函数会公开其完整源代码。请检查其中是否含有 API 密钥、内部地址或任何其他不宜公开发布的内容。你在其 Valves 中输入的值不会包含在内。
 
@@ -54,8 +54,8 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 openwebui.com 上的评价可以让你在投入时间设置模型之前，了解它在其他用户那里的表现；你的评价也能为其他人提供同样的参考。Open WebUI 中有两个链接可进入模型评价：
 
-- **阅读评价：**在模型选择器中，打开某个模型的菜单并点击**社区评价（Community Reviews）**。
-- **撰写评价：**用点赞或点踩评价一条回复，然后在打开的面板中点击**为该模型留下公开评价（Leave a public review for）**。在 openwebui.com 上，从结果中打开该模型。在**撰写评价（Write a review）**下，给出星级评分、标题以及哪些表现符合或不符合你的预期，然后点击**发布（Post）**。
+- **阅读评价：** 在模型选择器中，打开某个模型的菜单并点击**社区评价（Community Reviews）**。
+- **撰写评价：** 用点赞或点踩评价一条回复，然后在打开的面板中点击**为该模型留下公开评价（Leave a public review for）**。在 openwebui.com 上，从结果中打开该模型。在**撰写评价（Write a review）** 下，给出星级评分、标题以及哪些表现符合或不符合你的预期，然后点击**发布（Post）**。
 
 这两个链接都会使用你实例中的模型 ID 搜索网站的[模型](https://openwebui.com/models)目录，因此自定义模型或预设可能无法匹配其中的条目。系统不会发送任何聊天内容，你的评价会以你的 openwebui.com 账户公开发布。
 
@@ -63,9 +63,9 @@ openwebui.com 上的评价可以让你在投入时间设置模型之前，了解
 
 [排行榜](https://openwebui.com/leaderboard)根据用户实际向模型发送的消息数量对模型进行排名。同步你的使用数据会将你依赖的模型计入该统计，随后你的 openwebui.com 个人资料会显示你最常用的模型，以及全年消息活动的热力图。
 
-1. 登录 openwebui.com，打开**排行榜（Leaderboard）**并点击**同步统计（Sync Stats）**。
-2. 在**同步 Open WebUI 统计（Sync Open WebUI Stats）**中，输入你的 Open WebUI URL 并点击**同步（Sync）**。你的实例需要运行 Open WebUI v0.7.0 或更高版本。
-3. 你的实例会在新标签页中打开，并显示**同步使用统计（Sync Usage Stats）**对话框，列出会共享和不会共享的内容。点击**下载为 JSON（Download as JSON）**可先保存数据以便查看。
+1. 登录 openwebui.com，打开**排行榜（Leaderboard）** 并点击**同步统计（Sync Stats）**。
+2. 在**同步 Open WebUI 统计（Sync Open WebUI Stats）** 中，输入你的 Open WebUI URL 并点击**同步（Sync）**。你的实例需要运行 Open WebUI v0.7.0 或更高版本。
+3. 你的实例会在新标签页中打开，并显示**同步使用统计（Sync Usage Stats）** 对话框，列出会共享和不会共享的内容。点击**下载为 JSON（Download as JSON）** 可先保存数据以便查看。
 4. 点击**同步（Sync）**。
 
 系统只发送你自己聊天的统计数据，绝不发送聊天文本。[哪些内容会发送到 openwebui.com](#what-reaches-openwebuicom)列出了每个字段。首次同步后，后续同步只发送自上次同步以来发生变化的聊天统计数据。
@@ -85,7 +85,7 @@ openwebui.com 上的评价可以让你在投入时间设置模型之前，了解
 openwebui.com 绝不会连接你的服务器。所有内容都在用户浏览器的两个标签页之间传递，因此 `localhost` 或专用网络上的实例与公共实例的工作方式相同；在用户点击执行相应操作之前，不会发送任何内容。用户可以发送两类内容：
 
 - **分享内容。** 用户分享的任何内容都会作为帖子发布：按当前配置发布的模型预设或提示词、包含所有文件的技能、工具的完整源代码，或包含消息的聊天快照。管理员还可以分享函数的完整源代码。
-- 用于[排行榜](#add-your-usage-to-the-leaderboard)的**统计同步**。每位用户自行决定是否同步，且同步仅涵盖其自己的聊天。用户需要在你实例上的**同步使用统计（Sync Usage Stats）**对话框中确认。
+- 用于[排行榜](#add-your-usage-to-the-leaderboard)的**统计同步**。每位用户自行决定是否同步，且同步仅涵盖其自己的聊天。用户需要在你实例上的**同步使用统计（Sync Usage Stats）** 对话框中确认。
 
 统计同步会发送：
 
@@ -96,7 +96,7 @@ openwebui.com 绝不会连接你的服务器。所有内容都在用户浏览器
 
 它不会发送消息文本、提示词、模型回复、聊天标题，或上传的文件和图片。
 
-你实例自己的[评价](/features/administration/evaluation)排行榜由用户评分生成，绝不会离开你的实例。
+你实例自己的[评估](/features/administration/evaluation)排行榜由用户评分生成，绝不会离开你的实例。
 
 ### 关闭此功能 {#turn-it-off}
 
@@ -108,12 +108,12 @@ openwebui.com 绝不会连接你的服务器。所有内容都在用户浏览器
 
 关闭此功能后，以下入口会对包括管理员在内的所有用户隐藏：
 
-- 模型、提示词、技能、工具和函数页面上的**由 Open WebUI 社区提供（Made by Open WebUI Community）**链接
+- 模型、提示词、技能、工具和函数页面上的**由 Open WebUI 社区提供（Made by Open WebUI Community）** 链接
 - 模型、提示词、技能、工具和函数菜单中的**分享（Share）**
 - 聊天分享对话框中的**分享到 Open WebUI 社区（Share to Open WebUI Community）**
 - 模型选择器中的**社区评价（Community Reviews）**，以及回复评分后的评价链接
-- **同步使用统计（Sync Usage Stats）**对话框
-- 新聊天中将导入自 openwebui.com 的模型链接到其网站作者的**作者（By）**信息行；模型会保留作者信息，因此重新开启分享后，该链接会恢复
+- **同步使用统计（Sync Usage Stats）** 对话框
+- 新聊天中将导入自 openwebui.com 的模型链接到其网站作者的**作者（By）** 信息行；模型会保留作者信息，因此重新开启分享后，该链接会恢复
 
 该对话框背后的统计导出仍会通过 API 响应管理员请求，并拒绝其他所有用户。
 

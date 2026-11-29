@@ -63,9 +63,9 @@ title: "Firefox 侧边栏"
 
 - `youtube`：提供 YouTube 视频 ID，确认链接后在聊天中转录该视频（例如 `/?youtube=VIDEO_ID`）
 
-### Web 搜索 {#web-search}
+### 联网搜索 {#web-search}
 
-- `web-search`：将此参数设置为 `true` 以启用 Web 搜索功能（例如 `/?web-search=true`）
+- `web-search`：将此参数设置为 `true` 以启用联网搜索功能（例如 `/?web-search=true`）
 
 ### 工具选择 {#tool-selection}
 

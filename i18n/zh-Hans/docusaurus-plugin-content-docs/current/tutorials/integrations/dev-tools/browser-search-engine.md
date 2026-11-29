@@ -88,7 +88,7 @@ https://<your-open-webui-url>/?models=<model_id>&q=%s
 
 :::note
 
-**注意：**模型 ID 需要进行 URL 编码。空格或斜杠等特殊字符需要编码（例如，`my model` 变为 `my%20model`）。
+**注意：** 模型 ID 需要进行 URL 编码。空格或斜杠等特殊字符需要编码（例如，`my model` 变为 `my%20model`）。
 
 :::
 

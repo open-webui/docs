@@ -19,9 +19,9 @@ ComfyUI 是一个功能强大、基于节点的模块化 Stable Diffusion 图形
 
 由于 Open WebUI 通常运行在 Docker 中，容器必须通过 `host.docker.internal` 访问主机上的 ComfyUI 应用程序。
 
-1. **主机绑定检查：**确保 ComfyUI 使用 `--listen` 参数运行，以绑定到 `0.0.0.0`。
-2. **防火墙检查：**如果主机防火墙（UFW）处于活动状态，请确保允许端口 8188（`sudo ufw allow 8188/tcp`）。
-3. **Linux 原生 Docker：**如果不使用 Docker Desktop，启动 Open WebUI 容器时，请在 `docker run` 命令中添加 `--add-host=host.docker.internal:host-gateway` 来映射主机网关。
+1. **主机绑定检查：** 确保 ComfyUI 使用 `--listen` 参数运行，以绑定到 `0.0.0.0`。
+2. **防火墙检查：** 如果主机防火墙（UFW）处于活动状态，请确保允许端口 8188（`sudo ufw allow 8188/tcp`）。
+3. **Linux 原生 Docker：** 如果不使用 Docker Desktop，启动 Open WebUI 容器时，请在 `docker run` 命令中添加 `--add-host=host.docker.internal:host-gateway` 来映射主机网关。
 
 一个 ComfyUI 连接包含一个用于生成图像的工作流和一个用于编辑图像的工作流。在连接的**功能**下，上传生成工作流后即可使用**生成**，上传编辑工作流后即可使用**编辑**。
 
@@ -39,20 +39,20 @@ ComfyUI 是一个功能强大、基于节点的模块化 Stable Diffusion 图形
 2. 添加一个连接，并将**连接类型**设为 **ComfyUI**。
 3. 在 **URL** 中输入正在运行的 ComfyUI 实例地址（例如 `http://host.docker.internal:8188/`），然后点击旁边的验证图标。此时应显示成功消息。Open WebUI 还会打开到此地址 `/ws` 的 WebSocket，因此 ComfyUI 前的任何代理都必须传递 WebSocket 升级请求。
 4. 如果你的 ComfyUI 实例需要 API 密钥，请在密钥字段中输入。
-5. **从 ComfyUI 导出工作流。**在 ComfyUI 界面中，点击左上角的 ComfyUI 徽标，然后点击**设置**。搜索并开启 **“Dev Mode”**选项，其说明为 **“Enable dev mode options (API save, etc.)”**。
+5. **从 ComfyUI 导出工作流。** 在 ComfyUI 界面中，点击左上角的 ComfyUI 徽标，然后点击**设置**。搜索并开启 **“Dev Mode”** 选项，其说明为 **“Enable dev mode options (API save, etc.)”**。
 
     ![ComfyUI 设置的屏幕截图，其中突出显示了“Dev Mode”开关。](/images/image-generation-and-editing/comfyui-dev-mode.png)
 
-    加载你要使用的**图像生成**工作流，然后点击 ComfyUI 徽标，在 **File** 子菜单中点击 **“Export (API)”**按钮，为文件命名并下载。
+    加载你要使用的**图像生成**工作流，然后点击 ComfyUI 徽标，在 **File** 子菜单中点击 **“Export (API)”** 按钮，为文件命名并下载。
 
     ![ComfyUI 文件菜单中“Export (API)”条目的屏幕截图。](/images/image-generation-and-editing/comfyui-save-api-format.png)
 
-6. **上传工作流。**在 Open WebUI 中，点击**生成工作流**部分的**上传**，选择刚下载的 JSON 文件。
+6. **上传工作流。** 在 Open WebUI 中，点击**生成工作流**部分的**上传**，选择刚下载的 JSON 文件。
 
-7. **映射工作流节点。**导入工作流后，将工作流中的节点 ID 映射到 Open WebUI 中的对应字段。每个参数有两个字段：
+7. **映射工作流节点。** 导入工作流后，将工作流中的节点 ID 映射到 Open WebUI 中的对应字段。每个参数有两个字段：
 
-    - **键（左侧字段）：**工作流中的输入参数名称（例如 `text`、`ckpt_name`、`seed`）
-    - **节点 ID（右侧字段）：**包含此输入的节点 ID，多个 ID 以逗号分隔
+    - **键（左侧字段）：** 工作流中的输入参数名称（例如 `text`、`ckpt_name`、`seed`）
+    - **节点 ID（右侧字段）：** 包含此输入的节点 ID，多个 ID 以逗号分隔
 
     界面显示六个可配置的图像生成参数：
 

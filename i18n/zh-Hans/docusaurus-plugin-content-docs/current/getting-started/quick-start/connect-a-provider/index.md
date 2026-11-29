@@ -32,7 +32,7 @@ flowchart LR
 1. **你在 Open WebUI 中输入消息**
 2. Open WebUI 将消息发送到你的服务提供方 API 端点
 3. 服务提供方使用所选模型运行推理
-4. 令牌实时**流式返回** Open WebUI
+4. Token 实时**流式返回** Open WebUI
 5. 你在聊天界面中看到响应
 
 :::tip
@@ -54,25 +54,25 @@ flowchart LR
 
 ## 选择正确的连接设置 {#choose-the-right-connection-settings}
 
-大多数服务提供方只需 URL 和 API 密钥即可工作。少数服务提供方需要在连接对话框中额外选择一项，以便 Open WebUI 了解另一端的服务类型。在**管理员设置（Admin Settings）> 连接（Connections）**中，将 Ollama 服务器添加到**管理 Ollama API 连接（Manage Ollama API Connections）**下，将其他所有服务添加到**管理 OpenAI API 连接（Manage OpenAI API Connections）**下，然后使用下表查看你的服务提供方需要哪些设置。
+大多数服务提供方只需 URL 和 API 密钥即可工作。少数服务提供方需要在连接对话框中额外选择一项，以便 Open WebUI 了解另一端的服务类型。在**管理员设置（Admin Settings）> 连接（Connections）** 中，将 Ollama 服务器添加到**管理 Ollama API 连接（Manage Ollama API Connections）** 下，将其他所有服务添加到**管理 OpenAI API 连接（Manage OpenAI API Connections）** 下，然后使用下表查看你的服务提供方需要哪些设置。
 
 ![已填写 URL 和 API 密钥的“添加连接”对话框](/images/getting-started/quick-start/connection-dialog.png)
 
 | 连接对象 | 添加位置 | 需要更改的设置 |
 |---|---|---|
 | **Ollama** | Ollama 连接 | 仅需 URL。Open WebUI 会自行识别 Ollama。请参阅[从 Ollama 开始](/getting-started/quick-start/connect-a-provider/starting-with-ollama)。 |
-| **OpenAI、Anthropic、Gemini、Mistral、Groq、xAI 和其他 OpenAI 格式服务器** | OpenAI 连接 | URL 和 API 密钥。将**提供方（Provider）**保留为**默认（Default）**。 |
+| **OpenAI、Anthropic、Gemini、Mistral、Groq、xAI 和其他 OpenAI 格式服务器** | OpenAI 连接 | URL 和 API 密钥。将**提供方（Provider）** 保留为**默认（Default）**。 |
 | **OpenRouter 和 vLLM** | OpenAI 连接 | URL 和 API 密钥，然后选择**高级（Advanced）> 提供方（Provider）> OpenRouter** 或 **vLLM**，这会将已保存的推理内容发送回模型。 |
 | **DeepSeek（托管 API）** | OpenAI 连接 | URL 和 API 密钥，然后选择**高级（Advanced）> 提供方（Provider）> llama.cpp**。DeepSeek 的思考模式需要在每次工具调用轮次中回传此前的推理内容，而 llama.cpp 设置会执行此操作。 |
-| **Azure OpenAI** | OpenAI 连接 | **提供方（Provider）> Azure OpenAI**、一个 **API 版本（API Version）**，以及在**模型 ID（Model IDs）**下填写你的部署名称。对于看起来像 Azure 的 URL，Open WebUI 也会自动切换到 Azure 模式。 |
+| **Azure OpenAI** | OpenAI 连接 | **提供方（Provider）> Azure OpenAI**、一个 **API 版本（API Version）**，以及在**模型 ID（Model IDs）** 下填写你的部署名称。对于看起来像 Azure 的 URL，Open WebUI 也会自动切换到 Azure 模式。 |
 | **llama.cpp 服务器** | OpenAI 连接 | 选择**提供方（Provider）> llama.cpp**，以便从 Open WebUI 管理模型。请参阅[从 llama.cpp 开始](/getting-started/quick-start/connect-a-provider/starting-with-llama-cpp)。 |
 | **LM Studio** | OpenAI 连接 | 选择**提供方（Provider）> LM Studio**，以便从 Open WebUI 管理模型。 |
 | **LiteLLM 代理** | OpenAI 连接 | 选择**提供方（Provider）> LiteLLM**，它会将到达 Open WebUI 自身 Anthropic Messages 端点的请求直接传递给 LiteLLM。 |
 | **提供 Responses API 的服务提供方** | OpenAI 连接 | **API 类型（API Type）> Responses**。请参阅 [Open Responses](/getting-started/quick-start/connect-a-provider/starting-with-open-responses)。 |
 
-**提供方（Provider）**设置指定 Open WebUI 发送的请求格式。llama.cpp 选项使用这个名称，是因为 llama.cpp 引入了该格式；任何支持该格式的服务器都可以使用此选项，包括 DeepSeek 的托管 API。**默认（Default）**发送普通 OpenAI 格式，所有 OpenAI 兼容服务器都接受该格式。[提供方设置](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#the-provider-setting)一节列出了每个选项启用的所有功能，[如何回传推理内容](/features/chat-conversations/chat-features/reasoning-models#how-reasoning-is-sent-back)则说明了各服务提供方在哪个字段中回传推理内容。
+**提供方（Provider）** 设置指定 Open WebUI 发送的请求格式。llama.cpp 选项使用这个名称，是因为 llama.cpp 引入了该格式；任何支持该格式的服务器都可以使用此选项，包括 DeepSeek 的托管 API。**默认（Default）** 发送普通 OpenAI 格式，所有 OpenAI 兼容服务器都接受该格式。[提供方设置](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#the-provider-setting)一节列出了每个选项启用的所有功能，[如何回传推理内容](/features/chat-conversations/chat-features/reasoning-models#how-reasoning-is-sent-back)则说明了各服务提供方在哪个字段中回传推理内容。
 
-要更改此设置，请打开**管理员设置（Admin Settings）> 连接（Connections）**，点击连接旁边的齿轮图标（新连接则点击 **+**），展开**高级（Advanced）**，然后从**提供方（Provider）**中选择选项。保存对话框和连接列表。此下拉菜单仅显示在 OpenAI 连接上。
+要更改此设置，请打开**管理员设置（Admin Settings）> 连接（Connections）**，点击连接旁边的齿轮图标（新连接则点击 **+**），展开**高级（Advanced）**，然后从**提供方（Provider）** 中选择选项。保存对话框和连接列表。此下拉菜单仅显示在 OpenAI 连接上。
 
 ![连接的高级设置区域，其中提供方设为 llama.cpp](/images/getting-started/quick-start/connection-provider-setting.png)
 
@@ -80,7 +80,7 @@ flowchart LR
 
 | 设置 | 作用 |
 |---|---|
-| **连接类型（Connection Type）** | 将连接标记为**本地（Local）**或**外部（External）**。模型选择器使用该标记进行本地和外部筛选。 |
+| **连接类型（Connection Type）** | 将连接标记为**本地（Local）** 或**外部（External）**。模型选择器使用该标记进行本地和外部筛选。 |
 | **身份验证（Auth）** | **Bearer** 发送你的 API 密钥。**None** 在没有密钥的情况下调用服务器。**Session**、**OAuth** 和 **Entra ID** 转发已登录用户的凭据或 Azure 身份。 |
 | **API 类型（API Type）** | 默认为 **Chat Completions**。**Responses** 将连接切换到 Responses API；输入 `api.openai.com` URL 时会自动选择它。 |
 | **转发 Cookie（Forward cookies）** | 将 Open WebUI 请求的 Cookie 继续发送到此服务器。 |
@@ -127,4 +127,4 @@ flowchart LR
 
 ## 需要连接智能体？ {#looking-for-agents}
 
-如果你要连接自主 AI 智能体（具有终端访问、文件操作、Web 搜索等功能），而不是普通模型服务提供方，请参阅[**连接智能体**](/getting-started/quick-start/connect-an-agent)。
+如果你要连接自主 AI 智能体（具有终端访问、文件操作、联网搜索等功能），而不是普通模型服务提供方，请参阅[**连接智能体**](/getting-started/quick-start/connect-an-agent)。

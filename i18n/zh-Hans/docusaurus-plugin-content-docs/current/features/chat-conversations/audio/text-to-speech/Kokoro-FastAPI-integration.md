@@ -11,16 +11,16 @@ title: "使用 Docker 运行 Kokoro-FastAPI"
 
 ## 什么是 `Kokoro-FastAPI`？ {#what-is-kokoro-fastapi}
 
-[Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) 是 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) 文本转语音模型的 Docker 化 FastAPI 封装，实现了 OpenAI API 终结点规范。它提供高性能文本转语音，生成速度令人印象深刻。
+[Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) 是 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) 文本转语音模型的 Docker 化 FastAPI 封装，实现了 OpenAI API 端点规范。它提供高性能文本转语音，生成速度令人印象深刻。
 
 ## 主要功能 {#key-features}
 
-- 兼容 OpenAI 的 Speech 终结点，支持内联语音组合
+- 兼容 OpenAI 的 Speech 端点，支持内联语音组合
 - NVIDIA GPU 加速或 CPU Onnx 推理
 - 支持流式传输和可变分块
 - 支持多种音频格式（`.mp3`、`.wav`、`.opus`、`.flac`、`.aac`、`.pcm`）
 - 在 localhost:8880/web 提供集成 Web 界面（或在仓库中通过额外容器提供 Gradio 界面）
-- 提供用于转换和生成的音素终结点
+- 提供用于转换和生成的音素端点
 
 ## 语音 {#voices}
 

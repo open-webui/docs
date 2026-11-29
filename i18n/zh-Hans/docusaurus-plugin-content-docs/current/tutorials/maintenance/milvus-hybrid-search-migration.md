@@ -14,7 +14,7 @@ Open WebUI 在 Milvus 2.5 及更高版本上使用原生混合搜索。来自旧
 - 当 [`ENABLE_DB_MIGRATIONS`](/reference/env-configuration#enable_db_migrations) 开启（默认设置）时，迁移会运行。在低于 2.5 的 Milvus 上会跳过迁移，混合搜索继续按原有方式工作。Milvus 达到 2.5 后，复制会在 Open WebUI 首次启动时运行，因此同样需要在此次启动前备份并规划停机时间。
 - **迁移完成之前，Open WebUI 不会处理请求。**
 - 迁移开始时，日志会显示 `Migrating N Milvus collections to native hybrid search.`；完成时会显示 `Migrated N Milvus collections to native hybrid search.`。期间不会记录其他日志，因此请使用下面的[监控脚本](#monitoring-progress)跟踪进度。
-- **迁移期间请勿重启 Open WebUI。**中断的运行会在下次启动时丢弃不完整的副本，并从头开始。
+- **迁移期间请勿重启 Open WebUI。** 中断的运行会在下次启动时丢弃不完整的副本，并从头开始。
 - 只有在所有副本都成功完成后，才会删除原始集合。如果某个副本失败，日志会显示 `Milvus migration to native hybrid search failed, all collections are kept unchanged.`，Open WebUI 将继续使用原始集合。
 - 如果运行多个 Open WebUI 实例，请仅启动一个实例进行升级，并在出现 `Migrated` 日志行后再启动其他实例。
 - 迁移完成后，只要在**设置 > 文档**（管理员部分）中启用**混合搜索（Hybrid Search）**，Milvus 就会自行运行混合搜索。启用**丰富混合搜索文本（Enrich Hybrid Search Text）**（或 [`ENABLE_RAG_HYBRID_SEARCH_ENRICHED_TEXTS`](/reference/env-configuration#enable_rag_hybrid_search_enriched_texts)）会继续使用 Open WebUI 自身的关键词搜索。

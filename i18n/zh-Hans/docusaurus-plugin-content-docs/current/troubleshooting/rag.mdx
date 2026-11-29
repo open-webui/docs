@@ -16,7 +16,7 @@ description: "诊断 Open WebUI 中文档答案缺失、上传失败、上下文
 RAG 性能在很大程度上取决于模型配置。默认设置较为保守，可在各种环境中工作，但根据具体部署进行调优会获得更好的效果。以下所有设置均在 **设置 > 文档**（管理员区域）中配置。
 
 :::tip 智能体检索：启用 kb_exec
-如果模型使用**原生函数调用**，请设置 [`ENABLE_KB_EXEC=True`](/reference/env-configuration#enable_kb_exec)，以显著改善知识库体验。它为模型提供面向知识的文件系统式接口（`ls`、`tree`、`grep`、`cat`、按行读取），能力较强的模型通常能更可靠地串联这些操作，而不是使用单独的搜索工具。此设置在旧版模式下无效。请参阅[文件系统式访问](/features/workspace/knowledge#filesystem-style-access-kb_exec)。
+如果模型使用**原生函数调用**，请设置 [`ENABLE_KB_EXEC=True`](/reference/env-configuration#enable_kb_exec)，以显著改善知识库体验。它为模型提供面向知识的文件系统式接口（`ls`、`tree`、`grep`、`cat`、按行读取），相比各个独立的搜索工具，能力较强的模型能更可靠地串联使用这些操作。此设置在旧版模式下无效。请参阅[文件系统式访问](/features/workspace/knowledge#filesystem-style-access-kb_exec)。
 :::
 
 ### 上下文受限的本地模型（≤ 8K token） {#local-models-with-constrained-context--8k-tokens}
@@ -88,7 +88,7 @@ RAG 性能在很大程度上取决于模型配置。默认设置较为保守，�
 
 这是最常见的问题，通常由内容导入过程中的问题引起。模型产生幻觉并非因为模型本身有误，而是因为它一开始就没有获得正确的内容。
 
-**解决方法：**检查内容提取设置。
+**解决方法：** 检查内容提取设置。
 
 - 导航至：**设置 > 文档**（管理员区域）。
 - 确保使用可靠的内容提取引擎，例如：
@@ -129,7 +129,7 @@ Open WebUI 默认面向上下文窗口有限的模型。例如，Ollama 会根�
 
 默认情况下，在显存小于 24 GiB 的 GPU 上，Ollama 托管的模型使用 4096 token 的上下文窗口（Ollama 根据可用显存选择默认值：小于 24 GiB 时为 4096，24 到 48 GiB 时为 32768，48 GiB 及以上时为 262144）。这意味着实际只会使用检索数据中的一小部分。
 
-**为什么网络搜索尤其需要更大的上下文窗口：**
+**为什么联网搜索尤其需要更大的上下文窗口：**
 网页对小上下文窗口尤其具有挑战性，因为其内容远多于一般文档。单个网页通常包括：
 - 主要内容（你真正需要的信息）
 - 导航菜单、页眉和页脚
@@ -148,13 +148,13 @@ Open WebUI 默认面向上下文窗口有限的模型。例如，Ollama 会根�
 
 - **对于 OpenAI 及其他集成模型**：这些模型通常有各自的上下文限制，无法通过 Open WebUI 设置修改。请确保使用上下文长度足够的模型。
 
-在较小 GPU 上，Ollama 默认的 4096 token 是网络搜索的重要限制因素。为了获得更好的网页 RAG 效果，请至少使用 8192 token；对于复杂网页，16384+ 更为理想。
+在较小 GPU 上，Ollama 默认的 4096 token 是联网搜索的重要限制因素。为了获得更好的网页 RAG 效果，请至少使用 8192 token；对于复杂网页，16384+ 更为理想。
 
-**替代方案：**使用上下文容量更大的外部 LLM（例如具有 8k+ 上下文的 GPT-5.6、Claude、Gemini）。将结果与大上下文模型进行比较，是判断 token 上限是否构成瓶颈的好方法。
+**替代方案：** 使用上下文容量更大的外部 LLM（例如具有 8k+ 上下文的 GPT-5.6、Claude、Gemini）。将结果与大上下文模型进行比较，是判断 token 上限是否构成瓶颈的好方法。
 
 :::tip
 
-对于生产环境中的网络搜索和复杂文档分析，请使用支持 8192+ token 上下文的模型。
+对于生产环境中的联网搜索和复杂文档分析，请使用支持 8192+ token 上下文的模型。
 
 :::
 
@@ -199,16 +199,16 @@ Open WebUI 默认面向上下文窗口有限的模型。例如，Ollama 会根�
 
 Open WebUI 实施了多种限制，以确保系统稳定并防止滥用。了解这些限制如何应用于不同的上传方式非常重要：
 
-*   **聊天上传：**受全局文件大小和数量限制。
-    *   **最大文件大小：**由 `RAG_FILE_MAX_SIZE` 控制（默认：无限制）。可在 **设置 > 文档 > 文件 > 最大上传大小**（管理员区域）中配置。
+*   **聊天上传：** 受全局文件大小和数量限制。
+    *   **最大文件大小：** 由 `RAG_FILE_MAX_SIZE` 控制（默认：无限制）。可在 **设置 > 文档 > 文件 > 最大上传大小**（管理员区域）中配置。
     *   **Office 和 EPUB 文档**还会根据其所含内容进行额外检查，因为这些格式属于归档文件。如果解压后的内容远大于文件本身，即使文件很小，也会因解压后归档过大而被拒绝。正常文档很少触发此限制；触发的文档要么已损坏，要么就是旨在耗尽打开它的设备的内存。
-    *   **最大文件数量：**由 `RAG_FILE_MAX_COUNT` 控制（默认：无限制）。可在 **设置 > 文档 > 文件 > 最大上传数量**（管理员区域）中配置。
-    *   **允许的文件扩展名：**由 `RAG_ALLOWED_FILE_EXTENSIONS` 控制（默认：全部）。可在 **设置 > 文档 > 文件 > 允许的文件扩展名**（管理员区域）中配置。
-*   **文件夹上传：**受 `FOLDER_MAX_FILE_COUNT` [环境变量](/reference/env-configuration/#folder_max_file_count)限制（默认无限制；仅浏览器强制执行）。此限制适用于直接与文件夹关联的文件数量。
+    *   **最大文件数量：** 由 `RAG_FILE_MAX_COUNT` 控制（默认：无限制）。可在 **设置 > 文档 > 文件 > 最大上传数量**（管理员区域）中配置。
+    *   **允许的文件扩展名：** 由 `RAG_ALLOWED_FILE_EXTENSIONS` 控制（默认：全部）。可在 **设置 > 文档 > 文件 > 允许的文件扩展名**（管理员区域）中配置。
+*   **文件夹上传：** 受 `FOLDER_MAX_FILE_COUNT` [环境变量](/reference/env-configuration/#folder_max_file_count)限制（默认无限制；仅浏览器强制执行）。此限制适用于直接与文件夹关联的文件数量。
 *   **知识库上传：**
-    *   **文件限制：**受 `RAG_FILE_MAX_SIZE` 和知识库[文件限制](/features/workspace/knowledge#file-limits)约束。
-    *   **向量索引：**默认情况下，Open WebUI 会在文件添加到知识库时为其建立索引。**设置 > 文档**（管理员区域）中的**绕过嵌入和检索**会同时跳过聊天上传文件和知识库新增文件的向量索引。Open WebUI 仍会从上传的文档中提取并存储文本。
-    *   **全文附件：**若要在保留索引的同时对单个附件使用全文，请点击聊天中的附件并开启**全文**。对于由文件组成的知识库，全文模式可以包含集合中每个文件提取出的文本。请根据模型的上下文预算检查合并后的文本量。
+    *   **文件限制：** 受 `RAG_FILE_MAX_SIZE` 和知识库[文件限制](/features/workspace/knowledge#file-limits)约束。
+    *   **向量索引：** 默认情况下，Open WebUI 会在文件添加到知识库时为其建立索引。**设置 > 文档**（管理员区域）中的**绕过嵌入和检索**会同时跳过聊天上传文件和知识库新增文件的向量索引。Open WebUI 仍会从上传的文档中提取并存储文本。
+    *   **全文附件：** 若要在保留索引的同时对单个附件使用全文，请点击聊天中的附件并开启**全文**。对于由文件组成的知识库，全文模式可以包含集合中每个文件提取出的文本。请根据模型的上下文预算检查合并后的文本量。
 
 :::info
 通过分离这些限制，管理员可以更好地管理不同功能的资源使用。例如，你可能希望允许在精选知识库中上传较大的文件，同时限制临时文件夹上传中的文件数量。
@@ -385,9 +385,9 @@ aiohttp.client_exceptions.ClientResponseError: 429, message='Too Many Requests',
 
 **问题**：默认的“pypdf”内容提取器可能难以处理某些 PDF 格式，尤其是主要包含图像内容的 PDF。
 
-默认提取器只读取每页的文本层。**PDF 提取图像（OCR）**默认关闭，因此扫描页不会产生文本。如果每页都为空，上传将失败并显示 `The content provided is empty. Please ensure that there is text or data present before proceeding.`。如果至少一页包含文本，则上传成功，扫描页会在没有任何错误提示的情况下从搜索结果中缺失。
+默认提取器只读取每页的文本层。**PDF 提取图像（OCR）** 默认关闭，因此扫描页不会产生文本。如果每页都为空，上传将失败并显示 `The content provided is empty. Please ensure that there is text or data present before proceeding.`。如果至少一页包含文本，则上传成功，扫描页会在没有任何错误提示的情况下从搜索结果中缺失。
 
-开启 **PDF 提取图像（OCR）**后，默认提取器无法解码的图像将被跳过，服务器日志会显示 `Skipping unreadable PDF image`，随后显示图像名称和错误。文件的其余部分仍会被处理。对于遇到此问题的扫描 PDF，请改用自带 OCR 的内容提取引擎。
+开启 **PDF 提取图像（OCR）** 后，默认提取器无法解码的图像将被跳过，服务器日志会显示 `Skipping unreadable PDF image`，随后显示图像名称和错误。文件的其余部分仍会被处理。对于遇到此问题的扫描 PDF，请改用自带 OCR 的内容提取引擎。
 
 **解决方法：**
 
@@ -424,7 +424,7 @@ INFO:     Waiting for child process [pid]
 INFO:     Child process [pid] died
 ```
 
-**解决方法：**设置 `UVICORN_WORKERS=1`，并通过副本进行扩展。如果使用多个副本，请弃用嵌入式 ChromaDB：
+**解决方法：** 设置 `UVICORN_WORKERS=1`，并通过副本进行扩展。如果使用多个副本，请弃用嵌入式 ChromaDB：
 - 将 [`VECTOR_DB`](/reference/env-configuration#vector_db) 设置为 `pgvector`、`mariadb-vector`、`milvus` 或 `qdrant`
 - 或者将 ChromaDB 作为独立的 HTTP 服务器运行，并设置 [`CHROMA_HTTP_HOST`](/reference/env-configuration#chroma_http_host) / [`CHROMA_HTTP_PORT`](/reference/env-configuration#chroma_http_port)
 
@@ -455,7 +455,7 @@ INFO:     Child process [pid] died
 关键要点：在原生模式下，模型无论如何都必须使用其知识工具。附加知识只会限制可搜索的*范围*；[范围化访问](/features/workspace/knowledge#scoped-access-keeps-things-organized)列出了所有算作已附加的内容。
 
 :::tip 在原生模式下阻止知识库访问
-如果要阻止模型在原生模式下访问**任何**知识库，无需完全禁用内置工具。只需在 **设置 > 模型 > 编辑 > 内置工具**（管理员区域）（自己的模型则在 **工作区 > 模型**）中禁用**知识库**类别。这会移除所有知识相关工具，同时保留其他内置工具（网络搜索、记忆、笔记等）。完整类别列表见[精细的内置工具类别](/features/extensibility/plugin/tools#granular-builtin-tool-categories-per-model)。
+如果要阻止模型在原生模式下访问**任何**知识库，无需完全禁用内置工具。只需在 **设置 > 模型 > 编辑 > 内置工具**（管理员区域）（自己的模型则在 **工作区 > 模型**）中禁用**知识库**类别。这会移除所有知识相关工具，同时保留其他内置工具（联网搜索、记忆、笔记等）。完整类别列表见[精细的内置工具类别](/features/extensibility/plugin/tools#granular-builtin-tool-categories-per-model)。
 :::
 
 ![模型编辑器中的内置工具类别](/images/features/plugin/tools/builtin_tools.png)
@@ -505,7 +505,7 @@ Open WebUI 使用**智能体 RAG**，由模型决定何时以及如何搜索知�
 
 若要附加自己网络中的页面，例如内联网 Wiki 或同一主机上的服务，请设置 [`ENABLE_LOCAL_WEB_FETCH=True`](../reference/env-configuration.mdx#enable_local_web_fetch)（旧名称 `ENABLE_RAG_LOCAL_WEB_FETCH` 仍然有效）并重启。此后，每个可以聊天的用户都能让服务器请求内部地址，因此只有在信任所有这些用户时才应开启。无论如何，过滤列表及其中的元数据端点仍会被阻止。
 
-YouTube 附件是视频的字幕文本，因此没有可用字幕的视频完全无法附加。如果消息指出 YouTube 阻止了来自你服务器地址的请求（云服务提供方地址段较常见），请通过 [`YOUTUBE_LOADER_PROXY_URL`](../reference/env-configuration.mdx#youtube_loader_proxy_url) 路由请求。如果存在字幕，但没有所请求语言的字幕，请将你的语言添加到 [`YOUTUBE_LOADER_LANGUAGE`](../reference/env-configuration.mdx#youtube_loader_language)。此时的消息为 `No transcript found for the YouTube video <id> in these languages: <list>.`。请在 **设置 > 网络搜索**（管理员区域）下的 **Youtube Language** 中设置该列表，使用以逗号分隔的语言代码，例如 `de,fr`。环境变量中不要包含空格，因为只有管理员字段会去除空格。Open WebUI 按顺序尝试这些语言，并在缺少 `en` 时将其追加到末尾，因此 `de,fr` 会依次尝试德语、法语和英语。对于每种语言，手动创建的字幕优先于自动生成的字幕。上传者关闭字幕、年龄限制和视频不可用的情况无法绕过。
+YouTube 附件是视频的字幕文本，因此没有可用字幕的视频完全无法附加。如果消息指出 YouTube 阻止了来自你服务器地址的请求（云服务提供方地址段较常见），请通过 [`YOUTUBE_LOADER_PROXY_URL`](../reference/env-configuration.mdx#youtube_loader_proxy_url) 路由请求。如果存在字幕，但没有所请求语言的字幕，请将你的语言添加到 [`YOUTUBE_LOADER_LANGUAGE`](../reference/env-configuration.mdx#youtube_loader_language)。此时的消息为 `No transcript found for the YouTube video <id> in these languages: <list>.`。请在 **设置 > 联网搜索**（管理员区域）下的 **Youtube Language** 中设置该列表，使用以逗号分隔的语言代码，例如 `de,fr`。环境变量中不要包含空格，因为只有管理员字段会去除空格。Open WebUI 按顺序尝试这些语言，并在缺少 `en` 时将其追加到末尾，因此 `de,fr` 会依次尝试德语、法语和英语。对于每种语言，手动创建的字幕优先于自动生成的字幕。上传者关闭字幕、年龄限制和视频不可用的情况无法绕过。
 
 ### 15. 附加单个文件时未返回来源 {#15-attaching-a-single-file-returns-no-sources}
 

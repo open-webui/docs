@@ -15,7 +15,7 @@ title: "OpenAPI 工具服务器"
 :::
 
 :::tip 官方示例
-[oikb](/ecosystem/knowledge-base-sync) 同步守护进程是一个现成的 OpenAPI 工具服务器。运行它并将其 URL 添加到**设置 → 集成（Settings → Integrations）**后，模型即可在聊天中触发知识库同步并检查同步状态。请参阅[让模型触发同步](/ecosystem/knowledge-base-sync/daemon#let-the-model-trigger-syncs)。
+[oikb](/ecosystem/knowledge-base-sync) 同步守护进程是一个现成的 OpenAPI 工具服务器。运行它并将其 URL 添加到**设置 → 集成（Settings → Integrations）** 后，模型即可在聊天中触发知识库同步并检查同步状态。请参阅[让模型触发同步](/ecosystem/knowledge-base-sync/daemon#let-the-model-trigger-syncs)。
 :::
 
 ## 为什么选择 OpenAPI？ {#why-openapi}
@@ -35,7 +35,7 @@ title: "OpenAPI 工具服务器"
 虽然 OpenAPI 工具可以有力地扩展 Open WebUI 的外部服务能力，但与原生 Python 工具相比，它们存在一些限制：
 
 - **仅支持单向事件**：OpenAPI 工具可以通过 REST 端点发出状态更新、通知和其他[单向事件](/features/extensibility/plugin/development/events#external-tool-events)。Open WebUI 会传递 `X-OpenWebUI-Chat-Id` 和 `X-OpenWebUI-Message-Id` 请求头来支持这一功能，但前提是启用 [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers)，而该配置默认关闭。不过，交互式事件（用户输入提示、确认）仅适用于原生 Python 工具。
-- **不支持流式输出**：工具响应以完整结果返回，而不是逐令牌流式返回。
+- **不支持流式输出**：工具响应以完整结果返回，而不是逐 Token 流式返回。
 
 如果需要交互式界面反馈（确认、用户输入提示），请考虑将工具实现为[原生 Python 工具](/features/extensibility/plugin/tools/development)。
 

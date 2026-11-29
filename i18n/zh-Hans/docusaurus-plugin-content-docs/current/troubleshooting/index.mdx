@@ -9,7 +9,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 # 故障排除
 
 <ThemedImage
-  alt="故障排除：一排方块中有一个不在队列中"
+  alt="故障排除：一排方块中有一个错位"
   sources={{
     light: useBaseUrl('/images/banners/troubleshooting-light.svg'),
     dark: useBaseUrl('/images/banners/troubleshooting-dark.svg'),
@@ -25,7 +25,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 | :--- | :--- |
 | 空 `"{}"` 响应、Markdown 乱码、控制台中的 CORS 错误 | [连接错误 → HTTPS/CORS/WebSocket](/troubleshooting/connection-error#https-tls-cors--websocket-issues) |
 | `WebSocket connection failed: 403` 或聊天卡住 | [连接错误 → WebSocket](/troubleshooting/connection-error#websocket-troubleshooting) |
-| 助手回复随机为空白，启用工具后更严重 | [连接错误 → 工具调用时回复为空白](/troubleshooting/connection-error#blank-replies-when-the-model-uses-a-tool) |
+| 助手回复随机出现空白，启用工具后更严重 | [连接错误 → 工具调用时回复为空白](/troubleshooting/connection-error#blank-replies-when-the-model-uses-a-tool) |
 | 无法从 Open WebUI 连接到 Ollama | [连接错误 → Ollama](/troubleshooting/connection-error#connection-to-ollama-server) |
 | `registry.ollama.ai/library/<model> does not support tools` | [连接错误 → Ollama 工具错误](/troubleshooting/connection-error#ollama-does-not-support-tools) |
 | 模型列表加载时间过长 / `/api/models` 返回 `500` | [连接错误 → 模型列表加载](/troubleshooting/connection-error#model-list-loading-issues-slow-ui--unreachable-endpoints) |
@@ -56,10 +56,10 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 | 实时语音通话失败（`Voice connection failed`、`Provider rejected voice configuration`） | [语音模式 → 故障排除](/features/chat-conversations/chat-features/voice-mode#troubleshooting) |
 | 图片未生成、ComfyUI 工作流错误 | [图片生成](/troubleshooting/image-generation) |
 | 聊天中的图片显示“Image unavailable” | [图片生成 → 一般问题](/troubleshooting/image-generation#general-issues) |
-| 网页搜索返回空内容或代理错误 | [网页搜索](/troubleshooting/web-search) |
+| 联网搜索返回空内容或代理错误 | [联网搜索](/troubleshooting/web-search) |
 | 性能缓慢、内存占用高、OOM 崩溃 | [性能与内存](/troubleshooting/performance) |
 | 编辑模型/知识库权限时容器被 OOM 终止（SQLite） | [性能与内存 → SQLite 内存占用](/troubleshooting/performance#5-sqlite-memory-footprint-on-constrained-containers) |
-| “The prompt is too long”/ 上下文长度超限 | [上下文窗口 / 提示词过长](/troubleshooting/context-window) |
+| “The prompt is too long” / 上下文长度超限 | [上下文窗口 / 提示词过长](/troubleshooting/context-window) |
 | 忘记管理员密码 | [重置管理员密码](/troubleshooting/password-reset) |
 | 启动时出现 `no such table` 或 `table already exists` | [数据库迁移](/troubleshooting/manual-database-migration) |
 | `No space left on device` 或 `database or disk is full` | [启动 → No space left on device](/troubleshooting/startup#no-space-left-on-device) |
@@ -78,7 +78,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 | [音频](/troubleshooting/audio) | 语音转文字、文字转语音、麦克风访问、ElevenLabs |
 | [扩展与高可用](/troubleshooting/multi-replica) | 多副本、Redis、共享存储、数据库并发 |
 | [图片生成](/troubleshooting/image-generation) | OpenAI、ComfyUI、Automatic1111、Gemini |
-| [网页搜索](/troubleshooting/web-search) | 代理问题、SearXNG、空结果、超时 |
+| [联网搜索](/troubleshooting/web-search) | 代理问题、SearXNG、空结果、超时 |
 | [启动与 Docker 故障](/troubleshooting/startup) | 容器启动时卡住、Apple Silicon 模拟、离线模式嵌入失败、Windows 上缺少密钥 |
 | [重置管理员密码](/troubleshooting/password-reset) | Docker 和本地安装的密码重置 |
 | [数据库迁移](/troubleshooting/manual-database-migration) | 手动 Alembic 迁移、从失败的升级中恢复 |

@@ -89,7 +89,7 @@ Cloud Run 会设置 `PORT`；请将容器端口配置为 `8080`。Open WebUI 的
 gcloud run jobs execute openwebui-migrate --region REGION --wait
 ```
 
-**预期结果：**一个已完成的任务，执行成功并包含迁移日志。将服务最大实例数设为一并不能替代此任务：[Cloud Run 实例限制可能会暂时被超出](https://docs.cloud.google.com/run/docs/configuring/max-instances)。
+**预期结果：** 一个已完成的任务，执行成功并包含迁移日志。将服务最大实例数设为一并不能替代此任务：[Cloud Run 实例限制可能会暂时被超出](https://docs.cloud.google.com/run/docs/configuring/max-instances)。
 
 ## 4. 创建 Cloud Run 服务 {#4-create-the-cloud-run-service}
 
@@ -137,7 +137,7 @@ gcloud run services logs read openwebui --region REGION --limit=50
 
 ## 更新与恢复 {#updates-and-recovery}
 
-在不兼容的架构版本之间拆分流量并不安全。向某个修订版本发送零流量或将最小实例数设为零，并不能证明旧容器已停止。
+在不兼容的 schema 版本之间拆分流量并不安全。向某个修订版本发送零流量或将最小实例数设为零，并不能证明旧容器已停止。
 
 对于会更改架构的版本，请使用维护窗口，并遵循以下保守流程：
 

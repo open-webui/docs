@@ -22,7 +22,7 @@ Open WebUI 连接现有模型服务器或 API。示例不会安装 Ollama、Pipe
 
 两种路径都支持 Enterprise 许可证。用户数量本身不能决定副本数量；请根据并发聊天、文档处理和模型延迟确定容量。
 
-**按顺序执行步骤 1–5。**在步骤 3 中选择一种部署路径。许可、品牌定制、扩缩容和维护将在后面介绍。
+**按顺序执行步骤 1–5。** 在步骤 3 中选择一种部署路径。许可、品牌定制、扩缩容和维护将在后面介绍。
 
 ## 1. 检查集群 {#1-check-your-cluster}
 
@@ -36,7 +36,7 @@ helm repo add open-webui https://open-webui.github.io/helm-charts
 helm repo update
 ```
 
-**预期结果：**节点已就绪，并且 `openwebui` 命名空间存在。如果该命名空间已存在，请重复使用。
+**预期结果：** 节点已就绪，并且 `openwebui` 命名空间存在。如果该命名空间已存在，请重复使用。
 
 本指南固定使用 **chart 18.0.0** 和**应用 v0.13.0**。chart 版本与应用版本相互独立。更改版本前，请查阅[已发布的 chart](https://github.com/open-webui/helm-charts/tree/open-webui-18.0.0/charts/open-webui) 和[镜像参考](/getting-started/quick-start#image-variants)。
 
@@ -62,7 +62,7 @@ kubectl -n openwebui create secret generic openwebui-secrets \
   --from-env-file=secrets.env
 ```
 
-**预期结果：**Secret `openwebui-secrets` 已创建。Kubernetes Secret 需要适当的 RBAC 和静态加密。你的密钥 Operator 也可以创建同名的 Secret 和键。
+**预期结果：** Secret `openwebui-secrets` 已创建。Kubernetes Secret 需要适当的 RBAC 和静态加密。你的密钥 Operator 也可以创建同名的 Secret 和键。
 
 ### 保存共享 Helm 值 {#save-the-shared-helm-values}
 
@@ -308,7 +308,7 @@ kubectl -n openwebui rollout status deployment/openwebui --timeout=10m
 kubectl -n openwebui get pods,pvc,services
 ```
 
-**预期结果：**一个已就绪的应用 Pod。单副本路径还会有一个已绑定的 `openwebui` PVC。拉取镜像和首次下载模型可能需要几分钟。
+**预期结果：** 一个已就绪的应用 Pod。单副本路径还会有一个已绑定的 `openwebui` PVC。拉取镜像和首次下载模型可能需要几分钟。
 
 如果 Helm 超时，请检查 `helm status openwebui -n openwebui`、Pod 事件和日志。如果 release 已存在，请使用相同的引导参数通过 `helm upgrade` 重试。初始化成功前，不要增加副本。
 
@@ -356,10 +356,10 @@ metadata:
 
 ### 验证部署 {#verify-the-deployment}
 
-- **聊天：**登录，以流式方式生成模型响应，然后重新打开已保存的对话。
-- **持久化：**运行 `kubectl -n openwebui rollout restart deployment/openwebui`，等待滚动更新完成，必要时重启端口转发，并确认对话仍然存在。
-- **生产环境文档：**上传一份包含独特事实的小文档。确认索引完成，并且针对该事实提问能够检索到正确来源。检查上传的对象是否存在于存储桶中。
-- **多个副本：**将两个不同 Pod 分别转发到不同的本地端口，登录每个实例，并验证两者都能访问相同的已保存对话和上传文件。还要通过入口进行测试。在被替换的 Pod 上进行的流式传输可能需要重试。
+- **聊天：** 登录，以流式方式生成模型响应，然后重新打开已保存的对话。
+- **持久化：** 运行 `kubectl -n openwebui rollout restart deployment/openwebui`，等待滚动更新完成，必要时重启端口转发，并确认对话仍然存在。
+- **生产环境文档：** 上传一份包含独特事实的小文档。确认索引完成，并且针对该事实提问能够检索到正确来源。检查上传的对象是否存在于存储桶中。
+- **多个副本：** 将两个不同 Pod 分别转发到不同的本地端口，登录每个实例，并验证两者都能访问相同的已保存对话和上传文件。还要通过入口进行测试。在被替换的 Pod 上进行的流式传输可能需要重试。
 
 已就绪的 Pod 已连接其数据库和 Redis；模型 API、存储和许可需要执行上述检查。许多应用设置会在首次启动后持久保存，因此之后的环境变量变更可能不会覆盖它们。请参阅[配置持久化](/reference/env-configuration#important-note-on-configvar-environment-variables)。
 

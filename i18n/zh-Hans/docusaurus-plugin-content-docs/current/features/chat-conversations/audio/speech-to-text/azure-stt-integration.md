@@ -14,7 +14,7 @@ title: "Azure AI Speech 语音转文字"
 ## 前提条件 {#requirements}
 
 - 一个位于提供**快速转录**功能区域的 Azure Speech 资源（Microsoft 文档也将其称为语音 Foundry 资源）。并非每个区域都提供该功能：请查看 Microsoft [Speech 服务区域表](https://learn.microsoft.com/azure/ai-services/speech-service/regions?tabs=stt)中的 **Fast transcription** 列。
-- 资源密钥，可在 Azure 门户的**资源管理（Resource Management）** > **密钥和终结点（Keys and Endpoint）**中获取。两个密钥均可使用。
+- 资源密钥，可在 Azure 门户的**资源管理（Resource Management）** > **密钥和终结点（Keys and Endpoint）** 中获取。两个密钥均可使用。
 - 已安装并运行 Open WebUI
 
 :::caution Azure Government
@@ -25,7 +25,7 @@ Microsoft 将快速转录列为 Azure Government 不支持的功能，因此无�
 
 1. 点击你的**个人资料图标**（左下角）
 2. 选择**管理员面板（Admin Panel）**，然后选择**设置（Settings）**。设置会在窗口中打开。
-3. 在侧边栏的*工具（Tools）*分组中，选择**管理员（Admin）**下的**音频（Audio）**。*偏好设置（Preferences）*分组中的另一个**音频（Audio）**条目用于个人音频设置。在窄屏上这些标签会隐藏；可通过 `/?settings=admin:audio` 直接打开管理员音频设置。
+3. 在侧边栏的*工具（Tools）*分组中，选择**管理员（Admin）** 下的**音频（Audio）**。*偏好设置（Preferences）*分组中的另一个**音频（Audio）** 条目用于个人音频设置。在窄屏上这些标签会隐藏；可通过 `/?settings=admin:audio` 直接打开管理员音频设置。
 4. 配置以下内容：
 
 | 设置 | 值 |
@@ -45,24 +45,24 @@ Microsoft 将快速转录列为 Azure Government 不支持的功能，因此无�
 
 Azure 根据 Open WebUI 随每段录音发送的区域设置列表判断所使用的语言：
 
-- 设置**语言区域设置（Language Locales）**后，Azure 会将这些区域设置作为候选。Microsoft 指出，如果音频中没有使用其中任何一种语言，服务会尝试自行识别语言。
+- 设置**语言区域设置（Language Locales）** 后，Azure 会将这些区域设置作为候选。Microsoft 指出，如果音频中没有使用其中任何一种语言，服务会尝试自行识别语言。
 - 留空时，Open WebUI 会发送以下列表：`en-US`、`es-ES`、`es-MX`、`fr-FR`、`hi-IN`、`it-IT`、`de-DE`、`en-GB`、`en-IN`、`ja-JP`、`ko-KR`、`pt-BR` 和 `zh-CN`。
 
 Azure 会为每段录音识别一种主要语言。Microsoft 指出，使用数量较少且准确的候选区域设置可以提高检测效果，因此请仅列出用户实际使用的语言。有关 Azure 支持的区域设置，请参阅[语言和语音支持](https://learn.microsoft.com/azure/ai-services/speech-service/language-support?tabs=stt)。
 
 仅使用逗号分隔区域设置。Open WebUI 不会去除空格，因此 `en-US, de-DE` 会发送带前导空格的 `" de-DE"`。
 
-每位用户在**设置（Settings）** → **音频（Audio）**下设置的**语言（Language）**不会用于此引擎。只有管理员的**语言区域设置（Language Locales）**列表会发送到 Azure。
+每位用户在**设置（Settings）** → **音频（Audio）** 下设置的**语言（Language）** 不会用于此引擎。只有管理员的**语言区域设置（Language Locales）** 列表会发送到 Azure。
 
 ## 终结点 URL {#endpoint-url}
 
-默认情况下，Open WebUI 会将请求发送到根据 **Azure 区域（Azure Region）**构建的 `https://<region>.api.cognitive.microsoft.com`。**终结点 URL（Endpoint URL）**会替换该地址，Open WebUI 会在其后添加 `/speechtotext/transcriptions:transcribe?api-version=2024-11-15`。请仅输入协议和主机，不要包含路径。
+默认情况下，Open WebUI 会将请求发送到根据 **Azure 区域（Azure Region）** 构建的 `https://<region>.api.cognitive.microsoft.com`。**终结点 URL（Endpoint URL）** 会替换该地址，Open WebUI 会在其后添加 `/speechtotext/transcriptions:transcribe?api-version=2024-11-15`。请仅输入协议和主机，不要包含路径。
 
-你可以使用**密钥和终结点（Keys and Endpoint）**中资源自己的终结点，例如 `https://<resource-name>.cognitiveservices.azure.com`。Microsoft 的快速转录示例会在该地址上调用相同路径。请去掉 Azure 显示的末尾 `/`，因为 Open WebUI 会直接添加路径，保留末尾斜杠会导致出现两个斜杠。
+你可以使用**密钥和终结点（Keys and Endpoint）** 中资源自己的终结点，例如 `https://<resource-name>.cognitiveservices.azure.com`。Microsoft 的快速转录示例会在该地址上调用相同路径。请去掉 Azure 显示的末尾 `/`，因为 Open WebUI 会直接添加路径，保留末尾斜杠会导致出现两个斜杠。
 
 ## 最大说话人数 {#max-speakers}
 
-Open WebUI 始终要求 Azure 分离说话人（说话人分离，diarization），并将**最大说话人数（Max Speakers）**作为上限。Open WebUI 保留的文本是合并后的转录，不包含说话人标签。
+Open WebUI 始终要求 Azure 分离说话人（说话人分离，diarization），并将**最大说话人数（Max Speakers）** 作为上限。Open WebUI 保留的文本是合并后的转录，不包含说话人标签。
 
 ## 通过环境变量设置 {#environment-variables-setup}
 
@@ -92,7 +92,7 @@ services:
 | `AUDIO_STT_AZURE_MAX_SPEAKERS` | 说话人分离的数量上限 | 空，即使用 `3` |
 
 :::info 界面中保存的设置优先
-保存管理员**音频（Audio）**设置会存储该标签页中的每个字段，包括空字段；选择引擎也会触发保存。使用默认的 `ENABLE_PERSISTENT_CONFIG=true` 时，此后这些存储的值会优先于 `AUDIO_*` 环境变量。请参阅 [`ENABLE_PERSISTENT_CONFIG`](/reference/env-configuration#enable_persistent_config)。
+保存管理员**音频（Audio）** 设置会存储该标签页中的每个字段，包括空字段；选择引擎也会触发保存。使用默认的 `ENABLE_PERSISTENT_CONFIG=true` 时，此后这些存储的值会优先于 `AUDIO_*` 环境变量。请参阅 [`ENABLE_PERSISTENT_CONFIG`](/reference/env-configuration#enable_persistent_config)。
 :::
 
 ## 长录音 {#long-recordings}
@@ -106,20 +106,20 @@ services:
 1. 点击聊天输入框中的**麦克风图标**
 2. 说出你的消息
 3. 完成后点击对勾（**确认录音（Confirm recording）**）
-4. 你的语音会被转录并显示在消息框中；如果你的**音频（Audio）**设置中开启了**语音转录后立即自动发送（Instant Auto-Send After Voice Transcription）**，消息会立即发送
+4. 你的语音会被转录并显示在消息框中；如果你的**音频（Audio）** 设置中开启了**语音转录后立即自动发送（Instant Auto-Send After Voice Transcription）**，消息会立即发送
 
 ## 故障排除 {#troubleshooting}
 
 ### “Azure STT 需要 Azure API 密钥和区域”（Azure API key and region are required for Azure STT） {#azure-api-key-and-region-are-required-for-azure-stt}
 
-尚未保存 API 密钥。在 **API 密钥（API Key）**中输入你的 Speech 资源密钥（或设置 `AUDIO_STT_AZURE_API_KEY`），然后保存。
+尚未保存 API 密钥。在 **API 密钥（API Key）** 中输入你的 Speech 资源密钥（或设置 `AUDIO_STT_AZURE_API_KEY`），然后保存。
 
-### “外部错误：订阅密钥无效或 API 终结点错误，访问被拒绝”（External: Access denied due to invalid subscription key or wrong API endpoint） {#external-access-denied-due-to-invalid-subscription-key-or-wrong-api-endpoint}
+### “外部错误：订阅密钥无效或 API 端点错误，访问被拒绝”（External: Access denied due to invalid subscription key or wrong API endpoint） {#external-access-denied-due-to-invalid-subscription-key-or-wrong-api-endpoint}
 
 Azure 拒绝了密钥。请检查：
 
-1. 密钥是否从**密钥和终结点（Keys and Endpoint）**正确复制
-2. **Azure 区域（Azure Region）**是否为 Speech 资源所在区域
+1. 密钥是否从**密钥和终结点（Keys and Endpoint）** 正确复制
+2. **Azure 区域（Azure Region）** 是否为 Speech 资源所在区域
 3. 如果设置了**终结点 URL（Endpoint URL）**，它是否为不含路径的资源终结点
 
 ### “外部错误：未找到资源”（External: Resource not found） {#external-resource-not-found}
@@ -128,7 +128,7 @@ Azure 无法识别该地址。如果设置了**终结点 URL（Endpoint URL）**
 
 ### 无法识别语言 {#language-could-not-be-identified}
 
-当 Azure 无法识别语言，或识别出多种语言但没有一种占主导时，Open WebUI 会显示 Azure 自身的错误消息。请将**语言区域设置（Language Locales）**设为录音中实际使用的语言。
+当 Azure 无法识别语言，或识别出多种语言但没有一种占主导时，Open WebUI 会显示 Azure 自身的错误消息。请将**语言区域设置（Language Locales）** 设为录音中实际使用的语言。
 
 ### 其他错误 {#other-errors}
 

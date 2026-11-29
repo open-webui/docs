@@ -86,7 +86,7 @@ Open WebUI 携带 API 密钥发送 `GET <App URL>`。应用必须在 10 秒内�
    { "app_id": "<id Open WebUI assigned>", "challenge": "<random UUID>", "connection_token": null }
    ```
 
-   当 Open WebUI 不持有令牌时，`connection_token` 为 `null`：包括首次连接、管理员输入新 API 密钥后、应用公钥更改后以及卸载后。否则，它是管理员上次点击**连接（Connect）**时应用返回的令牌。
+   当 Open WebUI 不持有令牌时，`connection_token` 为 `null`：包括首次连接、管理员输入新 API 密钥后、应用公钥更改后以及卸载后。否则，它是管理员上次点击**连接（Connect）** 时应用返回的令牌。
 
 2. 应用确认如下：
 
@@ -94,7 +94,7 @@ Open WebUI 携带 API 密钥发送 `GET <App URL>`。应用必须在 10 秒内�
    { "status": 200, "data": { "installation_id": "<UUID>", "connection_token": "<string>", "proof": "<JWT>" } }
    ```
 
-   应用选择 `installation_id`（在此次安装期间保持不变的 UUID）和 `connection_token`（最多 8,192 个字符）。管理员点击**连接（Connect）**时，Open WebUI 会加密存储令牌，并在每次重新连接时发送。自动重新连接时，Open WebUI 会保留已存储的令牌并忽略应用返回的令牌，因此应用必须继续接受自己签发的令牌。
+   应用选择 `installation_id`（在此次安装期间保持不变的 UUID）和 `connection_token`（最多 8,192 个字符）。管理员点击**连接（Connect）** 时，Open WebUI 会加密存储令牌，并在每次重新连接时发送。自动重新连接时，Open WebUI 会保留已存储的令牌并忽略应用返回的令牌，因此应用必须继续接受自己签发的令牌。
 
    **应用**使用其 **Ed25519 私钥**对 `proof` 签名（JWT 算法为 `EdDSA`，请求头 `typ` 为 `oix-connect+jwt`）。Open WebUI 使用清单中固定的公钥进行验证。必需的声明如下：
 

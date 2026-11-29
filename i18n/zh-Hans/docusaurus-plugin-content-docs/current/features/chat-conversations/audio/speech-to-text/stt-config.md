@@ -28,7 +28,7 @@ description: "选择本地、浏览器或托管语音转文字引擎，配置音
 
 ### 服务器端录音存储 {#server-side-recording-storage}
 
-录音上传到 Open WebUI 转录终结点时，服务器会先将原始音频写入 `DATA_DIR/cache/audio/transcriptions`，再将其发送到所选引擎。处理完成后，终结点会保留该原始文件。在决定保留哪些音频以及如何保护数据卷及其备份时，请将此目录纳入考虑。浏览器语音识别不会通过此终结点发送录音。
+录音上传到 Open WebUI 转录端点时，服务器会先将原始音频写入 `DATA_DIR/cache/audio/transcriptions`，再将其发送到所选引擎。处理完成后，端点会保留该原始文件。在决定保留哪些音频以及如何保护数据卷及其备份时，请将此目录纳入考虑。浏览器语音识别不会通过此端点发送录音。
 
 ## 配置 STT 提供方 {#configuring-your-stt-provider}
 
@@ -42,9 +42,9 @@ description: "选择本地、浏览器或托管语音转文字引擎，配置音
 
 ### 限制接受的音频扩展名 {#restricting-accepted-audio-extensions}
 
-Open WebUI 维护一个允许的扩展名列表，用于控制上传终结点接受哪些音频文件扩展名（默认：`mp3,wav,m4a,webm,ogg,flac,mp4,mpga,mpeg`）。使用任何其他扩展名的上传都会在转录运行前被拒绝，并返回 `400 Invalid audio file extension`。
+Open WebUI 维护一个允许的扩展名列表，用于控制上传端点接受哪些音频文件扩展名（默认：`mp3,wav,m4a,webm,ogg,flac,mp4,mpga,mpeg`）。使用任何其他扩展名的上传都会在转录运行前被拒绝，并返回 `400 Invalid audio file extension`。
 
-此检查在服务器端执行，作为 MIME 类型检查（`AUDIO_STT_SUPPORTED_CONTENT_TYPES`）之外的补充，因此收紧该列表是一种低成本的方式，可增强 STT 终结点对意外文件类型的防护。管理员**音频（Audio）**设置中不显示此列表。请使用 `AUDIO_STT_ALLOWED_EXTENSIONS` 环境变量进行设置，或将该变量设为空值以完全跳过扩展名检查。
+此检查在服务器端执行，作为 MIME 类型检查（`AUDIO_STT_SUPPORTED_CONTENT_TYPES`）之外的补充，因此收紧该列表是一种低成本的方式，可增强 STT 端点对意外文件类型的防护。管理员**音频（Audio）** 设置中不显示此列表。请使用 `AUDIO_STT_ALLOWED_EXTENSIONS` 环境变量进行设置，或将该变量设为空值以完全跳过扩展名检查。
 
 ## 用户级设置 {#user-level-settings}
 
@@ -53,7 +53,7 @@ Open WebUI 维护一个允许的扩展名列表，用于控制上传终结点接
 - **STT 设置（STT Settings）：** 包含与语音转文字功能相关的设置。
 - **语音转文字引擎（Speech-to-Text Engine）：** 决定用于语音识别的引擎（默认或 Web API）。
 
-这些设置位于你的**设置（Settings）**中的**音频（Audio）**标签页。该标签页会向管理员，以及至少拥有**允许语音转文字（Allow Speech to Text）**、**允许文字转语音（Allow Text to Speech）**或**允许通话（Allow Call）**权限之一的用户显示（请参阅[权限](/features/authentication-access/rbac/permissions#3-chat-permissions)）。
+这些设置位于你的**设置（Settings）** 中的**音频（Audio）** 标签页。该标签页会向管理员，以及至少拥有**允许语音转文字（Allow Speech to Text）**、**允许文字转语音（Allow Text to Speech）** 或**允许通话（Allow Call）** 权限之一的用户显示（请参阅[权限](/features/authentication-access/rbac/permissions#3-chat-permissions)）。
 
 ![用户音频设置](/images/tutorials/stt/user-settings.png)
 

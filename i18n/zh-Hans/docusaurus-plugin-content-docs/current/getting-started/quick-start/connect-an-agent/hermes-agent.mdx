@@ -12,14 +12,14 @@ description: "通过 ACP 在 Open Terminal 工作区中运行 Hermes Agent，或
 ## 通过 Open Terminal 运行 Hermes {#run-hermes-through-open-terminal}
 
 1. 以运行终端的用户身份安装 Hermes。在该环境中运行 `hermes model` 配置模型服务提供方，然后启动 `hermes` 并发送测试提示词。[Hermes Agent 快速开始](https://hermes-agent.nousresearch.com/docs/getting-started/quickstart)
-2. 按照 [Open Terminal 快速开始](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal)连接工作区。在一个新创建的已保存聊天中，选择**终端（Terminal）**，并通过**选择工作目录（Choose working directory）**选择项目。
-3. 选择以 `hermes/` 开头的模型。Open Terminal 会为你启动 `hermes acp`。让它读取项目中的一个文件，并将其回答与**文件（Files）**中的文件内容进行对比。
+2. 按照 [Open Terminal 快速开始](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal)连接工作区。在一个新创建的已保存聊天中，选择**终端（Terminal）**，并通过**选择工作目录（Choose working directory）** 选择项目。
+3. 选择以 `hermes/` 开头的模型。Open Terminal 会为你启动 `hermes acp`。让它读取项目中的一个文件，并将其回答与**文件（Files）** 中的文件内容进行对比。
 
 ## 连接 Hermes 网关 {#connect-the-hermes-gateway}
 
 **将 Open WebUI 用作 Nous Research 自主 AI 智能体的聊天前端。**
 
-**Nous Research** 的 [Hermes Agent](https://github.com/NousResearch/hermes-agent) 是一个具有内置工具的自主 AI 智能体，支持终端访问、文件操作、网络搜索、记忆和可扩展技能。它提供 **OpenAI 兼容 API 服务器**，因此只需几分钟即可将其连接到 Open WebUI。
+**Nous Research** 的 [Hermes Agent](https://github.com/NousResearch/hermes-agent) 是一个具有内置工具的自主 AI 智能体，支持终端访问、文件操作、联网搜索、记忆和可扩展技能。它提供 **OpenAI 兼容 API 服务器**，因此只需几分钟即可将其连接到 Open WebUI。
 
 通过 Open WebUI 发送消息时，Hermes Agent 会接收消息，决定使用哪些工具（如果需要），执行工具调用，并将最终响应流式传回。你会实时看到内嵌的进度指示（例如 `ls -la`、`searching...`）。
 
@@ -84,7 +84,7 @@ hermes gateway
 ### 第 4 步：在 Open WebUI 中添加连接 {#step-4-add-the-connection-in-open-webui}
 
 1. 在浏览器中打开 Open WebUI。
-2. 转到**设置 > 连接（Settings > Connections）**（管理员区域），找到**管理 OpenAI API 连接（Manage OpenAI API Connections）**列表。
+2. 转到**设置 > 连接（Settings > Connections）**（管理员区域），找到**管理 OpenAI API 连接（Manage OpenAI API Connections）** 列表。
 3. 点击**添加连接（Add Connection）**。
 4. 输入以下内容：
 
@@ -107,7 +107,7 @@ http://host.docker.internal:8642/v1
 
 ### 第 5 步：开始聊天！ {#step-5-start-chatting}
 
-`hermes-agent` 模型现在应出现在模型下拉菜单中。选择它并开始聊天。你的智能体可以通过 Open WebUI 界面完整使用其工具集（终端、文件操作、网络搜索、记忆和技能）。
+`hermes-agent` 模型现在应出现在模型下拉菜单中。选择它并开始聊天。你的智能体可以通过 Open WebUI 界面完整使用其工具集（终端、文件操作、联网搜索、记忆和技能）。
 
 流式传输默认启用。在智能体给出最终响应之前，你会在工具执行时看到简短的内嵌指示。
 
@@ -162,7 +162,7 @@ Open WebUI 的连接测试会使用你的密钥请求 `GET <URL>/models`，因�
 
 ### “Invalid API key” 错误 {#invalid-api-key-errors}
 
-确保 Open WebUI 中的 **API 密钥（API Key）**与 `~/.hermes/.env` 中的 `API_SERVER_KEY` 完全一致。
+确保 Open WebUI 中的 **API 密钥（API Key）** 与 `~/.hermes/.env` 中的 `API_SERVER_KEY` 完全一致。
 
 ### 响应耗时较长 {#response-takes-a-long-time}
 

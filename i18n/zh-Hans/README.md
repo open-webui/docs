@@ -24,6 +24,7 @@ i18n/zh-Hans/docusaurus-plugin-content-docs/current/getting-started/updating.mdx
 - 标题 ID 包含双下划线且 Markdown 渲染会删除下划线时，使用 `import Heading from "@theme/Heading";` 和 `<Heading as="h3" id="__id__">...</Heading>`，确保实际 HTML 保留英文原锚点。
 - 保留内部链接路径、URL、命令、参数、环境变量、配置键、文件路径、模型标识和代码语义。英文源文档使用 `https://docs.openwebui.com` 链接到本站其他页面时，中文文档使用相同路径的根相对链接，以保留当前语言。代码示例中的解释性注释可以翻译。
 - 保留 MDX 组件、导入语句、HTML 属性名和代码块语言标识。MDX 中的字符串属性包含面向读者的说明时，翻译其值。
+- Markdown 粗体、斜体或链接与中文标点或括号相邻时，在分隔符两侧保留空格，例如 `**[完全离线](https://example.com)** 运行`。以构建结果为准，正文不得出现未渲染的 `**`、`*` 或反引号；代码块中的 Markdown 示例保持原样。
 - Open WebUI、Ollama、Docker、Kubernetes 等产品、协议和项目名称不翻译；界面中的实际按钮名称可在中文说明后保留英文原文。
 - 使用简体中文，技术含义以英文源文档为准，不增删步骤、限制条件或警告。
 
@@ -47,6 +48,16 @@ i18n/zh-Hans/docusaurus-plugin-content-docs/current/getting-started/updating.mdx
 | Task Model | 任务模型 |
 | Context Compaction | 上下文压缩 |
 | Retrieval-Augmented Generation (RAG) | 检索增强生成（RAG） |
+| Web Search | 联网搜索 |
+| Sandbox | 沙箱 |
+| Valves | Valves（配置项） |
+| Native mode | 原生模式 |
+| Legacy mode | 旧版模式 |
+| LLM token | Token |
+| Authentication token | 令牌 |
+| API endpoint | 端点 |
+| Azure Keys and Endpoint | 密钥和终结点 |
+| Database schema | schema |
 | Workspace | 工作区 |
 | Community | 社区 |
 | Troubleshooting | 故障排除 |

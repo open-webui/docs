@@ -65,7 +65,7 @@ ghcr.io/open-webui/open-webui:v0.x.x
 | **存储** | 使用对象存储（S3、GCS、Azure Blob）或共享文件系统（例如 EFS）。容器本地存储是临时的，不会在任务之间共享。 |
 | **Tika sidecar** | 将 Tika 作为 sidecar 容器运行在同一任务定义中，或作为独立服务运行。sidecar 可将提取流量保留在本地。 |
 | **机密管理** | 使用平台的机密管理器（AWS Secrets Manager、Azure Key Vault、GCP Secret Manager）管理 `DATABASE_URL`、`REDIS_URL` 和 `WEBUI_SECRET_KEY`。 |
-| **更新** | 将服务缩减到单个任务，在该任务上部署新镜像（`ENABLE_DB_MIGRATIONS=true`），等待其进入健康状态，然后将其余任务恢复扩缩容（`ENABLE_DB_MIGRATIONS=false`）。对于会更改数据库架构的版本，不支持跨版本滚动更新，因此绝不能让新旧任务同时处理流量。请参阅[更新与迁移](/troubleshooting/multi-replica#updates-and-migrations)。 |
+| **更新** | 将服务缩减到单个任务，在该任务上部署新镜像（`ENABLE_DB_MIGRATIONS=true`），等待其进入健康状态，然后将其余任务恢复扩缩容（`ENABLE_DB_MIGRATIONS=false`）。对于会更改数据库 schema 的版本，不支持跨版本滚动更新，因此绝不能让新旧任务同时处理流量。请参阅[更新与迁移](/troubleshooting/multi-replica#updates-and-migrations)。 |
 
 ## 应避免的反模式 {#anti-patterns-to-avoid}
 

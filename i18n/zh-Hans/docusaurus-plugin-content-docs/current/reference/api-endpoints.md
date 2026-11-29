@@ -35,7 +35,7 @@ API 经常变化，为其编写文档意义不大。要查找最新端点和规�
   curl -H "Authorization: Bearer YOUR_API_KEY" http://localhost:3000/api/models
   ```
 
-**隐藏模型仍会列出。**在 **Admin Panel > Settings > Models** 或 **Workspace > Models** 中使用 **Hide** 隐藏模型，只会将 `info.meta.hidden` 设置为 `true`。聊天模型选择器不会显示这些模型，但 `GET /api/models` 仍会向每个具有访问权限的调用方返回它们，`/api/chat/completions` 也仍会响应针对它们的请求。若要阻止 API 用户使用某个模型，请改为移除其访问权限。需要跳过隐藏模型的脚本可以丢弃 `info.meta.hidden` 为 `true` 的条目。
+**隐藏模型仍会列出。** 在 **Admin Panel > Settings > Models** 或 **Workspace > Models** 中使用 **Hide** 隐藏模型，只会将 `info.meta.hidden` 设置为 `true`。聊天模型选择器不会显示这些模型，但 `GET /api/models` 仍会向每个具有访问权限的调用方返回它们，`/api/chat/completions` 也仍会响应针对它们的请求。若要阻止 API 用户使用某个模型，请改为移除其访问权限。需要跳过隐藏模型的脚本可以丢弃 `info.meta.hidden` 为 `true` 的条目。
 
 ### 以编程方式管理模型（导出 / 导入 / 同步） {#programmatic-model-management-export--import--sync}
 
@@ -43,17 +43,17 @@ API 经常变化，为其编写文档意义不大。要查找最新端点和规�
 
 | 端点 | 说明 |
 | :--- | :--- |
-| `GET /api/v1/models/all` | **（管理员）**在一个未分页列表中返回每条已保存的模型记录，包括当前没有任何连接提供的模型。为管理员模型页面提供数据。 |
-| `GET /api/v1/models/export` | 将**所有**自定义模型导出为 JSON 数组，或通过重复的 `ids` 查询参数（`?ids=a&ids=b`）导出指定模型。请求导出你无权写入的模型时会返回 `403`，而不是悄悄将其省略。 |
-| `POST /api/v1/models/import` | 批量**插入或更新**：创建新模型并更新现有模型（按 `id` 匹配）。只增不删。 |
-| `POST /api/v1/models/sync` | **（管理员）**声明式**协调**：使实例与发送的列表完全一致，创建、更新并**删除**负载中未包含的任何模型。 |
+| `GET /api/v1/models/all` | **（管理员）** 在一个未分页列表中返回每条已保存的模型记录，包括当前没有任何连接提供的模型。为管理员模型页面提供数据。 |
+| `GET /api/v1/models/export` | 将 **所有** 自定义模型导出为 JSON 数组，或通过重复的 `ids` 查询参数（`?ids=a&ids=b`）导出指定模型。请求导出你无权写入的模型时会返回 `403`，而不是悄悄将其省略。 |
+| `POST /api/v1/models/import` | 批量 **插入或更新**：创建新模型并更新现有模型（按 `id` 匹配）。只增不删。 |
+| `POST /api/v1/models/sync` | **（管理员）** 声明式 **协调**：使实例与发送的列表完全一致，创建、更新并 **删除** 负载中未包含的任何模型。 |
 | `POST /api/v1/models/create` | 创建单个模型。 |
 | `POST /api/v1/models/model/update` | 更新单个模型。 |
 | `POST /api/v1/models/model/delete` | 按 ID 删除已保存的自定义模型。 |
 
-**批量操作。**`sync` 仅限管理员使用。非管理员执行 `import` 需要 `workspace.models_import` 权限，执行 `export` 需要 `workspace.models_export` 权限。`import` 和 `sync` 的请求体均采用 `{"models": [ ... ]}` 形式，其中数组正是 `export` 返回的内容。
+**批量操作。** `sync` 仅限管理员使用。非管理员执行 `import` 需要 `workspace.models_import` 权限，执行 `export` 需要 `workspace.models_export` 权限。`import` 和 `sync` 的请求体均采用 `{"models": [ ... ]}` 形式，其中数组正是 `export` 返回的内容。
 
-**删除自定义模型。**发送一个 JSON 请求体，其中已保存自定义模型的 ID 为字符串。管理员、模型所有者或对模型具有写权限的用户可以删除它。成功时，响应体为 JSON 布尔值 `true`。
+**删除自定义模型。** 发送一个 JSON 请求体，其中已保存自定义模型的 ID 为字符串。管理员、模型所有者或对模型具有写权限的用户可以删除它。成功时，响应体为 JSON 布尔值 `true`。
 
 ```bash
 curl -X POST https://open-webui.example.com/api/v1/models/model/delete \
@@ -62,9 +62,9 @@ curl -X POST https://open-webui.example.com/api/v1/models/model/delete \
   -d '{"id": "my-custom-model"}'
 ```
 
-**背景图像以数据形式传输。**模型背景作为文件存储在实例上，因此 `export` 会读取该文件，并以 `background_image_data` 字段将其放入记录中，格式为 `data:image/...;base64,...` URI，同时将 `meta.background_image_url` 保留为 null。`import` 执行反向操作：解码数据 URI，将其作为文件重新上传到目标实例，再将新的文件 URL 写回 `meta`。这使导出的模型可以在实例之间移植。编写脚本时需要注意两个结果：如果导出的模型背景文件已丢失，整个请求会因 `400` 失败；如果图像超出限制（5 MiB、2500 万像素、PNG/JPEG/WebP/GIF），导入时会被拒绝。
+**背景图像以数据形式传输。** 模型背景作为文件存储在实例上，因此 `export` 会读取该文件，并以 `background_image_data` 字段将其放入记录中，格式为 `data:image/...;base64,...` URI，同时将 `meta.background_image_url` 保留为 null。`import` 执行反向操作：解码数据 URI，将其作为文件重新上传到目标实例，再将新的文件 URL 写回 `meta`。这使导出的模型可以在实例之间移植。编写脚本时需要注意以下两点：如果导出的模型背景文件已丢失，整个请求会因 `400` 失败；如果图像超出限制（5 MiB、2500 万像素、PNG/JPEG/WebP/GIF），导入时会被拒绝。
 
-**语音头像以引用形式传输。**[语音头像](/features/chat-conversations/chat-features/voice-mode#voice-avatars)及其动画仍以文件形式保留在源实例上，导出内容仅携带其文件 ID。如果目标实例上的头像或动画文件缺失或无法访问，导入或同步模型会失败并返回 `403`（`Avatar or animation file is not accessible. Upload it again.`）。请先在目标实例上上传头像。
+**语音头像以引用形式传输。** [语音头像](/features/chat-conversations/chat-features/voice-mode#voice-avatars)及其动画仍以文件形式保留在源实例上，导出内容仅携带其文件 ID。如果目标实例上的头像或动画文件缺失或无法访问，导入或同步模型会失败并返回 `403`（`Avatar or animation file is not accessible. Upload it again.`）。请先在目标实例上上传头像。
 
 **版本控制、代码驱动的工作流：**
 
@@ -88,11 +88,11 @@ curl -X POST -H "Authorization: Bearer YOUR_API_KEY" \
 - **端点**：`POST /api/chat/completions`
 - **说明**：作为 OpenAI API 兼容的聊天补全端点，服务于 Open WebUI 上的模型，包括 Ollama 模型、OpenAI 模型和 Open WebUI Function 模型。Responses API 连接上的模型也会以 Chat Completions 格式响应（流式或非流式）；当回复被截断时，`finish_reason` 会设置为 `length` 或 `content_filter`。
 
-**连接 OpenAI 兼容聊天客户端。**如果客户端会将 `/models` 和 `/chat/completions` 追加到其基础 URL，请将基础 URL 设置为你的 Open WebUI URL 加 `/api/v1`，例如 `http://localhost:3000/api/v1`。使用 **Settings > Account > API keys > Secrets > Show** 中的密钥，并从 `GET /api/v1/models` 的响应中复制模型 ID。API 密钥默认禁用。管理员必须启用 **API Keys**，非管理员账户还需要 **API Keys** 功能权限。设置方法请参阅 [API 密钥](/features/authentication-access/api-keys)。
+**连接 OpenAI 兼容聊天客户端。** 如果客户端会将 `/models` 和 `/chat/completions` 追加到其基础 URL，请将基础 URL 设置为你的 Open WebUI URL 加 `/api/v1`，例如 `http://localhost:3000/api/v1`。使用 **Settings > Account > API keys > Secrets > Show** 中的密钥，并从 `GET /api/v1/models` 的响应中复制模型 ID。API 密钥默认禁用。管理员必须启用 **API Keys**，非管理员账户还需要 **API Keys** 功能权限。设置方法请参阅 [API 密钥](/features/authentication-access/api-keys)。
 
 如果在 **Settings > Authentication**（管理员区域）下启用了 **API Key Endpoint Restrictions**，对于同时调用这两个端点的客户端，请将 `/api/v1/models` 和 `/api/v1/chat/completions` 都加入 **Allowed Endpoints**。检查使用客户端实际调用的路径，因此仅有 `/api/chat/completions` 条目并不能涵盖其别名 `/api/v1/chat/completions`。
 
-**使用此端点调用工作区模型。**只有 `/api/chat/completions`（及其别名 `/api/v1/chat/completions`）会应用工作区模型设置。对于普通 API 调用，它会应用基础模型、系统提示词、参数和过滤器，但不会应用模型的工具、知识或默认功能；这些需要额外字段，详见表格下方。`/openai` 下的代理路由会跳过更多内容：
+**使用此端点调用工作区模型。** 只有 `/api/chat/completions`（及其别名 `/api/v1/chat/completions`）会应用工作区模型设置。对于普通 API 调用，它会应用基础模型、系统提示词、参数和过滤器，但不会应用模型的工具、知识或默认功能；这些需要额外字段，详见表格下方。`/openai` 下的代理路由会跳过更多内容：
 
 | 路由 | 工作区模型处理方式 |
 | :--- | :--- |
@@ -102,12 +102,12 @@ curl -X POST -H "Authorization: Bearer YOUR_API_KEY" \
 
 要使用 `/openai/responses`，请发送服务提供方自己的模型 ID。在两条 `/openai` 路由上，非管理员请求没有已保存模型记录的模型时，会收到 `403` 和 `Model not found`，除非启用了 [`BYPASS_MODEL_ACCESS_CONTROL`](/reference/env-configuration#bypass_model_access_control)。
 
-**普通 API 调用不会包含的内容。**Web UI 在构建请求时会自行填入部分模型设置，因此 API 调用方必须自行发送：
+**普通 API 调用不会包含的内容。** Web UI 在构建请求时会自行填入部分模型设置，因此 API 调用方必须自行发送：
 
-- **工具。**模型编辑器中 **Tools** 下选择的工具由 Web UI 而不是服务器添加到请求中。请在 `tool_ids` 中发送其 ID。`GET /api/v1/models/model?id=<model-id>` 会将它们列在 `meta.toolIds` 下。
-- **默认功能。**在 **Default Features** 下选择的功能仅由 Web UI 启用。请自行在 `features` 中发送。
-- **知识和网页搜索。**除非请求发送 `params.function_calling`，或者模型的 **Function Calling** 参数（或 **Model Defaults** 下的参数）设置为 `legacy`，否则函数调用以原生模式运行。在原生模式下，只有携带 `session_id` 的请求才能使用内置工具，包括知识搜索和网页搜索。未提供时，不会搜索模型的 **Knowledge**，`features.web_search` 和 `features.image_generation` 也不起作用。发送 `"params": {"function_calling": "legacy"}` 后，Open WebUI 会在模型回答之前搜索模型知识，并执行 `features` 请求的网页搜索或图像生成。若要保持原生模式并使用内置工具，请参阅[服务器端工具调用（API）](/reference/server-side-tool-calling)。无论采用哪种方式，都会搜索你在 `files` 中列出的文件和知识库，除非模型关闭了 **Preload files**（请参阅[在聊天补全中使用知识集合](#using-a-knowledge-collection-in-chat-completions)）。
-- **过滤器。**全局过滤器和附加到模型的过滤器会运行。带开关的过滤器仅在其 ID 包含于 `filter_ids` 时运行，而标记为 **Start enabled in new chats** 的过滤器仅由 Web UI 发送。`filter_ids` 不能添加既非全局、也未附加到模型的过滤器。
+- **工具。** 模型编辑器中 **Tools** 下选择的工具由 Web UI 而不是服务器添加到请求中。请在 `tool_ids` 中发送其 ID。`GET /api/v1/models/model?id=<model-id>` 会将它们列在 `meta.toolIds` 下。
+- **默认功能。** 在 **Default Features** 下选择的功能仅由 Web UI 启用。请自行在 `features` 中发送。
+- **知识和联网搜索。** 除非请求发送 `params.function_calling`，或者模型的 **Function Calling** 参数（或 **Model Defaults** 下的参数）设置为 `legacy`，否则函数调用以原生模式运行。在原生模式下，只有携带 `session_id` 的请求才能使用内置工具，包括知识搜索和联网搜索。未提供时，不会搜索模型的 **Knowledge**，`features.web_search` 和 `features.image_generation` 也不起作用。发送 `"params": {"function_calling": "legacy"}` 后，Open WebUI 会在模型回答之前搜索模型知识，并执行 `features` 请求的联网搜索或图像生成。若要保持原生模式并使用内置工具，请参阅[服务器端工具调用（API）](/reference/server-side-tool-calling)。无论采用哪种方式，都会搜索你在 `files` 中列出的文件和知识库，除非模型关闭了 **Preload files**（请参阅[在聊天补全中使用知识集合](#using-a-knowledge-collection-in-chat-completions)）。
+- **过滤器。** 全局过滤器和附加到模型的过滤器会运行。带开关的过滤器仅在其 ID 包含于 `filter_ids` 时运行，而标记为 **Start enabled in new chats** 的过滤器仅由 Web UI 发送。`filter_ids` 不能添加既非全局、也未附加到模型的过滤器。
 
 :::warning 从使用过工具的回复中读取 `usage`
 
@@ -115,9 +115,9 @@ curl -X POST -H "Authorization: Bearer YOUR_API_KEY" \
 
 :::
 
-**请求中的参数会被保留。**工作区模型带有自己的高级参数，管理员也可以在 **Settings > Models**（管理员区域）的 **Model Defaults** 下设置实例范围的参数。两者只填充请求中未提供的值，因此 `temperature`、`max_tokens`、`top_p`、`seed`、`stop`、`reasoning_effort`、`response_format`、`logit_bias`，以及 Ollama 模型的 `options` 对象，都会保留你发送的值。对于 Ollama 模型，`max_tokens` 会以 `num_predict` 传递给 Ollama。与之前一样，省略某项时会应用模型保存的值。例外是 **Stream Chat Response**，无论请求携带什么 `stream` 值，它仍决定回复是否采用流式传输。下方的 [Anthropic Messages API](#anthropic-messages-api) 也通过此端点运行，因此同样适用这些规则，SDK 的 `max_tokens` 会原样传递给服务提供方。
+**请求中的参数会被保留。** 工作区模型带有自己的高级参数，管理员也可以在 **Settings > Models**（管理员区域）的 **Model Defaults** 下设置实例范围的参数。两者只填充请求中未提供的值，因此 `temperature`、`max_tokens`、`top_p`、`seed`、`stop`、`reasoning_effort`、`response_format`、`logit_bias`，以及 Ollama 模型的 `options` 对象，都会保留你发送的值。对于 Ollama 模型，`max_tokens` 会以 `num_predict` 传递给 Ollama。与之前一样，省略某项时会应用模型保存的值。例外是 **Stream Chat Response**，无论请求携带什么 `stream` 值，它仍决定回复是否采用流式传输。下方的 [Anthropic Messages API](#anthropic-messages-api) 也通过此端点运行，因此同样适用这些规则，SDK 的 `max_tokens` 会原样传递给服务提供方。
 
-**模型控件。**具有[模型控件](/features/workspace/models#model-controls)的模型也会将每个控件的默认选项应用于 API 请求，这些参数同样只填充请求中未提供的值。要选择其他选项，请在 `params.model_controls` 下按模型 ID 发送控件和选项 ID。`GET /api/models` 会在 `info.params.model_controls` 下列出模型控件，包括每个控件的 ID、标签、默认值，以及其选项的 ID 和标签：
+**模型控制。** 具有[模型控制](/features/workspace/models#model-controls)的模型也会将每个控制的默认选项应用于 API 请求，这些参数同样只填充请求中未提供的值。要选择其他选项，请在 `params.model_controls` 下按模型 ID 发送控制和选项 ID。`GET /api/models` 会在 `info.params.model_controls` 下列出模型控制，包括每个控制的 ID、标签、默认值，以及其选项的 ID 和标签：
 
 ```json
 {
@@ -127,11 +127,11 @@ curl -X POST -H "Authorization: Bearer YOUR_API_KEY" \
 }
 ```
 
-任何有权访问模型的调用方都可以选择选项，无论其 **Allow Chat Controls** 和 **Allow Chat Params** [权限](/features/authentication-access/rbac/permissions#3-chat-permissions)如何设置。为模型已不再具有的控件选择选项会被忽略；选择控件已不再具有的选项则返回 `400`。
+任何有权访问模型的调用方都可以选择选项，无论其 **Allow Chat Controls** 和 **Allow Chat Params** [权限](/features/authentication-access/rbac/permissions#3-chat-permissions)如何设置。为模型已不再具有的控制选择选项会被忽略；选择控制已不再具有的选项则返回 `400`。
 
-**如何获得 `usage` 块。**大多数 OpenAI 兼容服务提供方不会主动在流式回复中包含用量信息，除非收到明确请求。模型启用 **Usage** 能力时，Open WebUI 会自行添加 `stream_options: {"include_usage": true}`，因此你无需发送它。非流式请求保持不变；你发送的 `stream_options` 会保留其他键，但 `include_usage` 会被强制设为 `true`，因此启用该能力后，无法按请求关闭用量信息。
+**如何获得 `usage` 块。** 大多数 OpenAI 兼容服务提供方不会主动在流式回复中包含用量信息，除非收到明确请求。模型启用 **Usage** 能力时，Open WebUI 会自行添加 `stream_options: {"include_usage": true}`，因此你无需发送它。非流式请求保持不变；你发送的 `stream_options` 会保留其他键，但 `include_usage` 会被强制设为 `true`，因此启用该能力后，无法按请求关闭用量信息。
 
-**服务提供方错误。**当模型服务提供方拒绝请求时，端点会返回服务提供方自己的状态码和错误，例如达到其速率限制时返回 `429`，并透传其 `Retry-After` 和 `retry-after-ms` 请求头，以便客户端退避。OpenAI、Ollama 和 Anthropic 代理路由也会转发这些重试请求头。
+**服务提供方错误。** 当模型服务提供方拒绝请求时，端点会返回服务提供方自己的状态码和错误，例如达到其速率限制时返回 `429`，并透传其 `Retry-After` 和 `retry-after-ms` 请求头，以便客户端退避。OpenAI、Ollama 和 Anthropic 代理路由也会转发这些重试请求头。
 
 #### 通过 API 使用 Open WebUI 工具（包括 MCP） {#using-open-webui-tools-including-mcp-from-the-api}
 
@@ -215,7 +215,7 @@ Open WebUI 提供与 Anthropic Messages API 兼容的端点。这使为 Anthropi
 
 当目标连接本身已使用 Anthropic Messages API 时，请求会原样转发，而不会先转换为 OpenAI 格式再转换回来。转换过程中不会丢失任何内容，因此服务提供方特有的字段无需 `passthrough_params` 即可在往返过程中保留。
 
-当连接的基础 URL 是 Anthropic URL，或连接设置中 **Advanced** 下的 **Provider** 设置为 **LiteLLM** 时，会应用此行为，因为 LiteLLM 自身提供 Anthropic 兼容路由。转发的请求会直接发送到服务提供方，因此不会对其运行过滤器、工具和知识。其他所有连接仍保持上述转换行为；下拉列表中的其余选项请参阅 [Provider 设置](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#the-provider-setting)。
+当连接的基础 URL 是 Anthropic URL，或连接设置中 **Advanced** 下的 **Provider** 设置为 **LiteLLM** 时，会应用此行为，因为 LiteLLM 自身提供 Anthropic 兼容路由。转发的请求会直接发送到服务提供方，因此不会对其运行过滤器、工具和知识。其他所有连接仍保持上述转换行为；下拉列表中的其余选项请参阅 [提供方设置](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#the-provider-setting)。
 
 :::
 
@@ -316,9 +316,9 @@ Open WebUI 提供与 Anthropic Messages API 兼容的端点。这使为 Anthropi
 :::info
 通过此端点可以访问 Open WebUI 中配置的所有模型，包括 Ollama 模型、OpenAI 模型和任何自定义 Function 模型。`model` 字段应使用模型在 Open WebUI 中显示的模型 ID。过滤器（inlet/stream）会像在 OpenAI 兼容端点上一样应用于这些请求。
 
-**工具使用：**Anthropic Messages 端点支持工具使用（`tools` 和 `tool_choice` 参数）。在流式和非流式响应中，上游模型的工具调用都会转换为 Anthropic 格式的 `tool_use` 内容块。
+**工具使用：** Anthropic Messages 端点支持工具使用（`tools` 和 `tool_choice` 参数）。在流式和非流式响应中，上游模型的工具调用都会转换为 Anthropic 格式的 `tool_use` 内容块。
 
-**用量报告：**响应会携带上游模型报告的用量；流式响应将其放在结束的 `message_delta` 中，非流式响应则放在 `usage` 中。服务提供方发送的提示词缓存计数器（`cache_creation_input_tokens`、`cache_read_input_tokens`）、`output_tokens_details`、`server_tool_use` 和 `service_tier` 会被透传，因此跟踪缓存命中或推理 token 的客户端可以看到实际数值，而不会在转换中丢失。如果 OpenAI 风格的服务提供方通过 `prompt_tokens_details.cached_tokens` 报告缓存 token，这些值会映射到 `cache_read_input_tokens`；`input_tokens` 也会按 Anthropic 客户端预期的方式报告：只计算未缓存的提示词 token，缓存创建和缓存读取分别计数，不会再次计入。在流式请求中，仅在实际已知时报告 `input_tokens`；如果服务提供方从不报告该值，则会省略该字段，而不是显示虚构的零。
+**用量报告：** 响应会携带上游模型报告的用量；流式响应将其放在结束的 `message_delta` 中，非流式响应则放在 `usage` 中。服务提供方发送的提示词缓存计数器（`cache_creation_input_tokens`、`cache_read_input_tokens`）、`output_tokens_details`、`server_tool_use` 和 `service_tier` 会被透传，因此跟踪缓存命中或推理 token 的客户端可以看到实际数值，而不会在转换中丢失。如果 OpenAI 风格的服务提供方通过 `prompt_tokens_details.cached_tokens` 报告缓存 token，这些值会映射到 `cache_read_input_tokens`；`input_tokens` 也会按 Anthropic 客户端预期的方式报告：只计算未缓存的提示词 token，缓存创建和缓存读取分别计数，不会再次计入。在流式请求中，仅在实际已知时报告 `input_tokens`；如果服务提供方从不报告该值，则会省略该字段，而不是显示虚构的零。
 
 只有模型在其编辑器中启用了 **Usage** 能力时，才会向上游服务提供方请求用量。未启用时，不会要求服务提供方在流中包含用量，客户端收到的 token 计数会回退到 Open WebUI 自行确定的值。
 :::
@@ -396,7 +396,7 @@ curl -X POST http://localhost:3000/api/v1/images/generations \
 直接使用 API 端点时，过滤器（Function）的行为与来自 Web 界面的请求不同。
 
 :::info 身份验证说明
-Open WebUI 同时接受 **API 密钥**（以 `sk-` 为前缀）和 **JWT 令牌**进行 API 身份验证。这是有意设计的：Web 界面内部使用 JWT 令牌访问相同的 API 端点。两种身份验证方法提供同等的 API 访问能力。
+Open WebUI 同时接受 **API 密钥**（以 `sk-` 为前缀）和 **JWT 令牌** 进行 API 身份验证。这是有意设计的：Web 界面内部使用 JWT 令牌访问相同的 API 端点。两种身份验证方法提供同等的 API 访问能力。
 :::
 
 #### 过滤器执行 {#filter-execution}
@@ -413,13 +413,13 @@ Open WebUI 同时接受 **API 密钥**（以 `sk-` 为前缀）和 **JWT 令牌*
 - **输入验证**：在请求到达模型之前拒绝无效请求
 
 :::danger 直接 API 调用的 Outlet 行为，请仔细阅读
-默认情况下，`outlet()` 会在 `/api/chat/completions` 之后**内联运行**，同时适用于**流式和非流式**路径，由 [`ENABLE_API_OUTLET_FILTERS`](/reference/env-configuration#enable_api_outlet_filters)（默认 `True`）控制。**不需要** `chat_id` 和消息 `id`：当请求体中二者均不存在时，系统会根据你发送的 `messages` 和助手回复重建对话，并为其生成消息 ID。将 `ENABLE_API_OUTLET_FILTERS=False` 可关闭直接 API 流量的内联执行。
+默认情况下，`outlet()` 会在 `/api/chat/completions` 之后 **内联运行**，同时适用于 **流式和非流式** 路径，由 [`ENABLE_API_OUTLET_FILTERS`](/reference/env-configuration#enable_api_outlet_filters)（默认 `True`）控制。**不需要** `chat_id` 和消息 `id`：当请求体中二者均不存在时，系统会根据你发送的 `messages` 和助手回复重建对话，并为其生成消息 ID。将 `ENABLE_API_OUTLET_FILTERS=False` 可关闭直接 API 流量的内联执行。
 
 `chat_id` 和 `id` 决定响应的去向。同时发送二者时，请求会采用为 WebUI 构建的路径：服务器自行消耗上游流并将内容路由到用户的 WebSocket，因此对流式调用方的 HTTP 响应实际上为空。省略它们时，上游流会照常通过 HTTP 中继给你，`outlet()` 会在流结束后运行。
 
 无论哪种情况，**`outlet()` 都不会重写 HTTP 响应体**。它会更新持久化的聊天消息并发出 `chat:outlet` WebSocket 事件，但客户端收到的 JSON 是 outlet 之前的内容。如果需要经过 outlet 过滤的文本，请从聊天记录中读回、订阅 WebSocket，或继续使用 `/api/chat/completed`。
 
-**实用建议：**如果你是纯 API 使用方（Continue.dev、Claude Code、自定义脚本等），并且需要通过 HTTP 接收 `outlet()` 的输出，请在补全后调用 `/api/chat/completed`。内联执行仍会运行 outlet 过滤器及其副作用，只是不会将过滤后的负载交给你。
+**实用建议：** 如果你是纯 API 使用方（Continue.dev、Claude Code、自定义脚本等），并且需要通过 HTTP 接收 `outlet()` 的输出，请在补全后调用 `/api/chat/completed`。内联执行仍会运行 outlet 过滤器及其副作用，只是不会将过滤后的负载交给你。
 :::
 
 #### 旧版 / API 支持端点：`/api/chat/completed` {#legacy--supported-for-api-endpoint-apichatcompleted}
@@ -532,7 +532,7 @@ curl -X POST http://localhost:3000/ollama/api/embed \
 ```
 
 :::info
-使用 Ollama Proxy 端点时，POST 请求**必须**包含 `Content-Type: application/json` 请求头，否则 API 可能无法解析请求体。如果实例已启用安全保护，还必须提供 Authorization 请求头。
+使用 Ollama Proxy 端点时，POST 请求 **必须** 包含 `Content-Type: application/json` 请求头，否则 API 可能无法解析请求体。如果实例已启用安全保护，还必须提供 Authorization 请求头。
 :::
 
 #### Responses API（OpenAI 兼容） {#responses-api-openai-compatible}
@@ -629,7 +629,7 @@ curl -X POST http://localhost:3000/ollama/v1/chat/completions \
 
 :::warning 异步处理与竞态条件
 
-默认情况下，文件上传采用**异步**处理。上传端点会立即返回文件 ID，但内容提取和嵌入计算会继续在后台进行。
+默认情况下，文件上传采用 **异步** 处理。上传端点会立即返回文件 ID，但内容提取和嵌入计算会继续在后台进行。
 
 如果在处理完成前尝试将文件添加到知识库，会收到 `400` 错误：
 
@@ -637,7 +637,7 @@ curl -X POST http://localhost:3000/ollama/v1/chat/completions \
 The content provided is empty. Please ensure that there is text or data present before proceeding.
 ```
 
-**必须等待文件处理完成，才能将文件添加到知识库。**请参阅下面的[检查文件处理状态](#checking-file-processing-status)部分。
+**必须等待文件处理完成，才能将文件添加到知识库。** 请参阅下面的[检查文件处理状态](#checking-file-processing-status)部分。
 
 :::
 
@@ -726,7 +726,7 @@ The content provided is empty. Please ensure that there is text or data present 
 上传后，你可以将文件分组到知识库中，或在聊天中单独引用它们。将文件添加到现有本地知识库，需要拥有该知识库、对其具有 **Write** 授权，或使用管理员账户。非管理员还需要对自己不拥有的文件具有读取权限。
 
 :::important
-**务必等待文件处理完成，再将其添加到知识库。**仍在处理的文件内容为空，会导致 `400` 错误。使用上述状态端点验证文件状态为 `completed`。
+**务必等待文件处理完成，再将其添加到知识库。** 仍在处理的文件内容为空，会导致 `400` 错误。使用上述状态端点验证文件状态为 `completed`。
 :::
 
 - **端点**：`POST /api/v1/knowledge/{id}/file/add`
@@ -894,11 +894,11 @@ result = upload_and_add_to_knowledge('/path/to/document.pdf', 'your-knowledge-id
 
 #### 在聊天补全中使用文件和集合 {#using-files-and-collections-in-chat-completions}
 
-在 RAG 查询中，可以同时引用单个文件或整个知识库，以丰富响应内容。
+在 RAG 查询中，可以引用单个文件或整个知识库，以丰富响应内容。
 
 ##### 在聊天补全中使用单个文件 {#using-an-individual-file-in-chat-completions}
 
-当希望聊天模型专注于特定文件的响应内容时，此方法很有用。
+当希望聊天模型的回复聚焦于特定文件的内容时，此方法很有用。
 
 - **端点**：`POST /api/chat/completions`
 - **Curl 示例**：
@@ -984,7 +984,7 @@ result = upload_and_add_to_knowledge('/path/to/document.pdf', 'your-knowledge-id
 
 当检索找到内容时，响应会携带检索到的来源，以便显示引用。这适用于未发送 `session_id` 和 `chat_id` 的普通 API 请求。
 
-- **非流式**（`"stream": false`）：JSON 响应在 `choices` 旁有一个顶级 `sources` 键。
+- **非流式**（`"stream": false`）：JSON 响应在 `choices` 旁有一个顶层 `sources` 键。
 - **流式**（`"stream": true`）：第一个事件是 `data: {"sources": [...]}`，在模型的第一个内容块之前发送。它没有 `choices` 键，因此从每个事件读取 `choices[0].delta.content` 的客户端必须跳过它。
 
 `sources` 中的每个条目包含 `source`（来源文件或集合）、`document`（检索到的文本块）、`metadata`（每个内容块对应一个对象），以及在向量数据库返回时包含的 `distances`。未检索到任何内容时，会省略该键。

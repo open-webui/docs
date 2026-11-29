@@ -37,7 +37,7 @@ Open Terminal 会在需要时启动各个 CLI。Codex 使用其应用服务器�
 
 ### 1. 选择智能体的工作位置 {#1-choose-where-the-agent-will-work}
 
-- **在你自己的计算机上。** 使用 Open WebUI Tether 连接你的计算机。在该计算机上安装并登录 CLI。在聊天中，通过计算机菜单的**你的设备（Your devices）**选择它，然后继续[开始你的第一次智能体聊天](#start-your-first-agent-chat)。[Tether 设置](/ecosystem/tether#get-started)
+- **在你自己的计算机上。** 使用 Open WebUI Tether 连接你的计算机。在该计算机上安装并登录 CLI。在聊天中，通过计算机菜单的**你的设备（Your devices）** 选择它，然后继续[开始你的第一次智能体聊天](#start-your-first-agent-chat)。[Tether 设置](/ecosystem/tether#get-started)
 - **在现有 Open Terminal 上。** 在该环境中使用 Shell，然后继续第 2 步。如果将现有容器切换到 `:agents` 镜像，请保留其主目录卷。[更新 Open Terminal](/features/open-terminal/setup/updating)
 - **在新的 Docker 工作区中。** 对于直接运行在同一主机上的 Open WebUI，请启动下方容器。如果 Open WebUI 本身在 Docker Compose 中运行，请使用 `:agents` 镜像将 `open-terminal` 服务添加到同一个 Compose 网络。[Docker Compose 与裸机安装](/features/open-terminal/setup/installation)
 
@@ -65,7 +65,7 @@ docker exec -it open-terminal bash
 
 ### 3. 将计算机连接到 Open WebUI {#3-connect-the-machine-to-open-webui}
 
-以管理员身份打开**设置 > 集成（Settings > Integrations）**（管理员区域）。在**计算机（Machines）**部分，点击 **+**，为连接命名，并输入 **Open WebUI 服务器**可以访问的 URL。对于上述主机设置，请使用 `http://127.0.0.1:8000`；对于同一网络中名为 `open-terminal` 的 Compose 服务，请使用 `http://open-terminal:8000`。
+以管理员身份打开**设置 > 集成（Settings > Integrations）**（管理员区域）。在**计算机（Machines）** 部分，点击 **+**，为连接命名，并输入 **Open WebUI 服务器**可以访问的 URL。对于上述主机设置，请使用 `http://127.0.0.1:8000`；对于同一网络中名为 `open-terminal` 的 Compose 服务，请使用 `http://open-terminal:8000`。
 
 选择 **Bearer** 并输入你的 **Open Terminal API 密钥**。保存并启用连接。此密钥授予 Open WebUI 访问工作区的权限。CLI 使用第 2 步中的提供方登录凭据生成回复。[连接设置与访问授权](/features/open-terminal/setup/connecting)
 
@@ -79,9 +79,9 @@ printf '%s\n' '# Field Notes' 'Run the project with: python -m http.server 8080'
 ```
 
 1. 打开**新聊天（New Chat）**，并关闭**临时聊天（Temporary Chat）**。在消息输入框中，点击云图标；在选择计算机之前，该图标显示为**计算机（Machine）**。选择你的计算机。
-2. 打开计算机选择器旁边的**选择工作目录（Choose working directory）**，选择项目文件夹（Docker 示例中为 `/home/user/agent-demo`）。新的智能体对话会在此目录中启动。在**文件（Files）**标签页中浏览其他文件夹，不会改变聊天的工作目录。
+2. 打开计算机选择器旁边的**选择工作目录（Choose working directory）**，选择项目文件夹（Docker 示例中为 `/home/user/agent-demo`）。新的智能体对话会在此目录中启动。在**文件（Files）** 标签页中浏览其他文件夹，不会改变聊天的工作目录。
 3. 打开**模型选择器**，搜索智能体的前缀，例如 `claude-code/` 或 `codex/`。选择 CLI 报告的模型之一。此聊天只使用一个智能体模型。
-4. 发送下方提示词。在聊天中展开智能体的读取或命令步骤，并将其回答与**文件（Files）**中的 README 进行对比。对于示例项目，回答应包含 `python -m http.server 8080`。
+4. 发送下方提示词。在聊天中展开智能体的读取或命令步骤，并将其回答与**文件（Files）** 中的 README 进行对比。对于示例项目，回答应包含 `python -m http.server 8080`。
 
    > 读取此文件夹中的 README。其中给出了什么项目运行命令？请引用相关行。
 
@@ -99,7 +99,7 @@ printf '%s\n' '# Field Notes' 'Run the project with: python -m http.server 8080'
 
 ## 将常规模型与终端工具结合使用 {#use-a-regular-model-with-terminal-tools}
 
-要为现有模型提供 Shell 和文件访问权限，请选择计算机，并保持常规模型处于选中状态。Open WebUI 管理其工具调用，Open Terminal 负责执行。此方式要求模型支持原生工具调用，并具备**终端（Terminal）**能力。你可以跳过智能体 CLI 的安装和登录。[模型能力与绑定](/features/workspace/models#capabilities-and-bindings)
+要为现有模型提供 Shell 和文件访问权限，请选择计算机，并保持常规模型处于选中状态。Open WebUI 管理其工具调用，Open Terminal 负责执行。此方式要求模型支持原生工具调用，并具备**终端（Terminal）** 能力。你可以跳过智能体 CLI 的安装和登录。[模型能力与绑定](/features/workspace/models#capabilities-and-bindings)
 
 ## 连接现有智能体网关 {#connect-an-existing-agent-gateway}
 

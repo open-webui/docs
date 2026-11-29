@@ -17,7 +17,7 @@ title: "Kagi"
 
 :::tip 故障排除
 
-网页搜索遇到问题？请查看[网页搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
+联网搜索遇到问题？请查看[联网搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
 
 :::
 
@@ -28,15 +28,15 @@ title: "Kagi"
 ### 前置条件 {#prerequisites}
 
 - 一个 [Kagi 账户](https://kagi.com)（任意套餐）
-- **单独的 API 计费：**API 访问费用独立于 Kagi 订阅计费。请在 [kagi.com/api](https://kagi.com/api) 设置计费并生成 API 密钥
+- **单独的 API 计费：** API 访问费用独立于 Kagi 订阅计费。请在 [kagi.com/api](https://kagi.com/api) 设置计费并生成 API 密钥
 - Search API 定价：**每 1,000 次请求 12 美元**（按量付费，每 30 天或用量费用达到 100 美元时开具账单）
 
 ### 设置 {#setup}
 
 1. 前往 [kagi.com/api](https://kagi.com/api) 并设置 API 计费。
 2. 前往 [kagi.com/api/keys](https://kagi.com/api/keys) 并创建 API 密钥。复制该密钥。
-3. 打开**设置 > 网页搜索**（管理员区域）。
-4. 启用**网页搜索**，并将**网页搜索引擎**设置为 `kagi`。
+3. 打开**设置 > 联网搜索**（管理员区域）。
+4. 启用**联网搜索**，并将**联网搜索引擎**设置为 `kagi`。
 5. 将你的 API 密钥粘贴到 **Kagi Search API 密钥**字段中。
 6. 点击**保存**。
 
@@ -59,18 +59,18 @@ services:
 
 Kagi Search API 会继承你的 Kagi 账户设置，包括：
 
-- **屏蔽或提升的网站：**你的[个性化规则](https://help.kagi.com/kagi/getting-started/index.html)适用于 API 结果
-- **摘要长度：**在[设置 → 搜索](https://help.kagi.com/kagi/settings/search.html)中配置
+- **屏蔽或提升的网站：** 你的[个性化规则](https://help.kagi.com/kagi/getting-started/index.html)适用于 API 结果
+- **摘要长度：** 在[设置 → 搜索](https://help.kagi.com/kagi/settings/search.html)中配置
 
 这意味着你可以像自定义 Kagi 网页界面一样，自定义 API 搜索结果。
 
 ### Kagi MCP 服务器（替代方案） {#kagi-mcp-server-alternative}
 
-如果你不想使用内置的网页搜索集成，Kagi 还提供托管的 [MCP（模型上下文协议）服务器](https://kagi.com/api/docs/openapi/section/mcp)，可作为 MCP 工具连接到 Open WebUI。这样，你的模型可以在网页搜索流程之外直接访问 Kagi 的搜索和内容提取能力。
+如果你不想使用内置的联网搜索集成，Kagi 还提供托管的 [MCP（模型上下文协议）服务器](https://kagi.com/api/docs/openapi/section/mcp)，可作为 MCP 工具连接到 Open WebUI。这样，你的模型可以在联网搜索流程之外直接访问 Kagi 的搜索和内容提取能力。
 
 **MCP 端点：**`https://mcp.kagi.com/mcp`
 
-**身份验证：**使用你的 Kagi API 密钥作为 Bearer token。
+**身份验证：** 使用你的 Kagi API 密钥作为 Bearer token。
 
 ### 其他资源 {#additional-resources}
 

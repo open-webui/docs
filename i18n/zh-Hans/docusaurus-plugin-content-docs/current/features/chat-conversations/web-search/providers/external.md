@@ -17,13 +17,13 @@ title: "外部"
 
 :::tip 故障排除
 
-网页搜索遇到问题？请查看[网页搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
+联网搜索遇到问题？请查看[联网搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
 
 :::
 
-## 外部网页搜索 API {#external-web-search-api}
+## 外部联网搜索 API {#external-web-search-api}
 
-此选项允许你将 Open WebUI 连接到自己托管的网页搜索 API 端点。适用于以下情况：
+此选项允许你将 Open WebUI 连接到自己托管的联网搜索 API 端点。适用于以下情况：
 
 - 集成 Open WebUI 原生不支持的搜索引擎。
 - 实现自定义搜索逻辑、过滤或结果处理。
@@ -35,15 +35,15 @@ title: "外部"
 2. 打开 `Settings` 选项卡，然后选择 `Web Search`。
 3. 将 `Web Search` 切换到开启状态。
 4. 在下拉菜单中将 `Web Search Engine` 设置为 `external`。
-5. 使用自定义搜索 API 端点的完整 URL 填写**外部网页搜索 URL**（`EXTERNAL_WEB_SEARCH_URL`），例如 `http://localhost:8000/search` 或 `https://my-search-api.example.com/api/search`。
-6. 使用自定义搜索端点要求的身份验证密钥填写**外部网页搜索 API 密钥**（`EXTERNAL_WEB_SEARCH_API_KEY`）。如果端点不需要身份验证，请留空（对于公开端点，不建议这样做）。
+5. 使用自定义搜索 API 端点的完整 URL 填写**外部联网搜索 URL**（`EXTERNAL_WEB_SEARCH_URL`），例如 `http://localhost:8000/search` 或 `https://my-search-api.example.com/api/search`。
+6. 使用自定义搜索端点要求的身份验证密钥填写**外部联网搜索 API 密钥**（`EXTERNAL_WEB_SEARCH_API_KEY`）。如果端点不需要身份验证，请留空（对于公开端点，不建议这样做）。
 7. 点击 `Save`。
 
 ![Open WebUI 管理员面板中的外部搜索配置](/images/tutorial_external_search.png)
 
 ### API 规范 {#api-specification}
 
-Open WebUI 将通过以下方式与你的**外部网页搜索 URL**交互：
+Open WebUI 将通过以下方式与你的**外部联网搜索 URL**交互：
 
 - **方法：**`POST`
 - **标头：**

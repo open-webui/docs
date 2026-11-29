@@ -17,13 +17,13 @@ title: "Microsoft Web IQ"
 
 :::tip 故障排除
 
-网页搜索遇到问题？请查看[网页搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
+联网搜索遇到问题？请查看[联网搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
 
 :::
 
 ## 概述 {#overview}
 
-**Microsoft Web IQ** 是 Microsoft 提供的网页搜索 API。将其与 Open WebUI 集成后，你的语言模型可以执行实时网页搜索，并依据最新来源作出回答。本指南介绍如何将 Microsoft Web IQ 配置为网页搜索提供方。
+**Microsoft Web IQ** 是 Microsoft 提供的联网搜索 API。将其与 Open WebUI 集成后，你的语言模型可以执行实时联网搜索，并依据最新来源作出回答。本指南介绍如何将 Microsoft Web IQ 配置为联网搜索提供方。
 
 ## 前置条件 {#prerequisites}
 
@@ -40,9 +40,9 @@ title: "Microsoft Web IQ"
 ### 2. 配置 Open WebUI {#2-configure-open-webui}
 
 1. 使用管理员账户登录 Open WebUI。
-2. 打开**设置 → 网页搜索**（管理员区域）。
-3. 将**网页搜索**切换为**开启**。
-4. 从**网页搜索引擎**下拉菜单中选择 **microsoft_web_iq**。
+2. 打开**设置 → 联网搜索**（管理员区域）。
+3. 将**联网搜索**切换为**开启**。
+4. 从**联网搜索引擎**下拉菜单中选择 **microsoft_web_iq**。
 5. 将你的 API 密钥粘贴到 **Microsoft Web IQ API 密钥**字段中。
 6. （可选）调整 **API 基础 URL** 和**语言**。
 7. 保存设置。
@@ -50,7 +50,7 @@ title: "Microsoft Web IQ"
 ### 3. 测试集成 {#3-test-the-integration}
 
 1. 在 Open WebUI 中开始聊天。
-2. 点击提示输入框中的**加号（+）**按钮以启用网页搜索。
+2. 点击提示输入框中的**加号（+）** 按钮以启用联网搜索。
 3. 输入查询（例如 `+latest AI news`），并确认 Microsoft Web IQ 返回实时结果。
 
 ## 配置参考 {#configuration-reference}
@@ -66,9 +66,9 @@ title: "Microsoft Web IQ"
 ## 故障排除 {#troubleshooting}
 
 - **API 密钥无效**：确保密钥复制正确，不含多余空格。
-- **无结果**：确认网页搜索开关（`+`）已启用，并且互联网连接正常。
+- **无结果**：确认联网搜索开关（`+`）已启用，并且互联网连接正常。
 - **语言错误**：将 `MICROSOFT_WEB_IQ_LANGUAGE` 调整为目标区域语言。
 
 ## 其他资源 {#additional-resources}
 
-- [Open WebUI 功能](/features)：有关 RAG 和网页搜索的详细信息。
+- [Open WebUI 功能](/features)：有关 RAG 和联网搜索的详细信息。

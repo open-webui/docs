@@ -17,13 +17,13 @@ title: "Yandex"
 
 :::tip 故障排除
 
-网页搜索遇到问题？请查看[网页搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
+联网搜索遇到问题？请查看[联网搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
 
 :::
 
 ## Yandex Search API {#yandex-search-api}
 
-Open WebUI 通过 [Yandex Cloud Search API](https://yandex.cloud/en/docs/search-api/api-ref/WebSearch/search) 集成对 Yandex 网页搜索的支持。
+Open WebUI 通过 [Yandex Cloud Search API](https://yandex.cloud/en/docs/search-api/api-ref/WebSearch/search) 集成对 Yandex 联网搜索的支持。
 
 ### Docker Compose 设置 {#docker-compose-setup}
 

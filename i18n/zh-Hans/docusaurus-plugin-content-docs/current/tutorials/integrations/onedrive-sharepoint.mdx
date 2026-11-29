@@ -34,14 +34,14 @@ title: "OneDrive 和 SharePoint"
 2. 转到**标识（Identity）** > **应用程序（Applications）** > **应用注册（App registrations）**。
 3. 选择 **+ 新注册（New registration）**。
 4. 为应用程序指定一个描述性名称，例如“Open WebUI Business Integration”。
-5. 在“支持的帐户类型”下，选择**“仅此组织目录中的帐户（单租户）”**或**“任何组织目录中的帐户（任何 Microsoft Entra ID 租户 - 多租户）”**。
+5. 在“支持的帐户类型”下，选择 **“仅此组织目录中的帐户（单租户）”** 或 **“任何组织目录中的帐户（任何 Microsoft Entra ID 租户 - 多租户）”**。
 6. 暂时将“重定向 URI”部分留空。点击**注册（Register）**。
 
 ## 第 2 步：配置 SPA 重定向 URI {#step-2-configure-the-spa-redirect-uri}
 
 Open WebUI 是一个单页应用程序（SPA），使用 Microsoft 身份验证库（MSAL）。正确配置重定向 URI 至关重要。
 
-1. 从新应用注册的概述页面，转到**身份验证（Authentication）**选项卡。
+1. 从新应用注册的概述页面，转到**身份验证（Authentication）** 选项卡。
 2. 点击 **+ 添加平台（Add a platform）**，然后选择**单页应用程序（SPA）**。
 3. 在“重定向 URI”下，输入 Open WebUI 实例的基础 URL（例如 `https://open-webui.yourdomain.com`）。
 4. 在“隐式授权和混合流”部分，**同时启用“访问令牌”和“ID 令牌”**。
@@ -51,7 +51,7 @@ Open WebUI 是一个单页应用程序（SPA），使用 Microsoft 身份验证�
 
 接下来，授予应用程序代表用户从 OneDrive 和 SharePoint 读取文件的权限。
 
-1. 从应用注册菜单转到 **API 权限（API permissions）**选项卡。
+1. 从应用注册菜单转到 **API 权限（API permissions）** 选项卡。
 2. 点击 **+ 添加权限（Add a permission）**，然后选择 **Microsoft Graph**。
 3. 选择**委托的权限（Delegated permissions）**。
 4. 在搜索框中，查找并添加以下权限：
@@ -63,7 +63,7 @@ Open WebUI 是一个单页应用程序（SPA），使用 Microsoft 身份验证�
     - `MyFiles.Read`：允许应用读取用户的个人驱动器。
     - `Sites.Search.All`：启用跨网站文件搜索功能。
 5. 如果你的组织单独使用 SharePoint API 权限，请重复此过程，但这次选择 **SharePoint** 而不是 Microsoft Graph，并添加适用的委托权限。
-6. 添加所有权限后，必须授予管理员同意。点击**“为 [你的租户名称] 授予管理员同意”**按钮。这些权限的状态应变为“已授予”。
+6. 添加所有权限后，必须授予管理员同意。点击 **“为 [你的租户名称] 授予管理员同意”** 按钮。这些权限的状态应变为“已授予”。
 
 :::warning
 
@@ -74,7 +74,7 @@ Open WebUI 使用 `.default` 范围来提供无缝的企业体验，这意味着
 
 ## 第 4 步：收集企业集成凭据 {#step-4-gather-credentials-for-business-integration}
 
-在刚创建的应用注册的**概述（Overview）**页面中，复制以下值：
+在刚创建的应用注册的**概述（Overview）** 页面中，复制以下值：
 
 - **应用程序（客户端）ID**：将作为你的 `ONEDRIVE_CLIENT_ID_BUSINESS`。
 - **目录（租户）ID**：将作为你的 `ONEDRIVE_SHAREPOINT_TENANT_ID`。
@@ -115,7 +115,7 @@ ONEDRIVE_SHAREPOINT_URL="https://your-tenant-name.sharepoint.com"
 
 1. 返回 Microsoft Entra ID 中的**应用注册**，然后选择 **+ 新注册**。
 2. 为其指定一个不同的名称，例如“Open WebUI Personal Integration”。
-3. 在“支持的帐户类型”下，选择**“任何组织目录中的帐户（任何 Microsoft Entra ID 租户 - 多租户）和个人 Microsoft 帐户（例如 Skype、Xbox）”**。
+3. 在“支持的帐户类型”下，选择 **“任何组织目录中的帐户（任何 Microsoft Entra ID 租户 - 多租户）和个人 Microsoft 帐户（例如 Skype、Xbox）”**。
 4. 像企业应用一样，使用 Open WebUI 基础 URL 配置 **SPA 重定向 URI**。
 5. 在“隐式授权和混合流”部分，**同时启用“访问令牌”和“ID 令牌”**。
 6. 此个人应用注册不需要特殊的 API 权限或管理员同意，因为用户会分别同意 `OneDrive.ReadWrite`。
@@ -158,7 +158,7 @@ ONEDRIVE_CLIENT_ID_PERSONAL="zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz"
 
 启用管理员开关并刷新后，验证集成是否正常工作：
 
-1. 在 Open WebUI 中，打开聊天输入框中的附件菜单（+）。根据你的配置，你应看到 **“Microsoft OneDrive（工作/学校）”**和/或 **“Microsoft OneDrive（个人）”**菜单项。
+1. 在 Open WebUI 中，打开聊天输入框中的附件菜单（+）。根据你的配置，你应看到 **“Microsoft OneDrive（工作/学校）”** 和/或 **“Microsoft OneDrive（个人）”** 菜单项。
 2. 点击任一选项都应弹出 Microsoft 身份验证窗口。
 
 :::caution

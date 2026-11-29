@@ -88,7 +88,7 @@ CORS_ALLOW_ORIGIN="https://openwebui.hello.duckdns.org"
 
 :::warning 为流式响应禁用代理缓冲
 
-Web UI 通过 Socket.IO 连接以流式方式传输聊天令牌，因此在 WebSocket 正常工作时，缓冲不会导致浏览器中的聊天内容乱码，但会延迟 API 客户端读取的流式响应。
+Web UI 通过 Socket.IO 连接以流式方式传输聊天 Token，因此在 WebSocket 正常工作时，缓冲不会导致浏览器中的聊天内容乱码，但会延迟 API 客户端读取的流式响应。
 
 在 Nginx Proxy Manager 中，依次进入你的代理主机 → **Advanced** 选项卡，并将以下指令添加到 **Custom Nginx Configuration** 字段：
 

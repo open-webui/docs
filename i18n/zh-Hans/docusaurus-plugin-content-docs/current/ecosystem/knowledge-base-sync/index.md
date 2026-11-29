@@ -40,7 +40,7 @@ oikb 会调用增量同步端点（`POST /api/v1/knowledge/{id}/sync/diff` 和 `
 
 ### 为大型资料库而构建 {#built-for-large-libraries}
 
-应用内的**同步目录（Sync Directory）**操作在浏览器中运行，因此处理大型数据集（数千个文件或数 GB 的资料库）时速度会变慢，而且几乎不显示进度。oikb 以原生方式运行，提供进度条、并行上传和重试，因此包含数万文件的资料库也能可靠同步。**如果你的语料库很大，这是推荐的加载方式。**
+应用内的**同步目录（Sync Directory）** 操作在浏览器中运行，因此处理大型数据集（数千个文件或数 GB 的资料库）时速度会变慢，而且几乎不显示进度。oikb 以原生方式运行，提供进度条、并行上传和重试，因此包含数万文件的资料库也能可靠同步。**如果你的语料库很大，这是推荐的加载方式。**
 
 ### 一个工具，支持所有来源 {#one-tool-every-source}
 
@@ -151,7 +151,7 @@ oikb config get                    # 显示已保存的内容（token 会被掩�
 ## 增量同步的工作方式 {#how-incremental-sync-works}
 
 1. oikb 扫描来源，并为每个文件计算 **SHA-256** 校验和。
-2. 它将该清单（路径、文件名、校验和和大小，**不包括**文件内容）发送到 Open WebUI 的 `/sync/diff`，后者会准确回复哪些内容被**新增**、**修改**和**删除**，以及需要创建或移除哪些目录。该调用是只读的，不会更改知识库。
+2. 它将该清单（路径、文件名、校验和与大小，**不包括**文件内容）发送到 Open WebUI 的 `/sync/diff`，后者会准确回复哪些内容被**新增**、**修改**和**删除**，以及需要创建或移除哪些目录。该调用是只读的，不会更改知识库。
 3. oikb 删除过时文件（以及目前为空的目录），创建任何缺失的目录，然后仅上传**新增**和**修改**的文件，并为每个文件附上其哈希，以便服务器跳过重复哈希计算。在服务器端，清理还会删除过时文件的记录和存储字节，除非 `ENABLE_KNOWLEDGE_FILE_RETENTION=true`、该文件仍链接到另一个知识库，或者密钥所属用户既不是文件所有者也不是管理员。0.9.6 之前上传的文件没有存储的校验和，因此首次同步时会被报告为已修改；它会被替换一次，此后保持不变。
 
 由于差异比较基于内容哈希，未变化的仓库几乎可以立即完成重新同步：不会重新上传、重新提取或重新嵌入任何内容，因此频繁运行也不会产生额外处理开销。只有真实变化才会触发实际工作。
@@ -303,7 +303,7 @@ Docker 镜像可作为一次性命令运行，因此能直接用作 [GitHub Acti
 | `oikb watch <dir> --kb-id ID` | 本地目录发生变化时自动同步（`--debounce`）。 |
 | `oikb init` | 通过交互式向导写入 `.oikb.yaml`。 |
 | `oikb validate` | 检查 `.oikb.yaml` 语法。添加 `--deep` 还可 ping Open WebUI、验证 API 密钥并确认每个知识库存在。 |
-| `oikb daemon` | 运行带 HTTP API 的计划[守护进程](/ecosystem/knowledge-base-sync/daemon)。 |
+| `oikb daemon` | 运行带 HTTP API 的定时[守护进程](/ecosystem/knowledge-base-sync/daemon)。 |
 | `oikb ls --kb-id ID` | 列出知识库中的文件。 |
 | `oikb status --kb-id ID` | 显示知识库的名称、文件数和总大小。 |
 | `oikb history` | 查看同步历史（`--json`、`--errors`、`--kb-id`、`--clear --days N`）。 |
@@ -322,7 +322,7 @@ Docker 镜像可作为一次性命令运行，因此能直接用作 [GitHub Acti
 
 ### 始终保持最新的产品文档 {#always-current-product-docs}
 
-将文档仓库（`github:acme/docs`）连接到知识库，并在 CI 中每次合并时同步，或通过 webhook 同步。支持代理和客户查询的文档最多只落后一个提交。
+将文档仓库（`github:acme/docs`）连接到知识库，并在 CI 中每次合并时同步，或通过 webhook 同步。客服人员和客户查询的文档最多只落后一个提交。
 
 ### 大型个人或家庭资料库 {#a-large-personal-or-family-vault}
 

@@ -84,11 +84,11 @@ WEBSOCKET_REDIS_URL=redis://redis:6379/1
    - **HAProxy 的修复方法**：在配置中添加 `option h2-workaround-bogus-websocket-clients`，或强制后端连接使用 HTTP/1.1。
    - **Nginx 的修复方法**：确保在 location 块中使用 `proxy_http_version 1.1;`（许多 Open WebUI 示例默认都包含此项）。
 
-对于多实例部署，请如上所示设置 `WEBSOCKET_MANAGER=redis`。详细的 Redis 设置说明请参阅 [Redis WebSocket 支持](/tutorials/integrations/redis)。完整的多实例扩展操作演示请参阅[扩展 Open WebUI](/getting-started/advanced-topics/scaling)。如果在多副本设置中专门遇到 WebSocket 403 错误，请参阅[扩展与高可用故障排除](/troubleshooting/multi-replica#2-websocket-403-errors--connection-failures)。
+对于多实例部署，请如上所示设置 `WEBSOCKET_MANAGER=redis`。详细的 Redis 设置说明请参阅 [Redis WebSocket 支持](/tutorials/integrations/redis)。完整的多实例扩展操作演示请参阅[扩展 Open WebUI](/getting-started/advanced-topics/scaling)。如果在多副本设置中遇到 WebSocket 403 错误，请参阅[扩展与高可用故障排除](/troubleshooting/multi-replica#2-websocket-403-errors--connection-failures)。
 
 ### 在一个浏览器中正常，在另一个浏览器中不正常 {#works-in-one-browser-but-not-another}
 
-默认启用 `ENABLE_WEBSOCKET_SUPPORT=true` 时，浏览器仅通过 `/ws/socket.io` 上的 WebSocket 连接 Open WebUI，没有 HTTP 长轮询回退。Open WebUI 通过该连接向浏览器发送聊天回复和状态更新。如果某个浏览器阻止 WebSocket，聊天可能失败，而同一服务器上的其他浏览器仍可正常工作。每次失败的尝试都会在该浏览器的控制台中记录 `connect_error`。
+在默认的 `ENABLE_WEBSOCKET_SUPPORT=true` 下，浏览器仅通过 `/ws/socket.io` 上的 WebSocket 连接 Open WebUI，没有 HTTP 长轮询回退。Open WebUI 通过该连接向浏览器发送聊天回复和状态更新。如果某个浏览器阻止 WebSocket，聊天可能失败，而同一服务器上的其他浏览器仍可正常工作。每次失败的尝试都会在该浏览器的控制台中记录 `connect_error`。
 
 在更改服务器或代理之前：
 
@@ -174,15 +174,15 @@ location / {
 
 - 助手消息返回后**完全为空**，UI 中没有错误，任何日志级别下也都没有日志。
 - 问题看似**随机**：大多数轮次正常，同一提示词有时成功、有时失败。
-- 对于为空的轮次，提供方仍会收取输出令牌费用。
+- 对于为空的轮次，提供方仍会收取输出 Token 费用。
 - 存储的消息中 `content: ''` 且 `output: []`，而 `usage.completion_tokens` 不为零。
 - 启用工具后问题会严重得多，使用内置工具时尤其严重，因为模型会自行调用这些工具。
 
 ### 原因：提供方在流式工具调用中省略 `index` {#cause-the-provider-omits-index-on-streamed-tool-calls}
 
-OpenAI 流式传输架构在每个工具调用增量中都包含一个 `index` 字段，客户端依靠它将一次调用的片段跨块重新拼接起来。Open WebUI 的累加器以该字段为键。如果提供方在一个块中发送完整的工具调用却省略 `index`，就不符合该架构，调用会被丢弃。随后，这一轮结束时既没有文本，也没有运行工具，这就是你看到的空消息。
+OpenAI 流式传输 schema 在每个工具调用增量中都包含一个 `index` 字段，客户端依靠它将一次调用的片段跨块重新拼接起来。Open WebUI 的累加器以该字段为键。如果提供方在一个块中发送完整的工具调用却省略 `index`，就不符合该 schema，调用会被丢弃。随后，这一轮结束时既没有文本，也没有运行工具，这就是你看到的空消息。
 
-该问题并不局限于某一家供应商。它会影响任何在流式工具调用中不带 `index` 的 OpenAI 兼容端点。**已知案例是 Google 位于 `https://generativelanguage.googleapis.com/v1beta/openai` 的 OpenAI 兼容层**，而 Gemini 3 模型还增加了第二个问题：专有的 `thought_signature`，Google 要求在后续请求中将其发回，但任何遵循 OpenAI 架构的客户端都不会这样做。
+该问题并不局限于某一家供应商。它会影响任何在流式工具调用中不带 `index` 的 OpenAI 兼容端点。**已知案例是 Google 位于 `https://generativelanguage.googleapis.com/v1beta/openai` 的 OpenAI 兼容层**，而 Gemini 3 模型还增加了第二个问题：专有的 `thought_signature`，Google 要求在后续请求中将其发回，但任何遵循 OpenAI schema 的客户端都不会这样做。
 
 ### 用一条命令确认 {#confirm-it-in-one-command}
 
@@ -196,12 +196,12 @@ curl -s -N -X POST "https://your-provider.example/v1/chat/completions" -H "Autho
 
 ### 解决方案 {#solutions}
 
-1. **在前面放置网关。** 使用 LiteLLM、OpenRouter 或任何能与提供方原生 API 通信并输出符合架构的 OpenAI 数据的代理。这是唯一能让原生工具调用和内置工具继续工作的方案。
-2. **将模型切换为 Legacy 函数调用。** 在模型的**高级参数**中，将**函数调用**设置为 **Legacy**。随后，工具由单独的非流式请求选择，不再经过流式累加器。未设置该值表示使用原生模式。代价是内置工具（Memory 等）在 Legacy 模式下不可用，因为它们只会注入原生函数调用。
+1. **在前面放置网关。** 使用 LiteLLM、OpenRouter 或任何能与提供方原生 API 通信并输出符合 schema 的 OpenAI 数据的代理。这是唯一能让原生工具调用和内置工具继续工作的方案。
+2. **将模型切换为旧版函数调用。** 在模型的**高级参数**中，将**函数调用**设置为 **Legacy**。随后，工具由单独的非流式请求选择，不再经过流式累加器。未设置该值表示使用原生模式。代价是内置工具（Memory 等）在旧版模式下不可用，因为它们只在原生函数调用时才会注入。
 3. **关闭该模型的工具。** 如果只需要普通聊天，请禁用模型的**内置工具**能力，使它不再尝试调用任何工具。聊天补全本身不受此问题影响。
 4. **使用管道。** 直接调用提供方自身 API 的[管道函数](/features/extensibility/plugin/functions/pipe)可以完全绕过 OpenAI 兼容路径。
 
-Open WebUI 遵循 OpenAI Chat Completions 架构，不会为偏离该架构的端点添加针对特定提供方的变通方案，其理由与[面向协议的设计](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#protocol-oriented-design)中所述相同。
+Open WebUI 遵循 OpenAI Chat Completions schema，不会为偏离该 schema 的端点添加针对特定提供方的变通方案，其理由与[面向协议的设计](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#protocol-oriented-design)中所述相同。
 
 ## 前端与后端连接（localhost 混淆） {#frontend-vs-backend-connections-localhost-confusion}
 
@@ -223,7 +223,7 @@ Open WebUI 的多项功能提供**两种**连接配置方式：**管理员/全�
 - 后端日志中出现 `Connect call failed ('127.0.0.1', ...)`
 - 全局工具服务器连接超时
 
-**修复方法：**对于后端/管理员连接，请使用后端实际能够访问的**内部 URL**：
+**修复方法：** 对于后端/管理员连接，请使用后端实际能够访问的**内部 URL**：
 - Docker 服务名（例如 `http://open-terminal:8000`）
 - `host.docker.internal`（从 Docker 内访问宿主机）
 - 内部 IP（例如 `http://192.168.1.50:8000`）
@@ -232,11 +232,11 @@ Open WebUI 的多项功能提供**两种**连接配置方式：**管理员/全�
 这适用于 Open WebUI 中**所有**由后端代理的连接，包括 Open Terminal。同样的模式也会影响[工具服务器连接](/features/extensibility/plugin/tools/openapi-servers/open-webui#1-tool-servers-added-by-an-admin)、[Open Terminal 管理员连接](/features/open-terminal#enterprise-multi-user)以及 Ollama/OpenAI API 端点。
 :::
 
-## “Open WebUI backend required”/ 仅前端错误 {#open-webui-backend-required--front-end-only-error}
+## “Open WebUI backend required” / 仅前端错误 {#open-webui-backend-required--front-end-only-error}
 
-**症状：**页面可以加载，但显示 *“Open WebUI backend required. Oops! You're using an unsupported method (frontend only). Please serve the WebUI from the backend.”*。它通常出现在**第二个实例**上、反向代理后或通过 **SSH 隧道**访问时，而另一个实例却正常。
+**症状：** 页面可以加载，但显示 *“Open WebUI backend required. Oops! You're using an unsupported method (frontend only). Please serve the WebUI from the backend.”*。它通常出现在**第二个实例**上、反向代理后或通过 **SSH 隧道**访问时，而另一个实例却正常。
 
-**实际含义：**加载时，前端会从自己的源请求 `/api/config`。如果该请求失败，Open WebUI 就会显示此错误。它**并不**表示你正在运行仅前端构建。官方镜像以单个进程同时在容器端口 **`8080`** 上提供 UI 和 API，因此既然页面能够到达你的浏览器，API 理论上也应该可用。该错误表示此源上的 `/api/config` 请求没有到达后端。
+**实际含义：** 加载时，前端会从自己的源请求 `/api/config`。如果该请求失败，Open WebUI 就会显示此错误。它**并不**表示你正在运行仅前端构建。官方镜像以单个进程同时在容器端口 **`8080`** 上提供 UI 和 API，因此既然页面能够到达你的浏览器，API 理论上也应该可用。该错误表示此源上的 `/api/config` 请求没有到达后端。
 
 几乎所有此类问题都可归结为两个原因：
 
@@ -251,9 +251,9 @@ Open WebUI 的多项功能提供**两种**连接配置方式：**管理员/全�
 
 ## `Unexpected token '<', "<!DOCTYPE "... is not valid JSON` {#unexpected-token--doctype--is-not-valid-json}
 
-**症状：**错误提示框或浏览器控制台显示 `SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON`。如果失败的请求是模型列表请求，控制台中的该行会以 `Failed to load models:` 开头。
+**症状：** 错误提示框或浏览器控制台显示 `SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON`。如果失败的请求是模型列表请求，控制台中的该行会以 `Failed to load models:` 开头。
 
-**实际含义：**浏览器向 Open WebUI API 路径请求 JSON，却收到了 HTML 页面。该错误并非来自模型或提供方。有两种情况会在这里返回 HTML：
+**实际含义：** 浏览器向 Open WebUI API 路径请求 JSON，却收到了 HTML 页面。该错误并非来自模型或提供方。有两种情况会在这里返回 HTML：
 
 1. **Open WebUI 自身。** 对于没有对应路由的任何路径，Open WebUI 都会以状态码 `200` 返回自己的网页 `index.html` 来响应 `GET` 请求。添加或移除路径前缀的反向代理会将 API 调用发送到不存在的路径，于是返回网页。将 Open WebUI 放在子路径下通常会导致这种结果，而子路径部署[不受支持](/faq#q-can-i-serve-open-webui-under-a-subpath-such-as-examplecomopenwebui)。
 2. **Open WebUI 前面的某个组件。** 请求根本没有到达 Open WebUI，而是由代理、登录网关或同一域名上的另一个站点返回了自己的页面，例如针对过大或耗时过长请求的错误页面。
@@ -262,9 +262,9 @@ Open WebUI 的多项功能提供**两种**连接配置方式：**管理员/全�
 
 ## 长聊天重新加载后编辑和评分丢失 {#edits-and-ratings-lost-after-reload-in-long-chats}
 
-**症状：**在长聊天中，编辑过的消息、评分或通过**另存为副本**创建的副本会显示在屏幕上，但重新加载页面后便消失。没有错误提示。同一聊天中的新消息和回复仍能保存，较短的聊天也能保留所有更改。
+**症状：** 在长聊天中，编辑过的消息、评分或通过**另存为副本**创建的副本会显示在屏幕上，但重新加载页面后便消失。没有错误提示。同一聊天中的新消息和回复仍能保存，较短的聊天也能保留所有更改。
 
-**实际含义：**Open WebUI 前面的反向代理拒绝了保存请求，因为请求大小超过了其请求体大小限制。通过**保存**保存编辑、**另存为副本**、评分和**合并回复**都会通过一个发往 `/api/v1/chats/{id}` 的 `POST` 请求发送整个聊天：每个分支中的每条消息，以及屏幕上当前分支的消息。该请求会随聊天增长。新消息不经过此请求，因为 Open WebUI 会在回复开始时将每一轮存储到服务器上，所以即使聊天已超过限制，新消息仍能继续保存。
+**实际含义：** Open WebUI 前面的反向代理拒绝了保存请求，因为请求大小超过了其请求体大小限制。通过**保存**保存编辑、**另存为副本**、评分和**合并回复**都会通过一个发往 `/api/v1/chats/{id}` 的 `POST` 请求发送整个聊天：每个分支中的每条消息，以及屏幕上当前分支的消息。该请求会随聊天增长。新消息不经过此请求，因为 Open WebUI 会在回复开始时将每一轮存储到服务器上，所以即使聊天已超过限制，新消息仍能继续保存。
 
 要确认这一点，请打开 **DevTools > Network**，再次进行更改，然后选择发往 `/api/v1/chats/<id>` 的 `POST` 请求。状态码 `413` 表示代理拒绝了该请求。
 
@@ -296,9 +296,9 @@ netstat -an | findstr 11434
 
 输出中的 `127.0.0.1:11434` 表示 Ollama 仍仅监听回环地址，新的 `OLLAMA_HOST` 尚未生效。`0.0.0.0:11434`、`*:11434` 或 `[::]:11434` 表示它正在监听所有接口。如果设置未生效，请对照 [Ollama FAQ](https://github.com/ollama/ollama/blob/main/docs/faq.mdx#how-do-i-configure-ollama-server) 检查你的步骤：
 
-- **使用 systemd 的 Linux：**运行 `systemctl edit ollama.service`，在 `[Service]` 下单独一行添加 `Environment="OLLAMA_HOST=0.0.0.0:11434"`。然后运行 `systemctl daemon-reload` 和 `systemctl restart ollama`。缺少 `[Service]` 行、跳过 `daemon-reload` 或跳过重启，都是地址仍为 `127.0.0.1` 的常见原因。
-- **Windows：**从任务栏退出 Ollama，在用户环境变量中设置 `OLLAMA_HOST`，然后从“开始”菜单重新启动 Ollama。
-- **macOS 应用：**运行 `launchctl setenv OLLAMA_HOST "0.0.0.0:11434"`，然后重启 Ollama 应用程序。
+- **使用 systemd 的 Linux：** 运行 `systemctl edit ollama.service`，在 `[Service]` 下单独一行添加 `Environment="OLLAMA_HOST=0.0.0.0:11434"`。然后运行 `systemctl daemon-reload` 和 `systemctl restart ollama`。缺少 `[Service]` 行、跳过 `daemon-reload` 或跳过重启，都是地址仍为 `127.0.0.1` 的常见原因。
+- **Windows：** 从任务栏退出 Ollama，在用户环境变量中设置 `OLLAMA_HOST`，然后从“开始”菜单重新启动 Ollama。
+- **macOS 应用：** 运行 `launchctl setenv OLLAMA_HOST "0.0.0.0:11434"`，然后重启 Ollama 应用程序。
 
 :::warning 不要将端口 11434 暴露到网络
 Open WebUI 从后端调用 Ollama，绝不从浏览器调用，因此用户的浏览器不需要访问端口 `11434`。Ollama 的本地 API 不要求身份验证（[Ollama API 文档](https://github.com/ollama/ollama/blob/main/docs/api/authentication.mdx)），因此设置 `OLLAMA_HOST=0.0.0.0` 后，任何能通过端口 `11434` 访问主机的设备都可以使用它。请在主机防火墙中阻止除 Open WebUI 主机之外的所有设备访问端口 `11434`，或者让 Ollama 与 Open WebUI 位于同一个 Docker 网络中，并且不发布其端口。仓库的 [`docker-compose.yaml`](https://github.com/open-webui/open-webui/blob/main/docker-compose.yaml) 采用后者：`ollama` 服务没有 `ports` 条目，Open WebUI 通过 `OLLAMA_BASE_URL=http://ollama:11434` 访问它。
@@ -354,15 +354,15 @@ docker inspect --type container --format '{{json .Mounts}}' ollama
 
 **解决方案：**
 
-1. **将模型设置为 Legacy。** 在管理员区域的**设置 > 模型**中，进入模型的**高级参数**，将**函数调用**设置为 **Legacy**。Legacy 模式不会发送内置工具。
-2. **关闭模型的内置工具。** 在模型编辑器中禁用**内置工具**能力。你为聊天启用的工作区工具或 MCP 工具仍会在 Native 模式下发送，并导致相同错误。
+1. **将模型设置为 Legacy。** 在管理员区域的**设置 > 模型**中，进入模型的**高级参数**，将**函数调用**设置为 **Legacy**。旧版模式不会发送内置工具。
+2. **关闭模型的内置工具。** 在模型编辑器中禁用**内置工具**能力。你为聊天启用的工作区工具或 MCP 工具仍会在原生模式下发送，并导致相同错误。
 3. 如果需要内置工具，**使用支持工具调用的模型**。
 
 ### 验证连接成功但聊天失败 {#ollama-model-fails-to-load}
 
 **症状：** **验证连接**显示**服务器连接已验证**，Ollama 模型也出现在模型列表中，但使用模型聊天时最终出现错误。
 
-**原因：**这两项检查都不会运行模型。**验证连接**仅请求 `/api/version`，模型列表来自 `/api/tags`。只有发送到 `/api/chat` 的聊天请求才会要求 Ollama 运行模型。当 Ollama 返回错误时，Open WebUI 会在聊天消息中显示 Ollama 自己的错误文本，并将其记录为 `Error processing chat payload: <text>`。如果 Ollama 的错误不包含消息，聊天会显示 `Open WebUI: Server Connection Error`。
+**原因：** 这两项检查都不会运行模型。**验证连接**仅请求 `/api/version`，模型列表来自 `/api/tags`。只有发送到 `/api/chat` 的聊天请求才会要求 Ollama 运行模型。当 Ollama 返回错误时，Open WebUI 会在聊天消息中显示 Ollama 自己的错误文本，并将其记录为 `Error processing chat payload: <text>`。如果 Ollama 的错误不包含消息，聊天会显示 `Open WebUI: Server Connection Error`。
 
 **修复方法：**
 
@@ -374,7 +374,7 @@ docker inspect --type container --format '{{json .Mounts}}' ollama
 
 **症状：** 在**管理员面板 > 设置 > 连接**中**验证连接**时显示 `Ollama: Network Problem` 或 `OpenAI: Network Problem`，并且该 URL 的模型均未出现。
 
-**原因：**Open WebUI 不检查 URL 的格式。它会移除一个末尾斜杠，然后附加固定路径。验证时，Ollama 连接请求 `<url>/api/version`，OpenAI 连接请求 `<url>/models`。聊天则分别发往 Ollama 的 `<url>/api/chat` 和 OpenAI 的 `<url>/chat/completions`。Azure 和 Anthropic URL 遵循各自的规则。Ollama 检查的任何失败都会显示 `Ollama: Network Problem`。OpenAI 检查失败会显示 `OpenAI: Network Problem`；如果提供方返回 JSON 错误，则会显示 `OpenAI:` 加提供方的消息。
+**原因：** Open WebUI 不检查 URL 的格式。它会移除一个末尾斜杠，然后附加固定路径。验证时，Ollama 连接请求 `<url>/api/version`，OpenAI 连接请求 `<url>/models`。聊天则分别发往 Ollama 的 `<url>/api/chat` 和 OpenAI 的 `<url>/chat/completions`。Azure 和 Anthropic URL 遵循各自的规则。Ollama 检查的任何失败都会显示 `Ollama: Network Problem`。OpenAI 检查失败会显示 `OpenAI: Network Problem`；如果提供方返回 JSON 错误，则会显示 `OpenAI:` 加提供方的消息。
 
 | 你输入的内容 | Open WebUI 为验证而请求的内容 | 应改为输入 |
 | :--- | :--- | :--- |
@@ -418,7 +418,7 @@ c-ares 可作为选项启用，在繁忙的实例上值得尝试，因为它能�
 AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER=true
 ```
 
-如果启用它，之后请测试你的模型、网页搜索和所有内部服务，并注意，系统通过 `/etc/resolv.conf` 或 hosts 文件之外的来源提供的名称（通过 avahi/mDNS 提供的 `.local`、NIS 或 LDAP 目录、Windows NBNS）可能无法解析。完整说明请参阅 [`AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER`](/reference/env-configuration#aiohttp_client_async_dns_resolver)，其收益请参阅[性能 → DNS 解析器](/troubleshooting/performance#dns-resolver)。
+如果启用它，之后请测试你的模型、联网搜索和所有内部服务，并注意，系统通过 `/etc/resolv.conf` 或 hosts 文件之外的来源提供的名称（通过 avahi/mDNS 提供的 `.local`、NIS 或 LDAP 目录、Windows NBNS）可能无法解析。完整说明请参阅 [`AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER`](/reference/env-configuration#aiohttp_client_async_dns_resolver)，其收益请参阅[性能 → DNS 解析器](/troubleshooting/performance#dns-resolver)。
 
 ## 模型列表加载问题（UI 缓慢 / 端点无法访问） {#model-list-loading-issues-slow-ui--unreachable-endpoints}
 
@@ -494,7 +494,7 @@ sqlite3 webui.db "DELETE FROM config WHERE key IN ('ollama.base_urls','openai.ap
 | `AIOHTTP_CLIENT_TIMEOUT_TOOL_SERVER` | 继承 `AIOHTTP_CLIENT_TIMEOUT` | 执行工具服务器 API 调用的超时时间（秒） |
 | `AIOHTTP_CLIENT_TIMEOUT_TOOL_SERVER_DATA` | `10` | 加载工具服务器元数据/规范数据的超时时间（秒） |
 | `AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST` | `10` | 获取模型列表的超时时间（秒） |
-| `AIOHTTP_CLIENT_TIMEOUT` | 未设置（无超时） | 常规 API 请求超时。`300` 仅是值不是整数时的回退值 |
+| `AIOHTTP_CLIENT_TIMEOUT` | 未设置（无超时） | 常规 API 请求超时。`300` 仅在值不是整数时作为回退值 |
 | `RESET_CONFIG_ON_START` | `false` | 启动时将数据库配置重置为环境变量值 |
 | `ENABLE_PERSISTENT_CONFIG` | `true` | 数据库配置是否优先于环境变量 |
 
@@ -593,9 +593,9 @@ podman run -d -p 3000:8080 -e OLLAMA_BASE_URL=http://host.containers.internal:11
 ```
 
 
-## 网页搜索的 SSL/TLS 错误 {#ssltls-errors-with-web-search}
+## 联网搜索的 SSL/TLS 错误 {#ssltls-errors-with-web-search}
 
-如果使用网页搜索功能时遇到 SSL 错误，通常分为两类：代理配置问题或证书验证问题。
+如果使用联网搜索功能时遇到 SSL 错误，通常分为两类：代理配置问题或证书验证问题。
 
 ### 证书验证问题 {#certificate-verification-issues}
 
@@ -610,13 +610,13 @@ podman run -d -p 3000:8080 -e OLLAMA_BASE_URL=http://host.containers.internal:11
 
 ### 代理配置问题 {#proxy-configuration-issues}
 
-如果使用网页搜索提供方（Bocha、Tavily 等）时看到 `UNEXPECTED_EOF_WHILE_READING` 或 `Max retries exceeded` 之类的 SSL 错误：
+如果使用联网搜索提供方（Bocha、Tavily 等）时看到 `UNEXPECTED_EOF_WHILE_READING` 或 `Max retries exceeded` 之类的 SSL 错误：
 
 #### 常见症状 {#common-symptoms-6}
 
 - `SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING]'))`
 - `Max retries exceeded with url: /v1/web-search`
-- 网页搜索在独立 Python 脚本中正常，但在 Open WebUI 中失败
+- 联网搜索在独立 Python 脚本中正常，但在 Open WebUI 中失败
 
 #### 原因：为 HTTPS 流量配置了 HTTP 代理 {#cause-http-proxy-configured-for-https-traffic}
 

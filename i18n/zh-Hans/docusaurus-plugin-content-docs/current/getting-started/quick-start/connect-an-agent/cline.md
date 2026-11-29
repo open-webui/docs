@@ -20,6 +20,6 @@ cline auth
 
 ## 在 Open WebUI 中选择 Cline {#select-cline-in-open-webui}
 
-在一个新创建的已保存聊天中，选择你的**终端（Terminal）**，然后通过**选择工作目录（Choose working directory）**选择项目。打开模型选择器，选择以 `cline/` 开头的模型。如果尚未连接工作区，请按照 [Open Terminal 快速开始](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal)操作。
+在一个新创建的已保存聊天中，选择你的**终端（Terminal）**，然后通过**选择工作目录（Choose working directory）** 选择项目。打开模型选择器，选择以 `cline/` 开头的模型。如果尚未连接工作区，请按照 [Open Terminal 快速开始](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal)操作。
 
 Open Terminal 会运行 `cline --acp`，通过 Agent Client Protocol（ACP）启动会话。让 Cline 查找项目的测试命令，并说明它在哪里找到了该命令。你可以在同一对话中检查所有工具请求。

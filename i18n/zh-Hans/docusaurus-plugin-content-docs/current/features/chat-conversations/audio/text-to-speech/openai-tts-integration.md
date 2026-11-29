@@ -20,7 +20,7 @@ title: "OpenAI TTS 集成"
 
 1. 点击你的**个人资料图标**（左下角）
 2. 选择**管理员面板（Admin Panel）**
-3. 点击**设置（Settings）** → **音频（Audio）**选项卡
+3. 点击**设置（Settings）** → **音频（Audio）** 选项卡
 4. 配置以下内容：
 
 | 设置 | 值 |
@@ -41,7 +41,7 @@ title: "OpenAI TTS 集成"
 | `tts-1-hd` | 更高质量的音频 | 预录内容、高品质音频 |
 
 :::caution OpenAI 将停用这些模型
-OpenAI 将于 2027-01-06 从其 API 中移除 `tts-1`、`tts-1-hd` 和 `gpt-4o-mini-tts`。其推荐的替代模型 `gpt-realtime-2.1-mini` 不受 `OpenAI` 引擎调用的 `/audio/speech` 终结点支持，因此仅更改 **TTS 模型**并不够。要继续使用 OpenAI 生成语音，请切换到 [OpenAI Realtime 引擎](#using-the-openai-realtime-engine)。详情请参阅 [OpenAI 的弃用页面](https://developers.openai.com/api/docs/deprecations#2026-10-01-text-to-speech-models)。
+OpenAI 将于 2027-01-06 从其 API 中移除 `tts-1`、`tts-1-hd` 和 `gpt-4o-mini-tts`。其推荐的替代模型 `gpt-realtime-2.1-mini` 不受 `OpenAI` 引擎调用的 `/audio/speech` 端点支持，因此仅更改 **TTS 模型**并不够。要继续使用 OpenAI 生成语音，请切换到 [OpenAI Realtime 引擎](#using-the-openai-realtime-engine)。详情请参阅 [OpenAI 的弃用页面](https://developers.openai.com/api/docs/deprecations#2026-10-01-text-to-speech-models)。
 :::
 
 ## 可用语音 {#available-voices}
@@ -157,9 +157,9 @@ Open WebUI 的 `OpenAI` TTS 引擎兼容任何实现 OpenAI Audio API 的服务�
 
 ### 为什么会发生 400 错误 {#why-the-400-error-happens}
 
-省略 `response_format` 字段时，OpenRouter 的 [`/audio/speech` 终结点](https://openrouter.ai/docs/guides/overview/multimodal/tts)会将其默认设为 `pcm`。Open WebUI 不会在请求负载中发送 `response_format`，因此 OpenRouter 会返回 Open WebUI 无法播放的原始 PCM 音频，导致 `400 Bad Request`。
+省略 `response_format` 字段时，OpenRouter 的 [`/audio/speech` 端点](https://openrouter.ai/docs/guides/overview/multimodal/tts)会将其默认设为 `pcm`。Open WebUI 不会在请求负载中发送 `response_format`，因此 OpenRouter 会返回 Open WebUI 无法播放的原始 PCM 音频，导致 `400 Bad Request`。
 
-解决方法是在 TTS 设置的 **OpenAI 参数（OpenAI Params）**字段（额外参数）中显式添加 `{"response_format": "mp3"}`，请求 MP3 格式。
+解决方法是在 TTS 设置的 **OpenAI 参数（OpenAI Params）** 字段（额外参数）中显式添加 `{"response_format": "mp3"}`，请求 MP3 格式。
 
 ### 快速设置（界面） {#quick-setup-ui-1}
 
@@ -217,7 +217,7 @@ OpenRouter 支持 `mp3` 和 `pcm` 输出格式。请始终在 Open WebUI 中选�
 
 ## 响应拆分 {#response-splitting}
 
-朗读长回复时，Open WebUI 可以先将文本拆分为片段，再发送给 TTS 引擎。此功能在**设置 > 音频**（管理区域）的**响应拆分（Response Splitting）**下配置。
+朗读长回复时，Open WebUI 可以先将文本拆分为片段，再发送给 TTS 引擎。此功能在**设置 > 音频**（管理区域）的**响应拆分（Response Splitting）** 下配置。
 
 | 选项 | 说明 |
 |--------|-------------|

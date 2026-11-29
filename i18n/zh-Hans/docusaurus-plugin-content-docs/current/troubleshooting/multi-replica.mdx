@@ -13,12 +13,12 @@ title: "扩展与高可用"
 
 在排查具体错误之前，请确保部署满足以下要求。缺少任何一项都会导致不稳定、登录循环或数据丢失。
 
-1.  **共享密钥：**所有副本上的 [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key) 必须完全相同。
+1.  **共享密钥：** 所有副本上的 [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key) 必须完全相同。
 2.  **PostgreSQL：**[`DATABASE_URL`](/reference/env-configuration#database_url) 指向 PostgreSQL。多实例**不**支持 SQLite。请参阅[步骤 1](/getting-started/advanced-topics/scaling#step-1-switch-to-postgresql)。
-3.  **Redis：**每个副本都设置了 [`REDIS_URL`](/reference/env-configuration#redis_url) 和 [`WEBSOCKET_MANAGER=redis`](/reference/env-configuration#websocket_manager)。请参阅[步骤 2](/getting-started/advanced-topics/scaling#step-2-add-redis)。
+3.  **Redis：** 每个副本都设置了 [`REDIS_URL`](/reference/env-configuration#redis_url) 和 [`WEBSOCKET_MANAGER=redis`](/reference/env-configuration#websocket_manager)。请参阅[步骤 2](/getting-started/advanced-topics/scaling#step-2-add-redis)。
 4.  **外部向量数据库：**[`VECTOR_DB`](/reference/env-configuration#vector_db) 指向客户端-服务器型数据库，或者 ChromaDB 作为[独立的 HTTP 服务器](/reference/env-configuration#chroma_http_host)运行。嵌入式 ChromaDB 在多进程写入时会崩溃。请参阅[步骤 4](/getting-started/advanced-topics/scaling#step-4-switch-to-an-external-vector-database)。
-5.  **共享文件存储：**每个副本都能通过对象存储或共享文件系统访问相同的上传文件。请参阅[步骤 5](/getting-started/advanced-topics/scaling#step-5-share-file-storage-across-instances)。
-6.  **单个迁移进程：**升级时只有一个进程运行数据库迁移。请参阅[更新与迁移](#updates-and-migrations)。
+5.  **共享文件存储：** 每个副本都能通过对象存储或共享文件系统访问相同的上传文件。请参阅[步骤 5](/getting-started/advanced-topics/scaling#step-5-share-file-storage-across-instances)。
+6.  **单个迁移进程：** 升级时只有一个进程运行数据库迁移。请参阅[更新与迁移](#updates-and-migrations)。
 
 有关在此基础上的推荐调优，请参阅[扩展部署的最低环境变量要求](/getting-started/advanced-topics/scaling#minimum-environment-variables-for-scaled-deployments)。
 
@@ -54,11 +54,11 @@ env:
 - 日志显示 `https://your-domain.com is not an accepted origin`。
 
 **原因：**
-- **CORS：**用户访问 Open WebUI 所用的来源不在允许的来源列表中。
-- **缺少 Redis：**如果未设置 `WEBSOCKET_MANAGER=redis`，实时更新只会留在生成它的副本上，因此连接到其他副本的用户永远看不到响应。
+- **CORS：** 用户访问 Open WebUI 所用的来源不在允许的来源列表中。
+- **缺少 Redis：** 如果未设置 `WEBSOCKET_MANAGER=redis`，实时更新只会留在生成它的副本上，因此连接到其他副本的用户永远看不到响应。
 
 **解决方案：**
-1.  **配置 CORS：**将每个公开来源添加到 [`CORS_ALLOW_ORIGIN`](/reference/env-configuration#cors_allow_origin)，多个值使用**分号分隔**：
+1.  **配置 CORS：** 将每个公开来源添加到 [`CORS_ALLOW_ORIGIN`](/reference/env-configuration#cors_allow_origin)，多个值使用**分号分隔**：
 
     ```bash
     CORS_ALLOW_ORIGIN="https://chat.yourdomain.com;http://chat.yourdomain.com;https://yourhostname;http://localhost:3000"
@@ -101,7 +101,7 @@ env:
 **解决方案，按优先顺序排列：**
 
 1. **迁移到 PostgreSQL**（多副本必须使用）。请参阅[步骤 1](/getting-started/advanced-topics/scaling#step-1-switch-to-postgresql)。
-2. **单实例：**将 `webui.db` 移到本地直连的 SSD/NVMe（主机绑定挂载、节点本地卷）。上传文件和 RAG 文件可以继续保留在共享存储上。
+2. **单实例：** 将 `webui.db` 移到本地直连的 SSD/NVMe（主机绑定挂载、节点本地卷）。上传文件和 RAG 文件可以继续保留在共享存储上。
 3. 迁移期间的**临时措施**：减少连接数并延长锁定等待时间，以降低锁争用。
    ```bash
    DATABASE_POOL_SIZE=1
@@ -114,7 +114,7 @@ env:
 
 **症状：**
 - 在一个实例上上传文件后，模型之后无法找到该文件。
-- 聊天中的图片会间歇性显示**图像不可用（Image unavailable）**占位符，具体取决于处理请求的副本。
+- 聊天中的图片会间歇性显示**图像不可用（Image unavailable）** 占位符，具体取决于处理请求的副本。
 
 **原因：**
 上传的文件未在副本之间共享。上传到副本 1 的文件在副本 2 上不存在。
@@ -212,14 +212,14 @@ RUN pip install --no-cache-dir python-docx requests beautifulsoup4
 :::
 
 :::danger 关键：切勿让两个版本同时使用一个数据库
-**新旧 Open WebUI 实例绝不能同时基于同一个数据库处理流量。**对于会改变数据库架构的版本，不支持滚动更新、金丝雀发布以及“先更新一个副本，健康后再扩展其余副本”的策略。
+**新旧 Open WebUI 实例绝不能同时基于同一个数据库处理流量。** 对于会改变数据库 schema 的版本，不支持滚动更新、金丝雀发布以及“先更新一个副本，健康后再扩展其余副本”的策略。
 :::
 
-迁移会在启动时自动运行。如果多个副本同时启动新版本，它们会并发运行迁移，并可能损坏数据库架构。
+迁移会在启动时自动运行。如果多个副本同时启动新版本，它们会并发运行迁移，并可能损坏数据库 schema。
 
-停止所有副本，让一个实例完成迁移，然后使用新版本重新启动整个副本组。这会造成一次短暂的完全中断；跨架构变更没有通用的零停机路径。
+停止所有副本，让一个实例完成迁移，然后使用新版本重新启动整个副本组。这会造成一次短暂的完全中断；跨 schema 变更没有通用的零停机路径。
 
-请先备份数据库。恢复旧镜像不会撤销迁移：架构和所有重写的行都会保持迁移后的状态。回退方法是恢复升级前创建的备份。请参阅[备份与恢复](/getting-started/updating#backup--restore)。
+请先备份数据库。恢复旧镜像不会撤销迁移：schema 和所有重写的行都会保持迁移后的状态。回退方法是恢复升级前创建的备份。请参阅[备份与恢复](/getting-started/updating#backup--restore)。
 
 **安全更新流程：**
 
@@ -227,12 +227,12 @@ RUN pip install --no-cache-dir python-docx requests beautifulsoup4
 1.  选择一个 Pod 作为迁移“主节点”。
 2.  在该 Pod 上保持 `ENABLE_DB_MIGRATIONS=True`（默认值）。
 3.  在所有其他 Pod 上设置 `ENABLE_DB_MIGRATIONS=False`。
-4.  更新时，主 Pod 迁移数据库架构，其他 Pod 跳过迁移。
+4.  更新时，主 Pod 迁移数据库 schema，其他 Pod 跳过迁移。
 
 `ENABLE_DB_MIGRATIONS` 仅决定**哪个**实例执行迁移。请同时将新镜像部署到每个 Pod。如果平台无法同时替换所有 Pod，请使用选项 2。
 
 #### 选项 2：更新期间缩减副本 {#option-2-scale-down-during-update}
-1.  **缩减副本：**将副本数设为 `1`。
+1.  **缩减副本：** 将副本数设为 `1`。
 2.  **更新**镜像或版本。
 3.  **等待**单个实例启动并完成迁移。
 4.  **扩展**到所需的副本数。
@@ -242,7 +242,7 @@ RUN pip install --no-cache-dir python-docx requests beautifulsoup4
 配置 Redis 并启用 WebSocket（默认）后，任何副本都可以处理任何请求，因此不需要粘性会话。在不稳定的网络中，网络抖动或重连仍可能干扰流式响应或工具调用到达浏览器的方式；如果遇到这种情况，可以尝试启用粘性会话。当 `ENABLE_WEBSOCKET_SUPPORT=false` 时必须启用粘性会话，因为长轮询要求同一连接的每个请求都到达同一副本。
 
 - **Nginx Ingress：**`nginx.ingress.kubernetes.io/affinity: "cookie"`
-- **AWS ALB：**启用 Target Group Stickiness（目标组粘性）。
+- **AWS ALB：** 启用 Target Group Stickiness（目标组粘性）。
 
 ### 使用更快的 JSON 编码器 {#use-the-faster-json-encoder}
 
@@ -254,8 +254,8 @@ ENABLE_ORJSON=True
 
 orjson 拒绝的负载（非字符串字典键、超过 64 位的整数）会自动回退到标准库，因此原本可用的负载不会变成错误。仍有两点差异：
 
-- **响应正文中的 `NaN` 和 `Infinity` 浮点数会变成 `null`。**使用标准库时，此类响应会失败。仅与发出这些值的自定义工具或管道有关。
-- **编码输出使用原始 UTF-8，而不是 `\uXXXX` 转义。**两者的解析结果相同；这一点只影响对编码后的 JSON 计算校验和的场景。行分隔符仍保持转义，以免流式回复被拆分。启用或关闭该设置都不需要迁移。
+- **响应正文中的 `NaN` 和 `Infinity` 浮点数会变成 `null`。** 使用标准库时，此类响应会失败。仅与发出这些值的自定义工具或管道有关。
+- **编码输出使用原始 UTF-8，而不是 `\uXXXX` 转义。** 两者的解析结果相同；这一点只影响对编码后的 JSON 计算校验和的场景。行分隔符仍保持转义，以免流式回复被拆分。启用或关闭该设置都不需要迁移。
 
 ---
 

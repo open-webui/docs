@@ -274,10 +274,10 @@ Token 数据会在不同模型服务提供方（OpenAI、Ollama、llama.cpp 等�
 
 对提供方的每次调用只计一次，即使提供方在每个流式分块中重复发送用量也是如此。当模型使用工具，导致一次回复发起多次调用时，这些调用的用量会相加。没有用量数据的回复保持未记录状态；只有部分调用报告用量的回复会标记为不完整。
 
-这些数字由提供方报告。大多数 OpenAI 兼容提供方在流式回复中不会报告任何用量，除非收到明确请求。**设置 > 模型 > 编辑**（管理员部分）中的 **Usage（用量）**能力（自己的模型则在**工作区 > 模型**中）用于发出此请求，因此未启用该能力的模型可能完全不显示 Token。请参阅[能力与绑定](/features/workspace/models#capabilities-and-bindings)。
+这些数字由提供方报告。大多数 OpenAI 兼容提供方在流式回复中不会报告任何用量，除非收到明确请求。**设置 > 模型 > 编辑**（管理员部分）中的 **Usage（用量）** 能力（自己的模型则在**工作区 > 模型**中）用于发出此请求，因此未启用该能力的模型可能完全不显示 Token。请参阅[能力与绑定](/features/workspace/models#capabilities-and-bindings)。
 
 :::info 计划任务和委托运行也会计入
-Token 计数请求在服务器端添加，因此启用了 **Usage（用量）**的模型会在每次运行聊天时报告其 Token，包括 Open WebUI 通过[自动化](/features/chat-conversations/chat-features/automations)、[计时器](/features/chat-conversations/chat-features/timers)和[子智能体](/features/chat-conversations/chat-features/subagents)代表用户启动的聊天。这些运行与人们手动输入的聊天计入同一组总数。分析涵盖聊天中保存的回复，因此不包括模型在[频道](/features/channels)中对 @提及的回复。
+Token 计数请求在服务器端添加，因此启用了 **Usage（用量）** 的模型会在每次运行聊天时报告其 Token，包括 Open WebUI 通过[自动化](/features/chat-conversations/chat-features/automations)、[计时器](/features/chat-conversations/chat-features/timers)和[子智能体](/features/chat-conversations/chat-features/subagents)代表用户启动的聊天。这些运行与人们手动输入的聊天计入同一组总数。分析涵盖聊天中保存的回复，因此不包括模型在[频道](/features/channels)中对 @提及的回复。
 :::
 
 ### Token 用量指标 {#token-usage-metrics}

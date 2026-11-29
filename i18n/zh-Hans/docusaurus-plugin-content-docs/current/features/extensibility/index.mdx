@@ -68,7 +68,7 @@ Open WebUI 后端采用**完全异步**的设计。长时间运行的 `async def
 
 ### 从社区导入 {#import-from-the-community}
 
-浏览 Open WebUI Community 网站上数百个由社区构建的 Tool 和 Function。找到所需内容，单击**导入（Import）**，即可开始使用。无需 `pip install`，也无需重启。
+浏览 Open WebUI Community 网站上数百个由社区构建的 Tool 和 Function。找到所需内容，点击**导入（Import）**，即可开始使用。无需 `pip install`，也无需重启。
 
 社区网站上的精选或热门状态并不代表通过了安全或质量审查，因此导入前请阅读代码。有关安全浏览和导入的入门指南，请参阅[社区插件](community)。
 
@@ -78,12 +78,12 @@ Open WebUI 后端采用**完全异步**的设计。长时间运行的 `async def
 
 | | |
 | :--- | :--- |
-| **Tools** | 为模型提供新能力的 Python 脚本：网页搜索、API 调用、代码执行 |
+| **Tools** | 为模型提供新能力的 Python 脚本：联网搜索、API 调用、代码执行 |
 | **Functions** | 用于添加模型提供方（Pipes）、消息处理（Filters）、UI 操作（Actions）或系统事件响应（Events）的平台扩展 |
 | **MCP 支持** | 为 Model Context Protocol 服务器提供原生 Streamable HTTP 支持 |
 | **OpenAPI 服务器** | 从任何兼容 OpenAPI 的端点自动发现并公开工具 |
 | **社区库** | 一键导入社区构建的 Tool 和 Function |
-| **版本历史** | 每次保存 [Tool](/features/extensibility/plugin/tools#version-history) 或 [Function](/features/extensibility/plugin/functions#version-history) 都会生成一个版本，你可以比较版本并重新启用 |
+| **版本历史** | 每次保存 [Tool](/features/extensibility/plugin/tools#version-history) 或 [Function](/features/extensibility/plugin/functions#version-history) 都会生成一个版本，你可以比较版本并重新设为线上版本 |
 | **[Tool Search](/features/extensibility/plugin/tools#tool-search)**（实验性） | 在模型请求大型工具定义之前，不将其放入请求中 |
 
 ---
@@ -105,7 +105,7 @@ Open WebUI 后端采用**完全异步**的设计。长时间运行的 `async def
 
 ### 实时数据增强 {#real-time-data-enrichment}
 
-销售团队构建了一个查询其 CRM API 的 Tool。当销售代表询问*“Acme 的交易有什么最新进展？”*时，模型会调用该工具，获取销售管道阶段、最近活动和交易金额，并根据实时数据而非过时的训练知识生成简报。
+销售团队构建了一个查询其 CRM API 的 Tool。当销售代表询问 *“Acme 的交易有什么最新进展？”* 时，模型会调用该工具，获取销售管道阶段、最近活动和交易金额，并根据实时数据而非过时的训练知识生成简报。
 
 ### 企业合规过滤器 {#enterprise-compliance-filters}
 
@@ -117,7 +117,7 @@ Open WebUI 后端采用**完全异步**的设计。长时间运行的 `async def
 
 ### GPU 密集型外部处理 {#gpu-bound-external-processing}
 
-某研究小组需要使用需要 GPU 的交叉编码器模型对检索结果重新排序。他们在专用 GPU 节点上将其作为小型服务运行，并通过 **[OpenAPI 工具服务器](mcp)**将其公开给 Open WebUI。模型可以像调用其他工具一样调用它，而主实例仍运行在普通硬件上。（异步后端意味着较轻量的自定义逻辑可以直接作为 Function 在进程内运行，只有 GPU 依赖才要求将这个特定工作负载放到单独的服务中。）
+某研究小组需要用一个依赖 GPU 的交叉编码器模型对检索结果重新排序。他们在专用 GPU 节点上将其作为小型服务运行，并通过 **[OpenAPI 工具服务器](mcp)** 将其公开给 Open WebUI。模型可以像调用其他工具一样调用它，而主实例仍运行在普通硬件上。（异步后端意味着较轻量的自定义逻辑可以直接作为 Function 在进程内运行，只有 GPU 依赖才要求将这个特定工作负载放到单独的服务中。）
 
 ---
 

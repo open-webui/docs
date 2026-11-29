@@ -63,11 +63,11 @@ Open WebUI 仅凭自身无法让环境具备主权属性。它为平台和安全
 | 注意事项 | 需要决定的内容 | 入手文档 |
 | :--- | :--- | :--- |
 | 数据驻留 | 哪些区域、租户、存储账户、数据库、向量数据库、日志接收端和备份系统可以保存 AI 数据？ | [企业安全](/enterprise/security)、[聊天数据隐私与加密](/security/chat-data-privacy-and-encryption) |
-| 模型服务提供方数据暴露 | 哪些提示词和检索到的上下文可以发送给托管服务提供方，哪些必须保留在私有或本地推理环境中？ | [集成](/enterprise/integration)、[工作区模型](/features/workspace/models) |
-| 身份与生命周期 | 用户将通过 SSO、OIDC、LDAP 还是本地账户进行身份验证？如何预配和移除组？ | [身份验证与访问](/features/authentication-access)、[SSO](/features/authentication-access/auth/sso)、[SCIM](/features/authentication-access/auth/scim) |
-| 权限 | 哪些组可以使用文件上传、知识、工具、网页搜索、API 密钥或特定模型？ | [RBAC](/features/authentication-access/rbac)、[RBAC 权限](/features/authentication-access/rbac/permissions) |
+| 对模型服务提供方的数据暴露 | 哪些提示词和检索到的上下文可以发送给托管服务提供方，哪些必须保留在私有或本地推理环境中？ | [集成](/enterprise/integration)、[工作区模型](/features/workspace/models) |
+| 身份与生命周期 | 用户将通过 SSO、OIDC、LDAP 还是本地账户进行身份验证？如何预配和移除组？ | [身份验证与访问控制](/features/authentication-access)、[SSO](/features/authentication-access/auth/sso)、[SCIM](/features/authentication-access/auth/scim) |
+| 权限 | 哪些组可以使用文件上传、知识、工具、联网搜索、API 密钥或特定模型？ | [RBAC](/features/authentication-access/rbac)、[RBAC 权限](/features/authentication-access/rbac/permissions) |
 | 知识与文件 | 哪些数据类别可以上传、建立索引、保留、共享或删除？ | [知识](/features/workspace/knowledge)、[聊天数据隐私与加密](/security/chat-data-privacy-and-encryption) |
-| 工具与代码执行 | 谁受信任，可以创建工具、函数或执行工作流程？需要采用哪种沙盒隔离模型？ | [企业安全](/enterprise/security#code-execution--sandboxing)、[加固 Open WebUI](/getting-started/advanced-topics/hardening) |
+| 工具与代码执行 | 谁受信任，可以创建工具、函数或执行工作流程？需要采用哪种沙箱隔离模型？ | [企业安全](/enterprise/security#code-execution--sandboxing)、[加固 Open WebUI](/getting-started/advanced-topics/hardening) |
 | 日志与审计 | 日志应仅包含元数据，还是允许请求和响应正文进入日志平台？ | [聊天数据隐私与加密](/security/chat-data-privacy-and-encryption)、[审计日志级别](/reference/env-configuration#audit_log_level) |
 | 操作员访问 | 谁可以访问主机、数据库、备份、应用机密和管理员设置？某些团队是否需要独立实例？ | [聊天数据隐私与加密](/security/chat-data-privacy-and-encryption#who-can-read-chat-data)、[部署选项](/enterprise/deployment) |
 | 规模与韧性 | 扩展到单个实例以上之前，需要哪些后端服务？ | [架构与高可用性](/enterprise/architecture)、[部署选项](/enterprise/deployment) |
@@ -92,7 +92,7 @@ Open WebUI 仅凭自身无法让环境具备主权属性。它为平台和安全
 
 在受控环境中运行 Open WebUI，同时向不同用户组开放不同的模型服务提供方。一般工作负载可以使用获批的托管服务提供方，而处理敏感任务的团队使用本地模型、私有端点或专用网关。
 
-此模式需要明确的组权限、提供方审批和使用指导。请从[集成](/enterprise/integration)、[RBAC](/features/authentication-access/rbac) 和[聊天数据隐私与加密](/security/chat-data-privacy-and-encryption)开始。
+此模式需要明确的组权限、提供方审批和使用指导。请从[集成](/enterprise/integration)、[RBAC](/features/authentication-access/rbac)和[聊天数据隐私与加密](/security/chat-data-privacy-and-encryption)开始。
 
 ### 离线或气隙隔离环境 {#offline-or-air-gapped-environments}
 
@@ -106,7 +106,7 @@ Open WebUI 仅凭自身无法让环境具备主权属性。它为平台和安全
 | :--- | :--- | :--- |
 | 选择部署边界 | 应用在组织控制的云账户、区域、集群或数据中心中运行。 | [部署选项](/enterprise/deployment) |
 | 配置生产后端服务 | 在横向扩展之前，准备好 PostgreSQL、Redis、向量存储、共享存储和提取服务。 | [架构与高可用性](/enterprise/architecture) |
-| 设置身份边界 | 用户通过获批的身份系统进行身份验证，并集中管理生命周期和组。 | [身份验证与访问](/features/authentication-access) |
+| 设置身份边界 | 用户通过获批的身份系统进行身份验证，并集中管理生命周期和组。 | [身份验证与访问控制](/features/authentication-access) |
 | 定义组权限 | 对模型、知识、文件、工具和 API 密钥的访问符合数据类别和团队边界。 | [RBAC 权限](/features/authentication-access/rbac/permissions) |
 | 批准模型端点 | 敏感提示词仅路由到获批的本地、私有或托管服务提供方。 | [集成](/enterprise/integration) |
 | 尽量减少聊天数据暴露 | 审慎配置管理员可见性、导出、临时聊天、日志级别、备份和保留策略。 | [聊天数据隐私与加密](/security/chat-data-privacy-and-encryption) |

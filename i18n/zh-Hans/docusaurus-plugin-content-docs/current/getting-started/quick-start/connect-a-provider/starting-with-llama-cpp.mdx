@@ -80,7 +80,7 @@ DeepSeek-R1-GGUF/
 
 - --model：.gguf 模型文件的路径
 - --port：10000（或选择另一个空闲端口）
-- --ctx-size：令牌上下文长度（内存允许时可以增大）
+- --ctx-size：Token 上下文长度（内存允许时可以增大）
 - --n-gpu-layers：卸载到 GPU 以加快运行速度的层数
 
 服务器运行后，会在以下地址提供本地 **OpenAI 兼容 API**（Chat Completions）：
@@ -106,7 +106,7 @@ http://127.0.0.1:10000
    - **URL**：`http://127.0.0.1:10000/v1`
      （如果 WebUI 在 Docker 中运行，则使用 `http://host.docker.internal:10000/v1`。**注意末尾的 `/v1`！**）
    - **身份验证（Auth）**：对于无需密钥的服务器，选择 **None**。使用 **Bearer** 且密钥为空时，Open WebUI 不会发送 `Authorization` 标头，与 **None** 相同
-   - **提供方（Provider）**：展开**高级（Advanced）**，从**提供方（Provider）**下拉菜单中选择 `llama.cpp`。这会启用模型选择器中的已加载模型指示器和管理员**卸载（Eject）**按钮，以及[从 Open WebUI 管理本地模型](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#managing-local-models-from-open-webui)中介绍的管理员模型管理面板。请参阅下面的[卸载已加载的模型](#unloading-loaded-models)。设置后，**继续回复（Continue Response）**还会发送用于延续上一次回复的 llama.cpp 字段，请参阅[提供方设置](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#the-provider-setting)。如果不需要这些功能，请保留为 `Default`。
+   - **提供方（Provider）**：展开**高级（Advanced）**，从**提供方（Provider）** 下拉菜单中选择 `llama.cpp`。这会启用模型选择器中的已加载模型指示器和管理员**卸载（Eject）** 按钮，以及[从 Open WebUI 管理本地模型](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#managing-local-models-from-open-webui)中介绍的管理员模型管理面板。请参阅下面的[卸载已加载的模型](#unloading-loaded-models)。设置后，**继续回复（Continue Response）** 还会发送用于延续上一次回复的 llama.cpp 字段，请参阅[提供方设置](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#the-provider-setting)。如果不需要这些功能，请保留为 `Default`。
 
 保存后，Open WebUI 就会开始使用你的本地 Llama.cpp 服务器作为后端！
 
@@ -129,11 +129,11 @@ AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST=30
 
 ## 卸载已加载的模型 {#unloading-loaded-models}
 
-模型由 `llama-server` 实例加载到内存后，Open WebUI 会在模型选择器中为其显示绿色的“已加载（Loaded）”指示器。管理员还会在该行看到**卸载（Eject）**按钮，无需重启服务器即可卸载模型。它会调用 `POST /api/models/unload`，进而请求 OpenAI 兼容连接根 URL 上 llama.cpp 的 `POST /models/unload` 端点。
+模型由 `llama-server` 实例加载到内存后，Open WebUI 会在模型选择器中为其显示绿色的“已加载（Loaded）”指示器。管理员还会在该行看到**卸载（Eject）** 按钮，无需重启服务器即可卸载模型。它会调用 `POST /api/models/unload`，进而请求 OpenAI 兼容连接根 URL 上 llama.cpp 的 `POST /models/unload` 端点。
 
-要使其正常工作，**设置（Settings）→ 连接（Connections）→ OpenAI**（管理员区域）中对应连接的**提供方（Provider）**必须设为 `llama.cpp`（Open WebUI 使用此提示选择正确的卸载机制）。保留为默认 OpenAI 兼容提供方类型的连接，在管理员尝试卸载模型时会返回错误。
+要使其正常工作，**设置（Settings）→ 连接（Connections）→ OpenAI**（管理员区域）中对应连接的**提供方（Provider）** 必须设为 `llama.cpp`（Open WebUI 使用此提示选择正确的卸载机制）。保留为默认 OpenAI 兼容提供方类型的连接，在管理员尝试卸载模型时会返回错误。
 
-同一**提供方（Provider）**设置还会在**设置（Settings）> 模型（Models）> ⋯ > 管理（Manage）**（管理员区域）下为管理员提供管理面板，其中列出服务器的模型，并可下载、加载、卸载和删除它们。请参阅[从 Open WebUI 管理本地模型](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#managing-local-models-from-open-webui)。
+同一**提供方（Provider）** 设置还会在**设置（Settings）> 模型（Models）> ⋯ > 管理（Manage）**（管理员区域）下为管理员提供管理面板，其中列出服务器的模型，并可下载、加载、卸载和删除它们。请参阅[从 Open WebUI 管理本地模型](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#managing-local-models-from-open-webui)。
 
 ---
 

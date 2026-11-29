@@ -140,7 +140,7 @@ Office 渲染需要默认镜像。`slim`、`alpine` 和 `openshift` 镜像为保
 
 ### 升级 Terminals {#upgrading-terminals}
 
-Open WebUI 需要 Terminals 0.4.0 或更高版本，而 Terminals 0.4.0 及更高版本需要 Open WebUI 0.13.4 或更高版本。Terminals 0.3.x 及更早版本不支持自动升级，因为数据库架构、存储路径和已保存的终端选择会发生变化，新版本会拒绝已有数据的旧数据库。请备份两个数据库和所有终端文件，使用新的空数据库启动全新的 Terminals 安装，将策略重新创建为模板，将每个工作区的文件复制到新的存储位置，并在 Open WebUI 中重新选择新终端。具体步骤见 [Terminals 更新日志](https://github.com/open-webui/terminals/blob/main/CHANGELOG.md#moving-to-040-manually)。在 Kubernetes 上，还要更新 operator 和 Terminal CRD。从设置中移除 `TERMINALS_OPEN_WEBUI_URL` 和 `TERMINALS_TOKEN_CACHE_TTL`，因为连接使用 `TERMINALS_API_KEY` 进行身份验证。从 Terminals 0.4.0 开始，按通常方式替换镜像即可。
+Open WebUI 需要 Terminals 0.4.0 或更高版本，而 Terminals 0.4.0 及更高版本需要 Open WebUI 0.13.4 或更高版本。Terminals 0.3.x 及更早版本不支持自动升级，因为数据库 schema、存储路径和已保存的终端选择会发生变化，新版本会拒绝已有数据的旧数据库。请备份两个数据库和所有终端文件，使用新的空数据库启动全新的 Terminals 安装，将策略重新创建为模板，将每个工作区的文件复制到新的存储位置，并在 Open WebUI 中重新选择新终端。具体步骤见 [Terminals 更新日志](https://github.com/open-webui/terminals/blob/main/CHANGELOG.md#moving-to-040-manually)。在 Kubernetes 上，还要更新 operator 和 Terminal CRD。从设置中移除 `TERMINALS_OPEN_WEBUI_URL` 和 `TERMINALS_TOKEN_CACHE_TTL`，因为连接使用 `TERMINALS_API_KEY` 进行身份验证。从 Terminals 0.4.0 开始，按通常方式替换镜像即可。
 
 连接不再包含策略。策略 ID、镜像、CPU、内存、存储、空闲超时、环境变量、生命周期和终端上下文均已从连接表单中移除。对连接拥有**写入**权限的用户改为创建机器，各项设置位于每台机器中。升级后：
 

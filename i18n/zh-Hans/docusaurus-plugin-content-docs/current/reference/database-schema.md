@@ -1,6 +1,6 @@
 ---
 sidebar_position: 50
-title: "数据库架构"
+title: "数据库 schema"
 ---
 
 :::warning
@@ -152,7 +152,7 @@ docker exec -it open-webui /bin/sh
 - 删除用户会级联删除其密钥。
 - 生成密钥时会先删除该账户的现有行，因此一个账户最多持有一个密钥。行的固定 id 为 `key_{user_id}`。
 - 密钥的生成、检索和删除都通过 `/api/v1/auths/api_key` 进行。除非启用 `auth.enable_api_keys` 配置键，否则这三种操作都会被拒绝；非管理员还需要 `features.api_keys` 权限。
-- `data`、`expires_at` 和 `last_used_at` 存在于架构中，但没有代码路径写入它们。密钥查找仅使用 `key` 进行连接，不检查 `expires_at`。
+- `data`、`expires_at` 和 `last_used_at` 存在于 schema 中，但没有代码路径写入它们。密钥查找仅使用 `key` 进行连接，不检查 `expires_at`。
 
 ## 应用表 {#app-table}
 
@@ -240,7 +240,7 @@ docker exec -it open-webui /bin/sh
 - 使用 UUID 作为主键
 - 频道名称不区分大小写（以小写存储）
 - `type` 在迁移 `3781e22d8b01` 中添加。`is_private`、`updated_by`、`archived_at`、`archived_by`、`deleted_at` 和 `deleted_by` 在迁移 `90ef40d4714e` 中添加。
-- 频道列表和成员查询仅返回 `archived_at` 和 `deleted_at` 都为 null 的行，因此该架构支持归档和软删除。
+- 频道列表和成员查询仅返回 `archived_at` 和 `deleted_at` 都为 null 的行，因此该 schema 支持归档和软删除。
 - 没有代码路径写入 `archived_at`、`archived_by`、`deleted_at`、`deleted_by` 或 `updated_by`。删除频道会直接移除该行，因此已删除频道不会留下任何内容供 `deleted_at` 过滤器排除。直接查询此表的人会发现，每一行中的这五列都为 null。
 - 创建此表时包含的 `access_control` 列已在迁移 `f1e2d3c4b5a6` 中删除。频道访问通过 `access_grant` 表管理，其 `resource_type = 'channel'`。
 
@@ -393,7 +393,7 @@ docker exec -it open-webui /bin/sh
 | done            | Boolean       | default=True                             | 生成是否完成 |
 | status_history  | JSON          | nullable                                 | 生成期间流式传输的状态更新 |
 | error           | JSON          | nullable                                 | 生成失败时的错误负载 |
-| usage           | JSON          | nullable                                 | 令牌/用量统计 |
+| usage           | JSON          | nullable                                 | Token/用量统计 |
 | context_summary | Text          | nullable                                 | 每条消息的上下文摘要 |
 | data            | JSON          | nullable                                 | 没有独立列的其他消息字段 |
 | created_at      | BigInteger    | indexed                                  | 创建时间戳 |
@@ -565,7 +565,7 @@ docker exec -it open-webui /bin/sh
 | user_id         | String        | nullable        | 对用户的引用 |
 | timestamp       | BigInteger    | nullable        | 创建时间戳 |
 
-关于 `chatidtag` 表的说明：它是聊天标签移至聊天记录之前的**旧版**表。其中的行已读取并写入 `chat` 表（迁移 `1af9b942657b`），该迁移将每个标签写入 `chat.meta.tags`，并将 `pinned` 标签转换为 `chat.pinned`；目前已没有代码向旧表写入数据。该迁移保留原有行，表也仍留在架构中，因此较旧的数据库可能仍在其中保存过时行。当前代码中没有与其对应的模型。聊天和笔记上的标签现在通过[资源标签表](#resource-tag-table)关联。
+关于 `chatidtag` 表的说明：它是聊天标签移至聊天记录之前的**旧版**表。其中的行已读取并写入 `chat` 表（迁移 `1af9b942657b`），该迁移将每个标签写入 `chat.meta.tags`，并将 `pinned` 标签转换为 `chat.pinned`；目前已没有代码向旧表写入数据。该迁移保留原有行，表也仍留在 schema 中，因此较旧的数据库可能仍在其中保存过时行。当前代码中没有与其对应的模型。聊天和笔记上的标签现在通过[资源标签表](#resource-tag-table)关联。
 
 ## 评论表 {#comment-table}
 
@@ -617,7 +617,7 @@ config 表**按键存储**：每项设置都是由点号表示法路径作为键
 
 关于 config 表，需要了解：
 
-- 在迁移 `3ff2c63645b8` 中重塑。旧的单行架构（`id` INTEGER PK、`data` JSON、`version` INTEGER、`created_at`/`updated_at` DATETIME）通过将 JSON 数据块展开为每键一行完成迁移。
+- 在迁移 `3ff2c63645b8` 中重塑。旧的单行 schema（`id` INTEGER PK、`data` JSON、`version` INTEGER、`created_at`/`updated_at` DATETIME）通过将 JSON 数据块展开为每键一行完成迁移。
 - 迁移前的表保留为 **`config_old`**（重命名而非删除），因此此更改可以逆转；运行时不会使用它。
 - 读写均通过单个键进行，避免每次更改都重写整个配置数据块。
 
@@ -1165,7 +1165,7 @@ config 表**按键存储**：每项设置都是由点号表示法路径作为键
 - 与 `auth` 表为一对一关系（共享 id）
 - 与 `oauth_session` 表为一对多关系（通过 `user_id` 外键），每次登录一行
 - `email` 的唯一性不区分大小写，由 `lower(email)` 上的部分唯一索引 `uq_user_email_lower` 强制执行，条件是 `email` 不为 null（迁移 `f0bd01a18a3d`）。如果升级到已存在两个仅大小写不同账户的数据库，升级会停止并指出这些账户，而不是在两者之间选择；请参阅[重复电子邮件](/troubleshooting/manual-database-migration#duplicate-emails-migration-failure)。
-- `email` 列在数据库中没有普通的 `UNIQUE` 约束，因此上一行未显示该约束。SQLAlchemy 模型在其上声明了 `unique=True`，但架构仅根据迁移构建，而没有任何迁移创建该约束，因此上述索引是全部的强制执行机制。
+- `email` 列在数据库中没有普通的 `UNIQUE` 约束，因此上一行未显示该约束。SQLAlchemy 模型在其上声明了 `unique=True`，但 schema 仅根据迁移构建，而没有任何迁移创建该约束，因此上述索引是全部的强制执行机制。
 - `variables` 由迁移 `b0018471bbbe` 添加。它以字符串键到字符串值的扁平映射形式保存用户自己的[用户变量](/features/chat-conversations/chat-features/chat-params#user-variables)，并在请求时替换到系统提示词中。它不会包含在用户 API 响应中，而是通过专用端点读取。
 - `oauth` 取代了单个 `oauth_sub` 文本列（迁移 `b10670c03dd5`），因此一个账户可以同时保存来自多个身份提供方的主体。它存储 `{"<provider>": {"sub": "<subject>"}}`。跨较大版本差距升级的数据库可能将该值写成文本而不是对象，导致受影响账户无法登录；迁移 `6d09d1bf1f23` 会在启动时重写这些行，而不改动其他行。请参阅[延迟较久的升级后，现有账户无法登录](/troubleshooting/sso#12-existing-accounts-cannot-sign-in-after-a-long-delayed-upgrade)。
 - API 密钥是 [API 密钥表](#api-key-table)中的行。

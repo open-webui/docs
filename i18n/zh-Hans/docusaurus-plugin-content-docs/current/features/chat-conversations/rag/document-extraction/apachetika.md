@@ -66,9 +66,9 @@ docker run -d --name tika \
 - 进入管理员面板（`Admin Panel`）设置菜单。
 - 点击设置（`Settings`）。
 - 点击文档（`Documents`）标签页。
-- 将**内容提取引擎（Content Extraction Engine）**设为 **Tika**。
-- 将 **Tika 服务器 URL（Tika Server URL）**设为 `http://tika:9998`。
-- 将 **Tika 服务器版本（Tika Server Version）**设为与你运行的服务器匹配，即 **Tika 3.x** 或 **Tika 4.x**。两个主要版本提供不同的终结点，因此即使服务器本身运行正常，版本不匹配也会导致提取失败。默认值为 **Tika 3.x**，也可以通过 [`TIKA_SERVER_VERSION`](/reference/env-configuration#tika_server_version) 进行相同设置。**Tika 4.x**还会提取为 Markdown 而非纯文本，因此标题、列表和表格能以完整结构传递给模型。
+- 将**内容提取引擎（Content Extraction Engine）** 设为 **Tika**。
+- 将 **Tika 服务器 URL（Tika Server URL）** 设为 `http://tika:9998`。
+- 将 **Tika 服务器版本（Tika Server Version）** 设为与你运行的服务器匹配，即 **Tika 3.x** 或 **Tika 4.x**。两个主要版本提供不同的端点，因此即使服务器本身运行正常，版本不匹配也会导致提取失败。默认值为 **Tika 3.x**，也可以通过 [`TIKA_SERVER_VERSION`](/reference/env-configuration#tika_server_version) 进行相同设置。**Tika 4.x**还会提取为 Markdown 而非纯文本，因此标题、列表和表格能以完整结构传递给模型。
 - 保存更改。
 
 ## 在 Docker 中验证 Apache Tika {#verifying-apache-tika-in-docker}
@@ -101,15 +101,15 @@ This is Tika Server. Please PUT
 
 ### 3. 验证集成 {#3-verify-the-integration}
 
-将一份包含可选中文本的小型 PDF 上传到知识库。打开文件的**已索引文本（Indexed text）**标签页，查找你能从 PDF 中认出的句子。即使选择了 Tika，Open WebUI 仍会在本地读取纯文本文件，因此请使用 PDF 来实际检验 Tika 提取路径。
+将一份包含可选中文本的小型 PDF 上传到知识库。打开文件的**已索引文本（Indexed text）** 标签页，查找你能从 PDF 中认出的句子。即使选择了 Tika，Open WebUI 仍会在本地读取纯文本文件，因此请使用 PDF 来实际检验 Tika 提取路径。
 
-如果可选中文本能够提取出来，但扫描 PDF 缺少文本，请检查 Tika 服务器日志及其 OCR 设置。PDF 预览显示原始文件。使用**已索引文本（Indexed text）**可查看提取返回的内容。
+如果可选中文本能够提取出来，但扫描 PDF 缺少文本，请检查 Tika 服务器日志及其 OCR 设置。PDF 预览显示原始文件。使用**已索引文本（Indexed text）** 可查看提取返回的内容。
 
 ## 故障排除 {#troubleshooting}
 
 - 确保 Apache Tika 服务正在运行，并且 Open WebUI 实例可以访问该服务。
 - 检查 Docker 日志中是否有与 Apache Tika 服务相关的错误或问题。
-- 验证 Open WebUI 中的 **Tika 服务器 URL（Tika Server URL）**是否配置正确。
+- 验证 Open WebUI 中的 **Tika 服务器 URL（Tika Server URL）** 是否配置正确。
 
 ### 上传期间连接被拒绝 {#connection-refused-during-upload}
 
@@ -118,7 +118,7 @@ Open WebUI 从后端将文档发送到 Tika。如果从 Docker 主机执行的�
 - 在共享 Compose 网络中，使用 Tika 服务名称和容器端口，例如 `http://tika:9998`。
 - 在 Docker Desktop 上，如果 Tika 端口已发布到主机，请使用 `http://host.docker.internal:9998`，并将 `9998` 替换为已发布的主机端口。请参阅 [Docker Desktop 网络](https://docs.docker.com/desktop/features/networking/#i-want-to-connect-from-a-container-to-a-service-on-the-host)。
 
-将 **Tika 服务器 URL（Tika Server URL）**设为容器能够访问的地址，然后向知识库上传一份 PDF 以验证提取。
+将 **Tika 服务器 URL（Tika Server URL）** 设为容器能够访问的地址，然后向知识库上传一份 PDF 以验证提取。
 
 ## 集成优势 {#benefits-of-integration}
 

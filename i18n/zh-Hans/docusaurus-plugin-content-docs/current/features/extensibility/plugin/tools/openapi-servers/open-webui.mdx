@@ -99,7 +99,7 @@ http://localhost:8000
 
 仅对你控制的服务器启用它，且该服务器通常位于你自己的网络内、使用相同的登录系统，并通过 Cookie 验证请求背后的用户身份。浏览器为你的 Open WebUI 域保存的所有内容都会随请求发送，包括会话 Cookie，因此绝不应为第三方端点启用此选项。
 
-**此行为已更改：**使用 **Session** 或 **System OAuth** 身份验证类型的连接过去会无条件转发 Cookie，现在不再如此。如果此类连接在升级后无法通过身份验证，请启用此选项。
+**此行为已更改：** 使用 **Session** 或 **System OAuth** 身份验证类型的连接过去会无条件转发 Cookie，现在不再如此。如果此类连接在升级后无法通过身份验证，请启用此选项。
 
 :::
 
@@ -170,7 +170,7 @@ http://localhost:8000
 - 文件系统访问
 - 记忆与知识图谱
 - Git 仓库浏览
-- Web 搜索（开发中）
+- 联网搜索（开发中）
 - 数据库查询（开发中）
 
 你可以按照相同方式运行其中任意服务器，并重复上述步骤将其连接到 Open WebUI。
@@ -191,13 +191,13 @@ http://localhost:8000
 
 ### 添加 URL 后立即连接失败 {#connection-fails-immediately-after-adding-the-url}
 
-**检查协议（HTTP 与 HTTPS）。**大多数本地工具服务器不使用 TLS，因此 URL 需要使用普通的 `http://`，例如 `http://localhost:8000`。
+**检查协议（HTTP 与 HTTPS）。** 大多数本地工具服务器不使用 TLS，因此 URL 需要使用普通的 `http://`，例如 `http://localhost:8000`。
 
-**检查端口号。**默认端口因服务器而异。例如，uvicorn 默认使用 `8000`，而 Open Terminal 默认使用 `8888`。请确保 URL 中的端口与工具服务器实际监听的端口一致。
+**检查端口号。** 默认端口因服务器而异。例如，uvicorn 默认使用 `8000`，而 Open Terminal 默认使用 `8888`。请确保 URL 中的端口与工具服务器实际监听的端口一致。
 
 ### 服务器正在运行，但连接仍然失败 {#connection-fails-even-though-the-server-is-running}
 
-**明确“localhost”指的是哪台计算机。**这是最常见的连接问题。请求由后端发送，因此 `localhost` 和 `host.docker.internal` 遵循[管理员添加的服务器](#1-tool-servers-added-by-an-admin)规则。如果工具服务器在另一台计算机上运行，请确保它绑定到 `0.0.0.0`。
+**明确“localhost”指的是哪台计算机。** 这是最常见的连接问题。请求由后端发送，因此 `localhost` 和 `host.docker.internal` 遵循[管理员添加的服务器](#1-tool-servers-added-by-an-admin)规则。如果工具服务器在另一台计算机上运行，请确保它绑定到 `0.0.0.0`。
 
 ### 工具列表中缺少某些端点 {#some-endpoints-are-missing-from-the-tool-list}
 

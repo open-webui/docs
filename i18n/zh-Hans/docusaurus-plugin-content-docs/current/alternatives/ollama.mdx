@@ -2,7 +2,7 @@
 sidebar_position: 1
 title: "Open WebUI 与 Ollama"
 sidebar_label: "Open WebUI 与 Ollama"
-description: "Open WebUI 和 Ollama 如何协同工作：广受欢迎的本地 AI 组合，附设置指南和客观对比。"
+description: "Open WebUI 和 Ollama 如何协同工作：最受欢迎的本地 AI 组合，附设置指南和客观对比。"
 keywords: ["Open WebUI 与 Ollama 对比", "Ollama 替代方案", "Ollama 前端", "最佳 Ollama UI", "Ollama Web 界面", "Open WebUI 替代方案", "Open WebUI 对比"]
 ---
 
@@ -61,10 +61,10 @@ import Head from '@docusaurus/Head';
 
 ## 搭配使用更出色 {#better-together}
 
-Ollama 和 Open WebUI 是本地 AI 生态系统中广受欢迎的组合。Ollama 管理你的模型并提供模型服务；Open WebUI 在此基础上增加具有知识管理、团队功能和扩展性的 Web 平台。
+Ollama 和 Open WebUI 是本地 AI 生态系统中最受欢迎的组合。Ollama 管理你的模型并提供模型服务；Open WebUI 在此基础上增加具有知识管理、团队功能和扩展性的 Web 平台。
 
 ```bash
-# 最常见的 Open WebUI 设置
+# 最常见的 Open WebUI 设置 {#the-most-common-open-webui-setup}
 ollama pull muse-glimmer:30b-q4_K_M
 docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway \
   -v open-webui:/app/backend/data --name open-webui \
@@ -77,11 +77,11 @@ docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway \
 
 ## 如何选择 {#when-to-use-each}
 
-**如果你希望以最快的方式在本地运行模型，请使用 Ollama。**CLI 和桌面应用本身就很适合快速交互、编写脚本和开发。
+**如果你希望以最快的方式在本地运行模型，请使用 Ollama。** CLI 和桌面应用本身就很适合快速交互、编写脚本和开发。
 
 **如果你需要具有知识库、团队功能、持久对话的 Web 界面，或希望在使用本地模型的同时连接云端服务提供方，请添加 Open WebUI。**
 
-**大多数人会同时使用两者。**Ollama 负责模型层，Open WebUI 负责平台层。它们会相互自动检测，开箱即用。
+**大多数人会同时使用两者。** Ollama 负责模型层，Open WebUI 负责平台层。它们会相互自动检测，开箱即用。
 
 ---
 
@@ -96,7 +96,7 @@ Ollama 的 OpenAI 兼容 API 意味着它可以与许多工具配合使用。如
 
 *Ollama 让本地 AI 变得简单，Open WebUI 在此基础上构建。两者共同帮助数百万人在自己的硬件上运行 AI。*
 
-**准备好尝试 Open WebUI 了吗？**[快速上手 →](/getting-started)
+**准备好尝试 Open WebUI 了吗？** [快速上手 →](/getting-started)
 
 ---
 
@@ -116,4 +116,4 @@ Ollama 负责运行和管理模型。Open WebUI 可以作为 Web 界面，还提
 
 ---
 
-**相关内容：**[Open WebUI 与 llama.cpp](/alternatives/llama-cpp) · [Open WebUI 与 LM Studio](/alternatives/lm-studio) · [Open WebUI 与 Jan](/alternatives/jan)
+**相关内容：** [Open WebUI 与 llama.cpp](/alternatives/llama-cpp) · [Open WebUI 与 LM Studio](/alternatives/lm-studio) · [Open WebUI 与 Jan](/alternatives/jan)

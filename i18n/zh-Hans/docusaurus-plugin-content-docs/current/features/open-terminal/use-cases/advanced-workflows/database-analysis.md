@@ -5,7 +5,7 @@ title: "数据库分析"
 
 # 连接并分析数据库
 
-直接连接你的 PostgreSQL、MySQL 或 SQLite 数据库，让 AI 探索架构、运行查询并生成洞察，全程无需你自己编写 SQL。
+直接连接你的 PostgreSQL、MySQL 或 SQLite 数据库，让 AI 探索 schema、运行查询并生成洞察，全程无需你自己编写 SQL。
 
 > **你：** $数据库分析员 <br/>
 > 连接我位于 `db.example.com` 的 PostgreSQL 数据库并分析 `orders` 表。本季度我们最畅销的产品是什么？有什么我应该了解的趋势吗？
@@ -14,7 +14,7 @@ title: "数据库分析"
 
 1. 根据需要安装数据库驱动程序（`pip install psycopg2-binary` 或 `pymysql`）
 2. 使用你的凭据连接数据库
-3. 探索架构：列出表、列和关系
+3. 探索 schema：列出表、列和关系
 4. 编写并运行 SQL 查询来回答你的问题
 5. 将结果提取到 pandas 中进行分析
 6. 生成图表（收入趋势、热门产品、地区细分）

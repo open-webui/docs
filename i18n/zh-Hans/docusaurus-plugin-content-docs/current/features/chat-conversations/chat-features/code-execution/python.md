@@ -34,12 +34,12 @@ Open WebUI 提供两种执行 Python 代码的方式：
 **按模型配置（管理员）：**
 1. 进入**设置 > 模型（Settings > Models）**（管理员区域）
 2. 选择要配置的模型
-3. 在**功能（Features）**下启用**代码解释器（Code Interpreter）**
+3. 在**功能（Features）** 下启用**代码解释器（Code Interpreter）**
 4. 保存更改
 
 **全局配置（管理员面板）：**
 
-这些设置可以在**设置 > 代码执行（Settings > Code Execution）**（管理员区域，位于**遗留（Legacy）**下）中配置：
+这些设置可以在**设置 > 代码执行（Settings > Code Execution）**（管理员区域，位于**遗留（Legacy）** 下）中配置：
 - 启用/禁用代码解释器
 - 选择引擎：**pyodide** 或 **jupyter (Legacy)**（如需完整 Python 和 Shell 访问，请改用 [Open Terminal](/features/open-terminal)）
 - 配置 Jupyter 连接设置
@@ -62,7 +62,7 @@ Open WebUI 提供两种执行 Python 代码的方式：
 
 ### Jupyter 连接设置 {#jupyter-connection-settings}
 
-**设置 > 代码执行（Settings > Code Execution）**（管理员区域）包含两个独立部分。**代码执行（Code Execution）**由**启用代码执行（Enable Code Execution）**控制，驱动代码块上的**运行（Run）**按钮。**代码解释器（Code Interpreter）**由**启用代码解释器（Enable Code Interpreter）**控制，驱动模型自主运行的代码。每个部分都有独立的引擎、**Jupyter URL**、**Jupyter Auth**、凭据和**代码执行超时（Code Execution Timeout）**设置，因此在其中一个部分配置 Jupyter 并不会同时配置另一个。启用某个部分并将其引擎设为 **jupyter (Legacy)** 后，Jupyter 字段才会显示。
+**设置 > 代码执行（Settings > Code Execution）**（管理员区域）包含两个独立部分。**代码执行（Code Execution）** 由**启用代码执行（Enable Code Execution）** 控制，驱动代码块上的**运行（Run）** 按钮。**代码解释器（Code Interpreter）** 由**启用代码解释器（Enable Code Interpreter）** 控制，驱动模型自主运行的代码。每个部分都有独立的引擎、**Jupyter URL**、**Jupyter Auth**、凭据和**代码执行超时（Code Execution Timeout）** 设置，因此在其中一个部分配置 Jupyter 并不会同时配置另一个。启用某个部分并将其引擎设为 **jupyter (Legacy)** 后，Jupyter 字段才会显示。
 
 **Jupyter Auth** 提供 **None**、**Token** 和 **Password**，下方字段会随之变化：
 
@@ -74,20 +74,20 @@ Open WebUI 提供两种执行 Python 代码的方式：
 
 系统只发送所选模式对应的凭据。选择 **Password** 时，之前保存的令牌会保持未使用状态。每次运行都会启动一个新的 Jupyter 内核，并在运行结束时删除它，因此变量和导入不会从一次运行延续到下一次。
 
-### 原生函数调用（Native 模式） {#native-function-calling-native-mode}
+### 原生函数调用（原生模式） {#native-function-calling-native-mode}
 
-对当前模型使用**原生函数调用模式（Native function calling mode）**时（至少支持 GPT-5.6 Luna、Gemini 3.5 Flash-Lite、MiniMax M3，或本地运行的 Muse Glimmer 30B），代码解释器可作为名为 `execute_code` 的内置工具使用。这能提供更完整的集成体验：
+对当前模型使用**原生函数调用模式（Native function calling mode）** 时（至少支持 GPT-5.6 Luna、Gemini 3.5 Flash-Lite、MiniMax M3，或本地运行的 Muse Glimmer 30B），代码解释器可作为名为 `execute_code` 的内置工具使用。这能提供更完整的集成体验：
 
 - **无需 XML 标签**：模型直接调用 `execute_code(code)`
 - **相同的图片处理方式**：输出中的 Base64 图片 URL 会被替换为文件 URL；模型通过 Markdown 嵌入图片
-- **此处不执行标签**：系统只在 Legacy 模式下教授并处理标签格式。Native 模式下的模型如果自行编写代码解释器标签块，该标签块会显示为文本而不会运行，因为需要执行的代码应通过工具调用传入。
+- **此处不执行标签**：系统只在旧版模式下教授并处理标签格式。原生模式下的模型如果自行编写代码解释器标签块，该标签块会显示为文本而不会运行，因为需要执行的代码应通过工具调用传入。
 
 **要求：**
 1. 必须全局启用 `ENABLE_CODE_INTERPRETER`
-2. 必须在模型的**功能（Features）**下开启代码解释器
-3. 模型必须采用 **Native** 函数调用模式（默认模式；只有在模型的高级参数中切换为 **Legacy** 时才需要检查此项）
+2. 必须在模型的**功能（Features）** 下开启代码解释器
+3. 模型必须采用 **原生（Native）** 函数调用模式（默认模式；只有在模型的高级参数中切换为 **Legacy** 时才需要检查此项）
 
-有关内置工具和 Native 模式的更多详细信息，请参阅[工具开发指南](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)。
+有关内置工具和原生模式的更多详细信息，请参阅[工具开发指南](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)。
 
 ## 内联显示图片（matplotlib 等） {#displaying-images-inline-matplotlib-etc}
 
@@ -153,12 +153,12 @@ Open WebUI 使用 [Pyodide](https://pyodide.org/)（WebAssembly）内置了基�
 
 Pyodide worker 是**持久的**：它只创建一次，并在多次代码执行之间复用。这意味着在同一会话中，变量、已导入的模块以及写入虚拟文件系统的文件都会在执行之间保留。
 
-**运行（Run）**按钮仅由 [`ENABLE_CODE_EXECUTION`](/reference/env-configuration#enable_code_execution) 控制，并向所有用户开放。**代码解释器（Code Interpreter）**用户组权限和模型能力不会影响它。使用默认 Pyodide 引擎时，代码在用户自己的浏览器中运行；将 [`CODE_EXECUTION_ENGINE`](/reference/env-configuration#code_execution_engine) 设为 `jupyter` 时，代码则改为在 Jupyter 服务器上运行。
+**运行（Run）** 按钮仅由 [`ENABLE_CODE_EXECUTION`](/reference/env-configuration#enable_code_execution) 控制，并向所有用户开放。**代码解释器（Code Interpreter）** 用户组权限和模型能力不会影响它。使用默认 Pyodide 引擎时，代码在用户自己的浏览器中运行；将 [`CODE_EXECUTION_ENGINE`](/reference/env-configuration#code_execution_engine) 设为 `jupyter` 时，代码则改为在 Jupyter 服务器上运行。
 
 ### 手动运行代码 {#running-code-manually}
 
 1. 要求 LLM 编写 Python 代码
-2. 代码块中会出现**运行（Run）**按钮
+2. 代码块中会出现**运行（Run）** 按钮
 3. 点击按钮，使用 Pyodide 执行代码
 4. 输出显示在代码块下方
 
@@ -179,7 +179,7 @@ Pyodide 包含以下软件包，系统会从 import 语句中自动检测它们�
 | scipy | 科学计算 |
 | regex | 高级正则表达式 |
 | sympy | 符号数学 |
-| tiktoken | LLM 词元计数 |
+| tiktoken | LLM Token 计数 |
 | pytz | 时区处理 |
 | openpyxl | Excel 文件（也会由 `pandas.read_excel` 和 `to_excel` 加载） |
 | python-pptx | PowerPoint 文件 |
@@ -197,8 +197,8 @@ AI **无法安装**上述列表之外的**其他库**。任何导入不受支持
 
 - **跨执行持久性**：一次代码执行写入的文件可在后续执行中访问。
 - **跨重新加载持久性**（*可选启用*）：只有启用 [`ENABLE_PYODIDE_FILE_PERSISTENCE=true`](/reference/env-configuration#enable_pyodide_file_persistence)（默认关闭）后，文件才能在页面重新加载后保留。关闭时，Pyodide 在不透明源的沙箱中运行，由 IndexedDB 支持的文件系统不会在重新加载后保留。
-- **自动挂载上传文件**：Pyodide 会获取具有服务器文件 ID 的消息附件，并在代码执行前将它们放入 `/mnt/uploads/`。临时聊天中内联附加的图片没有服务器文件 ID，因此会被跳过。要让 Python 获取图片字节，请通过 Pyodide 的**文件（Files）**标签页上传图片。
-- **文件浏览器面板**：启用代码解释器后，聊天的[标签页](/features/chat-conversations/chat-features/#tabs-side-panel)中会出现**文件（Files）**标签页。无需终端即可浏览、预览、上传、下载和删除文件。
+- **自动挂载上传文件**：Pyodide 会获取具有服务器文件 ID 的消息附件，并在代码执行前将它们放入 `/mnt/uploads/`。临时聊天中内联附加的图片没有服务器文件 ID，因此会被跳过。要让 Python 获取图片字节，请通过 Pyodide 的**文件（Files）** 标签页上传图片。
+- **文件浏览器面板**：启用代码解释器后，聊天的[标签页](/features/chat-conversations/chat-features/#tabs-side-panel)中会出现**文件（Files）** 标签页。无需终端即可浏览、预览、上传、下载和删除文件。
 
 ### 在代码中处理文件 {#working-with-files-in-code}
 
@@ -219,7 +219,7 @@ print('Saved result.csv to /mnt/uploads/')
 ```
 
 :::tip
-要求模型将输出保存到 `/mnt/uploads/`，然后从 Pyodide 的**文件（Files）**标签页下载。在那里创建的文件位于浏览器中。已上传文件的 `display_file` 工具使用服务器文件 ID 或内容 URL，因此无法打开 Pyodide 路径或模型生成的 `sandbox:` 链接。
+要求模型将输出保存到 `/mnt/uploads/`，然后从 Pyodide 的**文件（Files）** 标签页下载。在那里创建的文件位于浏览器中。已上传文件的 `display_file` 工具使用服务器文件 ID 或内容 URL，因此无法打开 Pyodide 路径或模型生成的 `sandbox:` 链接。
 :::
 
 :::note Jupyter 引擎
@@ -267,15 +267,15 @@ plt.close()
 
 如果基于 Pyodide 的代码执行导致 Microsoft Edge 因 `STATUS_ACCESS_VIOLATION` 错误而崩溃，这是由 Edge 的增强安全模式引起的。
 
-**症状：**尝试运行 Python 代码时，浏览器标签页或整个浏览器崩溃，且没有有用的错误消息。
+**症状：** 尝试运行 Python 代码时，浏览器标签页或整个浏览器崩溃，且没有有用的错误消息。
 
-**原因：**Edge 的“增强 Web 安全性（Enhance your security on the web）”设置（位于 `edge://settings/privacy/security`）启用了更严格的安全缓解措施，这些措施与 Pyodide 等基于 WebAssembly 的运行时不兼容。
+**原因：** Edge 的“增强 Web 安全性（Enhance your security on the web）”设置（位于 `edge://settings/privacy/security`）启用了更严格的安全缓解措施，这些措施与 Pyodide 等基于 WebAssembly 的运行时不兼容。
 
 **解决方案：**
 
 1. **在 Edge 中禁用增强安全性：**
    - 进入 `edge://settings/privacy/security`
-   - 关闭**“增强 Web 安全性（Enhance your security on the web）”**
+   - 关闭 **“增强 Web 安全性（Enhance your security on the web）”**
 
 2. **使用其他浏览器：**
    - Chrome 和 Firefox 不存在此问题

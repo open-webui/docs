@@ -17,7 +17,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 :::warning
 
-如果你使用的是 **Ollama**，请注意，它会**根据 GPU 的显存选择模型的默认上下文长度，在显存小于 24 GiB 的 GPU 上，该长度为 4096 个词元**（请参阅 [Ollama 的上下文长度文档](https://docs.ollama.com/context-length)）。这会严重限制**检索增强生成（RAG）的性能**，尤其是网络搜索，因为检索到的数据可能**完全不会被使用**，或只能得到部分处理。
+如果你使用的是 **Ollama**，请注意，它会**根据 GPU 的显存选择模型的默认上下文长度，在显存小于 24 GiB 的 GPU 上，该长度为 4096 个 Token**（请参阅 [Ollama 的上下文长度文档](https://docs.ollama.com/context-length)）。这会严重限制**检索增强生成（RAG）的性能**，尤其是联网搜索，因为检索到的数据可能**完全不会被使用**，或只能得到部分处理。
 
 :::
 
@@ -27,14 +27,14 @@ RAG 的一个主要优势是能够访问和整合来自各种来源的信息，�
 
 ## 本地和远程 RAG 集成 {#local-and-remote-rag-integration}
 
-要在 RAG 中使用本地文档，请将其添加到**工作区 > 知识（Workspace > Knowledge）**中的知识库，或在聊天中上传。在聊天中，请在查询前输入 `#`，然后从消息输入框上方出现的建议框中选择文档。
+要在 RAG 中使用本地文档，请将其添加到**工作区 > 知识（Workspace > Knowledge）** 中的知识库，或在聊天中上传。在聊天中，请在查询前输入 `#`，然后从消息输入框上方出现的建议框中选择文档。
 
 点击答案下方来自上传文件的来源，可以在聊天旁的独立标签页中打开该文件；如果已知引用页码，还会定位到对应页面。预览会高亮显示引用的文本，但以图像形式显示的 PowerPoint 幻灯片除外。在文档预览中，将鼠标悬停在高亮内容上，可查看提供给模型的段落。纯文本和代码文件只有在来源具有相关性得分时才显示该段落。网页、预览无法显示的文件（例如 `.doc` 或 `.epub`），以及只读共享聊天中的来源，会在弹窗中打开其检索文本。
 
 ![文档和检索设置](/images/admin/admin-documents.png)
 
 :::tip 批量文件管理
-需要清理多份已上传文档或审计存储内容吗？请使用位于**设置 > 数据控制 > 管理文件（Settings > Data Controls > Manage Files）**中的集中式[**文件管理器**](/features/chat-conversations/data-controls/files)。在其中删除文件时，会自动清理对应的 RAG 嵌入。
+需要清理多份已上传文档或审计存储内容吗？请使用位于**设置 > 数据控制 > 管理文件（Settings > Data Controls > Manage Files）** 中的集中式[**文件管理器**](/features/chat-conversations/data-controls/files)。在其中删除文件时，会自动清理对应的 RAG 嵌入。
 :::
 
 ## 外部知识来源（外部向量数据库） {#external-knowledge-sources-external-vector-databases}
@@ -49,9 +49,9 @@ RAG 的一个主要优势是能够访问和整合来自各种来源的信息，�
 
 ### 使用 OpenAI 兼容向量存储 {#using-openai-compatible-vector-stores}
 
-服务器会使用构建该存储时采用的嵌入模型自行执行搜索。输入**终结点（Endpoint）**（对于 Azure OpenAI，为 `/openai/v1` URL）和 **API 密钥 / 令牌（API Key / Token）**，然后点击**验证连接（Verify Connection）**加载存储列表。一个知识库可以使用已加载存储中的一个或多个。
+服务器会使用构建该存储时采用的嵌入模型自行执行搜索。输入**端点（Endpoint）**（对于 Azure OpenAI，为 `/openai/v1` URL）和 **API 密钥 / 令牌（API Key / Token）**，然后点击**验证连接（Verify Connection）** 加载存储列表。一个知识库可以使用已加载存储中的一个或多个。
 
-如果要提供该终结点的每个存储，而不逐一创建知识库，请在添加连接时开启**将存储列为知识库（List stores as knowledge bases）**。随后，**存储 ID（Store IDs）**中指定的存储（留空表示全部存储）会作为只读知识库显示在**工作区 > 知识（Workspace > Knowledge）**中，并从终结点实时读取。访问权限在连接上设置，并应用于其所有存储。关闭该开关时，创建知识库需要一次能够返回文档的成功**测试查询（Test Query）**。
+如果要提供该端点的每个存储，而不逐一创建知识库，请在添加连接时开启**将存储列为知识库（List stores as knowledge bases）**。随后，**存储 ID（Store IDs）** 中指定的存储（留空表示全部存储）会作为只读知识库显示在**工作区 > 知识（Workspace > Knowledge）** 中，并从端点实时读取。访问权限在连接上设置，并应用于其所有存储。关闭该开关时，创建知识库需要一次能够返回文档的成功**测试查询（Test Query）**。
 
 ### 添加外部知识来源 {#adding-an-external-knowledge-source}
 
@@ -59,7 +59,7 @@ RAG 的一个主要优势是能够访问和整合来自各种来源的信息，�
 
 1. **创建与向量数据库的连接**：
    - **提供方（Provider）**（Qdrant / Milvus / pgvector）
-   - **终结点（Endpoint）**（数据库 URL）
+   - **端点（Endpoint）**（数据库 URL）
    - **API 密钥 / 令牌（API Key / Token）**（如果数据库需要身份验证）
    - **数据库（Database）** / **表（Table）** / **集合（Collection）**（取决于提供方）
    - **超时（Timeout）**
@@ -79,22 +79,22 @@ RAG 的一个主要优势是能够访问和整合来自各种来源的信息，�
    嵌套字段支持点号路径（例如 `payload.text`）。
 3. 使用示例问题**测试查询**。Open WebUI 会针对该来源执行实时检索并显示结果。必须测试成功，才能创建或保存来源。
 
-创建后，外部来源会像其他知识库一样显示在**工作区 > 知识（Workspace > Knowledge）**中，并可附加到模型或聊天。对于 Qdrant、Milvus 和 pgvector，在聊天时，Open WebUI 会使用配置的 RAG 嵌入模型为用户查询生成嵌入，通过向量搜索外部数据库，并将最匹配的项传入提示词。Open WebUI 中不会存储文档副本。
+创建后，外部来源会像其他知识库一样显示在**工作区 > 知识（Workspace > Knowledge）** 中，并可附加到模型或聊天。对于 Qdrant、Milvus 和 pgvector，在聊天时，Open WebUI 会使用配置的 RAG 嵌入模型为用户查询生成嵌入，通过向量搜索外部数据库，并将最匹配的项传入提示词。Open WebUI 中不会存储文档副本。
 
 开启[检索查询生成](/reference/env-configuration#enable_retrieval_query_generation)后，所有生成的查询会同时运行。其结果按排名合并（先取每个查询的第一条结果，再取每个查询的第二条结果，依此类推），删除重复项，并将列表截断至结果数量上限。
 
-在答案下方的来源中，每条结果都按标题列出。对于 Qdrant、Milvus 和 pgvector，当结果的**来源字段（Source Field）**包含网址时，点击其标题或引用中的**内容（Content）**链接会打开该页面；否则，标题只显示为纯文本。
+在答案下方的来源中，每条结果都按标题列出。对于 Qdrant、Milvus 和 pgvector，当结果的**来源字段（Source Field）** 包含网址时，点击其标题或引用中的**内容（Content）** 链接会打开该页面；否则，标题只显示为纯文本。
 
 :::info 嵌入模型必须匹配
 对于 Qdrant、Milvus 和 pgvector，Open WebUI 会为查询生成嵌入，并通过向量搜索你的数据库，因此外部数据库中存储的向量必须来自 Open WebUI 使用的**同一嵌入模型**（模型和维度均须匹配）。不匹配的嵌入会产生质量很差或毫无意义的结果。
 :::
 
-## 用于 RAG 的网络搜索 {#web-search-for-rag}
+## 用于 RAG 的联网搜索 {#web-search-for-rag}
 
 :::warning
-**Ollama 用户的上下文长度警告：**即使经过内容提取，网页通常仍包含 4,000-8,000+ 个词元，包括主要内容、导航元素、页眉、页脚和元数据。在只有 4096 个词元可用的情况下，你通常只能获得一半页面内容，并遗漏最相关的信息。即使是 4096 个词元，也常常不足以全面分析 Web 内容。
+**Ollama 用户的上下文长度警告：** 即使经过内容提取，网页通常仍包含 4,000-8,000+ 个 Token，包括主要内容、导航元素、页眉、页脚和元数据。在只有 4096 个 Token 可用的情况下，你通常只能获得一半页面内容，并遗漏最相关的信息。即使是 4096 个 Token，也常常不足以全面分析 Web 内容。
 
-**解决方法：**进入**设置 > 模型（Settings > Models）**（管理员区域），点击 Ollama 模型上的铅笔（**编辑（Edit）**），打开**高级参数（Advanced Params）**，然后**将上下文长度增加到 8192+（或者最好超过 16000）个词元**。此设置专门适用于 Ollama 模型。对于 OpenAI 和其他集成模型，请确保所用模型具有足够的内置上下文长度（例如具有 1M 词元上下文窗口的 GPT-5.6）。
+**解决方法：** 进入**设置 > 模型（Settings > Models）**（管理员区域），点击 Ollama 模型上的铅笔（**编辑（Edit）**），打开**高级参数（Advanced Params）**，然后**将上下文长度增加到 8192+（或者最好超过 16000）个 Token**。此设置专门适用于 Ollama 模型。对于 OpenAI 和其他集成模型，请确保所用模型具有足够的内置上下文长度（例如具有 1M Token 上下文窗口的 GPT-5.6）。
 :::
 
 要集成 Web 内容，请在聊天中以 `#` 开始查询，后接目标 URL。点击聊天框上方出现的框中格式化后的 URL。如果可以，Open WebUI 会获取并解析该 URL 中的信息。指向文件（例如 PDF）的链接会使用文档提取进行读取。如果无法读取该 URL，尝试会失败，并显示一条指明无法读取哪个链接的消息，请参阅[附加链接或 YouTube 视频失败](/troubleshooting/rag#14-attaching-a-link-or-a-youtube-video-fails)。
@@ -117,11 +117,11 @@ RAG 模板用于格式化**检索到的上下文**，并在消息到达模型之
 
 ## Markdown 标题拆分 {#markdown-header-splitting}
 
-启用后，文档会先按 Markdown 标题（H1-H6）拆分。这可以保留文档结构，并确保尽可能将同一标题下的章节保留在一起。随后，生成的分块会由标准字符或词元拆分器进一步处理。
+启用后，文档会先按 Markdown 标题（H1-H6）拆分。这可以保留文档结构，并确保尽可能将同一标题下的章节保留在一起。随后，生成的分块会由标准字符或 Token 拆分器进一步处理。
 
 :::tip
 
-使用**分块最小大小目标（Chunk Min Size Target）**设置（位于**设置 > 文档（Settings > Documents）**（管理员区域）），在 Markdown 拆分后智能合并较小的章节，从而提高检索连贯性，并减少数据库中的向量总数。
+使用**分块最小大小目标（Chunk Min Size Target）** 设置（位于**设置 > 文档（Settings > Documents）**（管理员区域）），在 Markdown 拆分后智能合并较小的章节，从而提高检索连贯性，并减少数据库中的向量总数。
 
 :::
 
@@ -129,8 +129,8 @@ RAG 模板用于格式化**检索到的上下文**，并在消息到达模型之
 
 Open WebUI 允许你精细调整文档拆分为嵌入分块的方式。这对于获得最佳检索性能至关重要。
 
-- **文本拆分器（Text Splitter）**：选择分块大小的计量方式。[`RAG_TEXT_SPLITTER`](/reference/env-configuration#rag_text_splitter) 可设为 `character`（默认值，RecursiveCharacterTextSplitter）、`token` 或 `token_transformers`。`token` 拆分器使用 Tiktoken 计算词元数。`token_transformers` 拆分器使用 [`RAG_TOKENIZER_MODEL`](/reference/env-configuration#rag_tokenizer_model) 指定的 HuggingFace 分词器（例如 `bert-base-uncased`）计算词元数，使分块边界与嵌入模型自己的分词器相匹配。精简镜像不提供此拆分器。
-- **分块大小（Chunk Size）**：设置每个分块的最大字符数（或词元数）。
+- **文本拆分器（Text Splitter）**：选择分块大小的计量方式。[`RAG_TEXT_SPLITTER`](/reference/env-configuration#rag_text_splitter) 可设为 `character`（默认值，RecursiveCharacterTextSplitter）、`token` 或 `token_transformers`。`token` 拆分器使用 Tiktoken 计算 Token 数。`token_transformers` 拆分器使用 [`RAG_TOKENIZER_MODEL`](/reference/env-configuration#rag_tokenizer_model) 指定的 HuggingFace 分词器（例如 `bert-base-uncased`）计算 Token 数，使分块边界与嵌入模型自己的分词器相匹配。精简镜像不提供此拆分器。
+- **分块大小（Chunk Size）**：设置每个分块的最大字符数（或 Token 数）。
 - **分块重叠（Chunk Overlap）**：指定相邻分块之间共享多少内容，以保持上下文。
 - **分块最小大小目标（Chunk Min Size Target）**：尽管 [Markdown 标题拆分](#markdown-header-splitting)非常擅长保留结构，但它经常会产生缺少足够语义上下文、无法进行高质量嵌入的微小碎片分块（例如独立子标题、目录条目、单句段落或短列表项）。你可以设置**分块最小大小目标（Chunk Min Size Target）**，将这些小片段与其相邻分块智能合并，从而改善这一问题。
 
@@ -183,7 +183,7 @@ Markdown 标题拆分是较好的结构化分块方法之一，因为标题是�
 
 **仅前向合并**：小块始终合并到*下一个*分块，绝不向后合并。这使逻辑保持简单、可预测，并保留文档中常见的“本节介绍后续内容”关系。简短介绍章节向前合并到它所介绍的内容中，在语义上是合理的。
 
-**为什么不向后合并？**除了增加代码复杂度，向后合并通常也无法成功。当某个分块定稿时，它只可能处于两种状态之一：要么通过合并已经增长到达到或超过 `CHUNK_MIN_SIZE_TARGET`（因此已经“满足要求”，剩余空间有限），要么因为会超过 `CHUNK_SIZE` 而无法合并下一个分块（因此已经接近上限）。无论哪种情况，向后合并通常都无法通过大小检查，这意味着你要为极少成功的操作增加分支逻辑和状态跟踪。
+**为什么不向后合并？** 除了增加代码复杂度，向后合并通常也无法成功。当某个分块定稿时，它只可能处于两种状态之一：要么通过合并已经增长到达到或超过 `CHUNK_MIN_SIZE_TARGET`（因此已经“满足要求”，剩余空间有限），要么因为会超过 `CHUNK_SIZE` 而无法合并下一个分块（因此已经接近上限）。无论哪种情况，向后合并通常都无法通过大小检查，这意味着你要为极少成功的操作增加分支逻辑和状态跟踪。
 
 **不跨文档合并**：来自不同源文件的分块绝不会合并，即使两者都很小。这为引用、来源归属和检索上下文保留了清晰的文档边界。
 
@@ -215,7 +215,7 @@ Markdown 标题拆分是较好的结构化分块方法之一，因为标题是�
 
 在**设置（Settings）** > **文档（Documents）**（管理员区域）中更改 RAG 嵌入模型。嵌入引擎可以是内置的 SentenceTransformers 默认引擎、Ollama、OpenAI 或 Azure OpenAI。
 
-如果嵌入模型文档要求搜索查询和存储文本分别使用不同前缀，请在同一页面的**嵌入（Embedding）**部分下，将它们填入**高级（Advanced）**中的**查询前缀（Query Prefix）**和**内容前缀（Content Prefix）**。它们分别对应 [`RAG_EMBEDDING_QUERY_PREFIX`](/reference/env-configuration#rag_embedding_query_prefix) 和 [`RAG_EMBEDDING_CONTENT_PREFIX`](/reference/env-configuration#rag_embedding_content_prefix)。请包含模型要求的任何尾随空格。除非 [`RAG_EMBEDDING_PREFIX_FIELD_NAME`](/reference/env-configuration#rag_embedding_prefix_field_name) 将前缀作为单独的请求字段发送，否则 Ollama、OpenAI 和 Azure OpenAI 都会将前缀添加到每段文本的开头。内置引擎会将其作为 `prompt` 传递给 SentenceTransformers。更改**内容前缀（Content Prefix）**后，请重新索引现有文档，因为更改前已生成嵌入的文档会保留旧前缀。
+如果嵌入模型文档要求搜索查询和存储文本分别使用不同前缀，请在同一页面的**嵌入（Embedding）** 部分下，将它们填入**高级（Advanced）** 中的**查询前缀（Query Prefix）** 和**内容前缀（Content Prefix）**。它们分别对应 [`RAG_EMBEDDING_QUERY_PREFIX`](/reference/env-configuration#rag_embedding_query_prefix) 和 [`RAG_EMBEDDING_CONTENT_PREFIX`](/reference/env-configuration#rag_embedding_content_prefix)。请包含模型要求的任何尾随空格。除非 [`RAG_EMBEDDING_PREFIX_FIELD_NAME`](/reference/env-configuration#rag_embedding_prefix_field_name) 将前缀作为单独的请求字段发送，否则 Ollama、OpenAI 和 Azure OpenAI 都会将前缀添加到每段文本的开头。内置引擎会将其作为 `prompt` 传递给 SentenceTransformers。更改**内容前缀（Content Prefix）** 后，请重新索引现有文档，因为更改前已生成嵌入的文档会保留旧前缀。
 
 ## 初始设置后更改 RAG 设置 {#changing-rag-settings-after-initial-setup}
 
@@ -235,7 +235,7 @@ Markdown 标题拆分是较好的结构化分块方法之一，因为标题是�
 
 更改嵌入模型后，**必须重新索引**所有知识库文档。不同模型生成的嵌入位于不同的向量空间中，彼此不兼容。如果不重新索引，针对旧嵌入的检索会产生质量很差或毫无意义的结果。
 
-更改嵌入模型后，点击**设置（Settings）** > **文档（Documents）**（管理员区域）中的**重新索引（Reindex）**按钮，使用新模型为所有知识库文档重新生成嵌入。
+更改嵌入模型后，点击**设置（Settings）** > **文档（Documents）**（管理员区域）中的**重新索引（Reindex）** 按钮，使用新模型为所有知识库文档重新生成嵌入。
 
 ### 重新索引会执行什么操作？ {#what-does-re-indexing-do}
 
@@ -274,14 +274,14 @@ Markdown 标题拆分是较好的结构化分块方法之一，因为标题是�
 
 ### 危险区域重置按钮 {#danger-zone-reset-buttons}
 
-**设置（Settings）** > **文档（Documents）**（管理员区域）底部的**危险区域（Danger Zone）**有两个重置按钮。两者都会影响实例上的每位用户，且都无法撤销。
+**设置（Settings）** > **文档（Documents）**（管理员区域）底部的**危险区域（Danger Zone）** 有两个重置按钮。两者都会影响实例上的每位用户，且都无法撤销。
 
 | 按钮 | 删除的内容 | 保留的内容 |
 |---|---|---|
 | **重置上传目录（Reset Upload Directory）** | 每条文件记录、每个已存储文件（上传目录，或正在使用的 S3、GCS、Azure 存储）以及向量存储 | 知识库（但不再包含文件或向量）和记忆（但不再包含其向量） |
 | **重置向量存储/知识（Reset Vector Storage/Knowledge）** | 向量存储和每个知识库 | 上传的文件和记忆（但不再包含其向量） |
 
-使用默认 Chroma 向量数据库时，重置向量存储会删除每个集合，包括知识库、单个文件、缓存的网络搜索结果和用户记忆。记忆会保留其文本，因此同一区域中的**重建知识与记忆向量索引（Reindex Knowledge and Memory Vectors）**可以使用当前嵌入模型重建其向量。
+使用默认 Chroma 向量数据库时，重置向量存储会删除每个集合，包括知识库、单个文件、缓存的联网搜索结果和用户记忆。记忆会保留其文本，因此同一区域中的**重建知识与记忆向量索引（Reindex Knowledge and Memory Vectors）** 可以使用当前嵌入模型重建其向量。
 
 ## RAG 功能中的引用 {#citations-in-rag-feature}
 
@@ -293,16 +293,16 @@ Open WebUI 提供两项独立能力来控制文件的处理方式。理解两者
 
 ### 预加载文件能力 {#preload-files-capability}
 
-**预加载文件（Preload files）**能力控制 Open WebUI 是否对附加文件执行 RAG（检索增强生成）。使用原生函数调用时默认关闭，使用 Legacy 时默认开启。模型编辑器和**模型默认值（Model Defaults）**会显示实际生效的值。对于并非来自 Web UI 聊天的 API 请求，除非模型保存了该设置的值，否则此能力会开启，以便 `files` 字段中发送的文件和知识能够到达模型。
+**预加载文件（Preload files）** 能力控制 Open WebUI 是否对附加文件执行 RAG（检索增强生成）。使用原生函数调用时默认关闭，使用 Legacy 时默认开启。模型编辑器和**模型默认值（Model Defaults）** 会显示实际生效的值。对于并非来自 Web UI 聊天的 API 请求，除非模型保存了该设置的值，否则此能力会开启，以便 `files` 字段中发送的文件和知识能够到达模型。
 
 | 预加载文件 | 行为 |
 |--------------|----------|
 | **启用** | 附加文件通过 RAG 处理。检索内容并注入对话上下文。 |
-| **禁用** | 绝不提取或注入文件内容。使用原生或默认函数调用时，模型会看到附加文件列表，并通过内置**文件（Files）**工具（`list_chat_files`、`query_chat_files`、`grep_chat_files`、`view_file`、`display_file`）读取它们。这些工具需要**文件（Files）**内置工具类别、模型的**文件上传（File Upload）**能力和用户的上传权限。 |
+| **禁用** | 绝不提取或注入文件内容。使用原生或默认函数调用时，模型会看到附加文件列表，并通过内置**文件（Files）** 工具（`list_chat_files`、`query_chat_files`、`grep_chat_files`、`view_file`、`display_file`）读取它们。这些工具需要**文件（Files）** 内置工具类别、模型的**文件上传（File Upload）** 能力和用户的上传权限。 |
 
 **何时禁用预加载文件：**
 - **完全绕过 RAG**：不希望 Open WebUI 对附加文件进行任何处理时。
-- **仅使用[内置工具](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)**：如果你希望模型按需检索内容，而不是预先注入内容。禁用预加载文件也会使[内置**文件（Files）**工具](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)可用，让模型能够自行列出、搜索和读取聊天附件。
+- **仅使用[内置工具](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)**：如果你希望模型按需检索内容，而不是预先注入内容。禁用预加载文件也会使[内置**文件（Files）** 工具](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)可用，让模型能够自行列出、搜索和读取聊天附件。
 - **调试/测试**：用于确定问题是否与 RAG 处理有关。
 
 :::warning 禁用预加载文件 = 不预先注入内容
@@ -310,18 +310,18 @@ Open WebUI 提供两项独立能力来控制文件的处理方式。理解两者
 :::
 
 :::tip 按文件设置检索模式
-聊天中附加的单个文件和知识库也可以通过**全文（Full text）**开关完全绕过 RAG。无论原生函数调用如何设置，这都会将完整文件内容注入每条消息。有关详细信息，请参阅[检索模式](/features/workspace/knowledge#retrieval-modes)。
+聊天中附加的单个文件和知识库也可以通过**全文（Full text）** 开关完全绕过 RAG。无论原生函数调用如何设置，这都会将完整文件内容注入每条消息。有关详细信息，请参阅[检索模式](/features/workspace/knowledge#retrieval-modes)。
 
-如果不想逐个文件选择，请在**设置 > 界面 > 文件（Settings > Interface > File）**中设置**默认上传模式（Default Upload Mode）**：之后附加的每个文件都会以你选择的模式开始，并且仍可单独切换。
+如果不想逐个文件选择，请在**设置 > 界面 > 文件（Settings > Interface > File）** 中设置**默认上传模式（Default Upload Mode）**：之后附加的每个文件都会以你选择的模式开始，并且仍可单独切换。
 :::
 
 :::info
-只有为模型启用**文件上传（File Upload）**时，才会显示预加载文件开关。
+只有为模型启用**文件上传（File Upload）** 时，才会显示预加载文件开关。
 :::
 
 ### 内置工具能力 {#builtin-tools-capability}
 
-**[内置工具（Builtin Tools）](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)**能力控制模型是否获得用于自主检索的原生函数调用工具：
+**[内置工具（Builtin Tools）](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)** 能力控制模型是否获得用于自主检索的原生函数调用工具：
 
 | 内置工具 | 行为 |
 |---------------|----------|
@@ -336,19 +336,19 @@ Open WebUI 提供两项独立能力来控制文件的处理方式。理解两者
 
 这些能力彼此独立，可提供细粒度控制。下表描述在设为默认或原生函数调用的模型上，**聊天内部**附加的文件和知识库。
 
-在 Legacy 模式下，[内置工具（Builtin Tools）](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)设置对这些附件没有影响。无论该设置如何，模型都不会获得自主检索工具，因此结果完全由预加载文件决定：开启时，内容会预先注入，如传统 RAG 行所述；关闭时，没有任何内容到达模型，如不处理行所述。
+在旧版模式下，[内置工具（Builtin Tools）](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)设置对这些附件没有影响。无论该设置如何，模型都不会获得自主检索工具，因此结果完全由预加载文件决定：开启时，内容会预先注入，如传统 RAG 行所述；关闭时，没有任何内容到达模型，如不处理行所述。
 
 | 预加载文件 | 内置工具 | 结果 |
 |--------------|---------------|--------|
 | 启用 | 启用 | **完整智能体模式**：注入 RAG 内容 + 模型可以自主查询知识库 |
 | 启用 | 禁用 | **传统 RAG**：预先注入内容，无自主检索工具 |
-| 禁用 | 启用 | **仅工具模式**：不预先注入内容。模型按需查询知识库，并注入[内置**文件（Files）**工具](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)（`list_chat_files`、`query_chat_files`、`grep_chat_files`、`view_file`、`display_file`），使其能够读取和搜索聊天自己的附件。聊天中附加的知识库和笔记会[将知识工具限制在这些内容内](/features/workspace/knowledge#scoped-access-keeps-things-organized)。此组合也是[提示词缓存的最佳设置](/features/chat-conversations/prompt-caching) |
+| 禁用 | 启用 | **仅工具模式**：不预先注入内容。模型按需查询知识库，并注入[内置**文件（Files）** 工具](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)（`list_chat_files`、`query_chat_files`、`grep_chat_files`、`view_file`、`display_file`），使其能够读取和搜索聊天自己的附件。聊天中附加的知识库和笔记会[将知识工具限制在这些内容内](/features/workspace/knowledge#scoped-access-keeps-things-organized)。此组合也是[提示词缓存的最佳设置](/features/chat-conversations/prompt-caching) |
 | 禁用 | 禁用 | **不处理文件**：忽略附加文件，没有内容到达模型 |
 
 :::warning 附加到模型或文件夹的知识行为不同
 上表涵盖在聊天中附加的内容。在工作区中附加到模型的知识，以及附加到文件夹的知识，遵循函数调用模式：
 
-- **Legacy**：只要启用了预加载文件，知识就会排队检索并预先注入，与上表所述完全一致。关闭预加载文件会完全移除检索步骤，因此在 Legacy 模式下也不会注入任何内容。
+- **Legacy**：只要启用了预加载文件，知识就会排队检索并预先注入，与上表所述完全一致。关闭预加载文件会完全移除检索步骤，因此在旧版模式下也不会注入任何内容。
 - **默认和原生**：无论预加载文件如何设置，都不会注入任何内容。知识通过[内置知识工具](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)提供给模型，由模型决定是否搜索。
 
 这会导致一种配置在没有提示的情况下完全不起作用。当预加载文件开启、[内置工具（Builtin Tools）](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)关闭且函数调用保持默认时，附加到模型或文件夹的知识将永远不会被使用：不会注入任何内容，模型也没有工具进行查询。默认值是大多数部署从不更改的设置，因此很容易意外形成这种组合。
@@ -363,7 +363,7 @@ Open WebUI 提供两项独立能力来控制文件的处理方式。理解两者
 :::tip 选择正确的配置
 - **大多数模型**：保持两者均启用，以获得完整功能。
 - **小型/本地模型**：如果不支持函数调用，请禁用[内置工具（Builtin Tools）](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)。
-- **仅按需检索**：如果你希望模型自行决定检索什么，而不是预先注入所有内容，请禁用预加载文件，启用[内置工具（Builtin Tools）](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)，并将模型设为默认或原生函数调用。这在 Legacy 模式下无效，因为它从不使用按需工具；因此在预加载文件关闭时，将完全不会检索任何内容。
+- **仅按需检索**：如果你希望模型自行决定检索什么，而不是预先注入所有内容，请禁用预加载文件，启用[内置工具（Builtin Tools）](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)，并将模型设为默认或原生函数调用。这在旧版模式下无效，因为它从不使用按需工具；因此在预加载文件关闭时，将完全不会检索任何内容。
 :::
 
 ## 增强型 RAG 管道 {#enhanced-rag-pipeline}
@@ -380,14 +380,14 @@ RAG 嵌入功能中可切换的混合搜索子功能通过 `BM25` 增强 RAG，�
 
 专用的 RAG 管道可通过视频 URL 摘要 YouTube 视频，从而直接与视频转录文本顺畅交互。这项创新功能允许你将视频内容纳入聊天，进一步丰富对话体验。
 
-视频会以转录文本的形式附加，因此没有可用转录文本的视频无法附加。错误消息会说明具体原因：上传者禁用了字幕、视频有年龄限制或不可用、没有所请求语言的转录文本，或 YouTube 因请求来源地址而阻止了请求。使用 [`YOUTUBE_LOADER_LANGUAGE`](/reference/env-configuration#youtube_loader_language) 设置要尝试的语言，并通过**设置 > 网络搜索 > YouTube 代理 URL（Settings > Web Search > Youtube Proxy URL）**（管理员区域）（[`YOUTUBE_LOADER_PROXY_URL`](/reference/env-configuration#youtube_loader_proxy_url)）让被阻止的请求通过代理发送。请参阅[附加链接或 YouTube 视频失败](/troubleshooting/rag#14-attaching-a-link-or-a-youtube-video-fails)。
+视频会以转录文本的形式附加，因此没有可用转录文本的视频无法附加。错误消息会说明具体原因：上传者禁用了字幕、视频有年龄限制或不可用、没有所请求语言的转录文本，或 YouTube 因请求来源地址而阻止了请求。使用 [`YOUTUBE_LOADER_LANGUAGE`](/reference/env-configuration#youtube_loader_language) 设置要尝试的语言，并通过**设置 > 联网搜索 > YouTube 代理 URL（Settings > Web Search > Youtube Proxy URL）**（管理员区域）（[`YOUTUBE_LOADER_PROXY_URL`](/reference/env-configuration#youtube_loader_proxy_url)）让被阻止的请求通过代理发送。请参阅[附加链接或 YouTube 视频失败](/troubleshooting/rag#14-attaching-a-link-or-a-youtube-video-fails)。
 
 ## 文档解析 {#document-parsing}
 
 多种解析器可以提取本地和远程文档的内容：Tika、Docling 和 Mistral OCR 等内置引擎，或者如果你需要按文件类型路由或自定义逻辑，也可以通过[外部引擎](/features/chat-conversations/rag/document-extraction/external)使用自己的服务。有关完整列表和设置步骤，请参阅[文档提取](/features/chat-conversations/rag/document-extraction)。
 
 :::warning 临时聊天限制
-对于**临时聊天（Temporary Chat）**中附加的本地文档，浏览器会提取文本，并在你提交消息时将其发送到后端。如果需要使用服务器配置的提取引擎，请使用标准聊天。请参阅[临时聊天中的文档附件](/features/chat-conversations/rag/document-extraction#document-attachments-in-temporary-chats)。
+对于**临时聊天（Temporary Chat）** 中附加的本地文档，浏览器会提取文本，并在你提交消息时将其发送到后端。如果需要使用服务器配置的提取引擎，请使用标准聊天。请参阅[临时聊天中的文档附件](/features/chat-conversations/rag/document-extraction#document-attachments-in-temporary-chats)。
 :::
 
 ### CSV 表格摘要 {#csv-table-summary}
@@ -398,7 +398,7 @@ RAG 嵌入功能中可切换的混合搜索子功能通过 `BM25` 增强 RAG，�
 
 ## Google Drive 集成 {#google-drive-integration}
 
-与启用了 Google Picker API 和 Google Drive API 的 Google Cloud 项目配合使用时，此功能允许用户直接从聊天界面访问其 Drive 文件，并上传文档、幻灯片、表格等内容作为聊天上下文。可以在设置（`Settings`） > 文档（`Documents`）（管理员区域）菜单中启用。必须设置 [`GOOGLE_DRIVE_API_KEY and GOOGLE_DRIVE_CLIENT_ID`](/reference/env-configuration) 环境变量才能使用。
+与启用了 Google Picker API 和 Google Drive API 的 Google Cloud 项目配合使用时，此功能允许用户直接从聊天界面访问其 Drive 文件，并上传文档、幻灯片、表格等内容作为聊天上下文。可以在设置（`Settings`） > 文档（`Documents`）（管理员区域）菜单中启用。必须设置 [`GOOGLE_DRIVE_API_KEY` 和 `GOOGLE_DRIVE_CLIENT_ID`](/reference/env-configuration) 环境变量才能使用。
 
 ### 详细说明 {#detailed-instructions}
 

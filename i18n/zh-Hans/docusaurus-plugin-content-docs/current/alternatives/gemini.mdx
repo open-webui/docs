@@ -65,11 +65,11 @@ import Head from '@docusaurus/Head';
 
 ## 如何选择 {#when-to-use-each}
 
-**如果你深度使用 Google 生态系统，并希望 AI 与 Gmail、Docs、Drive 和搜索自然集成，请选择 Gemini。**NotebookLM 和 Deep Research 是尤为突出的功能，特别适合大量使用 Google 服务的工作流。其 API 定价也极具竞争力。
+**如果你深度使用 Google 生态系统，并希望 AI 与 Gmail、Docs、Drive 和搜索自然集成，请选择 Gemini。** NotebookLM 和 Deep Research 是尤为突出的功能，特别适合大量使用 Google 服务的工作流。其 API 定价也极具竞争力。
 
-**如果你想将 Gemini 与其他服务提供方结合使用、需要持久知识库，或希望自托管，请选择 Open WebUI。**Open WebUI 可连接 Google AI API，因此你仍然可以使用 Gemini 模型。
+**如果你想将 Gemini 与其他服务提供方结合使用、需要持久知识库，或希望自托管，请选择 Open WebUI。** Open WebUI 可连接 Google AI API，因此你仍然可以使用 Gemini 模型。
 
-**两者结合使用。**需要 Google Workspace 集成和 NotebookLM 时直接使用 Gemini。将 Open WebUI 连接到 Google AI API，即可在一个界面中同时使用 Gemini 模型、Claude、OpenAI 和本地模型。
+**两者结合使用。** 需要 Google Workspace 集成和 NotebookLM 时直接使用 Gemini。将 Open WebUI 连接到 Google AI API，即可在一个界面中同时使用 Gemini 模型、Claude、OpenAI 和本地模型。
 
 ---
 
@@ -80,19 +80,19 @@ import Head from '@docusaurus/Head';
 **连接方法：**
 
 1. 从 [aistudio.google.com](https://aistudio.google.com/) 获取 API 密钥
-2. 在 Open WebUI 中，前往**设置 → 连接**（管理员区域）
+2. 在 Open WebUI 中，前往 **设置 → 连接**（管理员区域）
 3. 使用基础 URL `https://generativelanguage.googleapis.com/v1beta/openai` 和你的 Google AI API 密钥添加新连接
 4. Gemini 模型将显示在模型选择器中
 
 :::warning 此端点上的工具需要额外设置
-Google 的 OpenAI 兼容层使用的工具调用格式与 OpenAI 兼容客户端预期的格式不同，因此使用工具的对话轮次可能返回空的助手消息。这可能会影响“记忆”等内置工具。在模型的高级参数中将**函数调用（Function Calling）**设为**旧版（Legacy）**，或通过 LiteLLM、OpenRouter 等网关路由 Gemini。请参阅[模型使用工具时回复为空](/troubleshooting/connection-error#blank-replies-when-the-model-uses-a-tool)和 [OpenAI 兼容服务提供方指南](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)。
+Google 的 OpenAI 兼容层使用的工具调用格式与 OpenAI 兼容客户端预期的格式不同，因此使用工具的对话轮次可能返回空的助手消息。这可能会影响“记忆”等内置工具。在模型的高级参数中将 **函数调用（Function Calling）** 设为 **旧版（Legacy）**，或通过 LiteLLM、OpenRouter 等网关路由 Gemini。请参阅[模型使用工具时回复为空白](/troubleshooting/connection-error#blank-replies-when-the-model-uses-a-tool)和 [OpenAI 兼容服务提供方指南](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)。
 :::
 
 ---
 
 *Gemini 为 Google 生态系统带来了强大的多模态 AI。Open WebUI 让你可以在自己的基础设施上将这些模型与其他模型结合使用。*
 
-**准备好尝试 Open WebUI 了吗？**[快速上手 →](/getting-started)
+**准备好尝试 Open WebUI 了吗？** [快速上手 →](/getting-started)
 
 
 
@@ -111,4 +111,4 @@ Google 的 OpenAI 兼容层使用的工具调用格式与 OpenAI 兼容客户端
 
 ---
 
-**相关内容：**[Open WebUI 与 ChatGPT](/alternatives/chatgpt) · [Open WebUI 与 Claude](/alternatives/claude) · [Open WebUI 与 Ollama](/alternatives/ollama)
+**相关内容：** [Open WebUI 与 ChatGPT](/alternatives/chatgpt) · [Open WebUI 与 Claude](/alternatives/claude) · [Open WebUI 与 Ollama](/alternatives/ollama)

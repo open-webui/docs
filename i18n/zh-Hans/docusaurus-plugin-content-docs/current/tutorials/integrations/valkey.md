@@ -16,7 +16,7 @@ title: "使用 Valkey（兼容 Redis）"
 [Valkey](https://valkey.io/) 是采用 BSD 许可证的 Redis 分支，使用 **Redis 协议**，因此 Open WebUI 通过相同的 `REDIS_*` 设置与其通信。这里的设置与 [Redis 教程](/tutorials/integrations/redis)**相同**，只需换用 Valkey 镜像。Open WebUI 的测试范围不包含 Valkey；有关其含义，请参阅[第 2 步：添加 Redis](/getting-started/advanced-topics/scaling#step-2-add-redis)。
 
 :::info 两种不同的“Valkey”功能，请勿混淆
-- **作为 Redis 层的 Valkey（本页）**是缓存、WebSocket 和会话存储。它使用 **`REDIS_URL`** 和 `redis://` 方案进行配置，因为 Open WebUI 使用 Redis 协议。
+- **作为 Redis 层的 Valkey（本页）** 是缓存、WebSocket 和会话存储。它使用 **`REDIS_URL`** 和 `redis://` 方案进行配置，因为 Open WebUI 使用 Redis 协议。
 - **作为向量数据库的 Valkey** 是独立的非核心[向量存储](/reference/env-configuration#valkey)（`VECTOR_DB=valkey`、`valkey-search` 模块）。它使用 **`VALKEY_URL`** 和 `valkey://` 方案进行配置。
 
 二者互不相关，你可以只运行其中一个、同时运行两个或都不运行。本教程介绍的是前者。

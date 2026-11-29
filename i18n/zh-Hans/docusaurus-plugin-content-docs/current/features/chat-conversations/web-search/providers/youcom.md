@@ -17,13 +17,13 @@ title: "You.com"
 
 :::tip 故障排除
 
-网页搜索遇到问题？请查看[网页搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
+联网搜索遇到问题？请查看[联网搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
 
 :::
 
 ## You.com YDC Index API {#youcom-ydc-index-api}
 
-[You.com](https://you.com/) 提供 YDC Index API，这是一种网页搜索 API，可返回包含标题、URL、描述和摘要的结构化搜索结果。
+[You.com](https://you.com/) 提供 YDC Index API，这是一种联网搜索 API，可返回包含标题、URL、描述和摘要的结构化搜索结果。
 
 ### 前提条件 {#prerequisites}
 
@@ -47,8 +47,8 @@ services:
 ### 管理员面板设置 {#admin-panel-setup}
 
 1. 使用管理员账户登录 Open WebUI。
-2. 导航至**设置（Settings）** → **网页搜索（Web Search）**（管理员区域）。
-3. 将**网页搜索（Web Search）**切换为**开启（On）**。
-4. 从**网页搜索引擎（Web Search Engine）**下拉菜单中选择 **youcom**。
+2. 导航至**设置（Settings）** → **联网搜索（Web Search）**（管理员区域）。
+3. 将**联网搜索（Web Search）** 切换为**开启（On）**。
+4. 从**联网搜索引擎（Web Search Engine）** 下拉菜单中选择 **youcom**。
 5. 将你的 You.com API 密钥粘贴到 **You.com API Key** 字段中。
 6. （可选）根据需要调整结果数量和并发设置。

@@ -33,7 +33,7 @@ proxy_set_header Connection "upgrade";
 
 :::warning 为 SSE 流式传输禁用代理缓冲
 
-Web 界面通过 `/ws/socket.io` 上的 Socket.IO 连接流式传输聊天令牌，而不是通过 HTTP 响应，因此 WebSocket 正常工作时，缓冲不会导致浏览器中的聊天内容错乱。但它确实会阻碍 API 客户端从 `/api/chat/completions`、`/openai/*` 和 `/ollama/v1/*`（SSE）以及 `/ollama/api/*`（NDJSON）读取流式响应，因此请保持缓冲关闭。
+Web 界面通过 `/ws/socket.io` 上的 Socket.IO 连接流式传输聊天 Token，而不是通过 HTTP 响应，因此 WebSocket 正常工作时，缓冲不会导致浏览器中的聊天内容错乱。但它确实会阻碍 API 客户端从 `/api/chat/completions`、`/openai/*` 和 `/ollama/v1/*`（SSE）以及 `/ollama/api/*`（NDJSON）读取流式响应，因此请保持缓冲关闭。
 
 **你必须在 Nginx location 块中包含以下指令：**
 

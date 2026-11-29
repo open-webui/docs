@@ -17,13 +17,13 @@ title: "Jina"
 
 :::tip 故障排除
 
-网页搜索遇到问题？请查看[网页搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
+联网搜索遇到问题？请查看[联网搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
 
 :::
 
-# Jina 网页搜索集成
+# Jina 联网搜索集成
 
-本指南介绍如何将强大的 AI 驱动搜索基础设施 [Jina AI](https://jina.ai/) 与 Open WebUI 集成。该集成使用 Jina 位于 `s.jina.ai` 的 Search API 提供网页搜索功能。
+本指南介绍如何将强大的 AI 驱动搜索基础设施 [Jina AI](https://jina.ai/) 与 Open WebUI 集成。该集成使用 Jina 位于 `s.jina.ai` 的 Search API 提供联网搜索功能。
 
 ## 概述 {#overview}
 
@@ -33,7 +33,7 @@ Open WebUI 将每个查询发送到 Jina 的 Search API，并以链接、标题�
 
 在 Open WebUI 中使用 Jina 的 Search API 需要 API 密钥。Jina 为新用户提供免费套餐，其中包含可用于其任意模型的 **1000 万个 token**。你可以通过在 Jina AI 平台创建账户来获取免费 API 密钥。
 
-- **API 密钥：**需要 Jina API 密钥。你可以登录 [Jina API 仪表板](https://jina.ai/api-dashboard)获取密钥。
+- **API 密钥：** 需要 Jina API 密钥。你可以登录 [Jina API 仪表板](https://jina.ai/api-dashboard)获取密钥。
 
 ## 配置步骤 {#configuration-steps}
 
@@ -41,20 +41,20 @@ Open WebUI 将每个查询发送到 Jina 的 Search API，并以链接、标题�
 
 按照以下步骤获取 API 密钥：
 
-1. **访问 Jina API 仪表板：**前往 [jina.ai/api-dashboard](https://jina.ai/api-dashboard)。
-2. **登录或注册：**创建新账户，或登录现有账户。
-3. **获取 API 密钥：**登录后，仪表板会显示你的专属 API 密钥。复制此密钥。
+1. **访问 Jina API 仪表板：** 前往 [jina.ai/api-dashboard](https://jina.ai/api-dashboard)。
+2. **登录或注册：** 创建新账户，或登录现有账户。
+3. **获取 API 密钥：** 登录后，仪表板会显示你的专属 API 密钥。复制此密钥。
 
 ### 2. 配置 Open WebUI {#2-configure-open-webui}
 
-要启用 Jina 网页搜索集成，请在 Open WebUI 管理员设置中按照以下步骤操作：
+要启用 Jina 联网搜索集成，请在 Open WebUI 管理员设置中按照以下步骤操作：
 
-1. **以管理员身份登录：**访问你的 Open WebUI 实例，并使用管理员账户登录。
-2. **进入网页搜索设置：**前往**设置 > 网页搜索**（管理员区域）。
-3. **选择 Jina 作为搜索引擎：**在“网页搜索引擎”下拉菜单中选择 `jina`。
-4. **输入 API 密钥：**将你的 Jina API 密钥粘贴到 **Jina API 密钥**输入框中。
-5. **（可选）输入 Jina API 基础 URL：**如果需要使用特定端点（例如用于欧盟数据处理），请在 **Jina API 基础 URL** 字段中输入。默认值为 `https://s.jina.ai/`。
-6. **保存更改：**向下滚动并点击**保存**按钮以应用更改。
+1. **以管理员身份登录：** 访问你的 Open WebUI 实例，并使用管理员账户登录。
+2. **进入联网搜索设置：** 前往**设置 > 联网搜索**（管理员区域）。
+3. **选择 Jina 作为搜索引擎：** 在“联网搜索引擎”下拉菜单中选择 `jina`。
+4. **输入 API 密钥：** 将你的 Jina API 密钥粘贴到 **Jina API 密钥**输入框中。
+5. **（可选）输入 Jina API 基础 URL：** 如果需要使用特定端点（例如用于欧盟数据处理），请在 **Jina API 基础 URL** 字段中输入。默认值为 `https://s.jina.ai/`。
+6. **保存更改：** 向下滚动并点击**保存**按钮以应用更改。
 
 ### 3. 环境变量配置 {#3-environment-variable-configuration}
 
@@ -82,4 +82,4 @@ docker run -d \\
 
 ## 验证集成 {#verify-the-integration}
 
-完成设置后，你可以测试集成。在聊天中启用网页搜索功能并提出一个问题。Open WebUI 将使用 Jina 的 Search API 检索网页结果，并使用配置的网页加载器读取页面。
+完成设置后，你可以测试集成。在聊天中启用联网搜索功能并提出一个问题。Open WebUI 将使用 Jina 的 Search API 检索网页结果，并使用配置的网页加载器读取页面。

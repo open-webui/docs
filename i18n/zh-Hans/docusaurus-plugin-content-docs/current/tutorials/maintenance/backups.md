@@ -89,7 +89,7 @@ python -c "import open_webui, pathlib; print(pathlib.Path(open_webui.__file__).r
 
 需要备份两项内容：
 
-- **数据目录。**其中包含与 Docker 卷相同的文件，具体列于[持久数据存储中的文件](#files-in-persistent-data-store)。
+- **数据目录。** 其中包含与 Docker 卷相同的文件，具体列于[持久数据存储中的文件](#files-in-persistent-data-store)。
 - **`.webui_secret_key` 文件**，除非你在环境中设置了 [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key)。`open-webui serve` 首次启动时会在运行命令的文件夹中创建它，而不是在数据目录中，并且每次启动都会打印其路径：`Loading WEBUI_SECRET_KEY from <path>`。恢复后的实例如果没有它，就会生成一个新密钥，导致所有用户退出登录。
 
 复制前请停止 Open WebUI，以便以一致的状态复制 `webui.db` 及其 `webui.db-wal` 文件。
@@ -120,11 +120,11 @@ python -c "import open_webui, pathlib; print(pathlib.Path(open_webui.__file__).r
 
 ## 导出管理员配置 {#exporting-the-admin-configuration}
 
-**设置 > 数据库**（管理员部分）的**配置（Config）**部分包含**导出配置（Export Config）**和**导入配置（Import Config）**。它们只复制管理员设置，不能替代数据存储备份。
+**设置 > 数据库**（管理员部分）的**配置（Config）** 部分包含**导出配置（Export Config）** 和**导入配置（Import Config）**。它们只复制管理员设置，不能替代数据存储备份。
 
 **导出配置**会下载 `config-<timestamp>.json`，这是一个扁平 JSON 对象，其中以点分键（例如 `openai.api_base_urls` 或 `ui.banners`）保存 `config` 表的每一行。
 
-- 该文件以纯文本保存机密信息：连接 API 密钥（`openai.api_keys`）、Web 搜索 API 密钥、Jupyter 令牌和密码，以及 OAuth 客户端密钥。请像密码文件一样妥善保存它。
+- 该文件以纯文本保存机密信息：连接 API 密钥（`openai.api_keys`）、联网搜索 API 密钥、Jupyter 令牌和密码，以及 OAuth 客户端密钥。请像密码文件一样妥善保存它。
 - 它不包含存储在 `config` 表之外的所有内容：用户、聊天、模型、知识、文件、函数和工具。仅作为环境变量存在的设置（例如 `WEBUI_SECRET_KEY`）也不在其中。
 - 当 `ENABLE_PERSISTENT_CONFIG=False` 时，该文件保存 Open WebUI 运行时使用的值，这些值从环境变量开始。
 

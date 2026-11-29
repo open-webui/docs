@@ -48,7 +48,7 @@ HTTPS 会加密用户与 Open WebUI 之间的所有流量，保护聊天历史�
 | :--- | :--- |
 | `WEBUI_URL` | 将其设置为你的公共 HTTPS URL。该值为空时，SSO 登录后重定向回 Open WebUI 的地址会回退到请求自身的 URL，但通知和 Webhook 事件中的链接会丢失主机部分。它不会设置发送给身份提供方的 SSO 回调 URL；除非设置了 `OPENID_REDIRECT_URI` 或提供方自己的重定向 URI 变量，否则该回调 URL 根据请求构建。它属于[持久化配置](/reference/env-configuration#important-note-on-configvar-environment-variables)：首次启动后，请在“管理员设置 > 通用”中更改 |
 | `CORS_ALLOW_ORIGIN` | 默认为 `*`，因此不设置它绝不会导致 WebSocket 失效。如果设置，则必须包含你的确切公共来源（协议、主机、端口），否则 Socket.IO 连接（以及任何跨源浏览器请求）都会失败 |
-| 代理缓冲**关闭** | 让 API 客户端持续接收流式响应。Web 界面通过 `/ws/socket.io` 流式传输聊天令牌，因此 WebSocket 正常工作时，缓冲不会影响它 |
+| 代理缓冲**关闭** | 让 API 客户端持续接收流式响应。Web 界面通过 `/ws/socket.io` 流式传输聊天 Token，因此 WebSocket 正常工作时，缓冲不会影响它 |
 | WebSocket 支持 | 使用 `Upgrade` 和 `Connection` 标头代理 `/ws/socket.io`。默认情况下，浏览器仅使用 WebSocket 传输，不回退到轮询；如果代理不支持升级，请设置 `ENABLE_WEBSOCKET_SUPPORT=false`，将服务器和客户端切换为长轮询 |
 | 转发标头 | 传递原始 `Host` 标头，并转发 `X-Forwarded-For` 和 `X-Forwarded-Proto`。审计日志中的客户端 IP 来自 `X-Forwarded-For`；发送给身份提供方的 SSO 回调 URL（除非设置了重定向 URI）根据 `Host` 和 `X-Forwarded-Proto` 构建。除非 `FORWARDED_ALLOW_IPS` 指定了代理地址，否则 Open WebUI 会信任来自任何对端的 `X-Forwarded-*` 标头。系统不会读取 `X-Real-IP` |
 | 安全 Cookie | 默认情况下，`token` 和 `owui-session` Cookie 以及 OAuth 会话 Cookie 在发送时不带 `Secure`。在前面启用 TLS 后，请设置 `WEBUI_AUTH_COOKIE_SECURE=true` 和 `WEBUI_SESSION_COOKIE_SECURE=true` |

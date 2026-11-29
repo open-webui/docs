@@ -81,7 +81,7 @@ title: "环境变量"
 |----------|-------------|---------|
 | `AUDIO_STT_MISTRAL_API_KEY` | Mistral API 密钥 | 空 |
 | `AUDIO_STT_MISTRAL_API_BASE_URL` | Mistral API 基础 URL | `https://api.mistral.ai/v1` |
-| `AUDIO_STT_MISTRAL_USE_CHAT_COMPLETIONS` | 使用聊天补全终结点 | `false` |
+| `AUDIO_STT_MISTRAL_USE_CHAT_COMPLETIONS` | 使用聊天补全端点 | `false` |
 
 ## 文字转语音（TTS）环境变量 {#text-to-speech-tts-environment-variables}
 
@@ -127,7 +127,7 @@ title: "环境变量"
 
 ## 实时语音通话环境变量 {#realtime-voice-calls-environment-variables}
 
-这些变量用于配置[语音模式](/features/chat-conversations/chat-features/voice-mode#realtime-calls)的**实时（Realtime）**通话模式。有关详细信息，请参阅环境变量参考中的[实时语音通话](/reference/env-configuration#realtime-voice-calls)。
+这些变量用于配置[语音模式](/features/chat-conversations/chat-features/voice-mode#realtime-calls)的**实时（Realtime）** 通话模式。有关详细信息，请参阅环境变量参考中的[实时语音通话](/reference/env-configuration#realtime-voice-calls)。
 
 | 变量 | 说明 | 默认值 |
 |----------|-------------|---------|

@@ -20,6 +20,6 @@ copilot
 
 ## 在 Open WebUI 中选择 GitHub Copilot {#select-github-copilot-in-open-webui}
 
-在一个新创建的已保存聊天中，选择你的**终端（Terminal）**，然后通过**选择工作目录（Choose working directory）**选择项目。打开模型选择器，选择以 `copilot/` 开头的模型。如果尚未连接工作区，请按照 [Open Terminal 快速开始](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal)操作。
+在一个新创建的已保存聊天中，选择你的**终端（Terminal）**，然后通过**选择工作目录（Choose working directory）** 选择项目。打开模型选择器，选择以 `copilot/` 开头的模型。如果尚未连接工作区，请按照 [Open Terminal 快速开始](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal)操作。
 
-Open Terminal 会在所选工作区中启动 `copilot --acp`。作为第一个任务，可以让它说明哪些文件定义了仓库的 CI 检查，并要求 Copilot 引用相关行。将其回答与**文件（Files）**中的工作流文件进行对比。
+Open Terminal 会在所选工作区中启动 `copilot --acp`。作为第一个任务，可以让它说明哪些文件定义了仓库的 CI 检查，并要求 Copilot 引用相关行。将其回答与**文件（Files）** 中的工作流文件进行对比。

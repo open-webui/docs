@@ -11,7 +11,7 @@ title: "Entra ID 组名称同步"
 
 :::
 
-默认情况下，当你在 Open WebUI 中配置 Microsoft Entra ID OAuth 和自动创建组时，安全组会使用其**组 ID（GUID）**同步，而不是使用人类可读的组名称。这是 Microsoft 的一项限制：ID 令牌默认不包含组显示名称。
+默认情况下，当你在 Open WebUI 中配置 Microsoft Entra ID OAuth 和自动创建组时，安全组会使用其**组 ID（GUID）** 同步，而不是使用人类可读的组名称。这是 Microsoft 的一项限制：ID 令牌默认不包含组显示名称。
 
 本教程介绍如何配置 Microsoft Entra ID 返回组**名称**而不是 ID，从而显著改善在 Open WebUI 中使用组时的体验。
 

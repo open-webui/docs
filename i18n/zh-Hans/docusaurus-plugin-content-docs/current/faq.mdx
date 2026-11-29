@@ -36,23 +36,23 @@ title: "常见问题"
 
 ### 问：如何查看我分享过的所有聊天？ {#q-how-can-i-see-a-list-of-all-the-chats-ive-ever-shared}
 
-**答：** Open WebUI 提供集中式的 **Shared Chats（已共享聊天）**面板，你可以在其中查看自己生成的每个链接。所有用户均可通过 **Settings（设置）> Data Controls（数据控制）> Shared Chats（已共享聊天）> Manage（管理）**访问该面板。你可以在其中搜索共享历史记录、立即撤销（取消共享）任何对话的访问权限，或一次性取消共享所有聊天。
+**答：** Open WebUI 提供集中式的 **Shared Chats（已共享聊天）** 面板，你可以在其中查看自己生成的每个链接。所有用户均可通过 **Settings（设置）> Data Controls（数据控制）> Shared Chats（已共享聊天）> Manage（管理）** 访问该面板。你可以在其中搜索共享历史记录、立即撤销（取消共享）任何对话的访问权限，或一次性取消共享所有聊天。
 
 ### 问：如何管理或删除我上传的文件？ {#q-how-can-i-manage-or-delete-files-ive-uploaded}
 
-**答：** 你可以通过 **Settings（设置）> Data Controls（数据控制）> Manage Files（管理文件）> Manage（管理）**访问 **File Manager（文件管理器）**。该面板允许你搜索所有已上传的文档、查看其详细信息、下载和删除它们。在此处删除文件还会自动清理所有关联的知识库条目和向量嵌入。
+**答：** 你可以通过 **Settings（设置）> Data Controls（数据控制）> Manage Files（管理文件）> Manage（管理）** 访问 **File Manager（文件管理器）**。该面板允许你搜索所有已上传的文档、查看其详细信息、下载和删除它们。在此处删除文件还会自动清理所有关联的知识库条目和向量嵌入。
 
 ### 问：聊天一段时间后出现“提示词过长”/“超出上下文长度”的错误。如何解决？ {#q-i-get-the-prompt-is-too-long--context-length-exceeded-after-a-while-in-a-chat-how-do-i-fix-it}
 
 **答：** 此错误由**模型服务提供方**返回。提供方会计算你所发送全部内容的 token 数（系统提示词 + *整个*聊天历史 + 附件 + 工具调用 + 你的新消息），一旦超过模型的上下文窗口，就会拒绝请求。模型所看到的“提示词”是整段对话，包括此前的每条消息。
 
-Open WebUI 提供可选的**上下文压缩**功能，当聊天内容超过 token 阈值时，它会总结较早的消息。管理员可在 **Settings（设置）> Interface（界面）**（管理员区域）中启用此功能，请参阅[上下文压缩](/troubleshooting/context-window#the-built-in-option-context-compaction)。每个模型都有不同的分词器和上下文窗口，不同部署所需的裁剪策略也不同（按 token、按轮次、按消息数量、优先处理文件附件、按模型设置预算等）。[Filter Functions（过滤器函数）](/features/extensibility/plugin/functions/filter)可实现这些策略：`inlet()` 会在每次请求时接收完整的 `body["messages"]`，并可自由修改（丢弃较早的轮次、限制轮次数量、生成摘要、裁剪附件等），因此，凡是上下文压缩未覆盖的策略，都可以通过过滤器实现。[openwebui.com](https://openwebui.com/) 上已经发布了许多可一键安装的上下文过滤器：浏览、安装并调整其阀门参数即可。如果没有合适的，可将最接近的一个复制到 **Admin Panel（管理员面板）> Functions（函数）**中，然后进行编辑。
+Open WebUI 提供可选的**上下文压缩**功能，当聊天内容超过 token 阈值时，它会总结较早的消息。管理员可在 **Settings（设置）> Interface（界面）**（管理员区域）中启用此功能，请参阅[上下文压缩](/troubleshooting/context-window#the-built-in-option-context-compaction)。每个模型都有不同的分词器和上下文窗口，不同部署所需的裁剪策略也不同（按 token、按轮次、按消息数量、优先处理文件附件、按模型设置预算等）。[Filter Functions（过滤器函数）](/features/extensibility/plugin/functions/filter)可实现这些策略：`inlet()` 会在每次请求时接收完整的 `body["messages"]`，并可自由修改（丢弃较早的轮次、限制轮次数量、生成摘要、裁剪附件等），因此，凡是上下文压缩未覆盖的策略，都可以通过过滤器实现。[openwebui.com](https://openwebui.com/) 上已经发布了许多可一键安装的上下文过滤器：浏览、安装并调整其 Valves 参数即可。如果没有合适的，可将最接近的一个复制到 **Admin Panel（管理员面板）> Functions（函数）** 中，然后进行编辑。
 
 如需包含示例的完整说明，请参阅[上下文窗口 / 提示词过长](/troubleshooting/context-window)。
 
 ### 问：Open WebUI 可以离线使用吗？可以用于隔离网络或外太空等极端环境吗？ {#q-can-i-use-open-webui-offline-in-air-gapped-networks-or-in-extreme-environments-like-outer-space}
 
-**答：** **可以。** Open WebUI 是一个自托管、**不依赖互联网的 AI 平台**，专为**隔离网络**、**远程部署**以及任何无法或不宜使用云端系统的环境而设计。无论你是需要**在没有互联网的情况下运行 LLM**、部署**不依赖云服务的私有 AI**，还是**离线运行本地 AI 聊天机器人**，Open WebUI 都开箱即用地支持这些场景。它完全在本地硬件上运行。默认情况下，它会发起两类出站调用：管理员加载应用，或打开 Settings（设置）> About（关于）或管理员 General（常规）页面时，对 GitHub 进行的版本检查；以及 Hugging Face 模型下载和更新。将 [`OFFLINE_MODE`](/reference/env-configuration#offline_mode) 设置为 `True` 可关闭这两类调用，因此请在启用前下载 RAG 所需的嵌入模型。无论哪种情况，都不会发送任何聊天或用户数据。
+**答：** **可以。** Open WebUI 是一个自托管、**不依赖互联网的 AI 平台**，专为**隔离网络**、**远程部署**以及任何无法或不宜使用云端系统的环境而设计。无论你是需要**在没有互联网的情况下运行 LLM**、部署**不依赖云服务的私有 AI**，还是**离线运行本地 AI 聊天机器人**，Open WebUI 都开箱即用地支持这些场景。它完全在本地硬件上运行。默认情况下，它会发起两类出站调用：管理员加载应用，或打开 Settings（设置）> About（关于）或管理员 General（通用）页面时，对 GitHub 进行的版本检查；以及 Hugging Face 模型下载和更新。将 [`OFFLINE_MODE`](/reference/env-configuration#offline_mode) 设置为 `True` 可关闭这两类调用，因此请在启用前下载 RAG 所需的嵌入模型。无论哪种情况，都不会发送任何聊天或用户数据。
 
 这种**不依赖地球的架构**非常适合作为**太空探索的 AI 界面**（航天器、国际空间站、月球基地、火星栖息地和深空任务），因为通信延迟或网络完全隔离会使云端 AI 无法工作。无论你是需要**面向偏远地区的自托管 AI**，还是需要**在断网环境中运行 AI**，Open WebUI 的**离线优先设计**都能让模型、工具和数据保持本地化且行为可预测，即使延迟极高或完全断网也不例外。
 
@@ -167,7 +167,7 @@ docker run -d -p 3000:8080 -e HF_ENDPOINT=https://hf-mirror.com/ --add-host=host
 
 ### 问：为什么推理模型的思考块显示为原始文本？ {#q-why-do-my-reasoning-models-thinking-blocks-show-up-as-raw-text}
 
-**答：** 如果 Open WebUI 无法识别模型的思考标签，就会出现这种情况。你可以在模型的高级参数中自定义标签。详情请参阅 **[推理与思考模型](/features/chat-conversations/chat-features/reasoning-models)**指南。
+**答：** 如果 Open WebUI 无法识别模型的思考标签，就会出现这种情况。你可以在模型的高级参数中自定义标签。详情请参阅 **[推理与思考模型](/features/chat-conversations/chat-features/reasoning-models)** 指南。
 
 ### 问：Open WebUI 的 RAG 效果很差或完全无法工作。为什么？ {#q-rag-with-open-webui-is-very-bad-or-not-working-at-all-why}
 
@@ -202,7 +202,7 @@ def wait_for_processing(token, file_id):
         time.sleep(2)  # 等待后再次检查
 ```
 
-如需完整的工作流示例，请参阅 **[API 端点文档](/reference/api-endpoints#checking-file-processing-status)**和 **[RAG 故障排除指南](/troubleshooting/rag#9-api-file-upload-the-content-provided-is-empty-error)**。
+如需完整的工作流示例，请参阅 **[API 端点文档](/reference/api-endpoints#checking-file-processing-status)** 和 **[RAG 故障排除指南](/troubleshooting/rag#9-api-file-upload-the-content-provided-is-empty-error)**。
 
 ### 问：我问模型它是什么，它却回答错了。是 Open WebUI 将请求路由到了错误的模型吗？ {#q-i-asked-the-model-what-it-is-and-it-gave-the-wrong-answer-is-open-webui-routing-to-the-wrong-model}
 
@@ -236,7 +236,7 @@ def wait_for_processing(token, file_id):
 - **生成标题**：自动为新聊天生成标题
 - **生成标签**：自动为聊天添加标签以便整理
 - **生成查询**：为 RAG 创建优化的搜索查询（当你附加文件或知识时）
-- **网页搜索查询**：启用网页搜索时生成搜索词
+- **联网搜索查询**：启用联网搜索时生成搜索词
 - **后续问题建议**：在每次回复后建议后续问题（默认启用）
 - **自动补全建议**：在启用此功能时生成
 
@@ -244,9 +244,9 @@ def wait_for_processing(token, file_id):
 
 **要降低 API 成本：**
 1. 前往 **Settings（设置）> Interface（界面）**（管理员区域）（标题/标签生成设置）
-2. 在 **Settings（设置）> Interface（界面）> Tasks（任务）**（管理员区域）中配置**任务模型**，为后台任务使用更小、更便宜的模型（如 GPT-6 Luna）或本地模型。这里有两个字段：**Local Task Model（本地任务模型）**用于使用本地（Ollama）模型的聊天，**External Task Model（外部任务模型）**用于其他模型；请根据你的聊天模型设置对应字段，或同时设置两个字段
+2. 在 **Settings（设置）> Interface（界面）> Tasks（任务）**（管理员区域）中配置**任务模型**，为后台任务使用更小、更便宜的模型（如 GPT-6 Luna）或本地模型。这里有两个字段：**Local Task Model（本地任务模型）** 用于使用本地（Ollama）模型的聊天，**External Task Model（外部任务模型）** 用于其他模型；请根据你的聊天模型设置对应字段，或同时设置两个字段
 3. 禁用不需要的功能（自动生成标题、自动生成标签等）
-4. 在同一个 **Tasks（任务）**区域的 **Task Model Parameters（任务模型参数）**下设置 `max_tokens`，限制这些请求的输出开销。否则，标签、后续问题和搜索查询的生成请求不会设置任何输出限制。请参阅[任务模型](/features/administration/task-models#task-model-parameters)
+4. 在同一个 **Tasks（任务）** 区域的 **Task Model Parameters（任务模型参数）** 下设置 `max_tokens`，限制这些请求的输出开销。否则，标签、后续问题和搜索查询的生成请求不会设置任何输出限制。请参阅[任务模型](/features/administration/task-models#task-model-parameters)
 
 :::tip 节省成本建议
 将任务模型设置为快速、低成本的模型（或通过 Ollama 使用本地模型），同时保留能力更强的主要聊天模型。这样可以两全其美：对话获得智能回复，后台任务则以低成本或零成本处理。
@@ -256,7 +256,7 @@ def wait_for_processing(token, file_id):
 
 ### 问：Open WebUI 支持 MCP（模型上下文协议）吗？ {#q-is-mcp-model-context-protocol-supported-in-open-webui}
 
-**答：** 支持。Open WebUI **原生支持 MCP Streamable HTTP**，可与通过标准 HTTP 传输通信的 MCP 工具直接进行一等集成。对于任何**其他 MCP 传输方式或非 HTTP 实现**，应使用我们的官方代理适配器 **MCPO**，其地址为 [https://github.com/open-webui/mcpo](https://github.com/open-webui/mcpo)。MCPO 提供统一的 OpenAPI 兼容层，将其他 MCP 传输方式安全、一致地接入 Open WebUI。运行 [Tether](/ecosystem/tether#bring-your-own-models-and-tools) 的用户还可以在自己的计算机上以本地命令方式启动 stdio MCP 服务器。这种架构在保持 Open WebUI 后端无关且易于维护的同时，确保了跨环境的最大兼容性、严格的安全边界和可预测的工具行为。
+**答：** 支持。Open WebUI **原生支持 MCP Streamable HTTP**，可与通过标准 HTTP 传输通信的 MCP 工具直接进行一等公民级集成。对于任何**其他 MCP 传输方式或非 HTTP 实现**，应使用我们的官方代理适配器 **MCPO**，其地址为 [https://github.com/open-webui/mcpo](https://github.com/open-webui/mcpo)。MCPO 提供统一的 OpenAPI 兼容层，将其他 MCP 传输方式安全、一致地接入 Open WebUI。运行 [Tether](/ecosystem/tether#bring-your-own-models-and-tools) 的用户还可以在自己的计算机上以本地命令方式启动 stdio MCP 服务器。这种架构在保持 Open WebUI 后端无关且易于维护的同时，确保了跨环境的最大兼容性、严格的安全边界和可预测的工具行为。
 
 ### 问：为什么 Open WebUI 不原生支持[提供方 X] 的专有 API？ {#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api}
 
@@ -267,7 +267,7 @@ def wait_for_processing(token, file_id):
 这种以协议为中心的设计确保 Open WebUI 保持后端无关，并能同时兼容数十家提供方。我们避免在核心中实现特定提供方的专有 API，以防架构膨胀到无法持续维护，并维护真正开放的生态系统。
 
 :::note Open Responses
-Open WebUI 支持 **[Open Responses](https://www.openresponses.org/)**，这是一项面向多提供方互操作的开放规范，提供一致的流式事件和工具使用模式。将连接的 **API Type（API 类型）**设置为 **Responses** 即可使用，请参阅 [Open Responses](/getting-started/quick-start/connect-a-provider/starting-with-open-responses)。
+Open WebUI 支持 **[Open Responses](https://www.openresponses.org/)**，这是一项面向多提供方互操作的开放规范，提供一致的流式事件和工具使用模式。将连接的 **API Type（API 类型）** 设置为 **Responses** 即可使用，请参阅 [Open Responses](/getting-started/quick-start/connect-a-provider/starting-with-open-responses)。
 :::
 
 我们理解这一请求经常出现，尤其是针对大型提供方。以下是我们有意作出这一架构决策的原因：
@@ -360,4 +360,4 @@ Open WebUI 从设计之初就着眼于规模化运行，服务于世界各地的
 
 ### 需要进一步帮助？ {#need-further-assistance}
 
-如果你还有任何疑问或顾虑，请通过我们的 [Discord 服务器](https://discord.gg/5rJgQTnV4s)、[Reddit 社区](https://www.reddit.com/r/OpenWebUI/)、[GitHub Issues](https://github.com/open-webui/open-webui/issues) 或 [GitHub Discussions](https://github.com/open-webui/open-webui/discussions) 联系我们，以获取更多帮助和信息。请记住，所有社区互动均受我们的 **[行为准则](https://github.com/open-webui/open-webui/blob/main/CODE_OF_CONDUCT.md)**约束。
+如果你还有任何疑问或顾虑，请通过我们的 [Discord 服务器](https://discord.gg/5rJgQTnV4s)、[Reddit 社区](https://www.reddit.com/r/OpenWebUI/)、[GitHub Issues](https://github.com/open-webui/open-webui/issues) 或 [GitHub Discussions](https://github.com/open-webui/open-webui/discussions) 联系我们，以获取更多帮助和信息。请记住，所有社区互动均受我们的 **[行为准则](https://github.com/open-webui/open-webui/blob/main/CODE_OF_CONDUCT.md)** 约束。

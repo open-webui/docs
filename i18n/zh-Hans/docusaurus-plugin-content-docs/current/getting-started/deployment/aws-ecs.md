@@ -63,7 +63,7 @@ S3_BUCKET_NAME=REPLACE_WITH_BUCKET
 S3_REGION_NAME=REPLACE_WITH_AWS_REGION
 ```
 
-在 Secrets Manager 中创建凭据，并将它们映射到容器的**密钥（Secrets）**设置：
+在 Secrets Manager 中创建凭据，并将它们映射到容器的**密钥（Secrets）** 设置：
 
 | 环境变量 | 密钥值 |
 | :--- | :--- |
@@ -109,7 +109,7 @@ S3_REGION_NAME=REPLACE_WITH_AWS_REGION
 
 使用**运行新任务（Run new task）**，选择 Fargate，将任务计数设置为 `1`，使用应用程序的子网和安全组，但不使用负载均衡器。独立任务不由 ECS 服务维护；请参阅[独立任务](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/standalone-tasks.html)。
 
-**预期结果：**任务进入 `STOPPED` 状态，`openwebui` 容器的退出代码为 `0`，且日志显示迁移成功。仅出现 `STOPPED` 并不表示成功。
+**预期结果：** 任务进入 `STOPPED` 状态，`openwebui` 容器的退出代码为 `0`，且日志显示迁移成功。仅出现 `STOPPED` 并不表示成功。
 
 ## 4. 创建 ECS 服务 {#4-create-the-ecs-service}
 
@@ -150,7 +150,7 @@ aws ecs describe-services --cluster CLUSTER --services openwebui \
 3. 使用新镜像注册新的迁移任务修订版。运行一个独立迁移任务，要求退出代码为 `0` 后才能继续。
 4. 使用同一镜像注册禁用迁移的应用程序任务修订版。在预期计数保持为零时更新服务，然后恢复预期计数并验证服务，再恢复流量和自动扩缩容。
 
-ECS 回滚会改变镜像，但不会改变数据库架构。不要在架构变更后自动回滚到不兼容的旧应用程序；如有需要，请恢复兼容的数据库/存储备份。请参阅[备份与恢复](/getting-started/updating#backup--restore)。
+ECS 回滚会改变镜像，但不会改变数据库 schema。不要在 schema 变更后自动回滚到不兼容的旧应用程序；如有需要，请恢复兼容的数据库/存储备份。请参阅[备份与恢复](/getting-started/updating#backup--restore)。
 
 ## 故障排除与移除 {#troubleshooting-and-removal}
 

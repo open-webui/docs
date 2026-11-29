@@ -95,9 +95,9 @@ Kokoro Web 支持 8 种语言，并为每种语言提供了专门优化的语音
 
 如果 Open WebUI 无法连接 Kokoro Web：
 
-- **Docker Desktop（Windows/Mac）：**使用 `http://host.docker.internal:3000/api/v1`
-- **Docker Compose（同一网络）：**使用 `http://kokoro-web:3000/api/v1`
-- **Linux Docker：**使用宿主机的 IP 地址
+- **Docker Desktop（Windows/Mac）：** 使用 `http://host.docker.internal:3000/api/v1`
+- **Docker Compose（同一网络）：** 使用 `http://kokoro-web:3000/api/v1`
+- **Linux Docker：** 使用宿主机的 IP 地址
 
 ### 语音无法工作 {#voice-not-working}
 

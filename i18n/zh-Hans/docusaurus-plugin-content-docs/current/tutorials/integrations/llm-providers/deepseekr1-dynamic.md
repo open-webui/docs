@@ -24,7 +24,7 @@ Ollama 上唯一真正的 **DeepSeek-R1** 模型是此处提供的 **671B 版本
 
 ## 第 2 步：下载 UnslothAI 提供的模型 {#step-2-download-the-model-provided-by-unslothai}
 
-前往 [Unsloth 的 Hugging Face 页面](https://huggingface.co/unsloth/DeepSeek-R1-GGUF)，下载合适的 DeepSeek-R1 **动态量化版本**。本教程将使用经过高度优化的 **1.58 位（131GB）**版本，其功能表现仍然令人惊喜。
+前往 [Unsloth 的 Hugging Face 页面](https://huggingface.co/unsloth/DeepSeek-R1-GGUF)，下载合适的 DeepSeek-R1 **动态量化版本**。本教程将使用经过高度优化的 **1.58 位（131GB）** 版本，其功能表现仍然令人惊喜。
 
 :::tip
 
@@ -106,10 +106,10 @@ DeepSeek-R1-GGUF/
 
 **可根据你的计算机自定义的参数：**
 
-- **`--model`：**将 `/[your-directory]/` 替换为第 2 步中 GGUF 文件的下载路径。
-- **`--port`：**服务器默认端口为 `8080`，你可以根据端口可用情况随意更改。
-- **`--ctx-size`：**确定上下文长度（Token 数量）。如果硬件允许，可以增大该值，但请注意 RAM/VRAM 占用会随之增加。
-- **`--n-gpu-layers`：**设置要卸载到 GPU 以加快推理的层数。具体数值取决于 GPU 的显存容量。具体建议请参阅 Unsloth 的表格。
+- **`--model`：** 将 `/[your-directory]/` 替换为第 2 步中 GGUF 文件的下载路径。
+- **`--port`：** 服务器默认端口为 `8080`，你可以根据端口可用情况随意更改。
+- **`--ctx-size`：** 确定上下文长度（Token 数量）。如果硬件允许，可以增大该值，但请注意 RAM/VRAM 占用会随之增加。
+- **`--n-gpu-layers`：** 设置要卸载到 GPU 以加快推理的层数。具体数值取决于 GPU 的显存容量。具体建议请参阅 Unsloth 的表格。
 
 :::
 

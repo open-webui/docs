@@ -13,7 +13,7 @@ title: "将 Open WebUI 作为应用使用"
 - 没有浏览器工具栏或地址栏的**全屏体验**
 - 桌面设备上的**独立窗口**，移动设备上的全屏显示
 - **独立于浏览器**，拥有自己的窗口和任务条目
-- 在“设置（Settings）> 通知（Notifications）”中开启**浏览器通知（Browser Notifications）**后，可收到回复完成、频道消息和日历提醒的**浏览器通知**。通知只会在应用打开时触发；没有推送服务。如果管理员启用了用户 webhook（并为非管理员用户授予 webhook 功能权限），同一选项卡中的**通知目标（Notification Targets）**可以将聊天完成或失败、频道消息、日历和文件处理失败警报发送到 webhook，可以仅在你离开时发送，也可以始终发送。
+- 在“设置（Settings）> 通知（Notifications）”中开启**浏览器通知（Browser Notifications）** 后，可收到回复完成、频道消息和日历提醒的**浏览器通知**。通知只会在应用打开时触发；没有推送服务。如果管理员启用了用户 webhook（并为非管理员用户授予 webhook 功能权限），同一选项卡中的**通知目标（Notification Targets）** 可以将聊天完成或失败、频道消息、日历和文件处理失败警报发送到 webhook，可以仅在你离开时发送，也可以始终发送。
 
 ---
 
@@ -30,7 +30,7 @@ Open WebUI 现在会显示在应用启动器中，并在自己的窗口中运行
 ### Chrome（Android） {#chrome-android}
 
 1. 在 Chrome 中打开你的 Open WebUI 实例。
-2. 点击**菜单（Menu，⋮）→ 添加到主屏幕（Add to Home Screen）**或**安装应用（Install app）**。
+2. 点击**菜单（Menu，⋮）→ 添加到主屏幕（Add to Home Screen）** 或**安装应用（Install app）**。
 3. 点击**安装（Install）**。
 
 ### Safari（iPhone / iPad） {#safari-iphone--ipad}

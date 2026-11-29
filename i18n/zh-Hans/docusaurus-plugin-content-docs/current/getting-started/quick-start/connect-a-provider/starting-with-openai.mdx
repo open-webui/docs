@@ -8,7 +8,7 @@ title: "OpenAI"
 
 Open WebUI 可以轻松连接到 **OpenAI** 和 **Azure OpenAI**。本指南将介绍如何添加 API 密钥、设置正确的端点并选择模型，让你可以立即开始聊天。
 
-对于其他提供 OpenAI 兼容 API 的提供方（Mistral、Groq、DeepSeek 等），请参阅 **[OpenAI 兼容提供方](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)**指南。对于 Anthropic 的 Claude 模型，请参阅专门的 **[Anthropic（Claude）](/getting-started/quick-start/connect-a-provider/starting-with-anthropic)**指南。
+对于其他提供 OpenAI 兼容 API 的提供方（Mistral、Groq、DeepSeek 等），请参阅 **[OpenAI 兼容提供方](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)** 指南。对于 Anthropic 的 Claude 模型，请参阅专门的 **[Anthropic（Claude）](/getting-started/quick-start/connect-a-provider/starting-with-anthropic)** 指南。
 
 ---
 
@@ -16,7 +16,7 @@ Open WebUI 可以轻松连接到 **OpenAI** 和 **Azure OpenAI**。本指南将�
 
 Open WebUI 是一个**以协议为中心**的平台。虽然我们对 OpenAI 模型提供一流支持，但主要通过 **OpenAI Chat Completions API 协议**实现。
 
-我们专注于数十个提供方共同采用的通用标准，并支持 **[Open Responses](https://www.openresponses.org/)**等新兴标准。有关详细说明，请参阅**[协议支持常见问题](/faq#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api)**。
+我们专注于数十个提供方共同采用的通用标准，并支持 **[Open Responses](https://www.openresponses.org/)** 等新兴标准。有关详细说明，请参阅 **[协议支持常见问题](/faq#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api)**。
 
 ---
 
@@ -35,8 +35,8 @@ import TabItem from '@theme/TabItem';
 Open WebUI 运行后：
 
 1. 转到**设置 > 连接（Settings > Connections）**（管理员区域）。
-2. 找到**管理 OpenAI API 连接（Manage OpenAI API Connections）**列表。
-3. 点击旁边的**添加连接（Add Connection）**按钮。
+2. 找到**管理 OpenAI API 连接（Manage OpenAI API Connections）** 列表。
+3. 点击旁边的**添加连接（Add Connection）** 按钮。
 
 <Tabs>
   <TabItem value="standard" label="OpenAI" default>
@@ -50,7 +50,7 @@ Open WebUI 运行后：
 
   适用于 Microsoft Azure OpenAI 部署。
 
-  1.  展开**高级（Advanced）**，将**提供方（Provider）**下拉菜单设置为 **Azure OpenAI**。Azure 端点 URL 通常会自动启用此模式。
+  1.  展开**高级（Advanced）**，将**提供方（Provider）** 下拉菜单设置为 **Azure OpenAI**。Azure 端点 URL 通常会自动启用此模式。
   2.  **URL**：你的 Azure 端点（例如 `https://my-resource.openai.azure.com`）。
   3.  **API 版本（API Version）**：例如 `2024-02-15-preview`。
   4.  **API 密钥（API Key）**：你的 Azure API 密钥。
@@ -61,7 +61,7 @@ Open WebUI 运行后：
 
 ### 高级配置 {#advanced-configuration}
 
-*   **模型 ID（Model IDs）**（位于**高级（Advanced）**下）：
+*   **模型 ID（Model IDs）**（位于**高级（Advanced）** 下）：
     *   *默认（为空）*：自动检测提供方的所有可用模型。
     *   *已设置*：替换获取的列表。Open WebUI 会停止为该连接调用提供方的 `/models`，并仅列出你输入的 ID，因此提供方报告的名称、大小和加载状态将不再显示。可以用它隐藏较旧或昂贵的模型，也可以列出提供方未列出的模型。
     *   *每个 ID 一条*：输入内容开头和结尾的空格会被去除；如果 ID 已在列表中，则会拒绝添加并显示 **Model ID is already added**。重新打开存储列表含重复项的连接时，每个 ID 会合并为一条，保存时会将清理后的列表写回。
@@ -111,7 +111,7 @@ AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST=15
 
 就是这样！你的 OpenAI API 连接已可使用。
 
-如果要连接其他提供方，请参阅 **[Anthropic（Claude）](/getting-started/quick-start/connect-a-provider/starting-with-anthropic)**指南；有关 Mistral、Groq、DeepSeek 等提供方，请参阅 **[OpenAI 兼容提供方](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)**指南。
+如果要连接其他提供方，请参阅 **[Anthropic（Claude）](/getting-started/quick-start/connect-a-provider/starting-with-anthropic)** 指南；有关 Mistral、Groq、DeepSeek 等提供方，请参阅 **[OpenAI 兼容提供方](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)** 指南。
 
 如果遇到问题或需要更多支持，请访问我们的[帮助部分](/troubleshooting)。
 

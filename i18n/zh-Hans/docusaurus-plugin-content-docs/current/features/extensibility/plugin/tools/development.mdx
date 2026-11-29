@@ -1145,7 +1145,7 @@ result = await __event_call__({
 | **流式输出** | 流式输出过程中的内容重写有效 | 流式输出过程中的重写会被补全快照覆盖 |
 | **状态 / 通知 / 引用** | 是 | 是 |
 | **消息内容事件（`message`、`chat:message`、`replace`）** | 是 | 被覆盖 |
-| **内置系统工具（记忆、笔记、知识、Web 搜索、图像生成、代码解释器）** | 否 | 是 |
+| **内置系统工具（记忆、笔记、知识、联网搜索、图像生成、代码解释器）** | 否 | 是 |
 
 **如何面向原生模式设计：**
 
@@ -1166,7 +1166,7 @@ result = await __event_call__({
 - 将基于 `chat:message` 的仪表板替换为包含渲染后仪表板的返回值（Markdown / HTML 均可）。
 - 保持 `citation`、`notification`、`confirmation` 和文件附件不变；它们在两种模式下的工作方式完全相同。
 
-**通用兼容模式：**根据 [`is_legacy_mode()`](#detecting-the-mode-in-your-tool) 进行分支。旧版路径发送 `message` 事件以实现渐进式输出；原生路径（默认）发出 `status` 更新，并从工具返回结果。辅助函数和分支骨架请参阅[检测模式](#detecting-the-mode-in-your-tool)。
+**通用兼容模式：** 根据 [`is_legacy_mode()`](#detecting-the-mode-in-your-tool) 进行分支。旧版路径发送 `message` 事件以实现渐进式输出；原生路径（默认）发出 `status` 更新，并从工具返回结果。辅助函数和分支骨架请参阅[检测模式](#detecting-the-mode-in-your-tool)。
 
 </details>
 
@@ -1331,7 +1331,7 @@ await __event_emitter__({
 })
 ```
 
-**模式检测模式：**辅助函数和注意事项请参阅[在工具中检测模式](#detecting-the-mode-in-your-tool)。
+**模式检测模式：** 辅助函数和注意事项请参阅[在工具中检测模式](#detecting-the-mode-in-your-tool)。
 ```python
 # 原生模式是默认值；只有显式设置 "legacy" 才会退出原生模式。
 is_legacy = is_legacy_mode(__metadata__)
@@ -1348,7 +1348,7 @@ from typing import Optional, Callable, Awaitable
 
 ### 富 UI 元素嵌入 {#rich-ui-element-embedding}
 
-工具和 Action 可以返回 HTML 内容，并作为交互式 iframe 直接渲染在聊天中。完整文档、示例、安全注意事项和 CORS 配置，请参阅专门的**[富 UI 嵌入](/features/extensibility/plugin/development/rich-ui)**指南。
+工具和 Action 可以返回 HTML 内容，并作为交互式 iframe 直接渲染在聊天中。完整文档、示例、安全注意事项和 CORS 配置，请参阅专门的 **[富 UI 嵌入](/features/extensibility/plugin/development/rich-ui)** 指南。
 
 
 ## 外部软件包 {#external-packages}

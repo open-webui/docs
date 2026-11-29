@@ -80,7 +80,7 @@ def __init__(self):
 - **参数**：
   - `body`：包含输入数据的字典，即已移除 `metadata` 的聊天补全请求。当请求经由基于此 Pipe 构建的工作区模型进入时，`model` 已被重写为 Pipe 自身的 ID，并且工作区模型的参数和系统提示词已合并进来。
   - `__user__`、`__request__`、`__event_emitter__`、`__event_call__`、`__chat_id__`、`__session_id__`、`__message_id__`、`__task__`、`__task_body__`、`__files__`、`__metadata__`、`__oauth_token__` 和 `__tools__` 中的任意参数；只有在签名中明确命名的参数才会传入。当请求不携带 `session_id`、`chat_id` 和 `message_id` 时，`__event_emitter__` 和 `__event_call__` 为 `None`，普通 API 调用就是这种情况。请参阅[特殊参数](/features/extensibility/plugin/development/reserved-args)。
-  - 在 Web 界面聊天中启用原生函数调用和 **Builtin Tools（内置工具）**能力后，如果召回了记忆、附加了知识或用户拥有技能，`body["messages"]` 的末尾可能是工具消息而不是用户消息。这些内容会作为隐藏的工具结果添加在用户消息之后。请参阅[提示词缓存](/features/chat-conversations/prompt-caching)。
+  - 在 Web 界面聊天中启用原生函数调用和 **Builtin Tools（内置工具）** 能力后，如果召回了记忆、附加了知识或用户拥有技能，`body["messages"]` 的末尾可能是工具消息而不是用户消息。这些内容会作为隐藏的工具结果添加在用户消息之后。请参阅[提示词缓存](/features/chat-conversations/prompt-caching)。
 - **用途**：使用自定义逻辑处理输入数据并返回结果。
 - **返回值**：对于流式请求，`str` 会成为一个数据块；同步或异步生成器会逐项流式返回（`dict` 或 Pydantic 模型转为 JSON，已经以 `data:` 开头的 `str` 原样传递，其他 `str` 包装为聊天数据块），随后 Open WebUI 会追加一个 `finish_reason: stop` 数据块和 `data: [DONE]`。`StreamingResponse` 会原样转发，`dict` 则作为单独一行发送，不追加任何内容。对于非流式请求，`dict` 或 `StreamingResponse` 原样返回，Pydantic 模型会被转储，`str` 或生成器会合并为一个补全结果。从 `pipe()` 抛出的异常会以 `{"error": {"detail": ...}}` 返回，并在消息上显示为错误。
 

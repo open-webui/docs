@@ -26,7 +26,7 @@ flowchart LR
 - [自定义镜像](/features/open-terminal/terminals/orchestration/custom-images)：构建、标记、推送和使用自定义 Open Terminal 镜像。
 - [系统提示词](/features/open-terminal/terminals/orchestration/system-prompts)：生成的提示词、`OPEN_TERMINAL_SYSTEM_PROMPT`、占位符和 `OPEN_TERMINAL_INFO`。
 - [文件浏览器根目录](/features/open-terminal/terminals/orchestration/file-browser-home-boundary)：Open Terminal 如何提供可视根目录，供客户端渲染并限制导航范围。
-- [OpenShift](/features/open-terminal/terminals/orchestration/openshift)：OpenShift 上的受限终端沙盒。
+- [OpenShift](/features/open-terminal/terminals/orchestration/openshift)：OpenShift 上的受限终端沙箱。
 - [API 与故障排除](/features/open-terminal/terminals/orchestration/api-troubleshooting)：模板 API、发送到服务器的标头和常见问题。
 
 ## 职责 {#responsibilities}

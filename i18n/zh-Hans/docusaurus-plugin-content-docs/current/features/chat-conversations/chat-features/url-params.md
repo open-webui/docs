@@ -15,7 +15,7 @@ title: "URL 参数"
 | `model` | 指定聊天会话使用的单个模型。 | `/?model=model1` |
 | `youtube` | 指定要在聊天中转写的 YouTube 视频 ID，需经用户确认。 | `/?youtube=VIDEO_ID` |
 | `load-url` | 指定要抓取的网站 URL，并在用户确认后作为文档上传到聊天中。 | `/?load-url=https://google.com` |
-| `web-search` | 设置为 `true` 时启用网络搜索功能。 | `/?web-search=true` |
+| `web-search` | 设置为 `true` 时启用联网搜索功能。 | `/?web-search=true` |
 | `tools` 或 `tool-ids` | 指定要在聊天中激活的工具 ID 列表，多个 ID 以逗号分隔。工具服务器连接使用带前缀的 ID。 | `/?tools=tool1,tool2` |
 | `call` 或 `voice` | 设置为 `true` 时，在用户确认后启动语音模式。 | `/?call=true` |
 | `q` | 将提示词放入消息输入框，供用户检查并发送。 | `/?q=Hello%20there` |
@@ -47,12 +47,12 @@ title: "URL 参数"
 - **示例**：`/?load-url=https://google.com`
 - **行为**：**打开链接**对话框会列出 URL 并询问是否加载。用户确认后，页面内容会作为文档添加到聊天中。取消则不会加载任何内容。同时提供 `youtube` 和 `load-url` 时，一个对话框会列出这两个 URL。
 
-### 4. **网络搜索** {#4-web-search}
+### 4. **联网搜索** {#4-web-search}
 
-- **说明**：启用 `web-search` 允许聊天会话使用[网络搜索](/features/chat-conversations/web-search)功能。
-- **设置方法**：将此参数设置为 `true` 以启用网络搜索。
+- **说明**：启用 `web-search` 允许聊天会话使用[联网搜索](/features/chat-conversations/web-search)功能。
+- **设置方法**：将此参数设置为 `true` 以启用联网搜索。
 - **示例**：`/?web-search=true`
-- **行为**：启用后，聊天可以检索网络搜索结果，并将其作为回复的一部分。
+- **行为**：启用后，聊天可以检索联网搜索结果，并将其作为回复的一部分。
 
 ### 5. **工具选择** {#5-tool-selection}
 
@@ -86,7 +86,7 @@ title: "URL 参数"
   - 有关浏览器提取哪些内容以及哪些内容会发送到后端，请参阅[临时聊天中的文档附件](/features/chat-conversations/rag/document-extraction#document-attachments-in-temporary-chats)。
   - **注意**：临时聊天使用按会话划分的 ID，不存储聊天记录，因此运行产生的任何内容（消息、生成的图像、状态更新、标题或标签）都不会写入数据库。需要已保存聊天的功能在临时聊天中不可用，例如[任务列表](/features/chat-conversations/chat-features/task-management)、[每个聊天使用一个实例的终端](/features/open-terminal/terminals/orchestration/creating-terminals#machine-scope)、[子代理](/features/chat-conversations/chat-features/subagents)、[定时器](/features/chat-conversations/chat-features/timers)和分叉。临时聊天在回复下方不显示**分叉聊天**操作，`/` 菜单中也没有 `/fork`；手动输入 `/fork` 会返回**没有可分叉的聊天**。[频道](/features/channels)中的聊天采用相同的处理方式，[询问用户工具](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)在频道中同样不可用。
   - **注意**：在临时聊天中，来自[询问用户工具](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)的问题，或者在[**请求批准**](/features/extensibility/plugin/tools#tool-approval)下等待的工具调用，会在已打开的浏览器标签页中显示为对话框。大约两分钟内无人回答、离开聊天或标签页断开连接，都会被视为拒绝。在已保存的聊天中，重新加载或连接断开并非最终结果：如果你在 60 秒内且回答时限到期前打开该聊天，问题会再次发送。临时聊天必须是该标签页中打开的聊天，否则请求会立即取消。
-  - **注意**：上述不可用功能列表是完整列表。任何未列出的功能或工具在临时聊天中的工作方式都与普通聊天完全相同。这包括会自行存储或发送数据的工具，例如记忆、笔记和网络搜索。如果你不希望临时聊天使用某个工具，请在模型上禁用它。
+  - **注意**：上述不可用功能列表是完整列表。任何未列出的功能或工具在临时聊天中的工作方式都与普通聊天完全相同。这包括会自行存储或发送数据的工具，例如记忆、笔记和联网搜索。如果你不希望临时聊天使用某个工具，请在模型上禁用它。
 
 ### 9. **代码解释器** {#9-code-interpreter}
 
@@ -140,7 +140,7 @@ title: "URL 参数"
 此 URL 将：
 
 - 使用 `model1` 初始化聊天。
-- 启用网络搜索和指定工具。
+- 启用联网搜索和指定工具。
 - 显示一个**打开链接**对话框，列出 YouTube 视频并询问是否开始语音通话。确认后会加载转写文本并打开通话浮层。
 - 将“Hello there”放入消息输入框，等待发送。
 - 将聊天标记为临时聊天，避免保存任何历史记录。

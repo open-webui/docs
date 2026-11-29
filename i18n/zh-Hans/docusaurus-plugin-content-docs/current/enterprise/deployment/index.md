@@ -70,7 +70,7 @@ ENABLE_DB_MIGRATIONS=false
 :::warning 数据库迁移
 在**除一个实例外的所有实例**上设置 `ENABLE_DB_MIGRATIONS=false`。更新期间，先缩减到单个实例，等待迁移完成，然后再恢复扩缩容。并发迁移可能损坏数据库。
 
-无论平台提供何种滚动部署机制，对于会更改数据库架构的版本，均不支持跨版本滚动更新：每个实例都必须同时切换到新版本，并且绝不能让新旧实例同时使用同一数据库处理流量。开始之前请备份数据库。请参阅[更新与迁移](/troubleshooting/multi-replica#updates-and-migrations)。
+无论平台提供何种滚动部署机制，对于会更改数据库 schema 的版本，均不支持跨版本滚动更新：每个实例都必须同时切换到新版本，并且绝不能让新旧实例同时使用同一数据库处理流量。开始之前请备份数据库。请参阅[更新与迁移](/troubleshooting/multi-replica#updates-and-migrations)。
 :::
 
 有关完整的分步扩缩容操作演示，请参阅[扩展 Open WebUI](/getting-started/advanced-topics/scaling)。有关完整的环境变量参考，请参阅[环境变量配置](/reference/env-configuration)。

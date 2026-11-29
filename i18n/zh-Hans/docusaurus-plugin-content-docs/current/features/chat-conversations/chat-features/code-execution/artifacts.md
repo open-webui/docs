@@ -26,7 +26,7 @@ Open WebUI 不会将文档（Markdown 或纯文本）、代码片段和 React �
 
 ## 如何在 Open WebUI 中使用 Artifacts？ {#how-do-i-use-artifacts-in-open-webui}
 
-通过[标签栏](/features/chat-conversations/chat-features/#tabs-side-panel)中的 **+** 菜单打开 **Artifacts**。当聊天包含可渲染的 Artifact，并且你的账户可以看到 Artifacts 控件时，才会显示此入口。**设置 > 界面 > Artifacts > 自动检测 Artifacts（Settings > Interface > Artifacts > Detect Artifacts Automatically）**默认开启，用于控制生成新 Artifact 时是否自动打开标签页。移动端和紧凑预览不会自动打开。即使关闭自动检测，你仍然可以使用标签页菜单。
+通过[标签栏](/features/chat-conversations/chat-features/#tabs-side-panel)中的 **+** 菜单打开 **Artifacts**。当聊天包含可渲染的 Artifact，并且你的账户可以看到 Artifacts 控件时，才会显示此入口。**设置 > 界面 > Artifacts > 自动检测 Artifacts（Settings > Interface > Artifacts > Detect Artifacts Automatically）** 默认开启，用于控制生成新 Artifact 时是否自动打开标签页。移动端和紧凑预览不会自动打开。即使关闭自动检测，你仍然可以使用标签页菜单。
 
 - **编辑与迭代**：在聊天中要求 LLM 编辑或迭代内容，这些更新会直接显示在 Artifact 窗口中。你可以使用 Artifact 左上角的版本选择器切换版本。每次编辑都会创建新版本，因此可以通过版本选择器跟踪更改。
 - **更新**：Open WebUI 可能会根据你的消息更新现有 Artifact。Artifact 窗口会显示最新内容。
@@ -51,7 +51,7 @@ IFRAME_CSP=default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect
 
 ## 预览可以执行哪些操作 {#what-a-preview-is-allowed-to-do}
 
-预览 iframe 的沙箱由**设置 > 界面（Settings > Interface）**中的四项设置共同组成，因此无需修改 CSP，即可收紧或放宽生成的 HTML 所能执行的操作。
+预览 iframe 的沙箱由**设置 > 界面（Settings > Interface）** 中的四项设置共同组成，因此无需修改 CSP，即可收紧或放宽生成的 HTML 所能执行的操作。
 
 | 设置 | 默认值 | 允许的操作 |
 | :--- | :--- | :--- |
@@ -60,7 +60,7 @@ IFRAME_CSP=default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect
 | **iframe 沙箱允许下载（iframe Sandbox Allow Downloads）** | 开启 | 预览可以启动文件下载。 |
 | **iframe 沙箱允许同源（iframe Sandbox Allow Same Origin）** | 关闭 | 预览被视为与你的 Open WebUI 同源。 |
 
-除非有明确需求，否则请保持**允许同源（Allow Same Origin）**关闭。开启后，预览中的脚本与应用程序同源，这意味着它可以访问你的会话，而不是被限制在框架内。下方[故障排除部分](#artifacts-preview-not-working-uncaught-securityerror)介绍了一种确实需要启用它的错误。
+除非有明确需求，否则请保持**允许同源（Allow Same Origin）** 关闭。开启后，预览中的脚本与应用程序同源，这意味着它可以访问你的会话，而不是被限制在框架内。下方[故障排除部分](#artifacts-preview-not-working-uncaught-securityerror)介绍了一种确实需要启用它的错误。
 
 另外三项设置控制内容在自身框架内可以执行的操作。关闭它们可以在渲染你不信任的内容时，让这些内容保持不可交互状态。
 
@@ -149,6 +149,6 @@ Open WebUI 中的 Artifacts 让各类团队和个人能够快速、高效地创�
 
 如果设置 [`IFRAME_CSP`](/reference/env-configuration#iframe_csp) 后预览停止渲染，说明该策略阻止了生成的 HTML 所需的某些资源。
 
-1. 打开浏览器开发者工具，在控制台中查找 **CSP violation（CSP 违规）**消息。
+1. 打开浏览器开发者工具，在控制台中查找 **CSP violation（CSP 违规）** 消息。
 2. 仅针对被阻止的资源类型或来源放宽策略（常见的是内联 `script` / `style`、`eval`，或特定的图片、字体或 `connect` 来源）。
 3. 要完全排除 CSP 的影响，请暂时取消设置 `IFRAME_CSP` 并重启；预览会回退到仅使用沙箱隔离。

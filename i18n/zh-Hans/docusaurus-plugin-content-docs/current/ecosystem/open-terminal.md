@@ -1,6 +1,6 @@
 ---
 title: "Open Terminal 与 Terminals"
-description: "在 Open WebUI 中构建应用、生成报告并运行代理。Open Terminal 为你的 AI 提供一台计算机；Terminals 为每个人或每个项目提供工作区。"
+description: "在 Open WebUI 中构建应用、生成报告并运行智能体。Open Terminal 为你的 AI 提供一台计算机；Terminals 为每个人或每个项目提供工作区。"
 sidebar_position: 2
 ---
 
@@ -28,7 +28,7 @@ sidebar_position: 2
 
 通过 Open WebUI 连接能力出色的本地或云端模型，并启用[原生工具调用](/features/open-terminal/setup/connecting#8-enable-native-function-calling)。Open Terminal 为它提供一个可以执行你的请求、检查工作并重试的环境。
 
-更喜欢 **Claude Code、Codex、Cursor 或 Gemini CLI**？在终端环境中安装并验证代理，然后在 Open WebUI 的模型选择器中选择它。代理自己的软件会针对你的项目运行，并在聊天中提供流式响应、审批和对话续接。[连接代理](/getting-started/quick-start/connect-an-agent)介绍了受支持的代理，以及如何通过 ACP 添加其他代理。
+更喜欢 **Claude Code、Codex、Cursor 或 Gemini CLI**？在终端环境中安装智能体并完成身份验证，然后在 Open WebUI 的模型选择器中选择它。智能体自己的软件会针对你的项目运行，并在聊天中提供流式响应、审批和对话续接。[连接智能体](/getting-started/quick-start/connect-an-agent)介绍了受支持的智能体，以及如何通过 ACP 添加其他智能体。
 
 将工作区托管在你自己的计算机或服务器上，然后通过浏览器使用。
 
@@ -40,22 +40,22 @@ sidebar_position: 2
 
 对于协作工作，聊天级环境会为获得授权的协作者提供相同的文件和运行环境。一个人可以要求修改，另一个人可以检查结果，工作与相关讨论始终在一起。
 
-对于团队，可以使用你的软件包和报告脚本预先准备分析环境，然后与某个组共享其模板。采用用户作用域时，每个人都会根据该设置获得独立的容器和持久文件。将机器与模型预设的**默认机器（Default machine）**配对后，用户就可以选择已经配好工作环境的报告助手。你还可以为某个模型预设提供专用环境，或在所有获得访问权限的用户之间共享一个环境。
+对于团队，可以使用你的软件包和报告脚本预先准备分析环境，然后与某个组共享其模板。采用用户作用域时，每个人都会根据该设置获得独立的容器和持久文件。将机器与模型预设的**默认机器（Default machine）** 配对后，用户就可以选择已经配好工作环境的报告助手。你还可以为某个模型预设提供专用环境，或在所有获得访问权限的用户之间共享一个环境。
 
 用户通过 Open WebUI 工作；运维人员集中维护模板、访问权限和资源限制。你无需在每台笔记本电脑上设置开发环境，就能向整个团队提供实用的助手。
 
 ## 让有用的工作可重复执行 {#make-useful-work-repeatable}
 
-在个人或共享工作区中构建报告脚本，然后将该机器和工作文件夹交给 Open WebUI [自动化](/features/chat-conversations/chat-features/automations)。安排提示词按计划运行，用它处理新数据并总结结果。工作区可以同时服务交互式工作和周期性任务，并使用模型或受支持的代理。
+在个人或共享工作区中构建报告脚本，然后将该机器和工作文件夹交给 Open WebUI [自动化](/features/chat-conversations/chat-features/automations)。安排提示词按计划运行，用它处理新数据并总结结果。工作区可以同时服务交互式工作和周期性任务，并使用模型或受支持的智能体。
 
 Terminals 可以停止空闲环境，同时保留其持久化文件，然后按需重新启动。可以为每个模板设置 CPU 和内存限制。工作区可以随时用于下一项任务，而无需让容器全天运行。
 
 ## 从一项真实任务开始 {#start-with-one-real-task}
 
 1. **[安装 Open Terminal](/features/open-terminal/setup/installation)。** Docker 会为它提供独立的容器环境；主机安装则可在操作系统用户的权限范围内使用该机器的文件和软件。
-2. **[将它连接到 Open WebUI](/features/open-terminal/setup/connecting)。** 在**设置 > 集成**（管理员区域）的**机器（Machines）**部分添加其地址和 API 密钥。
-3. **在聊天中选择机器并让它开始工作。** 选择能力出色的模型或已安装的代理，提供文件或项目，并要求它交付可使用的结果。
+2. **[将它连接到 Open WebUI](/features/open-terminal/setup/connecting)。** 在**设置 > 集成**（管理员区域）的**机器（Machines）** 部分添加其地址和 API 密钥。
+3. **在聊天中选择机器并让它开始工作。** 选择能力出色的模型或已安装的智能体，提供文件或项目，并要求它交付可使用的结果。
 
-如需按需创建工作区，请**[部署 Terminals](https://github.com/open-webui/terminals#quick-start)**，并从 Open WebUI 的**新建机器（New machine）**菜单创建第一个模板。如需连接你自己计算机的桌面应用，请使用 [Open WebUI Tether](/ecosystem/tether)。
+如需按需创建工作区，请 **[部署 Terminals](https://github.com/open-webui/terminals#quick-start)**，并从 Open WebUI 的**新建机器（New machine）** 菜单创建第一个模板。如需连接你自己计算机的桌面应用，请使用 [Open WebUI Tether](/ecosystem/tether)。
 
 Open Terminal 采用 [MIT 许可证](https://github.com/open-webui/open-terminal/blob/main/LICENSE)，也可通过其 REST API 与你自己的应用配合使用。[Terminals](https://github.com/open-webui/terminals/blob/main/LICENSE) 可免费用于个人非商业用途；商业或组织生产用途需要具有 Terminals 访问权限的 [Open WebUI 企业许可证](/enterprise)。

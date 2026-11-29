@@ -74,7 +74,7 @@ import Head from '@docusaurus/Head';
 | 审计日志 | 已包含 | 文档未说明 |
 | 付费前的用户数量限制 | 无 | 无 |
 | 允许不同团队访问不同文档 | 使用独立知识库，并分别授予你选择的用户或组 | 企业版 |
-| 对**同一**知识库内的单个文件设置不同访问权限 | 访问权限适用于整个知识库 | 企业版 |
+| 对 **同一** 知识库内的单个文件设置不同访问权限 | 访问权限适用于整个知识库 | 企业版 |
 | 自动同步 Slack、Drive 或 Confluence 的权限 | 目前不是 Open WebUI 的功能 | 企业版 |
 | 移除产品品牌标识 | 50 名用户以内可移除；超过则需企业许可证 | 企业版 |
 | 专属支持和 SLA | [企业许可证](/enterprise/support) | 企业版 |
@@ -116,24 +116,24 @@ Open WebUI 一栏中所有标记为“已包含”的功能都不需要许可证
 
 ## 如何选择 {#when-to-use-each}
 
-**如果你想将 AI 连接到组织现有的工具，请选择 Onyx。**如果团队的知识位于 Slack、Confluence、Jira、Google Drive 和 GitHub 中，Onyx 的 40 多个连接器及其自动同步和权限感知检索正是为此构建。
+**如果你想将 AI 连接到组织现有的工具，请选择 Onyx。** 如果团队的知识位于 Slack、Confluence、Jira、Google Drive 和 GitHub 中，Onyx 的 40 多个连接器及其自动同步和权限感知检索正是为此构建。
 
 其中有两点值得准确说明，因为 Onyx 在这些方面采用了专门设计的机制：
 
-- **持续同步到知识库。**Open WebUI 在使用时连接云存储：用户可以将文件从 [Google Drive](/features/chat-conversations/rag#google-drive-integration)、OneDrive 和 SharePoint 直接添加到聊天中。知识库通过上传、目录同步或 API 填充，[oikb](/ecosystem/knowledge-base-sync) 还可按计划将同步扩展到代码仓库、对象存储桶和 Wiki。Onyx 则将持续的连接器同步直接内置到产品中。
-- **从源系统继承权限。**Open WebUI 按知识库授予访问权限，因此可以通过将内容放入不同知识库来区分不同团队可读取的内容。Onyx 的企业版可以同步源系统的访问控制列表，并在检索时执行。如果你正在为一个大型共享 Drive 建立索引，而其权限已经规定了谁可以查看哪些内容，这一差异就足以决定你的选择。
+- **持续同步到知识库。** Open WebUI 在使用时连接云存储：用户可以将文件从 [Google Drive](/features/chat-conversations/rag#google-drive-integration)、OneDrive 和 SharePoint 直接添加到聊天中。知识库通过上传、目录同步或 API 填充，[oikb](/ecosystem/knowledge-base-sync) 还可按计划将同步扩展到代码仓库、对象存储桶和 Wiki。Onyx 则将持续的连接器同步直接内置到产品中。
+- **从源系统继承权限。** Open WebUI 按知识库授予访问权限，因此可以通过将内容放入不同知识库来区分不同团队可读取的内容。Onyx 的企业版可以同步源系统的访问控制列表，并在检索时执行。如果你正在为一个大型共享 Drive 建立索引，而其权限已经规定了谁可以查看哪些内容，这一差异就足以决定你的选择。
 
 如果其中任何一项是硬性要求，Onyx 会更适合。请注意，在 Onyx 中，两项都是[企业版功能](https://docs.onyx.app/deployment/miscellaneous/enterprise_edition)，因此应当与付费的 Onyx 部署比较，而不是与免费社区版比较。
 
-**如果你需要具有聊天、知识库、团队协作、Python 扩展性并支持任意模型服务提供方的通用 AI 平台，请选择 Open WebUI。**Open WebUI 的免费社区版面向不限数量的用户提供 SSO、LDAP、RBAC、SCIM 2.0 和审计日志；对于需要受管身份功能又不想签订按席位计费合同的组织，这可能是决定性因素。
+**如果你需要具有聊天、知识库、团队协作、Python 扩展性并支持任意模型服务提供方的通用 AI 平台，请选择 Open WebUI。** Open WebUI 的免费社区版面向不限数量的用户提供 SSO、LDAP、RBAC、SCIM 2.0 和审计日志；对于需要受管身份功能又不想签订按席位计费合同的组织，这正是决定性因素。
 
-**两者解决不同的问题。**Onyx 擅长企业搜索以及将 AI 连接到现有工具，Open WebUI 擅长作为通用 AI 平台。许多组织可以同时使用两者。
+**两者解决不同的问题。** Onyx 擅长企业搜索以及将 AI 连接到现有工具，Open WebUI 擅长作为通用 AI 平台。许多组织可以同时使用两者。
 
 ---
 
 *Onyx 将 AI 连接到你的企业知识，Open WebUI 则从更通用的角度处理这一问题。两者解决不同的问题，许多组织都能从两者中受益。*
 
-**准备好尝试 Open WebUI 了吗？**[快速上手 →](/getting-started)
+**准备好尝试 Open WebUI 了吗？** [快速上手 →](/getting-started)
 
 ---
 
@@ -145,7 +145,7 @@ Onyx 侧重企业搜索，提供 40 多个连接器和权限感知检索。Open 
 **Onyx 是开源软件吗？**
 部分是。Onyx 的社区版核心采用 MIT 许可证，而其 `ee` 目录下的所有内容均不在该授权范围内，适用单独的企业条款。额外的[自托管条款](https://onyx.app/legal/self-host)也可能适用。请注意，许可证和费用是两个不同的问题：MIT 覆盖核心，而单点登录和访问控制属于 Onyx 的付费套餐。具体就重新分发而言，核心的 MIT 许可证比 Open WebUI 许可证更宽松。
 
-**SSO 和 RBAC 有何区别？**
+**两者的 SSO 和 RBAC 有何差异？**
 Open WebUI 的免费版面向不限数量的用户提供 OIDC 和 OAuth 单点登录、LDAP、RBAC、SCIM 2.0 预配和审计日志，无需许可证密钥。对于自托管部署，Onyx 的[用户组、RBAC 和 SSO 属于付费套餐功能](https://docs.onyx.app/deployment/miscellaneous/enterprise_edition)。在 Onyx Cloud 中，RBAC 从 Business 套餐开始提供，SSO 从 Enterprise 套餐开始提供。
 
 **Onyx 免费吗？**
@@ -159,4 +159,4 @@ Open WebUI 的免费版面向不限数量的用户提供 OIDC 和 OAuth 单点�
 
 ---
 
-**相关内容：**[Open WebUI 与 Dify](/alternatives/dify) · [Open WebUI 与 AnythingLLM](/alternatives/anythingllm) · [Open WebUI 与 LibreChat](/alternatives/librechat)
+**相关内容：** [Open WebUI 与 Dify](/alternatives/dify) · [Open WebUI 与 AnythingLLM](/alternatives/anythingllm) · [Open WebUI 与 LibreChat](/alternatives/librechat)

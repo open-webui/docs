@@ -63,7 +63,7 @@ AZURE_STORAGE_ENDPOINT=https://REPLACE_ACCOUNT.blob.core.windows.net
 AZURE_STORAGE_CONTAINER_NAME=openwebui
 ```
 
-**预期结果：**环境包含所有端点设置和密钥引用，所有副本共享一个稳定的签名密钥。镜像或部署配置中不出现真实密码或密钥。
+**预期结果：** 环境包含所有端点设置和密钥引用，所有副本共享一个稳定的签名密钥。镜像或部署配置中不出现真实密码或密钥。
 
 ## 3. 运行手动迁移作业 {#3-run-a-manual-migration-job}
 

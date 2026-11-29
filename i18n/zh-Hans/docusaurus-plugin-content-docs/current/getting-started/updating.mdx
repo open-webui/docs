@@ -64,7 +64,7 @@ Direct Connections 以及用户设置中的个人工具服务器和终端已移�
 :::
 
 :::info Arena 模型变为路由模型
-Arena 模型现已成为[路由模型](/features/administration/router-models)。首次启动会将现有 Arena 模型转换为路由模型，并默认采用 **Random（随机）**策略，从而保留盲测比较。已关闭的 Arena 转换后仍保持关闭。从所有模型中抽取或排除了部分模型的 Arena，会获得一份固定列表，其中包含首次启动时已连接的模型。之后连接的模型需要你自行添加到其[默认模型](/features/administration/router-models#default-models)中。只有一个模型的 Arena 仍可运行，但不再隐藏回答所用的模型，因为 **Random** 至少需要两个模型。内置的 **Arena Model** 不会转换；它是在启用 **Arena Models** 且尚未添加任何 Arena 模型时使用的。若要保留盲测比较，请创建一个采用 **Random** 策略且包含两个或更多默认模型的路由模型。包含 **Arena Models** 的 **Evaluations** 设置选项卡已移除，因此请在**设置 > 模型**（管理员区域）中管理。`ENABLE_EVALUATION_ARENA_MODELS` 不再读取。`EVALUATION_ARENA_MODELS` 已由 [`ROUTER_MODELS`](/reference/env-configuration#router_models) 取代，后者使用不同的 [JSON 结构](/features/administration/router-models#set-them-up-from-the-environment)，因此请将部署中设置的所有 `EVALUATION_ARENA_MODELS` 迁移到 `ROUTER_MODELS`。
+Arena 模型现已成为[路由模型](/features/administration/router-models)。首次启动会将现有 Arena 模型转换为路由模型，并默认采用 **Random（随机）** 策略，从而保留盲测比较。已关闭的 Arena 转换后仍保持关闭。从所有模型中抽取或排除了部分模型的 Arena，会获得一份固定列表，其中包含首次启动时已连接的模型。之后连接的模型需要你自行添加到其[默认模型](/features/administration/router-models#default-models)中。只有一个模型的 Arena 仍可运行，但不再隐藏回答所用的模型，因为 **Random** 至少需要两个模型。内置的 **Arena Model** 不会转换；它是在启用 **Arena Models** 且尚未添加任何 Arena 模型时使用的。若要保留盲测比较，请创建一个采用 **Random** 策略且包含两个或更多默认模型的路由模型。包含 **Arena Models** 的 **Evaluations** 设置选项卡已移除，因此请在**设置 > 模型**（管理员区域）中管理。`ENABLE_EVALUATION_ARENA_MODELS` 不再读取。`EVALUATION_ARENA_MODELS` 已由 [`ROUTER_MODELS`](/reference/env-configuration#router_models) 取代，后者使用不同的 [JSON 结构](/features/administration/router-models#set-them-up-from-the-environment)，因此请将部署中设置的所有 `EVALUATION_ARENA_MODELS` 迁移到 `ROUTER_MODELS`。
 :::
 
 :::info v0.12.1 为 SCIM 用户添加登录记录
@@ -222,9 +222,9 @@ open-webui serve
 无需手动检查，可以使用工具监控新版本。以下选项按从最稳妥到最需要动手操作的顺序列出。
 
 :::tip 建议
-- **生产 / 关键系统：**Diun（仅通知）+ 手动更新
-- **托管环境：**WUD（可视化仪表板 + 手动触发）
-- **家庭实验室 / 个人使用：**Watchtower（全自动）
+- **生产 / 关键系统：** Diun（仅通知）+ 手动更新
+- **托管环境：** WUD（可视化仪表板 + 手动触发）
+- **家庭实验室 / 个人使用：** Watchtower（全自动）
 :::
 
 | 功能 | Diun | WUD | Watchtower |

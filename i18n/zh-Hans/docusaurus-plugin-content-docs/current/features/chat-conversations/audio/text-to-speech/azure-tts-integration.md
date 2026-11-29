@@ -14,14 +14,14 @@ title: "Azure AI Speech 文本转语音"
 ## 前提条件 {#requirements}
 
 - 一个 Azure Speech 资源（Microsoft 文档也将其称为 Speech 的 Foundry 资源）。有关各区域的文本转语音可用性，请参阅 Microsoft 的 [Speech 服务区域表](https://learn.microsoft.com/azure/ai-services/speech-service/regions?tabs=tts)。
-- 资源密钥，可在 Azure 门户中的**资源管理（Resource Management）** > **密钥和终结点（Keys and Endpoint）**下找到。两个密钥中的任意一个均可使用。
+- 资源密钥，可在 Azure 门户中的**资源管理（Resource Management）** > **密钥和终结点（Keys and Endpoint）** 下找到。两个密钥中的任意一个均可使用。
 - 已安装并运行 Open WebUI
 
 ## 快速设置（界面） {#quick-setup-ui}
 
 1. 点击你的**个人资料图标**（左下角）
 2. 选择**管理员面板（Admin Panel）**，然后选择**设置（Settings）**。设置将在一个窗口中打开。
-3. 在侧边栏中，选择**管理（Admin）**下*工具（Tools）*组中的**音频（Audio）**。*偏好设置（Preferences）*组中的另一个**音频**条目用于你的个人音频设置。在窄屏上这些标签会隐藏；可直接通过 `/?settings=admin:audio` 打开管理音频设置。
+3. 在侧边栏中，选择**管理（Admin）** 下*工具（Tools）*组中的**音频（Audio）**。*偏好设置（Preferences）*组中的另一个**音频**条目用于你的个人音频设置。在窄屏上这些标签会隐藏；可直接通过 `/?settings=admin:audio` 打开管理音频设置。
 4. 配置以下内容：
 
 | 设置 | 值 |
@@ -56,8 +56,8 @@ Open WebUI 发送给 Azure 的是完整名称，并从该名称的前两部分�
 
 回复使用哪种语音，按以下顺序确定：
 
-1. 模型自身的 **TTS 语音**（如果在**工作区（Workspace）** → **模型（Models）**中编辑模型时已设置）
-2. 否则，使用用户在个人**音频**设置中**设置语音（Set Voice）**下选择的语音，前提是管理员的 **TTS 语音**仍是用户选择时所设置的值。如果管理员更改了该值，用户会听到新的默认语音，直到再次选择。
+1. 模型自身的 **TTS 语音**（如果在**工作区（Workspace）** → **模型（Models）** 中编辑模型时已设置）
+2. 否则，使用用户在个人**音频**设置中**设置语音（Set Voice）** 下选择的语音，前提是管理员的 **TTS 语音**仍是用户选择时所设置的值。如果管理员更改了该值，用户会听到新的默认语音，直到再次选择。
 3. 否则，使用管理员的 **TTS 语音**
 
 有关语音和语言的完整列表，请参阅 Microsoft 的[语言和语音支持](https://learn.microsoft.com/azure/ai-services/speech-service/language-support?tabs=tts)。

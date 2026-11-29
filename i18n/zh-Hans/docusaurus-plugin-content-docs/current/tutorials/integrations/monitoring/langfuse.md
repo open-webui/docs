@@ -151,11 +151,11 @@ class Filter:
 ### 第 4 步：设置 Valves 并启用过滤器 {#step-4-set-the-valves-and-turn-the-filter-on}
 
 1. 在**管理员面板 > 函数**中，点击 Langfuse 过滤器旁边的齿轮图标（**Valves**）。
-2. 输入你的**公钥（Public Key）**、**私钥（Secret Key）**和 **Host**（Langfuse URL），然后保存。
+2. 输入你的**公钥（Public Key）**、**私钥（Secret Key）** 和 **Host**（Langfuse URL），然后保存。
 3. 使用开关启用该过滤器。
 4. 选择其运行位置：
    - **所有模型**：打开过滤器的 **⋮** 菜单，启用**全局（Global）**。
-   - **选定模型**：转到**工作区 > 模型**，编辑一个模型，并在**过滤器（Filters）**下添加 Langfuse 过滤器。
+   - **选定模型**：转到**工作区 > 模型**，编辑一个模型，并在**过滤器（Filters）** 下添加 Langfuse 过滤器。
 
 过滤器会在第一次跟踪回复时连接到 Langfuse。如果之后更改 **Host** 或**私钥**但保留相同的**公钥**，请重启 Open WebUI 以应用更改。
 

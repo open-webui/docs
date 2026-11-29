@@ -37,9 +37,9 @@ title: "Mistral OCR"
 - 进入管理员面板（`Admin Panel`）设置菜单。
 - 点击设置（`Settings`）。
 - 点击文档（`Documents`）标签页。
-- 将**内容提取引擎（Content Extraction Engine）**设为 **Mistral OCR**。
-- 将密钥粘贴到 **API 密钥（API Key）**中。
-- 除非通过代理或区域终结点路由请求，否则保持 **API 基础 URL（API Base URL）**（`MISTRAL_OCR_API_BASE_URL`，默认 `https://api.mistral.ai/v1`）不变
+- 将**内容提取引擎（Content Extraction Engine）** 设为 **Mistral OCR**。
+- 将密钥粘贴到 **API 密钥（API Key）** 中。
+- 除非通过代理或区域端点路由请求，否则保持 **API 基础 URL（API Base URL）**（`MISTRAL_OCR_API_BASE_URL`，默认 `https://api.mistral.ai/v1`）不变
 - 保存管理员面板。
 
 ### 可选：以 Base64 发送 PDF {#optional-send-pdfs-as-base64}
@@ -48,7 +48,7 @@ title: "Mistral OCR"
 
 ### 可选：选择 OCR 模型 {#optional-choose-the-ocr-model}
 
-**设置（Settings）** → **文档（Documents）**（管理员区域）中的**参数（Parameters）**字段（或 [`MISTRAL_OCR_PARAMS`](/reference/env-configuration#mistral_ocr_params)）接受一个 JSON 对象，该对象会合并到每个 OCR 请求中。例如，`{"model": "mistral-ocr-2512"}` 可替换默认的 `mistral-ocr-latest` 模型。
+**设置（Settings）** → **文档（Documents）**（管理员区域）中的**参数（Parameters）** 字段（或 [`MISTRAL_OCR_PARAMS`](/reference/env-configuration#mistral_ocr_params)）接受一个 JSON 对象，该对象会合并到每个 OCR 请求中。例如，`{"model": "mistral-ocr-2512"}` 可替换默认的 `mistral-ocr-latest` 模型。
 
 ### 发送的内容与失败时的行为 {#what-is-sent-and-what-happens-on-failure}
 

@@ -11,9 +11,9 @@ title: "服务器端工具调用（API）"
 
 这包括：
 
-- **[内置工具](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)**：网页搜索、知识和文件浏览、代码解释器、笔记、频道、记忆、日历、自动化、子智能体、图像生成。
+- **[内置工具](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)**：联网搜索、知识和文件浏览、代码解释器、笔记、频道、记忆、日历、自动化、子智能体、图像生成。
 - **[工作区工具](/features/extensibility/plugin/tools)**：你自己的 Python 工具。
-- Open WebUI 中配置的 **[MCP 服务器](/features/extensibility/mcp)**和 OpenAPI 工具服务器。
+- Open WebUI 中配置的 **[MCP 服务器](/features/extensibility/mcp)** 和 OpenAPI 工具服务器。
 - **[Open Terminal](/features/open-terminal)**：模型或你的用户有权访问的机器。
 
 ---
@@ -23,7 +23,7 @@ title: "服务器端工具调用（API）"
 | 你需要 | 位置 |
 | :--- | :--- |
 | 一个 API 密钥 | [API 密钥](/features/authentication-access/api-keys)。管理员必须先启用全局 **API Keys** 开关，非管理员还需要 **API Keys** 功能权限。 |
-| 工具所需的权限 | 密钥以*你本人*的身份执行操作。网页搜索、代码解释器、图像生成、笔记、频道、记忆和文件上传都分别受[用户权限](/features/authentication-access/rbac/permissions)和全局管理员开关控制。如果你的用户无法在浏览器中执行某项操作，密钥同样无法执行。 |
+| 工具所需的权限 | 密钥以*你本人*的身份执行操作。联网搜索、代码解释器、图像生成、笔记、频道、记忆和文件上传都分别受[用户权限](/features/authentication-access/rbac/permissions)和全局管理员开关控制。如果你的用户无法在浏览器中执行某项操作，密钥同样无法执行。 |
 | 支持**原生**函数调用的模型 | [工具调用模式](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native)。原生模式是默认模式，也是唯一支持内置工具和多轮循环的模式。 |
 | 未关闭相关能力的模型 | 内置工具遵循每个模型的 **Builtin Tools** 类别和能力。请参阅[禁用内置工具（按模型）](/features/extensibility/plugin/tools#disabling-builtin-tools-per-model)。 |
 
@@ -76,7 +76,7 @@ MCP 服务器使用 `server:mcp:<server-id>` 形式的工具 ID 进行寻址。�
 :::
 
 :::warning 模型的工具、默认功能和知识同样属于 UI 默认设置
-Web 界面还会将模型的 **Tools**（`meta.toolIds`）复制到 `tool_ids`，将其 **Default Features** 复制到 `features`。后端不会执行这两项操作，因此请自行发送。模型的 **Knowledge** 只能通过内置工具进行搜索，而内置工具需要 `session_id`；也可以在 legacy 模式下搜索。两者都没有的请求完全不会使用模型的知识。完整列表请参阅[聊天补全](/reference/api-endpoints#chat-completions)。
+Web 界面还会将模型的 **Tools**（`meta.toolIds`）复制到 `tool_ids`，将其 **Default Features** 复制到 `features`。后端不会执行这两项操作，因此请自行发送。模型的 **Knowledge** 只能通过内置工具进行搜索，而内置工具需要 `session_id`；也可以在旧版模式下搜索。两者都没有的请求完全不会使用模型的知识。完整列表请参阅[聊天补全](/reference/api-endpoints#chat-completions)。
 :::
 
 ### 机器范围 {#machine-scope}
@@ -210,7 +210,7 @@ curl -s -X DELETE -H "Authorization: Bearer $OWUI_KEY" "$OWUI_URL/api/v1/chats/$
 
 ## 路径 B：一次请求，答案在正文中 {#path-b-one-request-answer-in-the-body}
 
-如果你希望通过单个 HTTP 请求返回标准的 OpenAI 补全，并且工具结果已经应用，请将该请求切换为 legacy 函数调用：
+如果你希望通过单个 HTTP 请求返回标准的 OpenAI 补全，并且工具结果已经应用，请将该请求切换为旧版函数调用：
 
 ```bash
 curl -s -X POST $OWUI_URL/api/chat/completions \
@@ -228,14 +228,14 @@ curl -s -X POST $OWUI_URL/api/chat/completions \
 
 具体过程：Open WebUI 会询问任务模型要调用哪些工具，使用你的权限在服务器端执行它们，将结果作为上下文注入提示词，然后运行真正的补全。不会持久化任何内容，也不需要聊天；响应就是你的 HTTP 客户端所期望的普通对象，外加一个保存各项工具结果的顶层 `sources` 数组。
 
-设置 `"stream": true` 可以以 SSE 形式获得相同结果。工具调用发生在第一个令牌之前，因此流会在工具完成后开始。`sources` 负载作为第一个 `data:` 帧到达，先于模型增量。
+设置 `"stream": true` 可以以 SSE 形式获得相同结果。工具调用发生在第一个 Token 之前，因此流会在工具完成后开始。`sources` 负载作为第一个 `data:` 帧到达，先于模型增量。
 
 作为简易性的代价，存在以下限制：
 
 - **一轮工具调用。** 模型无法查看结果后决定调用其他工具。
-- **没有内置工具。** 没有网页搜索、代码解释器、知识浏览，也没有在机器上进行的智能体工作。
+- **没有内置工具。** 没有联网搜索、代码解释器、知识浏览，也没有在机器上进行的智能体工作。
 - **没有聊天范围的机器。** 此模式下的请求不携带 `chat_id`，因此无法使用 `scope` 设置为 `chat` 的机器。其他机器正常工作。
-- Legacy 模式**不受支持**，并且依赖能够可靠生成 JSON 的任务模型。请参阅[工具调用模式](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native)。
+- 旧版模式**不受支持**，并且依赖能够可靠生成 JSON 的任务模型。请参阅[工具调用模式](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native)。
 
 ---
 
@@ -445,10 +445,10 @@ if __name__ == "__main__":
 
 | 症状 | 原因 | 解决方法 |
 | :--- | :--- | :--- |
-| 响应包含脚本必须运行的 `tool_calls` | 原生模式没有 `chat_id` + `id` | 使用路径 A，或将该请求切换到 legacy 模式 |
+| 响应包含脚本必须运行的 `tool_calls` | 原生模式没有 `chat_id` + `id` | 使用路径 A，或将该请求切换到旧版模式 |
 | 根本没有调用工具，且 `stream` 为 `false` | 原生循环仅支持流式传输 | 发送 `stream: true` |
 | 已发送 `stream: true`，但没有任何流式输出 | 工作区模型的 **Stream Chat Response** 参数会覆盖请求 | 清除模型上的该参数，或接受模型的设置 |
-| 从未提供网页搜索、代码解释器、记忆或图像生成 | 缺少 `session_id`、缺少 `features` 标志、缺少用户权限、全局禁用，或模型的 **Builtin Tools** 类别已关闭 | 五项条件必须全部满足。按此顺序检查 |
+| 从未提供联网搜索、代码解释器、记忆或图像生成 | 缺少 `session_id`、缺少 `features` 标志、缺少用户权限、全局禁用，或模型的 **Builtin Tools** 类别已关闭 | 五项条件必须全部满足。按此顺序检查 |
 | `execute_code` 返回 "WebSocket connection required" | 代码解释器引擎为 `pyodide`，它在浏览器中运行 | 在 **Settings > Code Execution**（管理员部分的 **Legacy** 下）中将引擎切换为 **Jupyter**，或从 `features` 中去掉 `code_interpreter` |
 | 文件工具（`view_file`、`grep_chat_files` 等）缺失 | 它们需要请求正文中有 `files`、有 `session_id`、模型的 **File Upload** 能力已开启，并且 **Preload files** 已关闭。除非模型将其保存为关闭，否则 API 请求会将 Preload files 视为开启 | 请参阅[提示词缓存与上下文优化](/features/chat-conversations/prompt-caching) |
 | `Machine unavailable: ...` | 机器无法访问、已禁用，或你的用户没有访问授权。路径 B 返回 HTTP `503`，路径 A 在助手消息中显示错误 | 确认该 ID 出现在此密钥的 `GET /api/v1/machines/` 结果中 |
@@ -462,7 +462,7 @@ if __name__ == "__main__":
 
 - [API 端点](/reference/api-endpoints)：完整端点列表、Anthropic Messages API、RAG 和文件上传。
 - [后端控制的 API 流程](/reference/api-flow)：路径 A 使用的聊天和消息树结构。
-- [工具](/features/extensibility/plugin/tools)：内置工具参考、原生与 legacy 对比、按模型控制。
+- [工具](/features/extensibility/plugin/tools)：内置工具参考、原生与旧版对比、按模型控制。
 - [Model Context Protocol（MCP）](/features/extensibility/mcp)：添加 MCP 服务器。
 - [Open Terminal](/features/open-terminal)：在机器上设置 Open Terminal。
 - [API 密钥](/features/authentication-access/api-keys)和[权限](/features/authentication-access/rbac/permissions)。

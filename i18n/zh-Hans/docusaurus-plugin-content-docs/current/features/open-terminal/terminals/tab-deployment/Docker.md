@@ -76,7 +76,7 @@ TERMINALS_API_KEY=change-me-to-a-strong-random-value
 docker compose up -d
 ```
 
-Open WebUI 将可通过 `http://localhost:3000` 访问。上述连接为每个用户授予**读取（Read）**权限，因此用户可以使用共享给他们的终端。请在连接的**访问权限（Access）**设置中为创建终端的人员授予**写入（Write）**权限，请参阅[创建机器](/features/open-terminal/terminals/orchestration/creating-terminals)。当用户打开终端时，编排器会自动预配实例。
+Open WebUI 将可通过 `http://localhost:3000` 访问。上述连接为每个用户授予**读取（Read）** 权限，因此用户可以使用共享给他们的终端。请在连接的**访问权限（Access）** 设置中为创建终端的人员授予**写入（Write）** 权限，请参阅[创建机器](/features/open-terminal/terminals/orchestration/creating-terminals)。当用户打开终端时，编排器会自动预配实例。
 
 :::warning Docker socket 访问
 编排器需要访问 Docker socket（`/var/run/docker.sock`）才能管理容器。在生产环境中，请使用 [Tecnativa/docker-socket-proxy](https://github.com/Tecnativa/docker-socket-proxy) 等 Docker socket 代理来限制它可以发起的 API 调用。

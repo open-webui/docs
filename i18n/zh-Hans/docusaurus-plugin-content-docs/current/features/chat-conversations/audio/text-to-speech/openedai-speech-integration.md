@@ -17,7 +17,7 @@ title: "使用 Docker 运行 Openedai-speech"
 
 [openedai-speech](https://github.com/matatonic/openedai-speech) 是一个兼容 OpenAI 音频/语音 API 的文本转语音服务器。
 
-它提供 `/v1/audio/speech` 终结点，并通过自定义语音克隆功能提供免费、私密的文本转语音体验。此服务与 OpenAI 没有任何关联，也不需要 OpenAI API 密钥。
+它提供 `/v1/audio/speech` 端点，并通过自定义语音克隆功能提供免费、私密的文本转语音体验。此服务与 OpenAI 没有任何关联，也不需要 OpenAI API 密钥。
 
 :::
 

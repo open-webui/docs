@@ -7,13 +7,13 @@ title: "后续提示词"
 
 Open WebUI 可以在每次模型回复后自动建议后续消息。这些建议以可点击的标签形式显示在回复下方，帮助你进一步探索话题，而无需输入新的提示词。
 
-使用内置提示词时，每条建议都会写成你接下来可能发送的消息，可以是一个问题或一项请求，并将最相关的一条排在首位。管理员可以在**设置 > 界面（Settings > Interface）**（管理员区域）中通过**后续消息生成提示词（Follow Up Generation Prompt）**替换它，也可以使用 [`FOLLOW_UP_GENERATION_PROMPT_TEMPLATE`](/reference/env-configuration#follow_up_generation_prompt_template) 进行配置。
+使用内置提示词时，每条建议都会写成你接下来可能发送的消息，可以是一个问题或一项请求，并将最相关的一条排在首位。管理员可以在**设置 > 界面（Settings > Interface）**（管理员区域）中通过**后续消息生成提示词（Follow Up Generation Prompt）** 替换它，也可以使用 [`FOLLOW_UP_GENERATION_PROMPT_TEMPLATE`](/reference/env-configuration#follow_up_generation_prompt_template) 进行配置。
 
-使用内置提示词时，任务模型会看到聊天的第一条用户消息，以及当前分支的最后四条消息，其中最后一条就是这些建议所针对的回复。这些消息中，任何超过 1,000 个字符的消息都会截取为 1,000 个字符：保留开头和结尾，并用 `...` 连接。自定义**后续消息生成提示词（Follow Up Generation Prompt）**会收到未经截断的完整分支，而模板中的 `{{MESSAGES}}` 变量决定模型实际看到的内容。例如，`{{MESSAGES:END:6|middletruncate:1000}}` 会传入最后六条消息，并将每条消息缩短至 1,000 个字符。
+使用内置提示词时，任务模型会看到聊天的第一条用户消息，以及当前分支的最后四条消息，其中最后一条就是这些建议所针对的回复。这些消息中，任何超过 1,000 个字符的消息都会截取为 1,000 个字符：保留开头和结尾，并用 `...` 连接。自定义**后续消息生成提示词（Follow Up Generation Prompt）** 会收到未经截断的完整分支，而模板中的 `{{MESSAGES}}` 变量决定模型实际看到的内容。例如，`{{MESSAGES:END:6|middletruncate:1000}}` 会传入最后六条消息，并将每条消息缩短至 1,000 个字符。
 
 ## 设置 {#settings}
 
-在**设置 > 界面（Settings > Interface）**的**聊天（Chat）**部分配置后续提示词行为：
+在**设置 > 界面（Settings > Interface）** 的**聊天（Chat）** 部分配置后续提示词行为：
 
 ### 自动生成后续消息 {#follow-up-auto-generation}
 
@@ -24,7 +24,7 @@ Open WebUI 可以在每次模型回复后自动建议后续消息。这些建议
 - **开启**：每次模型回复后生成后续提示词
 - **关闭**：不生成后续建议
 
-只有当管理员在**设置 > 界面（Settings > Interface）**（管理员区域）中开启**后续消息生成（Follow Up Generation）**时，此开关才会显示。开关隐藏期间，你保存的选择仍会保留，并在管理员重新开启生成后再次生效。无论此开关是否显示，下面两项设置都会保持可见，因为它们也适用于已经保存在聊天中的后续建议。
+只有当管理员在**设置 > 界面（Settings > Interface）**（管理员区域）中开启**后续消息生成（Follow Up Generation）** 时，此开关才会显示。开关隐藏期间，你保存的选择仍会保留，并在管理员重新开启生成后再次生效。无论此开关是否显示，下面两项设置都会保持可见，因为它们也适用于已经保存在聊天中的后续建议。
 
 ### 在聊天中保留后续提示词 {#keep-follow-up-prompts-in-chat}
 

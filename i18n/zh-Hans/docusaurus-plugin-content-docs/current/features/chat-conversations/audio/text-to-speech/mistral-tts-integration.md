@@ -20,7 +20,7 @@ title: "Mistral TTS 集成"
 
 1. 点击你的**个人资料图标**（左下角）
 2. 选择**管理员面板（Admin Panel）**
-3. 点击**设置（Settings）** -> **音频（Audio）**选项卡
+3. 点击**设置（Settings）** -> **音频（Audio）** 选项卡
 4. 配置以下内容：
 
 | 设置 | 值 |
@@ -72,7 +72,7 @@ services:
 
 ## 选择语音 {#choosing-voices}
 
-Open WebUI 会查询配置的 Mistral 终结点以获取可用语音，并将其显示在 **TTS 语音**选择器中。
+Open WebUI 会查询配置的 Mistral 端点以获取可用语音，并将其显示在 **TTS 语音**选择器中。
 
 如果未列出语音：
 - 确认 API 密钥有效

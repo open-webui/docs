@@ -45,7 +45,7 @@ Open WebUI 提供的是单页应用程序，因此请求应用程序无法识别
 
 如果你在负载均衡器后运行多个 Open WebUI 实例，每个实例必须共享相同的密钥。否则，一个实例签署的令牌会被另一个实例拒绝，导致登录失败。使用 `openssl rand -base64 32` 生成密钥，并将其作为环境变量传递给所有副本。
 
-**轮换：**更改密钥会使所有现有会话失效。用户需要重新登录。如果启用了[双因素登录验证](#two-factor-sign-in)，用户的验证器机密会使用从 `WEBUI_SECRET_KEY` 派生的密钥加密，而用户完成 MFA 注册后，Open WebUI 会拒绝在轮换后启动。请在用户注册验证器前设置 [`MFA_ENCRYPTION_KEY`](/reference/env-configuration#mfa_encryption_key)，以便自由轮换 `WEBUI_SECRET_KEY`。已安装的[应用](/features/channels/apps)会在轮换后停止连接；请卸载每个应用，使用其 API 密钥重新连接，并将其添加回所属频道（请参阅[更改 WEBUI_SECRET_KEY 后应用停止连接](/features/channels/apps#apps-stop-connecting-after-webui_secret_key-changed)）。
+**轮换：** 更改密钥会使所有现有会话失效。用户需要重新登录。如果启用了[双因素登录验证](#two-factor-sign-in)，用户的验证器机密会使用从 `WEBUI_SECRET_KEY` 派生的密钥加密，而用户完成 MFA 注册后，Open WebUI 会拒绝在轮换后启动。请在用户注册验证器前设置 [`MFA_ENCRYPTION_KEY`](/reference/env-configuration#mfa_encryption_key)，以便自由轮换 `WEBUI_SECRET_KEY`。已安装的[应用](/features/channels/apps)会在轮换后停止连接；请卸载每个应用，使用其 API 密钥重新连接，并将其添加回所属频道（请参阅[更改 WEBUI_SECRET_KEY 后应用停止连接](/features/channels/apps#apps-stop-connecting-after-webui_secret_key-changed)）。
 
 ---
 
@@ -172,7 +172,7 @@ JWT_EXPIRES_IN=24h
 
 配置 Redis 后，退出登录会将令牌添加到自动过期的撤销列表中，OIDC 后端通道退出则会使受影响用户退出所有设备。这是预期的生产行为。
 
-**撤销检查采用失败开放策略。**无法连接 Redis 的撤销检查会接受令牌，并且每个工作进程每分钟最多记录一次 `Revocation check failed; accepting token`。因此，Redis 中断期间，实例会恢复为上述无 Redis 行为，退出登录不生效；请将 Redis 可用性视为身份验证攻击面的一部分，并为该日志行配置告警。
+**撤销检查采用失败开放策略。** 无法连接 Redis 的撤销检查会接受令牌，并且每个工作进程每分钟最多记录一次 `Revocation check failed; accepting token`。因此，Redis 中断期间，实例会恢复为上述无 Redis 行为，退出登录不生效；请将 Redis 可用性视为身份验证攻击面的一部分，并为该日志行配置告警。
 
 **如果无法部署 Redis**，请缩短 `JWT_EXPIRES_IN`（例如 `1h` 或 `4h`），以限制暴露窗口。有关设置说明，请参阅 [Redis 教程](/tutorials/integrations/redis)。
 
@@ -315,7 +315,7 @@ OAUTH_ALLOWED_ROLES=user,admin,superadmin
 OAUTH_MERGE_ACCOUNTS_BY_EMAIL=false
 ```
 
-启用后，如果 OAuth 登录的电子邮件与现有本地账户匹配，两者会合并。**不建议这样做。**它依赖 OAuth 提供方可靠地验证电子邮件地址。如果提供方不能保证电子邮件验证，控制匹配电子邮件的用户可能会获得现有账户的访问权限，实际上相当于账户接管。除非已确认提供方强制执行电子邮件验证，否则请保持为 `false`。
+启用后，如果 OAuth 登录的电子邮件与现有本地账户匹配，两者会合并。**不建议这样做。** 它依赖 OAuth 提供方可靠地验证电子邮件地址。如果提供方不能保证电子邮件验证，控制匹配电子邮件的用户可能会获得现有账户的访问权限，实际上相当于账户接管。除非已确认提供方强制执行电子邮件验证，否则请保持为 `false`。
 
 ### 会话限制 {#session-limits}
 
@@ -331,7 +331,7 @@ ENABLE_OAUTH_BACKCHANNEL_LOGOUT=true
 
 ## 受信任标头身份验证 {#trusted-header-authentication}
 
-如果反向代理处理身份验证（Authelia、Authentik、oauth2-proxy），可以通过 HTTP 标头将经过身份验证的身份传递给 Open WebUI。**这是可行的，但根据部署方式可能存在风险。**配置不正确会让任何客户端通过伪造标头冒充任何用户进行身份验证：
+如果反向代理处理身份验证（Authelia、Authentik、oauth2-proxy），可以通过 HTTP 标头将经过身份验证的身份传递给 Open WebUI。**这是可行的，但根据部署方式可能存在风险。** 配置不正确会让任何客户端通过伪造标头冒充任何用户进行身份验证：
 
 ```bash
 WEBUI_AUTH_TRUSTED_EMAIL_HEADER=X-Forwarded-Email
@@ -456,7 +456,7 @@ BYPASS_MODEL_ACCESS_CONTROL=false
 ENABLE_OPENAI_API_PASSTHROUGH=false
 ```
 
-OpenAI 路由器包含一个通配代理端点（`/{path:path}`），使用管理员配置的 API 密钥将任何请求转发到上游 OpenAI 兼容 API。**此功能默认禁用，并应保持禁用。**启用后，任何经过身份验证的用户都可以使用管理员凭据访问任何上游端点（包括 Open WebUI 本身未处理的端点），且不受模型级访问控制。仅在明确需要直接透传到上游 API 端点并了解其安全影响时才启用。
+OpenAI 路由器包含一个通配代理端点（`/{path:path}`），使用管理员配置的 API 密钥将任何请求转发到上游 OpenAI 兼容 API。**此功能默认禁用，并应保持禁用。** 启用后，任何经过身份验证的用户都可以使用管理员凭据访问任何上游端点（包括 Open WebUI 本身未处理的端点），且不受模型级访问控制。仅在明确需要直接透传到上游 API 端点并了解其安全影响时才启用。
 
 ### 数据共享和导出 {#data-sharing-and-export}
 
@@ -537,7 +537,7 @@ AUDIT_EXCLUDED_PATHS=/chats,/chat,/folders
 AUDIT_EXCLUDED_PATHS=/chats,/folders
 ```
 
-记录聊天请求后，对 `/api/chat/completions` 请求的每个模型回复都会在请求条目旁写入自己的审计条目。当回复调用工具时，模型在两次工具调用之间的每一轮回答都会写入一个条目。此类条目的 `model_id` 是作出回答的模型，`usage` 则包含服务提供方报告的令牌计数（`input_tokens`、`output_tokens` 和 `total_tokens`）。其 `extra.request_id` 保存请求条目的 `id`，将两者关联起来。服务提供方未报告令牌计数的回复不会写入此类条目。标题和标签生成等后台任务也以相同方式写入条目，任务名称保存在 `extra.task` 中。
+记录聊天请求后，对 `/api/chat/completions` 请求的每个模型回复都会在请求条目旁写入自己的审计条目。当回复调用工具时，模型在两次工具调用之间的每一轮回答都会写入一个条目。此类条目的 `model_id` 是作出回答的模型，`usage` 则包含服务提供方报告的 Token 计数（`input_tokens`、`output_tokens` 和 `total_tokens`）。其 `extra.request_id` 保存请求条目的 `id`，将两者关联起来。服务提供方未报告 Token 计数的回复不会写入此类条目。标题和标签生成等后台任务也以相同方式写入条目，任务名称保存在 `extra.task` 中。
 
 在这些过滤规则范围内，审计日志涵盖携带凭据的 `POST`、`PUT`、`PATCH` 和 `DELETE` 请求（通过 [`ENABLE_AUDIT_GET_REQUESTS`](/reference/env-configuration#enable_audit_get_requests) 添加 `GET`），以及上述身份验证端点。凭据可以是 `Authorization` 标头（通常为 `Bearer`）、会话 Cookie 或 `x-api-key` 标头中的 API 密钥（可通过 [`CUSTOM_API_KEY_HEADER`](/reference/env-configuration#custom_api_key_header) 重命名）。使用 API 密钥登录的请求会记录在密钥所有者名下。使用错误密钥的请求会记录为没有用户。启动会话的登录或注册会记录在登录账户名下。启用双因素登录验证时，验证码步骤的条目会携带账户信息。没有凭据的请求会被跳过，除非 [`ENABLE_AUDIT_ANONYMOUS_REQUESTS`](/reference/env-configuration#enable_audit_anonymous_requests) 为 `true`；当 `AUDIT_LOG_LEVEL` 为 `NONE` 时，该设置无效。Socket.IO 流量在两种传输方式下都不属于审计范围，包括关闭 [`ENABLE_WEBSOCKET_SUPPORT`](/reference/env-configuration#enable_websocket_support) 时浏览器使用的 `/ws/socket.io` 下长轮询请求。
 
@@ -547,7 +547,7 @@ AUDIT_EXCLUDED_PATHS=/chats,/folders
 
 ### 出站 TLS {#outbound-tls}
 
-Open WebUI 会向模型 API、嵌入服务提供方、工具服务器和网络搜索服务发出出站 HTTPS 请求。证书验证默认启用：
+Open WebUI 会向模型 API、嵌入服务提供方、工具服务器和联网搜索服务发出出站 HTTPS 请求。证书验证默认启用：
 
 ```bash
 REQUESTS_VERIFY=true
@@ -566,7 +566,7 @@ OFFLINE_MODE=true
 
 这会禁用 HuggingFace Hub 下载、版本更新检查，以及嵌入、重排序和 Whisper 模型的自动更新。模型和嵌入必须在本地可用。
 
-离线模式管理 Open WebUI 代表自身发起的连接。它不会阻止你配置的连接，例如外部模型 API、OAuth 提供方、网络搜索、工具服务器或对象存储。要关闭这些连接，需要在网络层面隔离实例。有关仍可正常使用的完整功能列表，请参阅 [`OFFLINE_MODE`](/reference/env-configuration#offline_mode)。
+离线模式管理 Open WebUI 代表自身发起的连接。它不会阻止你配置的连接，例如外部模型 API、OAuth 提供方、联网搜索、工具服务器或对象存储。要关闭这些连接，需要在网络层面隔离实例。有关仍可正常使用的完整功能列表，请参阅 [`OFFLINE_MODE`](/reference/env-configuration#offline_mode)。
 
 ### SSRF 防护 {#ssrf-prevention}
 
@@ -679,7 +679,7 @@ ENABLE_CODE_INTERPRETER=true
 CODE_INTERPRETER_ENGINE=pyodide
 ```
 
-`pyodide`（浏览器/WebAssembly）和 `jupyter`（服务器）是**旧版**代码执行引擎。**如果不需要聊天内代码执行，请通过设置 `ENABLE_CODE_EXECUTION=false` 和 `ENABLE_CODE_INTERPRETER=false` 禁用这两项功能。**如果确实需要，请将其隔离：优先使用 **[Open Terminal](/features/open-terminal)**，它在单独的 Docker 容器中运行代码；多租户部署则可使用 **[Terminals](/enterprise)** 实现按用户隔离。不要将基于浏览器的 `pyodide` 引擎视为安全边界；`jupyter` 引擎可直接访问服务器端，绝不能在未保护 Jupyter 实例的情况下公开该引擎。
+`pyodide`（浏览器/WebAssembly）和 `jupyter`（服务器）是**旧版**代码执行引擎。**如果不需要聊天内代码执行，请通过设置 `ENABLE_CODE_EXECUTION=false` 和 `ENABLE_CODE_INTERPRETER=false` 禁用这两项功能。** 如果确实需要，请将其隔离：优先使用 **[Open Terminal](/features/open-terminal)**，它在单独的 Docker 容器中运行代码；多租户部署则可使用 **[Terminals](/enterprise)** 实现按用户隔离。不要将基于浏览器的 `pyodide` 引擎视为安全边界；`jupyter` 引擎可直接访问服务器端，绝不能在未保护 Jupyter 实例的情况下公开该引擎。
 
 ### 安全模式 {#safe-mode}
 
@@ -842,50 +842,50 @@ docker pull ghcr.io/open-webui/open-webui:main
 
 ### 网络和传输 {#network-and-transport}
 
-1. **将 Open WebUI 置于具有速率限制和 IP 允许列表的 VPN、反向代理或零信任访问层之后。**Open WebUI 专为私有、可信的网络而构建。不要在没有额外访问控制层的情况下将其直接暴露到公共互联网。配置代理以限制连接速率、限制重复身份验证尝试、仅允许已知 IP 范围访问，并使用 fail2ban 等工具阻止滥用来源。将 `FORWARDED_ALLOW_IPS` 限制为代理的 IP，防止标头欺骗。[详情](#network-placement)
+1. **将 Open WebUI 置于具有速率限制和 IP 允许列表的 VPN、反向代理或零信任访问层之后。** Open WebUI 专为私有、可信的网络而构建。不要在没有额外访问控制层的情况下将其直接暴露到公共互联网。配置代理以限制连接速率、限制重复身份验证尝试、仅允许已知 IP 范围访问，并使用 fail2ban 等工具阻止滥用来源。将 `FORWARDED_ALLOW_IPS` 限制为代理的 IP，防止标头欺骗。[详情](#network-placement)
 
-2. **所有流量均通过 HTTPS 传输，并启用所有安全标头。**使用终止 TLS 的反向代理。使用 `Secure=true` 和 `SameSite=strict` 配置会话 Cookie。切勿在生产环境通过纯 HTTP 提供 Open WebUI。启用 HSTS、内容安全策略、X-Frame-Options、X-Content-Type-Options、Referrer-Policy 和 Permissions-Policy。不要将 CORS 保留为 `*`；仅将其限制为确实需要访问的精确域。[详情](#https-and-tls)
+2. **所有流量均通过 HTTPS 传输，并启用所有安全标头。** 使用终止 TLS 的反向代理。使用 `Secure=true` 和 `SameSite=strict` 配置会话 Cookie。切勿在生产环境通过纯 HTTP 提供 Open WebUI。启用 HSTS、内容安全策略、X-Frame-Options、X-Content-Type-Options、Referrer-Policy 和 Permissions-Policy。不要将 CORS 保留为 `*`；仅将其限制为确实需要访问的精确域。[详情](#https-and-tls)
 
 ### 身份验证和访问控制 {#authentication-and-access-control}
 
-3. **保持注册禁用。**Open WebUI 会在第一位用户注册后自动禁用注册。任何新账户的默认角色均为 `pending`，需要管理员明确批准后才能使用任何功能。不要在可信网络之外可访问的实例上重新启用开放注册。[详情](#registration)
+3. **保持注册禁用。** Open WebUI 会在第一位用户注册后自动禁用注册。任何新账户的默认角色均为 `pending`，需要管理员明确批准后才能使用任何功能。不要在可信网络之外可访问的实例上重新启用开放注册。[详情](#registration)
 
-4. **使用身份提供方的 SSO 并禁用本地身份验证。**与组织的 OAuth/OIDC 或 LDAP 提供方集成。将访问限制为特定电子邮件域和 IdP 组，将 IdP 角色映射到 Open WebUI 角色，并完全禁用本地登录表单和密码身份验证。限制每个用户的并发会话数，结合 Redis 启用后端通道退出，使用户预配被取消时会话立即失效；除非提供方保证电子邮件验证，否则不要启用 OAuth 账户合并。[详情](#oauth-and-sso)
+4. **使用身份提供方的 SSO 并禁用本地身份验证。** 与组织的 OAuth/OIDC 或 LDAP 提供方集成。将访问限制为特定电子邮件域和 IdP 组，将 IdP 角色映射到 Open WebUI 角色，并完全禁用本地登录表单和密码身份验证。限制每个用户的并发会话数，结合 Redis 启用后端通道退出，使用户预配被取消时会话立即失效；除非提供方保证电子邮件验证，否则不要启用 OAuth 账户合并。[详情](#oauth-and-sso)
 
-5. **强制要求密码复杂度并缩短会话生命周期。**如果使用本地账户，请启用密码验证和双因素登录验证。将默认的 4 周 JWT 过期时间缩短为适合环境的时长（例如 8 到 24 小时）。不要在生产环境禁用令牌过期。[详情](#password-validation)
+5. **强制要求密码复杂度并缩短会话生命周期。** 如果使用本地账户，请启用密码验证和双因素登录验证。将默认的 4 周 JWT 过期时间缩短为适合环境的时长（例如 8 到 24 小时）。不要在生产环境禁用令牌过期。[详情](#password-validation)
 
-6. **定期审查用户账户和权限。**移除非活动账户，审计组成员身份，并验证工作区权限仍然适当。使用 SCIM 预配通过身份提供方自动管理账户生命周期。[详情](#access-control)
+6. **定期审查用户账户和权限。** 移除非活动账户，审计组成员身份，并验证工作区权限仍然适当。使用 SCIM 预配通过身份提供方自动管理账户生命周期。[详情](#access-control)
 
 ### 工具、函数和扩展 {#tools-functions-and-extensions}
 
-7. **将工具和函数的创建权限限制给管理员，并在导入前审查所有代码。**默认情况下，只有管理员可以创建、导入和管理工具与函数。不要向不受信任的用户授予工作区权限。像审查在基础设施上运行的任何代码一样严格审查第三方工具。切勿在未先审查源代码的情况下导入工具。[详情](#tools-functions-and-pipelines)
+7. **将工具和函数的创建权限限制给管理员，并在导入前审查所有代码。** 默认情况下，只有管理员可以创建、导入和管理工具与函数。不要向不受信任的用户授予工作区权限。像审查在基础设施上运行的任何代码一样严格审查第三方工具。切勿在未先审查源代码的情况下导入工具。[详情](#tools-functions-and-pipelines)
 
-8. **禁用自动依赖项安装，并在不需要时禁用代码执行。**设置 `ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS=false`，防止工具在运行时拉取任意软件包。如果部署不需要聊天内代码执行，请完全禁用（`ENABLE_CODE_EXECUTION=false`、`ENABLE_CODE_INTERPRETER=false`）。如果需要，请使用 **Open Terminal**（容器隔离）隔离代码执行，避免使用旧版 `pyodide` 和 `jupyter` 引擎；`jupyter` 引擎可直接访问服务器端，绝不能在未保护 Jupyter 实例的情况下公开它。[详情](#dependency-installation)
+8. **禁用自动依赖项安装，并在不需要时禁用代码执行。** 设置 `ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS=false`，防止工具在运行时拉取任意软件包。如果部署不需要聊天内代码执行，请完全禁用（`ENABLE_CODE_EXECUTION=false`、`ENABLE_CODE_INTERPRETER=false`）。如果需要，请使用 **Open Terminal**（容器隔离）隔离代码执行，避免使用旧版 `pyodide` 和 `jupyter` 引擎；`jupyter` 引擎可直接访问服务器端，绝不能在未保护 Jupyter 实例的情况下公开它。[详情](#dependency-installation)
 
 ### 数据保护 {#data-protection}
 
-9. **限制数据共享、文件上传和 API 密钥访问。**设置最大文件大小、文件数量限制，并限制允许的文件扩展名。如果运维上不需要，请禁用社区共享（`ENABLE_COMMUNITY_SHARING=false`）和管理员批量导出（`ENABLE_ADMIN_EXPORT=false`）。将 API 密钥创建权限限制给管理员，并启用端点限制，以限定每个密钥可以访问的路由。[详情](#data-sharing-and-export)
+9. **限制数据共享、文件上传和 API 密钥访问。** 设置最大文件大小、文件数量限制，并限制允许的文件扩展名。如果运维上不需要，请禁用社区共享（`ENABLE_COMMUNITY_SHARING=false`）和管理员批量导出（`ENABLE_ADMIN_EXPORT=false`）。将 API 密钥创建权限限制给管理员，并启用端点限制，以限定每个密钥可以访问的路由。[详情](#data-sharing-and-export)
 
-10. **加密静态数据并定期备份。**对于 SQLite，使用加密文件系统。对于 PostgreSQL，使用磁盘级加密或透明数据加密。定期备份，将备份存储在独立的安全域中，并定期测试恢复流程。[详情](#sqlcipher)
+10. **加密静态数据并定期备份。** 对于 SQLite，使用加密文件系统。对于 PostgreSQL，使用磁盘级加密或透明数据加密。定期备份，将备份存储在独立的安全域中，并定期测试恢复流程。[详情](#sqlcipher)
 
 ### 出站网络控制 {#outbound-network-controls}
 
-11. **保持 SSRF 防护、出站 TLS 验证和网络限制启用。**不要启用本地网络内容获取。默认配置会阻止访问私有 IP 范围和云服务提供方元数据端点；请扩展阻止列表，纳入环境特定的内部域。不要禁用出站连接的证书验证。对于物理隔离环境，请启用离线模式，使 Open WebUI 停止发起自己的出站调用，并在网络层面隔离实例，以关闭不受其控制的连接。[详情](#ssrf-prevention)
+11. **保持 SSRF 防护、出站 TLS 验证和网络限制启用。** 不要启用本地网络内容获取。默认配置会阻止访问私有 IP 范围和云服务提供方元数据端点；请扩展阻止列表，纳入环境特定的内部域。不要禁用出站连接的证书验证。对于物理隔离环境，请启用离线模式，使 Open WebUI 停止发起自己的出站调用，并在网络层面隔离实例，以关闭不受其控制的连接。[详情](#ssrf-prevention)
 
 ### 供应链和变更管理 {#supply-chain-and-change-management}
 
-12. **使用官方容器镜像，或从源代码构建。**从 `ghcr.io/open-webui/open-webui` 或 Docker Hub 上的 `openwebui/open-webui` 拉取镜像。要完全控制供应链，请使用提供的 Dockerfile 直接从[源代码](https://github.com/open-webui/open-webui)构建。不要使用非官方或第三方镜像。[详情](#container-hardening)
+12. **使用官方容器镜像，或从源代码构建。** 从 `ghcr.io/open-webui/open-webui` 或 Docker Hub 上的 `openwebui/open-webui` 拉取镜像。要完全控制供应链，请使用提供的 Dockerfile 直接从[源代码](https://github.com/open-webui/open-webui)构建。不要使用非官方或第三方镜像。[详情](#container-hardening)
 
-13. **固定到特定发布版本，并在部署前验证更新。**使用带标签的发布版本，而不是 `:main` 或 `:latest`。升级前查看更新日志。在推广到生产环境之前，先在预发布环境验证新版本，并保留回滚能力。不要自动更新生产部署。[详情](#keeping-open-webui-updated)
+13. **固定到特定发布版本，并在部署前验证更新。** 使用带标签的发布版本，而不是 `:main` 或 `:latest`。升级前查看更新日志。在推广到生产环境之前，先在预发布环境验证新版本，并保留回滚能力。不要自动更新生产部署。[详情](#keeping-open-webui-updated)
 
 ### 容器和基础设施 {#container-and-infrastructure}
 
-14. **以非 root 用户和最小权限在分段网络上运行。**使用非 root UID/GID，尽可能使用只读文件系统挂载，移除所有不必要的 Linux 能力，并设置 `--security-opt=no-new-privileges`。对数据目录应用限制性权限（例如 `0700`）。在独立网段中使用具有强凭据的 PostgreSQL，不要使其可从公共互联网访问。[详情](#non-root-execution)
+14. **以非 root 用户和最小权限在分段网络上运行。** 使用非 root UID/GID，尽可能使用只读文件系统挂载，移除所有不必要的 Linux 能力，并设置 `--security-opt=no-new-privileges`。对数据目录应用限制性权限（例如 `0700`）。在独立网段中使用具有强凭据的 PostgreSQL，不要使其可从公共互联网访问。[详情](#non-root-execution)
 
 ### 可观测性和事件响应 {#observability-and-incident-response}
 
-15. **启用 METADATA 或更高级别的审计日志，并转发到 SIEM。**始终审计身份验证端点。配置保留策略，并将日志转发到组织的日志聚合基础设施。使用 JSON 日志格式，并在支持时启用 OpenTelemetry 进行分布式追踪。[详情](#audit-logging)
+15. **启用 METADATA 或更高级别的审计日志，并转发到 SIEM。** 始终审计身份验证端点。配置保留策略，并将日志转发到组织的日志聚合基础设施。使用 JSON 日志格式，并在支持时启用 OpenTelemetry 进行分布式追踪。[详情](#audit-logging)
 
-16. **监控异常情况。**跟踪 CPU、内存、网络和磁盘使用情况。与告警基础设施集成，尽早发现异常计算资源使用、出站网络活动或存储消耗。[详情](#observability)
+16. **监控异常情况。** 跟踪 CPU、内存、网络和磁盘使用情况。与告警基础设施集成，尽早发现异常计算资源使用、出站网络活动或存储消耗。[详情](#observability)
 
-17. **维护事件响应计划。**针对账户泄露、未经授权访问和异常资源消耗制定处理流程。了解如何禁用用户账户、让用户退出所有设备、重置用户的双因素登录验证、轮换密钥和审查审计日志。
+17. **维护事件响应计划。** 针对账户泄露、未经授权访问和异常资源消耗制定处理流程。了解如何禁用用户账户、让用户退出所有设备、重置用户的双因素登录验证、轮换密钥和审查审计日志。

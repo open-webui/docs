@@ -64,7 +64,7 @@ mail: jdoe@example.org
 userPassword: {PLAIN}password123
 ```
 
-**密码说明：**为简化此测试环境，`userPassword` 字段使用纯文本值。在生产环境中，应始终使用哈希密码。可以使用 `slappasswd` 或 `openssl passwd` 生成哈希密码。例如：
+**密码说明：** 为简化此测试环境，`userPassword` 字段使用纯文本值。在生产环境中，应始终使用哈希密码。可以使用 `slappasswd` 或 `openssl passwd` 生成哈希密码。例如：
 
 ```bash
 
@@ -210,20 +210,20 @@ ERROR | open_webui.routers.auths:ldap_auth:447 - LDAP authentication error: port
 ERROR | LDAP authentication error: ("('socket ssl wrapping error: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1016)',)",) - {}
 ```
 
-**原因：**这是 TLS 握手失败。客户端（Open WebUI）正在尝试发起 TLS 连接，但服务器（OpenLDAP）未配置 TLS，或期望使用不同的协议。
+**原因：** 这是 TLS 握手失败。客户端（Open WebUI）正在尝试发起 TLS 连接，但服务器（OpenLDAP）未配置 TLS，或期望使用不同的协议。
 
 **解决方法：**
--   **如果不打算使用 TLS：**设置 `LDAP_USE_TLS="false"` 并连接到标准纯文本端口 `389`。
--   **如果打算使用 LDAPS：**确保 LDAP 服务器已配置 TLS 并监听端口 `636`。设置 `LDAP_SERVER_PORT="636"` 和 `LDAP_USE_TLS="true"`。
+-   **如果不打算使用 TLS：** 设置 `LDAP_USE_TLS="false"` 并连接到标准纯文本端口 `389`。
+-   **如果打算使用 LDAPS：** 确保 LDAP 服务器已配置 TLS 并监听端口 `636`。设置 `LDAP_SERVER_PORT="636"` 和 `LDAP_USE_TLS="true"`。
 -   **不支持 StartTLS。**`LDAP_USE_TLS` 仅打开隐式 TLS 连接，因此对端口 `389` 上的纯文本监听器使用 `"true"` 会失败。请在 `636` 上使用 LDAPS，或在 `389` 上使用纯文本。
 
 ### `Failed to configure TLS for LDAP connection.` {#failed-to-configure-tls}
 
-**原因：**Open WebUI 无法为 LDAP 连接构建 TLS 设置，因此登录会在联系 LDAP 服务器之前停止。一个常见原因是**证书路径**（[`LDAP_CA_CERT_FILE`](/reference/env-configuration#ldap_ca_cert_file)）指向的文件在 Open WebUI 容器内不存在。此时服务器日志会显示 `TLS configuration error: invalid CA public key file`。
+**原因：** Open WebUI 无法为 LDAP 连接构建 TLS 设置，因此登录会在联系 LDAP 服务器之前停止。一个常见原因是**证书路径**（[`LDAP_CA_CERT_FILE`](/reference/env-configuration#ldap_ca_cert_file)）指向的文件在 Open WebUI 容器内不存在。此时服务器日志会显示 `TLS configuration error: invalid CA public key file`。
 
 **解决方法：**
--   **如果使用自定义 CA：**将 CA 证书文件挂载到容器中，并将**证书路径**设置为该文件在容器内的路径，而不是其在主机上的路径。
--   **如果不需要自定义 CA：**清空**设置 > 身份验证**中 **LDAP** 部分的**证书路径**。
+-   **如果使用自定义 CA：** 将 CA 证书文件挂载到容器中，并将**证书路径**设置为该文件在容器内的路径，而不是其在主机上的路径。
+-   **如果不需要自定义 CA：** 清空**设置 > 身份验证**中 **LDAP** 部分的**证书路径**。
 
 ### `err=49 text=`（凭据无效） {#err49-text-invalid-credentials}
 
@@ -231,18 +231,18 @@ ERROR | LDAP authentication error: ("('socket ssl wrapping error: [SSL: UNEXPECT
 openldap | ... conn=1001 op=0 RESULT tag=97 err=49 text=
 ```
 
-**原因：**LDAP 服务器拒绝了绑定尝试，因为可分辨名称（DN）或密码不正确。这发生在第二次绑定尝试期间，此时 Open WebUI 尝试使用用户提供的凭据进行身份验证。
+**原因：** LDAP 服务器拒绝了绑定尝试，因为可分辨名称（DN）或密码不正确。这发生在第二次绑定尝试期间，此时 Open WebUI 尝试使用用户提供的凭据进行身份验证。
 
 **解决方法：**
-1. **验证密码：**确保使用正确的纯文本密码。服务器期望的是 LDIF 文件中的 `userPassword` 值。如果该值是哈希，则必须提供原始的纯文本密码。
-2. **检查用户 DN：**用于绑定的 DN（`uid=jdoe,ou=users,dc=example,dc=org`）必须正确。
-3. **使用 `ldapwhoami` 测试：**直接针对 LDAP 服务器验证凭据，以判断问题是否与 Open WebUI 无关。
+1. **验证密码：** 确保使用正确的纯文本密码。服务器期望的是 LDIF 文件中的 `userPassword` 值。如果该值是哈希，则必须提供原始的纯文本密码。
+2. **检查用户 DN：** 用于绑定的 DN（`uid=jdoe,ou=users,dc=example,dc=org`）必须正确。
+3. **使用 `ldapwhoami` 测试：** 直接针对 LDAP 服务器验证凭据，以判断问题是否与 Open WebUI 无关。
     ```bash
     ldapwhoami -x -H ldap://localhost:389 \
       -D "uid=jdoe,ou=users,dc=example,dc=org" -w "password123"
     ```
     如果此命令失败并显示 `ldap_bind: Invalid credentials (49)`，则问题在于凭据或 LDAP 服务器的密码配置，而不是 Open WebUI。
-4. **重置密码：**如果不知道密码，请使用 `ldapmodify` 或 `ldappasswd` 重置。初始测试时，通常最简单的方法是使用 `{PLAIN}` 密码，然后切换到 `{SSHA}` 等安全哈希。
+4. **重置密码：** 如果不知道密码，请使用 `ldapmodify` 或 `ldappasswd` 重置。初始测试时，通常最简单的方法是使用 `{PLAIN}` 密码，然后切换到 `{SSHA}` 等安全哈希。
 
     **更改密码的 LDIF 示例：**
     ```ldif title="change_password.ldif"

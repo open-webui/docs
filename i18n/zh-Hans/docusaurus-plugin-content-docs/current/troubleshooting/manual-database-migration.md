@@ -54,7 +54,7 @@ Open WebUI 处于活动状态时不能运行数据库迁移。尝试手动迁移
 ### 备份数据库 {#backup-your-database}
 
 <Tabs groupId="database-type">
-  <TabItem value="sqlite" label="SQLite (Default)" default>
+  <TabItem value="sqlite" label="SQLite（默认）" default>
     ```bash title="Terminal"
     # 先查找数据库位置
     docker inspect open-webui | grep -A 5 Mounts
@@ -72,7 +72,7 @@ Open WebUI 处于活动状态时不能运行数据库迁移。尝试手动迁移
 
 ### 验证备份完整性 {#verify-backup-integrity}
 
-**关键：**继续操作前，测试备份是否可读取。
+**关键：** 继续操作前，测试备份是否可读取。
 
 <Tabs groupId="database-type">
   <TabItem value="sqlite" label="SQLite" default>
@@ -130,7 +130,7 @@ Open WebUI 处于活动状态时不能运行数据库迁移。尝试手动迁移
     Open WebUI 镜像不包含 `sqlite3` 命令。在容器内，本页的 SQLite 命令使用 Python 内置的 SQLite shell，即 `python3 -m sqlite3`。它可以运行 SQL 语句，但不支持 `.tables` 或 `.schema` 等点命令，并以 Python 元组形式打印每一行。
     :::
   </TabItem>
-  <TabItem value="local" label="Local Install">
+  <TabItem value="local" label="本地安装">
     ```bash title="Terminal"
     # 进入 Open WebUI 安装目录
     cd /path/to/open-webui/backend/open_webui
@@ -189,7 +189,7 @@ echo "WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:0:10}..."
 ```
 
   </TabItem>
-  <TabItem value="local" label="Local Install">
+  <TabItem value="local" label="本地安装">
 
 ```bash title="Terminal - Set Environment Variables (Local)"
 # 必需：数据库 URL
@@ -316,7 +316,7 @@ INFO  [alembic.runtime.migration] Running upgrade abc123 -> def456, add_new_colu
 ```
 
 :::note 关于“Will assume non-transactional DDL”
-对于 SQLite，这是**普通的信息性消息**，不是错误。SQLite 不支持回滚架构更改，因此迁移在没有事务保护的情况下运行。
+对于 SQLite，这是**普通的信息性消息**，不是错误。SQLite 不支持回滚 schema 更改，因此迁移在没有事务保护的情况下运行。
 
 如果进程在此消息后看似卡住，请等待 2–3 分钟；某些迁移需要时间，尤其是：
 - 为大型表添加索引的迁移（100 万行以上：1–5 分钟）
@@ -346,7 +346,7 @@ alembic upgrade <revision>
 
 只要仍存在由应用发布的消息，降级越过 [Apps](/features/channels/apps) 迁移（`c92da83b017f`）时就会以 `Export/remove app messages before downgrading apps` 停止。这些消息删除后，降级会移除应用表和每个应用频道成员关系。
 
-降级越过为 [SCIM](/features/authentication-access/auth/scim#integration-with-sso) 用户添加登录记录的迁移（`0bd252b206fb`）时，会保留该迁移添加的记录，因为这些账户在升级后可能已设置密码或双因素登录。
+降级越过为 [SCIM](/features/authentication-access/auth/scim#integration-with-sso) 用户添加登录记录的迁移（`0bd252b206fb`）时，会保留该迁移添加的记录，因为这些账户在升级后可能已设置密码或双重验证登录。
 
 ```bash title="Terminal - Downgrade Migrations"
 # 降级一个版本
@@ -400,7 +400,7 @@ python3 -m sqlite3 /app/backend/data/webui.db "SELECT COUNT(*) FROM user;"
     # 访问 http://localhost:8080，验证登录页面是否加载
     ```
   </TabItem>
-  <TabItem value="local" label="Local Install">
+  <TabItem value="local" label="本地安装">
     ```bash title="Terminal"
     # 启动 Open WebUI
     open-webui serve
@@ -428,7 +428,7 @@ INFO:     [main] Open WebUI starting on http://0.0.0.0:8080
 
 ### “No such table”错误 {#no-such-table-errors}
 
-**症状：**Open WebUI 启动时崩溃，并显示类似以下错误：
+**症状：** Open WebUI 启动时崩溃，并显示类似以下错误：
 
 ```
 sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: access_grant
@@ -436,7 +436,7 @@ sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: acces
 
 或者引用其他缺失表的类似错误（例如 `message`、`channel`）。
 
-**原因：**一个或多个 Alembic 迁移未成功应用。可能发生在以下情况下：
+**原因：** 一个或多个 Alembic 迁移未成功应用。可能发生在以下情况下：
 
 - 自动升级期间迁移失败（Open WebUI 记录 traceback 并中止启动，导致容器循环重启）
 - 迁移运行期间升级进程被中断
@@ -462,16 +462,16 @@ alembic upgrade head
 
 ### “Duplicate Emails”迁移失败 {#duplicate-emails-migration-failure}
 
-**症状：**升级停止并显示：
+**症状：** 升级停止并显示：
 
 ```
 RuntimeError: Cannot add unique normalized user email index because duplicate emails exist:
 someone@example.com (x2). Merge or remove the duplicate users and rerun migrations.
 ```
 
-**原因：**Open WebUI 现在通过 `user` 表中小写 `email` 列上的唯一索引，强制每个电子邮件地址（不区分大小写）只能对应一个账户。旧版本没有此限制，因此实例中可能存在 `Someone@Example.com` 和 `someone@example.com` 两个独立账户，通常由混合使用多种登录方式造成。迁移不会替你选择保留哪一个，而是拒绝运行并列出涉及的每个地址。
+**原因：** Open WebUI 现在通过 `user` 表中小写 `email` 列上的唯一索引，强制每个电子邮件地址（不区分大小写）只能对应一个账户。旧版本没有此限制，因此实例中可能存在 `Someone@Example.com` 和 `someone@example.com` 两个独立账户，通常由混合使用多种登录方式造成。迁移不会替你选择保留哪一个，而是拒绝运行并列出涉及的每个地址。
 
-**解决方法：**针对列出的每个地址，决定要保留哪个账户，然后在删除其他账户之前，将需要保留的内容转移到保留账户。
+**解决方法：** 针对列出的每个地址，决定要保留哪个账户，然后在删除其他账户之前，将需要保留的内容转移到保留账户。
 
 1. 列出受影响的账户，以便区分它们：
 
@@ -494,11 +494,11 @@ someone@example.com (x2). Merge or remove the duplicate users and rerun migratio
 
 4. 重新运行升级。
 
-不能保留已经清空的重复账户：索引覆盖所有 `email` 不为 null 的行，因此每个地址只保留一个账户之前，迁移会一直失败。
+不能保留已经清空的重复账户：索引覆盖所有 `email` 不为 null 的行，因此迁移会一直失败，直到每个地址只剩一个账户。
 
 ### “Table Already Exists”错误 {#table-already-exists-errors}
 
-**症状：**运行 `alembic upgrade head` 失败并显示：
+**症状：** 运行 `alembic upgrade head` 失败并显示：
 
 ```
 sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) table chat_message already exists
@@ -506,10 +506,10 @@ sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) table chat_message a
 
 或者其他表的类似错误（例如 `access_grant`）。
 
-**原因：**先前的迁移**只完成了一部分**：表已在数据库中创建，但 Alembic 的版本跟踪未更新（通常是因为迁移在创建表后的数据回填步骤中被中断）。Alembic 仍认为该迁移尚未应用，因此尝试再次创建表。
+**原因：** 先前的迁移**只完成了一部分**：表已在数据库中创建，但 Alembic 的版本跟踪未更新（通常是因为迁移在创建表后的数据回填步骤中被中断）。Alembic 仍认为该迁移尚未应用，因此尝试再次创建表。
 
 :::tip 迁移具有幂等性
-随附的 Alembic 迁移会检查实时架构，并**跳过已经存在的表、索引和列**，还会为旧版 Peewee 时代的表添加缺失的主键。许多架构已部分应用的升级可以直接通过 `alembic upgrade head` 顺利完成。下面的恢复步骤仍适用于以其他方式修改过的数据库。
+随附的 Alembic 迁移会检查实时 schema，并**跳过已经存在的表、索引和列**，还会为旧版 Peewee 时代的表添加缺失的主键。许多 schema 已部分应用的升级可以直接通过 `alembic upgrade head` 顺利完成。下面的恢复步骤仍适用于以其他方式修改过的数据库。
 :::
 
 **诊断：**
@@ -595,9 +595,9 @@ alembic upgrade head
 
 ### 跨大版本升级后出现多个失败 {#multiple-failures-after-a-major-version-jump}
 
-**症状：**跨多个版本升级后（例如 0.7.x → 0.8.x），Open WebUI 启动时因“no such column”错误崩溃（例如 `no such column: user.scim`）。运行 `alembic upgrade head` 时，在*更早的*迁移上因“duplicate column”或“already exists”错误失败。修复该错误后，*下一个*迁移又出现另一个错误，依此类推。
+**症状：** 跨多个版本升级后（例如 0.7.x → 0.8.x），Open WebUI 启动时因“no such column”错误崩溃（例如 `no such column: user.scim`）。运行 `alembic upgrade head` 时，在*更早的*迁移上因“duplicate column”或“already exists”错误失败。修复该错误后，*下一个*迁移又出现另一个错误，依此类推。
 
-**原因：**跨大版本升级后 Open WebUI 启动时，会尝试按顺序运行所有待处理迁移。如果链中的任何一个迁移中途失败（常见原因：SQLite `NOT NULL` 约束没有默认值、进程中断、大型回填达到内存限制），部分架构更改会保留下来（因为 SQLite 迁移不是事务性的），但 `alembic_version` 不会前进。之后每次启动都会重试同一个失败的迁移，在已经应用的部分上崩溃，永远无法执行后续迁移。结果数据库架构变得拼凑不一：早期迁移的部分更改已应用，后期迁移则完全未应用。
+**原因：** 跨大版本升级后 Open WebUI 启动时，会尝试按顺序运行所有待处理迁移。如果链中的任何一个迁移中途失败（常见原因：SQLite `NOT NULL` 约束没有默认值、进程中断、大型回填达到内存限制），部分 schema 更改会保留下来（因为 SQLite 迁移不是事务性的），但 `alembic_version` 不会前进。之后每次启动都会重试同一个失败的迁移，在已经应用的部分上崩溃，永远无法执行后续迁移。结果数据库 schema 变得拼凑不一：早期迁移的部分更改已应用，后期迁移则完全未应用。
 
 **诊断：**
 
@@ -653,13 +653,13 @@ alembic upgrade <next_revision>
 
 重复操作，直到到达 head。
 
-:::info 何时在这里设置版本标记是安全的？
-确认该迁移的架构更改已存在于数据库中后，设置版本标记才是安全的；“already exists”或“duplicate column”错误本身就确认了这一点。这不同于盲目运行 `alembic stamp head`，后者会跳过*所有*待处理迁移，无论它们是否已经应用。
+:::info 何时设置版本标记才是安全的？
+确认该迁移的 schema 更改已存在于数据库中后，设置版本标记才是安全的；“already exists”或“duplicate column”错误本身就确认了这一点。这不同于盲目运行 `alembic stamp head`，后者会跳过*所有*待处理迁移，无论它们是否已经应用。
 :::
 
 **特殊情况：包含数据回填的迁移：**
 
-某些迁移不仅更改架构，还会将数据从旧表复制到新表（例如 `chat_message` 迁移从 `chat` 表的 JSON 列回填）。如果此类迁移的*表创建*成功，但*回填*被中断：
+某些迁移不仅更改 schema，还会将数据从旧表复制到新表（例如 `chat_message` 迁移从 `chat` 表的 JSON 列回填）。如果此类迁移的*表创建*成功，但*回填*被中断：
 
 ```bash title="Terminal - Check if Backfill Completed"
 # 检查表中是否有数据
@@ -695,14 +695,14 @@ docker logs -f open-webui
 ```
 
 :::warning 看到意外错误时停止
-设置版本标记并继续的方法只适用于“already exists”和“duplicate column”错误，这些错误确认该迁移的架构更改已在数据库中。如果迁移因*其他*错误失败（例如数据类型不匹配、外键约束违反或与架构冲突无关的 Python traceback），**不要**设置版本标记跳过。请在 GitHub issue 或 Discord 上发布完整错误。
+设置版本标记并继续的方法只适用于“already exists”和“duplicate column”错误，这些错误确认该迁移的 schema 更改已在数据库中。如果迁移因*其他*错误失败（例如数据类型不匹配、外键约束违反或与 schema 冲突无关的 Python traceback），**不要**设置版本标记跳过。请在 GitHub issue 或 Discord 上发布完整错误。
 :::
 
 ### “Required environment variable not found”（未找到必需的环境变量） {#required-environment-variable-not-found}
 
-**原因：**缺少 `WEBUI_SECRET_KEY` 环境变量。
+**原因：** 缺少 `WEBUI_SECRET_KEY` 环境变量。
 
-**解决方案：**按照[步骤 2：设置必需的环境变量](#set-required-environment-variables)中的说明设置 `WEBUI_SECRET_KEY` 环境变量，然后重试 Alembic 命令。
+**解决方案：** 按照[步骤 2：设置必需的环境变量](#set-required-environment-variables)中的说明设置 `WEBUI_SECRET_KEY` 环境变量，然后重试 Alembic 命令。
 
 :::warning 发生原因
 Open WebUI 的 `env.py` 文件会导入模型，模型会导入 `open_webui.env`，后者验证 `WEBUI_SECRET_KEY` 是否存在。如果没有该变量，Python 会在 Alembic 连接数据库之前崩溃。
@@ -710,7 +710,7 @@ Open WebUI 的 `env.py` 文件会导入模型，模型会导入 `open_webui.env`
 
 ### “No config file 'alembic.ini' found”（未找到配置文件 alembic.ini） {#no-config-file-alembicini-found}
 
-**原因：**当前目录不正确。
+**原因：** 当前目录不正确。
 
 **解决方案：**
 
@@ -731,7 +731,7 @@ ls -la alembic.ini
 
 ### “Target database is not up to date”（目标数据库不是最新状态） {#target-database-is-not-up-to-date}
 
-**原因：**数据库版本与预期架构不匹配。
+**原因：** 数据库版本与预期 schema 不匹配。
 
 **诊断：**
 
@@ -748,21 +748,21 @@ alembic heads
 **解决方案取决于诊断结果：**
 
 <Tabs>
-  <TabItem value="pending" label="Pending Migrations" default>
+  <TabItem value="pending" label="待处理迁移" default>
     **场景：**`alembic current` 显示的版本早于 `alembic heads`
 
-    **解决方法：**只需应用待处理迁移。
+    **解决方法：** 只需应用待处理迁移。
 
     ```bash title="Terminal"
     alembic upgrade head
     ```
   </TabItem>
-  <TabItem value="mismatch" label="Schema Mismatch">
+  <TabItem value="mismatch" label="schema 不匹配">
     **场景：**`alembic current` 显示正确版本，但仍然看到错误
 
-    **原因：**有人未通过迁移而手动修改了数据库架构，或者先前的迁移只完成了一部分。
+    **原因：** 有人未通过迁移而手动修改了数据库 schema，或者先前的迁移只完成了一部分。
 
-    **解决方法：**从备份恢复；数据库已损坏。
+    **解决方法：** 从备份恢复；数据库已损坏。
 
     ```bash title="Terminal"
     # 停止所有服务
@@ -775,10 +775,10 @@ alembic heads
     alembic upgrade head
     ```
   </TabItem>
-  <TabItem value="fresh" label="Fresh Database">
-    **场景：**需要初始架构的新数据库
+  <TabItem value="fresh" label="全新数据库">
+    **场景：** 需要初始 schema 的新数据库
 
-    **解决方法：**从头运行迁移。
+    **解决方法：** 从头运行迁移。
 
     ```bash title="Terminal"
     alembic upgrade head
@@ -789,13 +789,13 @@ alembic heads
 :::danger 切勿使用“alembic stamp head”修复
 你可能会看到运行 `alembic stamp head` 来“修复”版本不匹配的建议。**这很危险。**
 
-`alembic stamp head` 告诉 Alembic“假设*所有*迁移都已应用”，但不实际运行任何迁移。这会造成永久性的数据库损坏：Alembic 认为架构已是最新，但事实并非如此。
+`alembic stamp head` 告诉 Alembic“假设*所有*迁移都已应用”，但不实际运行任何迁移。这会造成永久性的数据库损坏：Alembic 认为 schema 已是最新，但事实并非如此。
 
 **仅在以下情况下，`alembic stamp <specific_revision>` 才是安全的：**
 
-- 已确认该迁移的架构更改存在于数据库中（例如“already exists”或“duplicate column”错误可以证明）；请参阅[跨大版本升级后出现多个失败](#multiple-failures-after-a-major-version-jump)
+- 已确认该迁移的 schema 更改存在于数据库中（例如“already exists”或“duplicate column”错误可以证明）；请参阅[跨大版本升级后出现多个失败](#multiple-failures-after-a-major-version-jump)
 - 已使用 `create_all()` 手动创建所有表，需要将其标记为已迁移
-- 你是开发人员，正在初始化与当前架构匹配的全新数据库
+- 你是开发人员，正在初始化与当前 schema 匹配的全新数据库
 - 从另一个系统导入了数据库备份，需要将其标记为正确修订版本
 - 已通过原始 SQL 手动应用迁移，需要更新版本跟踪
 
@@ -804,17 +804,17 @@ alembic heads
 
 ### 在“Will assume non-transactional DDL”后进程卡住 {#process-hangs-after-will-assume-non-transactional-ddl}
 
-**理解该消息：**这**不是错误**，而是信息性消息。SQLite 不支持事务性 DDL，因此 Alembic 提醒迁移无法自动回滚。
+**理解该消息：** 这**不是错误**，而是信息性消息。SQLite 不支持事务性 DDL，因此 Alembic 提醒迁移无法自动回滚。
 
 **如果确实卡住：**
 
 <Tabs>
-  <TabItem value="wait" label="Wait First" default>
+  <TabItem value="wait" label="先等待" default>
     某些迁移（尤其是添加索引或修改大型表的迁移）需要数分钟。
 
-    **操作：**等待 3–5 分钟，再判断是否卡住。
+    **操作：** 等待 3–5 分钟，再判断是否卡住。
   </TabItem>
-  <TabItem value="lock" label="Check Database Lock">
+  <TabItem value="lock" label="检查数据库锁">
     另一个进程可能锁定了数据库。
 
     ```bash title="Terminal - Check for Locks"
@@ -831,7 +831,7 @@ alembic heads
     alembic upgrade head
     ```
   </TabItem>
-  <TabItem value="corrupt" label="Database Corruption">
+  <TabItem value="corrupt" label="数据库损坏">
     如果数据库已损坏，迁移会卡住。
 
     ```bash title="Terminal - Check Integrity"
@@ -844,10 +844,10 @@ alembic heads
 
 ### Autogenerate 检测到已删除的表 {#autogenerate-detects-removed-tables}
 
-**症状：**运行 `alembic revision --autogenerate` 后，它试图删除现有表。
+**症状：** 运行 `alembic revision --autogenerate` 后，它试图删除现有表。
 
 :::warning 不要运行 Autogenerate
-**普通用户绝不应运行 `alembic revision --autogenerate`。**此命令供开发人员创建新迁移文件，而不是用于应用现有迁移。
+**普通用户绝不应运行 `alembic revision --autogenerate`。** 此命令供开发人员创建新迁移文件，而不是用于应用现有迁移。
 
 需要运行的命令是 `alembic upgrade head`（不带 `revision`，不带 `--autogenerate`）。
 :::
@@ -865,7 +865,7 @@ rm /app/backend/open_webui/migrations/versions/<newest_timestamp>_*.py
 git checkout /app/backend/open_webui/migrations/  # 如果使用 git
 ```
 
-**技术背景：**出现“autogenerate detects removed tables”问题，是因为 Open WebUI 的 Alembic 元数据配置没有导入所有模型定义。这会导致 autogenerate 与不完整的元数据进行比较，误以为应删除表。这是开发人员层面的问题，不影响运行 `alembic upgrade` 的用户。
+**技术背景：** 出现“autogenerate detects removed tables”问题，是因为 Open WebUI 的 Alembic 元数据配置没有导入所有模型定义。这会导致 autogenerate 与不完整的元数据进行比较，误以为应删除表。这是开发人员层面的问题，不影响运行 `alembic upgrade` 的用户。
 
 ### PostgreSQL 外键错误 {#postgresql-foreign-key-errors}
 
@@ -873,9 +873,9 @@ git checkout /app/backend/open_webui/migrations/  # 如果使用 git
 此故障排除仅适用于 PostgreSQL 数据库。SQLite 对外键的处理方式不同。
 :::
 
-**症状：**出现 `psycopg2.errors.InvalidForeignKey: there is no unique constraint matching given keys for referenced table "user"` 等错误
+**症状：** 出现 `psycopg2.errors.InvalidForeignKey: there is no unique constraint matching given keys for referenced table "user"` 等错误
 
-**原因：**PostgreSQL 需要显式主键约束，而旧架构版本中缺少这些约束。
+**原因：** PostgreSQL 需要显式主键约束，而旧 schema 版本中缺少这些约束。
 
 **PostgreSQL 的解决方案：**
 
@@ -890,15 +890,15 @@ ALTER TABLE public."user" ADD CONSTRAINT user_pk PRIMARY KEY (id);
 \d+ public."user"
 ```
 
-**注意：**`public.` 架构前缀和带引号的 `"user"` 标识符是 PostgreSQL 专用语法。此 SQL 在 SQLite 或 MySQL 上无法运行。
+**注意：**`public.` schema 前缀和带引号的 `"user"` 标识符是 PostgreSQL 专用语法。此 SQL 在 SQLite 或 MySQL 上无法运行。
 
 ### 重复列错误 {#duplicate-column-errors}
 
 :::danger 严重问题
-重复列错误表明架构损坏，通常由迁移失败或手动修改数据库造成。这需要谨慎地手动干预。
+重复列错误表明 schema 损坏，通常由迁移失败或手动修改数据库造成。这需要谨慎地手动干预。
 :::
 
-**症状：**迁移失败并显示类似以下错误：
+**症状：** 迁移失败并显示类似以下错误：
 
 ```
 sqlite3.OperationalError: duplicate column name: message.reply_to_id
@@ -1019,7 +1019,7 @@ EOF
 
 ### Peewee 到 Alembic 的过渡问题 {#peewee-to-alembic-transition-issues}
 
-**背景：**旧版 Open WebUI（0.4.x 之前）使用 Peewee 迁移。当前版本使用 Alembic。
+**背景：** 旧版 Open WebUI（0.4.x 之前）使用 Peewee 迁移。当前版本使用 Alembic。
 
 **症状：**
 
@@ -1045,7 +1045,7 @@ alembic upgrade head
 ```
 
 :::tip
-如果从非常旧的 Open WebUI 版本（< 0.3.x）升级，请考虑全新安装后导出/导入数据，而不是尝试跨多个大版本变更迁移数据库架构。
+如果从非常旧的 Open WebUI 版本（< 0.3.x）升级，请考虑全新安装后导出/导入数据，而不是尝试跨多个大版本变更迁移数据库 schema。
 :::
 
 ## 高级操作 {#advanced-operations}
@@ -1053,13 +1053,13 @@ alembic upgrade head
 ### 生产与多服务器部署 {#production-and-multi-server-deployments}
 
 :::warning 滚动更新可能导致失败
-在多服务器部署中，如果新代码需要尚未应用的架构更改，或者旧代码与新架构不兼容，滚动更新期间同时运行不同代码版本会导致错误。
+在多服务器部署中，如果新代码需要尚未应用的 schema 更改，或者旧代码与新 schema 不兼容，滚动更新期间同时运行不同代码版本会导致错误。
 :::
 
 **推荐的部署策略：**
 
 <Tabs>
-  <TabItem value="separate-job" label="Separate Migration Job" default>
+  <TabItem value="separate-job" label="独立迁移任务" default>
 
 在部署新应用代码之前，将迁移作为一次性任务运行：
 
@@ -1074,10 +1074,10 @@ kubectl wait --for=condition=complete job/openwebui-migration
 kubectl rollout restart deployment/openwebui
 ```
 
-这可确保在任何新代码运行之前更新架构。
+这可确保在任何新代码运行之前更新 schema。
 
   </TabItem>
-  <TabItem value="maintenance" label="Maintenance Window">
+  <TabItem value="maintenance" label="维护窗口">
 
 迁移期间让应用离线：
 
@@ -1097,7 +1097,7 @@ docker compose up -d
 这是最简单的方法，但需要停机。
 
   </TabItem>
-  <TabItem value="blue-green" label="Blue-Green Deployment">
+  <TabItem value="blue-green" label="蓝绿部署">
 
 维护两个完全相同的环境，并在迁移后切换流量：
 
@@ -1116,7 +1116,7 @@ docker compose up -d
 
 ### 生成 SQL 而不应用 {#generate-sql-without-applying}
 
-要查看 SQL 更改而不接触真实数据库，请在副本上运行升级，并比较升级前后的架构差异。升级输出会列出它运行的每个迁移，差异会以 SQL 形式显示产生的架构更改。
+要查看 SQL 更改而不接触真实数据库，请在副本上运行升级，并比较升级前后的 schema 差异。升级输出会列出它运行的每个迁移，差异会以 SQL 形式显示产生的 schema 更改。
 
 <Tabs groupId="database-type">
   <TabItem value="sqlite" label="SQLite" default>
@@ -1188,7 +1188,7 @@ SQLite 迁移是**非事务性的**。如果迁移中途失败，数据库会处
 
 **部分迁移的症状：**
 
-- 某些表存在，其他表与预期架构不匹配
+- 某些表存在，其他表与预期 schema 不匹配
 - 外键约束违反
 - 缺少迁移本应添加的列
 - 应用出现有关缺失数据库字段的错误
@@ -1212,7 +1212,7 @@ docker logs open-webui > migration-failure-logs.txt
 ```
 
 :::warning 不要使用“stamp”跳过未完成的迁移
-如果迁移的架构更改实际*未*应用，不要使用 `alembic stamp` 将其标记为完成。如果迁移因“already exists”或“duplicate column”*以外*的错误失败，说明架构更改确实缺失，设置版本标记跳过会使数据库处于损坏状态。何时*适合*设置版本标记，请参阅[跨大版本升级后出现多个失败](#multiple-failures-after-a-major-version-jump)。
+如果迁移的 schema 更改实际*未*应用，不要使用 `alembic stamp` 将其标记为完成。如果迁移因“already exists”或“duplicate column”*以外*的错误失败，说明 schema 更改确实缺失，设置版本标记跳过会使数据库处于损坏状态。何时*适合*设置版本标记，请参阅[跨大版本升级后出现多个失败](#multiple-failures-after-a-major-version-jump)。
 :::
 
 ### 验证数据库完整性 {#validate-database-integrity}

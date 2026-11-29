@@ -169,15 +169,15 @@ Docker：[http://localhost:3000](http://localhost:3000)。Python 和桌面应用
 
 首个界面会显示 **开始使用 Open WebUI（Get started with Open WebUI）**，并提供 **创建管理员账户（Create Admin Account）** 选项。第一个账户就是管理员：它可管理用户和所有实例级设置。包括此登录信息在内的所有数据都保存在你自己的卷中。
 
-管理员账户创建后，注册功能会自动关闭。若要允许其他人加入，请在你的头像 > **设置 > 身份验证（Settings > Authentication）**（管理员部分）下开启 **新用户注册（New Sign Ups）**；新账户随后会处于 **待批准（Pending）** 状态，直到你在管理员面板中批准。请记下管理员密码：丢失后你将无法访问实例设置，请参阅[重置管理员密码](/troubleshooting/password-reset)。
+管理员账户创建后，注册功能会自动关闭。若要允许其他人加入，请在你的头像 > **设置 > 身份验证（Settings > Authentication）**（管理员区域）下开启 **新用户注册（New Sign Ups）**；新账户随后会处于 **待批准（Pending）** 状态，直到你在管理员面板中批准。请记下管理员密码：丢失后你将无法访问实例设置，请参阅[重置管理员密码](/troubleshooting/password-reset)。
 
 :::note 两个设置区域
-你的头像 > **设置（Settings）** 中的个人设置仅属于你（主题、语言）。其中的 **管理员（Admin）** 部分适用于整个实例。[了解设置](/getting-started/quick-start/settings)介绍了二者的区别。
+你的头像 > **设置（Settings）** 中的个人设置仅属于你（主题、语言）。其中的 **管理员（Admin）** 区域适用于整个实例。[了解设置](/getting-started/quick-start/settings)介绍了二者的区别。
 :::
 
 ## 连接模型服务提供方 {#connect-a-model-provider}
 
-Open WebUI 本身不附带模型。前往你的头像 > **设置 > 连接（Settings > Connections）**（管理员部分）。
+Open WebUI 本身不附带模型。前往你的头像 > **设置 > 连接（Settings > Connections）**（管理员区域）。
 
 **本机运行着 Ollama？** Docker 会通过 `http://host.docker.internal:11434` 自动检测到它（这正是第 1 步中 `--add-host` 的用途），Python 则会通过 `http://localhost:11434` 自动检测；连接会显示在 **管理 Ollama API 连接（Manage Ollama API Connections）** 下。作为管理员，在新聊天的模型选择器中输入模型名称并确认拉取，即可下载模型。Ollama 位于另一台机器时，使用 `-e OLLAMA_BASE_URL=http://server:11434`，或在连接中设置 URL。
 
@@ -211,7 +211,7 @@ Open WebUI 本身不附带模型。前往你的头像 > **设置 > 连接（Sett
 | [上下文管理](/getting-started/essentials#context-management) | 了解长聊天为何会遇到瓶颈，以及上下文压缩如何应对。 |
 | [基础 RAG](/getting-started/essentials#basic-rag) | 与自己的文档对话，可在聊天中直接使用，也可将其作为知识库。 |
 | [联网搜索](/getting-started/essentials#web-search) | 选择搜索服务提供方，模型会在问题需要时进行搜索。 |
-| [开放终端](/getting-started/essentials#open-terminal) | 一个沙盒 shell，模型可在其中构建和运行程序。 |
+| [Open Terminal](/getting-started/essentials#open-terminal) | 一个沙箱 shell，模型可在其中构建和运行程序。 |
 
 **保持运行**
 

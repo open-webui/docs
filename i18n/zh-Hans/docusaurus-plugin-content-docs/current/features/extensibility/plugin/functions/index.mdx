@@ -100,7 +100,7 @@ Python 源代码通过 `exec()` 加载到临时模块命名空间中。加载后
 如果代码在执行时抛出异常，函数就会加载失败，例如语法错误、`import` 失败、构造类时抛出异常，或文件中没有 `Pipe`、`Filter`、`Action` 或 `Event` 类。
 
 - **在编辑器中保存**会先执行新代码，再存储。加载失败的代码会被拒绝：Python 错误显示在编辑器中，新源代码不会写入，已保存的版本保持激活并继续运行。修正代码后重新保存即可。`requirements` 安装失败也会以同样方式被拒绝。
-- **在编辑器之外**，每次加载模块时都会再次执行代码，例如重启后。如果执行失败，Open WebUI 会将函数切换为**非激活**状态，避免每次请求都失败，并记录 `Error loading module: <function id>: <the error>`。常见原因是某个包曾手动安装到容器中，却未加入 `requirements`，重启后该包便不存在了。修正代码后，在 **Admin Panel（管理员面板）> Functions（函数）**中重新启用函数。
+- **在编辑器之外**，每次加载模块时都会再次执行代码，例如重启后。如果执行失败，Open WebUI 会将函数切换为**非激活**状态，避免每次请求都失败，并记录 `Error loading module: <function id>: <the error>`。常见原因是某个包曾手动安装到容器中，却未加入 `requirements`，重启后该包便不存在了。修正代码后，在 **Admin Panel（管理员面板）> Functions（函数）** 中重新启用函数。
 
 ### Frontmatter（前置元数据） {#frontmatter}
 
@@ -168,7 +168,7 @@ requirements: requests, beautifulsoup4
 
 ### 管理员控件 {#admin-controls}
 
-函数通过 **Admin Panel（管理员面板）> Functions（函数）**管理。当 [`ENABLE_FUNCTIONS`](/reference/env-configuration#enable_functions) 设置为 `False` 时，该页面会隐藏。每个函数都有以下控件：
+函数通过 **Admin Panel（管理员面板）> Functions（函数）** 管理。当 [`ENABLE_FUNCTIONS`](/reference/env-configuration#enable_functions) 设置为 `False` 时，该页面会隐藏。每个函数都有以下控件：
 
 | 控件 | 描述 |
 |:--------|:-----------|
@@ -191,11 +191,11 @@ requirements: requests, beautifulsoup4
 
 ### 版本历史 {#version-history}
 
-函数的版本历史工作方式与工具相同：**Back（返回）**旁提供版本选择器、**Compare to current（与当前版本比较）**、**Set as Production（设为生产版本）**和 **Delete（删除）**。详细说明请参阅[版本历史](/features/extensibility/plugin/tools#version-history)。对于函数：
+函数的版本历史工作方式与工具相同：**Back（返回）** 旁提供版本选择器、**Compare to current（与当前版本比较）**、**Set as Production（设为生产版本）** 和 **Delete（删除）**。详细说明请参阅[版本历史](/features/extensibility/plugin/tools#version-history)。对于函数：
 
 - 只有管理员可以打开和更改版本。
-- **Production（生产版本）**是当前运行的版本。
-- Valves 以及 **Active（激活）**和 **Global（全局）**开关属于函数本身，切换版本时会保留当前值。如果当前 Valves 与旧版本代码不匹配，系统会拒绝将其设为生产版本，并显示 **Current Valves are incompatible with this code（当前 Valves 与此代码不兼容）**，正在运行的版本保持不变。
+- **Production（生产版本）** 是当前运行的版本。
+- Valves 以及 **Active（激活）** 和 **Global（全局）** 开关属于函数本身，切换版本时会保留当前值。如果当前 Valves 与旧版本代码不匹配，系统会拒绝将其设为生产版本，并显示 **Current Valves are incompatible with this code（当前 Valves 与此代码不兼容）**，正在运行的版本保持不变。
 
 相同操作也可通过仅限管理员的 API 执行：`GET /api/v1/functions/id/{id}/history`（使用 `?page=` 分页）、`GET /api/v1/functions/id/{id}/history/{history_id}`、`GET /api/v1/functions/id/{id}/history/diff?from_id=...&to_id=...`、`DELETE /api/v1/functions/id/{id}/history/{history_id}`，以及使用 `{"version_id": "..."}` 调用 `POST /api/v1/functions/id/{id}/update/version`。通过 `POST /api/v1/functions/id/{id}/update` 保存时，可传入可选的 `commit_message`。
 
@@ -209,7 +209,7 @@ requirements: requests, beautifulsoup4
 
 1. 前往 **Workspace（工作区）→ Models（模型）**。
 2. 编辑目标模型。
-3. 在 **Filters（过滤器）**或 **Actions（操作）**部分，选择要附加的函数。
+3. 在 **Filters（过滤器）** 或 **Actions（操作）** 部分，选择要附加的函数。
 
 这样，不同模型可以使用不同的 Filter。例如，可以仅对面向公众的模型应用内容审核 Filter。
 

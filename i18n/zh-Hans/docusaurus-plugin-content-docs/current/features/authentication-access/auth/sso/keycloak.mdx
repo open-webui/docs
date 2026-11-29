@@ -44,9 +44,9 @@ bin/kc.sh start-dev --http-port=9090
 
 1. 确保选中刚刚创建的 `openwebui` 领域。
 2. 在左侧菜单中，点击 **Clients（客户端）** → **Create client（创建客户端）**。
-3. 将 **Client ID（客户端 ID）**设置为 `open-webui`。
-4. 保持 **Client protocol（客户端协议）**为 `openid-connect`。
-5. 将 **Access Type（访问类型）**设置为 `confidential`，然后点击 **Save（保存）**。
+3. 将 **Client ID（客户端 ID）** 设置为 `open-webui`。
+4. 保持 **Client protocol（客户端协议）** 为 `openid-connect`。
+5. 将 **Access Type（访问类型）** 设置为 `confidential`，然后点击 **Save（保存）**。
 
 ![客户端访问设置](/images/features/auth/keycloak/access-setting-client.png)
 
@@ -55,10 +55,10 @@ bin/kc.sh start-dev --http-port=9090
 默认情况下，Keycloak 26.x 会将 Client Authentication 设置为“None”，因此需要手动配置。
 
 1. 转到 **Clients（客户端）** → **open-webui** → **Settings（设置）**。
-2. 查看 **Client Authenticator（客户端验证器）**下拉菜单。
+2. 查看 **Client Authenticator（客户端验证器）** 下拉菜单。
 3. 将“None”更改为 **Client ID and secret（客户端 ID 和密钥）**，然后点击 **Save（保存）**。
-4. 点击 **Advanced（高级）**标签页。
-5. 在 **Client authentication（客户端身份验证）**部分，点击 **Reveal secret（显示密钥）**并复制密钥。
+4. 点击 **Advanced（高级）** 标签页。
+5. 在 **Client authentication（客户端身份验证）** 部分，点击 **Reveal secret（显示密钥）** 并复制密钥。
 6. 将此密钥粘贴为 `OAUTH_CLIENT_SECRET` 变量的值，该变量位于你的 `.env` 文件中。
 
 {/* TODO：插入 Advanced 标签页中 Client Authenticator 设置的截图 */}
@@ -66,8 +66,8 @@ bin/kc.sh start-dev --http-port=9090
 ## 5. 创建测试用户 {#5-create-a-test-user}
 
 1. 在左侧菜单中，转到 **Users（用户）** → **Add user（添加用户）**。
-2. 填写 **Username（用户名）**、**Email（电子邮件）**等信息，然后点击 **Save（保存）**。
-3. 点击新创建的用户，然后转到 **Credentials（凭据）**标签页。
+2. 填写 **Username（用户名）**、**Email（电子邮件）** 等信息，然后点击 **Save（保存）**。
+3. 点击新创建的用户，然后转到 **Credentials（凭据）** 标签页。
 4. 输入新密码，取消选中 **Temporary（临时）**，然后点击 **Set Password（设置密码）**。
     -   *示例：用户名 `testuser`，密码 `Test1234!`*
 
@@ -124,16 +124,16 @@ OPENID_REDIRECT_URI=http://localhost:8080/oauth/oidc/callback
 ### 9.2. 找到映射器创建入口 {#92-locate-mapper-creation}
 1. 转到 Keycloak 管理控制台：`http://localhost:9090/admin`。
 2. 选择 `openwebui` 领域。
-3. 导航到 **Clients（客户端）**并选择 `open-webui` 客户端。
-4. 转到 **Client scopes（客户端作用域）**标签页。
+3. 导航到 **Clients（客户端）** 并选择 `open-webui` 客户端。
+4. 转到 **Client scopes（客户端作用域）** 标签页。
 5. 选择将包含组信息的作用域（例如 `profile` 或 `open-webui-dedicated`）。
 
     ![客户端作用域](/images/features/auth/keycloak/scope-client.png)
 
-6. 在所选作用域的详细信息中，转到 **Mappers（映射器）**标签页。
+6. 在所选作用域的详细信息中，转到 **Mappers（映射器）** 标签页。
 
 ### 9.3. 创建映射器 {#93-create-mapper}
-点击 **Create（创建）**或 **Add builtin（添加内置映射器）**，开始创建新的映射器。
+点击 **Create（创建）** 或 **Add builtin（添加内置映射器）**，开始创建新的映射器。
 
 ### 9.4. 映射器设置 {#94-mapper-settings}
 使用适当的设置配置映射器，以包含组成员关系。
@@ -141,8 +141,8 @@ OPENID_REDIRECT_URI=http://localhost:8080/oauth/oidc/callback
 ![客户端组映射器设置](/images/features/auth/keycloak/mappers-setting-group-client.png)
 
 ### 9.5. 保存并应用 {#95-save-and-apply}
--   **Save（保存）**映射器配置。
--   **Restart（重启）**Open WebUI 服务器以应用更改。
+-   **Save（保存）** 映射器配置。
+-   **Restart（重启）** Open WebUI 服务器以应用更改。
 
 ### 9.6. 配置 Open WebUI 环境变量 {#96-configure-open-webui-environment-variables}
 在 `.env` 文件中添加或修改以下变量：

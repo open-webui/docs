@@ -32,7 +32,7 @@ import Head from '@docusaurus/Head';
 
 ## Llama App：点击几下即可使用本地 AI {#llama-app-local-ai-in-a-few-clicks}
 
-Llama 驻留在 **Mac 菜单栏**或 **Windows 11 系统托盘**中。安装后，选择一个推荐模型并下载，然后打开聊天。应用还会安装 `llama` 命令，供终端使用。在 Linux 上，可以通过 CLI 和浏览器界面使用。请参阅[官方安装指南](https://llama.app/docs/installation)。
+Llama 驻留在 **Mac 菜单栏** 或 **Windows 11 系统托盘** 中。安装后，选择一个推荐模型并下载，然后打开聊天。应用还会安装 `llama` 命令，供终端使用。在 Linux 上，可以通过 CLI 和浏览器界面使用。请参阅[官方安装指南](https://llama.app/docs/installation)。
 
 应用会为你的硬件推荐模型并处理其设置。模型与 llama.cpp 共享 Hugging Face 缓存，在收到请求时加载，空闲时卸载。你可以在本地聊天，也可以让编辑器、编程智能体和其他客户端使用同一个 API。对于希望几乎无需设置即可使用本地 AI 的用户，这是一个很有吸引力的独立选择。[探索 Llama app →](https://llama.app/)
 
@@ -40,7 +40,7 @@ Llama 驻留在 **Mac 菜单栏**或 **Windows 11 系统托盘**中。安装后�
 
 团队于 **2026 年 11 月 13 日发布了 v1.0.0**，并承诺通过主版本号升级来标明公共库 API 和 ABI 的破坏性变更。对于众多基于 llama.cpp 构建的项目来说，这是一个有用的里程碑。[阅读公告 →](https://huggingface.co/blog/ggml-org/llama-cpp-v1)
 
-此版本还带来了**聊天分组、重新设计的浏览器界面、实时预览 Markdown 编辑器和移动布局改进**，以及 FP8 KV 缓存、主机内存中混合专家模型缓存的改进，和面向受支持模型的 OpenAI 兼容语音生成端点。[查看 v1.0.0 发行说明 →](https://github.com/ggml-org/llama.cpp/releases/tag/v1.0.0)
+此版本还带来了 **聊天分组、重新设计的浏览器界面、实时预览 Markdown 编辑器和移动布局改进**，以及 FP8 KV 缓存、主机内存中混合专家模型缓存的改进，和面向受支持模型的 OpenAI 兼容语音生成端点。[查看 v1.0.0 发行说明 →](https://github.com/ggml-org/llama.cpp/releases/tag/v1.0.0)
 
 ---
 
@@ -77,11 +77,11 @@ Llama 已经提供功能完备的聊天界面和工具支持。Open WebUI 在此
 
 ## 如何选择 {#when-to-use-each}
 
-**如果你希望以简单的桌面入口下载模型、在本地聊天并连接其他应用，请使用 Llama app。**它的内置聊天或许就能满足你的全部需求。
+**如果你希望以简单的桌面入口下载模型、在本地聊天并连接其他应用，请使用 Llama app。** 它的内置聊天或许就能满足你的全部需求。
 
-**如果你希望直接控制推理、编写脚本或部署服务器，请使用 llama.cpp CLI。**当前命令包括用于终端聊天的 `llama cli`，以及用于 HTTP API 和浏览器 UI 的 `llama serve`。[CLI 文档](https://llama.app/docs/cli)
+**如果你希望直接控制推理、编写脚本或部署服务器，请使用 llama.cpp CLI。** 当前命令包括用于终端聊天的 `llama cli`，以及用于 HTTP API 和浏览器 UI 的 `llama serve`。[CLI 文档](https://llama.app/docs/cli)
 
-**如果你需要共享知识库、团队访问和权限、自定义工作流，或希望在同一工作区中使用本地和云端服务提供方，请添加 Open WebUI。**它通过与 OpenAI 兼容的 API 连接到 Llama app 或你的 llama.cpp 服务器。
+**如果你需要共享知识库、团队访问和权限、自定义工作流，或希望在同一工作区中使用本地和云端服务提供方，请添加 Open WebUI。** 它通过与 OpenAI 兼容的 API 连接到 Llama app 或你的 llama.cpp 服务器。
 
 ---
 
@@ -89,7 +89,7 @@ Llama 已经提供功能完备的聊天界面和工具支持。Open WebUI 在此
 
 使用 **Llama app** 时，下载一个模型并保持应用运行。其默认 API 基础 URL 为 `http://localhost:9931/v1`。[Llama API 详情](https://llama.app/docs/api)
 
-对于**手动启动的服务器**，使用显式端口启动本地 GGUF 模型：
+对于 **手动启动的服务器**，使用显式端口启动本地 GGUF 模型：
 
 ```bash
 llama serve -m /path/to/your-model.gguf --port 9931
@@ -97,11 +97,11 @@ llama serve -m /path/to/your-model.gguf --port 9931
 
 如果你的安装提供独立的 `llama-server` 二进制文件，请改用 `llama-server -m /path/to/your-model.gguf --port 9931`。
 
-在 Open WebUI 中，前往**设置 → 连接 → OpenAI → 添加连接**（管理员区域）：
+在 Open WebUI 中，前往 **设置 → 连接 → OpenAI → 添加连接**（管理员区域）：
 
-- **URL：**当 Open WebUI 直接在同一台计算机上运行时使用 `http://localhost:9931/v1`。如果配置了其他端口，请使用相应端口。
-- **身份验证：**对于无需密钥的服务器，选择**无（None）**；或者选择 **Bearer**，并使用服务器上配置的密钥。
-- **服务提供方：**在**高级设置**下选择 `llama.cpp`，启用 Open WebUI 的本地模型管理功能。
+- **URL：** 当 Open WebUI 直接在同一台计算机上运行时使用 `http://localhost:9931/v1`。如果配置了其他端口，请使用相应端口。
+- **身份验证：** 对于无需密钥的服务器，选择 **无（None）**；或者选择 **Bearer**，并使用服务器上配置的密钥。
+- **服务提供方：** 在 **高级设置** 下选择 `llama.cpp`，启用 Open WebUI 的本地模型管理功能。
 
 保存连接并选择模型。有关模型管理和故障排除，请参阅[连接指南](/getting-started/quick-start/connect-a-provider/starting-with-llama-cpp#step-4-connect-llamacpp-to-open-webui)。
 
@@ -113,7 +113,7 @@ llama serve -m /path/to/your-model.gguf --port 9931
 
 *llama.cpp 让本地 AI 成为可能，Open WebUI 在其之上构建平台层。两者可以很好地协同工作。*
 
-**准备好尝试 Open WebUI 了吗？**[快速上手 →](/getting-started)
+**准备好尝试 Open WebUI 了吗？** [快速上手 →](/getting-started)
 
 
 
@@ -125,7 +125,7 @@ llama serve -m /path/to/your-model.gguf --port 9931
 有。[Llama app](https://llama.app/) 是 llama.cpp 团队和 Hugging Face 推出的官方桌面应用，适用于 Mac 和 Windows 11。它负责管理本地模型并打开内置的浏览器聊天。Linux 用户可以使用 CLI 和 Web UI。
 
 **我可以将 Llama app 或 llama-server 连接到 Open WebUI 吗？**
-可以。两者都提供与 OpenAI 兼容的 API。对于直接在同一台计算机上运行的 Open WebUI，Llama app 添加 `http://localhost:9931/v1`，手动服务器则使用你配置的端口。对于无需密钥的服务器，选择**身份验证：无（Auth: None）**。Docker 部署需要使用容器可以访问的地址。
+可以。两者都提供与 OpenAI 兼容的 API。对于直接在同一台计算机上运行的 Open WebUI，为 Llama app 添加 `http://localhost:9931/v1`，手动启动的服务器则使用你配置的端口。对于无需密钥的服务器，选择 **身份验证：无（Auth: None）**。Docker 部署需要使用容器可以访问的地址。
 
 **Open WebUI 支持 llama-server 的多模型路由吗？**
 支持。Open WebUI 会列出路由器 `/v1/models` 端点公布的模型。当选择模型进行推理时，路由器会按需加载模型。
@@ -135,4 +135,4 @@ llama serve -m /path/to/your-model.gguf --port 9931
 
 ---
 
-**相关内容：**[Open WebUI 与 Ollama](/alternatives/ollama) · [Open WebUI 与 LM Studio](/alternatives/lm-studio) · [Open WebUI 与 Jan](/alternatives/jan)
+**相关内容：** [Open WebUI 与 Ollama](/alternatives/ollama) · [Open WebUI 与 LM Studio](/alternatives/lm-studio) · [Open WebUI 与 Jan](/alternatives/jan)

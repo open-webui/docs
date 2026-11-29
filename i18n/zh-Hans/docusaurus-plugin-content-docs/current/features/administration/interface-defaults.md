@@ -61,7 +61,7 @@ title: "默认界面设置"
 - `DEFAULT_INTERFACE_SETTINGS`
   - **类型：**`string`（包含一个 JSON 对象）
   - **默认值：**`{}`
-  - **说明：**每个账户用于**设置 > 界面**中各选项的初始值
+  - **说明：** 每个账户用于**设置 > 界面**中各选项的初始值
 
 #### 示例（Docker Compose） {#example-docker-compose}
 
@@ -140,7 +140,7 @@ services:
 | `stylizedPdfExport` | 带样式的 PDF 导出 | `true` |
 | `showFloatingActionButtons` | 浮动快捷操作 | `true` |
 | `floatingActionButtons` | 浮动快捷操作 > **管理** | `null` |
-| `webSearch` | 聊天中的网页搜索 | `null`（显示为**默认**），或 `"always"` |
+| `webSearch` | 聊天中的联网搜索 | `null`（显示为**默认**），或 `"always"` |
 
 `title.auto` 是嵌套键，因此在环境变量中写作 `{"title": {"auto": false}}`。
 
@@ -163,10 +163,10 @@ services:
 | 键 | “设置 > 界面”中的标签 | 内置默认值 |
 | --- | --- | --- |
 | `detectArtifacts` | 自动检测生成物 | `true` |
-| `iframeSandboxAllowScripts` | iframe 沙盒允许脚本 | `true` |
-| `iframeSandboxAllowSameOrigin` | iframe 沙盒允许同源 | `false` |
-| `iframeSandboxAllowForms` | iframe 沙盒允许表单 | `true` |
-| `iframeSandboxAllowDownloads` | iframe 沙盒允许下载 | `true` |
+| `iframeSandboxAllowScripts` | iframe 沙箱允许脚本 | `true` |
+| `iframeSandboxAllowSameOrigin` | iframe 沙箱允许同源 | `false` |
+| `iframeSandboxAllowForms` | iframe 沙箱允许表单 | `true` |
+| `iframeSandboxAllowDownloads` | iframe 沙箱允许下载 | `true` |
 
 ### 语音 {#voice}
 
@@ -185,16 +185,16 @@ services:
 | `imageCompressionInChannels` | 压缩频道中的图片 | `true` |
 
 :::note 并非始终显示的行
-一些控件仅在适用时才会出现，例如用户可以访问终端后才会显示终端设置，或者在网页搜索已启用且获准时才会显示**聊天中的网页搜索**。为这些控件设置默认值仍然有效；该默认值会对看到相应控件的用户生效。
+一些控件仅在适用时才会出现，例如用户可以访问终端后才会显示终端设置，或者在联网搜索已启用且获准时才会显示**聊天中的联网搜索**。为这些控件设置默认值仍然有效；该默认值会对看到相应控件的用户生效。
 :::
 
 ---
 
 ## 此功能不会执行的操作 {#what-this-does-not-do}
 
-- **不会限制任何人。**每个人仍可完全控制**设置 > 界面**中的每个选项。如需真正强制他人使用你的值，请移除其**界面设置访问**权限（参见[锁定默认值](#locking-the-defaults)），或使用[可见控件](#hiding-controls)隐藏单个选项。
-- **不会清除任何人的现有选择。**用户已经自行设置的值都会保留。变化的是他们从未设置过的选项：这些选项会从内置值改为你设置的值。
-- **不包括主题或语言。**两者存储在浏览器中，而不是账户中，因此不属于此功能的范围。使用 [`DEFAULT_LOCALE`](/reference/env-configuration#default_locale) 选择初始语言。
+- **不会限制任何人。** 每个人仍可完全控制**设置 > 界面**中的每个选项。如需真正强制他人使用你的值，请移除其**界面设置访问**权限（参见[锁定默认值](#locking-the-defaults)），或使用[可见控件](#hiding-controls)隐藏单个选项。
+- **不会清除任何人的现有选择。** 用户已经自行设置的值都会保留。变化的是他们从未设置过的选项：这些选项会从内置值改为你设置的值。
+- **不包括主题或语言。** 两者存储在浏览器中，而不是账户中，因此不属于此功能的范围。使用 [`DEFAULT_LOCALE`](/reference/env-configuration#default_locale) 选择初始语言。
 
 ---
 

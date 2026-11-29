@@ -215,11 +215,11 @@ docker push yourdockerusername/mcp-proxy-server:latest
 
 ### 工作原理（技术概述） {#how-it-works-technical-summary}
 
-- **动态模式发现与端点：**服务器启动时，代理会连接 MCP 服务器以查询可用工具。它根据 MCP 工具模式自动构建 FastAPI 端点，创建简洁清晰的 REST 端点。
+- **动态模式发现与端点：** 服务器启动时，代理会连接 MCP 服务器以查询可用工具。它根据 MCP 工具模式自动构建 FastAPI 端点，创建简洁清晰的 REST 端点。
 
-- **OpenAPI 自动文档：**生成的端点会自动记录到文档中，并可通过 FastAPI 内置的 Swagger UI（`/docs`）访问，无需额外编写文档。
+- **OpenAPI 自动文档：** 生成的端点会自动记录到文档中，并可通过 FastAPI 内置的 Swagger UI（`/docs`）访问，无需额外编写文档。
 
-- **异步与高性能：**基于稳健的异步库构建，兼顾速度、可靠性及并发用户使用。
+- **异步与高性能：** 基于稳健的异步库构建，兼顾速度、可靠性及并发用户使用。
 
 ### 底层技术： {#under-the-hood}
 
@@ -231,14 +231,14 @@ docker push yourdockerusername/mcp-proxy-server:latest
 
 通过代理以 OpenAPI 方式利用 MCP 服务器具有显著优势，这也是 Open WebUI 积极支持它的原因：
 
-- **友好且熟悉的界面：**无需自定义客户端，只需使用你早已熟悉的 HTTP REST 端点。
-- **即时集成：**立即兼容数千种现有的 REST/OpenAPI 工具、SDK 和服务。
-- **强大且自动生成的文档：**内置 Swagger UI 文档自动生成、保持最新并持续维护。
-- **无新协议开销：**无需直接处理 MCP 特有的协议复杂性和套接字通信问题。
-- **成熟的安全性与稳定性：**继承成熟的 HTTPS 传输、标准身份验证方法（JWT、API 密钥）、可靠的异步库以及 FastAPI 稳健的框架。
-- **面向未来：**MCP 代理采用现有、稳定、标准的 REST/OpenAPI 格式，拥有广泛的社区支持并持续演进。
+- **友好且熟悉的界面：** 无需自定义客户端，只需使用你早已熟悉的 HTTP REST 端点。
+- **即时集成：** 立即兼容数千种现有的 REST/OpenAPI 工具、SDK 和服务。
+- **强大且自动生成的文档：** 内置 Swagger UI 文档自动生成、保持最新并持续维护。
+- **无新协议开销：** 无需直接处理 MCP 特有的协议复杂性和套接字通信问题。
+- **成熟的安全性与稳定性：** 继承成熟的 HTTPS 传输、标准身份验证方法（JWT、API 密钥）、可靠的异步库以及 FastAPI 稳健的框架。
+- **面向未来：** MCP 代理采用现有、稳定、标准的 REST/OpenAPI 格式，拥有广泛的社区支持并持续演进。
 
-**简而言之：**MCP 到 OpenAPI 让强大的 MCP AI 工具能够通过直观、可靠且可扩展的 REST 端点得到广泛使用。Open WebUI 支持并推荐这种方式。
+**简而言之：** MCP 到 OpenAPI 让强大的 MCP AI 工具能够通过直观、可靠且可扩展的 REST 端点得到广泛使用。Open WebUI 支持并推荐这种方式。
 
 ## 社区与支持 {#community--support}
 

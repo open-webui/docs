@@ -42,7 +42,7 @@ title: "Okta SSO（OIDC）"
 
 ### 2. 向 ID 令牌添加组声明 {#2-add-a-groups-claim-to-the-id-token}
 
-**（可选）**要根据 Okta 组在 Open WebUI 中启用自动组管理，需要配置 Okta，使其在 ID 令牌中发送用户的组成员身份。如果只需要 SSO 登录，并且希望直接在 Open WebUI 中手动管理组，可以跳过本节。
+**（可选）** 要根据 Okta 组在 Open WebUI 中启用自动组管理，需要配置 Okta，使其在 ID 令牌中发送用户的组成员身份。如果只需要 SSO 登录，并且希望直接在 Open WebUI 中手动管理组，可以跳过本节。
 
 1.  在管理控制台中，前往 **Applications > Applications**，然后选择你的 OIDC 客户端应用程序。
 2.  前往 **Sign On** 选项卡，在 **OpenID Connect ID Token** 部分点击 **Edit**。
@@ -196,7 +196,7 @@ ENABLE_LOGIN_FORM="false"
 :::danger
 
 重要前提条件
-设置 `ENABLE_LOGIN_FORM="false"` 时，**必须**同时设置 `ENABLE_OAUTH_SIGNUP="true"`。如果在未启用 OAuth 注册的情况下禁用登录表单，**用户（包括管理员）将无法登录。**在禁用标准登录表单之前，请确保至少配置了一个 OAuth 提供方，并已启用 `ENABLE_OAUTH_SIGNUP`。
+设置 `ENABLE_LOGIN_FORM="false"` 时，**必须**同时设置 `ENABLE_OAUTH_SIGNUP="true"`。如果在未启用 OAuth 注册的情况下禁用登录表单，**用户（包括管理员）将无法登录。** 在禁用标准登录表单之前，请确保至少配置了一个 OAuth 提供方，并已启用 `ENABLE_OAUTH_SIGNUP`。
 
 :::
 
@@ -212,9 +212,9 @@ ENABLE_LOGIN_FORM="false"
 
 ## 故障排除 {#troubleshooting}
 
-*   **400 Bad Request/重定向 URI 不匹配：**仔细检查 Okta 应用程序中的 **Sign-in redirect URI** 是否与 `<your-open-webui-url>/oauth/oidc/callback` 完全一致。
-*   **组未同步：**验证 `OAUTH_GROUPS_CLAIM` 环境变量是否与 Okta ID 令牌设置中配置的声明名称匹配。确保用户在组更改后已注销并重新登录——更新 OIDC 需要经过登录流程。自 v0.8.11 起，管理员组也会同步。
-*   **配置错误：**查看 Open WebUI 服务器日志，获取与 OIDC 配置相关的详细错误消息。
+*   **400 Bad Request/重定向 URI 不匹配：** 仔细检查 Okta 应用程序中的 **Sign-in redirect URI** 是否与 `<your-open-webui-url>/oauth/oidc/callback` 完全一致。
+*   **组未同步：** 验证 `OAUTH_GROUPS_CLAIM` 环境变量是否与 Okta ID 令牌设置中配置的声明名称匹配。确保用户在组更改后已注销并重新登录——更新 OIDC 需要经过登录流程。自 v0.8.11 起，管理员组也会同步。
+*   **配置错误：** 查看 Open WebUI 服务器日志，获取与 OIDC 配置相关的详细错误消息。
 
 *   请参阅官方 [Open WebUI SSO 文档](/features/authentication-access/auth/sso)。
 *   查阅 [Okta 开发者文档](https://developer.okta.com/docs/)。

@@ -20,7 +20,7 @@ title: "Mistral Voxtral 语音转文字"
 
 1. 点击你的**个人资料图标**（左下角）
 2. 选择**管理员面板（Admin Panel）**
-3. 点击**设置（Settings）** → **音频（Audio）**标签页
+3. 点击**设置（Settings）** → **音频（Audio）** 标签页
 4. 配置以下内容：
 
 | 设置 | 值 |
@@ -63,7 +63,7 @@ services:
 | `AUDIO_STT_ENGINE` | 设为 `mistral` | 空（使用本地 Whisper） |
 | `AUDIO_STT_MISTRAL_API_KEY` | 你的 Mistral API 密钥 | 空 |
 | `AUDIO_STT_MISTRAL_API_BASE_URL` | Mistral API 基础 URL | `https://api.mistral.ai/v1` |
-| `AUDIO_STT_MISTRAL_USE_CHAT_COMPLETIONS` | 使用聊天补全终结点 | `false` |
+| `AUDIO_STT_MISTRAL_USE_CHAT_COMPLETIONS` | 使用聊天补全端点 | `false` |
 | `AUDIO_STT_MODEL` | STT 模型 | 空（请求时使用 `voxtral-mini-latest`） |
 
 ## 转录方式 {#transcription-methods}
@@ -71,16 +71,16 @@ services:
 Mistral 支持两种转录方式：
 
 ### 标准转录（默认） {#standard-transcription-default}
-使用专用转录终结点。这是推荐方式。
+使用专用转录端点。这是推荐方式。
 
 ### 聊天补全方式 {#chat-completions-method}
-在管理员**音频（Audio）**设置中开启**使用聊天补全 API（Use Chat Completions API）**，或设置 `AUDIO_STT_MISTRAL_USE_CHAT_COMPLETIONS=true`，即可使用 Mistral 的聊天补全 API 进行转录。仅当**语音转文字引擎（Speech-to-Text Engine）**为 `MistralAI` 时才显示此开关。
+在管理员**音频（Audio）** 设置中开启**使用聊天补全 API（Use Chat Completions API）**，或设置 `AUDIO_STT_MISTRAL_USE_CHAT_COMPLETIONS=true`，即可使用 Mistral 的聊天补全 API 进行转录。仅当**语音转文字引擎（Speech-to-Text Engine）** 为 `MistralAI` 时才显示此开关。
 
-随后，Open WebUI 会向 `<API Base URL>/chat/completions` 发送 POST 请求，而不是 `<API Base URL>/audio/transcriptions`。请求将 **STT 模型（STT Model）**作为 `model` 发送，并发送一条由两部分组成的用户消息：base64 编码的 `input_audio` 音频，以及指令 `Transcribe this audio exactly as spoken in its original language. Do not translate it to another language.`。如果在你的**设置 > 音频（Settings > Audio）**中设置了**语言（Language）**，指令会变为 `Transcribe this audio exactly as spoken in <language>. Do not translate it.`。Open WebUI 使用回复的消息内容作为转录文本，因此请将 **STT 模型（STT Model）**设为在聊天补全终结点上接受音频输入的 Mistral 模型。
+随后，Open WebUI 会向 `<API Base URL>/chat/completions` 发送 POST 请求，而不是 `<API Base URL>/audio/transcriptions`。请求将 **STT 模型（STT Model）** 作为 `model` 发送，并发送一条由两部分组成的用户消息：base64 编码的 `input_audio` 音频，以及指令 `Transcribe this audio exactly as spoken in its original language. Do not translate it to another language.`。如果在你的**设置 > 音频（Settings > Audio）** 中设置了**语言（Language）**，指令会变为 `Transcribe this audio exactly as spoken in <language>. Do not translate it.`。Open WebUI 使用回复的消息内容作为转录文本，因此请将 **STT 模型（STT Model）** 设为在聊天补全端点上接受音频输入的 Mistral 模型。
 
 此方式：
 - 原样发送 FLAC、M4A、MP3、MP4、MPEG、WAV 和 WebM 音频；其他格式以及 MP4 容器中的 AAC 音频会先转换为 MP3。启用 [`BYPASS_PYDUB_PREPROCESSING`](/reference/env-configuration#bypass_pydub_preprocessing) 时不进行任何转换，精简镜像始终启用该变量
-- 可能提供与标准终结点不同的结果
+- 可能提供与标准端点不同的结果
 
 ## 使用语音转文字 {#using-stt}
 
@@ -109,7 +109,7 @@ Voxtral 接受常见的音频格式。系统默认接受 `audio/*` 和 `video/we
 1. 检查容器日志：`docker logs open-webui -f`
 2. 验证 STT 引擎是否设为 `MistralAI`
 3. 尝试标准转录方式（禁用聊天补全）
-4. 如果错误为 `Failed to parse Mistral response: Empty transcript in response`，表示回复中没有文本。开启**使用聊天补全 API（Use Chat Completions API）**时，请尝试其他 **STT 模型（STT Model）**或关闭该开关
+4. 如果错误为 `Failed to parse Mistral response: Empty transcript in response`，表示回复中没有文本。开启**使用聊天补全 API（Use Chat Completions API）** 时，请尝试其他 **STT 模型（STT Model）** 或关闭该开关
 
 ### 音频格式问题 {#audio-format-issues}
 

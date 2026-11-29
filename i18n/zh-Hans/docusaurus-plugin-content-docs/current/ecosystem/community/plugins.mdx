@@ -32,7 +32,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 - 在 [openwebui.com](https://openwebui.com/) **浏览**工具和函数，或按关键词[搜索](https://openwebui.com/search)。
 - 可以一键**导入**、将源代码粘贴到内置编辑器，或向导入功能提供原始文件或 GitHub 文件 URL。Get 按钮会打开你实例的创建页面并预填代码，只有按下 Save 后才会保存。不需要 `pip install`，也不需要重启。
-- **导入位置：**导入的**工具**显示在**工作区 > 工具**下，导入的**函数**显示在**管理员面板 > 函数**下。函数仅限管理员使用；拥有 `workspace.tools` 或 `workspace.tools_import` 权限的用户也可以创建和编辑工具，而通过 URL 导入对两者均仅限管理员。两者的区别请参阅[工具与函数](/features/extensibility/plugin/)。
+- **导入位置：** 导入的**工具**显示在**工作区 > 工具**下，导入的**函数**显示在**管理员面板 > 函数**下。函数仅限管理员使用；拥有 `workspace.tools` 或 `workspace.tools_import` 权限的用户也可以创建和编辑工具，而通过 URL 导入对两者均仅限管理员。两者的区别请参阅[工具与函数](/features/extensibility/plugin/)。
 
 ## 按目标查找插件 {#find-a-plugin-by-what-you-want-to-do}
 
@@ -62,12 +62,12 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 | 插件 | 功能 |
 | :--- | :--- |
 | **[Inline Visualizer (Streaming)](https://github.com/Classic298/open-webui-plugins/tree/main/inline-visualizer-v2)** | 在**模型流式生成内容的同时**实时渲染仪表板、图表、示意图和交互式 HTML/SVG，直接绘制在聊天中，而无需等到回复完成。支持 46 种语言的本地化、浅色/深色主题、可配置的内容安全策略，以及交互桥接（`sendPrompt()`、`copyText()`、提示消息、状态保存/加载）。需要启用 **iframe Sandbox Allow Same Origin** 用户设置；附带配套的[技能](/features/workspace/skills)。 |
-| **[MCP App Bridge](https://github.com/Classic298/open-webui-plugins/tree/main/mcp-app-bridge)** | 发现并调用任意 [MCP](/features/extensibility/mcp) 服务器上的工具，然后通过 Open WebUI 的 Rich UI 管道，将应用的 UI 资源以**沙盒隔离的交互式嵌入内容**直接渲染在聊天中。遵循服务器声明的 CSP 和域策略（连接/资源/框架），并自动调整 iframe 大小。需要一个可访问且具有可流式传输 HTTP 端点的 MCP 服务器。 |
+| **[MCP App Bridge](https://github.com/Classic298/open-webui-plugins/tree/main/mcp-app-bridge)** | 发现并调用任意 [MCP](/features/extensibility/mcp) 服务器上的工具，然后通过 Open WebUI 的 Rich UI 管道，将应用的 UI 资源以**沙箱隔离的交互式嵌入内容**直接渲染在聊天中。遵循服务器声明的 CSP 和域策略（连接/资源/框架），并自动调整 iframe 大小。需要一个可访问且具有可流式传输 HTTP 端点的 MCP 服务器。 |
 | **[Email Composer](https://github.com/Classic298/open-webui-plugins/tree/main/email-composer)** | 将自然语言请求转换为**交互式 Rich UI 卡片**中可直接发送的电子邮件：带格式工具栏的富文本正文、收件人/抄送/密送管理、优先级标记、字数/字符数统计、复制为富文本、下载为 `.eml`，以及通过 `mailto:` 一键发送。需要原生函数调用；自动保存使用 **iframe Sandbox Allow Same Origin** 设置。 |
-| **[Sub Agent](https://github.com/Skyzi000/open-webui-extensions/blob/main/tools/sub_agent.py)** | 将大量使用工具的多步骤任务委派给**在隔离上下文中运行的自主子代理**，并且只返回最终结果，避免主对话被中间工具调用填满。可并行运行子代理，通过允许/排除列表控制每个子代理可以使用的工具（常规、MCP、终端、内置）和技能。需要原生函数调用。 |
+| **[Sub Agent](https://github.com/Skyzi000/open-webui-extensions/blob/main/tools/sub_agent.py)** | 将大量使用工具的多步骤任务委派给**在隔离上下文中运行的自主子智能体**，并且只返回最终结果，避免主对话被中间工具调用填满。可并行运行子智能体，通过允许/排除列表控制每个子智能体可以使用的工具（常规、MCP、终端、内置）和技能。需要原生函数调用。 |
 | **[Ollama Model Card Generator](https://openwebui.com/posts/ollama_model_card_generator_ee80d7a1)** | **管理员工具。** 根据 `/api/show` 元数据，为已安装的 Ollama 模型自动生成内容丰富的模型卡片：描述、显示名称、标签、能力、推理参数（根据 VRAM 限制上下文）、系统提示词和建议提示词，以及厂商资料图片，并可将每个模型卡片包装为信息完整的工作区模型。提供 31 个可切换的 Valve，并带覆盖保护；它会写入数据库，因此请先预览。 |
 | **[Reveal.js Slide Deck Builder](https://openwebui.com/posts/revealjs_presentation_slide_deck_builder_rich_ui_59243191)** | 让模型直接在聊天中生成并渲染完全交互式的 [Reveal.js](https://revealjs.com/) HTML5 幻灯片，支持 9 种主题、键盘和方向键导航以及全屏。从 CDN 加载 Reveal.js；需要启用 **iframe Sandbox Allow Same Origin** 用户设置。 |
-| **[Ask User](https://openwebui.com/posts/ask_user_14182520)** | 让模型在回答前暂停，通过连续的弹出对话框提出 1 至 5 个澄清问题，然后将收集到的答案送回其上下文。设计上具有明确边界（最多 5 个问题，不会进行开放式追问循环），因此能简洁地明确模糊请求。 |
+| **[Ask User](https://openwebui.com/posts/ask_user_14182520)** | 让模型在回答前暂停，通过连续的弹出对话框提出 1 至 5 个澄清问题，然后将收集到的答案送回其上下文。设计上具有明确边界（最多 5 个问题，不会进行开放式追问循环），因此能干净利落地明确模糊的请求。 |
 
 ### 操作 {#actions}
 
@@ -103,7 +103,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 | 插件 | 功能 |
 | :--- | :--- |
-| **[Theme Designer Pro](https://github.com/silentoplayz/theme-designer-pro-presets/tree/main/event-function)** | 实例级主题设计器，作为**独立管理页面**运行（不使用聊天，也不使用 iframe 沙盒），将 CSS 和状态持久化到服务器端 `DATA_DIR/theme/` 下，并通过 SSE 实时向每位已连接用户推送变更。包含 OKLCH 色彩引擎、草稿/发布预览模式、自定义 CSS 自动限定作用域，以及登录页主题设置。 |
+| **[Theme Designer Pro](https://github.com/silentoplayz/theme-designer-pro-presets/tree/main/event-function)** | 实例级主题设计器，作为**独立管理页面**运行（不使用聊天，也不使用 iframe 沙箱），将 CSS 和状态持久化到服务器端 `DATA_DIR/theme/` 下，并通过 SSE 实时向每位已连接用户推送变更。包含 OKLCH 色彩引擎、草稿/发布预览模式、自定义 CSS 自动限定作用域，以及登录页主题设置。 |
 | **[User Disclaimer](https://github.com/mhupfauer/open-webui-user-disclaimer)** | 要求每位用户先在其自行提供的同意页面上接受免责声明（可接受使用政策、保密声明、数据保留警告），然后才能使用实例。在**角色**层面而非浏览器中强制执行，因此同样覆盖 REST API：未接受者的状态保持为 `pending`，接受后恢复其角色。递增 `version` Valve 会要求所有人重新确认。安装后需要重启。 |
 
 ## 导入前：新手安全检查清单 {#before-you-import-a-beginner-safety-checklist}

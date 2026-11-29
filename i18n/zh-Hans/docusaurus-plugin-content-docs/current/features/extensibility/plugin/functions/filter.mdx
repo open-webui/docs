@@ -115,7 +115,7 @@ class Filter:
 
 **运行到 `request` 时已移除的键。** 在 `inlet` 返回后，流水线会从 body 中弹出若干键，即 `features`、`tool_ids`、`machine_id`、`files`、`folder_id` 和 `skill_ids`。需要其中任意键的 Filter 必须使用 `inlet`。`variables`、`regeneration_prompt` 和 `params` 会更早弹出，即在 `inlet` 运行之前；`variables` 仍可通过 `__metadata__["variables"]` 读取。只有 `features` 仍能在 `request` 中访问：流水线会在弹出该键之前将其保存到保留参数 `__features__` 中。
 
-**运行到 `request` 时才出现的内容。** 包括包装在 `<source>` 标签中的检索 RAG 数据块、解析后的 `tools` 数组（服务器端工具与 Filter 或调用方添加的工具合并）、聊天自身的系统消息和文件夹系统提示词（工作区模型自身的 System Prompt 由提供方路由器在 `request` 返回后添加）、Web 搜索上下文，以及旧版函数调用中的记忆上下文。使用原生函数调用时，召回的记忆、技能列表和附加知识列表会在 `inlet` 和第一次 `request` 调用之后作为隐藏工具结果添加，因此 `inlet` 永远看不到它们，而 `request` 会从回复的第二次调用开始将它们视为工具消息。如果希望读取或重写*检索到的数据块文本*而不是文件引用，`request` 可以直接看到这些文本，无需启用 `file_handler`，也无需编写自己的检索代码。这通常比[接管检索](#owning-retrieval-with-file_handler)更简单；需要*替换*检索方式时使用 `file_handler`，只需转换检索结果时使用 `request`。
+**运行到 `request` 时才出现的内容。** 包括包装在 `<source>` 标签中的检索 RAG 数据块、解析后的 `tools` 数组（服务器端工具与 Filter 或调用方添加的工具合并）、聊天自身的系统消息和文件夹系统提示词（工作区模型自身的 System Prompt 由提供方路由器在 `request` 返回后添加）、联网搜索上下文，以及旧版函数调用中的记忆上下文。使用原生函数调用时，召回的记忆、技能列表和附加知识列表会在 `inlet` 和第一次 `request` 调用之后作为隐藏工具结果添加，因此 `inlet` 永远看不到它们，而 `request` 会从回复的第二次调用开始将它们视为工具消息。如果希望读取或重写*检索到的数据块文本*而不是文件引用，`request` 可以直接看到这些文本，无需启用 `file_handler`，也无需编写自己的检索代码。这通常比[接管检索](#owning-retrieval-with-file_handler)更简单；需要*替换*检索方式时使用 `file_handler`，只需转换检索结果时使用 `request`。
 
 提供方格式规范化发生在 `request` 返回之后，因此你看到的仍是 Open WebUI 的内部消息结构，而不是提供方的结构。
 
@@ -208,7 +208,7 @@ class Filter:
 当可切换的 Filter 处于当前聊天的作用域内时，它会显示在两个位置：
 
 - **聊天输入框的 + 菜单。** 列出作用域内所有可切换 Filter，以及各自的 `self.icon`、名称和开/关 **Switch（开关）**。定义了 `UserValves` 类的 Filter 还会在此处显示 **Valves** 按钮。
-- **+ 按钮旁的标签（chip）**，仅当用户在 **Settings（设置）> Interface（界面）**中开启 **Show Input Selections（显示输入选择）**时显示（默认关闭）。每个选中的 Filter 都会显示一个标签。如果 Filter 定义了 `UserValves`，点击标签会打开用户 Valves 弹窗；否则会将其从选择中移除。悬停时显示的 **x** 始终会移除 Filter。
+- **+ 按钮旁的标签（chip）**，仅当用户在 **Settings（设置）> Interface（界面）** 中开启 **Show Input Selections（显示输入选择）** 时显示（默认关闭）。每个选中的 Filter 都会显示一个标签。如果 Filter 定义了 `UserValves`，点击标签会打开用户 Valves 弹窗；否则会将其从选择中移除。悬停时显示的 **x** 始终会移除 Filter。
 
 开关处于打开状态的 Filter 会在下一次请求时运行。
 
@@ -227,7 +227,7 @@ class Filter:
 
 ### 使用 file_handler 接管检索 {#owning-retrieval-with-file_handler}
 
-当用户向聊天附加知识库或上传文件，并且模型的 **Preload files（预加载文件）**能力已开启（旧版函数调用的默认设置）时，Open WebUI 会在所有 inlet Filter 返回**之后**运行内置 RAG 流水线。聊天补全处理程序会查询向量数据库，获取与用户最后一条消息相关的数据块，将其包装在 `<source>` 标签中，追加到最后一条用户消息（或系统消息，取决于 `RAG_SYSTEM_CONTEXT`），然后才调用 LLM。
+当用户向聊天附加知识库或上传文件，并且模型的 **Preload files（预加载文件）** 能力已开启（旧版函数调用的默认设置）时，Open WebUI 会在所有 inlet Filter 返回**之后**运行内置 RAG 流水线。聊天补全处理程序会查询向量数据库，获取与用户最后一条消息相关的数据块，将其包装在 `<source>` 标签中，追加到最后一条用户消息（或系统消息，取决于 `RAG_SYSTEM_CONTEXT`），然后才调用 LLM。
 
 Filter 作者需要理解这一点：在 `inlet()` 阶段，`body["metadata"]["files"]` 和 `body["files"]` 仅包含文件和知识库*引用*（ID、名称、类型）。**数据块文本尚不存在**：检索还没有发生。因此，如果要检查或转换数据块本身（PII/PHI 脱敏、重排序、自定义混合评分、翻译、数据块级访问控制、匿名化），标准的 inlet 约定并不足够，因为所需数据尚不存在。
 
@@ -337,14 +337,14 @@ Filter 由数据库中的两个布尔标志控制，可处于以下四种状态�
 2. 点击侧边栏中的 **Functions（函数）**
 3. 在列表中找到你的 Filter
 4. 点击 Filter 旁的**三点菜单（⋮）**
-5. 切换该菜单中的 **Global（全局）**开关
-6. 确保 Filter 也处于 **Active（激活）**状态（绿色开关）
+5. 切换该菜单中的 **Global（全局）** 开关
+6. 确保 Filter 也处于 **Active（激活）** 状态（绿色开关）
 
-使用[函数激活 API](./index.mdx#activation-via-api)，以编程方式读取或更改 **Active（激活）**和 **Global（全局）**标志。
+使用[函数激活 API](./index.mdx#activation-via-api)，以编程方式读取或更改 **Active（激活）** 和 **Global（全局）** 标志。
 
 **视觉指示：**
 - 绿色开关 = `is_active=True`（Filter 已激活）
-- 列表本身不显示 Filter 是否为全局。打开 ⋮ 菜单查看 **Global（全局）**开关。
+- 列表本身不显示 Filter 是否为全局。打开 ⋮ 菜单查看 **Global（全局）** 开关。
 
 ---
 
@@ -354,7 +354,7 @@ Open WebUI 使用一套精细的两级系统，按模型管理 Filter。起初�
 
 #### 第一级：FiltersSelector（哪些 Filter 可用？） {#tier-1-filtersselector-which-filters-are-available}
 
-**位置：** Model Settings（模型设置）→ **Filters（过滤器）**行
+**位置：** Model Settings（模型设置）→ **Filters（过滤器）** 行
 
 此处控制哪些 Filter 对特定模型**可用**。
 
@@ -375,11 +375,11 @@ Open WebUI 使用一套精细的两级系统，按模型管理 Filter。起初�
 
 #### 第二级：DefaultFiltersSelector（哪些可切换 Filter 默认启用？） {#tier-2-defaultfiltersselector-which-toggleable-filters-start-enabled}
 
-**位置：** Model Settings（模型设置）→ **Filters（过滤器）**行 → **Start enabled in new chats（在新聊天中默认启用）**开关
+**位置：** Model Settings（模型设置）→ **Filters（过滤器）** 行 → **Start enabled in new chats（在新聊天中默认启用）** 开关
 
 该开关显示在每个已选中或全局可切换 Filter 的下方。
 
-**用途：**控制哪些可切换 Filter 在新聊天中**默认启用**。
+**用途：** 控制哪些可切换 Filter 在新聊天中**默认启用**。
 
 **什么是“可切换”Filter？**
 
@@ -424,7 +424,7 @@ class Filter:
 **特征：**
 - 只要 Filter 对模型处于激活状态，就会自动运行
 - 聊天界面中**没有用户控制项**
-- 模型的 **Filters（过滤器）**行中没有 **Start enabled in new chats（在新聊天中默认启用）**开关
+- 模型的 **Filters（过滤器）** 行中没有 **Start enabled in new chats（在新聊天中默认启用）** 开关
 - **不会**显示在聊天输入框的 **+** 菜单中
 
 **使用场景：**
@@ -455,14 +455,14 @@ class ContentModerationFilter:
 #### 可切换的 Filter（`toggle=True`） {#toggleable-filters-toggletrue}
 
 **特征：**
-- 在聊天输入框的 **+** 菜单中显示为 **Switch（开关）**；开启 **Show Input Selections（显示输入选择）**时，还会在 **+** 按钮旁显示为标签。
+- 在聊天输入框的 **+** 菜单中显示为 **Switch（开关）**；开启 **Show Input Selections（显示输入选择）** 时，还会在 **+** 按钮旁显示为标签。
 - 用户可以按聊天、按会话将其添加到活动选择或从中移除。选择存储在浏览器 sessionStorage 中，不会持久保存到服务器上的聊天记录。
-- 在模型的 **Filters（过滤器）**行中具有 **Start enabled in new chats（在新聊天中默认启用）**开关。
+- 在模型的 **Filters（过滤器）** 行中具有 **Start enabled in new chats（在新聊天中默认启用）** 开关。
 - 模型上的 `defaultFilterIds` 控制**初始选择**（使用该模型开始新聊天时，哪些可切换 Filter 默认开启）。
 - `self.toggle` 本身**永远不会在运行时被修改**：它是在请求分发时读取一次的可见性/门控标志。`inlet()` 仅在当前选中 Filter 时运行；Filter 内没有需要编写的“else”分支。请参阅[上方详细说明](#what-selftoggle--true-actually-does)。
 
 **使用场景：**
-- **Web 搜索集成**：用户决定何时搜索 Web 获取上下文
+- **联网搜索集成**：用户决定何时搜索 Web 获取上下文
 - **引用模式**：用户控制何时要求响应包含来源
 - **详细/详尽模式**：用户在简洁和详细响应之间切换
 - **翻译 Filter**：用户启用与特定语言之间的翻译
@@ -498,7 +498,7 @@ class WebSearchFilter:
 2.  **聊天输入框 → + 菜单**
     - 列出当前模型作用域内的每个可切换 Filter，每个都有开/关 **Switch（开关）**；如果 Filter 定义了 `UserValves`，还有 **Valves** 按钮。
 3.  **聊天输入框 → + 按钮旁的标签**
-    - 仅当 **Settings（设置）> Interface（界面）**中的 **Show Input Selections（显示输入选择）**开启时，才为用户选择中的每个可切换 Filter 显示。
+    - 仅当 **Settings（设置）> Interface（界面）** 中的 **Show Input Selections（显示输入选择）** 开启时，才为用户选择中的每个可切换 Filter 显示。
     - 如果 Filter 定义了 `UserValves`，点击标签会**打开用户 Valves 弹窗**；否则会**将 Filter 从选择中移除**。
     - `self.icon` 会呈现为标签图像。
 
@@ -515,13 +515,13 @@ class WebSearchFilter:
 - 切换 is_global（应用于所有模型）
 
 **2. 模型配置（按模型选择 Filter）**
-- Model Settings（模型设置）→ **Filters（过滤器）**行
+- Model Settings（模型设置）→ **Filters（过滤器）** 行
 - Filter 选择器：为此模型选择 Filter
-- **Start enabled in new chats（在新聊天中默认启用）**开关：设置默认启用状态（仅适用于可切换 Filter）
+- **Start enabled in new chats（在新聊天中默认启用）** 开关：设置默认启用状态（仅适用于可切换 Filter）
 
 **3. 聊天界面（用户交互，仅可切换 Filter）**
 - 聊天输入框 → **+** 菜单 → 每个可切换 Filter 的开关
-- 聊天输入框 → 每个已选 Filter 的标签；开启 **Show Input Selections（显示输入选择）**时显示（如果定义了 UserValves，点击打开其弹窗，否则移除 Filter）
+- 聊天输入框 → 每个已选 Filter 的标签；开启 **Show Input Selections（显示输入选择）** 时显示（如果定义了 UserValves，点击打开其弹窗，否则移除 Filter）
 - 前端在 sessionStorage 中跟踪 `selectedFilterIds`（按聊天、按会话）
 - 初始选择由模型的 `defaultFilterIds` 提供
 - 始终运行的 Filter（无 `self.toggle`）自动执行，没有界面控制项
@@ -901,7 +901,7 @@ Filter 可以在函数签名中声明以下任意参数，以自动接收它们�
 |-----------|---------|
 | 绿色开关 | Filter 已激活（`is_active=True`） |
 | 灰色开关 | Filter 未激活（`is_active=False`） |
-| ⋮ 菜单中的 **Global（全局）**开关 | 开启时 Filter 为全局（`is_global=True`） |
+| ⋮ 菜单中的 **Global（全局）** 开关 | 开启时 Filter 为全局（`is_global=True`） |
 
 #### 模型设置中（FiltersSelector） {#in-model-settings-filtersselector}
 
@@ -911,7 +911,7 @@ Filter 可以在函数签名中声明以下任意参数，以自动接收它们�
 | 已选 Filter | ✓ 有勾选标记，可点击 | “此 Filter 已为此模型选中” |
 | 未选 Filter | 无勾选标记，可点击 | “点击以包含此 Filter” |
 
-每个已选中或全局可切换 Filter 都会在其条目下方显示 **Start enabled in new chats（在新聊天中默认启用）**开关。
+每个已选中或全局可切换 Filter 都会在其条目下方显示 **Start enabled in new chats（在新聊天中默认启用）** 开关。
 
 #### 聊天输入框的 + 菜单中 {#in-the-chat-inputs--menu}
 
@@ -941,7 +941,7 @@ Filter 可以在函数签名中声明以下任意参数，以自动接收它们�
 #### 2. 何时使用可切换 Filter {#2-when-to-use-toggleable-filters}
 
 **在以下场景使 Filter 可切换（`toggle=True`）：**
-- 用户应控制其何时激活（Web 搜索、翻译）
+- 用户应控制其何时激活（联网搜索、翻译）
 - 它是可选增强功能（引用模式、详细输出）
 - 它添加了用户并不总是需要的功能（代码格式化）
 - 它具有应由用户选择是否承担的性能开销
@@ -1230,7 +1230,7 @@ async def stream(self, event: dict) -> dict:
 
 ##### Responses API 连接上的流式事件 {#streamed-events-on-responses-api-connections}
 
-上述事件是 **Chat Completions** 数据块，除 **API Type（API 类型）**设置为 `Responses` 的连接外，其他所有连接都会提供这种数据块。后者会原样转发提供方自身的事件流，因此 `stream()` 接收的是带类型的 Responses API 事件。流以不携带文本的记录事件开始，下面精简为携带文本的事件：
+上述事件是 **Chat Completions** 数据块，除 **API Type（API 类型）** 设置为 `Responses` 的连接外，其他所有连接都会提供这种数据块。后者会原样转发提供方自身的事件流，因此 `stream()` 接收的是带类型的 Responses API 事件。流以不携带文本的记录事件开始，下面精简为携带文本的事件：
 
 ```jsonl
 {"type": "response.output_text.delta", "delta": "Hi"}

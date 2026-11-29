@@ -3,13 +3,13 @@ sidebar_position: 1510
 title: "聊天数据隐私与加密"
 ---
 
-# 聊天数据隐私与加密
+# 聊天数据隐私与加密 {#chat-data-privacy--encryption}
 
-Open WebUI 是自托管软件。你的组织控制服务器、数据库、存储、模型连接、日志、备份和网络放置。
+Open WebUI 是自托管软件。你的组织控制服务器、数据库、存储、模型连接、日志、备份和网络部署位置。
 
 Open WebUI 可以通过数据库加密、HTTPS/TLS、SSO/RBAC、管理员访问控制、临时聊天、私有模型，以及为敏感群组单独部署来减少聊天数据暴露。
 
-Open WebUI 的标准体验围绕自托管控制、可审计性、历史记录、搜索、RAG、工具和行政治理而设计。以下控制措施帮助组织决定聊天数据的存储位置、谁可以通过产品访问数据、哪些模型端点会接收提示词，以及数据保留多长时间。
+Open WebUI 的标准体验围绕自托管控制、可审计性、历史记录、搜索、RAG、工具和管理治理而设计。以下控制措施帮助组织决定聊天数据的存储位置、谁可以通过产品访问数据、哪些模型端点会接收提示词，以及数据保留多长时间。
 
 ## 按关注点划分的控制措施 {#controls-by-concern}
 
@@ -85,7 +85,7 @@ USER_PERMISSIONS_CHAT_TEMPORARY_ENFORCED=true
 - **聊天 > 临时聊天**
 - **聊天 > 强制临时聊天**
 
-对于同时拥有这两项权限的用户，服务器会在所有路径上拒绝保存聊天，包括直接 API 调用、聊天导入、克隆和分叉。他们已有的聊天仍可打开，管理员不受此限制。
+对于同时拥有这两项权限的用户，服务器会在所有路径上拒绝保存聊天，包括直接 API 调用、聊天导入、克隆和分叉。他们已经打开的聊天和管理员不受此限制。
 
 临时聊天是一项针对已保存历史记录的数据最小化控制。当前提示词仍会由 Open WebUI 和配置的模型端点处理。在临时聊天中，保持启用的工具仍会运行，并可能自行存储数据，因此在需要时应于模型上禁用这些工具。
 
@@ -115,7 +115,7 @@ LOG_FORMAT=json
 
 只有当日志平台已获准处理聊天内容时，才使用 `REQUEST` 或 `REQUEST_RESPONSE` 审计日志。
 
-审计日志默认关闭（`AUDIT_LOG_LEVEL=NONE`）。默认情况下，除非更改 `AUDIT_EXCLUDED_PATHS` 或设置 `AUDIT_INCLUDED_PATHS`，否则 `/api/v1/chats/*`、`/api/v1/folders/*` 和 `/api/chat/*`（包括 `/api/chat/completions`）路由在所有级别都会被排除，但 `/openai/chat/completions` 和 `/ollama/api/chat` 代理路由不会被排除。正文默认截断为 2048 字节（`MAX_BODY_LOG_SIZE`），除非设置 `AUDIT_LOGS_FILE_PATH`，否则文件接收器会写入数据卷内的 `DATA_DIR/audit.log`。
+审计日志默认关闭（`AUDIT_LOG_LEVEL=NONE`）。默认情况下，除非更改 `AUDIT_EXCLUDED_PATHS` 或设置 `AUDIT_INCLUDED_PATHS`，否则 `/api/v1/chats/*`、`/api/v1/folders/*` 和 `/api/chat/*`（包括 `/api/chat/completions`）路由在所有级别都会被排除，但 `/openai/chat/completions` 和 `/ollama/api/chat` 代理路由不会被排除。正文默认截断为 2048 字节（`MAX_BODY_LOG_SIZE`），除非设置 `AUDIT_LOGS_FILE_PATH`，否则文件输出目标会写入数据卷内的 `DATA_DIR/audit.log`。
 
 ## 谁可以读取聊天数据？ {#who-can-read-chat-data}
 
@@ -125,7 +125,7 @@ LOG_FORMAT=json
 
 ### 管理员用户 {#admin-users}
 
-管理员控制实例，因此应将所有管理员都视为能够读取所有聊天。`ENABLE_ADMIN_CHAT_ACCESS=false` 和 `ENABLE_ADMIN_EXPORT=false` 只会在界面中隐藏其他用户的聊天和导出。管理员仍可通过其他方式接触数据，例如安装在服务器上运行代码的函数或工具，以及通过子智能体聊天等内部聊天；这些聊天始终可以按 ID 读取。仅将管理员角色以及数据库、主机和备份访问权限授予你信任其接触数据的人。
+管理员控制实例，因此应将所有管理员都视为能够读取所有聊天。`ENABLE_ADMIN_CHAT_ACCESS=false` 和 `ENABLE_ADMIN_EXPORT=false` 只会在界面中隐藏其他用户的聊天和导出。管理员仍可通过其他方式接触数据，例如安装在服务器上运行代码的函数或工具，以及通过子代理聊天等内部聊天；这些聊天始终可以按 ID 读取。仅将管理员角色以及数据库、主机和备份访问权限授予你信任其接触数据的人。
 
 ### 数据库、主机和备份运维人员 {#database-host-and-backup-operators}
 

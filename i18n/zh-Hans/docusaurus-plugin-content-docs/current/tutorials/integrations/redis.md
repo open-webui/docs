@@ -552,7 +552,7 @@ REDIS_KEY_PREFIX="openwebui-dev"
 - 日志中出现错误：`redis.exceptions.ConnectionError: max number of clients reached`
 - 可能暂时恢复，随后再次出现故障
 
-**原因：**由于连接累积而达到 Redis `maxclients` 上限。这种情况发生在：
+**原因：** 由于连接累积而达到 Redis `maxclients` 上限。这种情况发生在：
 - `timeout` 设置为 `0`（连接永不关闭）
 - `maxclients` 对于你的使用模式而言过低
 
@@ -590,7 +590,7 @@ REDIS_KEY_PREFIX="openwebui-dev"
    docker restart redis
    ```
 
-**预防措施：**始终将 `timeout` 配置为合理的值（例如 1800 秒）。该超时仅影响空闲 TCP 连接，不影响用户会话。这样做安全且值得推荐。同时在客户端设置 `REDIS_HEALTH_CHECK_INTERVAL`（见下文）。
+**预防措施：** 始终将 `timeout` 配置为合理的值（例如 1800 秒）。该超时仅影响空闲 TCP 连接，不影响用户会话。这样做安全且值得推荐。同时在客户端设置 `REDIS_HEALTH_CHECK_INTERVAL`（见下文）。
 
 #### 问题：空闲一段时间后的第一个请求出现“Connection reset by peer”错误 {#issue-connection-reset-by-peer-errors-on-first-request-after-idle-period}
 
@@ -601,7 +601,7 @@ REDIS_KEY_PREFIX="openwebui-dev"
 - 触发错误的请求会失败并返回 500 Internal Server Error，但后续请求成功
 - 配置 Redis 服务器 `timeout` 时更常见（应该配置，见上文）
 
-**原因：**Redis 服务器通过其 `timeout` 设置清理了空闲连接，但 redis-py 中池化的套接字并不知道它已失效。下一个从池中获取该套接字的请求向一个已关闭的连接发送了命令。
+**原因：** Redis 服务器通过其 `timeout` 设置清理了空闲连接，但 redis-py 中池化的套接字并不知道它已失效。下一个从池中获取该套接字的请求向一个已关闭的连接发送了命令。
 
 **解决方案：**
 

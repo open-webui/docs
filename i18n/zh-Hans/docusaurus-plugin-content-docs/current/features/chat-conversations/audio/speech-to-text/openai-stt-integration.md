@@ -20,7 +20,7 @@ title: "OpenAI STT 集成"
 
 1. 点击你的**个人资料图标**（左下角）
 2. 选择**管理员面板（Admin Panel）**
-3. 点击**设置（Settings）** → **音频（Audio）**标签页
+3. 点击**设置（Settings）** → **音频（Audio）** 标签页
 4. 配置以下内容：
 
 | 设置 | 值 |
@@ -46,7 +46,7 @@ OpenAI 建议新部署使用 `gpt-transcribe`。`AUDIO_STT_MODEL` 默认为空�
 :::
 
 :::caution OpenAI 正在停用旧版转录模型
-OpenAI 将于 2027-02-26 从其 API 中移除 `whisper-1`、`gpt-4o-transcribe`、`gpt-4o-mini-transcribe` 和 `gpt-4o-transcribe-diarize`。如果 **STT 模型（STT Model）**设为其中之一，请在截止日期前切换到 `gpt-transcribe`。有关详细信息，请参阅 [OpenAI 弃用页面](https://developers.openai.com/api/docs/deprecations#2026-08-26-transcription-models)。
+OpenAI 将于 2027-02-26 从其 API 中移除 `whisper-1`、`gpt-4o-transcribe`、`gpt-4o-mini-transcribe` 和 `gpt-4o-transcribe-diarize`。如果 **STT 模型（STT Model）** 设为其中之一，请在截止日期前切换到 `gpt-transcribe`。有关详细信息，请参阅 [OpenAI 弃用页面](https://developers.openai.com/api/docs/deprecations#2026-08-26-transcription-models)。
 :::
 
 ## 通过环境变量设置 {#environment-variables-setup}
@@ -126,7 +126,7 @@ OpenAI 的 Whisper API 支持：`mp3`、`mp4`、`mpeg`、`mpga`、`m4a`、`wav`�
 1. 检查 OpenAI API 密钥是否有效
 2. 验证 API 基础 URL 是否正确
 3. 检查容器日志中的错误消息
-4. 如果 API 基础 URL 指向另一个 OpenAI 兼容服务，请将 **STT 模型（STT Model）**设为该服务支持的模型 ID
+4. 如果 API 基础 URL 指向另一个 OpenAI 兼容服务，请将 **STT 模型（STT Model）** 设为该服务支持的模型 ID
 5. 如果错误提到 `response_format`，请参阅[代理后的 OpenAI 兼容 STT 失败](/troubleshooting/audio#openai-compatible-stt-fails-behind-a-proxy)
 
 ### 语言问题 {#language-issues}

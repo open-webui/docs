@@ -73,7 +73,7 @@ services:
 
 :::danger 重要：UVICORN_WORKERS 设置
 
-将 `UVICORN_WORKERS` 设为大于 1 并与默认的 `LocalOrchestrator` 一起使用时，会遇到 **“Task Not Found (404)”**错误。这是因为每个工作进程都维护自己的内存任务存储，一个工作进程创建的任务无法被另一个工作进程访问。
+将 `UVICORN_WORKERS` 设为大于 1 并与默认的 `LocalOrchestrator` 一起使用时，会遇到 **“Task Not Found (404)”** 错误。这是因为每个工作进程都维护自己的内存任务存储，一个工作进程创建的任务无法被另一个工作进程访问。
 
 **始终使用 `UVICORN_WORKERS=1`**，除非你配置了 Redis 之类的共享状态机制。
 
@@ -83,17 +83,17 @@ services:
 
 1. 登录你的 Open WebUI 实例
 2. 进入**设置（Settings）** → **文档（Documents）**（管理员区域）
-3. 将**内容提取引擎（Content Extraction Engine）**设为 **Docling**
-4. 将 **Docling 服务器 URL（Docling Server URL）**设为 `http://host.docker.internal:5001`（Docker）或 `http://localhost:5001`（原生安装）。默认值为 `http://docling:5001`。
+3. 将**内容提取引擎（Content Extraction Engine）** 设为 **Docling**
+4. 将 **Docling 服务器 URL（Docling Server URL）** 设为 `http://host.docker.internal:5001`（Docker）或 `http://localhost:5001`（原生安装）。默认值为 `http://docling:5001`。
 5. 可选：设置 **API 密钥（API Key）**（`DOCLING_API_KEY`），该密钥会作为 `X-Api-Key` 请求头发送到 docling-serve
 6. 保存更改
 
 ### 第 3 步：配置图片描述（可选） {#step-3-configure-picture-description-optional}
 
-要在文档中启用由 AI 驱动的图像描述，请在**文档（Documents）**标签页的 Docling 设置下，将图片描述选项添加到**参数（Parameters）**JSON 字段中。有两种可用模式：
+要在文档中启用由 AI 驱动的图像描述，请在**文档（Documents）** 标签页的 Docling 设置下，将图片描述选项添加到**参数（Parameters）** JSON 字段中。有两种可用模式：
 
 - **local**：视觉模型在 Docling 容器内部运行，通过 `picture_description_local` 配置
-- **API**：Docling 调用外部服务（例如 Ollama 或 OpenAI 兼容终结点），通过 `picture_description_api` 配置
+- **API**：Docling 调用外部服务（例如 Ollama 或 OpenAI 兼容端点），通过 `picture_description_api` 配置
 
 :::danger API 模式的必需设置
 
@@ -139,7 +139,7 @@ Open WebUI 会将 Docling 参数值按你输入的原样作为 multipart 表单�
 
 | 变量 | 默认值 | 说明 |
 |----------|---------|-------------|
-| `DOCLING_SERVE_ENABLE_UI` | `false` | 在 `/ui` 终结点启用 Web UI |
+| `DOCLING_SERVE_ENABLE_UI` | `false` | 在 `/ui` 端点启用 Web UI |
 | `DOCLING_SERVE_ENABLE_REMOTE_SERVICES` | `false` | 基于 API 的图片描述**必需** |
 | `DOCLING_SERVE_ENG_LOC_NUM_WORKERS` | `1` | 本地引擎工作进程数量 |
 | `DOCLING_SERVE_ARTIFACTS_PATH` | `/app/data` | 存储模型工件的路径 |

@@ -13,7 +13,7 @@ title: "Chatterbox TTS：语音克隆"
 
 ## 什么是 `Chatterbox TTS API`？ {#what-is-chatterbox-tts-api}
 
-[Chatterbox TTS API](https://github.com/travisvn/chatterbox-tts-api) 是一个支持语音克隆和文本转语音的 API 封装，可直接替代 OpenAI Speech API 终结点。
+[Chatterbox TTS API](https://github.com/travisvn/chatterbox-tts-api) 是一个支持语音克隆和文本转语音的 API 封装，可直接替代 OpenAI Speech API 端点。
 
 [![Resemble AI 语音示例链接](https://img.shields.io/badge/listen-demo_samples-blue)](https://resemble-ai.github.io/chatterbox_demopage/)
 
@@ -176,7 +176,7 @@ docker compose -f docker/docker-compose.cpu.yml --profile frontend up -d    # CP
 cd frontend && npm install && npm run dev
 ```
 
-> **注意：**如果遇到依赖问题，请尝试运行 `npm install --force`，而不只是 `npm install`。
+> **注意：** 如果遇到依赖问题，请尝试运行 `npm install --force`，而不只是 `npm install`。
 
 点击 Vite 提供的链接即可访问 Web UI。
 
@@ -188,7 +188,7 @@ cd frontend && npm install && npm run dev
 cd frontend && npm install && npm run build
 ```
 
-> **注意：**如果构建因依赖冲突而失败，请尝试使用 `npm install --force`。
+> **注意：** 如果构建因依赖冲突而失败，请尝试使用 `npm install --force`。
 
 随后可直接从本地文件系统的 `/dist/index.html` 访问它。
 
@@ -222,7 +222,7 @@ cd frontend && npm install && npm run build
 
 :::
 
-![为此项目添加正确终结点的 Open WebUI 管理员音频设置截图](https://lm17s1uz51.ufs.sh/f/EsgO8cDHBTOUjUe3QjHytHQ0xqn2CishmXgGfeJ4o983TUMO)
+![为此项目添加正确端点的 Open WebUI 管理员音频设置截图](https://lm17s1uz51.ufs.sh/f/EsgO8cDHBTOUjUe3QjHytHQ0xqn2CishmXgGfeJ4o983TUMO)
 
 ## 请为 [GitHub 仓库](https://github.com/travisvn/chatterbox-tts-api)点星，以支持开发 {#please-star-the-repo-on-github-to-support-development}
 
@@ -240,9 +240,9 @@ cd frontend && npm install && npm run build
 ### 内存要求 {#memory-requirements}
 
 Chatterbox 的内存要求高于其他 TTS 解决方案：
-- **最低：**4GB 内存
-- **建议：**8GB 以上内存
-- **GPU：**建议使用 NVIDIA CUDA 或 Apple M 系列（MPS）
+- **最低：** 4GB 内存
+- **建议：** 8GB 以上内存
+- **GPU：** 建议使用 NVIDIA CUDA 或 Apple M 系列（MPS）
 
 如果遇到内存问题，请考虑使用更轻量的替代方案，例如 [OpenAI Edge TTS](/features/chat-conversations/audio/text-to-speech/openai-edge-tts-integration) 或 [Kokoro-FastAPI](/features/chat-conversations/audio/text-to-speech/Kokoro-FastAPI-integration)。
 
@@ -250,9 +250,9 @@ Chatterbox 的内存要求高于其他 TTS 解决方案：
 
 如果 Open WebUI 无法连接 Chatterbox：
 
-- **Docker Desktop：**使用 `http://host.docker.internal:4123/v1`
-- **Docker Compose：**使用 `http://chatterbox-tts-api:4123/v1`
-- **Linux：**使用宿主机的 IP 地址
+- **Docker Desktop：** 使用 `http://host.docker.internal:4123/v1`
+- **Docker Compose：** 使用 `http://chatterbox-tts-api:4123/v1`
+- **Linux：** 使用宿主机的 IP 地址
 
 ### 首次启动 {#first-time-startup}
 

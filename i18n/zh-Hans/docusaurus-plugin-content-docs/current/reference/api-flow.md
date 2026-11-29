@@ -5,7 +5,7 @@ title: "后端控制的 API 流程"
 
 ---
 
-# 后端控制、兼容 UI 的 API 流程
+# 后端控制、兼容 UI 的 API 流程 {#backend-controlled-ui-compatible-api-flow}
 
 :::warning
 
@@ -31,7 +31,7 @@ title: "后端控制的 API 流程"
 本教程介绍一套完整的六步流程，用于在服务端编排 Open WebUI 对话，同时确保助手回复能够正确显示在前端 UI 中。
 
 :::tip 专门查找工具调用？
-如果你的目标是让模型使用工具（内置工具、工作区工具、MCP 服务器或机器），并由 Open WebUI 在服务端执行这些工具，请参阅[服务端工具调用（API）](/reference/server-side-tool-calling)。该文档以这里介绍的聊天结构为基础，并补充了启用工具执行所需的字段。
+如果你的目标是让模型使用工具（内置工具、工作区工具、MCP 服务器或机器），并由 Open WebUI 在服务器端执行这些工具，请参阅[服务器端工具调用（API）](/reference/server-side-tool-calling)。该文档以这里介绍的聊天结构为基础，并补充了启用工具执行所需的字段。
 :::
 
 ### 流程 {#process-flow}
@@ -49,7 +49,7 @@ title: "后端控制的 API 流程"
 
 ### 消息 ID 由调用方生成 {#message-ids-are-caller-generated}
 
-所有消息 ID（`user-msg-id`、`assistant-msg-id`）都必须由**调用方**在发起 API 调用**之前**生成为有效的 UUID。Open WebUI 不会为你分配消息 ID。可以使用任意 UUID v4 生成器创建这些 ID。
+所有消息 ID（`user-msg-id`、`assistant-msg-id`）都必须由 **调用方** 在发起 API 调用 **之前** 生成为有效的 UUID。Open WebUI 不会为你分配消息 ID。可以使用任意 UUID v4 生成器创建这些 ID。
 
 示例（bash）：
 
@@ -60,10 +60,10 @@ ASSISTANT_MSG_ID=$(uuidgen || python3 -c "import uuid; print(uuid.uuid4())")
 
 ### `childrenIds` 字段 {#the-childrenids-field}
 
-Open WebUI 前端以**树形结构**渲染消息。每条消息都必须包含 `childrenIds` 数组，列出其直接子消息的 ID。如果没有此字段，前端将无法遍历消息树，即使消息存在于数据库中，**也不会渲染**。
+Open WebUI 前端以 **树形结构** 渲染消息。每条消息都必须包含 `childrenIds` 数组，列出其直接子消息的 ID。如果没有此字段，前端将无法遍历消息树，即使消息存在于数据库中，**也不会渲染**。
 
-- **用户消息**必须在 `childrenIds` 中列出其助手回复的 ID
-- **助手消息**通常使用 `childrenIds: []`（空数组），除非存在后续消息
+- **用户消息** 必须在 `childrenIds` 中列出其助手回复的 ID
+- **助手消息** 通常使用 `childrenIds: []`（空数组），除非存在后续消息
 
 ### `currentId` 字段 {#the-currentid-field}
 
@@ -100,7 +100,7 @@ Open WebUI 前端以**树形结构**渲染消息。每条消息都必须包含 `
 
 ### 步骤 1：创建包含用户消息和助手消息的聊天 {#step-1-create-chat-with-user-and-assistant-messages}
 
-此操作通过单个请求创建同时包含**用户消息**和空助手占位消息的聊天。响应会返回 `chatId`（位于 `id` 字段中），供后续请求使用。
+此操作通过单个请求创建同时包含 **用户消息** 和空助手占位消息的聊天。响应会返回 `chatId`（位于 `id` 字段中），供后续请求使用。
 
 :::tip
 
@@ -240,7 +240,7 @@ curl -X POST https://<host>/api/chat/completions \
 
 :::
 
-#### 步骤 2.1：触发集成知识（RAG）的助手补全 {#step-21-trigger-assistant-completion-with-knowledge-integration-rag}
+#### 步骤 2.1：触发带知识集成（RAG）的助手补全 {#step-21-trigger-assistant-completion-with-knowledge-integration-rag}
 
 对于涉及知识库的高级用例，请在补全请求中包含知识文件：
 
@@ -429,7 +429,7 @@ curl -X POST https://<host>/api/chat/completions \
 
 :::note
 
-通过 `POST /api/v1/chats/<chatId>` 更新现有聊天时，负载会与现有聊天数据**合并**。你只需包含要更改的字段。对于 `history.messages`，合并按消息进行，而不是按字段进行：省略的消息会保留，但你包含的消息会整体替换已存储的消息，因此请发送完整的消息对象。`childrenIds` 会根据每条消息的 `parentId` 重新计算，因此无需在父消息上设置它。
+通过 `POST /api/v1/chats/<chatId>` 更新现有聊天时，负载会与现有聊天数据 **合并**。你只需包含要更改的字段。对于 `history.messages`，合并按消息进行，而不是按字段进行：省略的消息会保留，但你包含的消息会整体替换已存储的消息，因此请发送完整的消息对象。`childrenIds` 会根据每条消息的 `parentId` 重新计算，因此无需在父消息上设置它。
 
 :::
 
@@ -507,8 +507,8 @@ echo "$cleaned_response" | jq '.'
 
 此清理过程包括：
 
-- 移除 ````json` 前缀
-- 移除 ```` 后缀
+- 移除 `` ```json `` 前缀
+- 移除 `` ``` `` 后缀
 - 修剪空白字符
 - 验证 JSON
 
@@ -865,13 +865,13 @@ echo "$cleaned_response" | jq '.'
 
 **消息结构——用户消息：**
 
-- **必填：**`id`、`role`、`content`、`timestamp`、`models`、`childrenIds`
-- **可选：**`parentId`（用于消息线程；聊天中的第一条消息可省略）
+- **必填：** `id`、`role`、`content`、`timestamp`、`models`、`childrenIds`
+- **可选：** `parentId`（用于消息线程；聊天中的第一条消息可省略）
 
 **消息结构——助手消息：**
 
-- **必填：**`id`、`role`、`content`、`parentId`、`childrenIds`、`model`、`modelName`、`modelIdx`、`timestamp`
-- **可选：**`done`（布尔值，默认为 false）、其他元数据字段
+- **必填：** `id`、`role`、`content`、`parentId`、`childrenIds`、`model`、`modelName`、`modelIdx`、`timestamp`
+- **可选：** `done`（布尔值，默认为 false）、其他元数据字段
 
 **ChatCompletionsRequest——必填字段：**
 
@@ -894,7 +894,7 @@ echo "$cleaned_response" | jq '.'
 
 **时间戳：**
 
-- 格式：`history.messages` 中的消息时间戳使用以**秒**为单位的 Unix 时间戳（不是毫秒）
+- 格式：`history.messages` 中的消息时间戳使用以 **秒** 为单位的 Unix 时间戳（不是毫秒）
 - 顶层聊天 `timestamp` 字段使用毫秒
 - 示例：`1720000000`（2024 年 7 月 3 日）
 
@@ -902,7 +902,7 @@ echo "$cleaned_response" | jq '.'
 
 - 所有 ID 字段（`id`、`parentId`、`session_id`）都应使用有效的 UUID v4 格式
 - 示例：`550e8400-e29b-41d4-a716-446655440000`
-- ID 由**调用方生成**，而不是由服务器分配
+- ID 由 **调用方生成**，而不是由服务器分配
 
 **模型名称：**
 
@@ -922,23 +922,23 @@ echo "$cleaned_response" | jq '.'
 ## 重要说明 {#important-notes}
 
 - 此工作流程兼容 Open WebUI 与后端编排场景
-- **关键：在 history 对象中使用 `currentId`（camelCase）**，而不是 `current_id`（snake_case）
+- **关键：在 `history` 对象中使用 `currentId`（camelCase）**，而不是 `current_id`（snake_case）
 - **关键：每条消息都要包含 `childrenIds`**。前端使用它构建消息树
 - 此方法无需更改前端代码
 - 需要时，`stream: true` 参数可启用实时响应流式传输
 - `outlet()` 过滤器在 `/api/chat/completions` 的流式和非流式路径中均以内联方式运行，由 [`ENABLE_API_OUTLET_FILTERS`](/reference/env-configuration#enable_api_outlet_filters)（默认 `True`）控制。请求体中既不需要 `chat_id`，也不需要消息 `id`；两者都不存在时，系统会根据你发送的 `messages` 和助手回复重建对话，并为其生成消息 ID。内联执行不会重写 HTTP 响应体，因此过滤后的负载绝不会通过 HTTP 返回给 API 调用方。独立的 `/api/chat/completed` 端点已弃用，但为向后兼容而保留；它仍是让过滤后的负载返回给你的方式。完整说明请参阅[API 请求的过滤器行为](/features/extensibility/plugin/functions/filter#filter-behavior-with-api-requests)
 - 可以通过 `background_tasks` 对象控制标题生成等后台任务
 - 会话 ID 有助于跨请求维护对话上下文
-- **知识集成：**使用 `files` 数组包含知识库，以获得 RAG 能力
-- **响应解析：**处理可能包裹在 Markdown 代码块中的 JSON 响应
-- **错误处理：**为网络超时和服务器错误实现适当的重试机制
+- **知识集成：** 使用 `files` 数组包含知识库，以获得 RAG 能力
+- **响应解析：** 处理可能包裹在 Markdown 代码块中的 JSON 响应
+- **错误处理：** 为网络超时和服务器错误实现适当的重试机制
 
 ## 常见问题 {#common-pitfalls}
 
 | 症状 | 原因 | 解决方法 |
 |---|---|---|
 | 聊天已创建，但消息未显示在 UI 中 | 消息缺少 `childrenIds` | 添加 `childrenIds` 数组，将父消息与子消息关联起来 |
-| 聊天显示“How can I help you today?” | 使用了 `current_id` 而不是 `currentId` | 在 history 对象中使用 camelCase 形式的 `currentId` |
+| 聊天显示“How can I help you today?” | 使用了 `current_id` 而不是 `currentId` | 在 `history` 对象中使用 camelCase 形式的 `currentId` |
 | 补全正常，但响应仅显示为通知 | 触发补全前，助手消息不在聊天历史中 | 在补全请求中传入助手消息的 `id` 和 `user_message`（步骤 2），或在步骤 1 中包含助手占位消息 |
 | 数据库中存在消息，但前端显示空聊天 | 缺少 `parentId` 或树形关联损坏 | 确保每条消息都有正确的 `parentId`，且父消息的 `childrenIds` 包含子消息 |
 | 补全运行后，用户消息在页面重新加载时消失 | `/api/chat/completions` 请求缺少 `user_message`，导致助手消息在没有父消息的情况下保存 | 在补全请求中发送包含用户消息 `id` 的 `user_message`（步骤 2） |
@@ -965,7 +965,7 @@ echo "$cleaned_response" | jq '.'
 
 ## 测试 {#testing}
 
-你可以按照上面提供的分步 CURL 示例测试实现。请确保将占位值替换为实际的：
+你可以按照上面提供的分步 CURL 示例测试实现。请确保将占位值替换为你的实际值：
 
 - 主机 URL
 - 身份验证令牌

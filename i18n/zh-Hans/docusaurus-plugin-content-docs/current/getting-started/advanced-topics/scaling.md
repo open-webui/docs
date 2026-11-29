@@ -25,14 +25,14 @@ Open WebUI 默认采用**自包含的单实例部署**。标准 Docker 镜像包
 **水平扩展需要共享持久化和协调机制**，使每个副本都处理相同的数据。添加副本之前，请切换到 PostgreSQL 和客户端-服务器模式的向量数据库，配置共享文件存储并添加 Redis。随后，应用层即可在负载均衡器后独立扩展。
 
 :::warning 外部数据库不会共享上传的文件
-PostgreSQL 存储文件元数据和存储路径，向量数据库存储嵌入。两者都不存储文件本身。添加副本之前，请配置每个副本均可访问的**外部对象存储（S3、GCS 或 Azure Blob）**或**共享文件系统**。请参阅[步骤 5](#step-5-share-file-storage-across-instances)。
+PostgreSQL 存储文件元数据和存储路径，向量数据库存储嵌入。两者都不存储文件本身。添加副本之前，请配置每个副本均可访问的**外部对象存储（S3、GCS 或 Azure Blob）** 或**共享文件系统**。请参阅[步骤 5](#step-5-share-file-storage-across-instances)。
 :::
 
 ---
 
 ## 步骤 1：切换到 PostgreSQL {#step-1-switch-to-postgresql}
 
-**适用时机：**你计划运行多个 Open WebUI 实例，或者 SQLite 文件不在本地连接的 SSD/NVMe 上。
+**适用时机：** 你计划运行多个 Open WebUI 实例，或者 SQLite 文件不在本地连接的 SSD/NVMe 上。
 
 :::tip 本地磁盘上的单副本部署无需此步骤
 对于单副本部署、个人使用、评估、家庭实验室和小团队，**只要数据库文件位于本地连接的 SSD/NVMe 上**，SQLite 就足够了。可直接跳转到后续你需要的步骤。
@@ -53,8 +53,8 @@ DATABASE_URL=postgresql://user:password@db-host:5432/openwebui
 **需要了解的要点：**
 
 - Open WebUI **不会**在数据库之间迁移数据，因此请在 SQLite 中存有生产数据之前规划好这一步。
-- **连接池。**未设置 [`DATABASE_POOL_SIZE`](/reference/env-configuration#database_pool_size) 时，每个进程使用 SQLAlchemy 默认的 5 个连接和 10 个溢出连接。设置 `DATABASE_POOL_SIZE` 后，溢出连接数的默认值会降为 `0`，因此也要设置 [`DATABASE_POOL_MAX_OVERFLOW`](/reference/env-configuration#database_pool_max_overflow)。`DATABASE_POOL_SIZE=0` 会禁用连接池。对于繁忙实例，`DATABASE_POOL_SIZE=15` 配合 `DATABASE_POOL_MAX_OVERFLOW=20` 是一个不错的起点。
-- **按数据库服务器规划连接预算。**启用 PostgreSQL 连接池后，每个工作进程都有一个同步应用程序连接池和一个异步应用程序连接池。使用 `VECTOR_DB=pgvector` 时，未设置的 `PGVECTOR_DB_URL` 默认为 `DATABASE_URL`。即使指向同一服务器，pgvector 也会为该 URL 创建独立的引擎。统计连接到每台服务器的连接池数量，再乘以所有副本的工作进程总数。有关示例，请参阅 [PostgreSQL 连接池大小](/reference/env-configuration#database_pool_size)。
+- **连接池。** 未设置 [`DATABASE_POOL_SIZE`](/reference/env-configuration#database_pool_size) 时，每个进程使用 SQLAlchemy 默认的 5 个连接和 10 个溢出连接。设置 `DATABASE_POOL_SIZE` 后，溢出连接数的默认值会降为 `0`，因此也要设置 [`DATABASE_POOL_MAX_OVERFLOW`](/reference/env-configuration#database_pool_max_overflow)。`DATABASE_POOL_SIZE=0` 会禁用连接池。对于繁忙实例，`DATABASE_POOL_SIZE=15` 配合 `DATABASE_POOL_MAX_OVERFLOW=20` 是一个不错的起点。
+- **按数据库服务器规划连接预算。** 启用 PostgreSQL 连接池后，每个工作进程都有一个同步应用程序连接池和一个异步应用程序连接池。使用 `VECTOR_DB=pgvector` 时，未设置的 `PGVECTOR_DB_URL` 默认为 `DATABASE_URL`。即使指向同一服务器，pgvector 也会为该 URL 创建独立的引擎。统计连接到每台服务器的连接池数量，再乘以所有副本的工作进程总数。有关示例，请参阅 [PostgreSQL 连接池大小](/reference/env-configuration#database_pool_size)。
 - 有关单实例连接池调优，请参阅[连接池大小](/troubleshooting/performance#connection-pool-sizing)。
 
 有关凭据处理和静态加密，请参阅加固指南的[数据库部分](/getting-started/advanced-topics/hardening#database)。
@@ -69,12 +69,12 @@ NFS、CephFS、Azure Files 或网络支持的 Kubernetes PVC 上的 SQLite 在�
 
 ## 步骤 2：添加 Redis {#step-2-add-redis}
 
-**适用时机：**你运行多个 Open WebUI 实例。
+**适用时机：** 你运行多个 Open WebUI 实例。
 
 Redis 使所有实例能够相互协调。它承担两个角色：
 
 - [`REDIS_URL`](/reference/env-configuration#redis_url)：用于退出登录时撤销令牌、停止和恢复在其他实例上运行的响应、登录速率限制、OAuth 令牌刷新锁，以及可选的基础模型缓存。
-- [`WEBSOCKET_MANAGER=redis`](/reference/env-configuration#websocket_manager)：向连接到其他实例的用户传递实时更新（流式令牌、频道消息、笔记编辑），并在实例之间共享模型列表、活跃用户和在线状态。它连接到 [`WEBSOCKET_REDIS_URL`](/reference/env-configuration#websocket_redis_url)，后者默认为 `REDIS_URL`。
+- [`WEBSOCKET_MANAGER=redis`](/reference/env-configuration#websocket_manager)：向连接到其他实例的用户传递实时更新（流式 Token、频道消息、笔记编辑），并在实例之间共享模型列表、活跃用户和在线状态。它连接到 [`WEBSOCKET_REDIS_URL`](/reference/env-configuration#websocket_redis_url)，后者默认为 `REDIS_URL`。
 
 **操作步骤：**
 
@@ -93,7 +93,7 @@ Open WebUI 使用普通 Redis 命令，因此 [**Valkey**](/tutorials/integratio
 
 - 单实例无需 Redis 即可运行，但此时**退出登录不会撤销会话令牌**：令牌在过期之前一直有效（默认为 4 周）。更改密码和**退出所有设备**无需 Redis 即可生效。对于生产环境或敏感数据，请添加 Redis 或缩短 `JWT_EXPIRES_IN`。请参阅[令牌撤销](/getting-started/advanced-topics/hardening#token-revocation)。
 - [Tether](/ecosystem/tether) 连接在 [`UVICORN_WORKERS`](/reference/env-configuration#uvicorn_workers) 大于 1 时需要 Redis。请参阅其[要求](/ecosystem/tether#requirements)。
-- **Redis Sentinel：**设置 [`REDIS_SENTINEL_HOSTS`](/reference/env-configuration#redis_sentinel_hosts) 和 [`WEBSOCKET_SENTINEL_HOSTS`](/reference/env-configuration#websocket_sentinel_hosts)（WebSocket 管理器仅读取后者）。`REDIS_URL` 的主机部分是主节点的服务名称。设置 `REDIS_SOCKET_CONNECT_TIMEOUT=5`，避免故障转移挂起。
+- **Redis Sentinel：** 设置 [`REDIS_SENTINEL_HOSTS`](/reference/env-configuration#redis_sentinel_hosts) 和 [`WEBSOCKET_SENTINEL_HOSTS`](/reference/env-configuration#websocket_sentinel_hosts)（WebSocket 管理器仅读取后者）。`REDIS_URL` 的主机部分是主节点的服务名称。设置 `REDIS_SOCKET_CONNECT_TIMEOUT=5`，避免故障转移挂起。
 - **Redis Cluster**（例如集群模式下的 AWS ElastiCache）：设置 [`REDIS_CLUSTER=true`](/reference/env-configuration#redis_cluster)。WebSocket 管理器会遵循此设置。
 - 设置 Redis 服务器的 `timeout`（例如 `1800`）和足够高的 `maxclients`（10000+），防止连接耗尽。
 - 对于大量流式传输，提高 Redis 的发布/订阅输出缓冲区限制；请参阅 [WebSocket 发布/订阅缓冲区限制](/tutorials/integrations/redis#websocket-pubsub-buffer-limits)。
@@ -106,7 +106,7 @@ Open WebUI 使用普通 Redis 命令，因此 [**Valkey**](/tutorials/integratio
 
 ## 步骤 3：运行多个实例 {#step-3-run-multiple-instances}
 
-**适用时机：**你需要服务更多用户或希望实现高可用性。
+**适用时机：** 你需要服务更多用户或希望实现高可用性。
 
 共享状态准备就绪后，在**负载均衡器**后运行所需数量的相同实例。
 
@@ -137,12 +137,12 @@ WebSocket 帧由 WebSocket 服务器自身压缩。大量流式传输时，请�
 UVICORN_WS_PER_MESSAGE_DEFLATE=false
 ```
 
-聊天响应按每个令牌一个小帧进行流式传输，因此压缩每个帧会消耗每个订阅者的 CPU，却几乎节省不了带宽。请参阅 [`UVICORN_WS_PER_MESSAGE_DEFLATE`](/reference/env-configuration#uvicorn_ws_per_message_deflate)。
+聊天响应按每个 Token 一个小帧进行流式传输，因此压缩每个帧会消耗每个订阅者的 CPU，却几乎节省不了带宽。请参阅 [`UVICORN_WS_PER_MESSAGE_DEFLATE`](/reference/env-configuration#uvicorn_ws_per_message_deflate)。
 
 大规模部署时，还有两个设置很重要：
 
 - **心跳。**[`WEBSOCKET_HEARTBEAT_INTERVAL=60`](/reference/env-configuration#websocket_heartbeat_interval) 可将每个打开标签页的心跳流量减半（默认为每 30 秒一次）。有关其开销，请参阅 [WebSocket 心跳](/troubleshooting/performance#websocket-heartbeats)。
-- **残留流。**流式响应会保存在 Redis 中，以便重新连接的浏览器恢复，并在完成后删除。[`REDIS_RESPONSE_STREAM_TTL`](/reference/env-configuration#redis_response_stream_ttl)（默认 `3600` 秒）会让副本在流式传输中途被终止时留下的条目过期。
+- **残留流。** 流式响应会保存在 Redis 中，以便重新连接的浏览器恢复，并在完成后删除。[`REDIS_RESPONSE_STREAM_TTL`](/reference/env-configuration#redis_response_stream_ttl)（默认 `3600` 秒）会让副本在流式传输中途被终止时留下的条目过期。
 
 #### 在代理上同时配置静态资源缓存 {#pair-it-with-static-asset-caching-at-the-proxy}
 
@@ -211,7 +211,7 @@ AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER=True
 
 ## 步骤 4：切换到外部向量数据库 {#step-4-switch-to-an-external-vector-database}
 
-**适用时机：**你运行多个副本。**这是必需的。**
+**适用时机：** 你运行多个副本。**这是必需的。**
 
 :::danger 默认 ChromaDB 会在多进程部署中崩溃
 
@@ -255,7 +255,7 @@ VECTOR_DB=pgvector
 :::tip
 如果你已经在主数据库中使用 PostgreSQL，**PGVector** 是最简单的选择：无需额外基础设施。
 
-**Milvus** 和 **Qdrant** 具有多租户模式，我们建议在使用任意一个时都启用它。如果不启用，每个文件、知识库、用户记忆和网络搜索都会获得自己的集合，这在较大实例上很快会引发扩展问题。启用后，所有数据共享少数几个集合。Qdrant 默认启用此模式（[`ENABLE_QDRANT_MULTITENANCY_MODE`](/reference/env-configuration#enable_qdrant_multitenancy_mode)），Milvus 默认禁用（[`ENABLE_MILVUS_MULTITENANCY_MODE`](/reference/env-configuration#enable_milvus_multitenancy_mode)），因此请为 Milvus 启用它。请在首次启动前决定；之后切换需要重新索引。
+**Milvus** 和 **Qdrant** 具有多租户模式，我们建议在使用任意一个时都启用它。如果不启用，每个文件、知识库、用户记忆和联网搜索都会获得自己的集合，这在较大实例上很快会引发扩展问题。启用后，所有数据共享少数几个集合。Qdrant 默认启用此模式（[`ENABLE_QDRANT_MULTITENANCY_MODE`](/reference/env-configuration#enable_qdrant_multitenancy_mode)），Milvus 默认禁用（[`ENABLE_MILVUS_MULTITENANCY_MODE`](/reference/env-configuration#enable_milvus_multitenancy_mode)），因此请为 Milvus 启用它。请在首次启动前决定；之后切换需要重新索引。
 :::
 
 Slim 镜像仅支持其默认 `VECTOR_DB` 对应的 PGVector。
@@ -264,13 +264,13 @@ Slim 镜像仅支持其默认 `VECTOR_DB` 对应的 PGVector。
 
 ## 步骤 5：在实例之间共享文件存储 {#step-5-share-file-storage-across-instances}
 
-**适用时机：**你正在运行多个实例。要让附件、知识文档和生成的图像跨副本正常工作，**必须共享上传文件的访问权限**。
+**适用时机：** 你正在运行多个实例。要让附件、知识文档和生成的图像跨副本正常工作，**必须共享上传文件的访问权限**。
 
 默认情况下，Open WebUI 将上传的文件存储在 `DATA_DIR` 下（通常为 `/app/backend/data`）。每个实例都需要访问相同的文件，否则当请求到达不同副本时，[上传的文件和 RAG 知识将无法访问](/troubleshooting/multi-replica#5-uploaded-files-or-rag-knowledge-inaccessible)。
 
 ### 我需要云存储（S3）吗？ {#do-i-need-cloud-storage-s3}
 
-**要求是共享文件访问，而对象存储只是实现方式之一。**你可以使用 S3、GCS 或 Azure Blob，也可以保留 `STORAGE_PROVIDER=local`，并在每个副本的相同路径挂载同一个共享文件系统。
+**要求是共享文件访问，而对象存储只是实现方式之一。** 你可以使用 S3、GCS 或 Azure Blob，也可以保留 `STORAGE_PROVIDER=local`，并在每个副本的相同路径挂载同一个共享文件系统。
 
 **可选方案：**
 
@@ -351,7 +351,7 @@ S3_REGION_NAME=us-east-1
 
 ## 步骤 6：调整内容提取与嵌入 {#step-6-fix-content-extraction--embeddings}
 
-**适用时机：**你在生产环境中经常处理文档（RAG、知识库）。
+**适用时机：** 你在生产环境中经常处理文档（RAG、知识库）。
 
 默认内容提取器（pypdf）和默认本地嵌入模型（SentenceTransformers）在每个 Open WebUI 进程内运行，因此每个副本都会重复占用内存，而提取器是内存增长的常见来源。请将两者迁移到外部服务。
 
@@ -384,7 +384,7 @@ RAG_EMBEDDING_ENGINE=ollama
 
 ## 步骤 7：添加可观测性 {#step-7-add-observability}
 
-**适用时机：**你希望监控性能并排除大规模部署的故障。
+**适用时机：** 你希望监控性能并排除大规模部署的故障。
 
 Open WebUI 通过 **OpenTelemetry** 将追踪、指标和日志导出到 Grafana、Datadog、New Relic 及类似平台。打开总开关以及你需要的每类信号：
 
@@ -441,7 +441,7 @@ flowchart TD
     Storage -.-> StoreNote
 ```
 
-**遇到问题？**有关登录循环、WebSocket 故障、数据库锁定和上传期间崩溃，请参阅[扩展与高可用故障排除](/troubleshooting/multi-replica)。
+**遇到问题？** 有关登录循环、WebSocket 故障、数据库锁定和上传期间崩溃，请参阅[扩展与高可用故障排除](/troubleshooting/multi-replica)。
 
 ### 扩展部署的最低环境变量配置 {#minimum-environment-variables-for-scaled-deployments}
 
@@ -510,7 +510,7 @@ Open WebUI 在线程池中运行阻塞工作（数据库调用、文件 I/O、�
 - 使用 `ENABLE_PROFILE_IMAGE_URL_FORWARDING=false` **禁用外部头像重定向**。默认情况下，头像端点会重定向到 `profile_image_url` 中保存的任意外部 URL，因此每个显示该头像的浏览器都会向该来源发送其 IP、User-Agent 和 Referer。仅在希望显示 IdP 托管的头像（例如来自 `OAUTH_PICTURE_CLAIM` 的 Google 或 Gravatar URL）时保留默认值；无论哪种方式，`data:` URI 头像都存储在本地。请参阅 [SSO 配置](/features/authentication-access/auth/sso)。
 - 在每个副本上**将 `WEBUI_SECRET_KEY` 设置为相同的值**。`OAUTH_SESSION_TOKEN_ENCRYPTION_KEY` 默认为该值；如果单独设置，也必须在所有位置保持一致。否则会话会跨副本失效，一个 Pod 存储的 OAuth 令牌也无法由另一个 Pod 解密。
 - 如果部署处理敏感数据，特别是在没有 Redis 提供退出登录撤销的情况下，**缩短 `JWT_EXPIRES_IN`**，不要沿用四周的默认值。请参阅[令牌撤销](/getting-started/advanced-topics/hardening#token-revocation)。
-- **设置 `ENABLE_OAUTH_ID_TOKEN_COOKIE=false`。**默认情况下，原始 IdP id_token 还会作为 Cookie 发送到浏览器。Open WebUI 将 id_token 保存在服务器端 OAuth 会话中，并使用该副本退出登录。
+- **设置 `ENABLE_OAUTH_ID_TOKEN_COOKIE=false`。** 默认情况下，原始 IdP id_token 还会作为 Cookie 发送到浏览器。Open WebUI 将 id_token 保存在服务器端 OAuth 会话中，并使用该副本退出登录。
 
 除上述清单外，加固指南还按主题讨论了同样的安全问题：[网络位置](/getting-started/advanced-topics/hardening#network-placement)、[身份验证与注册](/getting-started/advanced-topics/hardening#authentication-and-signup)、[会话和 Cookie 安全](/getting-started/advanced-topics/hardening#session-and-cookie-security)、[安全标头](/getting-started/advanced-topics/hardening#security-headers)、[访问控制](/getting-started/advanced-topics/hardening#access-control)、[工具、函数与管道](/getting-started/advanced-topics/hardening#tools-functions-and-pipelines)，以及[安全优先部署](/getting-started/advanced-topics/hardening#security-first-deployment)清单。
 

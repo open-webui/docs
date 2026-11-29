@@ -5,13 +5,13 @@ title: "OpenSERP"
 
 :::tip
 
-有关与网页搜索相关的所有环境变量（包括并发设置、结果数量等）的完整列表，请参阅[环境配置文档](/reference/env-configuration#web-search)。
+有关与联网搜索相关的所有环境变量（包括并发设置、结果数量等）的完整列表，请参阅[环境配置文档](/reference/env-configuration#web-search)。
 
 :::
 
 :::tip 故障排除
 
-网页搜索遇到问题？请查看[网页搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
+联网搜索遇到问题？请查看[联网搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
 
 :::
 
@@ -35,9 +35,9 @@ curl "http://localhost:7000/mega/search?text=open+webui&limit=3"
 
 ## 2. 将 Open WebUI 指向 OpenSERP {#2-point-open-webui-at-it}
 
-1. 前往**设置（Settings）> 网页搜索（Web Search）**（管理员区域）。
-2. 启用**网页搜索（Web Search）**。
-3. 将**网页搜索引擎（Web Search Engine）**设为 `openserp`。
+1. 前往**设置（Settings）> 联网搜索（Web Search）**（管理员区域）。
+2. 启用**联网搜索（Web Search）**。
+3. 将**联网搜索引擎（Web Search Engine）** 设为 `openserp`。
 4. 将 **OpenSERP URL** 设为你的实例地址，例如 `http://localhost:7000`。只有选择 `openserp` 后才会显示此字段。
 5. 保存。
 
@@ -45,7 +45,7 @@ curl "http://localhost:7000/mega/search?text=open+webui&limit=3"
 
 ## 3. 开始使用 {#3-use-it}
 
-打开一个新聊天，在消息输入框的 **+** 菜单中开启**网页搜索（Web Search）**，然后发送查询。
+打开一个新聊天，在消息输入框的 **+** 菜单中开启**联网搜索（Web Search）**，然后发送查询。
 
 :::warning 抓取搜索引擎时可能受到速率限制
 

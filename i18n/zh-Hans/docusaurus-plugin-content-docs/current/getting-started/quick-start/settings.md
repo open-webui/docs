@@ -17,7 +17,7 @@ Open WebUI 从设计之初就支持多用户。即使只有你在使用，其架
 
 | | |
 | :--- | :--- |
-| **位置** | 个人资料头像 > **设置（Settings）**，然后进入 **管理员（Admin）** 部分 |
+| **位置** | 个人资料头像 > **设置（Settings）**，然后进入 **管理员（Admin）** 区域 |
 | **访问权限** | 仅限管理员 |
 | **范围** | 整个实例和所有用户 |
 
@@ -26,7 +26,7 @@ Open WebUI 从设计之初就支持多用户。即使只有你在使用，其架
 **以下是此处的部分设置：**
 
 - 与 Ollama、OpenAI 及其他模型服务提供方的连接
-- 启用或禁用 Web 搜索、图像生成和代码执行
+- 启用或禁用 联网搜索、图像生成和代码执行
 - [已选择和固定的模型](/features/workspace/models#selected-and-pinned-models-admin)和参数预设
 - RBAC 策略、SSO 配置和注册限制
 
@@ -63,22 +63,22 @@ Open WebUI 从设计之初就支持多用户。即使只有你在使用，其架
 
 | 层级 | 设置位置 | 效果 |
 |-------|-----------------|--------|
-| 管理员启用 | 设置（Settings）> 界面（Interface）（管理员部分） | 使自动补全在实例中**可用** |
+| 管理员启用 | 设置（Settings）> 界面（Interface）（管理员区域） | 使自动补全在实例中**可用** |
 | 用户启用 | 设置（Settings）> 界面（Interface） | 为你个人**开启**自动补全 |
 
 :::important 重要规则
 如果管理员全局**禁用**某项功能，用户**无法**自行启用。管理员设置始终是上限。
 :::
 
-此模式适用于 Web 搜索、图像生成、代码解释器等。管理员控制**哪些事可以做**，用户控制**自己想做什么**。
+此模式适用于 联网搜索、图像生成、代码解释器等。管理员控制**哪些事可以做**，用户控制**自己想做什么**。
 
 ---
 
 ## 实例范围的初始值 {#instance-wide-starting-values}
 
-功能开关是上限。有一项管理员控制则采用相反的工作方式：**默认界面设置（Default Interface Settings）**决定每个人的 **设置（Settings）> 界面（Interface）** 页面最初使用哪些值，每个人仍可自行更改其中任何选项。对于用户从未改动过的选项，其值会持续跟随你设置的默认值，因此你之后更改默认值也会同步影响这些用户。
+功能开关是上限。有一项管理员控制则采用相反的工作方式：**默认界面设置（Default Interface Settings）** 决定每个人的 **设置（Settings）> 界面（Interface）** 页面最初使用哪些值，每个人仍可自行更改其中任何选项。对于用户从未改动过的选项，其值会持续跟随你设置的默认值，因此你之后更改默认值也会同步影响这些用户。
 
-在 **设置（Settings）> 通用（General）**（管理员部分）的 **UI > 默认界面设置（Default Interface Settings）** 下配置，或使用 `DEFAULT_INTERFACE_SETTINGS` 环境变量。
+在 **设置（Settings）> 通用（General）**（管理员区域）的 **UI > 默认界面设置（Default Interface Settings）** 下配置，或使用 `DEFAULT_INTERFACE_SETTINGS` 环境变量。
 
 [**了解默认界面设置 →**](/features/administration/interface-defaults)
 
@@ -103,10 +103,10 @@ Open WebUI 从设计之初就支持多用户。即使只有你在使用，其架
 先检查管理员是否已全局启用。只有管理员在实例级别提供该功能后，你的个人开关才会生效。
 
 **“我是管理员。在哪里配置与 OpenAI 或 Ollama 的连接？”**
-设置（Settings）> 连接（Connections）（管理员部分）。这些连接在实例范围内生效，由所有用户共享。
+设置（Settings）> 连接（Connections）（管理员区域）。这些连接在实例范围内生效，由所有用户共享。
 
 **“我想使用自己的 API 密钥，但不希望与服务器共享。”**
-在 Tether 应用中添加的连接会将密钥保留在你的计算机上，请参阅[使用自己的模型和工具](/ecosystem/tether#bring-your-own-models-and-tools)。管理员可以在 **设置（Settings）> 连接（Connections）**（管理员部分）下添加共享连接。
+在 Tether 应用中添加的连接会将密钥保留在你的计算机上，请参阅[自带模型和工具](/ecosystem/tether#bring-your-own-models-and-tools)。管理员可以在 **设置（Settings）> 连接（Connections）**（管理员区域）下添加共享连接。
 
 **“我设置了系统提示词，但管理员的模型设置覆盖了它。”**
 Open WebUI 会按以下顺序组合工作区模型的系统提示词、文件夹的提示词（如果有），以及聊天的提示词或你的账户提示词。聊天没有自己的提示词时，使用账户提示词。请参阅[聊天参数](/features/chat-conversations/chat-features/chat-params#how-system-prompts-combine)。
@@ -127,8 +127,8 @@ Open WebUI 会按以下顺序组合工作区模型的系统提示词、文件夹
 **“浮动快捷操作（Floating Quick Actions）和图像压缩（Image Compression）旁边的管理（Manage）按钮有什么作用？”**
 每个按钮仅在其对应开关开启时显示。屏幕阅读器会将它们朗读为 **Open Modal To Manage Floating Quick Actions（打开浮动快捷操作管理对话框）** 和 **Open Modal To Manage Image Compression（打开图像压缩管理对话框）**。
 
-- **浮动快捷操作（Floating Quick Actions）**位于 **聊天（Chat）** 部分，控制选中已生成完毕的回复中的文本时出现的工具栏。其 **管理（Manage）** 对话框 **快捷操作（Quick Actions）** 列出工具栏按钮。点击 **默认（Default）** 切换到 **自定义（Custom）**，初始包含内置的 **询问（Ask）** 和 **解释（Explain）** 按钮。使用加号图标添加按钮，为每个按钮填写 **按钮标签（Button Label）**、**按钮 ID（Button ID）** 和 **按钮提示词（Button Prompt）**，然后点击 **保存（Save）**。再次点击 **自定义（Custom）** 会恢复内置按钮，空列表也会使用内置按钮。点击某个按钮会将其提示词放入聊天输入框，但不会发送。在提示词中，`{{CONTENT}}` 会替换为选中的文本，`{{SELECTED_CONTENT}}` 会替换为以 `>` 引用的选中文本，`{{INPUT_CONTENT}}` 会先打开一个 **提问（Ask a question）** 输入框，并插入你在其中输入的内容。为每个按钮设置唯一的 **按钮 ID（Button ID）**：如果两个按钮共用一个 ID，两者都会执行第一个按钮的提示词。
-- **图像压缩（Image Compression）**位于 **文件（File）** 部分，会在图片发送或存储前压缩你附加的图片。其 **管理（Manage）** 对话框通过 **宽度（Width）** 和 **高度（Height）**（以像素为单位）设置 **图像最大压缩尺寸（Image Max Compression Size）**。图片保持宽高比，若图片的宽度和高度都未超过限制，则保持原样。它适用于聊天和笔记中附加的图片；在 **压缩频道中的图片（Compress Images in Channels）** 开启时，也适用于频道中的图片。
+- **浮动快捷操作（Floating Quick Actions）** 位于 **聊天（Chat）** 部分，控制选中已生成完毕的回复中的文本时出现的工具栏。其 **管理（Manage）** 对话框 **快捷操作（Quick Actions）** 列出工具栏按钮。点击 **默认（Default）** 切换到 **自定义（Custom）**，初始包含内置的 **询问（Ask）** 和 **解释（Explain）** 按钮。使用加号图标添加按钮，为每个按钮填写 **按钮标签（Button Label）**、**按钮 ID（Button ID）** 和 **按钮提示词（Button Prompt）**，然后点击 **保存（Save）**。再次点击 **自定义（Custom）** 会恢复内置按钮，空列表也会使用内置按钮。点击某个按钮会将其提示词放入聊天输入框，但不会发送。在提示词中，`{{CONTENT}}` 会替换为选中的文本，`{{SELECTED_CONTENT}}` 会替换为以 `>` 引用的选中文本，`{{INPUT_CONTENT}}` 会先打开一个 **提问（Ask a question）** 输入框，并插入你在其中输入的内容。为每个按钮设置唯一的 **按钮 ID（Button ID）**：如果两个按钮共用一个 ID，两者都会执行第一个按钮的提示词。
+- **图像压缩（Image Compression）** 位于 **文件（File）** 部分，会在图片发送或存储前压缩你附加的图片。其 **管理（Manage）** 对话框通过 **宽度（Width）** 和 **高度（Height）**（以像素为单位）设置 **图像最大压缩尺寸（Image Max Compression Size）**。图片保持宽高比，若图片的宽度和高度都未超过限制，则保持原样。它适用于聊天和笔记中附加的图片；在 **压缩频道中的图片（Compress Images in Channels）** 开启时，也适用于频道中的图片。
 
 **“我在设置（Settings）> 账户（Account）中输入了新密码并点击保存，但旧密码仍然有效。”**
 **设置（Settings）> 账户（Account）** 底部的 **保存（Save）** 仅保存个人资料和用户变量，绝不会发送密码字段。要更改密码，请在 **密码（Password）** 部分通过 **显示（Show）** 打开 **更改密码（Change Password）**，填写 **当前密码（Current Password）**、**新密码（New Password）** 和 **确认密码（Confirm Password）**，然后点击这些字段下方的 **更新密码（Update password）**。
@@ -137,8 +137,8 @@ Open WebUI 会按以下顺序组合工作区模型的系统提示词、文件夹
 
 | 消息 | 原因 |
 | :--- | :--- |
-| `The passwords you entered don't quite match. Please double-check and try again.`（你输入的两次密码不完全一致，请仔细检查后重试。） | **新密码（New Password）**与**确认密码（Confirm Password）**不一致。未发送任何内容。 |
-| `The password provided is incorrect. Please check for typos and try again.`（提供的密码不正确，请检查是否有输入错误后重试。） | **当前密码（Current Password）**与账户中保存的密码不一致。 |
+| `The passwords you entered don't quite match. Please double-check and try again.`（你输入的两次密码不完全一致，请仔细检查后重试。） | **新密码（New Password）** 与**确认密码（Confirm Password）** 不一致。未发送任何内容。 |
+| `The password provided is incorrect. Please check for typos and try again.`（提供的密码不正确，请检查是否有输入错误后重试。） | **当前密码（Current Password）** 与账户中保存的密码不一致。 |
 | `The password does not meet the required validation criteria.`（密码不符合所需的验证条件。），或管理员自定义的提示 | 新密码不符合通过 [`ENABLE_PASSWORD_VALIDATION`](/reference/env-configuration#enable_password_validation) 设置的规则。 |
 | `The requested action has been restricted as a security measure.`（作为安全措施，请求的操作已被限制。） | 实例使用受信任标头登录（[`WEBUI_AUTH_TRUSTED_EMAIL_HEADER`](/reference/env-configuration#webui_auth_trusted_email_header)），因此密码由 Open WebUI 前面的代理管理。 |
 
@@ -148,5 +148,5 @@ Open WebUI 会按以下顺序组合工作区模型的系统提示词、文件夹
 可以，使用[默认界面设置](/features/administration/interface-defaults)。它决定所有人的初始状态；之后每个人仍可自行更改其中任何选项。
 
 :::tip 首次担任管理员？
-先在 **设置（Settings）> 连接（Connections）**（管理员部分）连接模型服务提供方（Ollama、OpenAI 等），然后探索 **设置（Settings）> 界面（Interface）**（管理员部分），为用户启用或禁用功能。
+先在 **设置（Settings）> 连接（Connections）**（管理员区域）连接模型服务提供方（Ollama、OpenAI 等），然后探索 **设置（Settings）> 界面（Interface）**（管理员区域），为用户启用或禁用功能。
 :::

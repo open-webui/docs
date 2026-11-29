@@ -13,7 +13,7 @@ title: "使用 Docker 运行 Edge TTS"
 
 ## 什么是 `openai-edge-tts`？ {#what-is-openai-edge-tts}
 
-[OpenAI Edge TTS](https://github.com/travisvn/openai-edge-tts) 是一个模拟 OpenAI API 终结点的文本转语音 API，在 Open WebUI 等可以自定义终结点 URL 的场景中，可直接用作替代方案。
+[OpenAI Edge TTS](https://github.com/travisvn/openai-edge-tts) 是一个模拟 OpenAI API 端点的文本转语音 API，在 Open WebUI 等可以自定义端点 URL 的场景中，可直接用作替代方案。
 
 它使用 [edge-tts](https://github.com/rany2/edge-tts) 软件包，利用 Edge 浏览器免费的“大声朗读”功能模拟向 Microsoft / Azure 发出的请求，从而免费获得极高质量的文本转语音服务。
 
@@ -24,7 +24,7 @@ title: "使用 Docker 运行 Edge TTS"
   <!-- markdownlint-disable-next-line MD033 -->
 <summary>它与“openedai-speech”有何不同？</summary>
 
-与 [openedai-speech](https://github.com/matatonic/openedai-speech) 类似，[openai-edge-tts](https://github.com/travisvn/openai-edge-tts) 是一个模拟 OpenAI API 终结点的文本转语音 API 终结点；在可以调用 OpenAI Speech 终结点并配置服务器终结点 URL 的场景中，可直接用作替代方案。
+与 [openedai-speech](https://github.com/matatonic/openedai-speech) 类似，[openai-edge-tts](https://github.com/travisvn/openai-edge-tts) 是一个模拟 OpenAI API 端点的文本转语音 API 端点；在可以调用 OpenAI Speech 端点并配置服务器端点 URL 的场景中，可直接用作替代方案。
 
 `openedai-speech` 是一个更全面的选项，支持完全离线生成语音，并提供多种模态可供选择。
 
@@ -53,7 +53,7 @@ docker run -d -p 5050:5050 travisvn/openai-edge-tts:latest
 - 将 TTS 设置配置为与下方截图一致
 - *注意：可在此处指定 TTS 语音*
 
-![为此项目添加正确终结点的 Open WebUI 管理员音频设置截图](https://utfs.io/f/MMMHiQ1TQaBobmOhsMkrO6Tl2kxX39dbuFiQ8cAoNzysIt7f)
+![为此项目添加正确端点的 Open WebUI 管理员音频设置截图](https://utfs.io/f/MMMHiQ1TQaBobmOhsMkrO6Tl2kxX39dbuFiQ8cAoNzysIt7f)
 
 :::info
 
@@ -135,7 +135,7 @@ python app/server.py
 
 <h4 id="6-test-the-api">6. 测试 API</h4>
 
-现在可以与 `http://localhost:5050/v1/audio/speech` 及其他可用终结点交互。请求示例请参阅“用法”部分。
+现在可以与 `http://localhost:5050/v1/audio/speech` 及其他可用端点交互。请求示例请参阅“用法”部分。
 
 </details>
 
@@ -144,7 +144,7 @@ python app/server.py
   <!-- markdownlint-disable-next-line MD033 -->
 <summary>用法详情</summary>
 
-<h5 id="endpoint-v1audiospeech-aliased-with-audiospeech">终结点：<code>/v1/audio/speech</code>（别名为 <code>/audio/speech</code>）</h5>
+<h5 id="endpoint-v1audiospeech-aliased-with-audiospeech">端点：<code>/v1/audio/speech</code>（别名为 <code>/audio/speech</code>）</h5>
 
 根据输入文本生成音频。可用参数：
 
@@ -180,7 +180,7 @@ curl -X POST http://localhost:5050/v1/audio/speech \
   --output speech.mp3
 ```
 
-或者，按照 OpenAI API 终结点参数的格式：
+或者，按照 OpenAI API 端点参数的格式：
 
 ```bash
 curl -X POST http://localhost:5050/v1/audio/speech \
@@ -208,7 +208,7 @@ curl -X POST http://localhost:5050/v1/audio/speech \
   --output speech.mp3
 ```
 
-<h5 id="additional-endpoints">其他终结点</h5>
+<h5 id="additional-endpoints">其他端点</h5>
 
 - **POST/GET /v1/models**：列出可用的 TTS 模型。
 - **POST/GET /v1/voices**：列出给定语言或区域设置的 `edge-tts` 语音。
@@ -218,9 +218,9 @@ curl -X POST http://localhost:5050/v1/audio/speech \
 
 `/v1` 现在是可选的。
 
-Open WebUI 还接受 **Azure AI Speech** 的自定义终结点（`AUDIO_TTS_AZURE_SPEECH_BASE_URL`，即终结点 URL 字段）和 **ElevenLabs** 的自定义终结点（`ELEVENLABS_API_BASE_URL`，仅环境变量），因此这些引擎也可以指向兼容的服务器。
+Open WebUI 还接受 **Azure AI Speech** 的自定义终结点（`AUDIO_TTS_AZURE_SPEECH_BASE_URL`，即终结点 URL 字段）和 **ElevenLabs** 的自定义端点（`ELEVENLABS_API_BASE_URL`，仅环境变量），因此这些引擎也可以指向兼容的服务器。
 
-将环境变量设置为 `EXPAND_API=False` 可禁用这些终结点。
+将环境变量设置为 `EXPAND_API=False` 可禁用这些端点。
 
 :::
 

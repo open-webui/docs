@@ -17,21 +17,21 @@ title: "音频"
 1. 单击您的**个人资料图标**（左下角）
 2. 选择**管理员面板（Admin Panel）**
 3. 单击顶部导航中的**设置（Settings）**
-4. 选择**音频（Audio）**选项卡
+4. 选择**音频（Audio）** 选项卡
 
 您可以在此配置：
-- **语音通话（Voice calls）**：**通话模式（Call mode）**（**标准（Standard）**或**实时（Realtime）**）。请参阅[实时通话](/features/chat-conversations/chat-features/voice-mode#realtime-calls)和[实时通话错误消息](/features/chat-conversations/chat-features/voice-mode#troubleshooting)
+- **语音通话（Voice calls）**：**通话模式（Call mode）**（**标准（Standard）** 或**实时（Realtime）**）。请参阅[实时通话](/features/chat-conversations/chat-features/voice-mode#realtime-calls)和[实时通话错误消息](/features/chat-conversations/chat-features/voice-mode#troubleshooting)
 - **语音转文本引擎（Speech-to-Text Engine）**：在本地 Whisper、OpenAI、Azure、Deepgram 或 Mistral 之间选择
 - **Whisper 模型（Whisper Model）**：选择本地 STT 的模型大小（tiny、base、small、medium、large）
 - **文本转语音引擎（Text-to-Speech Engine）**：在与 OpenAI 兼容、OpenAI Realtime、Mistral、ElevenLabs、Azure 或本地 Transformers 之间选择，或者禁用后端 TTS（仅浏览器）
 - **TTS 语音（TTS Voice）**：选择默认语音
 - **API 密钥和基础 URL（API Keys and Base URLs）**：配置外部服务连接
 
-消息输入框中的**语音模式（Voice mode）**按钮仅在通话可以工作时显示。也就是说，**通话模式（Call mode）**为**实时（Realtime）**、已有通话正在运行，或者管理员的**语音转文本引擎（Speech-to-Text Engine）**不是 **Web API** 且用户拥有**允许语音转文本（Allow Speech to Text）**权限时，按钮才会显示。用户还需要**允许通话（Allow Call）**权限。管理员始终能通过权限检查。`?call=true` 链接或桌面应用的通话快捷方式也遵循相同的检查。如果该按钮未显示，请先检查这些设置。
+消息输入框中的**语音模式（Voice mode）** 按钮仅在通话可以工作时显示。也就是说，**通话模式（Call mode）** 为**实时（Realtime）**、已有通话正在运行，或者管理员的**语音转文本引擎（Speech-to-Text Engine）** 不是 **Web API** 且用户拥有**允许语音转文本（Allow Speech to Text）** 权限时，按钮才会显示。用户还需要**允许通话（Allow Call）** 权限。管理员始终能通过权限检查。`?call=true` 链接或桌面应用的通话快捷方式也遵循相同的检查。如果该按钮未显示，请先检查这些设置。
 
 ### 与 OpenAI 兼容的音频设置 {#openai-compatible-audio-settings}
 
-与 OpenAI 兼容的语音转文本和文本转语音，分别在**管理员面板 > 设置 > 音频**中使用各自的基础 URL 和 API 密钥。在**连接（Connections）**下添加服务提供方只会配置聊天。若要同时将该服务提供方用于音频，请为相应的音频引擎选择 **OpenAI**，并输入该服务提供方的音频基础 URL、凭据和音频模型。
+与 OpenAI 兼容的语音转文本和文本转语音，分别在**管理员面板 > 设置 > 音频**中使用各自的基础 URL 和 API 密钥。在**连接（Connections）** 下添加服务提供方只会配置聊天。若要同时将该服务提供方用于音频，请为相应的音频引擎选择 **OpenAI**，并输入该服务提供方的音频基础 URL、凭据和音频模型。
 
 Open WebUI 会为语音转文本追加 `/audio/transcriptions`，为文本转语音追加 `/audio/speech`。请输入此后缀之前的基础 URL，例如 `https://provider.example/v1`，并确认服务器支持相应的端点和请求格式。仅支持聊天中的音频并不足以用于这些引擎。
 
@@ -41,14 +41,14 @@ Open WebUI 会为语音转文本追加 `/audio/transcriptions`，为文本转语
 
 1. 单击您的**个人资料图标**（左下角）
 2. 选择**设置（Settings）**
-3. 单击**音频（Audio）**选项卡
+3. 单击**音频（Audio）** 选项卡
 
-**音频（Audio）**选项卡只向至少拥有**允许语音转文本（Allow Speech to Text）**、**允许文本转语音（Allow Text to Speech）**或**允许通话（Allow Call）**中一项权限的用户显示。管理员始终能看到它。如果该选项卡未显示，请向管理员询问这些[聊天权限](/features/authentication-access/rbac/permissions)。
+**音频（Audio）** 选项卡只向至少拥有**允许语音转文本（Allow Speech to Text）**、**允许文本转语音（Allow Text to Speech）** 或**允许通话（Allow Call）** 中一项权限的用户显示。管理员始终能看到它。如果该选项卡未显示，请向管理员询问这些[聊天权限](/features/authentication-access/rbac/permissions)。
 
 用户级选项包括：
 - **STT 引擎覆盖（STT Engine Override）**：使用“Web API”进行基于浏览器的语音识别
 - **STT 语言（STT Language）**：设置转录的首选语言
-- **TTS 引擎（TTS Engine）**：选择 **Kokoro.js（浏览器）**以在浏览器本地执行 TTS
+- **TTS 引擎（TTS Engine）**：选择 **Kokoro.js（浏览器）** 以在浏览器本地执行 TTS
 - **TTS 语音（TTS Voice）**：从可用语音中选择
 - **自动播放（Auto-playback）**：自动播放 AI 回复
 - **播放速度（Playback Speed）**：调整音频速度
@@ -252,7 +252,7 @@ services:
 
 ### Kokoro.js（浏览器）卡在“Loading Kokoro.js...” {#kokorojs-browser-stuck-on-loading-kokorojs}
 
-**症状：** 在**设置 → 音频**中将 **Kokoro.js（浏览器）**选为**文本转语音引擎**后，即使模型下载进度达到 100%，**语音（Voice）**部分仍一直显示 `Loading Kokoro.js...`，且不显示语音列表。
+**症状：** 在**设置 → 音频**中将 **Kokoro.js（浏览器）** 选为**文本转语音引擎**后，即使模型下载进度达到 100%，**语音（Voice）** 部分仍一直显示 `Loading Kokoro.js...`，且不显示语音列表。
 
 **原因：** 只要浏览器报告有 WebGPU 适配器，Open WebUI 就会在 WebGPU 上运行 Kokoro.js；只有报告没有适配器时，才使用 WebAssembly。如果在 WebGPU 上加载失败，Open WebUI 不会改用 WebAssembly 重试。设置页面会一直显示加载消息，而错误只显示在浏览器控制台中。
 
@@ -273,9 +273,9 @@ services:
 
 当配置的值与说话人嵌入文件名不匹配时，本地 Transformers TTS 会使用默认说话人。`bdl` 和 `slt` 等简短的说话人名称会回退到同一个语音。
 
-1. 在**设置 > 音频**（管理员部分）中，选择 **Transformers（本地）**作为**文本转语音引擎**。
+1. 在**设置 > 音频**（管理员部分）中，选择 **Transformers（本地）** 作为**文本转语音引擎**。
 2. 从 [CMU ARCTIC 说话人嵌入数据集](https://huggingface.co/datasets/Matthijs/cmu-arctic-xvectors)的 `filename` 列复制完整值，例如 `cmu_us_awb_arctic-wav-arctic_a0001`。
-3. 将其粘贴到 **TTS 模型（TTS Model）**并保存。要听到服务器的语音，请将您个人的**文本转语音引擎**保持为**默认（Default）**。
+3. 将其粘贴到 **TTS 模型（TTS Model）** 并保存。要听到服务器的语音，请将您个人的**文本转语音引擎**保持为**默认（Default）**。
 
 ### TTS 的 Docker 网络问题 {#docker-networking-issues-with-tts}
 
@@ -408,7 +408,7 @@ pip install av==14.0.1
 
 **原因：** 使用 **OpenAI** **语音转文本引擎**时，Open WebUI 会向 `<API Base URL>/audio/transcriptions` 发送 POST 请求，并且绝不会发送 `response_format`：
 
-- 当**请求格式（Request Format）**设置为**分段上传（Multipart Upload）**（默认值）时，表单包含 `model` 字段（**STT 模型**）、设置语言时的 `language` 字段，以及 `file`。
+- 当**请求格式（Request Format）** 设置为**分段上传（Multipart Upload）**（默认值）时，表单包含 `model` 字段（**STT 模型**）、设置语言时的 `language` 字段，以及 `file`。
 - 使用 **JSON Base64** 时，JSON 请求体包含 `model`、设置语言时的 `language`，以及包含 base64 音频及其 `format` 的 `input_audio`。
 
 Open WebUI 将回复作为 JSON 读取，并且只使用其中的 `text` 字段。如果错误提到 `response_format`，则说明 Open WebUI 与转录服务器之间的某个组件添加了它，例如 LiteLLM 之类的代理。

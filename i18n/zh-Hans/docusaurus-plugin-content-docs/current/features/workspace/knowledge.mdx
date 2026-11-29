@@ -23,7 +23,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 ## 提出第一个文档问题 {#ask-your-first-document-question}
 
-开始前，请确保 Open WebUI 实例正在运行、已连接模型，并且你拥有创建知识库和上传文件的权限。要进行聚焦检索，请使用支持[原生函数调用](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native)的模型，并启用**内置工具（Builtin Tools）**和**知识库（Knowledge Base）**工具类别。原生模式是默认模式；模型必须使用其工具来检索附加的知识。
+开始前，请确保 Open WebUI 实例正在运行、已连接模型，并且你拥有创建知识库和上传文件的权限。要进行聚焦检索，请使用支持[原生函数调用](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native)的模型，并启用**内置工具（Builtin Tools）** 和**知识库（Knowledge Base）** 工具类别。原生模式是默认模式；模型必须使用其工具来检索附加的知识。
 
 1. 点击**工作区 > 知识库（Workspace > Knowledge）**，然后点击**创建（Create）**。为知识库命名并填写描述。
 2. 上传一个小型文本型 PDF 或文本文件。等待处理完成后再针对它提问。
@@ -47,13 +47,13 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 **在聊天中：**
 
-- 在消息输入框中键入 `#`。列表会提供**文件夹（Folders）**、**知识库（Knowledge）**和**文件（Files，知识库中的单个文件）**，并接受网页或 YouTube URL。
-- 也可以点击 **+**（**更多（More）**），然后打开**附件（Attachments）**。**附加知识（Attach Knowledge）**列出你的知识库，可通过**显示文件（Show Files）**选择其中的单个文件。**附加笔记（Attach Notes）**列出你的笔记。同一菜单还包含**附加网页（Attach Webpage）**、**附加文件（Attach Files，以前上传的文件）**和**引用聊天（Reference Chats）**。除非启用 [`ENABLE_LOCAL_WEB_FETCH`](/reference/env-configuration#enable_local_web_fetch)，否则**附加网页（Attach Webpage）**会拒绝私有地址和环回地址；请参阅[附加链接失败](/troubleshooting/rag#14-attaching-a-link-or-a-youtube-video-fails)。
+- 在消息输入框中键入 `#`。列表会提供**文件夹（Folders）**、**知识库（Knowledge）** 和**文件（Files，知识库中的单个文件）**，并接受网页或 YouTube URL。
+- 也可以点击 **+**（**更多（More）**），然后打开**附件（Attachments）**。**附加知识（Attach Knowledge）** 列出你的知识库，可通过**显示文件（Show Files）** 选择其中的单个文件。**附加笔记（Attach Notes）** 列出你的笔记。同一菜单还包含**附加网页（Attach Webpage）**、**附加文件（Attach Files，以前上传的文件）** 和**引用聊天（Reference Chats）**。除非启用 [`ENABLE_LOCAL_WEB_FETCH`](/reference/env-configuration#enable_local_web_fetch)，否则**附加网页（Attach Webpage）** 会拒绝私有地址和环回地址；请参阅[附加链接失败](/troubleshooting/rag#14-attaching-a-link-or-a-youtube-video-fails)。
 - 还可以将侧边栏中的笔记、文件夹或聊天拖到消息输入框中。
 
-**在模型或文件夹上：**打开**知识库（Knowledge）**字段。模型编辑器（**工作区 > 模型（Workspace > Models）**，或**设置 > 模型 > 编辑（Settings > Models > Edit，管理员区域）**）以及文件夹**编辑（Edit）**对话框中的**高级（Advanced）**区域都提供此字段。其搜索列表包含**笔记（Notes）**、**知识库（Knowledge）**和**文件（Files，知识库中的单个文件）**；**上传文件（Upload Files）**可直接从你的计算机添加文件。
+**在模型或文件夹上：** 打开**知识库（Knowledge）** 字段。模型编辑器（**工作区 > 模型（Workspace > Models）**，或**设置 > 模型 > 编辑（Settings > Models > Edit，管理员区域）**）以及文件夹**编辑（Edit）** 对话框中的**高级（Advanced）** 区域都提供此字段。其搜索列表包含**笔记（Notes）**、**知识库（Knowledge）** 和**文件（Files，知识库中的单个文件）**；**上传文件（Upload Files）** 可直接从你的计算机添加文件。
 
-**工作区 > 知识库（Workspace > Knowledge）**仅列出知识库。笔记位于[笔记](/features/notes)中。
+**工作区 > 知识库（Workspace > Knowledge）** 仅列出知识库。笔记位于[笔记](/features/notes)中。
 
 ---
 
@@ -77,13 +77,13 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 以下因素会限定知识工具的范围：
 
-- 模型**知识库（Knowledge）**字段中的所有内容（知识库、笔记和文件）；
-- 聊天所在文件夹的**知识库（Knowledge）**字段中的所有内容；
-- 当模型的**预加载文件（Preload files）**能力关闭时，聊天中直接附加的知识库和笔记。启用该能力后，这些内容会注入对话。
+- 模型**知识库（Knowledge）** 字段中的所有内容（知识库、笔记和文件）；
+- 聊天所在文件夹的**知识库（Knowledge）** 字段中的所有内容；
+- 当模型的**预加载文件（Preload files）** 能力关闭时，聊天中直接附加的知识库和笔记。启用该能力后，这些内容会注入对话。
 
 在聊天中，上传的文件、从知识库中选取的单个文件、文件夹、引用的聊天和网页会各自以独立方式传递给模型，不会改变知识工具的范围。
 
-要让模型浏览用户可读取的所有知识库，不要附加任何内容。要限制其范围，请准确附加它应使用的内容，包括你希望它阅读的笔记。模型也可以通过独立的**笔记（Notes）**工具类别访问笔记；无论附加了什么，该类别都能访问用户的所有笔记。若要将访问范围限定为附加的笔记，请在模型的**内置工具（Builtin Tools）**下关闭**笔记（Notes）**。[工具表](#agentic-knowledge-tools)列出了各种情况下可用的工具。
+要让模型浏览用户可读取的所有知识库，不要附加任何内容。要限制其范围，请准确附加它应使用的内容，包括你希望它阅读的笔记。模型也可以通过独立的**笔记（Notes）** 工具类别访问笔记；无论附加了什么，该类别都能访问用户的所有笔记。若要将访问范围限定为附加的笔记，请在模型的**内置工具（Builtin Tools）** 下关闭**笔记（Notes）**。[工具表](#agentic-knowledge-tools)列出了各种情况下可用的工具。
 
 ---
 
@@ -105,7 +105,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 ## 检索模式 {#retrieval-modes}
 
-将文件或知识库附加到模型时，点击已附加的项目，使用其**全文（Full text）**开关在检索相关段落（关闭）和注入整个文件（开启）之间选择：
+将文件或知识库附加到模型时，点击已附加的项目，使用其**全文（Full text）** 开关在检索相关段落（关闭）和注入整个文件（开启）之间选择：
 
 ![知识库列表](/images/workspace/knowledge-list.png)
 
@@ -119,17 +119,17 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 ### 完整上下文 {#full-context}
 
-将文件的完整内容注入每条消息，不进行分块或语义搜索。对于聊天中附加的文件和知识库，只要模型的**预加载文件（Preload files）**能力开启，无论采用哪种函数调用模式，都会注入完整内容。但附加到模型的知识库只会在传统函数调用模式下注入；在原生函数调用模式下，无论是否选择完整上下文，模型都通过知识工具访问模型附加的知识。
+将文件的完整内容注入每条消息，不进行分块或语义搜索。对于聊天中附加的文件和知识库，只要模型的**预加载文件（Preload files）** 能力开启，无论采用哪种函数调用模式，都会注入完整内容。但附加到模型的知识库只会在旧版函数调用模式下注入；在原生函数调用模式下，无论是否选择完整上下文，模型都通过知识工具访问模型附加的知识。
 
 最适用于简短的参考文档、风格指南或始终相关的上下文。
 
-**设置（Settings）** > **文档（Documents，管理员区域）**中的**全文字符数阈值（Full Text Threshold (Characters)）**或**全文词元数阈值（Full Text Threshold (Tokens)）**由**全文阈值类型（Full Text Threshold Type）**决定。不超过该阈值的文件和文本附件无需开启**全文（Full text）**也会完整包含；**始终使用全文（Always Use Full Text）**则将其应用于每个文档。
+**设置（Settings）** > **文档（Documents，管理员区域）** 中的**全文字符数阈值（Full Text Threshold (Characters)）** 或**全文 Token 数阈值（Full Text Threshold (Tokens)）** 由**全文阈值类型（Full Text Threshold Type）** 决定。不超过该阈值的文件和文本附件无需开启**全文（Full text）** 也会完整包含；**始终使用全文（Always Use Full Text）** 则将其应用于每个文档。
 
 ---
 
 ## 智能体式知识工具 {#agentic-knowledge-tools}
 
-启用[原生函数调用](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native)后，模型会使用**知识库（Knowledge Base）**工具类别中的内置工具与你的知识库（简称 KB）交互。具体可用的工具取决于是否附加了知识，如[限定范围的访问](#scoped-access-keeps-things-organized)所述。
+启用[原生函数调用](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native)后，模型会使用**知识库（Knowledge Base）** 工具类别中的内置工具与你的知识库（简称 KB）交互。具体可用的工具取决于是否附加了知识，如[限定范围的访问](#scoped-access-keeps-things-organized)所述。
 
 ![知识库中的文件，以及搜索和排序功能](/images/workspace/knowledge-detail.png)
 
@@ -141,17 +141,17 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 | `query_knowledge_bases` | 否 | 是 | 按语义相似度搜索 KB 名称/描述 |
 | `search_knowledge_files` | 是（仅限附加内容） | 是（全部） | 按文件名搜索文件 |
 | `query_knowledge_files` | 是（仅限附加内容） | 是（全部） | 使用 RAG 管道搜索文件内容；附加的笔记会以其全文返回 |
-| `grep_knowledge_files` | 是（仅限附加内容） | 是（全部） | 在知识文件中进行精确文本/正则表达式搜索（返回带行号的匹配行；自动检测 `error|warn` 之类的正则表达式） |
+| `grep_knowledge_files` | 是（仅限附加内容） | 是（全部） | 在知识文件中进行精确文本/正则表达式搜索（返回带行号的匹配行；自动检测 `error\|warn` 之类的正则表达式） |
 | `view_file` | 附加 KB 或文件时 | 否 | 读取文件内容，支持分页（`offset`/`max_chars`）或行范围（`start_line`/`end_line`，可选 `line_numbers`） |
 | `view_knowledge_file` | 附加 KB 或文件时 | 是 | 从任何可访问的 KB 读取文件内容 |
 | `display_file` | 附加 KB 或文件时 | 是 | 在聊天中向用户内联显示文件，可选择指定页面或幻灯片 |
 | `view_note` | 附加笔记时 | 否 | 读取笔记 |
 
-模型会获知己附加的内容：你的消息之后，一个隐藏的 `list_attached_knowledge` 工具结果会携带 `<attached_knowledge>` 列表，其中包含模型和文件夹的项目及其 ID；每条消息也会列出附加到它的项目。模型使用这些 ID 分页查看某个知识库的文件列表，或将文件名搜索限制在单个知识库中。使用 `query_knowledge_files` 进行内容搜索时，会在一次排序检索中覆盖所有附加知识，并返回其中得分最高的分块，因此不同知识库的分块会竞争相同的结果名额。
+模型会被告知附加了哪些内容：你的消息之后，一个隐藏的 `list_attached_knowledge` 工具结果会携带 `<attached_knowledge>` 列表，其中包含模型和文件夹的项目及其 ID；每条消息也会列出附加到它的项目。模型使用这些 ID 分页查看某个知识库的文件列表，或将文件名搜索限制在单个知识库中。使用 `query_knowledge_files` 进行内容搜索时，会在一次排序检索中覆盖所有附加知识，并返回其中得分最高的分块，因此不同知识库的分块会竞争相同的结果名额。
 
 `list_knowledge` 和 `list_knowledge_bases` 互斥：附加知识后，模型会列出已附加内容；未附加任何知识时，模型会发现用户可读取的每个知识库。
 
-**笔记工具。** **笔记（Notes）**工具类别独立于知识工具。只要为用户启用了笔记功能且模型的**笔记（Notes）**类别开启，模型就会在每个聊天中获得 `search_notes`、`view_note`、`write_note` 和 `replace_note_content`，无论是否附加知识；这些工具可以访问用户可读取的所有笔记。这就是 `view_note` 会出现在未附加任何内容的聊天中的原因。请参阅[智能体式笔记管理](/features/notes#agentic-note-management)。
+**笔记工具。** **笔记（Notes）** 工具类别独立于知识工具。只要为用户启用了笔记功能且模型的**笔记（Notes）** 类别开启，模型就会在每个聊天中获得 `search_notes`、`view_note`、`write_note` 和 `replace_note_content`，无论是否附加知识；这些工具可以访问用户可读取的所有笔记。这就是 `view_note` 会出现在未附加任何内容的聊天中的原因。请参阅[智能体式笔记管理](/features/notes#agentic-note-management)。
 
 #### 何时优先使用 `grep_knowledge_files` 而非 `query_knowledge_files` {#when-to-prefer-grep_knowledge_files-over-query_knowledge_files}
 
@@ -194,9 +194,9 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 - **`view_note`**：附加笔记时提供（`kb_exec` 仅涵盖文件，因此笔记需要独立的读取工具）
 - **`query_knowledge_bases`** 和 **`search_knowledge_bases`**：未附加任何内容时提供，使模型仍能按名称/描述发现并跨知识库搜索
 
-`kb_exec` 遵循相同的[范围限定规则](#scoped-access-keeps-things-organized)。未附加任何内容时，`ls` 列出用户可读取的知识库。附加知识后，`ls` 仅列出附加的知识库，随后在**附加文件（Attached Files）**下列出附加的单个文件。笔记从不出现在 `kb_exec` 中：附加的笔记通过 `view_note` 读取，或通过 `query_knowledge_files` 查找；仅附加笔记时，`ls` 返回 `No knowledge bases found.`
+`kb_exec` 遵循相同的[范围限定规则](#scoped-access-keeps-things-organized)。未附加任何内容时，`ls` 列出用户可读取的知识库。附加知识后，`ls` 仅列出附加的知识库，随后在**附加文件（Attached Files）** 下列出附加的单个文件。笔记从不出现在 `kb_exec` 中：附加的笔记通过 `view_note` 读取，或通过 `query_knowledge_files` 查找；仅附加笔记时，`ls` 返回 `No knowledge bases found.`
 
-该功能**默认关闭**，仍处于实验阶段；但为了获得增强的智能体式 RAG 体验，建议为运行原生函数调用且能力较强的模型启用它（`ENABLE_KB_EXEC=True`）。它面向已经会“用 Shell 思考”的前沿模型：与编排大量专用工具的并行调用相比，这些模型通常能更可靠地串联 `ls`、`grep` 和 `cat`。它仅在启用原生函数调用时有效；对于设置为传统模式（Legacy）的模型，它不起作用。
+该功能**默认关闭**，仍处于实验阶段；但为了获得增强的智能体式 RAG 体验，建议为运行原生函数调用且能力较强的模型启用它（`ENABLE_KB_EXEC=True`）。它面向已经会“用 Shell 思考”的前沿模型：与编排大量专用工具的并行调用相比，这些模型通常能更可靠地串联 `ls`、`grep` 和 `cat`。它仅在启用原生函数调用时有效；对于设置为旧版模式（Legacy）的模型，它不起作用。
 
 **支持的命令**
 
@@ -245,7 +245,7 @@ find docs/ "*.md" | head -10
 - 模型仍拥有用于语义搜索的 `query_knowledge_files`；当字面命令找不到经过改写的概念时，应使用该工具。
 - 基于目录模型构建。`kb_exec` 是唯一完整反映 UI 中所创建目录结构的工具。
 
-自主探索最适合能够智能地串联搜索、浏览和内容综合的前沿模型。较小的模型可能难以完成多步骤检索。管理员可在**设置 > 模型 > 编辑 > 内置工具（Settings > Models > Edit > Builtin Tools，管理员区域）**中按模型禁用**知识库（Knowledge Base）**工具类别（对于自己的模型，也可在**工作区 > 模型（Workspace > Models）**中操作）。
+自主探索最适合能够智能地串联搜索、浏览和内容综合的前沿模型。较小的模型可能难以完成多步骤检索。管理员可在**设置 > 模型 > 编辑 > 内置工具（Settings > Models > Edit > Builtin Tools，管理员区域）** 中按模型禁用**知识库（Knowledge Base）** 工具类别（对于自己的模型，也可在**工作区 > 模型（Workspace > Models）** 中操作）。
 
 #### 引导模型在混合知识库中选择工具 {#guiding-tool-choice-across-mixed-knowledge-bases}
 
@@ -256,7 +256,7 @@ find docs/ "*.md" | head -10
 
 按知识库明确说明这些规则的提示词能正确引导模型，同时仍允许它自行决定每次调用：
 
-> 已附加两个知识库。**Handbook（手册）**是 PDF 文档：针对它的问题使用 `query_knowledge_files`。**Codebase（代码库）**是源文件：使用 `kb_exec`（`grep`、`cat`、`ls`）查找并读取精确的代码。通常，精确字符串、标识符和文件结构优先使用 `kb_exec`，概念性问题优先使用 `query_knowledge_files`。
+> 已附加两个知识库。**Handbook（手册）** 是 PDF 文档：针对它的问题使用 `query_knowledge_files`。**Codebase（代码库）** 是源文件：使用 `kb_exec`（`grep`、`cat`、`ls`）查找并读取精确的代码。通常，精确字符串、标识符和文件结构优先使用 `kb_exec`，概念性问题优先使用 `query_knowledge_files`。
 
 未启用 `kb_exec` 时，[`grep_knowledge_files` 和 `query_knowledge_files`](#when-to-prefer-grep_knowledge_files-over-query_knowledge_files)之间也适用同样的分工。
 
@@ -277,15 +277,15 @@ find docs/ "*.md" | head -10
 
 初次创建、上传和聊天的步骤，请参阅[提出第一个文档问题](#ask-your-first-document-question)。以下章节介绍完成设置后的知识库管理。
 
-知识库超过少量几个后，可以点击**标题（Title）**或**更新时间（Updated at）**列标题重新排序。再次点击当前排序所依据的列标题会反转排序方向。列表默认按**更新时间（Updated at）**以最新优先的顺序排列。
+一旦知识库不止寥寥几个，即可点击**标题（Title）** 或**更新时间（Updated at）** 列标题重新排序。再次点击当前排序所依据的列标题会反转排序方向。列表默认按**更新时间（Updated at）** 以最新优先的顺序排列。
 
-要更改谁可以查看或编辑知识库，请打开其所在行的三点菜单并选择**访问权限（Access）**。这会直接打开访问权限设置，无需先打开知识库，并且每项更改都会立即保存。管理员可在每个知识库上看到该菜单；其他用户只能在有权编辑的知识库上看到它，并且必须拥有[**知识共享（Knowledge Sharing）**](/features/authentication-access/rbac/permissions#2-sharing-permissions)权限。知识库内部的**访问权限（Access）**按钮遵循相同规则。拥有写入权限时，保存知识库的名称或描述不会更改其共享设置，包括你自身无权设置的**公开（Public）**设置。[资源访问权限](/features/authentication-access/rbac/groups#resource-access-rbac)介绍了可见性和访问授权。
+要更改谁可以查看或编辑知识库，请打开其所在行的三点菜单并选择**访问权限（Access）**。这会直接打开访问权限设置，无需先打开知识库，并且每项更改都会立即保存。管理员可在每个知识库上看到该菜单；其他用户只能在有权编辑的知识库上看到它，并且必须拥有[**知识共享（Knowledge Sharing）**](/features/authentication-access/rbac/permissions#2-sharing-permissions)权限。知识库内部的**访问权限（Access）** 按钮遵循相同规则。拥有写入权限时，保存知识库的名称或描述不会更改其共享设置，包括你自身无权设置的**公开（Public）** 设置。[资源访问权限](/features/authentication-access/rbac/groups#resource-access-rbac)介绍了可见性和访问授权。
 
 ### 文件限制 {#file-limits}
 
-管理员在**设置 > 文档（Settings > Documents，管理员区域）**中设置全局限制：**知识库批量上传上限（Knowledge Batch Upload Limit）**（每次上传的文件数）、**知识库文件大小上限（Knowledge File Size Limit）**（每个文件的 MB 数）和**知识库文件数量上限（Knowledge File Count Limit）**（每个知识库的文件总数）。留空表示无限制。也可以通过 [`KNOWLEDGE_MAX_UPLOAD_COUNT`](/reference/env-configuration#knowledge_max_upload_count)、[`KNOWLEDGE_MAX_FILE_SIZE`](/reference/env-configuration#knowledge_max_file_size) 和 [`KNOWLEDGE_MAX_FILE_COUNT`](/reference/env-configuration#knowledge_max_file_count) 设置相同的值。
+管理员在**设置 > 文档（Settings > Documents，管理员区域）** 中设置全局限制：**知识库批量上传上限（Knowledge Batch Upload Limit）**（每次上传的文件数）、**知识库文件大小上限（Knowledge File Size Limit）**（每个文件的 MB 数）和**知识库文件数量上限（Knowledge File Count Limit）**（每个知识库的文件总数）。留空表示无限制。也可以通过 [`KNOWLEDGE_MAX_UPLOAD_COUNT`](/reference/env-configuration#knowledge_max_upload_count)、[`KNOWLEDGE_MAX_FILE_SIZE`](/reference/env-configuration#knowledge_max_file_size) 和 [`KNOWLEDGE_MAX_FILE_COUNT`](/reference/env-configuration#knowledge_max_file_count) 设置相同的值。
 
-知识库所有者或管理员可以为单个知识库设置更低的**文件数量上限（File count limit）**和**文件大小上限（MB）（File size limit (MB)）**：创建时在**高级（Advanced）**下设置，或之后通过知识库页面上的三点菜单 > **设置（Settings）**设置。同时设置全局和本地限制时，采用较低者。外部知识库没有本地限制。
+知识库所有者或管理员可以为单个知识库设置更低的**文件数量上限（File count limit）** 和**文件大小上限（MB）（File size limit (MB)）**：创建时在**高级（Advanced）** 下设置，或之后通过知识库页面上的三点菜单 > **设置（Settings）** 设置。同时设置全局和本地限制时，采用较低者。外部知识库没有本地限制。
 
 会导致超出限制的上传将被拒绝，并显示 `Knowledge base file limit exceeded (N files maximum).` 或 `You can only upload a maximum of N file(s) per batch.` 等错误。
 
@@ -295,57 +295,57 @@ find docs/ "*.md" | head -10
 
 预览提供两种视图，可通过上方按钮切换：
 
-- **预览（Preview）**显示文件：PDF、图片、音频、视频、Word 文档、Excel 工作簿（带工作表选择器）、PowerPoint 幻灯片，以及 Markdown、代码、CSV、JSON、HTML 和 SVG 等文本型文件。文本型文件和 SVG 显示其索引文本；其他格式显示原始文件。对于 Markdown、CSV、JSON、HTML 和 SVG 等具有渲染视图的格式，**⋯** 菜单可在**查看源文件（View source）**和**渲染预览（Rendered preview）**之间切换。
-- **索引文本（Indexed text）**显示 Open WebUI 从文件中提取的文本。检索和知识工具搜索的正是这部分内容，因此当答案遗漏了文档中实际存在的信息时，应在这里检查。
+- **预览（Preview）** 显示文件：PDF、图片、音频、视频、Word 文档、Excel 工作簿（带工作表选择器）、PowerPoint 幻灯片，以及 Markdown、代码、CSV、JSON、HTML 和 SVG 等文本型文件。文本型文件和 SVG 显示其索引文本；其他格式显示原始文件。对于 Markdown、CSV、JSON、HTML 和 SVG 等具有渲染视图的格式，**⋯** 菜单可在**查看源文件（View source）** 和**渲染预览（Rendered preview）** 之间切换。
+- **索引文本（Indexed text）** 显示 Open WebUI 从文件中提取的文本。检索和知识工具搜索的正是这部分内容，因此当答案遗漏了文档中实际存在的信息时，应在这里检查。
 
 ![左侧包含文件夹和文件、右侧在预览视图中打开 PDF 的知识库](/images/workspace/knowledge-browser-preview.webp)
 
 ![同一 PDF 在索引文本视图中显示提取的文本及行号](/images/workspace/knowledge-browser-indexed-text.webp)
 
-如果原始文件不可用，例如只存储了其文本，文件会在**索引文本（Indexed text）**中打开，并隐藏**预览（Preview）**按钮。
+如果原始文件不可用，例如只存储了其文本，文件会在**索引文本（Indexed text）** 中打开，并隐藏**预览（Preview）** 按钮。
 
 **编辑索引文本**
 
-拥有写入权限时，点击**编辑（Edit）**修改索引文本，然后点击**保存（Save）**（或**取消（Cancel）**）。保存会重新处理新文本，并更新包含该文件的每个知识库，使检索使用你更正后的文本。原始文件保持不变；[重新索引](/features/chat-conversations/rag#what-does-re-indexing-do)会再次从原始文件提取文本，替换你的编辑。文本不能为空。如果处理失败，会显示错误；再次保存即可重试。
+拥有写入权限时，点击**编辑（Edit）** 修改索引文本，然后点击**保存（Save）**（或**取消（Cancel）**）。保存会重新处理新文本，并更新包含该文件的每个知识库，使检索使用你更正后的文本。原始文件保持不变；[重新索引](/features/chat-conversations/rag#what-does-re-indexing-do)会再次从原始文件提取文本，替换你的编辑。文本不能为空。如果处理失败，会显示错误；再次保存即可重试。
 
 存在未保存的编辑时，打开其他文件、关闭预览、删除项目、同步、重置或离开页面，都会先询问**放弃未保存的更改？（Discard unsaved changes?）**。
 
 **下载**
 
-**下载（Download）**位于预览的 **⋯** 菜单和每个文件行的三点菜单中。它保存原始文件。对于因原始文件不可用而在**索引文本（Indexed text）**中打开的文件，下载会将索引文本保存为 `.txt` 文件。
+**下载（Download）** 位于预览的 **⋯** 菜单和每个文件行的三点菜单中。它保存原始文件。对于因原始文件不可用而在**索引文本（Indexed text）** 中打开的文件，下载会将索引文本保存为 `.txt` 文件。
 
 **移除文件**
 
-请保留仍在使用的知识库所对应的已存储上传文件。索引会存储可搜索文本，而**下载（Download）**和重新索引仍可能需要原始文件。直接从存储中删除上传文件会留下其 Open WebUI 记录。请使用文件移除操作将文件从知识库中移除，并参阅[文件保留设置](/reference/env-configuration#enable_knowledge_file_retention)了解已存储副本的处理方式。
+请保留仍在使用的知识库所对应的已存储上传文件。索引会存储可搜索文本，而**下载（Download）** 和重新索引仍可能需要原始文件。直接从存储中删除上传文件会留下其 Open WebUI 记录。请使用文件移除操作将文件从知识库中移除，并参阅[文件保留设置](/reference/env-configuration#enable_knowledge_file_retention)了解已存储副本的处理方式。
 
 **搜索、筛选和排序**
 
-目录树上方的**搜索文件（Search Files）**框按文件名搜索整个知识库，文件夹内的结果会在名称旁显示文件夹路径。旁边的筛选按钮提供：
+目录树上方的**搜索文件（Search Files）** 框按文件名搜索整个知识库，文件夹内的结果会在名称旁显示文件夹路径。旁边的筛选按钮提供：
 
 - **搜索文件内容（Search file content）**：同时匹配文件内的索引文本。超大文件仅搜索到字符数上限（[`RAG_FILE_CONTENT_SEARCH_MAX_CHARS`](/reference/env-configuration#rag_file_content_search_max_chars)）。
-- **全部（All）**、**由你创建（Created by you）**或**与你共享（Shared with you）**：按文件添加者限制列表。
-- **名称（Name）**、**创建时间（Created）**或**更新时间（Updated）**，以及**升序（Ascending）**或**降序（Descending）**：排序方式。默认按**更新时间（Updated）**以最新优先排序。
+- **全部（All）**、**由你创建（Created by you）** 或**与你共享（Shared with you）**：按文件添加者限制列表。
+- **名称（Name）**、**创建时间（Created）** 或**更新时间（Updated）**，以及**升序（Ascending）** 或**降序（Descending）**：排序方式。默认按**更新时间（Updated）** 以最新优先排序。
 
 ### 整理到目录中 {#organizing-into-directories}
 
-知识库支持嵌套**目录**，使大型文档集保持易于浏览。通过**添加内容（Add Content）**菜单（**新建目录（New directory）**）创建目录，然后可自由重新整理。
+知识库支持嵌套**目录**，使大型文档集保持易于浏览。通过**添加内容（Add Content）** 菜单（**新建目录（New directory）**）创建目录，然后可自由重新整理。
 
 **创建和导航**
 
-- **新建目录（New directory）**位于**添加内容（Add Content）**菜单（搜索框旁的 **+** 按钮）中，该菜单还提供**上传文件（Upload files）**、**上传目录（Upload directory）**、**同步目录（Sync directory）**、**添加网页（Add webpage）**、**添加文本内容（Add text content）**和**重置（Reset，从知识库中移除所有文件）**。在新行中输入名称并按 Enter。名称唯一性按父目录分别校验：两个同级目录不能同名，但可以在不同父目录下复用名称。
-- 点击目录可在树中展开或折叠。目录行的三点菜单可直接向该目录添加内容：**新建文件夹（New folder）**、**上传文件（Upload files）**、**上传目录（Upload directory）**、**添加文本内容（Add text content）**和**添加网页（Add webpage）**。
+- **新建目录（New directory）** 位于**添加内容（Add Content）** 菜单（搜索框旁的 **+** 按钮）中，该菜单还提供**上传文件（Upload files）**、**上传目录（Upload directory）**、**同步目录（Sync directory）**、**添加网页（Add webpage）**、**添加文本内容（Add text content）** 和**重置（Reset，从知识库中移除所有文件）**。在新行中输入名称并按 Enter。名称唯一性按父目录分别校验：两个同级目录不能同名，但可以在不同父目录下复用名称。
+- 点击目录可在树中展开或折叠。目录行的三点菜单可直接向该目录添加内容：**新建文件夹（New folder）**、**上传文件（Upload files）**、**上传目录（Upload directory）**、**添加文本内容（Add text content）** 和**添加网页（Add webpage）**。
 - 目录可以**重命名**或**移动到其他父目录**，不会影响其中的文件。
 
 **拖放**
 
 可以通过拖动移动项目：
 
-- 将**文件**拖到目录行，或拖到目录树顶部的**所有文件（All files）**标签，将其移回顶层。
-- 将**目录**拖到另一个目录上进行嵌套，或拖到**所有文件（All files）**上移动到顶层。服务器端会阻止将目录移动到其自身或任一后代目录中。
+- 将**文件**拖到目录行，或拖到目录树顶部的**所有文件（All files）** 标签，将其移回顶层。
+- 将**目录**拖到另一个目录上进行嵌套，或拖到**所有文件（All files）** 上移动到顶层。服务器端会阻止将目录移动到其自身或任一后代目录中。
 
 **删除语义**
 
-删除目录会打开标题为**删除目录？（Delete directory?）**的对话框，其中包含一个复选框：**删除此目录中的所有内容（Delete all contents inside this directory）**：
+删除目录会打开标题为**删除目录？（Delete directory?）** 的对话框，其中包含一个复选框：**删除此目录中的所有内容（Delete all contents inside this directory）**：
 
 - 勾选（默认）：从知识库中移除该目录、其子目录及其中的所有文件。
 - 取消勾选：移除该目录及其子目录，并将其中任意深度的所有文件移动到被删除目录的父目录（或顶层）。
@@ -363,10 +363,10 @@ find docs/ "*.md" | head -10
 
 ### 同步本地目录 {#syncing-a-local-directory}
 
-**添加内容 → 同步目录（Add Content → Sync directory）**操作会将本地文件夹**增量**镜像到知识库：客户端计算每个本地文件的哈希（SHA-256），服务器将哈希和路径与已存储内容进行比较，仅处理**新增**、**修改**和**删除**的文件。未修改的文件（通常占大多数）保持不变：不重新上传，也不重新生成嵌入。本地文件夹的子目录结构会镜像到 KB；创建缺少的子目录，并移除本地已不存在的子目录。
+**添加内容 → 同步目录（Add Content → Sync directory）** 操作会将本地文件夹**增量**镜像到知识库：客户端计算每个本地文件的哈希（SHA-256），服务器将哈希和路径与已存储内容进行比较，仅处理**新增**、**修改**和**删除**的文件。未修改的文件（通常占大多数）保持不变：不重新上传，也不重新生成嵌入。本地文件夹的子目录结构会镜像到 KB；创建缺少的子目录，并移除本地已不存在的子目录。
 
 :::tip 要同步大量文件？请改用 oikb
-应用内的**同步目录（Sync directory）**在你的浏览器中运行：它在客户端枚举、计算哈希并上传每个文件。对于规模适中的文件夹，这没有问题；但对于**大型**文件集（数千个文件或数 GB 的库），速度会变慢且进度反馈很少，往往要等很久才会报告文件数量。对于大型或频繁变化的库，我们**强烈建议**改用官方[**知识库同步（Knowledge Base Sync，oikb）**](/ecosystem/knowledge-base-sync)工具：它原生运行，提供进度条、并行上传和重试，专为这类场景设计。将其指向文件夹顶层，它会将整个目录树（递归包含每个子目录）同步到一个知识库。
+应用内的**同步目录（Sync directory）** 在你的浏览器中运行：它在客户端枚举、计算哈希并上传每个文件。对于规模适中的文件夹，这没有问题；但对于**大型**文件集（数千个文件或数 GB 的库），速度会变慢且进度反馈很少，往往要等很久才会报告文件数量。对于大型或频繁变化的库，我们**强烈建议**改用官方[**知识库同步（Knowledge Base Sync，oikb）**](/ecosystem/knowledge-base-sync)工具：它原生运行，提供进度条、并行上传和重试，专为这类场景设计。将其指向文件夹顶层，它会将整个目录树（递归包含每个子目录）同步到一个知识库。
 :::
 
 需要注意以下行为：
@@ -376,18 +376,18 @@ find docs/ "*.md" | head -10
 - 如果同步报告 `Upload failed for … of … files.`，请打开浏览器的开发者控制台，查找 `Upload failed:`，找到每个受影响的相对路径和报告的错误。解决报告的问题，然后使用同一本地文件夹再次运行**添加内容 → 同步目录（Add Content → Sync directory）**。
 - 本地已删除的文件会在清理阶段从 KB 中删除。
 - 此操作对未更改的文件是**非破坏性**的。
-- 知识库中仍标记为**处理中（Processing）**的文件，例如因 Open WebUI 在处理完成前重启而处于该状态的文件，只要路径、名称和内容未变，在原始上传后一小时内不会再次上传。在这一小时内，同步会将其计入 `Sync complete` 消息中的**未修改**文件。一小时后，下次同步会重新上传。
-- **处理中（Processing）**的文件没有项目菜单，因此无法从知识库视图中移除。若要在一小时结束前重试，请通过 `GET /api/v1/knowledge/{id}/files/pending` 查找其 ID，使用 `DELETE /api/v1/files/{file_id}` 删除，然后再次同步。
+- 知识库中仍标记为**处理中（Processing）** 的文件，例如因 Open WebUI 在处理完成前重启而处于该状态的文件，只要路径、名称和内容未变，在原始上传后一小时内不会再次上传。在这一小时内，同步会将其计入 `Sync complete` 消息中的**未修改**文件。一小时后，下次同步会重新上传。
+- **处理中（Processing）** 的文件没有项目菜单，因此无法从知识库视图中移除。若要在一小时结束前重试，请通过 `GET /api/v1/knowledge/{id}/files/pending` 查找其 ID，使用 `DELETE /api/v1/files/{file_id}` 删除，然后再次同步。
 
 对于程序化使用，同一工作流通过下文 [API 访问](#api-access)中的两个端点提供。
 
 :::tip 同步远程来源或按计划同步
-应用内的**同步目录（Sync directory）**操作处理你计算机上的本地文件夹。如果要镜像**远程**来源（GitHub 仓库、Confluence 空间、S3 存储桶以及[另外数十种来源](/ecosystem/knowledge-base-sync#sources-and-connectors)），或按计划或在每次推送时**自动**保持知识库最新，请使用官方[**知识库同步（Knowledge Base Sync，oikb）**](/ecosystem/knowledge-base-sync)配套工具。它会为你调用这些相同的端点。
+应用内的**同步目录（Sync directory）** 操作处理你计算机上的本地文件夹。如果要镜像**远程**来源（GitHub 仓库、Confluence 空间、S3 存储桶以及[另外数十种来源](/ecosystem/knowledge-base-sync#sources-and-connectors)），或按计划或在每次推送时**自动**保持知识库最新，请使用官方[**知识库同步（Knowledge Base Sync，oikb）**](/ecosystem/knowledge-base-sync)配套工具。它会为你调用这些相同的端点。
 :::
 
 ### 导出 {#exporting}
 
-管理员可以通过项目菜单（三点）> **导出（Export）**将整个知识库导出为 zip 文件。文件会转换为 `.txt`，以实现通用兼容性。普通用户看不到导出选项。
+管理员可以通过项目菜单（三点）> **导出（Export）** 将整个知识库导出为 zip 文件。文件会转换为 `.txt`，以实现通用兼容性。普通用户看不到导出选项。
 
 ### API 访问 {#api-access}
 
@@ -444,7 +444,7 @@ find docs/ "*.md" | head -10
 
 ### 完整上下文模式下的上下文窗口 {#context-window-with-full-context-mode}
 
-**全文（Full text）**会注入整个文档。将大型文档附加到上下文窗口较小的模型时，会挤占对话历史的空间。
+**全文（Full text）** 会注入整个文档。将大型文档附加到上下文窗口较小的模型时，会挤占对话历史的空间。
 
 ### API 上传的处理延迟 {#processing-delay-for-api-uploads}
 

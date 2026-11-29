@@ -17,7 +17,7 @@ title: "双重验证登录（MFA）"
 
 - **启用身份验证。**[`WEBUI_AUTH`](/reference/env-configuration#webui_auth) 必须保持默认值 `True`。
 - **启用持久化配置。**[`ENABLE_PERSISTENT_CONFIG`](/reference/env-configuration#enable_persistent_config) 必须保持默认值 `True`。
-- **稳定的加密密钥。**每位用户身份验证器的密钥都会加密后存入数据库。加密密钥派生自 [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key)，或者在设置了 [`MFA_ENCRYPTION_KEY`](/reference/env-configuration#mfa_encryption_key) 时使用后者。如果用户完成注册后密钥发生更改，系统将无法再读取其身份验证器。
+- **稳定的加密密钥。** 每位用户身份验证器的密钥都会加密后存入数据库。加密密钥派生自 [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key)，或者在设置了 [`MFA_ENCRYPTION_KEY`](/reference/env-configuration#mfa_encryption_key) 时使用后者。如果用户完成注册后密钥发生更改，系统将无法再读取其身份验证器。
 
 MFA 启用期间，Open WebUI 会在启动时检查上述所有条件；如果身份验证或持久化配置已关闭、`MFA_ENCRYPTION_KEY` 不是有效密钥，或无法使用当前密钥解密存储的身份验证器密钥，Open WebUI 将拒绝启动。在最后一种情况下，日志会显示 `ValueError: Stored MFA secrets cannot be decrypted. Restore the WEBUI_SECRET_KEY or MFA_ENCRYPTION_KEY they were encrypted with.` 请恢复之前的密钥，使实例重新运行。
 
@@ -124,7 +124,7 @@ MFA 启用期间，Open WebUI 会限制登录尝试的频率：
 
 ## API 访问与自动化 {#api-access-and-automation}
 
-- **API 密钥不受影响。**它们无需验证码即可继续工作，因此脚本和集成应使用 [API 密钥](/features/authentication-access/api-keys)。
+- **API 密钥不受影响。** 它们无需验证码即可继续工作，因此脚本和集成应使用 [API 密钥](/features/authentication-access/api-keys)。
 - **通过 API 登录**：只要登录需要验证码，就会返回 MFA 步骤，而不是会话令牌。[OAuth 令牌交换](/reference/env-configuration#enable_oauth_token_exchange)端点也是如此，除非 OAuth 登录已获豁免。
 - **管理员通过 API 添加用户**：MFA 启用期间，会返回新账户，但不返回会话令牌。
 

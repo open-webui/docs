@@ -6,8 +6,8 @@ title: "权限"
 Open WebUI 提供灵活的权限系统，使管理员能够为用户配置访问控制和功能可用性，从而精细控制用户可以在应用程序中访问和修改的内容。
 
 管理员可以通过两种主要方式管理权限：
-1.  **默认权限：**通过**管理员面板 > 用户 > 组 > 默认权限**，设置适用于所有用户（包括管理员）的基线权限。
-2.  **组权限：**通过**管理员面板 > 用户 > 组**创建具有特定权限覆盖的组（例如，一个可使用图像生成功能的“高级用户”组）。
+1.  **默认权限：** 通过**管理员面板 > 用户 > 组 > 默认权限**，设置适用于所有用户（包括管理员）的基线权限。
+2.  **组权限：** 通过**管理员面板 > 用户 > 组**创建具有特定权限覆盖的组（例如，一个可使用图像生成功能的“高级用户”组）。
 
 具有 `Pending` 角色的用户在获得批准前没有任何访问权限，`Admin` 用户拥有完整的管理访问权限，`User` 账户则受下述权限系统约束。
 
@@ -36,7 +36,7 @@ Open WebUI 中的权限采用**累加方式**。
 
 权限分为五个主要类别：**工作区**、**共享**、**聊天**、**功能**和**设置**。
 
-某些开关只会在对应功能已为整个实例开启时显示，例如**笔记共享**、**API 密钥**和**网络搜索**。隐藏的开关会保留其值。管理员不受本页任何权限限制。
+某些开关只会在对应功能已为整个实例开启时显示，例如**笔记共享**、**API 密钥**和**联网搜索**。隐藏的开关会保留其值。管理员不受本页任何权限限制。
 
 ### 1. 工作区权限 {#1-workspace-permissions}
 控制对“工作区”部分的访问，用户可在此处创建和管理资源。
@@ -44,45 +44,45 @@ Open WebUI 中的权限采用**累加方式**。
 
 | 权限 | 描述 |
 | :--- | :--- |
-| **模型访问** | **（父级）**访问**模型**工作区，以创建或编辑自定义模型。 |
+| **模型访问** | **（父级）** 访问**模型**工作区，以创建或编辑自定义模型。 |
 | **导入模型** | *（需要模型访问）*从 JSON/文件导入模型的能力。 |
 | **导出模型** | *（需要模型访问）*将模型导出到文件的能力。 |
 | **隐藏模型** | *（需要模型访问）*选择隐藏模型作为工作区模型基座模型的能力（[`USER_PERMISSIONS_WORKSPACE_MODELS_HIDDEN`](/reference/env-configuration#user_permissions_workspace_models_hidden)）。默认关闭。 |
 | **知识库访问** | 打开**知识库**工作区并创建知识库（[`USER_PERMISSIONS_WORKSPACE_KNOWLEDGE_ACCESS`](/reference/env-configuration#user_permissions_workspace_knowledge_access)）。非管理员默认关闭。对现有知识库的访问由所有权和[资源授权](./groups.md#access-grant-system)单独控制。 |
-| **提示词访问** | **（父级）**访问**提示词**工作区，以管理自定义系统提示词。 |
+| **提示词访问** | **（父级）** 访问**提示词**工作区，以管理自定义系统提示词。 |
 | **导入提示词** | *（需要提示词访问）*导入提示词的能力。 |
 | **导出提示词** | *（需要提示词访问）*导出提示词的能力。 |
-| **工具访问** | **（父级）**访问**工具**工作区，以管理函数/工具。当 [`ENABLE_PLUGINS`](/reference/env-configuration#enable_plugins) 或 [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools) 为 `false` 时，此权限及其“导入”和“导出”子开关会隐藏，因为此时不存在工具工作区。 |
+| **工具访问** | **（父级）** 访问**工具**工作区，以管理函数/工具。当 [`ENABLE_PLUGINS`](/reference/env-configuration#enable_plugins) 或 [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools) 为 `false` 时，此权限及其“导入”和“导出”子开关会隐藏，因为此时不存在工具工作区。 |
 | **导入工具** | *（需要工具访问）*导入工具的能力。有关它如何影响代码更改，请参阅[版本历史](/features/extensibility/plugin/tools#version-history)。 |
 | **导出工具** | *（需要工具访问）*导出工具的能力。 |
-| **技能访问** | **（父级）**访问**技能**工作区，以创建和管理可复用的指令集。使用 [`/skills:create`](/features/workspace/skills#from-a-chat-with-skillscreate) 也需要此权限。 |
+| **技能访问** | **（父级）** 访问**技能**工作区，以创建和管理可复用的指令集。使用 [`/skills:create`](/features/workspace/skills#from-a-chat-with-skillscreate) 也需要此权限。 |
 | **导入技能** | *（需要技能访问）*将技能导入技能工作区（请参阅[导入技能](/features/workspace/skills#importing-skills)和[社区技能](/features/workspace/skills#community-skills)）。 |
 | **导出技能** | *（需要技能访问）*从技能工作区导出技能（请参阅[技能管理](/features/workspace/skills#skill-management)和[社区技能](/features/workspace/skills#community-skills)）。 |
 
 :::danger 工具访问权限 = 与 root 等效的访问权限
-**请将工具访问权限视为与 root 等效的访问权限。**授予用户创建或导入工具的权限，等同于授予其服务器的 shell 访问权限，因为工具和函数会执行任意 Python 代码。只应将此权限授予那些你会信任其直接访问服务器的用户。如果为不受信任的用户启用此权限，就意味着你接受主机上任意代码执行的风险。完整详情请参阅[插件安全警告](/features/extensibility/plugin/)。
+**请将工具访问权限视为与 root 等效的访问权限。** 授予用户创建或导入工具的权限，等同于授予其服务器的 shell 访问权限，因为工具和函数会执行任意 Python 代码。只应将此权限授予那些你会信任其直接访问服务器的用户。如果为不受信任的用户启用此权限，就意味着你接受主机上任意代码执行的风险。完整详情请参阅[插件安全警告](/features/extensibility/plugin/)。
 :::
 
 ### 2. 共享权限 {#2-sharing-permissions}
 控制用户可以与社区共享哪些内容，或可以将哪些内容公开。
 
-每项**（父级）**权限决定用户是否可以共享对应类型的项目。没有该权限时，**访问权限**按钮会隐藏，服务器也会拒绝更改该类型的共享设置。下面的**公开共享**和**允许共享给**权限决定用户可以添加哪些受众。
+每项 **（父级）** 权限决定用户是否可以共享对应类型的项目。没有该权限时，**访问权限**按钮会隐藏，服务器也会拒绝更改该类型的共享设置。下面的**公开共享**和**允许共享给**权限决定用户可以添加哪些受众。
 
 如果共享更改请求添加用户无权添加的受众，服务器会拒绝并返回 `403`（`You do not have permission to share with the requested audience`）。保存项目本身不会更改其共享设置。对管理员也一样，文件夹永远不能公开，而且只有聊天共享链接可以向没有账户的人开放。
 
 | 权限 | 描述 |
 | :--- | :--- |
-| **模型共享** | **（父级）**共享模型的能力。 |
+| **模型共享** | **（父级）** 共享模型的能力。 |
 | **模型公开共享** | *（需要模型共享）*使模型可被公开发现的能力。 |
-| **知识库共享** | **（父级）**共享知识库的能力。 |
+| **知识库共享** | **（父级）** 共享知识库的能力。 |
 | **知识库公开共享** | *（需要知识库共享）*公开知识库的能力。 |
-| **提示词共享** | **（父级）**共享提示词的能力。 |
+| **提示词共享** | **（父级）** 共享提示词的能力。 |
 | **提示词公开共享** | *（需要提示词共享）*公开提示词的能力。 |
-| **工具共享** | **（父级）**共享工具的能力。 |
+| **工具共享** | **（父级）** 共享工具的能力。 |
 | **工具公开共享** | *（需要工具共享）*公开工具的能力。 |
-| **技能共享** | **（父级）**共享技能的能力。 |
+| **技能共享** | **（父级）** 共享技能的能力。 |
 | **技能公开共享** | *（需要技能共享）*公开技能的能力。 |
-| **笔记共享** | **（父级）**共享笔记的能力。 |
+| **笔记共享** | **（父级）** 共享笔记的能力。 |
 | **笔记公开共享** | *（需要笔记共享）*公开笔记的能力。 |
 | **自动化共享** | 与特定用户或组共享自动化的能力。请参阅[共享](/features/chat-conversations/chat-features/automations#sharing)（[`USER_PERMISSIONS_AUTOMATIONS_ALLOW_SHARING`](/reference/env-configuration#user_permissions_automations_allow_sharing)）。 |
 | **文件夹共享** | 与特定用户或组共享聊天文件夹及其中聊天的能力。请参阅[共享文件夹](/features/chat-conversations/chat-features/conversation-organization#sharing-folders)。 |
@@ -92,7 +92,7 @@ Open WebUI 中的权限采用**累加方式**。
 | **允许与用户共享** | 与**特定用户**共享的能力（[`USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_USERS`](/reference/env-configuration#user_permissions_access_grants_allow_users)）。 |
 | **允许与组共享** | 与**组**共享的能力（[`USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_GROUPS`](/reference/env-configuration#user_permissions_access_grants_allow_groups)）。 |
 
-面板**共享权限**部分中的每个开关默认均关闭，除非你将其开启；只有对应行指定的父级权限开启后，才会绘制公开共享开关。两个**允许共享给……**行位于单独的**访问授权**部分，默认开启。关闭**允许与组共享**后，**添加访问权限**选择器不会列出任何组。关闭**允许与用户共享**后，则不会列出任何用户。
+面板**共享权限**部分中的每个开关默认均关闭，除非你将其开启；只有对应行指定的父级权限开启后，才会绘制公开共享开关。两个**允许共享给……** 行位于单独的**访问授权**部分，默认开启。关闭**允许与组共享**后，**添加访问权限**选择器不会列出任何组。关闭**允许与用户共享**后，则不会列出任何用户。
 
 :::warning 升级后重新检查工具和笔记的公开共享
 
@@ -107,7 +107,7 @@ Open WebUI 中的权限采用**累加方式**。
 
 | 权限 | 描述 |
 | :--- | :--- |
-| **允许聊天控制** | **（父级）**访问高级聊天设置。禁用后，聊天**模型控制**菜单中的**控制**，以及**设置 > 通用**中的**系统提示词**和**高级参数**部分都会隐藏。[模型控制](/features/workspace/models#using-model-controls-in-chat)仍可使用，因此管理员无需提供完整的**控制**部分，也能提供思考级别等选项。 |
+| **允许聊天控制** | **（父级）** 访问高级聊天设置。禁用后，聊天**模型控制**菜单中的**控制**，以及**设置 > 通用**中的**系统提示词**和**高级参数**部分都会隐藏。[模型控制](/features/workspace/models#using-model-controls-in-chat)仍可使用，因此管理员无需提供完整的**控制**部分，也能提供思考级别等选项。 |
 | **允许聊天 Valves** | *（需要允许聊天控制）*访问 [Valves](/features/extensibility/plugin/development/valves)（[`USER_PERMISSIONS_CHAT_VALVES`](/reference/env-configuration#user_permissions_chat_valves)），包括聊天输入区域中管道模型的 **Valves** 按钮。 |
 | **允许聊天系统提示词** | *（需要允许聊天控制）*编辑对话系统提示词的能力。 |
 | **允许聊天参数** | *（需要允许聊天控制）*调整 LLM 参数（例如 temperature、top_k）的能力。禁用后，聊天和**设置 > 通用**中的**高级参数**部分会隐藏。这只会隐藏这些部分：用户仍可通过 API 设置参数。这种取舍让管理员既能隐藏面板，又能继续提供[模型控制](/features/workspace/models#using-model-controls-in-chat)。 |
@@ -126,7 +126,7 @@ Open WebUI 中的权限采用**累加方式**。
 | **允许文字转语音** | 使用语音输出的能力。 |
 | **允许通话** | 在标准和实时两种通话模式下发起[语音模式](/features/chat-conversations/chat-features/voice-mode)通话的能力。 |
 | **允许在聊天中使用多个模型** | 同时使用多个模型的能力（[`USER_PERMISSIONS_CHAT_MULTIPLE_MODELS`](/reference/env-configuration#user_permissions_chat_multiple_models)）。禁用后，聊天仅使用其第一个模型。 |
-| **允许临时聊天** | **（父级）**切换“临时聊天”（无痕模式/不记录历史）的能力。**注意：**为保护隐私，此模式会禁用后端文档解析。 |
+| **允许临时聊天** | **（父级）** 切换“临时聊天”（无痕模式/不记录历史）的能力。**注意：** 为保护隐私，此模式会禁用后端文档解析。 |
 | **允许侧边聊天** | 打开[侧边聊天](/features/chat-conversations/chat-features/#tabs-side-panel)的能力（[`USER_PERMISSIONS_CHAT_SIDE_CHAT`](/reference/env-configuration#user_permissions_chat_side_chat)）。默认关闭。管理员始终拥有此权限。只有**允许临时聊天**开启时，组权限表单才会显示其开关。 |
 | **强制临时聊天** | *（需要允许临时聊天）***限制**用户*始终*使用临时聊天（禁用历史记录）（[`USER_PERMISSIONS_CHAT_TEMPORARY_ENFORCED`](/reference/env-configuration#user_permissions_chat_temporary_enforced)）。 |
 
@@ -142,7 +142,7 @@ Open WebUI 中的权限采用**累加方式**。
 | **频道** | 访问“频道”功能（[`USER_PERMISSIONS_FEATURES_CHANNELS`](/reference/env-configuration#user_permissions_features_channels)），包括实时频道消息和频道自动化。 |
 | **加密频道** | 在私信和私有组频道中使用[加密聊天](/features/channels/encrypted-chats)的能力（[`USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`](/reference/env-configuration#user_permissions_features_encrypted_channels)）。还需要**频道**权限。默认关闭。 |
 | **文件夹** | 使用文件夹组织聊天的能力。 |
-| **网络搜索** | 使用网络搜索集成的能力。 |
+| **联网搜索** | 使用联网搜索集成的能力。 |
 | **图像生成** | 使用图像生成工具的能力。在 AUTOMATIC1111 连接上设置模型 ID 后，此权限还允许切换服务器为所有人加载的模型；请参阅下方说明。 |
 | **视频生成** | 使用[视频生成](/features/chat-conversations/image-generation-and-editing/video-generation)的能力（[`USER_PERMISSIONS_FEATURES_VIDEO_GENERATION`](/reference/env-configuration#user_permissions_features_video_generation)）。默认关闭。管理员始终拥有此权限。启用视频生成后会显示此开关。 |
 | **代码解释器** | 使用 Python 代码解释器的能力。手动执行代码（代码块上的**运行**按钮）没有独立权限；对所有用户均遵循 [`ENABLE_CODE_EXECUTION`](/reference/env-configuration#enable_code_execution)。请参阅[手动执行代码](/features/chat-conversations/chat-features/code-execution/python#manual-code-execution-pyodide)。 |

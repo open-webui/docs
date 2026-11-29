@@ -9,8 +9,8 @@ Open WebUI 支持通过 OAuth 和 OpenID Connect（OIDC）使用提供方登录�
 ## 选择设置方式 {#choose-your-setup}
 
 - **内置提供方：**[Google](#google)、[Microsoft](#microsoft) 或 [GitHub](#github)。
-- **其他 OpenID Connect 提供方：**从 [OIDC](#oidc) 开始，或按照 [Okta](/tutorials/auth-sso/okta-oidc-sso) 或 [Keycloak](/features/authentication-access/auth/sso/keycloak) 教程操作。
-- **由代理处理身份验证：**使用[受信任标头](#trusted-header)，并确保只有受信任的代理可以访问 Open WebUI。
+- **其他 OpenID Connect 提供方：** 从 [OIDC](#oidc) 开始，或按照 [Okta](/tutorials/auth-sso/okta-oidc-sso) 或 [Keycloak](/features/authentication-access/auth/sso/keycloak) 教程操作。
+- **由代理处理身份验证：** 使用[受信任标头](#trusted-header)，并确保只有受信任的代理可以访问 Open WebUI。
 
 :::danger 仅支持一个 OIDC 提供方
 目前，通过 `OPENID_PROVIDER_URL` 一次只能配置**一个** OpenID Connect（OIDC）提供方。
@@ -37,7 +37,7 @@ Open WebUI 支持通过 OAuth 和 OpenID Connect（OIDC）使用提供方登录�
 
 | 环境变量 | 默认值 | 描述 |
 | --- | --- | --- |
-| `WEBUI_URL` | *（无）* | **必需。**你的公共 WebUI 地址，例如 `http://localhost:8080`。 |
+| `WEBUI_URL` | *（无）* | **必需。** 你的公共 WebUI 地址，例如 `http://localhost:8080`。 |
 | `ENABLE_OAUTH_PERSISTENT_CONFIG` | `false` | 从数据库加载 OAuth 设置（启用持久化配置时）。默认值 `false` 会让环境变量继续作为 OAuth 配置的权威来源，并将管理员面板中的 OAuth 部分显示为只读；设置为 `true` 可在管理员面板中管理 OAuth。 |
 | `ENABLE_OAUTH` | `true` | 提供方登录的总开关。设置为 `false` 可在保留客户端 ID、密钥和端点配置的同时关闭 SSO。**设置 > 身份验证**（管理员区域）中 LDAP 开关旁也有对应的切换开关。 |
 | `ENABLE_OAUTH_SIGNUP` | `false` | 允许在 OAuth 登录时创建账户（独立于 `ENABLE_SIGNUP`）。 |
@@ -45,7 +45,7 @@ Open WebUI 支持通过 OAuth 和 OpenID Connect（OIDC）使用提供方登录�
 | `OAUTH_MERGE_ACCOUNTS_BY_EMAIL` | `false` | 根据匹配的电子邮件地址合并 OAuth 登录（注意：如果提供方不验证电子邮件地址，这可能不安全）。对应管理员面板中的**按电子邮件合并账户**（Merge Accounts by Email）。它会将登录关联到使用该电子邮件地址的任何账户，包括本地账户和管理员账户，而 Open WebUI 不会检查提供方是否验证过该地址。 |
 | `OAUTH_UPDATE_PICTURE_ON_LOGIN` | `false` | 每次登录时从 OAuth 提供方更新用户个人资料图片。 |
 | `OAUTH_PICTURE_CLAIM` | `picture` | 声明中包含个人资料图片的字段。设置为空字符串可禁用图片更新（用户将使用默认图标）。如果提供方返回经过压缩的图片，也会回退到默认图标。 |
-| `ENABLE_PROFILE_IMAGE_URL_FORWARDING` | `true` | 不影响 SSO 头像：OAuth 流程会下载 IdP 图片，并将其存储为 `data:` URI（或 `/user.png`），因此 IdP URL 不会写入 `profile_image_url`。此变量控制的是用户自行设置的 URL。值为 `true` 时，后端会通过 `302` 重定向，将 `/api/v1/users/{id}/profile/image` 的请求转到存储在 `profile_image_url` 中的外部 URL。随后，每个浏览器都会直接从该源加载头像，从而泄露客户端 IP、User-Agent 和 Referer 标头。设置为 `false` 可阻止重定向；IdP 提供的 URL 仍会被存储，但 Open WebUI 会改为提供内置的默认图片。**建议：**除非 IdP 以 `data:` URI 形式返回头像（Open WebUI 会将其持久化到本地，不受此设置影响），或者你接受上述信息泄露以显示 IdP 托管的头像，否则请禁用此功能。完整语义请参阅 [`ENABLE_PROFILE_IMAGE_URL_FORWARDING`](/reference/env-configuration#enable_profile_image_url_forwarding)。 |
+| `ENABLE_PROFILE_IMAGE_URL_FORWARDING` | `true` | 不影响 SSO 头像：OAuth 流程会下载 IdP 图片，并将其存储为 `data:` URI（或 `/user.png`），因此 IdP URL 不会写入 `profile_image_url`。此变量控制的是用户自行设置的 URL。值为 `true` 时，后端会通过 `302` 重定向，将 `/api/v1/users/{id}/profile/image` 的请求转到存储在 `profile_image_url` 中的外部 URL。随后，每个浏览器都会直接从该源加载头像，从而泄露客户端 IP、User-Agent 和 Referer 标头。设置为 `false` 可阻止重定向；IdP 提供的 URL 仍会被存储，但 Open WebUI 会改为提供内置的默认图片。**建议：** 除非 IdP 以 `data:` URI 形式返回头像（Open WebUI 会将其持久化到本地，不受此设置影响），或者你接受上述信息泄露以显示 IdP 托管的头像，否则请禁用此功能。完整语义请参阅 [`ENABLE_PROFILE_IMAGE_URL_FORWARDING`](/reference/env-configuration#enable_profile_image_url_forwarding)。 |
 | `WEBUI_AUTH_SIGNOUT_REDIRECT_URL` | *空* | 用户退出登录后重定向到此 URL。例如 `https://your-company.com/logout-success`。 |
 | `WEBUI_SECRET_KEY` | *空* | 必须设置，尤其是在集群环境中。否则会出现会话问题和异常 OAuth 问题。 |
 | `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY` | `WEBUI_SECRET_KEY` | 用于加密存储在服务器上的 OAuth 令牌的密钥。集群中的所有实例必须共享此密钥。 |
@@ -86,15 +86,15 @@ Open WebUI 支持通过 OAuth 和 OpenID Connect（OIDC）使用提供方登录�
 
 **工作方式：**
 
-1. **服务器端存储：**不再将大型 `access_token` 和 `id_token` 值存储在浏览器 Cookie 中，而是对整个令牌负载进行加密，并安全地存储在 Open WebUI 数据库新建的 `oauth_session` 表中。
-2. **安全会话 Cookie：**用户的浏览器只会收到一个小巧且安全的 `httponly` Cookie，名为 `oauth_session_id`。此 Cookie 充当不透明标识符，本身不包含任何敏感信息。
-3. **多设备支持：**每个用户在每个提供方下都可以有多个并发会话。从第二台设备（例如手机）登录**不会**使第一台设备的会话失效。为防止会话数量无限增长，可配置数量上限（`OAUTH_MAX_SESSIONS_PER_USER`，默认值：10）；超过上限时，会按最近登录或令牌刷新时间移除最旧的会话。退出登录会移除该浏览器存储的会话，除非这是此用户在该提供方下唯一的会话。
-4. **自动刷新：**下游服务（例如工具或 OpenAI 兼容端点）需要令牌时，后端会使用 `oauth_session_id` 检索令牌。如果令牌已过期或即将过期，系统会先自动使用存储的 `refresh_token` 从提供方获取新令牌，再进行转发。这可以确保服务始终收到有效令牌，并避免无提示失败。当多个请求同时使用即将过期的令牌时，令牌只会刷新一次：配置 Redis 后，每个会话的锁会覆盖所有工作进程和副本；未配置 Redis 时，锁仅覆盖单个进程。这样即可与轮换刷新令牌的提供方保持兼容，这类提供方会拒绝第二次刷新。
-5. **简洁的令牌访问：**此架构让内部工具和其他服务能够以一种简洁可靠的方式访问用户令牌，无需依赖脆弱的 Cookie 提取方式。
+1. **服务器端存储：** 不再将大型 `access_token` 和 `id_token` 值存储在浏览器 Cookie 中，而是对整个令牌负载进行加密，并安全地存储在 Open WebUI 数据库新建的 `oauth_session` 表中。
+2. **安全会话 Cookie：** 用户的浏览器只会收到一个小巧且安全的 `httponly` Cookie，名为 `oauth_session_id`。此 Cookie 充当不透明标识符，本身不包含任何敏感信息。
+3. **多设备支持：** 每个用户在每个提供方下都可以有多个并发会话。从第二台设备（例如手机）登录**不会**使第一台设备的会话失效。为防止会话数量无限增长，可配置数量上限（`OAUTH_MAX_SESSIONS_PER_USER`，默认值：10）；超过上限时，会按最近登录或令牌刷新时间移除最旧的会话。退出登录会移除该浏览器存储的会话，除非这是此用户在该提供方下唯一的会话。
+4. **自动刷新：** 下游服务（例如工具或 OpenAI 兼容端点）需要令牌时，后端会使用 `oauth_session_id` 检索令牌。如果令牌已过期或即将过期，系统会先自动使用存储的 `refresh_token` 从提供方获取新令牌，再进行转发。这可以确保服务始终收到有效令牌，并避免无提示失败。当多个请求同时使用即将过期的令牌时，令牌只会刷新一次：配置 Redis 后，每个会话的锁会覆盖所有工作进程和副本；未配置 Redis 时，锁仅覆盖单个进程。这样即可与轮换刷新令牌的提供方保持兼容，这类提供方会拒绝第二次刷新。
+5. **简洁的令牌访问：** 此架构让内部工具和其他服务能够以一种简洁可靠的方式访问用户令牌，无需依赖脆弱的 Cookie 提取方式。
 
-**当提供方未说明令牌何时过期时：**大多数提供方会返回 `expires_in` 或 `expires_at`，Open WebUI 会采用收到的值。如果两者都不存在，后续行为取决于响应是否包含刷新令牌。如果包含，系统会假定令牌有效期为一小时，据此进行刷新，并记录一条警告。如果不包含，则没有可用于刷新的令牌，此时人为设定一个较短的过期时间只会无故结束会话；因此，系统会将该令牌视为不过期，并保留会话。这样，签发长期有效令牌但不提供刷新令牌的提供方，就不会再在一小时后使其用户掉线。
+**当提供方未说明令牌何时过期时：** 大多数提供方会返回 `expires_in` 或 `expires_at`，Open WebUI 会采用收到的值。如果两者都不存在，后续行为取决于响应是否包含刷新令牌。如果包含，系统会假定令牌有效期为一小时，据此进行刷新，并记录一条警告。如果不包含，则没有可用于刷新的令牌，此时人为设定一个较短的过期时间只会无故结束会话；因此，系统会将该令牌视为不过期，并保留会话。这样，签发长期有效令牌但不提供刷新令牌的提供方，就不会再在一小时后使其用户掉线。
 
-**退出登录后仍保留的存储内容：**退出登录时，会保留某提供方下最后一个存储的会话，因为未携带 `oauth_session_id` Cookie 的请求仍会使用它。自动化和 API 密钥调用就属于此类请求：Open WebUI 会选择该用户最近更新的存储会话，跳过 MCP 工具服务器会话，并在需要时刷新。因此，用户退出登录后，当自动化或 API 密钥代表该用户执行操作时，设置为 **OAuth** 身份验证的连接和工具服务器，以及读取用户 OAuth 令牌的工具或函数，仍会收到该用户的提供方令牌。更改密码和**退出所有设备**（Sign out all devices）都不会移除存储的 OAuth 会话。
+**退出登录后仍保留的存储内容：** 退出登录时，会保留某提供方下最后一个存储的会话，因为未携带 `oauth_session_id` Cookie 的请求仍会使用它。自动化和 API 密钥调用就属于此类请求：Open WebUI 会选择该用户最近更新的存储会话，跳过 MCP 工具服务器会话，并在需要时刷新。因此，用户退出登录后，当自动化或 API 密钥代表该用户执行操作时，设置为 **OAuth** 身份验证的连接和工具服务器，以及读取用户 OAuth 令牌的工具或函数，仍会收到该用户的提供方令牌。更改密码和**退出所有设备**（Sign out all devices）都不会移除存储的 OAuth 会话。
 
 要彻底移除存储的会话：
 
@@ -110,7 +110,7 @@ Open WebUI 支持通过 OAuth 和 OpenID Connect（OIDC）使用提供方登录�
 
 Open WebUI 还支持 **OAuth 令牌交换**（OAuth Token Exchange），允许外部应用程序通过将 OAuth 提供方的访问令牌交换为 Open WebUI JWT 会话令牌，向 Open WebUI 进行身份验证。这适用于从已经持有身份提供方 OAuth 令牌的脚本、CLI 工具或服务进行编程访问。
 
-**示例用例：**已从身份提供方获取 OAuth 访问令牌的 CLI 工具，可以将其交换为 Open WebUI 令牌，以调用 Open WebUI API。
+**示例用例：** 已从身份提供方获取 OAuth 访问令牌的 CLI 工具，可以将其交换为 Open WebUI 令牌，以调用 Open WebUI API。
 
 要启用此功能，请设置 `ENABLE_OAUTH_TOKEN_EXCHANGE=true`，并在 `OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS` 中列出你信任的 OAuth 客户端。有关用法、请求/响应示例和安全注意事项，请参阅 [`ENABLE_OAUTH_TOKEN_EXCHANGE`](/reference/env-configuration#enable_oauth_token_exchange) 环境变量文档。启用双重验证登录后，该端点会返回 [MFA 步骤](/features/authentication-access/mfa#api-access-and-automation)，而不是会话令牌，除非 [`MFA_ALLOW_OAUTH_BYPASS`](/reference/env-configuration#mfa_allow_oauth_bypass) 为 `true`。
 
@@ -241,7 +241,7 @@ WARNING | Token refresh failed for user xxx, deleting session
 
 1. `OAUTH_CLIENT_ID`：OIDC 客户端 ID
 1. `OAUTH_CLIENT_SECRET`：OIDC 客户端密钥
-1. `OPENID_PROVIDER_URL`：**必需。**OIDC well-known URL，例如 `https://accounts.google.com/.well-known/openid-configuration`
+1. `OPENID_PROVIDER_URL`：**必需。** OIDC well-known URL，例如 `https://accounts.google.com/.well-known/openid-configuration`
 1. `OAUTH_PROVIDER_NAME`：在界面上显示的提供方名称，默认为 SSO
 1. `OAUTH_SCOPES`：要请求的作用域。默认为 `openid email profile`
 1. [`OAUTH_TOKEN_ENDPOINT_AUTH_METHOD`](/reference/env-configuration#oauth_token_endpoint_auth_method)：可选。Open WebUI 向提供方令牌端点进行身份验证的方式（`client_secret_basic`、`client_secret_post` 或 `none`）。如果提供方只接受一种方法，请设置此变量。登录和令牌刷新都使用此方法，因此使用 `client_secret_basic` 时，刷新令牌的 HTTP Basic 标头中也会包含客户端 ID 和密钥。
@@ -266,7 +266,7 @@ WARNING | Token refresh failed for user xxx, deleting session
 :::
 
 :::tip 社区变通方案：多提供方 OAuth
-如果需要同时支持 Microsoft 和 Google，请查看我们的**[双重 OAuth 配置教程](/tutorials/auth-sso/dual-oauth-configuration)**。
+如果需要同时支持 Microsoft 和 Google，请查看我们的 **[双重 OAuth 配置教程](/tutorials/auth-sso/dual-oauth-configuration)**。
 :::
 ### OAuth 角色管理 {#oauth-role-management}
 

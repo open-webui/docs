@@ -9,7 +9,7 @@ title: "内部机制"
 **工具、函数、Pipe、过滤器和操作会在服务器上执行任意 Python 代码。** 只有管理员可以创建函数，创建工作区工具则受 `workspace.tools` 权限控制。授予该权限等同于向用户提供服务器 shell 访问权限。请仅从可信来源安装，在导入前审查代码，并将创建权限限制给可信管理员。恶意插件可能访问文件系统、窃取数据或危及整个系统。完整详情请参阅[插件安全警告](/features/extensibility/plugin/)。
 :::
 
-Open WebUI 的插件（工具、函数 = 过滤器 / Pipe / 操作）不是在某种受限运行时中运行的沙盒脚本。它们是**在 Open WebUI 进程内执行的 Python 模块**，可以完整访问标准库、任何 pip 软件包、整个 `open_webui` 代码库、正在运行的 FastAPI 应用以及数据库。文档中介绍的钩子（`inlet`、`outlet`、`stream`、`pipe`、`action`）只是利用这些访问权限的*一种*方式，并非唯一方式。
+Open WebUI 的插件（工具、函数 = 过滤器 / Pipe / 操作）不是在某种受限运行时中运行的沙箱脚本。它们是**在 Open WebUI 进程内执行的 Python 模块**，可以完整访问标准库、任何 pip 软件包、整个 `open_webui` 代码库、正在运行的 FastAPI 应用以及数据库。文档中介绍的钩子（`inlet`、`outlet`、`stream`、`pipe`、`action`）只是利用这些访问权限的*一种*方式，并非唯一方式。
 
 本页介绍加载器的实际行为及其带来的可能性，帮助你构建（或审计）超越各类型页面所示模式的插件，同时列出随之而来的常见陷阱。
 
@@ -67,7 +67,7 @@ inlet/outlet 钩子传入 `load_from_db=True`。如果源代码没有变化，�
 - 通过 `requirements:` frontmatter 使用任何 pip 软件包，并在加载时安装（受 [`ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS`](/reference/env-configuration#enable_pip_install_frontmatter_requirements) 控制）。
 - Python 标准库，以及容器中通过 pip 安装的所有内容。只有你在 `requirements:` 中声明的软件包才能作为可靠依赖。Open WebUI 恰好安装的软件包可能随版本增删，因此，导入未声明软件包的插件可能会在更新后无法加载。
 
-这里没有沙盒、允许列表或能力系统。执行模型就是**“这是 Python，你位于服务器进程内部”**。
+这里没有沙箱、允许列表或能力系统。执行模型就是 **“这是 Python，你位于服务器进程内部”**。
 
 ---
 
@@ -145,7 +145,7 @@ def _ensure_routes(app):
 
 `__app__` 是**真正的** FastAPI 应用，因此路由可以返回 HTTP 能承载的任何内容：JSON、`HTMLResponse`、JavaScript、CSS、图片，甚至整个打包后的 SPA。你可以将完整的独立工具托管在自己的 URL 上，以插件形式交付，且**无需重新构建前端**。插件可以通过这种方式提供服务条款/同意页面、审批界面、OAuth 回调、状态仪表板或一键安装 UI。
 
-**不可混淆的界限：**路由是*你自己的页面*。你的页面可以引用自己的 `/my/tool.js` 和 `/my/tool.css`，它们会正常加载，但这**不会**将内容注入 Open WebUI 聊天 UI。注册 `/my/tool.js` 不会让 Open WebUI 自身的 `index.html` 加载它；用户只有导航到*你的*路由才能获取你的资源。
+**不可混淆的界限：** 路由是*你自己的页面*。你的页面可以引用自己的 `/my/tool.js` 和 `/my/tool.css`，它们会正常加载，但这**不会**将内容注入 Open WebUI 聊天 UI。注册 `/my/tool.js` 不会让 Open WebUI 自身的 `index.html` 加载它；用户只有导航到*你的*路由才能获取你的资源。
 
 要将 JS/CSS 放入**实际的** Open WebUI SPA（在真实消息上添加按钮、为真实应用添加主题、在真实界面上提供首次使用导览），前端必须引用你的资源。这意味着在启动时写入自定义 CSS / 自定义 JS 加载器的接入点，这是一条间接且脆弱的路径。专用资源注入原语可以将该接入点规范化，使多个插件能够安全地使用。仅注册路由只能得到**页面**，不能实现**注入**。
 
@@ -259,7 +259,7 @@ if run_once(f"signup-log:{event['actor']['id']}"):
 
 ## 常见陷阱 {#footguns}
 
-- **没有沙盒。** 工具和函数以后端用户身份在后端进程中执行 Python。安全策略（[规则 9](/security/security-policy#reporting-guidelines)）将此视为预期行为：授予工具或函数创建权限等同于授予主机 shell 访问权限。请将插件作者视为管理员。
+- **没有沙箱。** 工具和函数以后端用户身份在后端进程中执行 Python。安全策略（[规则 9](/security/security-policy#reporting-guidelines)）将此视为预期行为：授予工具或函数创建权限等同于授予主机 shell 访问权限。请将插件作者视为管理员。
 - **Stream 钩子使用旧缓存。** 对 `stream` 方法的编辑只有在另一个钩子（或进程重启）刷新模块后才会生效。如果你编辑了 stream 过滤器而更改似乎未应用，请触发 `inlet`/`outlet` 重新加载或重启进程。
 - **不会检测跨插件干扰。** 两个插件为同一函数应用补丁、注册同一路由或写入同一个 `app.state` 键时会发生冲突。加载顺序并不确定。优先采用增量式模式（自己的命名空间、委托给原实现的包装器），而不是破坏性模式。
 - **禁用不等于卸载。** 模块会保留在 `sys.modules` 中，任何模块级副作用也都会保留。重启进程才能完全还原。

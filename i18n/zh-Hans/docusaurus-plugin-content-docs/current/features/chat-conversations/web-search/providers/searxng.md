@@ -11,11 +11,11 @@ title: "SearXNG"
 
 :::tip
 
-有关与网页搜索相关的所有环境变量（包括并发设置、结果数量等）的完整列表，请参阅[环境配置文档](/reference/env-configuration#web-search)。
+有关与联网搜索相关的所有环境变量（包括并发设置、结果数量等）的完整列表，请参阅[环境配置文档](/reference/env-configuration#web-search)。
 
 :::
 
-本指南介绍如何在 Docker 中使用 SearXNG 为 Open WebUI 设置网页搜索功能。
+本指南介绍如何在 Docker 中使用 SearXNG 为 Open WebUI 设置联网搜索功能。
 
 ## SearXNG（Docker） {#searxng-docker}
 
@@ -340,7 +340,7 @@ docker exec -it open-webui curl http://host.docker.internal:8080/search?q=this+i
 
 将 URL 指向 `/search` 端点。Open WebUI 会自行添加查询参数（`q`、`format=json`、`language` 等）。旧版 `/search?q=<query>` 形式仍然有效，因为 Open WebUI 检测到 `<query>` 时会移除查询字符串，但并非必须使用这种形式。
 
-**Searxng 搜索语言（all、en、es、de、fr 等）**字段（`SEARXNG_LANGUAGE`，默认值为 `all`）会作为 SearXNG 的 `language` 参数发送，发送前会移除首尾空格和末尾逗号。无论此字段设置为何值，请求的 `Accept-Language` 标头始终保持 `en-US,en;q=0.5`。
+**Searxng 搜索语言（all、en、es、de、fr 等）** 字段（`SEARXNG_LANGUAGE`，默认值为 `all`）会作为 SearXNG 的 `language` 参数发送，发送前会移除首尾空格和末尾逗号。无论此字段设置为何值，请求的 `Accept-Language` 标头始终保持 `en-US,en;q=0.5`。
 
 5. 根据需要调整 `Search Result Count` 和 `Concurrent Requests` 的值
 6. 保存更改
@@ -360,17 +360,17 @@ SEARXNG_CLIENT_KEY_FILE=/certs/searxng-client.key
 
 :::tip 故障排除
 
-网页搜索遇到问题？请查看[网页搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
+联网搜索遇到问题？请查看[联网搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
 
 :::
 
-## 5. 在聊天中使用网页搜索 {#5-using-web-search-in-a-chat}
+## 5. 在聊天中使用联网搜索 {#5-using-web-search-in-a-chat}
 
-要使用网页搜索，请打开 **+** 菜单并开启**网页搜索（Web Search）**。
+要使用联网搜索，请打开 **+** 菜单并开启**联网搜索（Web Search）**。
 
-![网页搜索界面开关](/images/web_search_toggle.png)
+![联网搜索界面开关](/images/web_search_toggle.png)
 
-按照这些步骤操作后，你将成功完成 SearXNG 与 Open WebUI 的设置，并能够使用 SearXNG 引擎执行网页搜索。
+按照这些步骤操作后，你将成功完成 SearXNG 与 Open WebUI 的设置，并能够使用 SearXNG 引擎执行联网搜索。
 
 #### 注意 {#note}
 

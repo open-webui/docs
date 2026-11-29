@@ -6,7 +6,7 @@ description: "将 Open WebUI 连接到自托管的 OpenAI 兼容转录服务器�
 
 # 自托管语音转文字
 
-Open WebUI 可以将录音发送到实现 OpenAI 兼容 `/v1/audio/transcriptions` 终结点的自托管服务器。本指南使用 LocalAI 和原版 Whisper base 模型。服务器负责转录音频；Open WebUI 负责录音，并将返回的文本插入聊天输入框。
+Open WebUI 可以将录音发送到实现 OpenAI 兼容 `/v1/audio/transcriptions` 端点的自托管服务器。本指南使用 LocalAI 和原版 Whisper base 模型。服务器负责转录音频；Open WebUI 负责录音，并将返回的文本插入聊天输入框。
 
 :::warning
 
@@ -26,7 +26,7 @@ Open WebUI 可以将录音发送到实现 OpenAI 兼容 `/v1/audio/transcription
 | **请求格式（Request Format）** | `Multipart Upload` |
 | **STT 模型（STT Model）** | `whisper-1` |
 
-点击**保存（Save）**。在你的用户音频设置中，将**语音转文字引擎（Speech-to-Text Engine）**保持为**默认（Default）**，以便录音使用管理员配置的服务器。
+点击**保存（Save）**。在你的用户音频设置中，将**语音转文字引擎（Speech-to-Text Engine）** 保持为**默认（Default）**，以便录音使用管理员配置的服务器。
 
 `OpenAI` 引擎用于选择 API 协议。使用此基础 URL 时，请求会发送到你的 LocalAI 服务器。你不需要 OpenAI 账户或 OpenAI API 密钥。模型名称必须与转录服务器提供的名称一致。
 
@@ -91,7 +91,7 @@ AUDIO_STT_MODEL=whisper-1
 - **连接被拒绝或超时：** 从 Open WebUI 后端所在的主机或容器检查地址。确认 LocalAI 正在可访问的接口和端口上监听。
 - **401 或 403：** 检查已保存的 STT API 密钥是否与 LocalAI 的密钥匹配。
 - **未找到模型：** 使用相同的授权请求头，通过 `GET /v1/models` 检查已安装的模型名称。
-- **404：** 将 API 基础 URL 设为以 `/v1` 结尾，而不是 `/v1/audio/transcriptions`；Open WebUI 会追加终结点路径。
+- **404：** 将 API 基础 URL 设为以 `/v1` 结尾，而不是 `/v1/audio/transcriptions`；Open WebUI 会追加端点路径。
 - **音频解码错误：** 验证 LocalAI 是否可以使用 FFmpeg，并尝试通过 `curl` 命令直接发送 WAV 文件。对于浏览器录音，还要检查 Open WebUI 允许的扩展名和内容类型是否包含浏览器发送的格式。
 
 以上配置针对录音语音转文字，不会配置文字转语音或实时语音 API。

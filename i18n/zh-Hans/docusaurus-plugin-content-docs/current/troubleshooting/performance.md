@@ -37,7 +37,7 @@ title: "性能与内存"
 *   **外部/云端**：`gpt-5.6-luna`、`gemini-3.5-flash-lite`、`claude-haiku-4-5-20251001`（直接使用 OpenAI、Google 和 Anthropic，或通过 OpenRouter 使用相同模型）。
 *   **本地**：`qwen3.5:2b`、`gemma4:e2b`、`llama3.2:3b`。
 
-**配置：**两个模型选择器、后台请求使用的参数，以及各项任务的独立开关都位于**设置 > 界面**（管理员区域）。分步说明请参阅[任务模型](/features/administration/task-models)。
+**配置：** 两个模型选择器、后台请求使用的参数，以及各项任务的独立开关都位于**设置 > 界面**（管理员区域）。分步说明请参阅[任务模型](/features/administration/task-models)。
 
 ### 2. 缓存与延迟优化 {#2-caching--latency-optimization}
 
@@ -59,7 +59,7 @@ title: "性能与内存"
   *   *说明*：将每个 OpenAI 和 Ollama 连接的模型列表响应缓存 5 分钟。默认值为 `1` 秒。
 
 #### 搜索查询缓存 {#search-query-caching}
-在同一聊天轮次中，复用由 LLM 生成的 Web 搜索查询来执行 RAG 搜索。这样，当多个检索功能处理同一用户提示词时，可以避免重复的 LLM 调用。
+在同一聊天轮次中，复用由 LLM 生成的联网搜索查询来执行 RAG 搜索。这样，当多个检索功能处理同一用户提示词时，可以避免重复的 LLM 调用。
 
 - **环境变量**：`ENABLE_QUERIES_CACHE=True`
   *   *说明*：启用后，RAG 会复用相同的搜索查询，而不会生成新查询，从而节省推理成本和 API 调用，并提高性能。
@@ -94,7 +94,7 @@ Open WebUI 通过将每个用户的 `last_active_at` 时间戳写入数据库来
 :::tip 按数据库类型给出的建议
 
 - **SQLite 和低配置硬件**（Raspberry Pi、CPU 上限约为 250m 的容器）：保持**禁用**（默认）。在此类系统上启用会导致管理页面缓慢、API 超时和界面无响应。
-- **资源充足的 PostgreSQL：**对于多用户或高并发部署，可以考虑**启用**。
+- **资源充足的 PostgreSQL：** 对于多用户或高并发部署，可以考虑**启用**。
 
 :::
 
@@ -108,7 +108,7 @@ Open WebUI 通过将每个用户的 `last_active_at` 时间戳写入数据库来
 
 SQLite 使用自己的连接池大小设置，请参阅[资源受限容器中的 SQLite 内存占用](#5-sqlite-memory-footprint-on-constrained-containers)。
 
-**重要：**对于 PostgreSQL，请统计连接到同一数据库服务器的同步连接池、异步连接池以及任何 pgvector 连接池。再乘以所有副本的工作进程总数，并为其他客户端预留空间。请参阅 [PostgreSQL 连接池大小](/reference/env-configuration#database_pool_size)。
+**重要：** 对于 PostgreSQL，请统计连接到同一数据库服务器的同步连接池、异步连接池以及任何 pgvector 连接池。再乘以所有副本的工作进程总数，并为其他客户端预留空间。请参阅 [PostgreSQL 连接池大小](/reference/env-configuration#database_pool_size)。
 
 ### 向量数据库（RAG） {#vector-database-rag}
 对于多用户环境，向量数据库的选择很重要。
@@ -147,7 +147,7 @@ SQLite 使用自己的连接池大小设置，请参阅[资源受限容器中的
 ### 嵌入引擎 {#embedding-engine}
 
 :::warning 大规模使用 SentenceTransformers
-**默认 SentenceTransformers** 嵌入引擎（all-MiniLM-L6-v2）会在启动时将 PyTorch 和模型加载到 Open WebUI 进程中。每个副本都会加载自己的副本。个人使用没有问题；对于多用户或生产部署，**请将嵌入计算转移到外部服务**。
+**默认 SentenceTransformers** 嵌入引擎（all-MiniLM-L6-v2）会在启动时将 PyTorch 和模型加载到 Open WebUI 进程中。每个副本都会各自加载一份模型。个人使用没有问题；对于多用户或生产部署，**请将嵌入计算转移到外部服务**。
 :::
 
 -   **推荐**：`RAG_EMBEDDING_ENGINE=openai`（OpenAI 或兼容 API）、`azure_openai` 或 `ollama`（自托管，使用 `nomic-embed-text` 等模型）。
@@ -194,11 +194,11 @@ SQLite 使用自己的连接池大小设置，请参阅[资源受限容器中的
 #### 回复成批到达或仅在完成后到达 {#replies-arrive-in-bursts-or-only-when-finished}
 Open WebUI 逐行读取服务提供方的流，并在每行完成后立即将每个文本更新发送到聊天。默认设置不会额外进行批处理。如果回复大批量出现，或在完成后一次性全部出现，请按顺序检查以下各项：
 
-1.  **流式聊天响应已关闭。**设置为**关闭**时，Open WebUI 会要求服务提供方在一个响应中返回完整回复，聊天只会在完成后显示。可在**工作区** > **模型**中模型的**高级参数**、聊天的**控制** > **高级参数**，以及**设置** > **通用** > **高级参数**中设置。模型上的值优先于聊天上的值，聊天上的值优先于**设置**。
-2.  **块大小已增大。**`CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE` 和**流式增量块大小**参数会将多个文本更新合并为一个，再发送给聊天。Open WebUI 使用两者中的较大值，模型上设置的值会替换聊天上设置的值。该参数显示在相同的**高级参数**区域，仅管理员可用。将环境变量设为 `1`，并将参数设为**默认**，即可在每次更新到达时看到它。
-3.  **反向代理缓冲了流。**请参阅 **[流式传输故障排除](/troubleshooting/connection-error#garbled-markdown--streaming-response-corruption)**。
-4.  **服务提供方分块释放文本。**服务提供方、其前置网关或服务提供方一侧的内容过滤器可能会暂存文本，再以较大的片段发送。启用流式传输，直接向服务提供方的 API 发送相同提示词。如果文本仍以同样的批次到达，则原因不在 Open WebUI。
-5.  **安全软件扫描 HTTP 流量。**用户设备或网络上的防病毒软件、终端防护或网络 Web 过滤器可能会在扫描期间暂存流式响应。请从另一个网络或浏览器测试，或将 Open WebUI 地址排除在扫描范围之外，然后比较结果。
+1.  **流式聊天响应已关闭。** 设置为**关闭**时，Open WebUI 会要求服务提供方在一个响应中返回完整回复，聊天只会在完成后显示。可在**工作区** > **模型**中模型的**高级参数**、聊天的**控制** > **高级参数**，以及**设置** > **通用** > **高级参数**中设置。模型上的值优先于聊天上的值，聊天上的值优先于**设置**。
+2.  **块大小已增大。** `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE` 和**流式增量块大小**参数会将多个文本更新合并为一个，再发送给聊天。Open WebUI 使用两者中的较大值，模型上设置的值会替换聊天上设置的值。该参数显示在相同的**高级参数**区域，仅管理员可用。将环境变量设为 `1`，并将参数设为**默认**，即可在每次更新到达时看到它。
+3.  **反向代理缓冲了流。** 请参阅 **[流式传输故障排除](/troubleshooting/connection-error#garbled-markdown--streaming-response-corruption)**。
+4.  **服务提供方分块释放文本。** 服务提供方、其前置网关或服务提供方一侧的内容过滤器可能会暂存文本，再以较大的片段发送。启用流式传输，直接向服务提供方的 API 发送相同提示词。如果文本仍以同样的批次到达，则原因不在 Open WebUI。
+5.  **安全软件扫描 HTTP 流量。** 用户设备或网络上的防病毒软件、终端防护或网络 Web 过滤器可能会在扫描期间暂存流式响应。请从另一个网络或浏览器测试，或将 Open WebUI 地址排除在扫描范围之外，然后比较结果。
 
 #### HTTP 响应压缩 {#http-response-compression}
 默认情况下，Open WebUI 在应用内部使用 ZStd/Brotli/Gzip 压缩 HTTP 响应（JSON API 响应以及 Web 界面的静态 JS/CSS 资源）。这会占用每个工作进程的 CPU：对生产部署的性能分析（py-spy）显示，压缩中间件大约消耗**工作进程 CPU 时间的 3–4%**。禁用它可以释放这些 CPU，并略微降低响应延迟。
@@ -288,7 +288,7 @@ Open WebUI 会为每个请求正文、API 响应、已保存聊天、服务提�
 默认情况下，Open WebUI 请求操作系统解析主机名，这些查询会相互排队，也会排在其他后台工作之后，因此在负载下，本应只需毫秒的查询会延迟所属请求。c-ares 解析器不会排队，因此许多同时查询的耗时与单次查询大致相同。在同时发出大量出站请求的实例上收益最大，在空闲实例上则感觉不到差异。
 
 - **环境变量**：`AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER=True`
-  *   *建议*：尝试启用，然后测试模型、Web 搜索和所有内部服务；如果查询开始失败，请将其关闭。需要重启。
+  *   *建议*：尝试启用，然后测试模型、联网搜索和所有内部服务；如果查询开始失败，请将其关闭。需要重启。
 
 c-ares 读取的名称来源比操作系统少，因此长期启用前请阅读 [`AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER`](../reference/env-configuration.mdx#aiohttp_client_async_dns_resolver)。如果要排查间歇性查询失败，请参阅[间歇性名称查询失败](./connection-error.mdx#intermittent-name-lookup-failures-often-reported-as-model-not-found)。
 
@@ -351,13 +351,13 @@ docker exec openwebui ls -la /proc/1/fd | wc -l
   # 或使用 ping/nc 检查原始延迟
   nc -zv <db-host> 5432
   ```
-- **理想延迟目标：**数据库查询应以 **1–2 ms 或更低**为目标。如果到数据库的网络延迟超过 **5 ms**，则非常不建议用于生产部署，因为它很可能成为主要性能瓶颈。
+- **理想延迟目标：** 数据库查询应以 **1–2 ms 或更低**为目标。如果到数据库的网络延迟超过 **5 ms**，则非常不建议用于生产部署，因为它很可能成为主要性能瓶颈。
 
 **解决方案：**
-1. **就近部署服务：**将 Open WebUI 和 PostgreSQL 部署在同一可用区，条件允许时甚至部署在同一节点池，以尽量减少网络跳数。
-2. **托管数据库注意事项：**请注意，云端“一键式”托管数据库解决方案虽然可扩展，但与同一节点上的自托管数据库相比，通常会引入显著的网络延迟。必须谨慎考虑这种权衡。
-3. **启用缓存：**使用 `ENABLE_BASE_MODELS_CACHE=True` 和其他[缓存选项](#2-caching--latency-optimization)，减少每个请求的重复工作。
-4. **减少数据库写入：**将 [`DATABASE_USER_ACTIVE_STATUS_UPDATE_INTERVAL`](#user-active-status-write-throttling-set-this-on-every-deployment) 保持在 `60` 或更高。
+1. **就近部署服务：** 将 Open WebUI 和 PostgreSQL 部署在同一可用区，条件允许时甚至部署在同一节点池，以尽量减少网络跳数。
+2. **托管数据库注意事项：** 请注意，云端“一键式”托管数据库解决方案虽然可扩展，但与同一节点上的自托管数据库相比，通常会引入显著的网络延迟。必须谨慎考虑这种权衡。
+3. **启用缓存：** 使用 `ENABLE_BASE_MODELS_CACHE=True` 和其他[缓存选项](#2-caching--latency-optimization)，减少每个请求的重复工作。
+4. **减少数据库写入：** 将 [`DATABASE_USER_ACTIVE_STATUS_UPDATE_INTERVAL`](#user-active-status-write-throttling-set-this-on-every-deployment) 保持在 `60` 或更高。
 
 ### 磁盘 I/O 延迟（SQLite 与存储） {#disk-io-latency-sqlite--storage}
 
@@ -365,7 +365,7 @@ docker exec openwebui ls -la /proc/1/fd | wc -l
 
 云存储（Azure Disks、AWS EBS、GCP Persistent Disks）的延迟通常显著高于本地 NVMe/SSD，IOPS 则更低，在较低层级的存储类型上尤其如此。
 
-:::danger SQLite 本身不支持 NFS / SMB / Azure Files 上的 SQLite
+:::danger NFS / SMB / Azure Files 上的 SQLite 不受支持，这是 SQLite 自身的限制
 此限制**并非**来自 Open WebUI，而是来自 **SQLite 上游**。SQLite 项目[明确说明](https://www.sqlite.org/faq.html#q5)，网络文件系统（NFS、SMB/CIFS 及类似系统）上的 SQLite 数据库**不受支持**：这些协议上的文件锁定不可靠，并发写入者**可能损坏数据库**。SQLite 文档明确警告不要这样使用，而 Open WebUI 因使用 SQLite 也继承了这一限制。
 
 因此，对于 Open WebUI，**唯一受支持的存储配置是**：
@@ -373,7 +373,7 @@ docker exec openwebui ls -la /proc/1/fd | wc -l
 - **PostgreSQL**：推荐用于任何多用户部署；对于不在本地直连 SSD 上的任何部署，则必须使用。这样可以完全规避网络存储上的 SQLite 问题。**或者**
 - **本地直连 SSD / NVMe 上的 SQLite**：仅适用于单用户/小型部署。必须是主机上的**本地**磁盘；无论使用什么应用，SQLite 上游的指导都适用。
 
-SQLite **不支持**以下存储（依据 SQLite 自身文档，而非 Open WebUI 的策略）：**NFS、SMB/CIFS、Azure Files、GlusterFS、CephFS、由对象存储支撑的 FUSE 挂载、网络 PVC、任何远程或低 IOPS 存储。**这包括由这些文件系统支撑的 Docker 绑定挂载和 Kubernetes PersistentVolumeClaim。除下述性能症状外，还会面临**数据库损坏**风险；同样，这是 SQLite 的限制，而非我们的策略。
+SQLite **不支持**以下存储（依据 SQLite 自身文档，而非 Open WebUI 的策略）：**NFS、SMB/CIFS、Azure Files、GlusterFS、CephFS、由对象存储支撑的 FUSE 挂载、网络 PVC、任何远程或低 IOPS 存储。** 这包括由这些文件系统支撑的 Docker 绑定挂载和 Kubernetes PersistentVolumeClaim。除下述性能症状外，还会面临**数据库损坏**风险；同样，这是 SQLite 的限制，而非我们的策略。
 
 如果存储不是本地 SSD/NVMe，**请使用 PostgreSQL**。
 
@@ -390,7 +390,7 @@ SQLite **不支持**以下存储（依据 SQLite 自身文档，而非 Open WebU
 
 Open WebUI 异步执行数据库调用，因此许多调用会同时进行。在慢速存储上，它们会不断堆积，直到应用停止响应。`DATABASE_POOL_SIZE` 等设置只能缓解症状；存储才是根本原因。
 
-**核心是 `fsync()`。**SQLite 通过同步刷新到磁盘来保证持久性（默认 WAL 模式和 `synchronous=NORMAL` 下，在每次检查点时执行）。`fsync` 延迟完全取决于文件所在位置：
+**核心是 `fsync()`。** SQLite 通过同步刷新到磁盘来保证持久性（默认 WAL 模式和 `synchronous=NORMAL` 下，在每次检查点时执行）。`fsync` 延迟完全取决于文件所在位置：
 
 | 存储 | 典型 `fsync` 延迟 |
 | :--- | :--- |
@@ -400,7 +400,7 @@ Open WebUI 异步执行数据库调用，因此许多调用会同时进行。在
 | NFS / CephFS / Azure Files（SSD 支撑） | 50 到 500 ms |
 | NFS（HDD 支撑或高延迟） | 数百 ms 到数秒 |
 
-**并发会放大延迟。**每次数据库调用都会从 SQLite 连接池取出一个连接（未设置 `DATABASE_POOL_SIZE` 时为 512 个连接，外加 10 个溢出连接）。在本地 SSD 上，连接约在 1 ms 内归还连接池。在 NFS 或 CephFS 上，每次刷新会让连接被占用数百 ms，写入者在文件锁上排队，请求不断堆积。连接池耗尽后，每个后续请求都会等待 `DATABASE_POOL_TIMEOUT`（30 秒），然后失败：
+**并发会放大延迟。** 每次数据库调用都会从 SQLite 连接池取出一个连接（未设置 `DATABASE_POOL_SIZE` 时为 512 个连接，外加 10 个溢出连接）。在本地 SSD 上，连接约在 1 ms 内归还连接池。在 NFS 或 CephFS 上，每次刷新会让连接被占用数百 ms，写入者在文件锁上排队，请求不断堆积。连接池耗尽后，每个后续请求都会等待 `DATABASE_POOL_TIMEOUT`（30 秒），然后失败：
 
 ```
 sqlalchemy.exc.TimeoutError: QueuePool limit of size 512 overflow 10 reached,
@@ -409,9 +409,9 @@ connection timed out, timeout 30.00
 
 更大的连接池只会推迟崩溃点：更多连接意味着对同一存储执行更多并发慢速刷新。
 
-**WAL 在 NFS 上尤其不可靠。**SQLite 的 WAL 模式使用由 `mmap` 支撑的 `-shm` 文件进行跨进程协调。[SQLite 上游明确说明](https://www.sqlite.org/faq.html#q5)，NFS 上的 `mmap` 不可靠：某些 NFS 版本甚至完全不支持。并发时会遇到实际的锁异常（死锁、`PRAGMA journal_mode=WAL` 开始却永不完成、简单查询停滞数分钟）。
+**WAL 在 NFS 上尤其不可靠。** SQLite 的 WAL 模式使用由 `mmap` 支撑的 `-shm` 文件进行跨进程协调。[SQLite 上游明确说明](https://www.sqlite.org/faq.html#q5)，NFS 上的 `mmap` 不可靠：某些 NFS 版本甚至完全不支持。并发时会遇到实际的锁异常（死锁、`PRAGMA journal_mode=WAL` 开始却永不完成、简单查询停滞数分钟）。
 
-**PostgreSQL 为何能解决问题：**PostgreSQL 服务器基于自己的本地存储管理自己的 I/O 并发。应用通过网络套接字访问它，这一跳的开销比 NFS `fsync` 低几个数量级，而且 PostgreSQL 专为并发写入者设计：没有文件级锁定、跨进程 `mmap` 协调或网络文件系统上的 WAL 限制。Open WebUI 通过异步 `psycopg` 驱动与其通信。
+**PostgreSQL 为何能解决问题：** PostgreSQL 服务器基于自己的本地存储管理自己的 I/O 并发。应用通过网络套接字访问它，这一跳的开销比 NFS `fsync` 低几个数量级，而且 PostgreSQL 专为并发写入者设计：没有文件级锁定、跨进程 `mmap` 协调或网络文件系统上的 WAL 限制。Open WebUI 通过异步 `psycopg` 驱动与其通信。
 
 **症状：**
 - 单用户时性能尚可，但并发增加后迅速下降。
@@ -419,18 +419,18 @@ connection timed out, timeout 30.00
 
 **解决方案（按可靠性排序）：**
 
-1. **最佳方案：迁移到 PostgreSQL。**对于并非严格使用本地磁盘的单用户部署，这是推荐的解决方案；对于任何使用远程/网络/低 IOPS 存储的部署，则必须这样做。设置：
+1. **最佳方案：迁移到 PostgreSQL。** 这是除“本地磁盘上的严格单用户部署”以外所有部署的推荐解决方案；对于任何使用远程/网络/低 IOPS 存储的部署，则必须这样做。设置：
    ```bash
    DATABASE_URL=postgresql://user:password@host:5432/webui
    ```
-2. **可接受方案：将 `webui.db` 移到本地直连 SSD/NVMe。**仅适用于单用户或极小型部署。将主机**本地** SSD/NVMe 上的目录绑定挂载到 `/app/backend/data`。切勿为其使用 NFS、SMB、Azure Files 或任何其他网络存储类型。
-3. **仅限临时方案：保留 NFS 上的 SQLite 并降低并发。**如果无法立即迁移存储或更换数据库，请设置：
+2. **可接受方案：将 `webui.db` 移到本地直连 SSD/NVMe。** 仅适用于单用户或极小型部署。将主机**本地** SSD/NVMe 上的目录绑定挂载到 `/app/backend/data`。切勿为其使用 NFS、SMB、Azure Files 或任何其他网络存储类型。
+3. **仅限临时方案：保留 NFS 上的 SQLite 并降低并发。** 如果无法立即迁移存储或更换数据库，请设置：
    ```bash
    DATABASE_POOL_SIZE=1
    DATABASE_SQLITE_PRAGMA_BUSY_TIMEOUT=30000
    ```
    `DATABASE_POOL_SIZE=1` 将 SQLite 连接池缩减为一个连接加 10 个溢出连接，因此同时访问存储的写入者大幅减少，以并发能力换取稳定性。`DATABASE_SQLITE_PRAGMA_BUSY_TIMEOUT=30000` 给 SQLite 30 秒来获取锁，而 NFS 授予锁的耗时可能比本地磁盘长得多。这**不是受支持的长期配置**：预计会出现吞吐量下降、间歇性停滞和潜在损坏。请尽快计划迁移到 PostgreSQL 或本地 SSD。重启后预热连接池可能短暂表现正常，但问题会在负载下再次出现。
-4. **云块存储：**将云块存储用于 Open WebUI 数据卷（供 PostgreSQL 或应用本身使用）时，使用 SSD 支撑的**块存储**类型（例如 Azure Disks 的 `Premium_LRS`、AWS EBS 的 `gp3`、GCP 的 `pd-ssd`）。任何数据库工作负载（包括 SQLite）都应避免使用基于“文件”的存储类型（如 `azurefile-csi`）。
+4. **云块存储：** 将云块存储用于 Open WebUI 数据卷（供 PostgreSQL 或应用本身使用）时，使用 SSD 支撑的**块存储**类型（例如 Azure Disks 的 `Premium_LRS`、AWS EBS 的 `gp3`、GCP 的 `pd-ssd`）。任何数据库工作负载（包括 SQLite）都应避免使用基于“文件”的存储类型（如 `azurefile-csi`）。
 
 ### 其他云端特定注意事项 {#other-cloud-specific-considerations}
 
@@ -457,7 +457,7 @@ connection timed out, timeout 30.00
 - 不内置模型（标准镜像随附嵌入模型、辅助嵌入模型、Whisper `base` 和 tiktoken 编码）
 - 提供代码解释器的 Pyodide 运行时，但不附带其 Python 软件包
 
-**效果：**amd64 下载大小约为 200 MB，而标准镜像约为 1.6 GB。不会加载任何本地模型或机器学习库，因此无论启用哪些功能，内存都保持在应用自身的基线水平，额外副本也不会增加模型副本。实测空闲内存数值请参阅[内存占用](/getting-started/quick-start#slim-memory-usage)。
+**效果：** amd64 下载大小约为 200 MB，而标准镜像约为 1.6 GB。不会加载任何本地模型或机器学习库，因此无论启用哪些功能，内存都保持在应用自身的基线水平，额外副本也不会增加模型副本。实测空闲内存数值请参阅[内存占用](/getting-started/quick-start#slim-memory-usage)。
 
 **精简镜像上的重要设置：**
 
@@ -528,7 +528,7 @@ connection timed out, timeout 30.00
 
 Open WebUI 在存储文件前会查询其内容哈希，避免重复索引同一文档。该查询按元数据字段过滤，而 Milvus Lite 没有元数据索引，因此每次都会读取整个集合。所以，已有内容越多，添加一个文件的成本越高，摄取整个语料库的时间会随其规模的平方增长。
 
-使用 Open WebUI 自身的集合架构，对本地 Milvus Lite 数据库实测，单次哈希查询耗时为：
+使用 Open WebUI 自身的集合 schema，对本地 Milvus Lite 数据库实测，单次哈希查询耗时为：
 
 | 集合中的行数 | 单次查询耗时 |
 | --- | --- |

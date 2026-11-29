@@ -14,15 +14,15 @@ MCP 负责将 Open WebUI 连接到你的工具，并不会提升模型使用工�
 :::
 
 :::danger 前提条件：WEBUI_SECRET_KEY
-你**必须**在 Docker 设置中配置 `WEBUI_SECRET_KEY` 环境变量。否则，**通过 OAuth 连接的 MCP 工具（例如 Notion）**会在每次重启或重新创建容器后**失效**（错误：`Error decrypting tokens`），迫使你重新验证所有连接。
+你**必须**在 Docker 设置中配置 `WEBUI_SECRET_KEY` 环境变量。否则，**通过 OAuth 连接的 MCP 工具（例如 Notion）** 会在每次重启或重新创建容器后**失效**（错误：`Error decrypting tokens`），迫使你重新验证所有连接。
 :::
 
 ## 快速开始 {#quick-start}
 
 1. 打开**设置 > 集成（Settings > Integrations）**（管理员区域）。
-2. 在**外部工具服务器（External Tool Servers）**下，单击**+ 添加连接（+ Add Connection）**。集成页面包含多个部分，请务必确认操作的是这一部分。
-3. 将**类型（Type）**设置为 **MCP (Streamable HTTP)**。
-4. 输入你的**服务器 URL（Server URL）**和**身份验证（Auth）**详细信息（如有需要，使用 OAuth 2.1）。
+2. 在**外部工具服务器（External Tool Servers）** 下，单击 **+ 添加连接（+ Add Connection）**。集成页面包含多个部分，请务必确认操作的是这一部分。
+3. 将**类型（Type）** 设置为 **MCP (Streamable HTTP)**。
+4. 输入你的**服务器 URL（Server URL）** 和**身份验证（Auth）** 详细信息（如有需要，使用 OAuth 2.1）。
 5. **保存（Save）**。如果系统提示，请重启 Open WebUI。
 
 ![管理员设置中的外部工具服务器](/images/admin/admin-integrations.png)
@@ -31,15 +31,15 @@ MCP 负责将 Open WebUI 连接到你的工具，并不会提升模型使用工�
 
 Open WebUI 可连接使用无状态 `2026-07-28` 协议修订版及更早修订版的服务器。只有重定向后仍位于同一源时，它才会跟随重定向。
 
-当 [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) 设置为 `False` 时，**外部工具服务器（External Tool Servers）**部分会显示为灰色。
+当 [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) 设置为 `False` 时，**外部工具服务器（External Tool Servers）** 部分会显示为灰色。
 
 :::warning 常见错误：连接类型不正确
-如果要添加 MCP 服务器，请确保**类型（Type）**设置为 **MCP (Streamable HTTP)**，而不是 **OpenAPI**。
+如果要添加 MCP 服务器，请确保**类型（Type）** 设置为 **MCP (Streamable HTTP)**，而不是 **OpenAPI**。
 
 将 MCP 风格的配置（JSON 中包含 `mcpServers`）输入 OpenAPI 连接，会导致 UI 崩溃或一直显示加载画面。遇到这种情况时：
 
 1. 通过**设置 > 集成（Settings > Integrations）**（管理员区域）禁用有问题的工具连接
-2. 重新添加连接，并将**类型（Type）**正确设置为 **MCP**
+2. 重新添加连接，并将**类型（Type）** 正确设置为 **MCP**
 :::
 
 ## MCP 服务器仅限管理员添加 {#mcp-servers-are-admin-only}
@@ -48,7 +48,7 @@ Open WebUI 可连接使用无状态 `2026-07-28` 协议修订版及更早修订�
 
 OpenAPI 服务器只是一个公开固定声明端点集合的无状态 HTTP URL，而 MCP 服务器的能力要强大得多。MCP 服务器具有状态且功能丰富（采样、信息征集、持久会话，以及通过 stdio 传输执行任意主机命令），并以连接用户的完整权限范围运行在 Open WebUI 的信任边界内。实际上，恶意或遭到入侵的 MCP 服务器可以利用该用户的访问权限执行代码、读取或外泄数据，因此这项能力仅限管理员使用。Open WebUI 自身的 MCP 支持仅限 Streamable HTTP，但该协议的高权限特性决定了只有管理员才能添加 MCP 服务器。
 
-如果要在不授予服务器配置权限的情况下让用户使用 MCP 提供的能力，管理员可以添加一次服务器，然后通过**访问控制（Access Control）**将其范围限定到相应的用户或组。用户也可以在 [Tether](/ecosystem/tether#bring-your-own-models-and-tools) 应用中为自己添加 MCP 服务器。
+如果要在不授予服务器配置权限的情况下让用户使用 MCP 提供的能力，管理员可以添加一次服务器，然后通过**访问控制（Access Control）** 将其范围限定到相应的用户或组。用户也可以在 [Tether](/ecosystem/tether#bring-your-own-models-and-tools) 应用中为自己添加 MCP 服务器。
 
 ## 何时使用 MCP，何时使用 OpenAPI {#when-to-use-mcp-vs-openapi}
 
@@ -144,14 +144,14 @@ Open WebUI 通过服务器发布的 OAuth 发现文档查找授权服务器。�
 <WebUI URL>/oauth/clients/mcp:<Connection ID>/callback
 ```
 
-对于地址为 `https://ai.example.com` 的实例和 **Connection ID** 为 `notion` 的连接，重定向 URI 为 `https://ai.example.com/oauth/clients/mcp:notion/callback`。`<WebUI URL>` 是**管理员面板 > 设置 > 通用（Admin Panel > Settings > General）**中的 **WebUI URL** 字段（[`WEBUI_URL`](/reference/env-configuration#webui_url)）。在单击 **Register Client** 之前，请将其设置为用户访问 Open WebUI 的公共地址。该字段为空时，Open WebUI 使用注册客户端的请求地址。
+对于地址为 `https://ai.example.com` 的实例和 **Connection ID** 为 `notion` 的连接，重定向 URI 为 `https://ai.example.com/oauth/clients/mcp:notion/callback`。`<WebUI URL>` 是**管理员面板 > 设置 > 通用（Admin Panel > Settings > General）** 中的 **WebUI URL** 字段（[`WEBUI_URL`](/reference/env-configuration#webui_url)）。在单击 **Register Client** 之前，请将其设置为用户访问 Open WebUI 的公共地址。该字段为空时，Open WebUI 使用注册客户端的请求地址。
 
 **Register Client** 会根据当时读取到的 **WebUI URL** 和 **Connection ID** 构建重定向 URI，已保存的连接会保留该 URI。更改 **WebUI URL** 或 **Connection ID** 后，请再次单击 **Register Client**，单击 **Save**，并在身份提供方中更新重定向 URI。**OAuth 2.1** 在动态客户端注册期间发送相同的重定向 URI，因此你无需在任何位置手动输入。
 :::
 
 1. 打开**设置 > 集成（Settings > Integrations）**（管理员区域）。
-2. 在**外部工具服务器（External Tool Servers）**下，单击**+ 添加连接（+ Add Connection）**。集成页面包含多个部分，请务必确认操作的是这一部分。
-3. 将**类型（Type）**设置为 **MCP (Streamable HTTP)**。
+2. 在**外部工具服务器（External Tool Servers）** 下，单击 **+ 添加连接（+ Add Connection）**。集成页面包含多个部分，请务必确认操作的是这一部分。
+3. 将**类型（Type）** 设置为 **MCP (Streamable HTTP)**。
 4. 输入 MCP 服务器 **URL**。
 5. 在 **Auth** 中选择 **OAuth 2.1 (Static)**。
 6. 输入 **Client ID** 和 **Client Secret**。
@@ -187,11 +187,11 @@ Open WebUI 端无需配置：系统会自动发现资源指示符。如果你的
 :::
 
 :::warning OAuth 2.1 工具不能设置为默认工具
-**不要将 OAuth 2.1 MCP 工具设置为模型的默认或预先启用工具。**OAuth 2.1 授权流程需要交互式浏览器重定向（用户同意、回调），无法在聊天补全请求期间透明完成。
+**不要将 OAuth 2.1 MCP 工具设置为模型的默认或预先启用工具。** OAuth 2.1 授权流程需要交互式浏览器重定向（用户同意、回调），无法在聊天补全请求期间透明完成。
 
-如果将 OAuth 2.1 工具设置为默认工具，而用户之前未通过身份验证（或其刷新令牌已过期），工具调用会因**“Failed to connect to MCP server”**而失败，因为后端无法在请求过程中发起基于浏览器的身份验证流程。
+如果将 OAuth 2.1 工具设置为默认工具，而用户之前未通过身份验证（或其刷新令牌已过期），工具调用会因 **“Failed to connect to MCP server”** 而失败，因为后端无法在请求过程中发起基于浏览器的身份验证流程。
 
-**解决方法：**用户应通过聊天输入区域的 **+** 菜单，在每个聊天中手动启用 OAuth 2.1 工具。这样会在调用工具之前触发身份验证流程。完成初始身份验证后，令牌会自动刷新。刷新期间出现临时性提供方错误（速率限制、服务器错误或提供方无法访问）时，已存储的登录状态会保留，下一次调用会重试。如果提供方拒绝刷新，已存储的登录状态会被删除，你需要重新登录。
+**解决方法：** 用户应通过聊天输入区域的 **+** 菜单，在每个聊天中手动启用 OAuth 2.1 工具。这样会在调用工具之前触发身份验证流程。完成初始身份验证后，令牌会自动刷新。刷新期间出现临时性提供方错误（速率限制、服务器错误或提供方无法访问）时，已存储的登录状态会保留，下一次调用会重试。如果提供方拒绝刷新，已存储的登录状态会被删除，你需要重新登录。
 :::
 
 ### 连接 URL {#connection-urls}
@@ -234,9 +234,9 @@ Open WebUI 以 `<server ID>_<tool name>` 的形式向模型提供每个 MCP 工�
 
 要将聊天文件传递给 MCP 或 OpenAPI 工具，可以采用以下方式：
 
-- **传递内容或 URL。**为工具提供文本参数或服务器可下载的 URL 参数，让模型填写。
-- **传递文件 ID。**当 **Function Calling** 未设置为 **Legacy**，且模型的 **Builtin Tools** 能力已开启时，每条用户消息都会带有一个 `<attached_files>` 块到达模型，其中列出每个附加文件的 `id`。为工具提供文件 ID 参数，让服务器使用收到的令牌，从你的 Open WebUI 实例上的 `/api/v1/files/<id>/content` 下载文件。使用 **Session** 身份验证时，收到的是用户自己的 Open WebUI 令牌，可用于下载该用户有权读取的文件。
-- **使用工作区 Python 工具。**在**工作区 > 工具（Workspace > Tools）**中编写的工具会通过 `__files__` 接收附加文件，并可自行将它们转发到你的服务。
+- **传递内容或 URL。** 为工具提供文本参数或服务器可下载的 URL 参数，让模型填写。
+- **传递文件 ID。** 当 **Function Calling** 未设置为 **Legacy**，且模型的 **Builtin Tools** 能力已开启时，每条用户消息都会带有一个 `<attached_files>` 块到达模型，其中列出每个附加文件的 `id`。为工具提供文件 ID 参数，让服务器使用收到的令牌，从你的 Open WebUI 实例上的 `/api/v1/files/<id>/content` 下载文件。使用 **Session** 身份验证时，收到的是用户自己的 Open WebUI 令牌，可用于下载该用户有权读取的文件。
+- **使用工作区 Python 工具。** 在**工作区 > 工具（Workspace > Tools）** 中编写的工具会通过 `__files__` 接收附加文件，并可自行将它们转发到你的服务。
 
 ### 结构化工具结果 {#structured-tool-results}
 
@@ -259,7 +259,7 @@ MCP 服务器可以在工具调用过程中请求你提供输入（MCP elicitati
 
 MCP 工具可以附带交互式应用（[MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview)）。当工具的 `_meta.ui.resourceUri` 指向类型为 `text/html;profile=mcp-app` 的 `ui://` 资源（最大 5 MB）时，Open WebUI 会在工具运行后将该应用内联显示在聊天中。
 
-应用在沙盒 iframe 中运行，可以运行脚本、下载文件和打开弹出窗口，但无法访问 Open WebUI 的源。其 Content-Security-Policy 来自资源的 `csp` 元数据（`resourceDomains`、`connectDomains`、`frameDomains`、`baseUriDomains`），并在此基础上应用 [`IFRAME_CSP`](/reference/env-configuration#iframe_csp)。应用可以读取和列出服务器资源、在新标签页中打开 `http` 和 `https` 链接、调用服务器工具，以及向聊天发送消息。应用发起的每次工具调用都会先要求你在**工具调用（Tool call）**对话框中确认。应用发来的消息会在**确认来自嵌入内容的提示词（Confirm Prompt from Embed）**对话框中显示其文本，确认后会作为你的下一条聊天消息发送。应用只能发送文本，因此消息中的图片和文件会被省略。应用还可以提供文件下载。**下载（Download）**对话框会先列出文件和链接。确认后，每个文件都会被保存，且 `http` 或 `https` 链接会在新标签页中打开。
+应用在沙箱 iframe 中运行，可以运行脚本、下载文件和打开弹出窗口，但无法访问 Open WebUI 的源。其 Content-Security-Policy 来自资源的 `csp` 元数据（`resourceDomains`、`connectDomains`、`frameDomains`、`baseUriDomains`），并在此基础上应用 [`IFRAME_CSP`](/reference/env-configuration#iframe_csp)。应用可以读取和列出服务器资源、在新标签页中打开 `http` 和 `https` 链接、调用服务器工具，以及向聊天发送消息。应用发起的每次工具调用都会先要求你在**工具调用（Tool call）** 对话框中确认。应用发来的消息会在**确认来自嵌入内容的提示词（Confirm Prompt from Embed）** 对话框中显示其文本，确认后会作为你的下一条聊天消息发送。应用只能发送文本，因此消息中的图片和文件会被省略。应用还可以提供文件下载。**下载（Download）** 对话框会先列出文件和链接。确认后，每个文件都会被保存，且 `http` 或 `https` 链接会在新标签页中打开。
 
 工具的 `_meta.ui.visibility` 决定谁可以使用它：不包含 `model` 的工具会对模型隐藏，不包含 `app` 的工具无法由应用调用。MCP Apps 需要稳定的 [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key)。
 
@@ -300,11 +300,11 @@ Open WebUI 仅通过 Streamable HTTP 连接 MCP 服务器。它从不建立 SSE 
 
 ### “Maximum tools limit reached” {#maximum-tools-limit-reached}
 
-错误 `Maximum tools limit reached. <n> tools have been provided but the maximum is <m>` 来自模型提供方或其前面的代理，而不是 Open WebUI。请求中包含的工具定义数量超出了该端点可接受的上限。Open WebUI 会发送聊天中启用的每个 MCP 服务器上所有通过**函数名称筛选列表（Function Name Filter List）**的工具，以及原生模式下的内置工具。
+错误 `Maximum tools limit reached. <n> tools have been provided but the maximum is <m>` 来自模型提供方或其前面的代理，而不是 Open WebUI。请求中包含的工具定义数量超出了该端点可接受的上限。Open WebUI 会发送聊天中启用的每个 MCP 服务器上所有通过**函数名称筛选列表（Function Name Filter List）** 的工具，以及原生模式下的内置工具。
 
 要减少发送的工具数量，可以：
 
-- **开启 [Tool Search](/features/extensibility/plugin/tools#tool-search)。**延迟加载的工具不会包含在发送给提供方的工具列表中，该列表只包含保持加载的工具以及 `search_tools` 和 `call_tool`。只有定义长度超过 **Deferral Threshold (characters)** 的工具才会延迟加载。将其设置为 `0` 可延迟加载所有工具。
+- **开启 [Tool Search](/features/extensibility/plugin/tools#tool-search)。** 延迟加载的工具不会包含在发送给提供方的工具列表中，该列表只包含保持加载的工具以及 `search_tools` 和 `call_tool`。只有定义长度超过 **Deferral Threshold (characters)** 的工具才会延迟加载。将其设置为 `0` 可延迟加载所有工具。
 - 在每个服务器的[函数名称筛选列表](#function-name-filter-list)中**只列出需要的工具**。
 - 在聊天中**启用更少的 MCP 服务器**，或关闭模型不需要的[内置工具类别](/features/extensibility/plugin/tools#granular-builtin-tool-categories-per-model)。
 
@@ -320,7 +320,7 @@ Open WebUI 仅通过 Streamable HTTP 连接 MCP 服务器。它从不建立 SSE 
 1. 打开**设置 > 集成（Settings > Integrations）**（管理员区域）（侧边栏仍可加载）
 2. **禁用**或**删除**有问题的工具连接
 3. 刷新页面（Ctrl+F5）
-4. 重新添加连接，并将**类型（Type）**正确设置为 **MCP (Streamable HTTP)**
+4. 重新添加连接，并将**类型（Type）** 正确设置为 **MCP (Streamable HTTP)**
 
 ## 常见问题 {#faq}
 
@@ -328,7 +328,7 @@ Open WebUI 仅通过 Streamable HTTP 连接 MCP 服务器。它从不建立 SSE 
 
 Open WebUI 的原生 MCP 支持**仅限 Streamable HTTP**。这一设计选择反映了我们的架构：Open WebUI 是**基于 Web 的多租户环境**，而不是本地桌面进程。
 
-浏览器在严格的**沙盒和事件驱动 HTTP 约束**下运行，因此很难在不同用户和会话之间安全地维护长时间存在的 stdio 或 SSE 连接。
+浏览器在严格的**沙箱和事件驱动 HTTP 约束**下运行，因此很难在不同用户和会话之间安全地维护长时间存在的 stdio 或 SSE 连接。
 
 运行 Tether 的用户可以在自己的计算机上将 stdio MCP 服务器作为本地命令启动，请参阅 [Tether](/ecosystem/tether#bring-your-own-models-and-tools)。要为整个实例桥接这些其他 MCP 传输，请查看 [**mcpo**](https://github.com/open-webui/mcpo)，这是一个开源代理，可将**基于 stdio 或 SSE 的 MCP 服务器转换为 OpenAPI 兼容端点**。它让你无需修改传统 MCP 工具的传输层，即可在 Open WebUI 内运行这些工具。
 

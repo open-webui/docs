@@ -175,12 +175,12 @@ CUSTOM_API_KEY_HEADER=X-OpenWebUI-Key
 
 **“设置 > 账户”中的 API 密钥部分看起来是空的？**
 
-- **点击显示：**该部分折叠在**机密信息**旁的**显示**按钮后面。只有展开后，才会显示密钥字段和**创建新密钥**按钮。
+- **点击显示：** 该部分折叠在**机密信息**旁的**显示**按钮后面。只有展开后，才会显示密钥字段和**创建新密钥**按钮。
 
 **“设置 > 账户”中完全没有 API 密钥部分？**
 
-- **检查全局开关：**确认管理员已在**设置 > 身份验证**（管理区域）中启用 API 密钥。请参阅 [`ENABLE_API_KEYS`](/reference/env-configuration#enable_api_keys)。
-- **检查你的权限（非管理员用户）：**确认你的账户或组在**功能权限**下拥有 **API 密钥**功能权限。请参阅 [`USER_PERMISSIONS_FEATURES_API_KEYS`](/reference/env-configuration#user_permissions_features_api_keys)。
+- **检查全局开关：** 确认管理员已在**设置 > 身份验证**（管理区域）中启用 API 密钥。请参阅 [`ENABLE_API_KEYS`](/reference/env-configuration#enable_api_keys)。
+- **检查你的权限（非管理员用户）：** 确认你的账户或组在**功能权限**下拥有 **API 密钥**功能权限。请参阅 [`USER_PERMISSIONS_FEATURES_API_KEYS`](/reference/env-configuration#user_permissions_features_api_keys)。
 
 **收到 `401 Unauthorized` 响应？**
 

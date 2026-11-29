@@ -39,7 +39,7 @@ Open WebUI 提供 **AI 驱动的自动补全**功能，可在输入提示词时�
 ### 1. 配置自动补全（全局） {#1-configuring-autocomplete-global}
 
 **管理员面板设置：**
-前往**设置 > 界面（Settings > Interface）**（管理区域），在**生成（Generation）**下切换**自动补全生成（Autocomplete Generation）**。
+前往**设置 > 界面（Settings > Interface）**（管理区域），在**生成（Generation）** 下切换**自动补全生成（Autocomplete Generation）**。
 
 ### 2. 用户配置（个人） {#2-user-configuration-personal}
 
@@ -60,7 +60,7 @@ Open WebUI 提供 **AI 驱动的自动补全**功能，可在输入提示词时�
 1. **检查设置**：确保管理员和用户设置中**均已**启用。
 2. **任务模型**：前往**设置 > 界面**（管理区域），检查选择了哪个**任务模型**。未设置任务模型时，由聊天当前使用的模型生成建议，因此会阻止生成的是聊天中未选择模型。管理员开关下有两个字段：**自动补全生成输入最大长度（Autocomplete Generation Input Max Length）**（`AUTOCOMPLETE_GENERATION_INPUT_MAX_LENGTH`，默认 `-1` 表示无限制；将其保存为空时，会存储环境变量的值，未设置该变量时则存储 `-1`）和**自动补全生成提示（Autocomplete Generation Prompt）**。此功能在两端默认均关闭：管理员开关（`ENABLE_AUTOCOMPLETE_GENERATION`，默认 `False`）和每个用户的**提示词自动补全**开关。
 3. **延迟**：如果任务模型很大或运行在速度较慢的硬件上，预测结果可能到达得太晚而失去作用。请切换到较小的模型。
-4. **推理模型**：确保未使用“推理”模型（例如 o1 或 o3），因为其内部思考过程会产生过高延迟，导致实时自动补全无法正常工作。如果必须使用此类模型，可在**设置 > 界面**（管理区域）的**任务模型参数（Task Model Parameters）**下调低其 `reasoning_effort`。该设置由所有后台任务共享，因此请先阅读[任务模型](/features/administration/task-models#task-model-parameters)。
+4. **推理模型**：确保未使用“推理”模型（例如 o1 或 o3），因为其内部思考过程会产生过高延迟，导致实时自动补全无法正常工作。如果必须使用此类模型，可在**设置 > 界面**（管理区域）的**任务模型参数（Task Model Parameters）** 下调低其 `reasoning_effort`。该设置由所有后台任务共享，因此请先阅读[任务模型](/features/administration/task-models#task-model-parameters)。
 
 ### 性能影响 {#performance-impact}
 自动补全实质上会在你每次暂停输入时（经防抖处理）向 LLM 发送请求。

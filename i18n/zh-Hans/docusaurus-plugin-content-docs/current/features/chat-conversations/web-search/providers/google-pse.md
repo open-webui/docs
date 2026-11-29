@@ -7,7 +7,7 @@ title: "Google PSE"
 
 **不再支持新的 Google PSE 项目。** Google 已将旧版 JSON API 限制为仅供现有客户使用。尝试使用 Google PSE 的新用户将收到 `403 Forbidden` 错误。
 
-现有项目也有终止日期。Google 的 [Custom Search JSON API 概览](https://developers.google.com/custom-search/v1/overview)指出：“现有 Custom Search JSON API 客户必须在 2027 年 1 月 1 日之前迁移到替代解决方案。”Open WebUI 中的 `google_pse` 引擎会将搜索请求发送到此 API，因此如果你正在使用该引擎，请在此日期之前从[网页搜索](/features/chat-conversations/web-search)页面选择另一个引擎。
+现有项目也有终止日期。Google 的 [Custom Search JSON API 概览](https://developers.google.com/custom-search/v1/overview)指出：“现有 Custom Search JSON API 客户必须在 2027 年 1 月 1 日之前迁移到替代解决方案。”Open WebUI 中的 `google_pse` 引擎会将搜索请求发送到此 API，因此如果你正在使用该引擎，请在此日期之前从[联网搜索](/features/chat-conversations/web-search)页面选择另一个引擎。
 
 :::
 
@@ -25,7 +25,7 @@ title: "Google PSE"
 
 :::tip 故障排除
 
-网页搜索遇到问题？请查看[网页搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
+联网搜索遇到问题？请查看[联网搜索故障排除指南](/troubleshooting/web-search)，了解代理配置、连接超时和内容为空等常见问题的解决方法。
 
 :::
 
@@ -46,6 +46,6 @@ title: "Google PSE"
 
 #### 注意 {#note}
 
-要在聊天中搜索网页，请打开消息输入框中的 **+** 菜单，然后开启**网页搜索**。
+要在聊天中搜索网页，请打开消息输入框中的 **+** 菜单，然后开启**联网搜索**。
 
-![启用网页搜索](/images/tutorial_google_pse2.png)
+![启用联网搜索](/images/tutorial_google_pse2.png)

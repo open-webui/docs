@@ -11,20 +11,20 @@ title: "Staan"
 
 :::tip
 
-有关与网页搜索相关的所有环境变量（包括并发设置、结果数量等）的完整列表，请参阅[环境配置文档](/reference/env-configuration#web-search)。
+有关与联网搜索相关的所有环境变量（包括并发设置、结果数量等）的完整列表，请参阅[环境配置文档](/reference/env-configuration#web-search)。
 
 :::
 
-# Staan 网页搜索集成
+# Staan 联网搜索集成
 
-[Staan](https://staan.ai/) 是一个数据保留在欧盟境内的网页搜索 API。如果你的部署必须将数据处理限制在这一范围内，这就是选择它而不是其他托管搜索 API 的原因。
+[Staan](https://staan.ai/) 是一个数据保留在欧盟境内的联网搜索 API。如果你的部署必须将数据处理限制在这一范围内，这就是选择它而不是其他托管搜索 API 的原因。
 
 ## 配置步骤 {#configuration-steps}
 
 1. 在 [staan.ai](https://staan.ai/) 注册并创建 API 密钥。
-2. 在 Open WebUI 中打开**设置（Settings）> 网页搜索（Web Search）**（管理员区域）。
-3. 开启**网页搜索（Web Search）**，并选择 **Staan** 作为**网页搜索引擎（Web Search Engine）**。
-4. 将密钥粘贴到 **Staan API 密钥（Staan API Key）**字段。
+2. 在 Open WebUI 中打开**设置（Settings）> 联网搜索（Web Search）**（管理员区域）。
+3. 开启**联网搜索（Web Search）**，并选择 **Staan** 作为**联网搜索引擎（Web Search Engine）**。
+4. 将密钥粘贴到 **Staan API 密钥（Staan API Key）** 字段。
 5. 点击**保存（Save）**。
 
 相同的设置也可通过环境变量配置：
@@ -49,4 +49,4 @@ STAAN_API_KEY=your-staan-api-key
 
 ## 域名过滤 {#domain-filtering}
 
-**域名过滤列表（Domain Filter List）**对 Staan 的作用与对 Tavily 和 Exa 相同：结果返回后，域名被过滤掉的结果会被丢弃。
+**域名过滤列表（Domain Filter List）** 对 Staan 的作用与对 Tavily 和 Exa 相同：结果返回后，域名被过滤掉的结果会被丢弃。

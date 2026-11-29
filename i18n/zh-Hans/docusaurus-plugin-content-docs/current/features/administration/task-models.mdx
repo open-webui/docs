@@ -5,7 +5,7 @@ title: "任务模型"
 
 # 任务模型
 
-Open WebUI 会在后台发起小型模型调用，与用户正在等待的回答分开运行。它们负责撰写聊天标题、生成标签、建议后续消息、生成自动补全的灰色提示文本、将消息重写为检索或网页搜索查询、将消息重写为图片提示词，以及在启用[上下文压缩](/troubleshooting/context-window#the-built-in-option-context-compaction)时总结较早的消息。
+Open WebUI 会在后台发起小型模型调用，与用户正在等待的回答分开运行。它们负责撰写聊天标题、生成标签、建议后续消息、生成自动补全的灰色提示文本、将消息重写为检索或联网搜索查询、将消息重写为图片提示词，以及在启用[上下文压缩](/troubleshooting/context-window#the-built-in-option-context-compaction)时总结较早的消息。
 
 默认情况下，这些任务全部在用户正在聊天的模型上运行。在昂贵的旗舰模型上，这会产生一笔无人计划的费用；在缓慢的本地模型上，则会让整个界面显得迟钝。将后台工作指向小型快速模型，是管理员在这里能进行的最有价值的更改。
 
@@ -31,7 +31,7 @@ Open WebUI 会在后台发起小型模型调用，与用户正在等待的回答
 
 - 新聊天会以其第一条消息的完整内容命名。
 - 标签和后续问题建议永远不会出现。
-- 知识检索和网页搜索会逐字使用用户消息作为搜索查询。
+- 知识检索和联网搜索会逐字使用用户消息作为搜索查询。
 - **旧版**工具调用不会选择任何工具。
 
 对于用户无法读取的任务模型，服务器日志会显示 `reason=model_read_denied`；对于在**设置 > 模型**（管理区域）中没有已保存条目的模型，则会显示 `reason=model_unregistered`。要解决此问题，请在**设置 > 模型**（管理区域）中任务模型的省略号（**...**）菜单里选择**设为公开**，或在其**访问权限**设置中授予用户组读取权限，方法与[工作区模型的基础模型](/features/workspace/models#the-rule-a-custom-model-always-requires-access-to-its-base-model)相同。也可以将选择器重新设为**当前模型**。
@@ -62,9 +62,9 @@ Open WebUI 会在后台发起小型模型调用，与用户正在等待的回答
 
 以下情况应配置这些参数：
 
-- **返回的标题被截断。**这是推理任务模型的常见症状。思考会占用同一组 1000 个 token，因此可能在写出任何回答之前就耗尽预算。请提高 `max_tokens` 或调低 `reasoning_effort`。
-- **后台调用的成本超出预期。**标签、后续问题、查询和自动补全请求本身没有输出限制。设置 `max_tokens` 可以同时为它们全部设置上限。
-- **后台输出过于发散。**降低 `temperature`，让标题和标签更稳定。
+- **返回的标题被截断。** 这是推理任务模型的常见症状。思考会占用同一组 1000 个 token，因此可能在写出任何回答之前就耗尽预算。请提高 `max_tokens` 或调低 `reasoning_effort`。
+- **后台调用的成本超出预期。** 标签、后续问题、查询和自动补全请求本身没有输出限制。设置 `max_tokens` 可以同时为它们全部设置上限。
+- **后台输出过于发散。** 降低 `temperature`，让标题和标签更稳定。
 
 :::warning 设置任何参数都会替换内置限制
 只要设置了一个参数，标题的内置 1000-token 限制就会取消。如果仍希望设置限制，请在所设参数中包含 `max_tokens`。表情符号生成是唯一例外：它始终请求 4 个 token，并忽略此设置。
@@ -93,11 +93,11 @@ Open WebUI 会在后台发起小型模型调用，与用户正在等待的回答
 | 后续问题建议 | **后续问题生成** | [`ENABLE_FOLLOW_UP_GENERATION`](/reference/env-configuration#enable_follow_up_generation) |
 | 自动补全 *（用户输入时触发）* | **自动补全生成** | [`ENABLE_AUTOCOMPLETE_GENERATION`](/reference/env-configuration#enable_autocomplete_generation) |
 | 用于知识检索的查询重写 | **检索查询生成** | [`ENABLE_RETRIEVAL_QUERY_GENERATION`](/reference/env-configuration#enable_retrieval_query_generation) |
-| 用于网页搜索的查询重写 | **网页搜索查询生成** | [`ENABLE_SEARCH_QUERY_GENERATION`](/reference/env-configuration#enable_search_query_generation) |
+| 用于联网搜索的查询重写 | **联网搜索查询生成** | [`ENABLE_SEARCH_QUERY_GENERATION`](/reference/env-configuration#enable_search_query_generation) |
 
 关闭**标题生成**、**标签生成**或**后续问题生成**，还会隐藏每位用户**设置 > 界面**中的对应开关。
 
-**网页搜索查询生成**仅在启用网页搜索时显示。
+**联网搜索查询生成**仅在启用联网搜索时显示。
 
 图片提示词生成则改为在**设置 > 图片**（管理区域）中关闭（[`ENABLE_IMAGE_PROMPT_GENERATION`](/reference/env-configuration#enable_image_prompt_generation)）。
 
@@ -109,7 +109,7 @@ Open WebUI 会在后台发起小型模型调用，与用户正在等待的回答
 
 ## 更改提示词 {#changing-the-prompts}
 
-大多数任务的提示词位于**生成**下，默认均为空，即使用内置提示词。检索和网页搜索共享一个**查询生成提示词**；**图片提示词生成提示词**位于“生成”下，而其开关位于“图片”标签页；**上下文压缩提示词**位于**聊天**下。[环境配置参考的“任务”部分](/reference/env-configuration#tasks)包含每个内置提示词的完整文本及其接受的占位符。
+大多数任务的提示词位于**生成**下，默认均为空，即使用内置提示词。检索和联网搜索共享一个**查询生成提示词**；**图片提示词生成提示词**位于“生成”下，而其开关位于“图片”标签页；**上下文压缩提示词**位于**聊天**下。[环境配置参考的“任务”部分](/reference/env-configuration#tasks)包含每个内置提示词的完整文本及其接受的占位符。
 
 保存在这些字段中的提示词会原样发送，只有字段为空时才使用内置提示词。升级 Open WebUI 不会改动已保存的提示词，因此，如果实例保存了自己的文本，或通过 `TITLE_GENERATION_PROMPT_TEMPLATE` 等匹配的环境变量设置了文本，即使内置提示词发生变化，也会继续发送该文本。
 

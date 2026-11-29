@@ -7,7 +7,7 @@ Open WebUI 直接在聊天界面中提供强大的代码执行功能，让你无
 
 ## 主要功能 {#key-features}
 
-- **代码解释器能力**：让模型能够在回复过程中自主编写并执行 Python 代码。在 Native（Agentic）模式（唯一支持的工具调用模式）下，此功能通过 `execute_code` 工具运行。旧的基于 XML 的机制本身也是不受支持的遗留方案，因此新部署应使用 Native 模式。
+- **代码解释器能力**：让模型能够在回复过程中自主编写并执行 Python 代码。在原生（Agentic）模式（唯一支持的工具调用模式）下，此功能通过 `execute_code` 工具运行。旧的基于 XML 的机制本身也是不受支持的遗留方案，因此新部署应使用原生模式。
 
 - **Python 代码执行**：通过 Pyodide 在浏览器中运行 Python，或通过 Jupyter 在服务器上运行 Python，无需配置即可完成自包含任务。两者都是**遗留**引擎：对于实际 Python 工作负载（任意软件包、完整性能、Shell 访问），请使用 **Open Terminal**。
 
@@ -36,7 +36,7 @@ Pyodide 是**遗留**代码执行引擎。它是聊天内代码解释器内置�
 Pyodide 通过 WebAssembly 在浏览器中运行 Python。它采用沙箱机制，可安全用于多用户环境，但存在一些限制：
 
 - **持久文件存储**：`/mnt/uploads/` 处的虚拟文件系统由 IndexedDB（IDBFS）提供支持。文件可在同一会话中的多次代码执行之间保留，但**要在页面重新加载后仍然保留，需要设置 [`ENABLE_PYODIDE_FILE_PERSISTENCE=true`](/reference/env-configuration#enable_pyodide_file_persistence)**（默认关闭）。关闭时，Pyodide 在采用不透明源的沙箱化 iframe 中运行，文件系统不会在重新加载后保留。
-- **内置文件浏览器**：启用代码解释器后，聊天的[标签页](/features/chat-conversations/chat-features/#tabs-side-panel)中会出现**文件（Files）**标签页。无需终端即可浏览、预览、上传、下载和删除 Pyodide 文件系统中的文件。
+- **内置文件浏览器**：启用代码解释器后，聊天的[标签页](/features/chat-conversations/chat-features/#tabs-side-panel)中会出现**文件（Files）** 标签页。无需终端即可浏览、预览、上传、下载和删除 Pyodide 文件系统中的文件。
 - **用户文件访问**：附加到消息的文件会在代码执行前自动放入 `/mnt/uploads/`，因此模型（和你的代码）可以直接读取它们。
 - **库支持有限**：只有部分 Python 软件包可用。依赖 C 扩展或系统调用的库可能无法工作。
 - **无 Shell 访问**：无法运行 Shell 命令、安装软件包或与操作系统交互。
@@ -78,7 +78,7 @@ Jupyter 提供完整的 Python 环境，几乎可以处理任何任务：创建�
 - **完整 Shell 访问**：模型可以安装软件包、使用任意语言运行脚本，以及使用 ffmpeg、git、curl 等系统工具。
 - **容器隔离**：在自己的 Docker 容器中运行，与 Open WebUI 和其他服务分离。
 - **丰富的预装工具集**：Docker 镜像随附 Python 3.12、数据科学库、构建工具、网络实用程序等。
-- **内置文件浏览器**：直接在**文件（Files）**标签页中浏览、预览、创建、删除、上传和下载文件。
+- **内置文件浏览器**：直接在**文件（Files）** 标签页中浏览、预览、创建、删除、上传和下载文件。
 - **内置多用户模式**：单个容器可以服务多位用户，为每位用户提供独立的 Linux 账户和主目录（适合小型受信任团队，但不是用户之间的安全边界）。
 
 完整文档请参阅 [Open Terminal 集成指南](/features/open-terminal)。

@@ -179,7 +179,7 @@ if isinstance(result, tuple) and len(result) == 2 and isinstance(result[0], HTML
 
 ## Iframe 高度与自动调整大小 {#iframe-height-and-auto-sizing}
 
-富 UI 嵌入内容在沙盒化的 iframe 中渲染。iframe 需要知道其内容的高度，才能在不出现滚动条的情况下显示内容。有两种机制可以实现这一点：
+富 UI 嵌入内容在沙箱化的 iframe 中渲染。iframe 需要知道其内容的高度，才能在不出现滚动条的情况下显示内容。有两种机制可以实现这一点：
 
 ### postMessage 高度报告（推荐） {#postmessage-height-reporting-recommended}
 
@@ -203,9 +203,9 @@ if isinstance(result, tuple) and len(result) == 2 and isinstance(result[0], HTML
 
 当 `allowSameOrigin` **开启**（通过用户设置 `iframeSandboxAllowSameOrigin`）时，父页面可以直接测量 iframe 的内容高度并自动调整其大小，无需在 HTML 中添加脚本。但这会带来安全方面的权衡（见下文）。
 
-## 沙盒与安全 {#sandbox-and-security}
+## 沙箱与安全 {#sandbox-and-security}
 
-嵌入的 iframe 在[沙盒](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe#sandbox)中运行。`allow-scripts` 和 `allow-downloads` 始终开启。对于工具调用结果、分组详情块内的嵌入内容以及附加到助手消息的嵌入内容，`allow-popups` 会开启；但从“嵌入内容”面板中的引用打开的嵌入内容不会开启该权限。
+嵌入的 iframe 在[沙箱](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe#sandbox)中运行。`allow-scripts` 和 `allow-downloads` 始终开启。对于工具调用结果、分组详情块内的嵌入内容以及附加到助手消息的嵌入内容，`allow-popups` 会开启；但从“嵌入内容”面板中的引用打开的嵌入内容不会开启该权限。
 
 用户还可以在**设置 → 界面**中切换另外两个标志：
 
@@ -214,7 +214,7 @@ if isinstance(result, tuple) and len(result) == 2 and isinstance(result[0], HTML
 | iframe Sandbox Allow Same Origin | 关闭 | 允许 iframe 访问父页面上下文 |
 | iframe Sandbox Allow Forms | 关闭 | 允许在嵌入内容中提交表单 |
 
-这些开关有两点注意事项。附加到助手消息的嵌入内容无论设置如何都始终允许表单；从引用打开的嵌入内容则完全忽略这两个开关，因此其沙盒仅包含 `allow-scripts allow-downloads`。
+这些开关有两点注意事项。附加到助手消息的嵌入内容无论设置如何都始终允许表单；从引用打开的嵌入内容则完全忽略这两个开关，因此其沙箱仅包含 `allow-scripts allow-downloads`。
 
 ### allowSameOrigin {#allowsameorigin}
 
@@ -234,15 +234,15 @@ if isinstance(result, tuple) and len(result) == 2 and isinstance(result[0], HTML
 
 用户可以在**设置 → 界面 → iframe Sandbox Allow Same Origin**中切换此设置。
 
-:::caution 沙盒设置的实际影响
-当 `allowSameOrigin` **关闭**（默认）时，富 UI iframe 受到严格的沙盒限制。这意味着：
-- **从嵌入内容内部下载**会很困难或无法实现，尤其是在 iOS 上，沙盒化的 iframe 完全无法触发文件下载
+:::caution 沙箱设置的实际影响
+当 `allowSameOrigin` **关闭**（默认）时，富 UI iframe 受到严格的沙箱限制。这意味着：
+- **从嵌入内容内部下载**会很困难或无法实现，尤其是在 iOS 上，沙箱化的 iframe 完全无法触发文件下载
 - **嵌入内容中的 JavaScript 无法与 Open WebUI 本身交互**：iframe 无法访问父页面的 DOM、Cookie、localStorage 或任何 Open WebUI API
 - **跨框架通信**仅限于 `postMessage`。不过，[提示词提交](#prompt-submission)支持跨源，并会显示用户确认对话框
 
 如果富 UI 嵌入内容需要触发下载、与 Open WebUI 前端交互，或执行影响父页面的 JavaScript，则**必须启用同源 iframe 访问**。请在**设置 → 界面 → iframe Sandbox Allow Same Origin**中启用。
 
-对于需要完整页面访问权限的临时交互，也可以考虑使用 [`execute` 事件](/features/extensibility/plugin/development/events#execute-works-with-both-__event_call__-and-__event_emitter__)，它会在主页面上下文中运行，不受沙盒限制。
+对于需要完整页面访问权限的临时交互，也可以考虑使用 [`execute` 事件](/features/extensibility/plugin/development/events#execute-works-with-both-__event_call__-and-__event_emitter__)，它会在主页面上下文中运行，不受沙箱限制。
 :::
 
 :::tip 社区展示：使用同源访问的流式富 UI
@@ -318,12 +318,12 @@ iframe 可以在加载后向父页面请求数据载荷：
 ```
 
 :::warning 需要 `allowSameOrigin`，否则 `window.args` 会静默地为 `undefined`
-参数由父页面通过 `iframe.contentWindow.args = ...` 注入，除非 iframe 沙盒带有 `allow-same-origin`，否则浏览器会根据同源策略阻止此操作。该权限由每位用户的**设置 → 界面 → “iframe Sandbox Allow Same Origin”**开关控制，且**默认关闭**。如果 `window.args` 为 undefined，而你没有更改此设置，原因就是该设置已关闭：请将其开启并重新加载。有关安全方面的权衡，请参阅上文的 [allowSameOrigin](#allowsameorigin)。
+参数由父页面通过 `iframe.contentWindow.args = ...` 注入，除非 iframe 沙箱带有 `allow-same-origin`，否则浏览器会根据同源策略阻止此操作。该权限由每位用户的**设置 → 界面 → “iframe Sandbox Allow Same Origin”** 开关控制，且**默认关闭**。如果 `window.args` 为 undefined，而你没有更改此设置，原因就是该设置已关闭：请将其开启并重新加载。有关安全方面的权衡，请参阅上文的 [allowSameOrigin](#allowsameorigin)。
 :::
 
 :::note `window.args` 在何处设置、在何处不设置
 - **工具方法返回 `HTMLResponse` 或 `(HTMLResponse, context)` 元组**：在“View Result from...”工具调用指示器处内联渲染。`window.args` 会被注入（须满足上述 `allowSameOrigin` 要求）。
-- **`__event_emitter__({"type": "embeds", "data": {"embeds": [...]}})`**：在消息上方渲染，此路径完全不会接入 `args`。无论沙盒设置如何，此处的 `window.args` 始终为 undefined。这是预期行为：embeds 事件路径没有关联的工具调用，因此没有可注入的参数。
+- **`__event_emitter__({"type": "embeds", "data": {"embeds": [...]}})`**：在消息上方渲染，此路径完全不会接入 `args`。无论沙箱设置如何，此处的 `window.args` 始终为 undefined。这是预期行为：embeds 事件路径没有关联的工具调用，因此没有可注入的参数。
 - **操作嵌入内容**：由用户而非模型触发，因此没有模型提供的参数可注入。
 
 如果需要向通过任一不支持的路径渲染的嵌入内容传递动态数据，请改用上述[载荷请求](#payload-requests)模式。
@@ -394,10 +394,10 @@ iframe 可以使用简单的 ping/pong 模式测试与父窗口的连通性：
 
 | | 富 UI 嵌入 | `execute` 事件 |
 |---|---|---|
-| **运行位置** | 沙盒化的 iframe | 主页面上下文（无沙盒） |
+| **运行位置** | 沙箱化的 iframe | 主页面上下文（无沙箱） |
 | **持久性** | 持久保存于聊天历史中 | 临时存在，重新加载或导航后消失 |
 | **页面访问** | 默认与父页面隔离 | 完全访问（DOM、Cookie、localStorage） |
-| **表单** | 需要启用 `allowForms` 设置 | 始终可用（无沙盒） |
+| **表单** | 需要启用 `allowForms` 设置 | 始终可用（无沙箱） |
 | **最适用场景** | 持久化视觉内容、仪表板、图表 | 临时交互、副作用、下载、DOM 操作 |
 
 对于希望保留在对话中的持久化视觉内容，请使用富 UI 嵌入。对于自定义对话框、触发下载或读取页面状态等临时交互，请使用 `execute`。

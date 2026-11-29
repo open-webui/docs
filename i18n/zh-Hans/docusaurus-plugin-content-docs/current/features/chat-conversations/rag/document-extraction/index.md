@@ -25,7 +25,7 @@ Open WebUI 提供强大的文档提取能力，可在 RAG（检索增强生成�
 
 ### 临时聊天中的文档附件 {#document-attachments-in-temporary-chats}
 
-在**临时聊天（Temporary Chat）**中附加本地文档时，浏览器会提取其文本，而不会将原文件作为 Open WebUI 文件上传。发送消息时，提取的文本会作为聊天请求的一部分发送到 Open WebUI 后端。
+在**临时聊天（Temporary Chat）** 中附加本地文档时，浏览器会提取其文本，而不会将原文件作为 Open WebUI 文件上传。发送消息时，提取的文本会作为聊天请求的一部分发送到 Open WebUI 后端。
 
 浏览器在此步骤中使用内置解析器。PDF 提取会读取文本层而不执行 OCR，并用空格连接文本项，因此扫描页面可能无法生成任何文本，表格布局也可能丢失。DOCX 提取会返回纯文本。如果需要使用服务器配置的提取引擎，请使用标准聊天。
 
@@ -39,7 +39,7 @@ Open WebUI 提供强大的文档提取能力，可在 RAG（检索增强生成�
 
 ## PDF 加载器模式 {#pdf-loader-mode}
 
-使用默认**内容提取引擎（Content Extraction Engine）**时，**设置（Settings）** > **文档（Documents）**（管理员区域）中的 **PDF 加载器模式（PDF Loader Mode）**或 [`PDF_LOADER_MODE`](/reference/env-configuration#pdf_loader_mode) 决定 PDF 页面在分块前如何转换为文本。其他引擎会忽略此设置。
+使用默认**内容提取引擎（Content Extraction Engine）** 时，**设置（Settings）** > **文档（Documents）**（管理员区域）中的 **PDF 加载器模式（PDF Loader Mode）** 或 [`PDF_LOADER_MODE`](/reference/env-configuration#pdf_loader_mode) 决定 PDF 页面在分块前如何转换为文本。其他引擎会忽略此设置。
 
 | | **页面（Page，默认）** | **单文档（Single）** |
 | --- | --- | --- |
@@ -47,11 +47,11 @@ Open WebUI 提供强大的文档提取能力，可在 RAG（检索增强生成�
 | 分块 | 绝不跨越分页边界 | 可以跨越分页边界 |
 | 引用 | 显示 `(page N)`，并在 PDF 中打开对应页面 | 不显示页码 |
 
-当句子或表格经常延续到下一页，并且引用中可以不包含页码时，请选择**单文档（Single）**。该模式在文件提取时生效。知识库中已有的文件只有在同一设置页面执行**重建知识与记忆向量索引（Reindex Knowledge and Memory Vectors）**后才会改变，该操作会重新提取这些文件。
+当句子或表格经常延续到下一页，并且引用中可以不包含页码时，请选择**单文档（Single）**。该模式在文件提取时生效。知识库中已有的文件只有在同一设置页面执行**重建知识与记忆向量索引（Reindex Knowledge and Memory Vectors）** 后才会改变，该操作会重新提取这些文件。
 
 ## ODT、MSG 和 PowerPoint 的依赖项 {#dependencies-for-odt-msg-and-powerpoint}
 
-当默认**内容提取引擎（Content Extraction Engine）**在非精简安装中运行时，这些格式使用以下解析器。
+当默认**内容提取引擎（Content Extraction Engine）** 在非精简安装中运行时，这些格式使用以下解析器。
 
 | 格式 | 提取依赖项 |
 | --- | --- |
@@ -61,13 +61,13 @@ Open WebUI 提供强大的文档提取能力，可在 RAG（检索增强生成�
 
 PowerPoint 回退发生在加载器选择阶段。如果 `unstructured` 导入成功，但之后解析失败，该错误不会触发回退。
 
-**允许的文件扩展名（Allowed File Extensions）**控制接受哪些上传文件进行处理。对于 RAG 索引，所选提取器还必须能够读取该文件。预览支持则取决于文件查看器。
+**允许的文件扩展名（Allowed File Extensions）** 控制接受哪些上传文件进行处理。对于 RAG 索引，所选提取器还必须能够读取该文件。预览支持则取决于文件查看器。
 
 ## 没有专用加载器的文件 {#files-without-a-dedicated-loader}
 
-使用默认**内容提取引擎（Content Extraction Engine）**时，如果文件扩展名没有专用加载器，系统会将其作为纯文本读取。源代码和配置文件（例如 `.py`、`.js`、`.ts`、`.go`、`.sql`、`.json`、`.yaml` 或 `.toml`）可通过这种方式用于 RAG。没有加载器的二进制格式（例如 `.ods` 或 `.odp`）也会以同样方式读取，但会生成无法阅读的文本而不是报错，因此检索会返回其中的噪声。在精简镜像中，此类文件会改为报错：`This file type requires an external document extractor in slim. Configure one that supports it.`
+使用默认**内容提取引擎（Content Extraction Engine）** 时，如果文件扩展名没有专用加载器，系统会将其作为纯文本读取。源代码和配置文件（例如 `.py`、`.js`、`.ts`、`.go`、`.sql`、`.json`、`.yaml` 或 `.toml`）可通过这种方式用于 RAG。没有加载器的二进制格式（例如 `.ods` 或 `.odp`）也会以同样方式读取，但会生成无法阅读的文本而不是报错，因此检索会返回其中的噪声。在精简镜像中，此类文件会改为报错：`This file type requires an external document extractor in slim. Configure one that supports it.`
 
-如果只接受已知能良好提取的格式，请在**设置（Settings）** > **文档（Documents）**（管理员区域）的**允许的文件扩展名（Allowed File Extensions）**中列出这些格式，不带前导点；也可以在 [`RAG_ALLOWED_FILE_EXTENSIONS`](/reference/env-configuration#rag_allowed_file_extensions) 中配置。此后，使用任何其他扩展名的上传都会失败，并显示 `File type <extension> is not allowed`。
+如果只接受已知能良好提取的格式，请在**设置（Settings）** > **文档（Documents）**（管理员区域）的**允许的文件扩展名（Allowed File Extensions）** 中列出这些格式，不带前导点；也可以在 [`RAG_ALLOWED_FILE_EXTENSIONS`](/reference/env-configuration#rag_allowed_file_extensions) 中配置。此后，使用任何其他扩展名的上传都会失败，并显示 `File type <extension> is not allowed`。
 
 ## 可用的提取方法 {#available-extraction-methods}
 

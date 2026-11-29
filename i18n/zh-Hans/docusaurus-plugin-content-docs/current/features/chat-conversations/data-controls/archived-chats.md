@@ -47,12 +47,12 @@ Open WebUI 允许你归档对话，在保留对话以供日后查阅的同时，
 
 **问：可以在已归档聊天中搜索内容吗？**
 
-**答：**可以。归档仪表板本身按聊天标题搜索。当你添加 `archived:true` 筛选条件时，搜索窗口（`Cmd+K` / `Ctrl+K`）和聊天输入框 **+** 菜单中的**引用聊天**选择器也会检索已归档聊天中的消息，例如 `archived:true quarterly report`。无需恢复聊天即可搜索其中的内容。请参阅[历史记录与搜索](/features/chat-conversations/chat-features/history-search#filter-prefixes)。
+**答：** 可以。归档仪表板本身按聊天标题搜索。当你添加 `archived:true` 筛选条件时，搜索窗口（`Cmd+K` / `Ctrl+K`）和聊天输入框 **+** 菜单中的**引用聊天**选择器也会检索已归档聊天中的消息，例如 `archived:true quarterly report`。无需恢复聊天即可搜索其中的内容。请参阅[历史记录与搜索](/features/chat-conversations/chat-features/history-search#filter-prefixes)。
 
 **问：可归档的聊天数量有限制吗？**
 
-**答：**没有硬性限制。可扩展性取决于你的数据库配置。
+**答：** 没有硬性限制。可扩展性取决于你的数据库配置。
 
 **问：已归档聊天仍占用存储空间吗？**
 
-**答：**是的。已归档聊天仍保留在你的数据库中。若要释放空间，必须将其永久删除。
+**答：** 是的。已归档聊天仍保留在你的数据库中。若要释放空间，必须将其永久删除。
