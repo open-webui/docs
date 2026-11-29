@@ -94,7 +94,7 @@ Note that if the `UserValves` class is defined, its instance has to be accessed 
 
 ### `__metadata__`
 
-A `dict` with wide ranging information about the chat, model, files, etc.
+A `dict` with wide ranging information about the chat, model, files, etc. Filters, Pipes and Tools receive it. Actions do not; they read `chat_id`, `session_id` and the message `id` from `body`.
 
 <details>
 <summary>Example</summary>
@@ -105,6 +105,9 @@ A `dict` with wide ranging information about the chat, model, files, etc.
   "chat_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
   "message_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
   "session_id": "xxxxxxxxxxxxxxxxxxxx",
+  "model_id": "my-model",
+  "client_ip": "203.0.113.7",
+  # the caller's IP address as the server saw it.
   "user_agent": "Mozilla/5.0 ...",
   # the caller's User-Agent header, or "" when absent.
   "internal": false,
@@ -116,14 +119,12 @@ A `dict` with wide ranging information about the chat, model, files, etc.
   # set when an automation started the turn.
   "folder_id": null,
   "filter_ids": [],
-  # filters selected for this request, on top of the model's own.
+  # toggleable filters switched on for this request. Only filters that are
+  # global or attached to the model can be switched on this way.
   "chat_variables": {},
   # variables stored on the chat itself, as opposed to the request-level "variables" below.
-  "user_prompt": "What is in this picture?",
-  # the user's most recent message, captured before any source citation wrap.
-  # this is what the native tool call loop and Pipes should read.
-  "system_prompt": "You are a helpful assistant.",
-  # the chat's system message, captured at the same point.
+  "base_user_prompt": "What is in this picture?",
+  # the text of the user's most recent message, captured before any source citation wrap.
   "sources": [],
   # resolved sources for this turn (e.g. file context).
   # Empty when no sources are attached.
@@ -188,12 +189,14 @@ async def inlet(self, body: dict, __metadata__: dict = None) -> dict:
 
 When sources are attached, the chat-completions middleware wraps the user's most recent message with the default citation template. The wrap happens before a Pipe or `pipe()` call sees the body. It only fires when sources are attached. A Pipe that reads `body["messages"][-1]["content"]` directly will see the wrapped form.
 
-`__metadata__["user_prompt"]` holds the user's message before the wrap fires. Native tool call loops and Pipes both read from it, so it's safe whether sources are attached or not. Use it for any Pipe that hands the user's turn to a downstream model.
+`__metadata__["base_user_prompt"]` holds the text of the user's message before the wrap fires, so it's safe whether sources are attached or not. Use it for any Pipe that hands the user's turn to a downstream model. There is no matching key for the system prompt; read the system message from `body["messages"]`.
 
 ```python
 async def pipe(self, body: dict, __metadata__: dict, __user__: dict) -> str:
-    user_prompt = __metadata__.get("user_prompt") or ""
-    system_prompt = __metadata__.get("system_prompt")
+    user_prompt = __metadata__.get("base_user_prompt") or ""
+    system_prompt = next(
+        (m["content"] for m in body["messages"] if m["role"] == "system"), None
+    )
 
     messages = []
     if system_prompt:
@@ -208,7 +211,7 @@ If your Pipe runs through a path that skips the standard preprocessing (direct A
 
 ### `__model__`
 
-A `dict` with information about the model.
+A `dict` with information about the model. Filters, Actions and Tools receive it. Pipes do not; a Pipe reads the model id from `body["model"]`.
 
 <details>
 <summary>Example</summary>
@@ -290,9 +293,9 @@ See the `body["messages"]` value above.
 
 The `str` of the `chat_id`, representing the unique identifier of the current chat/conversation.
 
-Pipes, Tools and a Filter's `inlet()` and `request()` receive it for invocations that originate from a chat context. A Pipe also receives it on internal task calls (title generation, query generation, tag generation, etc.) when its model is the [task model](/features/administration/task-models). Filters do not run on internal task calls at all.
+Pipes, Tools and a Filter's `inlet()`, `request()` and `stream()` receive it for invocations that originate from a chat context. A Pipe also receives it on internal task calls (title generation, query generation, tag generation, etc.) when its model is the [task model](/features/administration/task-models). Filters do not run on internal task calls at all.
 
-A Filter's `stream()` and `outlet()` do not get it, and neither do Actions. Read `body["chat_id"]` there instead.
+A Filter's `outlet()` does not get it, and neither do Actions. Read `body["chat_id"]` there instead.
 
 This allows stateful functions/pipes/manifolds to maintain per-chat state without fragmentation.
 
@@ -300,7 +303,7 @@ See also `__metadata__["chat_id"]` for accessing the same value via the metadata
 
 ### `__session_id__`
 
-The `str` of the `session_id`.
+The `str` of the `session_id`. Only Pipes receive it. Filters read `__metadata__["session_id"]` and Actions read `body["session_id"]`.
 
 See the `__metadata__["session_id"]` value above.
 
@@ -446,7 +449,7 @@ The dict is assembled by `get_tools()` in [tools.py](https://github.com/open-web
 
 ### `__oauth_token__`
 
-A `dict` with the signed-in user's OAuth token data (`access_token` and the rest of what the provider returned, refreshed when it has expired), or `None` when the user did not sign in through OAuth or no session token is stored. Pipes, Tools and a Filter's `inlet()` and `request()` receive it. The token comes from the browser's OAuth session cookie, and falls back to the user's most recent stored OAuth session for automations and API calls made without one.
+A `dict` with the signed-in user's OAuth token data (`access_token` and the rest of what the provider returned, refreshed when it has expired), or `None` when the user did not sign in through OAuth or no session token is stored. Pipes, Tools and a Filter's `inlet()`, `request()` and `stream()` receive it. The token comes from the browser's OAuth session cookie, and falls back to the user's most recent stored OAuth session for automations and API calls made without one.
 
 ### `__id__`
 
@@ -454,8 +457,8 @@ The `str` id of the plugin itself: the tool id for Tools, the filter id for Filt
 
 ### `__body__`
 
-Filters only. `stream()` receives each chunk as `event` rather than `body`, so `__body__` carries the request body the turn was started with, as it stands after the `inlet()` filters ran.
+Filters only. `stream()` receives each chunk as `event` rather than `body`, so `__body__` carries the payload sent to the model for the call being streamed, as it stands after the `request()` filters ran. Each call of a tool loop has its own. It is passed only when the reply streams to the web interface; a direct API call that streams does not get it.
 
 ### `__features__`
 
-Tools only. The `features` dict from the request (`web_search`, `image_generation`, `code_interpreter` and any other toggles the client sent), taken from the body after the `inlet()` filters ran, so a Tool can see which toggles the user switched on.
+Tools, and a Filter's `request()` on the first call of a turn. The `features` dict from the request (`web_search`, `image_generation`, `code_interpreter` and any other toggles the client sent), taken from the body after the `inlet()` filters ran, so a Tool can see which toggles the user switched on.
