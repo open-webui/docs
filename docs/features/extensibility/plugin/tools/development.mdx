@@ -14,9 +14,11 @@ title: "Development"
 Toolkits are defined in a single Python file, with a top level docstring with metadata and a `Tools` class.
 
 :::warning Define tool methods with `async def`
-Open WebUI runs a tool method that is not `async def` directly on its event loop. While it runs, that Open WebUI worker serves no other request, so a slow or blocking tool stalls the chats of every user on the worker. A sync tool that calls Open WebUI's own HTTP API with `requests` can end up waiting on the worker it blocks, and the call hangs until the request times out. A blocking call inside an `async def` method stalls the worker the same way.
+Every public method of the `Tools` class is a tool, and each one must be defined with `async def`. Saving a toolkit with a plain `def` tool method fails with an error that names it, and a toolkit saved earlier with one is switched off the next time a chat or its valves load it. Helpers whose names start with an underscore are not tools and can stay plain `def`.
 
-- Define tool methods with `async def`, and use an async HTTP client such as `httpx.AsyncClient` or `aiohttp` instead of `requests`. Both ship with Open WebUI.
+A blocking call inside an `async def` method still runs on Open WebUI's event loop. While it runs, that worker serves no other request, so the chats of every user on it stall. A tool that calls Open WebUI's own HTTP API with `requests` can end up waiting on the worker it blocks, and the call hangs until the request times out.
+
+- Use an async HTTP client such as `httpx.AsyncClient` or `aiohttp` instead of `requests`. Both ship with Open WebUI.
 - Run blocking work you cannot avoid in a worker thread with `await anyio.to_thread.run_sync(...)`.
 - To read or change Open WebUI data, call the internal models, such as `from open_webui.models.chats import Chats`, instead of Open WebUI's HTTP API.
 

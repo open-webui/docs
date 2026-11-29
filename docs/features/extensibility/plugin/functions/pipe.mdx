@@ -11,8 +11,8 @@ title: "Pipe Function"
 
 Welcome to this guide on creating **Pipes** in Open WebUI! Think of Pipes as a way to **adding** a new model to Open WebUI. In this document, we'll break down what a Pipe is, how it works, and how you can create your own to add custom logic and processing to your Open WebUI models. We'll use clear metaphors and go through every detail to ensure you have a comprehensive understanding.
 
-:::warning Use Async Functions for Future Compatibility
-Pipe functions should generally be defined as `async` to ensure compatibility with future Open WebUI versions. The backend is progressively moving toward fully async execution, and synchronous functions may block execution or cause issues in future releases. When in doubt, make your `pipe` function async.
+:::warning Define `pipe` and `pipes` with `async def`
+Saving a Pipe whose `pipe` or `pipes` method is a plain `def` fails with an error that names the method, and a Pipe saved earlier with one is switched off the next time it loads. A `pipes` that only returns a fixed list still needs `async def`.
 :::
 
 ## Introduction to Pipes
@@ -109,7 +109,7 @@ class Pipe:
     def __init__(self):
         self.valves = self.Valves()
 
-    def pipes(self):
+    async def pipes(self):
         return [
             {"id": "model_id_1", "name": "model_1"},
             {"id": "model_id_2", "name": "model_2"},
