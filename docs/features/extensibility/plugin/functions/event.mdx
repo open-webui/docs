@@ -227,6 +227,50 @@ Registering routes and calling admin endpoints from a function is powerful and e
 
 ---
 
+## Posting to a User's Inbox
+
+A function can add an entry to a user's [inbox](/features/chat-conversations/chat-features/notifications#inbox), the bell at the top of the sidebar, with the `system.announcement` type. The entry reads **Announcement** with your message under it, line breaks kept. Clicking it marks it read and opens nothing.
+
+This example tells every admin when someone signs up:
+
+```python
+from open_webui.internal.db import get_async_db
+from open_webui.models.notifications import emit_changes, insert_notifications
+from open_webui.models.users import Users
+
+
+class Event:
+    async def event(self, event: dict, __event_name__: str = None, **kwargs):
+        if __event_name__ != "auth.signup":
+            return
+
+        new_user = event.get("actor") or {}
+        admins = (await Users.get_users(filter={"roles": ["admin"]}))["users"]
+
+        async with get_async_db() as db:
+            notified = await insert_notifications(
+                recipients={admin.id: "system.announcement" for admin in admins},
+                event_key=f"signup:{event['id']}",
+                data={"message": f"{new_user.get('email')} signed up and is waiting for approval."},
+                db=db,
+            )
+            await db.commit()
+
+        await emit_changes(notified)
+```
+
+- `recipients` maps each user ID to `system.announcement`. Only accounts with the `user` or `admin` role receive it, so `pending` accounts are skipped.
+- `event_key` names the occurrence, up to 512 characters. Each user gets one entry per key, so inserting the same key again adds nothing. A key built from the event's `id`, as here, keeps a repeated delivery from posting twice.
+- `data` holds only `message`, from 1 to 2,000 characters. Any other key is rejected.
+- `actor_id` is optional. With a user ID, the entry shows that user's profile image; without it, a bell.
+- An announcement cannot point at a chat, channel or other item. Passing `resource_type`, `resource_id`, `object_type` or `object_id` raises an error.
+- `insert_notifications` does not commit, so call `await db.commit()` yourself. It returns the IDs of the users who got a new entry.
+- `emit_changes` tells those users' open tabs to refresh their inbox. Without it the entry appears the next time the inbox loads.
+
+When an admin turns the inbox off, `insert_notifications` adds nothing and returns an empty set. These helpers are internal to Open WebUI and can change between releases, see [Footguns](/features/extensibility/plugin/development/under-the-hood#footguns).
+
+---
+
 ## Configuration with Valves
 
 Like other functions, Event functions support [Valves](/features/extensibility/plugin/development/valves) for admin-configurable settings. They do not get `UserValves`, since `event()` is called without a user. Put your endpoints, allowlists, schedules, API keys, and toggles in `Valves` so the behavior is configured from **Admin Panel > Functions >**, not hard-coded.
