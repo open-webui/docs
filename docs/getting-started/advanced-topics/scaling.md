@@ -87,7 +87,7 @@ WEBSOCKET_MANAGER=redis
 
 Keep [`ENABLE_WEBSOCKET_SUPPORT`](/reference/env-configuration#enable_websocket_support) at its default `true`.
 
-Open WebUI uses ordinary Redis commands, so a Redis-protocol server such as [**Valkey**](/tutorials/integrations/valkey) or **Dragonfly** works with the same settings. Neither is part of what Open WebUI tests. Use a recent release, and run Dragonfly standalone, since its cluster mode does not carry the pub/sub that live updates depend on.
+Open WebUI uses ordinary Redis commands, so a Redis-protocol server such as [**Valkey**](/tutorials/integrations/valkey) or [**Dragonfly**](/tutorials/integrations/dragonfly) works with the same settings. Neither is part of what Open WebUI tests. Use a recent release, and run Dragonfly standalone, since its cluster mode does not carry the pub/sub that live updates depend on.
 
 **Key things to know:**
 
