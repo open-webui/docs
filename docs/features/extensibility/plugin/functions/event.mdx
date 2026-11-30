@@ -77,7 +77,7 @@ Your `event()` handler is called for **every** system event. You decide what to 
 | Argument | Description |
 | :--- | :--- |
 | `event` | The event payload (a `dict`): what changed, plus an `actor` (the user who triggered it, when applicable). Sensitive fields are redacted before the payload reaches your function. |
-| `__event_name__` | The event's name, for example `auth.signup` or `chat.deleted`. Use this to filter. |
+| `__event_name__` | The event's name, for example `auth.signed_up` or `chat.deleted`. Use this to filter. |
 | `__event_id__` | A unique id for this specific event occurrence. |
 | `__event__` | The same event as a pydantic `Event` object rather than a dict, when you prefer attribute access. |
 | `__id__` | The id of your Event function. |
@@ -88,7 +88,7 @@ Your `event()` handler is called for **every** system event. You decide what to 
 
 ```python
 async def event(self, event: dict, __event_name__: str = None, **kwargs):
-    if __event_name__ == "auth.signup":
+    if __event_name__ == "auth.signed_up":
         await self.on_signup(event)
     elif __event_name__ == "system.startup.completed":
         await self.on_startup()
@@ -103,12 +103,12 @@ Open WebUI emits **170+ events** spanning every subsystem. Each name is namespac
 | Area | Example events |
 | :--- | :--- |
 | **System** | `system.startup.started`, `system.startup.completed`, `system.shutdown.started`, `system.shutdown.completed` |
-| **Auth** | `auth.signup`, `auth.login`, `auth.logout`, `auth.password_changed`, `auth.api_key.created`, `auth.sessions_revoked`, `auth.mfa.enrolled`, `auth.mfa.failed` |
+| **Auth** | `auth.signed_up`, `auth.logged_in`, `auth.logged_out`, `auth.password_changed`, `auth.api_key.created`, `auth.sessions_revoked`, `auth.mfa.enrolled`, `auth.mfa.failed` |
 | **Users & groups** | `user.created`, `user.deleted`, `user.role_updated`, `user.permissions_updated`, `group.member_added` |
-| **Chats & messages** | `chat.created`, `chat.deleted`, `chat.shared`, `chat.archived`, `chat.compacted`, `chat.finished`, `chat.failed`, `message.created`, `message.reaction_added` |
+| **Chats & messages** | `chat.created`, `chat.deleted`, `chat.shared`, `chat.archived`, `chat.compacted`, `chat.response_completed`, `chat.response_failed`, `message.created`, `message.reaction_added` |
 | **Models & prompts** | `model.created`, `model.updated`, `model.access_updated`, `model.available`, `model.unavailable`, `prompt.created` |
 | **Knowledge & files** | `knowledge.created`, `knowledge.file.added`, `knowledge.reindexed`, `file.uploaded`, `file.deleted` |
-| **Plugins** | `tool.created`, `function.enabled`, `function.enable_started`, `function.disable_started`, `function.valves_updated`, `tool.valves_updated`, `skill.created` |
+| **Plugins** | `tool.created`, `function.enabled`, `function.enabling`, `function.disabling`, `function.valves_updated`, `tool.valves_updated`, `skill.created` |
 | **Config** | `config.updated`, `config.models.updated`, `config.connections.updated`, `config.webhook.updated` |
 | **Other** | `channel.*`, `calendar.*`, `automation.*`, `memory.*`, `note.*`, `image.*`, `audio.*`, `terminal.*`, `feedback.*`, `notification.*` |
 
@@ -140,10 +140,10 @@ Startup and shutdown only cover the server's lifecycle. A function can also be t
 
 | Event | Fires when |
 | :--- | :--- |
-| `function.enable_started` | A function is about to be enabled |
-| `function.disable_started` | A function is about to be disabled |
+| `function.enabling` | A function is about to be enabled |
+| `function.disabling` | A function is about to be disabled |
 
-Both fire **before** the change is written, which is what the `_started` suffix marks. Inside the handler the function's previous state is still in effect, so `function.disable_started` is the last moment a function can tidy up while it is still active.
+Both fire **before** the change is written, which is what the `-ing` form of the name marks. Inside the handler the function's previous state is still in effect, so `function.disabling` is the last moment a function can tidy up while it is still active.
 
 Every active event function is told about every toggle, including toggles of other plugins, so check the subject before acting. The event's `subject` holds `{"type": "function", "id": ...}`, and `__id__` is your own function's ID:
 
@@ -151,21 +151,21 @@ Every active event function is told about every toggle, including toggles of oth
 async def event(self, event: dict, __event_name__: str = None, __id__: str = None, **kwargs):
     about_me = (event.get("subject") or {}).get("id") == __id__
 
-    if __event_name__ == "function.enable_started" and about_me:
+    if __event_name__ == "function.enabling" and about_me:
         # Register routes, open connections, apply Valves.
         ...
-    elif __event_name__ == "function.disable_started" and about_me:
+    elif __event_name__ == "function.disabling" and about_me:
         # Still active here: flush state, close connections, deregister.
         ...
 ```
 
 The event's `data` carries the function's `type` and `name` alongside it.
 
-A function is delivered its **own** `function.enable_started` even though it is not active yet at that point, which is the only case where an inactive function receives an event. Everything else still follows the usual rule that only active event functions are dispatched to.
+A function is delivered its **own** `function.enabling` even though it is not active yet at that point, which is the only case where an inactive function receives an event. Everything else still follows the usual rule that only active event functions are dispatched to.
 
 :::warning Enabling is not the same as starting up
 
-Toggling a function on does not replay `system.startup.completed`, and a server restart does not replay `function.enable_started`. A plugin that only sets itself up on startup will sit idle until the next restart after being enabled. If your setup has to run in both situations, handle both events, and make that setup safe to run twice, since nothing prevents an enable following a startup.
+Toggling a function on does not replay `system.startup.completed`, and a server restart does not replay `function.enabling`. A plugin that only sets itself up on startup will sit idle until the next restart after being enabled. If your setup has to run in both situations, handle both events, and make that setup safe to run twice, since nothing prevents an enable following a startup.
 
 :::
 
@@ -179,7 +179,7 @@ Open WebUI dispatches events **in-process on whichever instance handled the acti
 
 How often your `event()` runs depends on the event:
 
-- **Request-scoped events** (`auth.signup`, `chat.deleted`, `model.created`, …) fire on the **single** instance that handled that request. One signup, one handler call.
+- **Request-scoped events** (`auth.signed_up`, `chat.deleted`, `model.created`, …) fire on the **single** instance that handled that request. One signup, one handler call.
 - **Lifecycle events** (`system.startup.completed`, `system.shutdown.started`) fire on **every replica**, because every replica boots and shuts down independently. In a 4-replica deployment your startup handler runs **4 times**.
 - **Model list events** (`model.available`, `model.unavailable`) fire when a model appears in or disappears from the fetched model list. Each replica compares against its own previous fetch, so every replica that fetches the list reports the change. The first fetch after startup reports nothing.
 
@@ -207,7 +207,7 @@ class Event:
         if __event_name__ == "system.startup.completed":
             if run_once("startup-provision"):
                 await self.provision()          # runs on one replica only
-        elif __event_name__ == "auth.signup":
+        elif __event_name__ == "auth.signed_up":
             actor_id = (event.get("actor") or {}).get("id", "unknown")
             if run_once(f"signup-log:{actor_id}"):
                 await self.log_signup(event)     # logged once, even if delivered twice
@@ -222,7 +222,7 @@ This is the same pattern, and the same caveats (key choice, `ttl`, the in-tree `
 Because the handler receives `__app__` (the FastAPI application), an Event function can **register its own API routes** at startup and reach internal services. This unlocks patterns that previously needed an external service:
 
 - **Self-installing / self-configuring plugins.** On `system.startup.completed`, check whether a component is installed and configured, and if not, provision it by calling the admin endpoints, using values from your Valves. Admins configure everything from inside Open WebUI instead of fiddling with manual setup.
-- **Custom flows that span a request and an event.** For example, an **email-verification** flow: on `system.startup.completed` register a `/verify` endpoint; on `auth.signup` email the new user a tokenized link; when they click it and hit your endpoint, flip their role from `pending` to `user`. A complete activation flow with no external service, as one function.
+- **Custom flows that span a request and an event.** For example, an **email-verification** flow: on `system.startup.completed` register a `/verify` endpoint; on `auth.signed_up` email the new user a tokenized link; when they click it and hit your endpoint, flip their role from `pending` to `user`. A complete activation flow with no external service, as one function.
 - **Server-rendered pages, not just JSON.** A registered route can return HTML, JavaScript, CSS, or a whole bundled SPA (FastAPI `HTMLResponse` / `Response`), so a function can host its own consent page, status dashboard, approval screen, or installer UI at its own URL **without a frontend rebuild**. Example, a **versioned ToS gate**: hold new accounts as `pending`, serve the agreement at `/tos`, flip the role to `user` on acceptance, and store the accepted version in the user's settings so bumping the ToS re-gates everyone automatically. Note the boundary: this serves *your own page*, it does not inject into the Open WebUI chat UI itself, see [Serve a page or asset from a route](/features/extensibility/plugin/development/under-the-hood#3-serve-a-page-or-asset-from-a-route).
 
 :::warning
@@ -249,7 +249,7 @@ An Event function runs **after** the activity it reacts to (the user is already 
 
 ### Onboarding and provisioning
 
-Fire on `auth.signup` / `user.created` to shape a new user's first five minutes, and on `system.startup.completed` to provision the instance itself.
+Fire on `auth.signed_up` / `user.created` to shape a new user's first five minutes, and on `system.startup.completed` to provision the instance itself.
 
 - **Welcome chat.** Drop a pre-populated getting-started chat into the new user's sidebar, with an optional notification pointing at it.
 - **Auto-group assignment.** Add new users to default groups so they inherit the right models, channels, and permissions on day one.
