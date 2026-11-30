@@ -71,6 +71,10 @@ Arena models are now [router models](/features/administration/router-models). Th
 Terminal connections are now called machines. Your connections and their access grants carry over. API clients call `/api/v1/machines` instead of `/api/v1/terminals`, and `/api/v1/configs/machines` instead of `/api/v1/configs/terminal_servers`. The old paths are removed. The environment variables `TERMINAL_SERVER_CONNECTIONS`, `TERMINAL_PROXY_HEADERS` and `AIOHTTP_CLIENT_TIMEOUT_TERMINAL` still work as older names of [`MACHINE_CONNECTIONS`](/reference/env-configuration#machine_connections), `MACHINE_PROXY_HEADERS` and `AIOHTTP_CLIENT_TIMEOUT_MACHINE`.
 :::
 
+:::info Tools and functions must use async def
+Tool methods and function hooks written with plain `def` stop working. Such a tool or function is switched off the first time it fails to load, and saving one fails with an error naming the methods to change. Change them to `async def`, then switch it back on. See [Writing A Custom Toolkit](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit).
+:::
+
 :::info v0.13.5 moves chat messages to their own table
 The first start on v0.13.5 moves every chat's messages into the `chat_message` table, 100 chats at a time, and logs its progress. On a large instance this takes a while. If it is interrupted, the next start carries on with the chats that are left. Back up the database first, and update every instance that shares the database together.
 :::

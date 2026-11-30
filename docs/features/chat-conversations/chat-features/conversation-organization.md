@@ -41,12 +41,18 @@ Folders can be nested within other folders to create hierarchical organization:
 
 - **Create subfolder from menu**: Click the three-dot menu on any folder and select **"Create Folder"** to create a new subfolder directly inside it.
 - **Drag and drop**: Drag a folder onto another folder to make it a subfolder.
-- **Reorder**: Drag a folder just above or below another one to place it there, at that folder's level. The order is saved with your settings, so it is the same on every device, and folders you have not placed yet sort by name at the end. Shared folders stay sorted by name.
+- **Reorder**: Drag a folder just above or below another one to place it there, at that folder's level. This works while **Sort by** is **Manual**. The order is saved with your settings, so it is the same on every device, and folders you have not placed yet sort by name at the end. [Shared folders](#sharing-folders) sit among your own at the top level and can be reordered there too.
 - **Export**: the same three-dot menu on a folder also has **Export**, which downloads the folder's chats. It needs the [Allow Chat Export](/features/authentication-access/rbac/permissions#3-chat-permissions) permission. There is no move entry. Folders are re-parented by drag and drop only.
 - Folders can be expanded or collapsed to show/hide their contents.
 - Subfolder names must be unique within the same parent folder. If a duplicate name is entered, a number is automatically appended (e.g., "Notes 1").
 
 A chat in a child folder uses that folder's **System Prompt** and **Knowledge** settings. For example, if a parent folder has a handbook attached, attach the handbook to the child as well to make it available automatically in chats there.
+
+### Organizing the Folder List
+
+The **three-dot menu** on the Folders header shapes the list of top-level folders. **Owner** shows all folders, only yours or only those shared with you. **Machine** appears when some folders have a machine and narrows the list to one machine or to folders without one. **Group by** splits the list under collapsible headings per owner or per machine. **Sort by** orders the list manually or by name, last activity or **Created**.
+
+To keep related folders together, choose **New section** in the same menu and type a name. Drag a folder onto a section to put it there, or drop it beside a folder that is already in one. Drag a section by its heading to move it among your folders. A section's three-dot menu has **Rename** and **Delete**, and deleting a section puts its folders back in the main list. Sections are your own layout, so they show and drag only while **Group by** is **Default** and **Sort by** is **Manual**.
 
 ### Unread Badge
 
@@ -227,7 +233,7 @@ Only the folder's owner or an admin can change who a folder is shared with and i
 
 The **Add Access** picker lists only the people and groups the folder is not already shared with, so you cannot add the same person twice and the list shrinks as you go. To move someone between **Read** and **Write**, or to drop them entirely, use their row in the **Access List** instead.
 
-Shared folders appear in the recipient's sidebar. A few rules to know:
+Shared folders appear in the recipient's sidebar among their own folders, marked with a people icon whose tooltip names the owner. [Filter or group the list](#organizing-the-folder-list) by **Owner**. A few rules to know:
 
 - **Subfolders inherit the share.** Access granted on a folder cascades to everything nested inside it. When someone has inherited **Write** on a subfolder and a direct **Read** grant on it too, **Write** applies. The sharing mode applies per folder, so replying in a subfolder's chats needs **Allow replies** on that subfolder.
 - **Someone else's chat opens under their name.** In a folder set to **Clone only** it is read-only. With **Allow replies** on and **Write** access to the folder, it opens with the message input and you can write into it. Each message carries the name and profile picture of the person who sent it, both in the conversation and on the message nodes in the **Overview** tab.
