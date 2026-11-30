@@ -89,6 +89,8 @@ When a run creates a chat, its initial title is the automation's saved **Title**
 
 The automation editor has a **Machine** list and, once one is picked, a **Working Directory** field. The run uses that machine and starts in that folder. With the field empty it starts in the machine's default folder. The list appears when at least one machine is available to you, and a machine picked here replaces the one configured on the model.
 
+A run that posts into a folder on a shared machine uses the folder's [machine and working directory](/features/chat-conversations/chat-features/conversation-organization#default-machine-and-working-directory), whatever is picked here.
+
 Without a machine in the editor, a run uses the machine configured on its model. Set that in **Workspace > Models**: edit the model and pick the machine from the **Default machine** field. The list appears when at least one machine is available to you and the model's **Terminal** capability is on, which it is by default.
 
 :::info Terminal limits in automations
