@@ -156,7 +156,7 @@ From the Automations list, click an automation to open its dedicated editor page
 
 The page is the editor and has two tabs, **Overview** and **Run history**. **Overview** groups the settings into sections. Click any value to change it in place.
 
-- **Triggers** holds the schedules, the **Webhook** and **Expires**. Set **Expires** to a date and time after which the automation no longer runs, whatever its triggers, for example to watch something only until the end of a project. To run it again, clear **Expires** or move it later and click **Save**. If **Status** shows **Paused**, switch it back on.
+- **Triggers** holds the schedules, the **Webhook** and **Expires**. Set **Expires** to a date and time after which its schedules and webhook no longer start runs, for example to watch something only until the end of a project. **Run now** still runs it. To run it again, clear **Expires** or move it later and click **Save**. If **Status** shows **Paused**, switch it back on.
 - **Action** switches between **Prompt** and **Code** and holds the instructions or the program.
 - **Properties** holds **Status**, **Model**, **Destination** and **Machine**.
 - **Runtime** holds the next and last run, and for a code action the **Tools** the program may call and the **State** it keeps between runs.
@@ -216,7 +216,7 @@ To add one, open the automation, set **Webhook** to on and **Save**. The URL app
 
 - **Text for the run.** A [code action](#code-actions) reads the same values as its `event`. For a prompt action, put `{{name}}` placeholders in the instructions, for example `Summarize this alert: {{message}}`. A query parameter of the URL or a field of a JSON body with that name fills the placeholder. A `variables` object in the body works too, and bodies from services such as GitHub or Gitea are read as they are. Placeholders can carry defaults and types like in any [prompt](/features/workspace/prompts). A missing required value, a wrong type or a body that is not a JSON object is answered with `400` and no run starts.
 - **Allow GET.** `POST` works by default. Switch **Allow GET** on to also accept `GET`, for services that can only open a link. With it off, a `GET` call is answered with `405`.
-- **Limits.** Bodies over 64 KB are answered with `413`. An automation takes 30 calls per minute, and further calls get `429`. A paused automation answers `409`. A successful call answers `202`.
+- **Limits.** Bodies over 64 KB are answered with `413`. An automation takes 30 calls per minute, and further calls get `429`. A paused or expired automation answers `409`. A successful call answers `202`.
 
 :::warning Anyone with the URL can start the automation
 The URL is the credential, so share it only with the service that needs it. The call needs no sign-in, and whoever holds the URL starts a run under the creator's account and decides what text goes into the prompt. Only create webhooks for automations whose instructions are safe to run with untrusted text.
