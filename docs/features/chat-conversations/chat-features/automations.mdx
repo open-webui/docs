@@ -84,6 +84,8 @@ After creation, Open WebUI opens the dedicated automation editor page at `/autom
 
 For a model backed by an Ollama or OpenAI-compatible connection, runs use the model's **System Prompt** and **Advanced Params**. In **Instructions**, enter the task you want the model to perform. The automation editor has no **Model controls** picker. Runs use the model's [default options](/features/workspace/models#model-controls), including when you choose **Run now**.
 
+Tools ask for [approval](/features/extensibility/plugin/tools#tool-approval) the way they do when you chat in the run's chat yourself, by that chat's approval mode or else your default. Nobody is there to approve during a run, so a tool call that needs approval is refused and the run fails. For an automation that uses such tools, set the tools it needs to run without approval.
+
 A model's **Default Features** can turn on Web Search, Image Generation, or Video Generation for a run when the matching capability and instance setting are both enabled. The **Code Interpreter** switch in **Default Features** only applies to interactive chats.
 
 ### Chat titles
@@ -108,7 +110,7 @@ With a machine picked, the **Model** list also offers the agents that machine re
 
 A code action is a short Python program that runs on every trigger without a model. It suits jobs that mostly find nothing to report, such as watching a mailbox, a status page or a log every few minutes. A prompt action would ask the model every time. A code action asks it only when the program decides to, so quiet runs cost no tokens.
 
-To set one up, open **New Automation**, switch **Instructions** to **Code**, pick a **Model** (it answers the prompts the program sends), add a schedule and write the program. In an existing automation, set **Action** to **Code** and click **Edit**.
+To set one up, open **New Automation**, switch **Instructions** to **Code**, pick a **Model** (it answers the prompts the program sends), add a schedule and write the program. In an existing automation, set **Action** to **Code** in the **Action** section.
 
 Here are the values the program has ready to use.
 
@@ -152,13 +154,18 @@ With a machine picked, the program can use the machine's tools as `machine.<tool
 
 From the Automations list, click an automation to open its dedicated editor page.
 
-The page is the editor and has two tabs, **Overview** and **Run history**. **Overview** shows the name and, for a prompt action, the instructions at the top, followed by a **Properties** list with **Status**, **Action**, **Schedule**, **Webhook**, **Model**, **Destination**, **Machine** and **Next run**. Click any value to change it in place. A **Save** button appears in the header as soon as something differs from the saved automation. The **Status** switch pauses or resumes the automation straight away without **Save**.
+The page is the editor and has two tabs, **Overview** and **Run history**. **Overview** groups the settings into sections. Click any value to change it in place.
 
-The **Action** row switches between **Prompt** and **Code**. For **Code**, **Edit** next to it opens the code editor, and the list adds a **Tools** row with the tools the code may call and a **State** row with what the code keeps between runs. The **Schedule** row takes several schedules.
+- **Triggers** holds the schedules, the **Webhook** and **Expires**. Set **Expires** to a date and time after which the automation stops for good, whatever its triggers, for example to watch something only until the end of a project.
+- **Action** switches between **Prompt** and **Code** and holds the instructions or the program.
+- **Properties** holds **Status**, **Model**, **Destination** and **Machine**.
+- **Runtime** appears for a code action, with the **Tools** the program may call and the **State** it keeps between runs.
+
+Below them the page shows the next run, the number of runs and the last run. A **Save** button appears in the header as soon as something differs from the saved automation. The **Status** switch pauses or resumes the automation straight away without **Save**.
 
 The header also has **Run now**, **Copy link** and a **More** menu with **Duplicate** and **Delete**. **Duplicate** opens the new-automation form pre-filled with the same settings and "(Copy)" added to the name. Nothing is saved until you click **Create**.
 
-**Run history** lists the runs, newest first, each marked **Ran**, **Checked** or **Failed** with its time. **Ran** is a run that sent a prompt to the model, and clicking it opens its chat. **Checked** is a [code run](#code-actions) that sent no prompt, and clicking it shows what the code printed and returned. **Show more** at the end of the list loads earlier runs, and the **Sort** button switches between **Newest first** and **Oldest first**. The list ends with an **Automation created** entry that shows when the automation was made.
+**Run history** lists the runs, newest first, each marked **Ran**, **Checked** or **Failed** with its time. **Ran** is a run that sent a prompt to the model, and clicking it opens its chat. **Checked** is a [code run](#code-actions) that sent no prompt, and clicking it shows what the code printed and returned. Search the runs, filter them by **Succeeded** or **Failed** and switch the order with **Sort**. The list ends with an **Automation created** entry that shows when the automation was made.
 
 The **Destination** menu has a **Start each run in new chat** switch (**Start each run in new thread** for a channel), on by default. Switch it off and every run continues one ongoing chat or channel thread, so each run sees the earlier runs.
 
