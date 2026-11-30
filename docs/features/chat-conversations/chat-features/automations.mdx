@@ -84,7 +84,7 @@ After creation, Open WebUI opens the dedicated automation editor page at `/autom
 
 For a model backed by an Ollama or OpenAI-compatible connection, runs use the model's **System Prompt** and **Advanced Params**. In **Instructions**, enter the task you want the model to perform. The automation editor has no **Model controls** picker. Runs use the model's [default options](/features/workspace/models#model-controls), including when you choose **Run now**.
 
-Tools ask for [approval](/features/extensibility/plugin/tools#tool-approval) the way they do when you chat in the run's chat yourself, by that chat's approval mode or else your default. Nobody is there to approve during a run, so a tool call that needs approval is refused and the run fails. For an automation that uses such tools, set the tools it needs to run without approval.
+When [**Tool Permissions**](/features/extensibility/plugin/tools#tool-approval) is on, a run uses the mode of the chat it continues, else the mode you last picked in a chat, and **Auto** or **Full access** when you never picked one. Nobody is there to answer during a run, so a tool call that waits for approval is refused and the run fails. To let runs use such tools, pick **Full access** in a chat, which also makes it your mode for runs.
 
 A model's **Default Features** can turn on Web Search, Image Generation, or Video Generation for a run when the matching capability and instance setting are both enabled. The **Code Interpreter** switch in **Default Features** only applies to interactive chats.
 
@@ -156,16 +156,16 @@ From the Automations list, click an automation to open its dedicated editor page
 
 The page is the editor and has two tabs, **Overview** and **Run history**. **Overview** groups the settings into sections. Click any value to change it in place.
 
-- **Triggers** holds the schedules, the **Webhook** and **Expires**. Set **Expires** to a date and time after which the automation turns off and no longer runs, whatever its triggers, for example to watch something only until the end of a project. To use it again, clear **Expires** or move it later, then switch the automation back on.
+- **Triggers** holds the schedules, the **Webhook** and **Expires**. Set **Expires** to a date and time after which the automation no longer runs, whatever its triggers, for example to watch something only until the end of a project. To run it again, clear **Expires** or move it later and click **Save**. If **Status** shows **Paused**, switch it back on.
 - **Action** switches between **Prompt** and **Code** and holds the instructions or the program.
 - **Properties** holds **Status**, **Model**, **Destination** and **Machine**.
-- **Runtime** appears for a code action, with the **Tools** the program may call and the **State** it keeps between runs.
+- **Runtime** holds the next and last run, and for a code action the **Tools** the program may call and the **State** it keeps between runs.
 
-Below them the page shows the next run, the number of runs and the last run. A **Save** button appears in the header as soon as something differs from the saved automation. The **Status** switch pauses or resumes the automation straight away without **Save**.
+A **Save** button appears in the header as soon as something differs from the saved automation. The **Status** switch pauses or resumes the automation straight away without **Save**.
 
 The header also has **Run now**, **Copy link** and a **More** menu with **Duplicate** and **Delete**. **Duplicate** opens the new-automation form pre-filled with the same settings and "(Copy)" added to the name. Nothing is saved until you click **Create**.
 
-**Run history** lists the runs, newest first, each marked **Ran**, **Checked** or **Failed** with its time. **Ran** is a run that sent a prompt to the model, and clicking it opens its chat. **Checked** is a [code run](#code-actions) that sent no prompt, and clicking it shows what the code printed and returned. Search the runs, filter them by **Succeeded** or **Failed** and switch the order with **Sort**. The list ends with an **Automation created** entry that shows when the automation was made.
+**Run history** lists the runs, newest first, each marked **Ran**, **Checked** or **Failed** with its time. **Ran** is a run that sent a prompt to the model, and clicking it opens its chat. **Checked** is a [code run](#code-actions) that sent no prompt, and clicking it shows what the code printed and returned. Search the runs, filter them by **Succeeded** or **Failed** and switch the order with **Sort**. **Show more** loads older runs. An **Automation created** entry marks when the automation was made.
 
 The **Destination** menu has a **Start each run in new chat** switch (**Start each run in new thread** for a channel), on by default. Switch it off and every run continues one ongoing chat or channel thread, so each run sees the earlier runs.
 

@@ -438,7 +438,7 @@ Things to know about the chat_view_state table:
 | is_active       | Boolean       | NOT NULL, default=True  | Active/paused state |
 | last_run_at     | BigInteger    | nullable                | Last execution time |
 | next_run_at     | BigInteger    | nullable                | Next scheduled execution time |
-| expires_at      | BigInteger    | nullable                | Time after which the automation never runs again |
+| expires_at      | BigInteger    | nullable                | Time after which the automation stops running |
 | created_at      | BigInteger    | NOT NULL                | Creation timestamp |
 | updated_at      | BigInteger    | NOT NULL                | Last update timestamp |
 
