@@ -6655,7 +6655,7 @@ address. This is considered unsafe as not all OAuth providers will verify email 
 - Description: If enabled, updates the local user profile picture with the OAuth-provided picture on login.
 - Persistence: This environment variable is a `ConfigVar` variable.
 - Also a toggle: **Update Picture** in the **OAuth / OIDC** section of **Settings > Authentication** (admin section).
-- Every sign-in replaces the picture when it differs, including one the user set in their own settings. If the provider sends no picture, or Open WebUI cannot download it, the picture is reset to the default icon.
+- Every sign-in replaces the picture when it differs, including one the user set in their own settings. If the provider sends no picture, the picture is reset to the default icon. If Open WebUI cannot download or accept it, a new user gets the default icon and an existing user keeps their current picture.
 
 :::info
 
