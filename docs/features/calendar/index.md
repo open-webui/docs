@@ -169,7 +169,7 @@ The **Scheduled Tasks** calendar bridges the gap between automations and the cal
 
 ### Future runs
 
-For each active automation with an RRULE schedule, the calendar computes upcoming occurrences and renders them as virtual events in the requested date range, in your own time zone.
+For each schedule of an active automation, the calendar computes upcoming occurrences and renders them as virtual events in the requested date range, in your own time zone.
 
 ### Past runs
 

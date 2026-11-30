@@ -554,6 +554,17 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 - Description: Sets the minimum allowed interval in seconds between automation recurrences for non-admin users. When set, any automation schedule that recurs more frequently than this value will be rejected with a `400 Bad Request` error. One-time automations (`COUNT=1`) are exempt from this check. Admins bypass this limit.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
+:::tip Common values for AUTOMATION_MIN_INTERVAL
+
+| Value | Meaning |
+|-------|---------|
+| `60` | Minimum 1 minute between runs |
+| `300` | Minimum 5 minutes between runs |
+| `900` | Minimum 15 minutes between runs |
+| `3600` | Minimum 1 hour between runs |
+
+:::
+
 #### `AUTOMATION_MAX_CONCURRENT`
 
 - Type: `int`
@@ -575,16 +586,12 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 - Description: Lifetime of the short-lived auth token an automation uses to call back into Open WebUI while running headless (so a scheduled run can reach session-authenticated tools and terminals). Accepts duration strings like `30m`, `1h`, `24h`.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
-:::tip Common values for AUTOMATION_MIN_INTERVAL
+#### `AUTOMATION_CODE_TIMEOUT`
 
-| Value | Meaning |
-|-------|---------|
-| `60` | Minimum 1 minute between runs |
-| `300` | Minimum 5 minutes between runs |
-| `900` | Minimum 15 minutes between runs |
-| `3600` | Minimum 1 hour between runs |
-
-:::
+- Type: `int`
+- Default: `30`
+- Description: Maximum number of seconds a [code action](/features/chat-conversations/chat-features/automations#code-actions) may compute per run, not counting the time it waits on tools. Can also be set with **Automation Code Timeout** in **Admin Settings > General**, where an empty field keeps the current value.
+- Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_SUBAGENTS`
 
@@ -7645,7 +7652,7 @@ If you set both `OAUTH_AUDIENCE` and `OAUTH_AUTHORIZE_PARAMS` containing an `aud
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables or disables Automations access for non-admin users. When enabled, users can access `/automations` and manage their own scheduled automations.
+- Description: Enables or disables Automations access for non-admin users. When enabled, users can access `/automations` and manage their own automations.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 :::info

@@ -473,11 +473,11 @@ These are the **Builtin Tools** (the capability name shown in the Model Editor).
 | `create_tasks` | Create a structured task checklist for the current chat. Called once at the start of multi-step work to define all steps. |
 | `update_task` | Update the status of a single task by id (`pending`, `in_progress`, `completed`, `cancelled`). Called after finishing each step. |
 | **Automations** | *Requires per-model "Automations" category enabled (default: on) AND `ENABLE_AUTOMATIONS` enabled AND user has `features.automations` permission (admins always pass).* |
-| `create_automation` | Create a scheduled automation with a name, prompt, and RRULE schedule, optionally filed into a folder. Uses the current chat model. |
-| `update_automation` | Update an existing automation's name, prompt, schedule, folder, or model. |
-| `list_automations` | List the user's scheduled automations with status, schedule, and next runs. |
-| `toggle_automation` | Pause or resume a scheduled automation. |
-| `delete_automation` | Delete a scheduled automation and all its run history. |
+| `create_automation` | Create an [automation](/features/chat-conversations/chat-features/automations) from a name, an action (a prompt or a Python code action) and optional RRULE schedules, optionally filed into a folder. Uses the current chat model and machine. A code action runs once right away as a preview, and nothing is saved if that first run fails. |
+| `update_automation` | Update an existing automation's name, action, schedules or folder, or set when it runs next. A webhook set in the editor is kept. Inside a run of an automation it updates that automation. |
+| `list_automations` | List the user's automations with action type, status, schedules and next runs. |
+| `toggle_automation` | Pause or resume an automation. |
+| `delete_automation` | Delete an automation and all its run history. |
 | **Calendar** | *Requires per-model "Calendar" category enabled (default: on) AND `ENABLE_CALENDAR` enabled AND user has `features.calendar` permission (admins always pass).* |
 | `search_calendar_events` | Search calendar events by text and/or date range across all accessible calendars. |
 | `create_calendar_event` | Create a new event on the user's default or specified calendar. |
@@ -613,15 +613,15 @@ When [`ENABLE_KB_EXEC`](/reference/env-configuration#enable_kb_exec) is set, Ope
 | `create_tasks` | `tasks` (required): list of `{content (required), status (default: pending), id (optional, auto-generated)}` | `{tasks: [...], summary: {total, pending, in_progress, completed, cancelled}}` |
 | `update_task` | `id` (required), `status` (default: `completed`; one of `pending`, `in_progress`, `completed`, `cancelled`) | `{tasks: [...], summary: {total, pending, in_progress, completed, cancelled}}` |
 | **Automations** | | |
-| `create_automation` | `name` (required), `prompt` (required), `rrule` (required), `folder_id` (optional, files the generated chats into one of the user's folders) | `{status, id, name, model_id, folder_id, is_active, next_runs}` |
-| `update_automation` | `automation_id` (required), `name`, `prompt`, `rrule`, `model_id`, `folder_id` (all optional; only provided fields are changed). A blank `model_id` or `folder_id` keeps the current value; `folder_id: null` clears the folder | `{status, id, name, model_id, folder_id, is_active, next_runs}` |
-| `list_automations` | `status` (optional: `"active"`, `"paused"`, or omit for all), `folder_id` (optional; one of the user's own folders, an empty string or omitting it lists across all folders), `count` (default: 10) | `{automations: [{id, name, folder_id, prompt_snippet, model_id, rrule, is_active, last_run_at, next_runs}], total}` |
+| `create_automation` | `name` (required), `action` (required, a prompt `{type: "prompt", prompt, new_chat}` or a code `{type: "code", code, args, new_chat}`), `triggers` (optional, a list of `{rrule}` schedules, none means manual runs only), `folder_id` (optional, files the generated chats into one of the user's folders) | `{status, id, name, folder_id, triggers, action, is_active, next_runs}` plus `preview` for code |
+| `update_automation` | `automation_id` (defaults to the automation of the current run), `name`, `action`, `triggers`, `folder_id`, `next_run_at` (all optional, and only provided fields change). A blank `folder_id` keeps the current folder, `folder_id: null` clears it, and `triggers: []` removes the schedules | `{status, id, name, folder_id, triggers, action, is_active, next_run_at, next_runs}` |
+| `list_automations` | `status` (optional, `"active"` or `"paused"`, omit for all), `folder_id` (optional, one of the user's own folders, and an empty string or omitting it lists across all folders), `count` (default: 10) | `{automations: [{id, name, folder_id, action_type, snippet, model_id, target, schedules, webhook, is_active, last_run_at, next_runs}], total}` |
 | `toggle_automation` | `automation_id` (required) | `{status, id, name, is_active}` |
 | `delete_automation` | `automation_id` (required) | `{status, message}` |
 | **Calendar** | | |
 | `search_calendar_events` | `query` (optional), `start` (optional datetime string, e.g. `"2026-04-20 00:00"`), `end` (optional datetime string), `count` (default: 10) | `{events: [{id, calendar_id, title, description, start, end, all_day, location, color, is_cancelled}], total}` |
 | `create_calendar_event` | `title` (required), `start` (required datetime string), `end` (optional), `description` (optional), `calendar_id` (optional; uses default calendar), `all_day` (default: false), `location` (optional) | `{status, id, calendar_id, title, start, end, ...}` |
-| `update_calendar_event` | `event_id` (required), `title`, `description`, `start`, `end`, `all_day`, `location`, `is_cancelled` (all optional; only provided fields are changed) | `{status, id, title, start, end, ...}` |
+| `update_calendar_event` | `event_id` (required), `title`, `description`, `start`, `end`, `all_day`, `location`, `is_cancelled` (all optional, and only provided fields change) | `{status, id, title, start, end, ...}` |
 | `delete_calendar_event` | `event_id` (required) | `{status, message}` |
 | **Skills** | | |
 | `view_skill` | `id` (required) | `{id, name, content, next_offset, files: [{path, size, encoding}]}`, plus `notice` when the file list was shortened. `content` holds the whole `SKILL.md` up to the **Skill Read Limit** (20,000 characters by default). A longer one returns its first **Skill Preview Length** characters (5,000 by default), with `next_offset` set to where `read_skill_file` continues. A terminal skill returns `{name, description, directory, content, next_offset, resources}` with the same preview rules |
@@ -764,7 +764,7 @@ When the **Builtin Tools** capability is enabled, you can further control which 
 | **Code Interpreter** | `execute_code` | Execute code in a sandboxed environment |
 | **Channels** | `search_channels`, `search_channel_messages`, `view_channel_message`, `view_channel_thread` | Search channels and channel messages |
 | **Task Management** | `create_tasks`, `update_task` | Create a structured task/todo list and update individual task statuses in the active chat |
-| **Automations** | `create_automation`, `update_automation`, `list_automations`, `toggle_automation`, `delete_automation` | Create and manage scheduled automations from chat |
+| **Automations** | `create_automation`, `update_automation`, `list_automations`, `toggle_automation`, `delete_automation` | Create and manage [automations](/features/chat-conversations/chat-features/automations) from chat |
 | **Calendar** | `search_calendar_events`, `create_calendar_event`, `update_calendar_event`, `delete_calendar_event` | Search, create, update, and delete calendar events |
 | **Skills** | `view_skill`, `read_skill_file`, `grep_skill_files`, `update_skill_files`, `create_skill` | Find, read, search, edit and create skills |
 | **Visualizations** | `render_visualization` | Draw interactive charts, diagrams and calculators in the chat. Off by default |
