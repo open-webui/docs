@@ -21,8 +21,8 @@ A single loader in [`backend/open_webui/utils/plugin.py`](https://github.com/ope
 
 1. The plugin's Python source is read from the database.
 2. A fresh `types.ModuleType` is created and registered in `sys.modules` while it loads, under a unique name for this source version, `function_{id}_<32 hex characters>` (or `tool_{id}_<32 hex characters>`). That unique name is the plugin's `__name__`, so `logging.getLogger(__name__)` uses it too.
-3. The source is fed to `exec(content, module.__dict__)`. Anything at module top level runs at this point.
-4. The loader looks for **one** entry-point class: `Tools`, `Pipe`, `Filter`, `Action` or `Event`. That class becomes the handle Open WebUI calls into.
+3. The source is fed to `exec(content, module.__dict__)`. Anything at module top level runs at this point. Before that, every `from utils`, `from apps`, `from main` and `from config` in the source, inside strings too, is rewritten to its `from open_webui.` form, and the rewritten text is what gets saved. The module's `__file__` names a temporary file that is deleted as soon as loading finishes, so do not read files next to it or call `inspect.getsource` on the plugin.
+4. The loader looks for **one** entry-point class: `Tools` for a Tool, and for a Function the first of `Pipe`, `Filter`, `Action` and `Event` that the file defines, in that order. That class becomes the handle Open WebUI calls into.
 5. After a successful load the module is published in `sys.modules` under its unique name plus the stable alias `function_{id}` (or `tool_{id}`), and the previous version's entries are removed. A load that fails publishes nothing. The published module stays until a newer version replaces it or the process restarts. Any side effect of step 3 (imports, monkey-patches, background tasks, route registrations) is now installed in the live application.
 
 The entry-point class is the only thing the rest of Open WebUI cares about. Everything else in the file is yours.
@@ -40,17 +40,17 @@ PLUGIN_ID = re.sub(r"^(?:function|tool)_|_[0-9a-f]{32}$", "", __name__)
 
 ### When the module is re-executed
 
-Inlet/outlet hooks pass `load_from_db=True`. The loader still serves from cache if the source has not changed, but it consults the database on every call to decide that. Stream hooks pass `load_from_db=False` and read straight from cache.
+Inlet/outlet hooks pass `load_from_db=True`. The loader still serves from cache if the source has not changed, but it consults the database on every call to decide that. Stream hooks pass `load_from_db=False` and read straight from cache, but the list of filters for a response is checked against the database before the response starts streaming, so the cache is current for each new response.
 
 | Hook | DB check per call? | Module re-exec'd when? |
 |---|---|---|
 | `inlet` / `outlet` (Filter) | yes | source change between calls |
-| `stream` (Filter) | no | only when another hook re-loads it |
+| `stream` (Filter) | no, once per response | source change between responses |
 | Tools, Pipes, Actions | yes on dispatch | source change between calls |
 
 Practical consequences:
 
-- **Editing a Filter via the editor takes effect on the next chat for `inlet`/`outlet`.** Stream picks it up the next time an `inlet` or `outlet` triggers a reload.
+- **Editing a Filter via the editor takes effect on the next chat for `inlet`/`outlet`, and on the next response for `stream`.** A response that is already streaming keeps the old code.
 - **Re-execution is not per-request**, so module-top-level work is paid for once per content version, not once per chat. Top-level imports, patches, and singletons are fine.
 - **Disabling or deleting a plugin** removes it from the active set. It does **not** undo anything its module top level did. The module stays in `sys.modules` and any monkey-patches it installed in other modules stay applied until the process restarts.
 
@@ -142,9 +142,9 @@ def _ensure_routes(app):
     app.add_api_route("/my/tool.css", style, methods=["GET"])
 ```
 
-Call from the first hook (or a `system.startup.completed` event) that has `__request__.app` / `__app__`. The idempotency guard matters: the loader may re-execute on edits, and `add_api_route` registers the same path twice without complaint.
+Call from the first hook that has `__request__.app`, or from a `system.startup.completed` event, where Event functions also get the app as `__app__`. Only Event functions receive `__app__`; every other hook reaches the same app through `__request__.app`. The idempotency guard matters: the loader may re-execute on edits, and `add_api_route` registers the same path twice without complaint.
 
-`__app__` is the **real** FastAPI app, so a route can return anything HTTP can carry: JSON, `HTMLResponse`, JavaScript, CSS, images, even a whole bundled SPA. You can host an entire standalone tool at its own URL, shipped as a plugin, with **no frontend rebuild**. This is how a plugin serves a ToS/consent page, an approval screen, an OAuth callback, a status dashboard, or a one-click-installer UI.
+That app is the **real** FastAPI app, so a route can return anything HTTP can carry: JSON, `HTMLResponse`, JavaScript, CSS, images, even a whole bundled SPA. You can host an entire standalone tool at its own URL, shipped as a plugin, with **no frontend rebuild**. This is how a plugin serves a ToS/consent page, an approval screen, an OAuth callback, a status dashboard, or a one-click-installer UI.
 
 **The line to not blur:** a route is *your own page*. Your page can reference your own `/my/tool.js` and `/my/tool.css` and they load fine. It does **not** inject into the Open WebUI chat UI. Registering `/my/tool.js` does not make Open WebUI's own `index.html` load it; the user only gets your asset by navigating to *your* route.
 
@@ -222,14 +222,13 @@ Two distinct levels:
 - **Within one process.** Async hooks interleave. If two requests hit the same hook concurrently and it does a read-modify-write on shared state (a module global, an `app.state` cache, a file), they can race. An `asyncio.Lock` (for coroutines) or `threading.Lock` (for the offloaded thread pool) serializes them, but only *inside that one process*.
 - **Across replicas.** Each replica is a separate process with its own `sys.modules` and its own `app.state`. A module global or in-process lock coordinates *nothing* between them. Two workers can run the same handler for the same event at the same moment. Anything that must fire once globally (sending an email, provisioning a resource, writing one audit row, calling a non-idempotent external API) will fire once **per replica** unless you guard it with shared state.
 
-The shared-state primitive Open WebUI itself uses is **Redis**. In a correctly configured multi-instance deployment `REDIS_URL` is already set (it has to be, for websockets and shared caches to work across replicas). Use it to grab a distributed lock or to enforce an idempotency key:
+The shared-state primitive Open WebUI itself uses is **Redis**. In a correctly configured multi-instance deployment Redis is already configured, since websockets and shared caches need it to work across replicas. Use it to grab a distributed lock or to enforce an idempotency key:
 
 ```python
-from open_webui.utils.redis import get_redis_connection
-from open_webui.env import REDIS_URL, REDIS_KEY_PREFIX
+from open_webui.utils.redis import get_redis_client
+from open_webui.env import REDIS_KEY_PREFIX
 
-# decode_responses=True so values come back as str, not bytes.
-_redis = get_redis_connection(REDIS_URL, decode_responses=True) if REDIS_URL else None
+_redis = get_redis_client()
 
 
 def run_once(key: str, ttl: int = 300) -> bool:
@@ -261,7 +260,6 @@ For work that takes longer than a single atomic claim, Open WebUI ships a renewa
 ## Footguns
 
 - **No sandboxing.** Tools and Functions execute Python in your backend process as the backend user. The security policy ([Rule 9](/security/security-policy#reporting-guidelines)) treats this as intended behaviour: granting Tool or Function creation permission is equivalent to granting shell access on the host. Treat plugin authors as administrators.
-- **Stream hooks use a stale cache.** Edits to a `stream` method only take effect after another hook (or a process restart) refreshes the module. If you edit a stream filter and the change does not seem to apply, trigger an `inlet`/`outlet` reload or restart.
 - **Cross-plugin interference is not detected.** Two plugins patching the same function, registering the same route, or writing to the same `app.state` key will collide. Load order is not deterministic. Prefer additive patterns (your own namespaces, wrappers that delegate) over destructive ones.
 - **Disabling does not unload.** The module stays in `sys.modules` and any module-level side effects stay installed. Restart the process to fully revert.
 - **No concurrency control, no exactly-once.** Open WebUI does not serialize your handlers and does not deduplicate work across replicas. Async hooks interleave within a process, and in a multi-replica deployment the same handler can run on every worker at once, a side effect that must fire once globally fires once *per replica* unless you coordinate it yourself. See [Concurrency and multiple instances](#concurrency-and-multiple-instances).
