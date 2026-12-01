@@ -882,7 +882,7 @@ Filters can declare any of these parameters in their function signature to recei
 | `__message_id__` | Id of the assistant message being produced. Not passed to `outlet()` |
 | `__oauth_token__` | The user's OAuth token data, or `None`. Not passed to `outlet()` |
 | `__id__` | The filter's own function id |
-| `__body__` | `stream()` only: the request body being answered, since `stream()` receives the chunk as `event` |
+| `__body__` | `stream()` only, and only when the reply streams to the web interface: the payload sent to the model for that call, since `stream()` receives the chunk as `event` |
 | `__request__` | The raw FastAPI `Request` object |
 
 Only parameters you declare in your function signature are injected. Open WebUI inspects the signature at runtime to determine what to pass.
