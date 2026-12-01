@@ -129,7 +129,7 @@ class Pipe:
   - Returns a list of dictionaries. `pipes` may also be a plain list attribute, or an async function.
   - Each dictionary represents a model with unique `id` and `name` keys. The model id becomes `<function id>.<id>`, and Open WebUI recovers the function id by splitting on the first dot, so sub ids may contain dots themselves. A `name` attribute on the class is prepended to every sub-model name.
   - These models will show up individually in the Open WebUI model selector.
-  - If `pipes()` raises, the function contributes no models. If any entry lacks `id` or `name`, the whole function is skipped.
+  - If `pipes()` raises, the function contributes no models. If an entry lacks `id` or `name`, that entry and every entry after it are dropped, while the entries before it still appear.
   - The function id itself must be a valid Python identifier and is stored lowercased.
 
 - **Updated `pipe` Function**:
