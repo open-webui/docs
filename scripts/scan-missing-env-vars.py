@@ -224,7 +224,7 @@ def main():
     documented_env_vars = set()
     script_dir = os.path.dirname(os.path.abspath(__file__))
     docs_file = os.path.join(
-        script_dir, *[part for part in ["..", "docs", "getting-started", "env-configuration.md"]]
+        script_dir, *[part for part in ["..", "docs", "reference", "env-configuration.mdx"]]
     )
 
     try:
