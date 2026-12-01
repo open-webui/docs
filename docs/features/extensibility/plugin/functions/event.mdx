@@ -72,13 +72,13 @@ Your `event()` handler is called for **every** system event. You decide what to 
 
 | Argument | Description |
 | :--- | :--- |
-| `event` | The event payload (a `dict`): what changed, plus an `actor` (the user who triggered it, when applicable). Sensitive fields are redacted before the payload reaches your function. |
+| `event` | The event payload as a `dict`: what changed, who caused it and what it is about. See [The event payload](#the-event-payload). |
 | `__event_name__` | The event's name, for example `auth.signup` or `chat.deleted`. Use this to filter. |
 | `__event_id__` | A unique id for this specific event occurrence. |
-| `__event__` | The same event as a pydantic `Event` object rather than a dict, when you prefer attribute access. |
+| `__event__` | The same event as a pydantic `Event` object rather than a dict, when you prefer attribute access. Its `schema` field is read as `__event__.schema_`. |
 | `__id__` | The id of your Event function. |
 | `__app__` | The Open WebUI FastAPI application instance. This lets you register new API routes, read or update application state, and call internal services (see [Registering endpoints](#registering-endpoints-and-self-installing-plugins)). |
-| `__request__` | The current request, when the event was triggered by one. |
+| `__request__` | The request that caused the event. For `system.*` events it is a placeholder request that Open WebUI builds at startup, with no headers and no signed-in user, so use `__app__` there. |
 
 ### Filtering by event
 
@@ -90,11 +90,31 @@ async def event(self, event: dict, __event_name__: str = None, **kwargs):
         await self.on_startup()
 ```
 
+### The event payload
+
+`event` is the same envelope that [event webhooks](/features/administration/webhooks#payload-format) send:
+
+| Field | Holds |
+| :--- | :--- |
+| `schema`, `version` | The Open WebUI version that built the event. |
+| `id` | The ID of this occurrence, the same value as `__event_id__`. |
+| `event` | The event name, the same value as `__event_name__`. |
+| `resource`, `operation` | The event name split at its last dot. `auth.mfa.enrolled` has the resource `auth.mfa` and the operation `enrolled`. |
+| `created_at` | Unix time in seconds. |
+| `instance_id` | The replica that produced the event, from [`INSTANCE_ID`](/reference/env-configuration#instance_id). |
+| `source` | What caused the event: `api` for an ordinary request, `system` for startup and shutdown, and values such as `oauth`, `ldap`, `scim` or `trusted_header` for sign-in and directory paths. |
+| `actor` | The user who caused the event, with only `id`, `name`, `email`, `role`, `created_at`, `updated_at` and `type` (`user`). `None` when no user was involved, as for `system.*` events. |
+| `subject` | What the event is about, as `{"type": ..., "id": ...}`. The type defaults to the resource. `None` when the event has no subject. |
+| `data` | Details for this event. The keys differ from event to event. |
+| `message` | `None` for the events Open WebUI publishes. |
+
+Before your function sees the payload, Open WebUI removes every key that looks like a secret from `actor`, `subject` and `data`, at any depth: `password`, `hashed_password`, `token`, `access_token`, `refresh_token`, `id_token`, `api_key`, `secret`, `key`, `authorization`, `cookie`, `webhook_token`, and any key ending in `_token`, `_secret` or `_key`. A removed key is missing rather than masked, so read optional fields with `.get()`. Any string longer than 1,000 characters is cut to its first 1,000 characters followed by `...`.
+
 ---
 
 ## The Event Catalog
 
-Open WebUI emits **170+ events** spanning every subsystem. Each name is namespaced as `<area>.<action>`. A representative selection:
+Open WebUI emits **about 200 events** spanning every subsystem. Each name is namespaced as `<area>.<action>`. A representative selection:
 
 | Area | Example events |
 | :--- | :--- |
@@ -141,6 +161,8 @@ Startup and shutdown only cover the server's lifecycle. A function can also be t
 
 Both fire **before** the change is written, which is what the `_started` suffix marks. Inside the handler the function's previous state is still in effect, so `function.disable_started` is the last moment a function can tidy up while it is still active.
 
+Unlike other events, these two are not sent in the background. The toggle waits until every event function has handled the event, and only then writes the change, so keep these handlers short: a slow one delays the admin's toggle. An exception in a handler is logged and the toggle still goes ahead.
+
 Every active event function is told about every toggle, including toggles of other plugins, so check the subject before acting. The event's `subject` holds `{"type": "function", "id": ...}`, and `__id__` is your own function's ID:
 
 ```python
@@ -170,7 +192,7 @@ Toggling a function on does not replay `system.startup.completed`, and a server 
 ## Concurrency, multiple replicas, and exactly-once
 
 :::danger You are responsible for deduplication
-Open WebUI dispatches events **in-process on whichever instance handled the activity**, fire-and-forget: a failed handler is logged, not retried, and there is **no exactly-once guarantee and no coordination across replicas**. If your handler has a side effect that must happen once, you have to enforce that yourself.
+Open WebUI dispatches events **in-process on whichever instance handled the activity**, as a background task the triggering request does not wait for, fire-and-forget: a failed handler is logged, not retried, and there is **no exactly-once guarantee and no coordination across replicas**. If your handler has a side effect that must happen once, you have to enforce that yourself.
 :::
 
 How often your `event()` runs depends on the event:
@@ -229,7 +251,7 @@ Registering routes and calling admin endpoints from a function is powerful and e
 
 ## Configuration with Valves
 
-Like other functions, Event functions support [Valves](/features/extensibility/plugin/development/valves) for admin-configurable settings. They do not get `UserValves`, since `event()` is called without a user. Put your endpoints, allowlists, schedules, API keys, and toggles in `Valves` so the behavior is configured from **Admin Panel > Functions >**, not hard-coded.
+Like other functions, Event functions support [Valves](/features/extensibility/plugin/development/valves) for admin-configurable settings. Open WebUI rebuilds `self.valves` from the saved values before each event it delivers, so a handler always reads the current Valves. They do not get `UserValves`, since `event()` is called without a user. Put your endpoints, allowlists, schedules, API keys, and toggles in `Valves` so the behavior is configured from **Admin Panel > Functions >**, not hard-coded.
 
 The `function.valves_updated` event also fires when an admin saves new Valve values, so a function can **react to its own configuration changing** and apply it live.
 
