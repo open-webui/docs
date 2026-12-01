@@ -26,7 +26,9 @@ Think of Events like push notifications and modal dialogs that your plugin can t
 
 ### Native Python Tools & Functions
 
-Events are **fully available** for native Python Tools and Functions defined directly in Open WebUI using the `__event_emitter__` and `__event_call__` helpers.
+Events are **fully available** for native Python Tools and Functions defined directly in Open WebUI using the `__event_emitter__` and `__event_call__` helpers. Both helpers are `None` when a call carries no chat, message and session IDs, so check `if __event_emitter__:` before calling one. A direct API call to `/api/chat/completions` still gets both helpers, and what they send shows only in a browser that has that chat open.
+
+When a model answers in a [channel](/features/channels), only `files` and `chat:message:error` events have an effect. Other types, such as `status`, `message`, `replace`, `source`, `embeds` and `notification`, are dropped there.
 
 ### External Tools (OpenAPI & MCP)
 
@@ -138,6 +140,10 @@ Below is a comprehensive table of **all supported `type` values** for events, al
 | `chat:message:delta`,<br/>`message`          | Append content to the current message                | `{content: "text to append"}`                                                                        |
 | `chat:message`,<br/>`replace`                | Replace current message content completely           | `{content: "replacement text"}`                                                                      |
 | `chat:message:files`,<br/>`files`            | Set or overwrite message files (for uploads, output) | `{files: [...]}`                                                                                     |
+| `chat:message:embeds`,<br/>`embeds`          | Attach [Rich UI](#embeds-or-chatmessageembeds) embeds to the message | `{embeds: [...], replace: bool}`                                                      |
+| `chat:message:error`                         | Mark the message as failed and show the error        | `{error: {content: "..."}}`                                                                          |
+| `chat:message:follow_ups`                    | Set the follow-up suggestions under the message      | `{follow_ups: ["...", "..."]}`                                                                       |
+| `chat:reload`                                | Reload the open chat from the server                 | Ignored                                                                                              |
 | `chat:title`                                 | Set (or update) the chat conversation title          | The title string itself                                                                              |
 | `chat:tags`                                  | Tell the browser to reload the chat's tags           | Ignored. Write the tags to the database first, then emit                                             |
 | `source`,<br/>`citation`                     | Add a source/citation, or code execution result      | For code: See [below.](/features/extensibility/plugin/development/events#source-or-citation-and-code-execution) |
@@ -506,7 +512,7 @@ result = await __event_call__(
     }
 )
 
-if result:  # or check result contents
+if result is True:
     await __event_emitter__({
         "type": "notification",
         "data": {"type": "success", "content": "User confirmed operation."}
@@ -517,6 +523,8 @@ else:
         "data": {"type": "warning", "content": "User cancelled."}
     })
 ```
+
+A confirmed dialog returns `True` and a cancelled one `False`. A disconnect or a timeout returns a dict with an `error` key, which Python treats as true, so compare with `True` instead of writing `if result:`.
 
 ---
 
@@ -567,7 +575,7 @@ result = await __event_call__(
 
 #### Select Input
 
-To offer a fixed set of choices instead of free text, pass `"input": {"type": "select", "options": ["a", "b"]}` in the data payload. Cancelling the dialog returns `false` rather than a string, so check for it before using the value.
+To offer a fixed set of choices instead of free text, pass `"input": {"type": "select", "options": ["a", "b"]}` in the data payload. Cancelling returns `False` rather than a string, as it does for every `input` dialog, so check for it before using the value.
 
 ### `execute` (works with both `__event_call__` and `__event_emitter__`)
 
@@ -777,7 +785,8 @@ response = await __event_call__({
     }
 })
 
-# response is the raw string the user typed
+# response is the string the user typed, False if they cancelled,
+# or a dict with an "error" key if the browser disconnected or the call timed out
 ```
 
 ### Q: What event types are available for `__event_call__`?
@@ -1011,7 +1020,7 @@ If your pipe needs to call an LLM and have the result persist even when the brow
 | `execute` via `__event_call__` | Uses `sio.call()`, waits for a client response and returns an error dictionary if the timeout elapses |
 | `execute` via `__event_emitter__` | Fires and forgets, **will not error**, but JS may not run if no browser is connected |
 
-`confirmation` and `input` fundamentally require a live browser connection via `__event_call__`. If the tab is closed the session is gone, so the call returns `{"error": "Client session disconnected."}` straight away. In a saved chat, if the connection drops while the dialog is open, the call waits up to 60 seconds for the user to reopen that chat and then shows the dialog again. If the tab is merely inactive the call waits for [`WEBSOCKET_EVENT_CALLER_TIMEOUT`](/reference/env-configuration#websocket_event_caller_timeout). That is unset by default, so it waits indefinitely; set it to a number of seconds and once it elapses the call returns `{"error": "Event call timed out. The browser tab may be inactive or closed."}`. Neither case raises, so test the return value instead of relying on `try`/`except`, and note that a timeout leaves the browser session connected: a user who was slow to answer can still be prompted again.
+`confirmation` and `input` fundamentally require a live browser connection via `__event_call__`. If the tab is closed the session is gone, so the call returns `{"error": "Client session disconnected."}` straight away. In a saved or temporary chat, if the connection drops while the dialog is open, the call waits up to 60 seconds for the user to reopen that chat and then shows the dialog again. If the tab is merely inactive the call waits for [`WEBSOCKET_EVENT_CALLER_TIMEOUT`](/reference/env-configuration#websocket_event_caller_timeout). That is unset by default, so it waits indefinitely; set it to a number of seconds and once it elapses the call returns `{"error": "Event call timed out. The browser tab may be inactive or closed."}`. Neither case raises, so test the return value instead of relying on `try`/`except`, and note that a timeout leaves the browser session connected: a user who was slow to answer can still be prompted again.
 
 `execute` is more flexible: when used via `__event_emitter__`, it fires without waiting for a response, so it won't error on tab close (though the JS won't execute if no browser is listening). This makes `__event_emitter__` the safer choice for `execute` calls where you don't need the return value, particularly for file downloads on iOS PWA, where the two-way channel can fail with `"TypeError: Load failed"`.
 
