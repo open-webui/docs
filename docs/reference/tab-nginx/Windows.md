@@ -100,6 +100,17 @@ http {
         ssl_ciphers ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256;
         ssl_prefer_server_ciphers on;
 
+        # Profile and model images - cached for performance
+        location ~ ^/api/v1/(users/[^/]+/profile/image|models/model/profile/image)$ {
+            proxy_pass http://localhost:8080;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+
+            # Cache images for 1 day
+            expires 1d;
+            add_header Cache-Control "public, max-age=86400";
+        }
+
         location ~* ^/(auth|api|oauth|admin|signin|signup|signout|login|logout|sso)/ {
             proxy_pass http://localhost:8080;
 
@@ -119,17 +130,6 @@ http {
 
             add_header Cache-Control "no-store, no-cache, must-revalidate" always;
             expires -1;
-        }
-
-        # Profile and model images - cached for performance
-        location ~ ^/api/v1/(users/[^/]+/profile/image|models/model/profile/image)$ {
-            proxy_pass http://localhost:8080;
-            proxy_http_version 1.1;
-            proxy_set_header Host $host;
-
-            # Cache images for 1 day
-            expires 1d;
-            add_header Cache-Control "public, max-age=86400";
         }
 
         location ~* \.(css|jpg|jpeg|png|gif|ico|svg|woff|woff2|ttf|eot)$ {

@@ -5,7 +5,7 @@ title: "Scaling & HA"
 
 # Multi-Replica, High Availability & Concurrency Troubleshooting
 
-This guide covers common issues in **multi-replica** deployments (Docker Compose, Docker Swarm, Kubernetes). Scale with replicas of one worker each; `UVICORN_WORKERS` above `1` is not recommended and hits the same issues.
+This guide covers common issues in **multi-replica** deployments (Docker Compose, Docker Swarm, Kubernetes). Scale with replicas of one worker each. `UVICORN_WORKERS` above `1` is not recommended and hits the same issues.
 
 To set up a scaled deployment, follow [Scaling Open WebUI](/getting-started/advanced-topics/scaling). For single-instance tuning, see [Optimization, Performance & RAM Usage](/troubleshooting/performance).
 
@@ -102,13 +102,13 @@ For Ollama, a chat sent to a model the replica does not know makes it re-read th
 
 1. **Migrate to PostgreSQL** (required for multiple replicas). See [Step 1](/getting-started/advanced-topics/scaling#step-1-switch-to-postgresql).
 2. **Single instance:** move `webui.db` to a locally attached SSD/NVMe (host bind mount, node-local volume). Uploads and RAG files can stay on the shared storage.
-3. **Stopgap** while you migrate: fewer connections and a longer lock wait reduce lock contention.
+3. **Stopgap** while you migrate. Fewer connections and a longer lock wait reduce lock contention.
    ```bash
    DATABASE_POOL_SIZE=1
    DATABASE_SQLITE_PRAGMA_BUSY_TIMEOUT=30000
    ```
 
-A larger `DATABASE_POOL_SIZE` makes this worse: it runs more slow `fsync`s against the same storage at once.
+A larger `DATABASE_POOL_SIZE` makes this worse. It runs more slow `fsync`s against the same storage at once.
 
 ### 5. Uploaded Files or RAG Knowledge Inaccessible
 
@@ -155,7 +155,7 @@ CHROMA_HTTP_HOST=localhost
 CHROMA_HTTP_PORT=8000
 ```
 
-Run the Chroma server at the same version as the `chromadb` client bundled with Open WebUI. Each release pins it in `pyproject.toml`; v0.13.4 pins `chromadb==1.5.9`. If uploads start failing with errors raised from the Chroma client after the switch, compare the two versions first.
+Run the Chroma server at the same version as the `chromadb` client bundled with Open WebUI. Open WebUI pins that version in `pyproject.toml`. If uploads start failing with errors raised from the Chroma client after the switch, compare the two versions first.
 
 ### 7. Slow Performance in Cloud vs. Local Kubernetes
 
@@ -217,9 +217,9 @@ Runtime installation suits only development or homelab setups. See [External Pac
 
 Migrations run automatically on startup. If several replicas start a new version at once, they run migrations concurrently and can corrupt the schema.
 
-Stop all replicas, let one instance migrate, then bring the fleet back up on the new version. That costs a short full outage; there is no general zero-downtime path across a schema change.
+Stop all replicas, let one instance migrate, then bring the fleet back up on the new version. That costs a short full outage.
 
-Back up the database first. Putting the old image back does not undo a migration: the schema and any rewritten rows stay as the migration left them. Restoring a backup taken before the upgrade is the way back. See [Backup & Restore](/getting-started/updating#backup--restore).
+Back up the database first. The schema and any rewritten rows stay as the migration left them, even after you put the old image back. Restoring a backup taken before the upgrade is the way back. See [Backup & Restore](/getting-started/updating#backup--restore).
 
 **Safe Update Procedure:**
 
@@ -239,7 +239,7 @@ Back up the database first. Putting the old image back does not undo a migration
 
 ### Session Affinity (Sticky Sessions)
 
-With Redis configured and WebSockets on (the default), any replica can serve any request, so sticky sessions are not needed. On an unstable network, a blip or reconnect can still disturb how streamed responses or tool calls reach the browser; if you see that, turning them on is worth a try. They are required when `ENABLE_WEBSOCKET_SUPPORT=false`, because long-polling needs every request of a connection to reach the same replica.
+With Redis configured and WebSockets on (the default), any replica can serve any request, so sticky sessions are not needed. On an unstable network, a blip or reconnect can still disturb how streamed responses or tool calls reach the browser. If you see that, turning them on is worth a try. They are required when `ENABLE_WEBSOCKET_SUPPORT=false`, because long-polling needs every request of a connection to reach the same replica.
 
 - **Nginx Ingress:** `nginx.ingress.kubernetes.io/affinity: "cookie"`
 - **AWS ALB:** enable Target Group Stickiness.
@@ -255,7 +255,7 @@ In a multi-replica deployment every Socket.IO event is published through Redis, 
 Payloads orjson rejects (non-string dictionary keys, integers beyond 64 bits) fall back to the standard library automatically, so a working payload never turns into an error. Two differences remain:
 
 - **`NaN` and `Infinity` floats in a response body become `null`.** With the standard library, such a response fails. Relevant only to custom tools or pipes that emit these values.
-- **Encoded output carries raw UTF-8 instead of `\uXXXX` escapes.** Both parse identically; this matters only to something that checksums encoded JSON. Line separator characters stay escaped so streamed replies are not split. Switching the setting on or off needs no migration.
+- **Encoded output carries raw UTF-8 characters, where the standard library writes `\uXXXX` escapes.** Both parse identically. This matters only to something that checksums encoded JSON. Line separator characters stay escaped so streamed replies are not split. Switching the setting on or off needs no migration.
 
 ---
 

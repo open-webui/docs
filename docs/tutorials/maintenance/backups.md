@@ -7,15 +7,13 @@ title: "Backups"
 
  :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is an independently maintained guide and sits outside the core Open WebUI support. It shows how to customize Open WebUI for a specific use case.
 
 :::
 
  Nobody likes losing data!
 
- If you're self-hosting Open WebUI, then you may wish to institute some kind of formal backup plan in order to ensure that you retain a second and third copy of parts of your configuration.
-
- This guide is intended to recommend some basic recommendations for how users might go about doing that.
+ If you're self-hosting Open WebUI, then you may want a formal backup plan that keeps a second and third copy of parts of your configuration.
 
  This guide assumes that the user has installed Open WebUI via Docker (or intends to do so). For pip, uv and Conda installs, see [pip, uv and Conda installs](#pip-uv-and-conda-installs).
 
@@ -27,7 +25,7 @@ Firstly, before deploying your stack with Docker, ensure that your Docker Compos
 
 :::note
 
-The **Database** download in **Settings > Database** (admin section) is not the recommended way to back up the database. It streams `webui.db` as it is on disk, and with SQLite WAL mode recent writes can still sit in `webui.db-wal`, so the file can miss recent data. Copy the database file yourself as described in [Exporting & Importing DB](/tutorials/maintenance/database) or use `pg_dump` on PostgreSQL.
+The **Database** download in **Settings > Database** (admin section) copies `webui.db` as it sits on disk. With SQLite WAL mode, recent writes can still sit in `webui.db-wal`, so the download can miss recent data. Copy the database file yourself as described in [Exporting & Importing DB](/tutorials/maintenance/database) or use `pg_dump` on PostgreSQL.
 
 :::
 
@@ -35,7 +33,7 @@ Docker containers are ephemeral and data must be persisted to ensure its surviva
 
 ## Using Docker volumes
 
-If you're using the Docker Compose from the project repository, you will be deploying Open Web UI using Docker volumes.
+If you're using the Docker Compose from the project repository, you will be deploying Open WebUI using Docker volumes.
 
 For Ollama and Open WebUI the mounts are:
 
@@ -61,7 +59,7 @@ and
 
 ## Using direct host binds
 
-Some users deploy Open Web UI with direct (fixed) binds to the host filesystem, like this:
+Some users deploy Open WebUI with direct (fixed) binds to the host filesystem, like this:
 
 ```yaml
 services:
@@ -77,7 +75,7 @@ services:
       - /opt/open-webui:/app/backend/data
 ```
 
-If this is how you've deployed your instance, you'll want to note the paths on root.
+If this is how you've deployed your instance, you'll want to note those host paths.
 
 ## pip, uv and Conda installs
 
@@ -90,7 +88,7 @@ python -c "import open_webui, pathlib; print(pathlib.Path(open_webui.__file__).r
 Back up two things:
 
 - **The data directory.** It holds the same files as the Docker volume, listed in [Files in persistent data store](#files-in-persistent-data-store).
-- **The `.webui_secret_key` file**, unless you set [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key) in the environment. `open-webui serve` creates it on first start in the folder you run the command from, not in the data directory, and prints its path at every start: `Loading WEBUI_SECRET_KEY from <path>`. A restored instance without it generates a new key, which signs everyone out.
+- **The `.webui_secret_key` file**, unless you set [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key) in the environment. `open-webui serve` creates it on first start in the folder you run the command from, not in the data directory, and prints its path at every start, as `Loading WEBUI_SECRET_KEY from <path>`. A restored instance without it generates a new key, which signs everyone out.
 
 Stop Open WebUI before copying, so `webui.db` and its `webui.db-wal` file are copied in the same state.
 
@@ -124,7 +122,7 @@ The **Config** section of **Settings > Database** (admin section) has **Export C
 
 **Export Config** downloads `config-<timestamp>.json`, a flat JSON object holding every row of the `config` table under dotted keys such as `openai.api_base_urls` or `ui.banners`.
 
-- The file holds secrets in plain text: connection API keys (`openai.api_keys`), web search API keys, Jupyter tokens and passwords, and OAuth client secrets. Store it like a password file.
+- The file holds secrets in plain text: connection API keys (`openai.api_keys`), web search API keys, Jupyter tokens, Jupyter passwords and OAuth client secrets. Store it like a password file.
 - It leaves out everything stored outside the `config` table: users, chats, models, knowledge, files, functions and tools. Settings that exist only as environment variables, such as `WEBUI_SECRET_KEY`, are not in it either.
 - With `ENABLE_PERSISTENT_CONFIG=False`, the file holds the values Open WebUI is running with, which start from the environment.
 
@@ -136,13 +134,13 @@ The **Config** section of **Settings > Database** (admin section) has **Export C
 
 # File Level Backup Approaches
 
-The first way to back up the application data is to take a file level backup approach ensuring that the persistent Open Web UI data is properly backed up.
+A file-level backup copies the persistent Open WebUI data as files.
 
-There's an almost infinite number of ways in which technical services can be backed up, but `rsync` remains a popular favorite for incremental jobs and so will be used as a demonstration.
+There are many ways to back up services. This guide uses `rclone` to copy the data to cloud storage as a demonstration.
 
-Users could target the entire `data` directory to back up all the instance data at once or create more selective backup jobs targeting individual components. You could add more descriptive names for the targets also.
+Back up the entire `data` directory, or split it into smaller jobs for each component.
 
-A model rsync job could look like this:
+A model rclone job could look like this:
 
 ```bash
 
@@ -150,7 +148,7 @@ A model rsync job could look like this:
 
 # Configuration
 SOURCE_DIR="."  # Current directory (where the file structure resides)
-B2_BUCKET="b2://OpenWebUI-backups" # Your Backblaze B2 bucket
+B2_BUCKET="b2:OpenWebUI-backups" # Your Backblaze B2 bucket
 B2_PROFILE="your_rclone_profile" # Your rclone profile name
 
 # Ensure rclone is configured with your B2 credentials
@@ -173,7 +171,7 @@ EXCLUDE_LIST=(
 # Construct exclude arguments for rclone
 EXCLUDE_ARGS=""
 for EXCLUDE in "${EXCLUDE_LIST[@]}"; do
-    EXCLUDE_ARGS="$EXCLUDE_ARGS --exclude '$EXCLUDE'"
+    EXCLUDE_ARGS="$EXCLUDE_ARGS --exclude $EXCLUDE"
 done
 
 # Function to perform rclone sync with error checking
@@ -199,7 +197,7 @@ exit 0
 
 ## Rsync Job With Container Interruption
 
-To maintain data integrity, it's generally recommended to run database backups on cold filesystems. Our default model backup job can be modified slightly to bring down the stack before running the backup script and bring it back after.
+To maintain data integrity, it's generally recommended to run database backups on cold filesystems. The example backup job above can be modified slightly to bring down the stack before running the backup script and bring it back after.
 
 The downside of this approach, of course, is that it will entail instance downtime. Consider running the job at times you won't be using the instance or taking "software" dailies (on the running data) and more robust weeklies (on cold data).
 
@@ -209,7 +207,7 @@ The downside of this approach, of course, is that it will entail instance downti
 
 # Configuration
 COMPOSE_FILE="docker-compose.yml" # Path to your docker-compose.yml file
-B2_BUCKET="b2://OpenWebUI-backups" # Your Backblaze B2 bucket
+B2_BUCKET="b2:OpenWebUI-backups" # Your Backblaze B2 bucket
 B2_PROFILE="your_rclone_profile" # Your rclone profile name
 SOURCE_DIR="."  # Current directory (where the file structure resides)
 
@@ -231,7 +229,7 @@ EXCLUDE_LIST=(
 # Construct exclude arguments for rclone
 EXCLUDE_ARGS=""
 for EXCLUDE in "${EXCLUDE_LIST[@]}"; do
-    EXCLUDE_ARGS="$EXCLUDE_ARGS --exclude '$EXCLUDE'"
+    EXCLUDE_ARGS="$EXCLUDE_ARGS --exclude $EXCLUDE"
 done
 
 # Function to perform rclone sync with error checking
@@ -350,8 +348,8 @@ backup_sqlite
 rclone copy "$SOURCE" "$DESTINATION" $EXCLUDE_FILTERS --progress
 
 # Remove old backups, keeping the most recent NUM_SNAPSHOTS
-find "$B2_BUCKET" -type d -name "open-webui-backup-*" | sort -r | tail -n +$((NUM_SNAPSHOTS + 1)) | while read dir; do
-  rclone purge "$dir"
+rclone lsf --dirs-only "$B2_BUCKET" | grep '^open-webui-backup-' | sort -r | tail -n +$((NUM_SNAPSHOTS + 1)) | while read -r dir; do
+  rclone purge "$B2_BUCKET/${dir%/}"
 done
 
 echo "Backup completed to $DESTINATION"
@@ -361,7 +359,7 @@ echo "Backup completed to $DESTINATION"
 
 ## Point In Time Snapshots
 
-In addition taking backups, users may also wish to create point-in-time snapshots which could be stored locally (on the server), remotely, or both.
+In addition to taking backups, you may also want to create point-in-time snapshots that are stored locally (on the server), remotely, or both.
 
 ```bash
 
@@ -402,7 +400,7 @@ Set your new script(s) up to run using crontabs according to your desired run fr
 
 # Commercial Utilities
 
-In addition to scripting your own backup jobs, you can find commercial offerings which generally work by installing agents on your server that will abstract the complexities of running backups. These are beyond the purview of this article but provide convenient solutions.
+In addition to scripting your own backup jobs, you can find commercial offerings which generally work by installing agents on your server that will abstract the complexities of running backups.
 
 ---
 
@@ -410,9 +408,9 @@ In addition to scripting your own backup jobs, you can find commercial offerings
 
 Your Open WebUI instance might be provisioned on a host (physical or virtualised) which you control.
 
-Host level backups involve creating snapshots or backups but of the entire VM rather than running applications.
+Host level backups copy the whole VM, applications included.
 
-Some may wish to leverage them as their primary or only protection while others may wish to layer them in as additional data protections.
+Some use them as their only protection. Others add them as a layer on top of other backups.
 
 # How Many Backups Do I Need?
 
@@ -429,7 +427,7 @@ An example backup plan that would cover the needs of many home users:
 
 ## Model backup plan 2 (primary + 3 copies)
 
-This backup plan is a little more complicated but also more comprehensive .. it involves daily pushes to two cloud storage providers for additional redundancy.
+This plan is more complex and more thorough. It pushes daily to two cloud storage providers for extra redundancy.
 
 | Frequency | Target | Technology | Description |
 |---|---|---|---|
@@ -439,7 +437,7 @@ This backup plan is a little more complicated but also more comprehensive .. it 
 
 # Additional Topics
 
-In the interest of keeping this guide reasonably thorough these additional subjects were ommitted but may be worth your consideration depending upon how much time you have to dedicate to setting up and maintaining a data protection plan for your instance:
+Topics this guide leaves out:
 
 | Topic | Description |
 |---|---|

@@ -23,7 +23,7 @@ Check for typos. OAuth is strict. URLs must match exactly, including `https://`.
 ---
 
 ### 2. Incorrect Environment Variable Configuration
-This is the **most common cause** of OAuth breakage. A misspelled, omitted, or incorrect environment variable will prevent authentication from working.
+This is the **most common cause** of OAuth breakage. A misspelled, omitted or incorrect environment variable will prevent authentication from working.
 
 **Common Environment Variable Mistakes:**
 
@@ -69,7 +69,6 @@ GOOGLE_OAUTH_AUTHORIZE_PARAMS={"prompt":"consent","login_hint":"user@example.com
 MICROSOFT_CLIENT_ID=your_client_id
 MICROSOFT_CLIENT_SECRET=your_client_secret
 MICROSOFT_CLIENT_TENANT_ID=your_tenant_id
-OPENID_PROVIDER_URL=https://login.microsoftonline.com/YOUR_TENANT_ID/v2.0/.well-known/openid-configuration
 ENABLE_OAUTH_SIGNUP=true
 ```
 
@@ -77,7 +76,7 @@ ENABLE_OAUTH_SIGNUP=true
 - **Always reference the official [environment configuration documentation](https://docs.openwebui.com/reference/env-configuration/)** for exact variable names
 - Double-check your deployment environment:
   - Ensure all required environment variables are set exactly as documented
-  - If self-hosting, confirm these variables are present in your Docker Compose, Kubernetes manifest, or `.env` file
+  - If self-hosting, confirm these variables are present in your Docker Compose, Kubernetes manifest or `.env` file
 - Restart your backend/app after changing variables so the new values are loaded
 
 :::info
@@ -99,11 +98,11 @@ Most OAuth errors (loops, 401s, unresponsiveness) are due to an environment vari
 **Kubernetes/YAML users:** Watch out for **trailing spaces in environment variable names!** In YAML, quoting a key like `'OAUTH_CLIENT_ID '` (with a trailing space inside the quotes) will set a variable named `OAUTH_CLIENT_ID ` (with a space at the end), which Open WebUI will **not** recognize. Always ensure your env var names have no trailing whitespace:
 
 ```yaml
-# Wrong — trailing space inside quotes:
+# Wrong (trailing space inside the quotes):
 - name: 'OAUTH_CLIENT_ID '
   value: your_client_id
 
-# Correct — no trailing space:
+# Correct (no trailing space):
 - name: OAUTH_CLIENT_ID
   value: your_client_id
 ```
@@ -116,11 +115,6 @@ Most OAuth errors (loops, 401s, unresponsiveness) are due to an environment vari
 
 #### OPENID_PROVIDER_URL is Mandatory for OIDC
 Many users forget this critical variable. Without it, OIDC authentication cannot work.
-
-**For Microsoft Entra ID:**
-```bash
-OPENID_PROVIDER_URL=https://login.microsoftonline.com/YOUR_TENANT_ID/v2.0/.well-known/openid-configuration
-```
 
 **For Google:**
 ```bash
@@ -144,7 +138,7 @@ OPENID_PROVIDER_URL=https://your-authentik-domain/application/o/your-app-name/.w
 
 **Important:** Open WebUI has **two** persistence settings that affect OAuth:
 
-1. **`ENABLE_PERSISTENT_CONFIG`** (defaults to **`true`**): Controls whether *all* settings (including OAuth) are loaded from the database rather than environment variables, once they've been saved to the DB.
+1. **`ENABLE_PERSISTENT_CONFIG`** (defaults to **`true`**): Controls whether *all* settings (including OAuth) are loaded from the database once they've been saved to the DB.
 2. **`ENABLE_OAUTH_PERSISTENT_CONFIG`** (defaults to **`false`**): An *additional* gate specifically for OAuth settings. When set to `false`, OAuth settings with a config path starting with `oauth.` are **not** loaded from the database, even if `ENABLE_PERSISTENT_CONFIG` is `true`.
 
 By default, OAuth env vars **will** take priority over database values because `ENABLE_OAUTH_PERSISTENT_CONFIG` defaults to `false`. However, if you previously configured OAuth through the Admin Panel, those DB values may have been saved, and they will be loaded if `ENABLE_OAUTH_PERSISTENT_CONFIG` is later set to `true`.
@@ -157,7 +151,7 @@ By default, OAuth env vars **will** take priority over database values because `
 **Solutions:**
 1. **For Development/Testing:** Ensure `ENABLE_OAUTH_PERSISTENT_CONFIG=false` (this is already the default) to always read from environment variables
 2. **For Production:** Either:
-   - Set `ENABLE_OAUTH_PERSISTENT_CONFIG=true` and configure settings through the Admin Panel instead of environment variables, OR
+   - Set `ENABLE_OAUTH_PERSISTENT_CONFIG=true` and configure OAuth in the Admin Panel, or
    - Keep `ENABLE_OAUTH_PERSISTENT_CONFIG=false` (default) so that env vars always take priority for OAuth settings
 3. **Fresh Start:** Delete the database volume and restart with correct configuration
 
@@ -289,8 +283,7 @@ OAuth providers may be slow to respond, causing timeout errors during the authen
 **Solutions:**
 ```bash
 
-# Increase the OAuth handshake timeout (seconds). AIOHTTP_CLIENT_TIMEOUT does not
-# affect the OAuth client, which is httpx-based.
+# Raise the OAuth handshake timeout (seconds).
 OAUTH_TIMEOUT=60
 ```
 
@@ -350,7 +343,7 @@ WEBSOCKET_MANAGER=redis
 
 #### Microsoft Entra ID Common Issues:
 
-**Problem:** Using generic OIDC variables instead of Microsoft-specific ones.
+**Problem:** Using generic OIDC variables where the Microsoft-specific ones are needed.
 
 **Correct Microsoft Setup:**
 ```bash
@@ -392,7 +385,7 @@ OAUTH_SCOPES=openid email profile
 OAuth callback failed: Unsupported {'app_id'} in header
 ```
 
-Some providers add a vendor-specific parameter to the ID token header, which older versions rejected. The name varies by provider.
+Some providers add a vendor-specific parameter to the ID token header. The name varies by provider.
 
 **Solution:** Update Open WebUI. Unrecognized parameters are ignored, so nothing changes on the provider side. The signature and signing algorithm are still verified.
 
@@ -404,25 +397,9 @@ Some providers add a vendor-specific parameter to the ID token header, which old
 OAuth callback failed: decode_error: Invalid JSON Web Signature
 ```
 
-The ID token is not a signed token in the three-part form Open WebUI verifies. The usual cause is a provider set to encrypt the ID token (JWE). Open WebUI has no setting for a decryption key, so it cannot read an encrypted ID token.
+The ID token is not a signed token in the three-part form Open WebUI verifies. The usual cause is a provider set to encrypt the ID token (JWE). Open WebUI reads only signed ID tokens, so an encrypted one fails.
 
 **Solution:** At the provider, turn off ID token encryption for the Open WebUI client and keep the ID token signed.
-
----
-
-### 12. Existing Accounts Cannot Sign In After a Long-Delayed Upgrade
-
-**Problem:** After upgrading an instance that had been left on a version older than v0.6.41, nobody who had signed in through SSO can get back in, and password sign-in fails for those same accounts. Accounts that never used SSO are fine. The log records:
-
-```
-ERROR - Error during OAuth process: 1 validation error for UserModel
-oauth
-  Input should be a valid dictionary [type=dict_type, input_value='{"oidc": {"sub": "..."}}', input_type=str]
-```
-
-The upgrade step that moves an account's identity provider subject into its current field encoded the value twice, so it holds the text of a JSON object rather than the object. Only databases still older than v0.6.41 at the moment they were upgraded are affected, and only accounts that had a subject stored at the time.
-
-**Solution:** Update Open WebUI. A repair migration runs on startup and rewrites the affected rows, leaving every other row alone. No manual database work, no re-linking and nothing to change on the provider side. `OAUTH_MERGE_ACCOUNTS_BY_EMAIL` does not work around it, since the fallback lookup reads the same account and fails the same way.
 
 ---
 
@@ -469,7 +446,7 @@ With **Role Mapping** on, Open WebUI reads the claim named in **Roles Claim** ([
 ## Advanced Troubleshooting Tips
 
 ### Check Token Storage Method
-Recent versions of Open WebUI moved from URL-based tokens to cookie-based tokens. If you have authentication issues:
+Open WebUI keeps sign-in state in cookies. If you have authentication issues:
 
 1. **Clear browser cookies and cache completely**
 2. **Check browser Developer Tools:**
@@ -526,11 +503,13 @@ If using a reverse proxy, test OAuth directly against Open WebUI:
 ### Key Log Messages to Watch For:
 - `OAuth callback error: mismatching_state` → Session/cookie issue
 - `httpcore.ReadTimeout` → Network timeout issue
-- `Sign-in with your identity provider failed. Please contact your administrator for assistance.` → The sign-in failed at the callback, for example because the provider denied access, the account has no email or its email domain is not allowed. The text is the same for all of these, so read the backend log for the actual cause. A role mismatch or a signup-disabled case shows the access-prohibited text, a duplicate email shows the already-registered error, and other exceptions show `Error during OAuth process`
-- `Unsupported {'app_id'} in header` → The provider adds a vendor-specific parameter to the ID token and your version still rejects it. See [Providers that add their own parameters to the ID token](#providers-that-add-their-own-parameters-to-the-id-token)
+- `Sign-in with your identity provider failed. Please contact your administrator for assistance.` → The sign-in failed at the callback, for example because the provider denied access, the account has no email or its email domain is not allowed. The text is the same for all of these, so read the backend log for the actual cause.
+  - A role mismatch or a signup-disabled case shows the access-prohibited text.
+  - A duplicate email shows the already-registered error.
+  - Other exceptions show `Error during OAuth process`.
+- `Unsupported {'app_id'} in header` → The provider adds a vendor-specific parameter to the ID token. See [Providers that add their own parameters to the ID token](#providers-that-add-their-own-parameters-to-the-id-token)
 - `decode_error: Invalid JSON Web Signature` → The ID token is not a signed token, usually because the provider encrypts it. See [Providers that encrypt the ID token](#providers-that-encrypt-the-id-token)
 - `Username claim is missing, using email as name` → A new account was created with its email as its name, because the claim named in [`OAUTH_USERNAME_CLAIM`](../reference/env-configuration.mdx#oauth_username_claim) was missing or empty
-- `1 validation error for UserModel` on the `oauth` field → An old upgrade step stored the identity provider subject as text. See [Existing Accounts Cannot Sign In After a Long-Delayed Upgrade](#12-existing-accounts-cannot-sign-in-after-a-long-delayed-upgrade)
 - `404` on callback URLs → Redirect URI misconfiguration
 
 ---
@@ -546,22 +525,17 @@ If using a reverse proxy, test OAuth directly against Open WebUI:
 | Provider misconfigured     | Confirm app registration, URIs & client IDs/secrets         |
 | Proxy caching interfering  | Exclude OAuth endpoints from all server-side caches         |
 | Cookie configuration issues | Check reverse proxy cookie settings and env vars          |
-| Timeout problems          | Increase `AIOHTTP_CLIENT_TIMEOUT` values                    |
+| Timeout problems | Increase `OAUTH_TIMEOUT` |
 | CSRF/session issues       | Verify `WEBUI_SECRET_KEY` and session configuration         |
 | Multi-instance problems    | Configure Redis and shared secrets                          |
-| SSO accounts locked out right after a long-delayed upgrade | Update Open WebUI; a repair migration fixes the stored identity data on startup |
 | First SSO sign-in pending or refused | Change **Default User Role**, or set `ENABLE_OAUTH_SIGNUP` or `OAUTH_MERGE_ACCOUNTS_BY_EMAIL`. See [First SSO Sign-In Is Pending or Refused](#13-first-sso-sign-in-is-pending-or-refused) |
 | Still stuck? | Check debug logs, test without proxy, verify provider setup |
 
 ---
 
-By carefully configuring both your OAuth provider and your Open WebUI environment, and keeping critical login endpoints immune from caching, you can eliminate nearly all SSO/OAuth login problems.
-
----
-
 :::warning Signing Out of a Single Session Requires Redis
 
-Without Redis, **signing out does not revoke JWT tokens**: they remain valid until they expire (default: 4 weeks). This is especially relevant for SSO/OAuth deployments where you may need to revoke access quickly (e.g., when an employee leaves the organization), because OIDC back-channel logout also needs Redis to revoke tokens. Without Redis, an administrator can still end every session of an account with **Sign out all devices** in the user's edit dialog.
+Without Redis, a signed-out JWT stays valid until it expires (default: 4 weeks). This is especially relevant for SSO/OAuth deployments where you may need to revoke access quickly (e.g., when an employee leaves the organization), because OIDC back-channel logout also needs Redis to revoke tokens. Without Redis, an administrator can still end every session of an account with **Sign out all devices** in the user's edit dialog.
 
 For production SSO deployments, configure Redis or shorten `JWT_EXPIRES_IN` to limit exposure. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation) and the [Redis tutorial](/tutorials/integrations/redis) for details.
 

@@ -12,7 +12,7 @@ Groups in Open WebUI are a powerful mechanism for organizing users and managing 
 Open WebUI permissions are **additive** (Union-based).
 *   If a user is in multiple groups, they receive the **superset** of all permissions.
 *   If *Group A* allows "Image Generation" and *Group B* does not, a user in both groups **WILL** have access to Image Generation.
-*   "Deny" permissions do not exist; you can only "Grant" permissions.
+*   Permissions only grant access. A group cannot deny one.
 *   Members of a subgroup also receive the permissions of every parent group above it (see [Nested Groups](#nested-groups)).
 :::
 
@@ -41,7 +41,7 @@ To maintain a clean and manageable system, consider separating your groups into 
     *   **Config**: Set "Who can share" to **Members** or **Anyone**.
     *   **Best Practice**: **Disable all permissions** in these groups.
         *   Rely on *Global Default Permissions* (or separate *Permission Groups*) for feature rights.
-        *   *Why?* This ensures painless **Permission Revocation**. If you decide to disable a feature (e.g., "Web Search") globally, it will instantly take effect for everyone. If your Sharing Groups had "Web Search" enabled, you would have to manually update every single group to remove the right, as the Group's `True` status would override the Global `False`. Keep functional groups clean to maintain Global control.
+        *   *Why?* A group's `True` overrides the Global `False`, so if Sharing Groups enabled a feature you later disable globally, you would have to update every one of them. Keeping them clean keeps Global control.
 :::
 
 ### Creation Methods
@@ -68,7 +68,7 @@ A group definition typically includes:
 
 ## Nested Groups
 
-A group can sit inside another group. Members of the inner group (the subgroup) get everything the outer group (the parent) gives its own members: its permissions and its access to models, knowledge bases, tools and every other shared resource. This carries all the way up. Put a `Platform` group inside `Backend`, and `Backend` inside `Engineering`: someone added to `Platform` gets everything shared with `Platform`, `Backend` and `Engineering`, while someone added only to `Engineering` gets just what is shared with `Engineering`.
+A group can sit inside another group. Members of the inner group (the subgroup) get everything the outer group (the parent) gives its own members: its permissions and its access to models, knowledge bases, tools and every other shared resource. This carries all the way up. Put a `Platform` group inside `Backend`, and `Backend` inside `Engineering`. Someone added to `Platform` gets everything shared with `Platform`, `Backend` and `Engineering`, while someone added only to `Engineering` gets just what is shared with `Engineering`.
 
 Inheritance applies everywhere Open WebUI checks group membership: resource access, feature permissions, channel membership, the **Who can share to this group: Members** setting and the group placeholders such as `{{USER_GROUPS}}`.
 
@@ -127,13 +127,13 @@ When editing a group, you can toggle specific permissions.
 You can restrict access to specific objects (like a proprietary Model or sensitive Knowledge Base) using Groups or individual user grants.
 
 1.  **Tag the Resource**: When creating/editing a Model or Knowledge Base, set its visibility to **Private**. On resources you can edit, **Access** in the **⋯** menu of the **Models**, **Knowledge**, **Prompts**, **Skills** and **Tools** lists opens the same settings. Non-admins see the **Access** button and menu entry only with the matching [sharing permission](/features/authentication-access/rbac/permissions#2-sharing-permissions).
-2.  **Grant Access**: Select the specific **Groups** or **individual users** that should have "Read" or "Write" access. The redesigned access control UI makes it easy to add multiple groups or users at once. A grant to a group also reaches the members of its subgroups.
+2.  **Grant Access**: Select the specific **Groups** or **individual users** that should have "Read" or "Write" access. Add several groups or users at once. A grant to a group also reaches the members of its subgroups.
 
 The **Add Access** picker offers only the people and groups that do not have access yet, so the list gets shorter as you grant access and nobody can be added a second time.
 
 Their row in the **Access List** is where you change what someone already has. Each row carries the level (a **Read**/**Write** selector on resources that accept write grants, a **Read** badge on the ones that do not) and an **✕** that removes the grant.
 
-Deleting a group deletes its access grants. Grants left behind by groups deleted on earlier versions show in the access list under the group's ID, with no member count, so you can remove them with **✕**.
+Deleting a group deletes its access grants. Grants left behind by a deleted group show in the access list under the group's ID, with no member count, so you can remove them with **✕**.
 
 Deleting a user in **Admin Panel > Users** (or through [SCIM](/features/authentication-access/auth/scim)) removes that user from every access list they were on, so the list shows no leftover rows for the deleted account.
 
@@ -145,9 +145,9 @@ Beyond visibility, knowledge access is also scoped by model configuration. When 
 
 Two kinds of resource share the same access control dropdown, and **Private** with an empty access list means something different for each.
 
-**Workspace items have an owner.** Every model, knowledge base, prompt, tool, skill, note, folder, and shared chat has an owner, the account that created it. Private with no grants means only the owner can see and use the item. Other admins are not let in on role alone: they see the item when `BYPASS_ADMIN_ACCESS_CONTROL` is on (the default) or when a grant names them or one of their groups. The **No access grants. Private to you.** message in the modal describes this case.
+**Workspace items have an owner.** Every model, knowledge base, prompt, tool, skill, note, folder and shared chat has an owner, the account that created it. Private with no grants means only the owner can see and use the item. Other admins see the item when `BYPASS_ADMIN_ACCESS_CONTROL` is on (the default) or when a grant names them or one of their groups. The **No access grants. Private to you.** message in the modal describes this case.
 
-**Admin-configured resources have no owner.** External tool servers, MCP servers and machines that an admin adds to the instance are instance configuration, added and edited only by admins. Private with no grants means admin-only: every admin can see and use the resource, and no regular user can, until you grant a group or a user. Turning `BYPASS_ADMIN_ACCESS_CONTROL` off does not change this, because there is no owner to fall back to.
+**Admin-configured resources have no owner.** External tool servers, MCP servers and machines that an admin adds to the instance are instance configuration, added and edited only by admins. Private with no grants means admin-only: every admin can see and use the resource, and no regular user can, until you grant a group or a user. Admin-only access applies with `BYPASS_ADMIN_ACCESS_CONTROL` on or off, because there is no owner to fall back to.
 
 ### Combining Public with the Access List
 
@@ -159,16 +159,10 @@ The rows behave like this on a Public resource:
 *   A **Write** row is the useful combination: everyone can view and use the resource, and that user or group can also update or delete it. Choosing Write on a row stores read and write together.
 *   **Allow public write access**, on resources that offer it, stores write access for every signed-in user. With it on, the rows add nothing, but they stay for the day you switch it off.
 
-Public means every signed-in user. It does not open the resource to visitors without an account.
+Public means every signed-in user.
 
 ### Access Grant System
-At a deeper level, resource access is managed through normalized **access grants** stored in the database. Each grant specifies:
-
-*   **Resource**: The type and ID of the resource (e.g., a specific model or knowledge base).
-*   **Principal**: Who receives access, either a **group** or an **individual user**.
-*   **Permission**: The level of access, `read` or `write`.
-
-For example, granting the "Marketing" group read access and a specific editor user write access to a model would create two separate grant entries. Public access is represented by a user grant with a wildcard (`*`) principal.
+A grant gives a group or a user one of two levels of access to a resource.
 
 *   **Read**: Users can view and use the resource.
 *   **Write**: Owner-equivalent access to that resource. Users can update or delete it, and manage its access list, which includes sharing it onward with other users and groups. Sharing onward is still limited by that user's own [sharing permissions](/features/authentication-access/rbac/permissions#2-sharing-permissions). Channels, calendars and folders are the exception: only their owner or an admin changes who has access. Grant write only to people you would trust with the resource as if it were their own.
@@ -183,7 +177,3 @@ When access grants span many groups and resources, it's easy to lose track of wh
 
 Both views are admin-only and read-only: they reflect what the access-grant table currently says without modifying it. Use them after a permission change to confirm the result matches intent, or as part of a periodic RBAC audit.
 
-Programmatic equivalents:
-
-- `GET /api/v1/users/{user_id}/preview`: user view (admin auth required)
-- `GET /api/v1/groups/id/{id}/preview`: group view (admin auth required)

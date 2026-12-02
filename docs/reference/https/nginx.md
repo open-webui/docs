@@ -6,10 +6,11 @@ title: "HTTPS using Nginx"
 
 # HTTPS using Nginx
 
-Ensuring secure communication between your users and the Open WebUI is paramount. HTTPS (HyperText Transfer Protocol Secure) encrypts the data transmitted, protecting it from eavesdroppers and tampering. By configuring Nginx as a reverse proxy, you can seamlessly add HTTPS to your Open WebUI deployment, enhancing both security and trustworthiness.
+HTTPS (HyperText Transfer Protocol Secure) encrypts the data transmitted, protecting it from eavesdroppers and tampering. By configuring Nginx as a reverse proxy, you can seamlessly add HTTPS to your Open WebUI deployment.
 
-This guide provides three methods to set up HTTPS:
+This guide provides four methods to set up HTTPS:
 
+- **Nginx Proxy Manager**: Manage the proxy and its certificates from a web interface, using docker.
 - **Self-Signed Certificates**: Ideal for development and internal use, using docker.
 - **Let's Encrypt**: Perfect for production environments requiring trusted SSL certificates, using docker.
 - **Windows+Self-Signed**: Simplified instructions for development and internal use on windows, no docker required.
@@ -33,7 +34,7 @@ proxy_set_header Connection "upgrade";
 
 :::warning Disable Proxy Buffering for SSE Streaming
 
-The web UI streams chat tokens over the Socket.IO connection at `/ws/socket.io`, not over the HTTP response, so buffering does not garble chat in the browser while WebSocket works. It does hold back the streamed responses that API clients read from `/api/chat/completions`, `/openai/*` and `/ollama/v1/*` (SSE) and `/ollama/api/*` (NDJSON), so keep buffering off.
+The web UI streams chat tokens over the Socket.IO connection at `/ws/socket.io`. Buffering only affects the streamed responses that API clients read from `/api/chat/completions`, `/openai/*` and `/ollama/v1/*` (SSE) and `/ollama/api/*` (NDJSON), so keep buffering off.
 
 **You MUST include these directives in your Nginx location block:**
 
@@ -44,8 +45,6 @@ proxy_cache off;
 ```
 
 **Symptoms if you forget this:** API clients receive streamed responses in bursts or only at the end.
-
-**Bonus:** Disabling buffering also makes streaming responses **significantly faster**, as content flows directly to the client without Nginx's buffering delay.
 
 :::
 
@@ -125,7 +124,7 @@ proxy_busy_buffers_size 256k;
 large_client_header_buffers 4 32k;
 ```
 
-`client_max_body_size` limits every request, not only uploads. Saving an edited message, a rating or **Save As Copy** sends the whole chat in one `POST` to `/api/v1/chats/{id}`, so that request grows with the chat. nginx's default is `1m`, and it answers a larger request with `413 (Request Entity Too Large)` ([`client_max_body_size`](https://nginx.org/en/docs/http/ngx_http_core_module.html#client_max_body_size)). Set it high enough for your longest chats as well as your largest uploads. See [Edits and Ratings Lost After Reload in Long Chats](/troubleshooting/connection-error#edits-and-ratings-lost-after-reload-in-long-chats).
+`client_max_body_size` applies to every request, including saves of long chats. Saving an edited message, a rating or **Save As Copy** sends the whole chat in one `POST` to `/api/v1/chats/{id}`, so that request grows with the chat. nginx's default is `1m`, and it answers a larger request with `413 (Request Entity Too Large)` ([`client_max_body_size`](https://nginx.org/en/docs/http/ngx_http_core_module.html#client_max_body_size)). Set it high enough for your longest chats as well as your largest uploads. See [Edits and Ratings Lost After Reload in Long Chats](/troubleshooting/connection-error#edits-and-ratings-lost-after-reload-in-long-chats).
 
 ### Common Streaming Mistakes
 
@@ -138,7 +137,7 @@ large_client_header_buffers 4 32k;
 | `chunked_transfer_encoding on` | Can break SSE |
 | `proxy_cache` enabled on `/api/` | Adds overhead |
 | `X-Accel-Buffering "yes"` | This header should be set to "no" for extra safety |
-| `HTTP/2` | If you experience streaming issues, lag, streaming ending before the last chunk arrived on the frontend, then using HTTP 1.1 instead of HTTP/2 might also help |
+| `HTTP/2` | If you experience streaming issues, lag, streaming ending before the last chunk arrived on the frontend, then using HTTP 1.1 might also help |
 
 ### Full Example Configuration
 
@@ -305,14 +304,10 @@ location ~ ^/api/v1/(users/[^/]+/profile/image|models/model/profile/image)$ {
     proxy_cache_valid 404 1m;
     proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
     proxy_cache_lock on;
-    proxy_cache_key "$request_uri$is_args$args";
-    
-    # Force caching even without backend cache headers
-    proxy_ignore_headers Cache-Control Expires Set-Cookie;
-    proxy_hide_header Set-Cookie;
-    
+    proxy_cache_key "$request_uri$is_args$args$http_cookie$http_authorization";
+
     # Client-side caching
-    add_header Cache-Control "public, max-age=86400, stale-while-revalidate=604800" always;
+    add_header Cache-Control "private, max-age=86400, stale-while-revalidate=604800" always;
     add_header X-Cache-Status $upstream_cache_status always;
     
     proxy_set_header Host $host;

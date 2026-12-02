@@ -5,7 +5,7 @@ title: "HTTPS using Apache, Synology or IIS"
 
 # HTTPS using Apache, Synology or IIS
 
-Open WebUI streams chat replies and live updates over a Socket.IO connection at `/ws/socket.io`. By default the browser connects with the WebSocket transport only, with no polling fallback. Apache httpd, the Synology DSM reverse proxy and IIS each need a setting before they forward the WebSocket upgrade. Without it the page loads, but the live connection does not.
+Open WebUI streams chat replies and live updates over a Socket.IO connection at `/ws/socket.io`. By default the browser connects with the WebSocket transport only. Apache httpd, the Synology DSM reverse proxy and IIS each need a setting before they forward the WebSocket upgrade. Without it the page loads, but the live connection does not.
 
 ## Symptoms
 
@@ -37,7 +37,7 @@ Since 2.4.47, `mod_proxy_http` can tunnel a protocol upgrade end to end through 
 
 ### Apache 2.4.46 and earlier
 
-Use `mod_proxy_wstunnel` with a `ws://` rule for the WebSocket path ([mod_proxy_wstunnel](https://httpd.apache.org/docs/2.4/mod/mod_proxy_wstunnel.html)). Open WebUI serves Socket.IO under `/ws`, so a `/ws/` rule covers `/ws/socket.io`. Place it before the catch-all `/` rule: Apache checks `ProxyPass` rules in the order they appear and the first match wins ([ProxyPass](https://httpd.apache.org/docs/2.4/mod/mod_proxy.html#proxypass)).
+Use `mod_proxy_wstunnel` with a `ws://` rule for the WebSocket path ([mod_proxy_wstunnel](https://httpd.apache.org/docs/2.4/mod/mod_proxy_wstunnel.html)). Open WebUI serves Socket.IO under `/ws`, so a `/ws/` rule covers `/ws/socket.io`. Place it before the catch-all `/` rule. Apache checks `ProxyPass` rules in the order they appear and the first match wins ([ProxyPass](https://httpd.apache.org/docs/2.4/mod/mod_proxy.html#proxypass)).
 
 ```apache
 <VirtualHost *:443>
@@ -55,10 +55,9 @@ Use `mod_proxy_wstunnel` with a `ws://` rule for the WebSocket path ([mod_proxy_
 
 ### What each directive does
 
-- `ProxyPreserveHost On` passes the browser's `Host` header to Open WebUI instead of `127.0.0.1:8080`. Apache turns this off by default.
+- `ProxyPreserveHost On` passes the browser's `Host` header to Open WebUI. Apache turns this off by default, and the backend then sees `127.0.0.1:8080`.
 - `mod_proxy_http` adds `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Server` on its own ([Reverse Proxy Request Headers](https://httpd.apache.org/docs/2.4/mod/mod_proxy.html#x-headers)), but not `X-Forwarded-Proto`. `RequestHeader set X-Forwarded-Proto "https"` adds it, so Open WebUI knows the browser used HTTPS.
 - `ProxyTimeout 300` gives long requests the 300 seconds recommended in [Key configuration notes](/reference/https#key-configuration-notes).
-- The web UI receives streamed replies over `/ws/socket.io`, so Apache's response buffering does not affect it while the WebSocket works. The `flushpackets` parameter of `ProxyPass` applies only to AJP and FastCGI backends, so adding it to an `http://` backend changes nothing.
 
 ## Synology DSM
 
