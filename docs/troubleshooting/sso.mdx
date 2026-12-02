@@ -403,6 +403,22 @@ The ID token is not a signed token in the three-part form Open WebUI verifies. T
 
 ---
 
+### 12. Existing Accounts Cannot Sign In After a Long-Delayed Upgrade
+
+**Problem:** After upgrading an instance that had been left on a version older than v0.6.41, nobody who had signed in through SSO can get back in, and password sign-in fails for those same accounts. Accounts that never used SSO are fine. The log records:
+
+```
+ERROR - Error during OAuth process: 1 validation error for UserModel
+oauth
+  Input should be a valid dictionary [type=dict_type, input_value='{"oidc": {"sub": "..."}}', input_type=str]
+```
+
+The upgrade step that moves an account's identity provider subject into its current field encoded the value twice, so it holds the text of a JSON object. Only databases still older than v0.6.41 at the moment they were upgraded are affected, and only accounts that had a subject stored at the time.
+
+**Solution:** Update Open WebUI. A repair migration runs on startup and rewrites the affected rows, leaving every other row alone. The repair needs no manual database work and no change on the provider side.
+
+---
+
 ### 13. First SSO Sign-In Is Pending or Refused
 
 **Problem:** A person signs in through the provider for the first time. They either land on the **Account Activation Pending** screen, or they return to the sign-in page with this error:
