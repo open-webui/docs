@@ -961,7 +961,7 @@ A `UNIQUE(user_id, note_id)` constraint prevents duplicate pins for the same use
 | --------------- | ------------- | --------------- | ----------------------------------------------------------------- |
 | id              | Text          | PRIMARY KEY     | Unique identifier (UUID)                                          |
 | user_id         | Text          | NOT NULL        | Recipient                                                         |
-| event_type      | Text          | NOT NULL        | Kind of notification, such as `comment.replied`, `channel.mentioned`, `calendar.alert`, `automation.run_failed` or `system.announcement` |
+| event_type      | Text          | NOT NULL        | Kind of notification, such as `comment.replied`, `channel.mentioned`, `calendar.alert_triggered`, `automation.run_failed` or `system.announcement` |
 | event_key       | Text          | NOT NULL        | Identifier of the occurrence that caused it                       |
 | actor_type      | Text          | NOT NULL        | `user` or `system`                                                |
 | actor_id        | Text          | nullable        | User who caused it; empty for `system`                            |

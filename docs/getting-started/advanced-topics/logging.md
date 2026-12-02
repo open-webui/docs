@@ -72,7 +72,7 @@ Raising the level saves work as well as log volume, because a message the level 
 
 ### Turning Off Access Logs
 
-Each HTTP request writes an access line from uvicorn's `uvicorn.access` logger at `INFO`. At startup Open WebUI takes over every logger named in `AUDIT_UVICORN_LOGGER_NAMES`, `uvicorn.access` by default: it replaces the logger's handlers with its own and sets its level to `GLOBAL_LOG_LEVEL`. That is why `UVICORN_ACCESS_LOG=false` on its own leaves the access lines in place.
+Each HTTP request writes an access line from uvicorn's `uvicorn.access` logger at `INFO`. At startup Open WebUI takes over every logger named in `AUDIT_UVICORN_LOGGER_NAMES`, `uvicorn.access` by default. It replaces the logger's handlers with its own and sets its level to `GLOBAL_LOG_LEVEL`. That is why `UVICORN_ACCESS_LOG=false` on its own leaves the access lines in place. Open WebUI skips the access lines for `/health` and `/ready`, so health and readiness probes do not fill the log.
 
 In the Docker image, which starts uvicorn from the command line, drop the access lines and keep `GLOBAL_LOG_LEVEL=INFO` by setting both:
 

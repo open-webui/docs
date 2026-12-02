@@ -13,7 +13,7 @@ When Open Terminal is connected, the **Files** tab of the [**Tabs**](/features/c
 
 ## Browsing
 
-Click folders to navigate, and click files to preview them. A breadcrumb bar at the top shows where you are. Click the path to type a folder to open.
+Click folders to navigate, and click files to preview them. A breadcrumb bar at the top shows where you are. Click the path to type a folder or file to open.
 
 **Files** in the **+** menu of the Tabs opens another Files tab, so you can keep several folders open side by side. Each Files tab is named after the folder it shows.
 

@@ -62,7 +62,7 @@ Functions let you intercept and transform messages before they reach the model (
 
 ### Run heavy or long-running work
 
-Open WebUI's backend is **fully async**. Long-running `async def` Tools and Functions (awaiting an external API, a slow query, a multi-step agent) do not block other users. Tool methods and Function hooks must be written with `async def`, and saving one with a plain `def` fails. A blocking call inside an `async def` still stalls every other request while it runs, so offload CPU-bound or blocking plugin work yourself, for example with `anyio.to_thread.run_sync`, which uses the worker thread pool sized by [`THREAD_POOL_SIZE`](/reference/env-configuration#thread_pool_size). Written that way, you can run heavy work **in-process** without the latency problems that older synchronous releases had.
+Open WebUI's backend is **fully async**. Long-running `async def` Tools and Functions (awaiting an external API, a slow query, a multi-step agent) do not block other users. Tool methods and Function hooks must be written with [`async def`](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit). A blocking call inside an `async def` still stalls every other request while it runs, so offload CPU-bound or blocking plugin work yourself, for example with `anyio.to_thread.run_sync`, which uses the worker thread pool sized by [`THREAD_POOL_SIZE`](/reference/env-configuration#thread_pool_size). Written that way, you can run heavy work **in-process**.
 
 If you genuinely need **GPU access, large or conflicting dependencies, hard isolation or independent scaling**, run that work as an **external service behind an [OpenAPI or MCP tool server](mcp)**.
 

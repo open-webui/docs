@@ -12,7 +12,7 @@ title: "Pipe Function"
 Welcome to this guide on creating **Pipes** in Open WebUI! Think of Pipes as a way to **adding** a new model to Open WebUI. In this document, we'll break down what a Pipe is, how it works, and how you can create your own to add custom logic and processing to your Open WebUI models. We'll use clear metaphors and go through every detail to ensure you have a comprehensive understanding.
 
 :::warning Define `pipe` and `pipes` with `async def`
-Saving a Pipe whose `pipe` or `pipes` method is a plain `def` fails with an error that names the method, and a Pipe saved earlier with one is switched off the next time it loads. A `pipes` that only returns a fixed list still needs `async def`.
+The `pipe` and `pipes` methods must be `async def`, even when `pipes` only returns a fixed list. See [Tools and functions must use `async def`](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit).
 :::
 
 ## Introduction to Pipes
