@@ -198,7 +198,7 @@ It reaches no further than that. Interface fields in a save from such a user are
 
 The one exception is the **default model** a person saves with **Set as default** in the model selector. It is stored as an Interface field, so it stops being saved when this permission is off.
 
-There is no permission that locks personal settings as a whole. This one hides a page and filters that page's fields, nothing more.
+There is no permission that locks personal settings as a whole. This one hides the interface options and filters their fields out of saves, nothing more.
 
 :::
 

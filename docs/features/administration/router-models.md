@@ -40,7 +40,7 @@ Add one or more default models and pick a **Strategy**.
 
 ### Decisions API
 
-Conditions need something that scores them. Under **Condition Scoring**, pick an **Engine** and set the **Threshold** (a probability from 0 to 1, default 0.5).
+Conditions need something that scores them. Under **Condition Scoring**, pick **Decisions API** or **Structured Outputs** and set the threshold (a probability from 0 to 1, default 0.5).
 
 - **Decisions API** calls a Decisions API service, the same kind [Tool Search](/features/extensibility/plugin/tools#search-engines) can use. Set its **API Base URL**, **API Key** and **Model**.
 - **Structured Outputs** asks one of your connected models instead, which suits providers that have no Decisions API. Pick one of your connected models from the list. Its connection must support structured (JSON schema) responses.

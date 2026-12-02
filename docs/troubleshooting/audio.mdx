@@ -47,12 +47,11 @@ The **Audio** tab shows only to users allowed at least one of **Allow Speech to 
 
 User-level options include:
 - **Speech-to-Text Engine**: Use "Web API" for browser-based speech recognition
-- **STT Language**: Set preferred language for transcription
-- **TTS Engine**: Choose **Kokoro.js (Browser)** for local in-browser TTS
-- **TTS Voice**: Select from available voices
-- **Auto-playback**: Automatically play AI responses
-- **Playback Speed**: Adjust audio speed
-- **Conversation Mode**: Enable hands-free voice interaction
+- **Language**: Set preferred language for transcription
+- **Text-to-Speech Engine**: Choose **Kokoro.js (Browser)** for local in-browser TTS
+- **Set Voice**: Select from available voices
+- **Auto-Playback Response**: Automatically play AI responses
+- **Speech Playback Speed**: Adjust audio speed
 
 :::tip
 User settings override admin defaults. If you're having issues, check both locations to ensure settings aren't conflicting.
@@ -135,8 +134,8 @@ services:
 For basic functionality without any server-side audio processing:
 
 **In User Settings → Audio:**
-- **Speech-to-Text Engine:** `Web API` (uses the browser's built-in speech recognition; **does not call the backend STT endpoint**)
-- **TTS Engine:** `Web API` or `Kokoro.js (Browser)` (uses browser's built-in text-to-speech or client-side Kokoro; **does not call the backend TTS endpoint**)
+- **Speech-to-Text Engine:** `Web API` (uses the browser's built-in speech recognition and **does not call the backend STT endpoint**)
+- **TTS Engine:** `Web API` or `Kokoro.js (Browser)` (uses browser's built-in text-to-speech or client-side Kokoro and **does not call the backend TTS endpoint**)
 
 :::note
 When the admin leaves `AUDIO_TTS_ENGINE` as an empty string (the default), no backend TTS service is available. All TTS is handled client-side. Similarly, if users select "Web API" for STT in their user settings, the backend's local Whisper is not used.

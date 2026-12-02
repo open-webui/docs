@@ -210,7 +210,7 @@ Some older filters used a pattern like `if self.toggle: enable_feature() else: d
 When a toggleable filter is in scope for the current chat, it shows up in two places:
 
 - **The + menu in the chat input.** Lists every toggleable filter in scope with its `self.icon`, name and an on/off **Switch**. A filter that defines a `UserValves` class also gets a **Valves** button there.
-- **A chip beside the + button**, only while the user has **Show Input Selections** on in **Settings > Preferences** (off by default). It shows for each selected filter. Clicking it opens the user-valves modal if the filter defines `UserValves`, otherwise it removes the filter from the selection. The **x** on hover always removes it.
+- **A chip beside the + button**, only while the user has **Show Input Selections** on in **Settings > Preferences** (off by default). It shows for each selected filter. Clicking it opens the user-valves modal if the filter defines `UserValves` and the user has **Allow Chat Valves** (admins always do), otherwise it removes the filter from the selection. The **x** on hover always removes it.
 
 A filter whose switch is on runs on the next request.
 

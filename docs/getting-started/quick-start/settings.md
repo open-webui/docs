@@ -133,7 +133,7 @@ Each one appears only while its switch is on. Screen readers announce them as **
 - **Image Compression**, in the **File** section, shrinks images you attach before they are sent or stored. Its **Manage** dialog sets **Image Max Compression Size** as a **Width** and a **Height** in pixels. Images keep their aspect ratio, and an image already inside both limits is left as it is. It applies to images attached in chats and in notes, and in channels while **Compress Images in Channels** is on.
 
 **"I typed a new password in Settings > Profile and clicked Save, but my old password still works."**
-**Save** at the bottom of **Settings > Profile** stores your profile and user variables only. It never sends the password fields. To change the password, open **Change Password** in the **Password** section with **Show**, fill in **Current Password**, **New Password** and **Confirm Password**, and click **Update password** under them.
+**Save** at the bottom of **Settings > Profile** stores your profile, your user variables and the Advanced settings. It never sends the password fields. To change the password, open **Change Password** in the **Password** section with **Show**, fill in **Current Password**, **New Password** and **Confirm Password**, and click **Update password** under them.
 
 On success you see `Password updated. Please sign in again.` and Open WebUI signs you out. Every other session signed in to your account, on any device, stops working at the same time, so sign in again with the new password wherever you use Open WebUI. API keys keep working.
 
