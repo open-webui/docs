@@ -131,7 +131,7 @@ return {"state": page, "prompt": "The status page changed. Summarize what is new
 
 Returning nothing keeps the state and sends no prompt.
 
-**Calling tools.** The program reaches the outside world only through `call_tool("<id>.<name>", {...})`. The ID is a tool from **Workspace > Tools** or an MCP server you can use, `machine` for the tools of the machine picked in **Machine**, and `builtin.fetch_url` reads a web page. Write the tool name as plain text in the call. Saving checks every call and refuses code that names a tool you cannot use. **Runtime** in the editor lists the tools the automation may call and the saved **State**.
+**Calling tools.** The program runs in a sandbox with a small part of the Python standard library, such as `json`, `re` and `random`. Modules that talk to the network or disk, such as `smtplib`, and installed packages are not available. The program reaches the outside world only through `call_tool("<id>.<name>", {...})`, so to send an email, call an email tool or MCP server. The ID is a tool from **Workspace > Tools** or an MCP server you can use, `machine` for the tools of the machine picked in **Machine**, and `builtin.fetch_url` reads a web page. Write the tool name as plain text in the call. Saving checks every call and refuses code that names a tool you cannot use. **Runtime** in the editor lists the tools the automation may call and the saved **State**.
 
 **Run history.** A run that sent no prompt shows as **Checked**. Click it to see what the program printed and returned. A run that sent a prompt shows as **Ran** and opens its chat. A program that fails shows as **Failed** with the error.
 
