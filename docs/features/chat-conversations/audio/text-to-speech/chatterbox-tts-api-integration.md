@@ -78,7 +78,7 @@ uv run main.py
 git clone https://github.com/travisvn/chatterbox-tts-api
 cd chatterbox-tts-api
 
-# Setup environment — using Python 3.11
+# Setup environment (using Python 3.11)
 python -m venv .venv
 source .venv/bin/activate
 

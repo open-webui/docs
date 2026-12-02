@@ -21,7 +21,7 @@ Open WebUI is multi-user from day one. Even if you are the only person using it,
 | **Access** | Administrators only |
 | **Scope** | The entire instance and all users |
 
-The admin section controls everything about the Open WebUI instance itself: API connections, feature toggles, security policies, and default behaviors. Think of this as the **control panel for the building**. It determines what is installed and available for everyone.
+The admin section controls everything about the Open WebUI instance itself, including API connections, feature toggles, security policies and default behaviors. Think of this as the **control panel for the building**. It determines what is installed and available for everyone.
 
 **Examples of what lives here:**
 

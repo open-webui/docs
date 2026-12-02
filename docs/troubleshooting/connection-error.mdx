@@ -388,7 +388,7 @@ An Ollama URL is `http://host:port` with nothing after the port. An OpenAI-compa
 
 ## Duplicate OpenAI model IDs
 
-When two admin-managed OpenAI connections expose the same model ID, Open WebUI keeps the first entry for that ID when it merges their model lists. Chat requests for that ID use the connection attached to the retained entry.
+When two admin-managed OpenAI-Compatible connections expose the same model ID, Open WebUI keeps the first entry for that ID when it merges their model lists. Chat requests for that ID use the connection attached to the retained entry.
 
 To select each connection separately, edit each connection under **Admin Panel > Settings > Connections** and set a different **Prefix ID** under **Advanced**. For example, if both offer `example-model`, the prefixes `local` and `hosted` give you `local.example-model` and `hosted.example-model`. Open WebUI strips the prefix before sending the model ID to the provider. If a workspace model used the previous ID, reselect its **Base Model** and save.
 
@@ -569,7 +569,7 @@ Model connections and tool servers can verify a certificate from your own CA, so
 | Variable | Connections it covers | Values |
 | :--- | :--- | :--- |
 | [`AIOHTTP_CLIENT_SSL_CERT_FILE`](/reference/env-configuration#aiohttp_client_ssl_cert_file) | Every connection below whose own variable is `true` | Path to a CA bundle file. Unset by default |
-| [`AIOHTTP_CLIENT_SESSION_SSL`](/reference/env-configuration#aiohttp_client_session_ssl) | Ollama and OpenAI connections (model lists, connection checks and chat), Ollama embeddings, speech-to-text and text-to-speech, image generation, and the OAuth 2.1 discovery, registration and token refresh requests of MCP tool servers | `true` (default), `false`, or a path to a CA bundle file |
+| [`AIOHTTP_CLIENT_SESSION_SSL`](/reference/env-configuration#aiohttp_client_session_ssl) | Ollama and OpenAI-Compatible connections (model lists, connection checks and chat), Ollama embeddings, speech-to-text and text-to-speech, image generation, and the OAuth 2.1 discovery, registration and token refresh requests of MCP tool servers | `true` (default), `false`, or a path to a CA bundle file |
 | [`AIOHTTP_CLIENT_SESSION_TOOL_SERVER_SSL`](/reference/env-configuration#aiohttp_client_session_tool_server_ssl) | OpenAPI tool servers (loading the spec and calling tools) and MCP tool server traffic | `true` (default), `false`, or a path to a CA bundle file |
 
 `true` and `false` are not case sensitive. Any other value is read as a file path, and that path wins over `AIOHTTP_CLIENT_SSL_CERT_FILE` for that variable's connections. To cover everything at once, set only `AIOHTTP_CLIENT_SSL_CERT_FILE` and leave the other two at `true`.

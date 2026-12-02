@@ -474,7 +474,7 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 - Type: `str`
 - Options: `thread` (default), `channel`
 - Default: `thread`
-- Description: Where a model's reply goes when it is mentioned in a message posted at the top level of a channel. `thread` starts a thread under that message, keeping a long answer out of the main timeline. `channel` posts the reply straight into the channel, where everyone reads it without opening anything. A mention **inside** an existing thread always answers in that thread, whichever mode is set. Can also be set in **Settings > Features** (admin section) (**Model Response Mode**), which appears once channels are enabled. An unrecognised value is ignored and the current setting is kept.
+- Description: Where a model's reply goes when it is mentioned in a message posted at the top level of a channel. `thread` starts a thread under that message, keeping a long answer out of the main timeline. `channel` posts the reply straight into the channel, where everyone reads it without opening anything. A mention **inside** an existing thread always answers in that thread, whichever mode is set. Can also be set in **Settings > Features** (admin section) (**Model Response Mode**), which appears once channels are enabled. Any value other than `thread` posts the reply in the channel.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_FOLDERS`
@@ -1609,7 +1609,7 @@ when using OpenAI-compatible endpoints.
 
 - Type: `dict` (JSON object)
 - Default: `{}`
-- Description: The generation parameters sent with background task requests, taking the same keys as a model's advanced parameters. Left empty, title generation stops at the task model's **Max Tokens** (1000 if it has none) and the other tasks send no parameters. Setting anything here drops the title limit, so include `max_tokens` yourself if you still want one. Raising it is the fix for a reasoning task model that spends its budget thinking and returns a title that stops mid-sentence. Context compaction summaries have no output limit unless `max_tokens` is set here. Can also be set in **Settings > Tasks** (admin section), under **Model**. See [Task Models](/features/administration/task-models).
+- Description: The generation parameters sent with background task requests, taking the same keys as a model's advanced parameters. Left empty, title generation stops at the task model's `max_tokens` (1000 if it has none) and the other tasks send no parameters. Setting anything here drops the title limit, so include `max_tokens` yourself if you still want one. Raising it is the fix for a reasoning task model that spends its budget thinking and returns a title that stops mid-sentence. Context compaction summaries have no output limit unless `max_tokens` is set here. Can also be set in **Settings > Tasks** (admin section), under **Model**. See [Task Models](/features/administration/task-models).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `task.model.params`.
 
 :::info
@@ -1666,21 +1666,21 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `str`
 - Default: Empty string
-- Description: API key sent as a Bearer token to the review service. Without a key, no `Authorization` header is sent. Can also be set in **Settings > Features** (admin section) (**API Key**).
+- Description: API key sent as a Bearer token to the Decisions API. Without a key, no `Authorization` header is sent. Can also be set in **Settings > Features** (admin section) (**API Key**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.decisions.api_key`.
 
 #### `TOOL_PERMISSIONS_AUTO_DECISIONS_MODEL`
 
 - Type: `str`
 - Default: `gpt-6-luna`
-- Description: Model name sent to the review service. Can also be set in **Settings > Features** (admin section) (**Model**).
+- Description: Model name sent to the Decisions API. Can also be set in **Settings > Features** (admin section) (**Model**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.decisions.model`.
 
 #### `TOOL_PERMISSIONS_AUTO_DECISIONS_THRESHOLD`
 
 - Type: `float`
 - Default: `0.5`
-- Description: A value from `0` to `1`. A tool call asks for approval when the review service's probability that it needs approval is at or above this value. A value outside that range makes every call ask for approval. Can also be set in **Settings > Features** (admin section) (**Approval threshold**).
+- Description: A value from `0` to `1`. A tool call asks for approval when the Decisions API's probability that it needs approval is at or above this value. A value outside that range makes every call ask for approval. Can also be set in **Settings > Features** (admin section) (**Approval threshold**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.decisions.threshold`.
 
 #### `ENABLE_CONTEXT_COMPACTION`
@@ -1750,14 +1750,14 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `str`
 - Default: Empty string
-- Description: API key sent as a Bearer token to the Tool Search Decisions service. Without a key, no `Authorization` header is sent. Can also be set in **Settings > Features** (admin section) (**API Key**).
+- Description: API key sent as a Bearer token to the Decisions API. Without a key, no `Authorization` header is sent. Can also be set in **Settings > Features** (admin section) (**API Key**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.decisions.api_key`.
 
 #### `TOOL_SEARCH_DECISIONS_MODEL`
 
 - Type: `str`
 - Default: `gpt-6-luna`
-- Description: Model name sent to the Tool Search Decisions service. Can also be set in **Settings > Features** (admin section) (**Model**).
+- Description: Model name sent to the Decisions API. Can also be set in **Settings > Features** (admin section) (**Model**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.decisions.model`.
 
 #### `TOOL_SEARCH_STRUCTURED_OUTPUTS_MODEL`
@@ -1778,7 +1778,7 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `str`
 - Default: Empty string (use the built-in relevance instructions)
-- Description: Instructions the Decisions service follows when it rates a tool's relevance. The search query and tool definition are added automatically. Can also be set in **Settings > Features** (admin section) (**Prompt**).
+- Description: Instructions the Decisions API follows when it rates a tool's relevance. The search query and tool definition are added automatically. Can also be set in **Settings > Features** (admin section) (**Prompt**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.decisions.prompt`.
 
 #### `TOOL_SEARCH_DEFER_THRESHOLD`

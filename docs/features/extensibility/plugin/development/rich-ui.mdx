@@ -214,7 +214,7 @@ Two flags are user settings in **Settings > Preferences**:
 | iframe Sandbox Allow Same Origin | Off | Allows the iframe to access parent page context |
 | iframe Sandbox Allow Forms | On | Allows form submissions within embedded content |
 
-Tool call results and embeds inside a grouped details block allow forms only once the toggle has been set, by the user or by an admin default. Embeds opened from a citation follow all four iframe sandbox toggles in **Settings > Preferences**, including **iframe Sandbox Allow Scripts** and **iframe Sandbox Allow Downloads**, and never get `allow-popups`.
+Tool call results and embeds inside a grouped details block allow forms only once the toggle has been set, by the user or by an admin default. HTML shown in the citation popup follows all four iframe sandbox toggles in **Settings > Preferences**, including **iframe Sandbox Allow Scripts** and **iframe Sandbox Allow Downloads**, and never gets `allow-popups`. A citation with an embed URL opens in the Preview tab instead, which always allows scripts and downloads and ignores the toggles.
 
 ### allowSameOrigin
 

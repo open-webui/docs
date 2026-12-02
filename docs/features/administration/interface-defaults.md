@@ -72,7 +72,7 @@ services:
 If the value is not valid JSON, or parses to something that is not an object, it is ignored and no defaults are applied.
 
 :::tip Reach beyond the Preferences page
-The defaults apply to a person's whole settings record, which is wider than the **Preferences** page. The environment variable therefore accepts keys written by the other personal settings pages as well, such as `system` (a personal system prompt), `params` (personal advanced parameters), `notificationSound` and `keyboardShortcuts`, even though the Admin Panel editor only offers the interface controls. They inherit and release just like the keys in the table.
+The defaults apply to a person's whole settings record, which is wider than the **Preferences** page. The environment variable therefore accepts keys written by the other personal settings pages as well, such as `system` (a personal system prompt), `params` (personal advanced parameters), `notificationSound` and `keyboardShortcuts`, even though the Admin Panel editor only offers the interface controls. They inherit just like the keys in the table.
 :::
 
 ---

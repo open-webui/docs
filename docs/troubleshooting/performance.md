@@ -31,7 +31,7 @@ By default, Open WebUI automates background tasks like title generation, tagging
 
 ![Task model settings in Settings > Tasks (admin section)](/images/admin/admin-interface.png)
 
-**Recommendation**: Use a **very fast, small, and cheap NON-REASONING model** for these tasks. Avoid a large reasoning model: it spends seconds thinking, and charges you for those thinking tokens, before producing a three word chat title. Every major provider offers a small tier that suits this far better than its flagship.
+**Recommendation**: Use a **very fast, small, and cheap NON-REASONING model** for these tasks. Avoid a large reasoning model. It spends seconds thinking and charges you for those thinking tokens before producing a three word chat title. Every major provider offers a small tier that suits this far better than its flagship.
 
 **Good options:**
 *   **External/Cloud**: `gpt-5.6-luna`, `gemini-3.5-flash-lite`, `claude-haiku-4-5-20251001` (OpenAI, Google and Anthropic directly, or the same models through OpenRouter).

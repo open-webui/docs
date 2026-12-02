@@ -47,7 +47,7 @@ Calendars can be shared with specific users or groups through the API, as descri
 
 ### Multi-calendar organization
 
-Organize events across multiple calendars (e.g., "Personal", "Team Meetings", "On-Call") with color coding. Each user gets **Personal** and **Scheduled Tasks** calendars created automatically on first access.
+Organize events across multiple calendars (e.g., "Personal", "Team Meetings", "On-Call") with color coding. Each user gets a **Personal** calendar created automatically on first access. Users with Automations access also see a **Scheduled Tasks** calendar.
 
 ---
 
@@ -92,7 +92,7 @@ You can also set this default via [`USER_PERMISSIONS_FEATURES_CALENDAR`](/refere
 
 ### Access the Calendar
 
-Open **User Menu > Calendar** from the sidebar. On first visit, two default calendars are created automatically:
+Open **User Menu > Calendar** from the sidebar. On first visit, your **Personal** calendar is created automatically. A **Scheduled Tasks** calendar also shows when you have Automations access:
 
 :::tip Quick Access
 Hold **Shift** in the User Menu to reveal pin/unpin buttons. Pinning Calendar adds a shortcut icon to the sidebar rail for one-click access.
