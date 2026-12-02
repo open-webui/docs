@@ -207,14 +207,14 @@ When `allowSameOrigin` is **on** (via the user setting `iframeSandboxAllowSameOr
 
 Embedded iframes run inside a [sandbox](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe#sandbox). Embeds in tool call results, in a grouped details block and attached to an assistant message always allow scripts, downloads and popups.
 
-Two more flags can be toggled by the user in **Settings > Preferences**:
+Two flags are user settings in **Settings > Preferences**:
 
 | Setting | Default | Description |
 |---|---|---|
 | iframe Sandbox Allow Same Origin | Off | Allows the iframe to access parent page context |
 | iframe Sandbox Allow Forms | On | Allows form submissions within embedded content |
 
-Tool call results and embeds inside a grouped details block allow forms only after the toggle has been saved once. Embeds opened from a citation follow all four iframe sandbox toggles in **Settings > Preferences**, including **iframe Sandbox Allow Scripts** and **iframe Sandbox Allow Downloads**, and never get `allow-popups`.
+Tool call results and embeds inside a grouped details block allow forms only once the toggle has been set, by the user or by an admin default. Embeds opened from a citation follow all four iframe sandbox toggles in **Settings > Preferences**, including **iframe Sandbox Allow Scripts** and **iframe Sandbox Allow Downloads**, and never get `allow-popups`.
 
 ### allowSameOrigin
 
@@ -236,11 +236,10 @@ Users can toggle this setting in **Settings > Preferences > iframe Sandbox Allow
 
 :::caution Practical Impact of Sandbox Settings
 When `allowSameOrigin` is **off** (default), the Rich UI iframe is heavily sandboxed. This means:
-- **Downloads from within the embed** are difficult or impossible, especially on iOS, where sandboxed iframes cannot trigger file downloads at all
 - **JavaScript in the embed cannot interact with Open WebUI itself**: the iframe has no access to the parent page's DOM, cookies, localStorage, or any Open WebUI APIs
 - **Cross-frame communication** is limited to `postMessage` only. However, [prompt submission](#prompt-submission) works cross-origin with a user confirmation dialog
 
-If your Rich UI embed needs to trigger downloads, interact with Open WebUI's frontend, or execute JavaScript that impacts the parent page, **enabling same-origin iframe access is required**. Enable it in **Settings > Preferences > iframe Sandbox Allow Same Origin**.
+If your Rich UI embed needs to interact with Open WebUI's frontend, or execute JavaScript that impacts the parent page, **enabling same-origin iframe access is required**. Enable it in **Settings > Preferences > iframe Sandbox Allow Same Origin**.
 
 As an alternative for ephemeral interactions that need full page access, consider using the [`execute` event](/features/extensibility/plugin/development/events#execute-works-with-both-__event_call__-and-__event_emitter__) instead, which runs unsandboxed in the main page context.
 :::
@@ -318,7 +317,7 @@ When a **Tool** method returns a Rich UI embed inline at the tool-call display (
 ```
 
 :::warning Requires `allowSameOrigin`, otherwise `window.args` is silently `undefined`
-The args are injected from the parent page via `iframe.contentWindow.args = ...`, which the browser blocks under same-origin policy unless the iframe sandbox carries `allow-same-origin`. That is gated by the per-user **Settings → Preferences → "iframe Sandbox Allow Same Origin"** toggle, which is **off by default**. If `window.args` comes back undefined and you have not changed this setting, that is the cause. Turn it on and reload. See [allowSameOrigin](#allowsameorigin) above for the security trade-off.
+The args are injected from the parent page via `iframe.contentWindow.args = ...`, which the browser blocks under same-origin policy unless the iframe sandbox carries `allow-same-origin`. That is gated by the per-user **Settings > Preferences > iframe Sandbox Allow Same Origin** toggle, which is **off by default**. If `window.args` comes back undefined and you have not changed this setting, that is the cause. Turn it on and reload. See [allowSameOrigin](#allowsameorigin) above for the security trade-off.
 :::
 
 :::note Where `window.args` is set, and where it is not

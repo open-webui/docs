@@ -459,7 +459,7 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables [Apps](/features/channels/apps): external services that join channels as members, answer mentions and post messages with buttons. Adds the **Apps** section to **Settings > Integrations** (admin section), where admins install and connect apps. Apps act only in channels, so [`ENABLE_CHANNELS`](#enable_channels) must be on too. Turning it off closes every app connection. Experimental. Can also be set in **Settings > Features** (admin section) (**Apps**).
+- Description: Enables [Apps](/features/channels/apps), external services that join channels as members, answer mentions and post messages with buttons. Adds the **Apps** section to **Settings > Integrations** (admin section), where admins install and connect apps. Apps act only in channels, so [`ENABLE_CHANNELS`](#enable_channels) must be on too. Turning it off closes every app connection. Experimental. Can also be set in **Settings > Features** (admin section) (**Apps**).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `APP_ALLOWED_PRIVATE_ORIGINS`
@@ -1609,7 +1609,7 @@ when using OpenAI-compatible endpoints.
 
 - Type: `dict` (JSON object)
 - Default: `{}`
-- Description: The generation parameters sent with background task requests, taking the same keys as a model's advanced parameters. Left empty, title generation stops at 1000 output tokens and the other tasks send no parameters. Setting anything here drops the title limit, so include `max_tokens` yourself if you still want one. Raising it is the fix for a reasoning task model that spends its budget thinking and returns a title that stops mid-sentence. Context compaction summaries have no output limit unless `max_tokens` is set here. Can also be set in **Settings > Tasks** (admin section), under **Model**. See [Task Models](/features/administration/task-models).
+- Description: The generation parameters sent with background task requests, taking the same keys as a model's advanced parameters. Left empty, title generation stops at the task model's **Max Tokens** (1000 if it has none) and the other tasks send no parameters. Setting anything here drops the title limit, so include `max_tokens` yourself if you still want one. Raising it is the fix for a reasoning task model that spends its budget thinking and returns a title that stops mid-sentence. Context compaction summaries have no output limit unless `max_tokens` is set here. Can also be set in **Settings > Tasks** (admin section), under **Model**. See [Task Models](/features/administration/task-models).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `task.model.params`.
 
 :::info
@@ -1631,7 +1631,7 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `bool`
 - Default: `False`
-- Description: Adds a **Tool Permissions** entry to the chat input's **+** menu, where a user picks **Full access** (run tools without asking, the default when **Auto** is not offered), **Ask for approval** (stop before each tool call until it is allowed or denied) or, with [`ENABLE_TOOL_PERMISSIONS_AUTO`](#enable_tool_permissions_auto) on, **Auto**. Experimental. While the setting is off, every request runs with full access and the `tool_approval_mode` parameter is ignored. Channel replies always run with full access. Automations use the mode described in [Tool Approval](/features/extensibility/plugin/tools#tool-approval). Can also be toggled in **Settings > Features** (admin section).
+- Description: Adds a **Tool Permissions** entry to the chat input's **+** menu, where a user picks **Full access** (run tools without asking, the default when **Auto** is not offered), **Ask for approval** (stop before each tool call until it is allowed or denied) or, with [`ENABLE_TOOL_PERMISSIONS_AUTO`](#enable_tool_permissions_auto) on, **Auto**. Experimental. While the setting is off, requests run with full access, except that a saved **Auto** choice asks for approval. Channel replies always run with full access. Automations use the mode described in [Tool Approval](/features/extensibility/plugin/tools#tool-approval). Can also be toggled in **Settings > Features** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.enable`.
 
 #### `ENABLE_TOOL_PERMISSIONS_AUTO`
@@ -1645,7 +1645,7 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `str` (empty or `decisions`)
 - Default: Empty string
-- Description: What decides which tool calls need approval in **Auto**. Empty lets the chat model decide: Open WebUI adds the approval policy to the system prompt and a required `__approval__` argument to each tool. `decisions` sends each tool call to a review service at [`TOOL_PERMISSIONS_AUTO_DECISIONS_API_BASE_URL`](#tool_permissions_auto_decisions_api_base_url). Any other value makes every call in **Auto** ask for approval. See [Auto](/features/extensibility/plugin/tools#auto). Can also be set in **Settings > Features** (admin section) (**Engine**, set to **Default** or **Decisions API**).
+- Description: What decides which tool calls need approval in **Auto**. Empty lets the chat model decide. Open WebUI adds the approval policy to the system prompt and a required `__approval__` argument to each tool. `decisions` sends each tool call to the Decisions API at [`TOOL_PERMISSIONS_AUTO_DECISIONS_API_BASE_URL`](#tool_permissions_auto_decisions_api_base_url). Any other value makes every call in **Auto** ask for approval. See [Auto](/features/extensibility/plugin/tools#auto). Can also be set in **Settings > Features** (admin section) (**Engine**, set to **Default** or **Decisions API**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.engine`.
 
 #### `TOOL_PERMISSIONS_AUTO_PROMPT`
@@ -1659,7 +1659,7 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `str`
 - Default: `https://api.openai.com/v1`
-- Description: Base URL of the review service used when [`TOOL_PERMISSIONS_AUTO_ENGINE`](#tool_permissions_auto_engine) is `decisions`. Open WebUI sends each review request to `<base URL>/decisions`. It must be an HTTP(S) URL without credentials, query or fragment. Can also be set in **Settings > Features** (admin section) (**API Base URL**).
+- Description: Base URL of the Decisions API used when [`TOOL_PERMISSIONS_AUTO_ENGINE`](#tool_permissions_auto_engine) is `decisions`. Open WebUI sends each review request to `<base URL>/decisions`. It must be an HTTP(S) URL without credentials, query or fragment. Can also be set in **Settings > Features** (admin section) (**API Base URL**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.decisions.api_base_url`.
 
 #### `TOOL_PERMISSIONS_AUTO_DECISIONS_API_KEY`
@@ -1715,7 +1715,7 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `int`
 - Default: `40`
-- Description: The percentage of the most recent messages kept verbatim when context compaction runs. Everything older than that is replaced by the summary. Values are clamped to the range `10` to `50`, so at least a tenth and at most half of the conversation is retained in full. At the start of a turn compaction splits on a user message, so the retained portion begins at a turn boundary. Between tool rounds of a long tool loop it splits at the start of a tool round, keeping each tool call with its results. Can also be set in **Settings > Features** (admin section) (**Retained Messages**).
+- Description: The percentage of the most recent messages kept verbatim when context compaction runs. Everything older than that is replaced by the summary. Values are clamped to the range `10` to `50`, and the retained share is approximate. At the start of a turn compaction splits on a user message, so the retained portion begins at a turn boundary. Between tool rounds of a long tool loop it splits at the start of a tool round, keeping each tool call with its results. Can also be set in **Settings > Features** (admin section) (**Retained Messages**).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `CONTEXT_COMPACTION_PROMPT_TEMPLATE`
@@ -1736,7 +1736,7 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `str` (`bm25`, `embeddings`, `decisions` or `structured_outputs`)
 - Default: `bm25`
-- Description: How [Tool Search](/features/extensibility/plugin/tools#tool-search) matches a search to deferred tools. `bm25` ranks by keywords, `embeddings` uses the Documents embedding model and `decisions` asks a [Decisions API](/features/extensibility/plugin/tools#search-engines) service and `structured_outputs` asks a connected model set in [`TOOL_SEARCH_STRUCTURED_OUTPUTS_MODEL`](#tool_search_structured_outputs_model). Only the selected engine runs. Can also be set in **Settings > Features** (admin section) (**Search engine**).
+- Description: How [Tool Search](/features/extensibility/plugin/tools#tool-search) matches a search to deferred tools. `bm25` ranks by keywords, `embeddings` uses the Documents embedding model and `decisions` asks a [Decisions API](/features/extensibility/plugin/tools#search-engines) service and `structured_outputs` asks the connected model chosen in [`TOOL_SEARCH_STRUCTURED_OUTPUTS_MODEL`](#tool_search_structured_outputs_model). Only the selected engine runs. Can also be set in **Settings > Features** (admin section) (**Search engine**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.engine`.
 
 #### `TOOL_SEARCH_DECISIONS_API_BASE_URL`
@@ -7507,7 +7507,7 @@ If you set both `OAUTH_AUDIENCE` and `OAUTH_AUTHORIZE_PARAMS` containing an `aud
 
 - Type: `bool`
 - Default: `True`
-- Description: When `USER_PERMISSIONS_CHAT_CONTROLS` is enabled, this setting specifically controls the visibility of the "Advanced Params" section under **Controls** in the **Model controls** menu and the **Advanced Parameters** section in the user's **Settings > Profile > Advanced**. It has no effect on [model controls](/features/workspace/models#using-model-controls-in-chat), which anyone with access to the model can pick. Parameters a user saves to their account are kept whatever this setting is. These permissions only hide the panels: a user can still set parameters through the API, in a chat request or a settings save. That is the chosen trade-off, so admins can hide the panels and still offer model controls. Configurable per-group as **Allow Chat Params**.
+- Description: When `USER_PERMISSIONS_CHAT_CONTROLS` is enabled, this setting specifically controls the visibility of the "Advanced Params" section under **Controls** in the **Model controls** menu and the **Advanced Parameters** section in the user's **Settings > Profile > Advanced**. It has no effect on [model controls](/features/workspace/models#using-model-controls-in-chat), which anyone with access to the model can pick. Parameters a user saves to their account are kept whatever this setting is. These permissions only hide the panels. A user can still set parameters through the API, in a chat request or a settings save. That is the chosen trade-off, so admins can hide the panels and still offer model controls. Configurable per-group as **Allow Chat Params**.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_CHAT_FILE_UPLOAD`

@@ -25,7 +25,7 @@ The inbox is on for all users by default. Admins switch it off in **Settings > F
 
 | Requirement | Where |
 |---|---|
-| [`ENABLE_USER_WEBHOOKS`](/reference/env-configuration#enable_user_webhooks) enabled (default: off) | **Settings > Features** (admin section), the **User Webhooks** toggle |
+| [`ENABLE_USER_WEBHOOKS`](/reference/env-configuration#enable_user_webhooks) enabled (off by default) | **Settings > Features** (admin section), the **User Webhooks** toggle |
 | The `features.webhooks` permission ([`USER_PERMISSIONS_FEATURES_USER_WEBHOOKS`](/reference/env-configuration#user_permissions_features_user_webhooks), default: off) | **Admin Panel > Users > Groups > Permissions** |
 
 Admins always hold the permission. While the feature is off, the notification endpoints answer `404 Not Found`, so the feature looks absent.

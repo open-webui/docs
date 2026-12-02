@@ -19,7 +19,7 @@ Visualizations are off by default. Turn them on per model in the model editor, u
 
 ## Change the Instructions
 
-The instructions the model receives for the tool decide when and how it draws. Admins can rewrite them in the **Visualization Prompt** field, a field of the **Tools** section in **Settings > Features** (admin section), or with [`VISUALIZATION_PROMPT_TEMPLATE`](/reference/env-configuration#visualization_prompt_template). An empty value uses the default. The field is on the admin **Features** tab only. The personal **Preferences** tab does not have it.
+The instructions the model receives for the tool decide when and how it draws. Admins can rewrite them in the **Visualization Prompt** field, a field of the **Tools** section in **Settings > Features** (admin section), or with [`VISUALIZATION_PROMPT_TEMPLATE`](/reference/env-configuration#visualization_prompt_template). An empty value uses the default. The field is on the admin **Features** tab only.
 
 ## If Nothing Renders
 

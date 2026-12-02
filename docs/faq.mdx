@@ -244,7 +244,7 @@ By default, these tasks use the **same model** you're chatting with. If you're u
 
 **To reduce API costs:**
 1. Go to **Settings > Tasks** (admin section) (for title/tag generation settings)
-2. Configure a **Task Model** under **Settings > Tasks** (admin section) to use a smaller, cheaper model (like GPT-6 Luna) or a local model for background tasks. There are two fields, **Local Task Model** for chats with a local (Ollama) model and **External Task Model** for other models; set the one that matches your chat model, or both
+2. Configure a **Task Model** under **Settings > Tasks** (admin section) to use a smaller, cheaper model (like GPT-6 Luna) or a local model for background tasks. There are two fields, **Local Task Model** for chats with a local (Ollama) model and **External Task Model** for other models. Set the one that matches your chat model, or both
 3. Disable features you don't need (auto-title, auto-tags, etc.)
 4. Cap what those requests can spend by setting `max_tokens` under **Task Model Parameters** in the same **Model** section. Tag, follow-up and search query generation otherwise send no output limit at all. See [Task Models](/features/administration/task-models#task-model-parameters)
 

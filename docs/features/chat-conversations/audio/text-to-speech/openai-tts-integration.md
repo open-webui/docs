@@ -159,7 +159,7 @@ Open WebUI's `OpenAI` TTS engine is compatible with any service that implements 
 
 OpenRouter's [`/audio/speech` endpoint](https://openrouter.ai/docs/guides/overview/multimodal/tts) defaults `response_format` to `pcm` when the field is omitted. Open WebUI does not send `response_format` in its request payload, so OpenRouter returns raw PCM audio, which Open WebUI cannot play back, resulting in a `400 Bad Request`.
 
-The fix is to explicitly request MP3 by adding `{"response_format": "mp3"}` to the **OpenAI Params** field (extra parameters) in the TTS settings.
+The fix is to explicitly request MP3 by adding `{"response_format": "mp3"}` to the **Additional Parameters** field in the **Text-to-Speech** section of the admin **Audio** settings.
 
 ### Quick Setup (UI)
 
@@ -175,11 +175,11 @@ The fix is to explicitly request MP3 by adding `{"response_format": "mp3"}` to t
 | **API Key** | Your OpenRouter API key (`sk-or-...`) |
 | **TTS Model** | Any OpenRouter TTS model, e.g. `openai/tts-1` |
 | **TTS Voice** | Choose from available voices |
-| **OpenAI Params** | `{"response_format": "mp3"}` |
+| **Additional Parameters** | `{"response_format": "mp3"}` |
 
 :::important
 
-The **OpenAI Params** field must contain `{"response_format": "mp3"}`. Without it, OpenRouter defaults to `pcm`, and speech requests fail with a `400 Bad Request` error.
+The **Additional Parameters** field must contain `{"response_format": "mp3"}`. Without it, OpenRouter defaults to `pcm`, and speech requests fail with a `400 Bad Request` error.
 :::
 
 5. Click **Save**

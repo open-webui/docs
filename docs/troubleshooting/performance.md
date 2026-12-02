@@ -490,7 +490,7 @@ The default engine is local Whisper, which loads into the Open WebUI process on 
 
 -   **Recommendation**: Use **Web API** (browser-based). It uses the user's device, costing no server RAM.
 -   **Configuration**:
-    *   **Admin Panel**: `Settings > Audio > STT Engine` (admin section)
+    *   **Admin Panel**: `Settings > Audio > Speech-to-Text Engine` (admin section)
     *   **Env Var**: `AUDIO_STT_ENGINE=web`
 
 -   **Bypass Audio Preprocessing (offload to the STT provider)**: If you use an external STT engine (OpenAI, Deepgram, Azure, Mistral) that already accepts raw audio and handles format conversion on its side, set `BYPASS_PYDUB_PREPROCESSING=true`. This skips Open WebUI's pydub-based MP3 conversion, compression and chunk splitting, removing a CPU-heavy step on every upload and reducing latency on large files. Only enable it when you are confident the provider handles unprocessed audio correctly.
@@ -678,8 +678,8 @@ For detailed information on all available variables, see the [Environment Config
 
 | Variable | Description & Link |
 | :--- | :--- |
-| `TASK_MODEL` | [Task Model (Local)](/reference/env-configuration#task_model) |
-| `TASK_MODEL_EXTERNAL` | [Task Model (External)](/reference/env-configuration#task_model_external) |
+| `TASK_MODEL` | [Local Task Model](/reference/env-configuration#task_model) |
+| `TASK_MODEL_EXTERNAL` | [External Task Model](/reference/env-configuration#task_model_external) |
 | `TASK_MODEL_PARAMS` | [Task Model Parameters](/reference/env-configuration#task_model_params) |
 | `ENABLE_BASE_MODELS_CACHE` | [Cache Model List](/reference/env-configuration#enable_base_models_cache) |
 | `MODELS_CACHE_TTL` | [Model Cache TTL](/reference/env-configuration#models_cache_ttl) |
