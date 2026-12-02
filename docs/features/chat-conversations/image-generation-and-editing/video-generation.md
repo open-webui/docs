@@ -19,7 +19,7 @@ Create short videos from a text prompt, or from a starting image, without leavin
 A connection is one provider with a video API. Three kinds work:
 
 - **OpenAI compatible** servers, such as OpenAI itself or LiteLLM.
-- **OpenRouter**, which offers Veo, Kling, Seedance and other video models. Open WebUI picks this automatically for `openrouter.ai` URLs; otherwise set **Provider** to **OpenRouter** under **Advanced**.
+- **OpenRouter**, which offers Veo, Kling, Seedance and other video models. Open WebUI picks this automatically for `openrouter.ai` URLs. Otherwise set **Provider** to **OpenRouter** under **Advanced**.
 - **ComfyUI**, which runs a video workflow of your own on a ComfyUI server. See [ComfyUI video connections](#comfyui-video-connections).
 
 | Field | What it does |
@@ -52,7 +52,7 @@ Each request fills the mapped nodes. Anything you leave unmapped keeps the value
 | **Length** | `length` | The number of frames, when **Video Length** is set. |
 | **Fps** | `fps` | The **Frame Rate** of the connection, when you set one. |
 
-Length is a frame count: the seconds of **Video Length** times the frame rate, rounded to the nearest multiple of 8 plus 1, which is the length video models expect. For example, 8 seconds at 24 frames per second sends 193 frames. The frame rate is the **Frame Rate** of the connection if you set one, else the value of the workflow's mapped **Fps** node, else 24. Leave **Model IDs** empty to use the model the workflow already loads. To pick from the models on the ComfyUI server, click **Verify Connection**, add the models to **Model IDs** and map a **Model** node.
+Length is a frame count. It equals the seconds of **Video Length** times the frame rate, rounded to the nearest multiple of 8 plus 1, which is the length video models expect. For example, 8 seconds at 24 frames per second sends 193 frames. The frame rate is the **Frame Rate** of the connection if you set one, else the value of the workflow's mapped **Fps** node, else 24. Leave **Model IDs** empty to use the model the workflow already loads. To pick from the models on the ComfyUI server, click **Verify Connection**, add the models to **Model IDs** and map a **Model** node.
 
 ## Create a video in chat
 

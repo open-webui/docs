@@ -16,7 +16,7 @@ Upload bank statements and get a spending analysis with charts.
 1. Reads all CSV files and normalizes the different formats
 2. Categorizes transactions: groceries, dining, subscriptions, transport, etc.
 3. Identifies recurring charges and flags anything unusual
-4. Creates a dashboard with monthly trends, category breakdown, and top merchants
+4. Creates a dashboard with monthly trends, category breakdown and top merchants
 5. Flags anomalies: unusually large charges, new subscriptions, possible duplicates
 
 ![The generated spending dashboard open in its file tab](/images/open-terminal-finance-dashboard.png)

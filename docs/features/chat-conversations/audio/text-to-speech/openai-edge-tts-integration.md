@@ -5,7 +5,7 @@ title: "Edge TTS Using Docker"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial was contributed by a third party and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -216,9 +216,7 @@ curl -X POST http://localhost:5050/v1/audio/speech \
 
 :::info
 
-The `/v1` is now optional.
-
-Open WebUI also accepts a custom endpoint for **Azure AI Speech** (`AUDIO_TTS_AZURE_SPEECH_BASE_URL`, the Endpoint URL field) and for **ElevenLabs** (`ELEVENLABS_API_BASE_URL`, environment only), so those engines can be pointed at a compatible server as well.
+The `/v1` prefix is optional.
 
 These can be disabled by setting the environment variable `EXPAND_API=False`.
 
@@ -246,7 +244,7 @@ docker run -d -p 5050:5050 \
 
 :::note
 
-The markdown text is now put through a filter for enhanced readability and support.
+The markdown text is put through a filter for enhanced readability and support.
 
 You can disable this by setting the environment variable `REMOVE_FILTER=True`.
 
@@ -271,7 +269,7 @@ For direct support, you can visit the [Voice AI & TTS Discord](https://tts.travi
 If Open WebUI runs in Docker and can't reach the TTS service at `localhost:5050`:
 
 **Solutions:**
-- Use `host.docker.internal:5050` instead of `localhost:5050` (Docker Desktop on Windows/Mac)
+- Use `host.docker.internal:5050` (Docker Desktop on Windows/Mac)
 - On Linux, use the host's IP address, or add `--network host` to your Docker run command
 - If both services are in Docker Compose, use the container name: `http://openai-edge-tts:5050/v1`
 
@@ -318,7 +316,7 @@ If this works but Open WebUI still can't connect, the issue is network-related b
 
 ### No Audio Output in Open WebUI
 
-1. Check that the API Base URL ends with `/v1`
+1. Check that the API Base URL points to the openai-edge-tts server, with or without the `/v1` path
 2. Verify the API key matches between both services (or remove the requirement)
 3. Check Open WebUI container logs: `docker logs open-webui`
 4. Check openai-edge-tts logs: `docker logs openai-edge-tts` (or your container name)

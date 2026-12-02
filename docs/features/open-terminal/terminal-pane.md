@@ -5,7 +5,7 @@ title: "Terminal Pane"
 
 # The Terminal Pane
 
-Under the [file browser](./file-browser.md) sits a live view of what the AI is running: every command the AI starts gets its own tab. For your own interactive shell, pick **New Terminal** from the **+** menu of the **Tabs**; you can open several side by side.
+Under the [file browser](./file-browser.md) sits a live view of what the AI is running. Every command the AI starts gets its own tab. For your own interactive shell, pick **New Terminal** from the **+** menu of the **Tabs**. You can open several side by side.
 
 It appears once the AI has run a command, collapsed as a single strip labelled **Sessions**. When commands are running, the strip carries a count of how many. Click the strip, or the chevron at its right, to open it.
 
@@ -22,18 +22,18 @@ Every command the AI runs appears as its own tab, labelled with the command itse
 
 Hovering a tab spells the same thing out in words, including the exit code. Select a tab to watch that command's output as it arrives. A command that has produced more output than the pane keeps starts with a line saying earlier output was omitted.
 
-Tabs for commands that have finished carry a **✕** that dismisses them. A running command cannot be dismissed, which is deliberate: the tab is the only place its output is shown. A tab you dismiss stays gone, even though the command itself is still listed by the terminal.
+Tabs for commands that have finished carry a **✕** that dismisses them. Only finished commands can be dismissed, since the tab is the only place a running command's output is shown. A tab you dismiss stays gone, even though the command itself is still listed by the terminal.
 
 ## Naming of shell tabs
 
-A **New Terminal** tab is named after the title the running program sets, so a tab with an editor, a dev server or an agent in it says so, and an idle shell shows its own title. Next to the name, an icon shows what the tab is running. Claude Code, Codex, Python, Node.js, npm, git, Docker and a few other well-known programs have their own icons, and any other program gets the plain terminal icon. The icon follows the program that Open Terminal reports as running in the foreground, which it does on Unix-like systems. Keep Open Terminal up to date, see [Updating](/features/open-terminal/setup/updating).
+A **New Terminal** tab is named after the title the running program sets, so a tab with an editor, a dev server or an agent in it says so, and an idle shell shows its own title. Next to the name, an icon shows what the tab is running. Well-known programs such as Claude Code or Python get their own icon, and any other program gets the plain terminal icon. The icon follows the program that Open Terminal reports as running in the foreground, which it does on Unix-like systems. Keep Open Terminal up to date, see [Updating](/features/open-terminal/setup/updating).
 
 ---
 
 ## Good to know
 
-:::tip It is a window, not a leash
-Dismissing a tab or collapsing the whole pane changes nothing about what the AI is doing. These are your views of the terminal, not controls over it.
+:::tip Dismissing only hides a view
+Dismissing a tab or collapsing the pane leaves the AI's commands running. These controls only change what you see.
 :::
 
 :::info Only the tab you are looking at sends output

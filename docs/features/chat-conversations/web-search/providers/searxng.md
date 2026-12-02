@@ -5,13 +5,13 @@ title: "SearXNG"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
 :::tip
 
-For a comprehensive list of all environment variables related to Web Search (including concurrency settings, result counts, and more), please refer to the [Environment Configuration documentation](/reference/env-configuration#web-search).
+For a comprehensive list of all environment variables related to Web Search (including concurrency settings, result counts and more), please refer to the [Environment Configuration documentation](/reference/env-configuration#web-search).
 
 :::
 
@@ -41,7 +41,7 @@ Navigate to the `searxng-docker` repository, and run all commands from there:
 cd searxng-docker
 ```
 
-**Step 2: Locate and and modify the `.env` file:**
+**Step 2: Locate and modify the `.env` file:**
 
 1. Uncomment `SEARXNG_HOSTNAME` from the `.env` file and set it accordingly:
 
@@ -137,7 +137,7 @@ rm searxng/settings.yml
 
 7. Bring up the container momentarily to generate a fresh settings.yml file:
 
-If you have multiple containers running with the same name, such as caddy, redis, or searxng, you need to rename them in the docker-compose.yaml file to avoid conflicts.
+If you have multiple containers running with the same name, such as caddy, redis or searxng, you need to rename them in the docker-compose.yaml file to avoid conflicts.
 
 ```bash
 docker compose up -d ; sleep 10 ; docker compose down
@@ -197,7 +197,7 @@ sed -i '' 's/- html/- html\n    - json/' searxng/settings.yml
 docker compose up -d
 ```
 
-The searXNG will be available at http://localhost:8080 (or the port number you set earlier).
+SearXNG will be available at http://localhost:8080 (or the port number you set earlier).
 
 ## 2. Alternative Setup
 
@@ -328,7 +328,7 @@ docker exec -it open-webui curl http://host.docker.internal:8080/search?q=this+i
 ## 4. GUI Configuration
 
 1. Navigate to: `Settings` -> `Web Search` (admin section)
-2. Toggle `Enable Web Search`
+2. Toggle `Web Search`
 3. Set `Web Search Engine` from dropdown menu to `searxng`
 4. Set `Searxng Query URL` to one of the following examples:
 
@@ -338,9 +338,9 @@ docker exec -it open-webui curl http://host.docker.internal:8080/search?q=this+i
 - `http://<searxng.local>/search` (using a local domain name, suitable for local network access)
 - `https://<search.domain.com>/search` (using a custom domain name for a self-hosted SearXNG instance, suitable for public or private access)
 
-Point the URL at the `/search` endpoint. Open WebUI adds the query parameters itself (`q`, `format=json`, `language` and the rest). The older `/search?q=<query>` form still works, since Open WebUI strips the query string when it sees `<query>`, but it is not required.
+Point the URL at the `/search` endpoint. Open WebUI adds the query parameters itself (`q`, `format=json`, `language` and the rest).
 
-The **Searxng search language (all, en, es, de, fr, etc.)** field (`SEARXNG_LANGUAGE`, default `all`) is sent as SearXNG's `language` parameter, with surrounding spaces and a trailing comma removed. The request's `Accept-Language` header stays `en-US,en;q=0.5` whatever this field says.
+The **Searxng search language (all, en, es, de, fr, etc.)** field (`SEARXNG_LANGUAGE`, default `all`) sets SearXNG's `language` parameter.
 
 5. Adjust the `Search Result Count` and `Concurrent Requests` values accordingly
 6. Save changes
@@ -354,13 +354,13 @@ SEARXNG_CLIENT_CERT_FILE=/certs/searxng-client.pem
 SEARXNG_CLIENT_KEY_FILE=/certs/searxng-client.key
 ```
 
-Drop `SEARXNG_CLIENT_KEY_FILE` if the certificate file already contains the key. Mount the files into the container (`-v /path/to/certs:/certs:ro`) so the paths resolve inside it. Only SearXNG requests use this certificate; every other outbound connection keeps its normal TLS settings. The certificate is read once at first use, so replacing it on disk requires a restart.
+Drop `SEARXNG_CLIENT_KEY_FILE` if the certificate file already contains the key. Mount the files into the container (`-v /path/to/certs:/certs:ro`) so the paths resolve inside it. Only SearXNG requests use this certificate. Every other outbound connection keeps its normal TLS settings. The certificate is read once at first use, so replacing it on disk requires a restart.
 
-![SearXNG GUI Configuration](/images/tutorial_searxng_config.png)
+![Settings > Web Search with SearXNG selected as the engine and the Searxng Query URL filled in](/images/tutorial_searxng_config.png)
 
 :::tip Troubleshooting
 
-Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems, including proxy configuration, connection timeouts, and empty content issues.
+Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems, including proxy configuration, connection timeouts and empty content issues.
 
 :::
 
@@ -368,12 +368,12 @@ Having issues with web search? Check out the [Web Search Troubleshooting Guide](
 
 To use Web Search, open the **+** menu and turn on **Web Search**.
 
-![Web Search UI Toggle](/images/web_search_toggle.png)
+![The + menu with the Web Search and Code Interpreter switches](/images/web_search_toggle.png)
 
-By following these steps, you will have successfully set up SearXNG with Open WebUI, enabling you to perform web searches using the SearXNG engine.
+
 
 #### Note
 
 You will have to explicitly toggle this On/Off in a chat.
 
-This is enabled on a per session basis eg. reloading the page, changing to another chat will toggle off.
+This is enabled on a per-session basis. For example, reloading the page or changing to another chat turns it off.

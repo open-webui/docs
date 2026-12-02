@@ -7,15 +7,11 @@ title: "Azure OpenAI with EntraID"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/contributing).
 
 :::
 
-This sections contains guides on how to integrate Open WebUI with Azure OpenAI using secure, keyless authentication via Azure Entra ID (formerly Azure AD). Instead of managing static API keys, you can leverage Azure's identity and access management for enhanced security.
-
-:::warning
-OpenWebUI needs to be on version 0.6.30 or higher for this to work!
-:::
+This section contains guides on how to integrate Open WebUI with Azure OpenAI using secure, keyless authentication via Azure Entra ID (formerly Azure AD). Azure's identity and access management controls access, so no static API keys are needed.
 
 ## Overview
 
@@ -38,7 +34,7 @@ type you want to use since:
 - There is a performance overhead for some authentication types
 - If you don't have certain types of authentication configured but they are tried your logs might be polluted with erroneous errors.
 
-To fix this, **if you're on version 0.6.31 or greater** you can set the environment variable `AZURE_TOKEN_CREDENTIALS` to one of these specific values:
+To fix this, set the environment variable `AZURE_TOKEN_CREDENTIALS` to one of these specific values:
 - `EnvironmentCredential`
 - `WorkloadIdentityCredential`
 - `ManagedIdentityCredential`
@@ -51,8 +47,8 @@ To fix this, **if you're on version 0.6.31 or greater** you can set the environm
 _This would result in it only ever choosing the selected credential type_
 
 Or, if you prefer the automatic selection behaviour but wish to narrow it between development vs production options you can use:
-- `prod` for `EnvironmentCredential`, `WorkloadIdentityCredential`, and `ManagedIdentityCredential`.
-- `dev` for `SharedTokenCacheCredential`, `AzureCliCredential`, `AzurePowershellCredential`, and `AzureDeveloperCliCredential`.
+- `prod` for `EnvironmentCredential`, `WorkloadIdentityCredential` and `ManagedIdentityCredential`.
+- `dev` for `SharedTokenCacheCredential`, `AzureCliCredential`, `AzurePowershellCredential` and `AzureDeveloperCliCredential`.
 :::
 
 ### Azure CLI Authentication
@@ -90,7 +86,6 @@ Workload Identity provides a managed identity solution for AKS clusters, allowin
 Regardless of which authentication method you choose, you'll need:
 
 - **Azure Subscription**: With access to Azure OpenAI resources
-- **Open WebUI**: Version 0.6.30 or later
 - **Azure RBAC Role**: `Cognitive Services OpenAI User` role assigned to your identity
 - **Azure OpenAI Resource**: A deployed Azure OpenAI instance
 

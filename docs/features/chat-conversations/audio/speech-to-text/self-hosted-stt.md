@@ -6,11 +6,11 @@ description: "Connect Open WebUI to a self-hosted OpenAI-compatible transcriptio
 
 # Self-Hosted Speech-to-Text
 
-Open WebUI can send recordings to a self-hosted server that implements the OpenAI-compatible `/v1/audio/transcriptions` endpoint. This guide uses LocalAI with the stock Whisper base model. The server transcribes audio; Open WebUI handles recording and inserts the returned text into the chat input.
+Open WebUI can send recordings to a self-hosted server that implements the OpenAI-compatible `/v1/audio/transcriptions` endpoint. This guide uses LocalAI with the stock Whisper base model. The server transcribes audio. Open WebUI handles recording and inserts the returned text into the chat input.
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -82,7 +82,7 @@ AUDIO_STT_OPENAI_API_KEY=replace-with-your-own-secret
 AUDIO_STT_MODEL=whisper-1
 ```
 
-Use the reachable base URL for your deployment and the same key as LocalAI. Existing settings saved in Open WebUI's database can override these initial values; check **Settings > Audio** (admin section) after restarting.
+Use the reachable base URL for your deployment and the same key as LocalAI. Existing settings saved in Open WebUI's database can override these initial values. Check **Settings > Audio** (admin section) after restarting.
 
 ## Test and Troubleshoot
 
@@ -91,7 +91,7 @@ Click the microphone in the chat input, record a short sentence, and finish the 
 - **Connection refused or timeout:** Check the address from the Open WebUI backend's host or container. Confirm that LocalAI is listening on a reachable interface and port.
 - **401 or 403:** Check that the saved STT API key matches LocalAI's key.
 - **Model not found:** Check the installed model name with `GET /v1/models`, using the same authorization header.
-- **404:** Set the API base URL to end in `/v1`, not `/v1/audio/transcriptions`; Open WebUI appends the endpoint path.
+- **404:** Set the API base URL to end in `/v1`. Open WebUI appends the endpoint path itself.
 - **Audio decoding error:** Verify FFmpeg is available to LocalAI and try a WAV file directly with the `curl` command. For browser recordings, also check that Open WebUI's allowed extensions and content types include the format your browser sends.
 
-This configures recorded speech-to-text. It does not configure text-to-speech or a realtime voice API.
+Text-to-speech and realtime voice have their own settings on the same Audio page.

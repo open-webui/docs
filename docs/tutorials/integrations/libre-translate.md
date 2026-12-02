@@ -5,13 +5,13 @@ title: "LibreTranslate"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
 ## Overview
 
-LibreTranslate is a free and open-source machine translation API that supports a wide range of languages. LibreTranslate is a self hosted, offline capable, and easy to setup, and unlike other APIs, it doesn't rely on proprietary providers such as Google or Azure to perform translations. Instead, its translation engine is powered by the open source [Argos Translate](https://github.com/argosopentech/argos-translate) library. You can integrate LibreTranslate with Open WebUI to leverage its machine translation capabilities. This documentation provides a step-by-step guide to setting up LibreTranslate in Docker and configuring the integration within Open WebUI.
+LibreTranslate is a free and open-source machine translation API that supports a wide range of languages. It is self-hosted, works offline and is easy to set up. Its translation engine is the open source [Argos Translate](https://github.com/argosopentech/argos-translate) library, so translation runs on your own server. You can integrate LibreTranslate with Open WebUI to leverage its machine translation capabilities. This documentation provides a step-by-step guide to setting up LibreTranslate in Docker and configuring the integration within Open WebUI.
 
 ## Setting up LibreTranslate in Docker
 
@@ -72,11 +72,9 @@ Run the following command to start the LibreTranslate service:
 docker compose up -d
 ```
 
-This will start the LibreTranslate service in detached mode.
-
 ## Configuring the Integration in Open WebUI
 
-Once you have LibreTranslate up and running in Docker, you can configure the integration within Open WebUI. There are several community integrations available, including:
+Once you have LibreTranslate up and running in Docker, you can configure the integration within Open WebUI. There are several independently maintained integrations available, including:
 
 - [LibreTranslate Filter Function](https://openwebui.com/posts/4993ae7e-bd2a-41dc-9e88-9941854495cc)
 - [LibreTranslate Action Function](https://openwebui.com/posts/103a14c1-174a-4445-bb9b-d48640e43b07)
@@ -85,27 +83,4 @@ Once you have LibreTranslate up and running in Docker, you can configure the int
 
 Choose the integration that best suits your needs and follow the instructions to configure it within Open WebUI.
 
-Supported languages for the LibreTranslate pipeline & function:
-Really just all the languages that can be found within LibreTranslate, but here is the list:
-
-```txt
-Albanian, Arabic, Azerbaijani, Bengali, Bulgarian, Catalan, Valencian, Chinese, Czech, Danish, Dutch, English, Flemish, Esperanto, Estonian, Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Irish, Italian, Japanese, Korean, Latvian, Lithuanian, Malay, Persian, Polish, Portuguese, Romanian, Moldavian, Moldovan, Russian, Slovak, Slovenian, Spanish, Castilian, Swedish, Tagalog, Thai, Turkish, Ukrainian, Urdu
-```
-
-## Troubleshooting
-
-- Make sure the LibreTranslate service is running and accessible.
-- Verify that the Docker configuration is correct.
-- Check the LibreTranslate logs for any errors.
-
-## Benefits of Integration
-
-Integrating LibreTranslate with Open WebUI provides several benefits, including:
-
-- Machine translation capabilities for a wide range of languages.
-- Improved text analysis and processing.
-- Enhanced functionality for language-related tasks.
-
-## Conclusion
-
-Integrating LibreTranslate with Open WebUI is a straightforward process that can enhance the functionality of your Open WebUI instance. By following the steps outlined in this documentation, you can set up LibreTranslate in Docker and configure the integration within Open WebUI.
+Any language that your LibreTranslate server supports works with the pipeline and the function.

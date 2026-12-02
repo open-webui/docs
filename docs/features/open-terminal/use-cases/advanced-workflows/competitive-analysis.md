@@ -13,7 +13,7 @@ Scrape competitor pricing pages and build a comparison.
 ## What the AI does
 
 1. Fetches each competitor's pricing page
-2. Parses HTML to extract plan names, prices, and feature lists
+2. Parses HTML to extract plan names, prices and feature lists
 3. Normalizes pricing (monthly vs. annual)
 4. Builds a comparison spreadsheet and highlights key differences
 5. Writes strategic observations

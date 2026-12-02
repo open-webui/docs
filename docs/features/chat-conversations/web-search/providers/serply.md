@@ -8,7 +8,7 @@ Use Serply to retrieve web search results for Open WebUI conversations. Open Web
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/contributing).
+This tutorial is independently maintained and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/contributing).
 
 :::
 
@@ -37,13 +37,13 @@ WEB_SEARCH_ENGINE=serply
 SERPLY_API_KEY=your-api-key
 ```
 
-Restart Open WebUI after changing the environment. Previously saved admin settings can take precedence over these startup values; if the selected engine or key has not changed, update it in the Admin Panel. See the [web search configuration reference](/reference/env-configuration#web-search) for persistence behavior and additional options.
+Restart Open WebUI after changing the environment. Previously saved admin settings can take precedence over these startup values. If the selected engine or key has not changed, update it in the Admin Panel. See the [web search configuration reference](/reference/env-configuration#web-search) for persistence behavior and additional options.
 
 ## Verify
 
 Start a new conversation with the configured model and turn on **Web Search** in the chat’s **+** menu if it is not already enabled. Ask: “Search the web for the official Python documentation and give me a link to it.”
 
-Confirm that the conversation shows a web search tool call, then open it and check the links in its output. In Native mode, search results are not listed as sources. A plausible answer without a search tool call does not demonstrate that the provider is connected.
+Confirm that the conversation shows a web search tool call, then open it and check the links in its output. A plausible answer without a search tool call does not show that the provider is connected.
 
 ## Troubleshooting
 

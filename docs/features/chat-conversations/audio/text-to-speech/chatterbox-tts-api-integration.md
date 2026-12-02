@@ -7,7 +7,7 @@ title: "Chatterbox TTS: Voice Cloning"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is independently maintained and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -19,10 +19,9 @@ This tutorial is a community contribution and is not supported by the Open WebUI
 
 ## Key Features
 
-- Zero-shot voice cloning: only ~10 seconds of any voice sample needed
+- Zero-shot voice cloning from about 10 seconds of any voice sample
 - [Outperforms ElevenLabs](https://podonos.com/resembleai/chatterbox)
 - Watermarked outputs for responsible voice cloning
-- 0.5B Llama backbone
 - Custom Voice Library management
 - Streaming support for fast generation
 - Advanced memory management and automatic cleanup
@@ -68,7 +67,7 @@ uv run uvicorn app.main:app --host 0.0.0.0 --port 4123
 uv run main.py
 ```
 
-> **Why uv?** Users report better compatibility with `chatterbox-tts`, 25-40% faster installs, and superior dependency resolution. [See migration guide →](https://github.com/travisvn/chatterbox-tts-api/blob/main/docs/UV_MIGRATION.md)
+> **Why uv?** Users report better compatibility with `chatterbox-tts`, 25-40% faster installs and superior dependency resolution. [See migration guide →](https://github.com/travisvn/chatterbox-tts-api/blob/main/docs/UV_MIGRATION.md)
 
 #### Option B: Using pip (Traditional)
 
@@ -176,7 +175,7 @@ For local development, you can run the API and frontend separately:
 cd frontend && npm install && npm run dev
 ```
 
-> **Note:** If you encounter dependency issues, try running `npm install --force` instead of just `npm install`.
+> **Note:** If you encounter dependency issues, try running `npm install --force`.
 
 Click the link provided from Vite to access the web UI.
 
@@ -197,8 +196,6 @@ You can then access it directly from your local file system at `/dist/index.html
 - **API Only**: Accessible at `http://localhost:4123` (direct API access)
 - **With Frontend**: Web UI at `http://localhost:4321`, API requests routed via proxy
 
-The frontend uses a reverse proxy to route requests, so when running with `--profile frontend`, the web interface will be available at `http://localhost:4321` while the API runs behind the proxy.
-
 </details>
 
 ## Setting up Open WebUI to use `Chatterbox TTS API`
@@ -216,12 +213,6 @@ To use Chatterbox TTS API with Open WebUI, follow these steps:
   - TTS Voice: Name of the voice you've cloned (can also include aliases, defined in the frontend)
   - Response Splitting: `Paragraphs`
 
-:::info
-
-The default API key is the string `none` (no API key required)
-
-:::
-
 ![Screenshot of Open WebUI Admin Settings for Audio adding the correct endpoints for this project](https://lm17s1uz51.ufs.sh/f/EsgO8cDHBTOUjUe3QjHytHQ0xqn2CishmXgGfeJ4o983TUMO)
 
 ## Please star the [repo on GitHub](https://github.com/travisvn/chatterbox-tts-api) to support development
@@ -236,15 +227,6 @@ For more information on `chatterbox-tts-api`, you can visit the [GitHub repo](ht
 - **Discord**: [Join the Discord for this project](http://chatterboxtts.com/discord)
 
 ## Troubleshooting
-
-### Memory Requirements
-
-Chatterbox has higher memory requirements than other TTS solutions:
-- **Minimum:** 4GB RAM
-- **Recommended:** 8GB+ RAM
-- **GPU:** NVIDIA CUDA or Apple M-series (MPS) recommended
-
-If you experience memory issues, consider using a lighter alternative like [OpenAI Edge TTS](/features/chat-conversations/audio/text-to-speech/openai-edge-tts-integration) or [Kokoro-FastAPI](/features/chat-conversations/audio/text-to-speech/Kokoro-FastAPI-integration).
 
 ### Docker Networking
 

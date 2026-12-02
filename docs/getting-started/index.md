@@ -19,7 +19,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 **From zero to your first AI conversation in under five minutes.**
 
-Open WebUI runs anywhere (Docker, Kubernetes, pip, bare metal) and connects to Ollama, OpenAI-compatible, and Open Responses providers out of the box. Pick an install method, connect a provider, and start chatting.
+Open WebUI runs anywhere (Docker, Kubernetes, pip, bare metal) and connects to Ollama, OpenAI-compatible and Open Responses providers out of the box. Pick an install method, connect a provider and start chatting.
 
 ---
 
@@ -27,7 +27,7 @@ Open WebUI runs anywhere (Docker, Kubernetes, pip, bare metal) and connects to O
 
 **Install Open WebUI, connect a model, and start chatting.**
 
-Everything you need for a working setup. Choose Docker for the fastest path, Python for lightweight installs, or Kubernetes for production orchestration. Each guide includes connecting your first model provider.
+Everything you need for a working setup. Choose Docker for the fastest path, Python for lightweight installs or Kubernetes for production orchestration. Each guide includes connecting your first model provider.
 
 | | |
 | :--- | :--- |
@@ -35,7 +35,7 @@ Everything you need for a working setup. Choose Docker for the fastest path, Pyt
 | **Python (pip / uv)** | Lightweight install for low-resource or manual setups |
 | **Kubernetes (Helm)** | Production-ready orchestration with scaling |
 | **Desktop app** | Native app, no Docker required |
-| **Connect a provider** | Ollama, OpenAI, Anthropic, llama.cpp, vLLM, and more |
+| **Connect a provider** | Ollama, OpenAI, Anthropic, llama.cpp, vLLM and more |
 | **Understanding settings** | Learn how Admin Settings and User Settings work together |
 
 [**Start installing →**](/getting-started/quick-start)
@@ -46,7 +46,7 @@ Everything you need for a working setup. Choose Docker for the fastest path, Pyt
 
 **Already running Open WebUI? Install it as an app on any device.**
 
-Open WebUI is a Progressive Web App (PWA). Add it to your phone's home screen, your desktop taskbar, or your dock. No separate download required. Get a full-screen, native-feeling experience from any browser.
+Open WebUI is a Progressive Web App (PWA). Add it to your phone's home screen, your desktop taskbar or your dock. No separate download required. Get a full-screen, native-feeling experience from any browser.
 
 | | |
 | :--- | :--- |
@@ -97,14 +97,14 @@ AI agents like Hermes Agent and OpenClaw bring their own tools (terminal, file o
 
 **Bring AI to your entire organization with a single deployment.**
 
-Open WebUI isn't just a local interface for AI. It is designed to be a centralized AI operating system for teams. Deploy it once to leverage streamlined onboarding, collaborative intelligence, resource pooling, and centralized security.
+Open WebUI is designed to be a centralized AI operating system for teams. Deploy it once to leverage streamlined onboarding, collaborative intelligence, resource pooling and centralized security.
 
 | | |
 | :--- | :--- |
-| **LAN & Tunnels** | Tailscale, Cloudflare Tunnels, and local IP access |
-| **Reverse Proxies** | Secure your instance with Nginx, Caddy, or HAProxy |
+| **LAN & Tunnels** | Tailscale, Cloudflare Tunnels and local IP access |
+| **Reverse Proxies** | Secure your instance with Nginx, Caddy or HAProxy |
 | **Team Onboarding** | Admin approval flows and Enterprise SSO integrations |
-| **Shared Context** | Channels, shared chats, and common knowledge bases |
+| **Shared Context** | Channels, shared chats and common knowledge bases |
 
 [**Learn how to share Open WebUI →**](/getting-started/sharing)
 
@@ -112,14 +112,14 @@ Open WebUI isn't just a local interface for AI. It is designed to be a centraliz
 
 ## Advanced Topics
 
-**Scale, observe, and customize your deployment.**
+**Scale, observe and customize your deployment.**
 
-Go beyond the basics. Configure environment variables, connect external databases, add cloud storage, enable OpenTelemetry, or scale horizontally with Redis and multiple replicas.
+Go beyond the basics. Configure environment variables, connect external databases, add cloud storage, enable OpenTelemetry or scale horizontally with Redis and multiple replicas.
 
 | | |
 | :--- | :--- |
 | **Scaling** | Multiple replicas, multi-node, Redis-backed sessions |
-| **Logging & observability** | OpenTelemetry traces, metrics, and structured logs |
+| **Logging & observability** | OpenTelemetry traces, metrics and structured logs |
 | **Development setup** | Run from source for local development and testing |
 
 [**Explore advanced topics →**](/getting-started/advanced-topics)
@@ -130,12 +130,12 @@ Go beyond the basics. Configure environment variables, connect external database
 
 **Stay current with the latest features and security patches.**
 
-Update manually with a single Docker or pip command, or automate with Watchtower, WUD, or Diun. Includes backup/restore procedures and version pinning for production.
+Update manually with a single Docker or pip command, or automate with Watchtower, WUD or Diun. Includes backup/restore procedures and version pinning for production.
 
 | | |
 | :--- | :--- |
 | **Manual update** | Docker pull + recreate, or pip upgrade |
-| **Automated updates** | Watchtower, WUD, or Diun |
+| **Automated updates** | Watchtower, WUD or Diun |
 | **Version pinning** | Lock to a specific release for stability |
 | **Backup & restore** | One-command volume backup and recovery |
 

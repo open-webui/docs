@@ -11,8 +11,8 @@ Open WebUI offers an **AI-powered Autocomplete** feature that suggests text comp
 
 When enabled, Open WebUI monitors your input in the chat box. When you pause typing, it sends your current text to a lightweight **Task Model**. This model predicts the likely next words or sentences, which appear as "ghost text" overlaying your input.
 
-- **Accept Suggestion**: Press `Tab` to accept the suggestion. Right Arrow only moves the caret.
-- **Accept on a Touch Screen**: Swipe right across the chat input by more than 50 pixels. A swipe that moves farther up or down than sideways does not count.
+- **Accept Suggestion**: Press `Tab` to accept the suggestion.
+- **Accept on a Touch Screen**: Swipe right across the chat input by more than 50 pixels. Only a swipe that moves farther sideways than up or down counts.
 - **Reject/Ignore**: Simply keep typing to overwrite the suggestion.
 
 :::info
@@ -30,11 +30,7 @@ Avoid reasoning models and heavy Chain-of-Thought models for this feature. Their
 
 ## Configuration
 
-The Autocomplete feature is controlled by a two-layer system: **Global** availability and **User** preference.
-
-### 1. Global Configuration (Admin)
-
-Admins control whether the autocomplete feature is available on the server.
+The Autocomplete feature has two layers. **Global** availability is set by an admin, and **User** preference is set by each user.
 
 ### 1. Configuring Autocomplete (Global)
 
@@ -48,17 +44,17 @@ Even if enabled globally, individual users can turn it off for themselves if the
 - Go to **Settings > Preferences**.
 - Toggle **Prompt Autocompletion**.
 
-The personal setting carries a different label from the administrator one, which reads **Autocomplete Generation**. They control the same feature.
+The admin switch is called **Autocomplete Generation**. Both switches control the same feature.
 
 :::note
-If the Admin has disabled Autocomplete globally, users will **not** be able to enable it in their personal settings.
+If the Admin has disabled Autocomplete globally, the **Prompt Autocompletion** switch is hidden in personal settings.
 :::
 
 ## Performance & Troubleshooting
 
 ### Why aren't suggestions appearing?
 1. **Check Settings**: Ensure it is enabled in **both** Admin and User settings.
-2. **Task Model**: Go to **Settings > Tasks** (admin section) and check which **Task Model** is selected. When none is set, the chat's current model generates the suggestions, so a chat with no model selected gets no suggestions. Two fields sit under the admin toggle. They are **Autocomplete Generation Input Max Length** (`AUTOCOMPLETE_GENERATION_INPUT_MAX_LENGTH`, default `-1` for no limit) and **Autocomplete Generation Prompt**. The feature is off by default on both sides, in the admin toggle (`ENABLE_AUTOCOMPLETE_GENERATION`, default `False`) and in each user's **Prompt Autocompletion** switch.
+2. **Task Model**: Go to **Settings > Tasks** (admin section) and check which **Task Model** is selected. When none is set, the chat's current model generates the suggestions, so a chat with no model selected gets no suggestions.
 3. **Latency**: If your Task Model is large or running on slow hardware, predictions might arrive too late to be useful. Switch to a smaller model.
 4. **Reasoning Models**: Ensure you are **not** using a "Reasoning" model (like o1 or o3), as their internal thought process creates excessive latency that breaks real-time autocomplete. If you are stuck with one, you can turn its `reasoning_effort` down under **Task Model Parameters** in **Settings > Tasks** (admin section). That setting is shared by every background task, so read [Task Models](/features/administration/task-models#task-model-parameters) first.
 

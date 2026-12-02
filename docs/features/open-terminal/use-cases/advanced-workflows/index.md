@@ -24,7 +24,7 @@ Think of it like giving someone a detailed SOP (standard operating procedure) be
 5. Write the instructions in markdown in the **content area**
 6. Click **Save & Create**
 
-![Open WebUI model capabilities page](/images/open-terminal-model-capabilities.png)
+![The model editor Features list with Machine and Builtin Tools enabled](/images/open-terminal-model-capabilities.png)
 
 :::tip Frontmatter shortcut
 If your skill instructions start with YAML frontmatter, the name and description fields auto-populate:
@@ -63,7 +63,7 @@ Here's how it works behind the scenes:
 
 This means that with a "Data Report Generator" skill in your workspace, any time you drop a CSV and say "analyze this," the AI will automatically load and follow the reporting instructions, without you needing to remember the skill exists.
 
-![Model capabilities settings page](/images/open-terminal-model-capabilities.png)
+![The model editor Features list in the workspace](/images/open-terminal-model-capabilities.png)
 
 :::tip Attach multiple skills for a Swiss-army-knife model
 Attach several skills to a single model and it becomes a multi-purpose expert. Drop a spreadsheet → it loads the data analysis skill. Ask "research EV batteries" → it loads the research skill. Build a landing page → it loads the web dev skill. All automatically.
@@ -78,7 +78,7 @@ Skills have access controls. You can:
 
 Click the **Access** button in the skill editor to configure who can use your skill. Users who are not admins see it only with the **Skills Sharing** permission.
 
-![AI integration settings and access controls](/images/open-terminal-integrations-page.png)
+![Settings > Integrations with the Machines section and a connected machine](/images/open-terminal-integrations-page.png)
 
 ---
 
@@ -111,10 +111,10 @@ Good: "Read the file, count rows, identify columns, check for missing values, th
 LLMs follow numbered instructions more reliably than prose paragraphs.
 
 ### Include output expectations
-Tell the skill what the final deliverable should look like: "Create a PDF with a title page and 3 sections" is better than "make a report."
+Tell the skill what the final deliverable should look like. "Create a PDF with a title page and 3 sections" is better than "make a report."
 
 ### Test and iterate
 Create the skill, try it on a real task, and refine the instructions based on what the AI gets right or wrong.
 
 ### Combine with Open Terminal capabilities
-The real power comes from combining skills with Open Terminal's tools: file reading, code execution, web preview, and the file browser. A skill that says "read the spreadsheet, generate a chart with Python, and save it as a PNG" leverages all of these.
+The real power comes from combining skills with Open Terminal's tools: file reading, code execution, web preview and the file browser. A skill that says "read the spreadsheet, generate a chart with Python, and save it as a PNG" leverages all of these.

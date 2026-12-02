@@ -5,16 +5,16 @@ title: "App Builder"
 
 # Build a Complete Application
 
-Describe what you want and get a working app with frontend, backend, and database.
+Describe what you want and get a working app with frontend, backend and database.
 
 > **You:** $App Builder <br/>
-> Build me an inventory tracker. I need to add products with name, quantity, and price. Show total value and low-stock alerts.
+> Build me an inventory tracker. I need to add products with name, quantity and price. Show total value and low-stock alerts.
 
 ## What the AI does
 
 1. Designs the database schema
 2. Builds a Python API (Flask) with CRUD endpoints
-3. Creates a polished frontend with dashboard, charts, and search
+3. Creates a polished frontend with dashboard, charts and search
 4. Seeds it with sample data
 5. Starts the server and tests every endpoint
 6. The running app opens from the **Ports** list of a [Browser tab](../web-development.md#the-browser-tab)
@@ -30,7 +30,7 @@ Copy this into **Workspace → Skills → Create**:
 ```markdown
 ---
 name: app-builder
-description: Builds complete web applications with frontend, backend, and database
+description: Builds complete web applications with frontend, backend and database
 ---
 
 ## Full-Stack Application Builder

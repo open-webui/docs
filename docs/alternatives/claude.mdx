@@ -9,7 +9,7 @@ keywords: ["Open WebUI vs Claude", "Claude alternative", "self-hosted Claude", "
 import Head from '@docusaurus/Head';
 
 <Head>
-<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I self-host Claude?", "acceptedAnswer": {"@type": "Answer", "text": "Not Claude itself, but you can use Claude models through Open WebUI via the Anthropic API. Open WebUI itself runs on your infrastructure, though API calls still go to Anthropic."}}, {"@type": "Question", "name": "Can I use Claude in Open WebUI?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add your Anthropic API key in Settings and Claude models appear in the model selector."}}, {"@type": "Question", "name": "Can I use Claude and ChatGPT together?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, Open WebUI supports connecting to multiple providers at once."}}, {"@type": "Question", "name": "Does Open WebUI support Claude's extended thinking?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Extended thinking is supported for models that offer it, including Claude via the Anthropic API."}}]})}</script>
+<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I self-host Claude?", "acceptedAnswer": {"@type": "Answer", "text": "Claude itself runs only on Anthropic's servers. You can use Claude models through Open WebUI via the Anthropic API, and Open WebUI runs on your infrastructure, though API calls still go to Anthropic."}}, {"@type": "Question", "name": "Can I use Claude in Open WebUI?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add your Anthropic API key in Settings and Claude models appear in the model selector."}}, {"@type": "Question", "name": "Can I use Claude and ChatGPT together?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, Open WebUI supports connecting to multiple providers at once."}}, {"@type": "Question", "name": "Does Open WebUI support Claude's extended thinking?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Extended thinking is supported for models that offer it, including Claude via the Anthropic API."}}]})}</script>
 </Head>
 
 
@@ -17,9 +17,7 @@ import Head from '@docusaurus/Head';
 
 *Last updated: August 2026*
 
-[Claude](https://claude.ai/) by Anthropic has earned a loyal following for writing that feels considered, reasoning that holds up over long context, and a product experience that gives work somewhere to land. We count ourselves among those fans, and we use Claude daily. The model research, long-context engineering, safety work, product restraint, and developer tooling all come through in the product. Artifacts made outputs easier to inspect and refine, Claude Code brought Claude into real development workflows, and MCP gave the ecosystem a shared language for connecting models to tools and data.
-
-The people at Anthropic have pushed the whole ecosystem forward. Claude made careful analysis, editable outputs, agentic coding, and tool/data connections feel like natural parts of working with AI, and it shows how good a focused model-and-product experience can be. Open WebUI fits around that when teams want to use Claude alongside their own models, knowledge, tools, and workflows.
+[Claude](https://claude.ai/) by Anthropic is a commercial AI assistant. Open WebUI fits around it when teams want to use Claude alongside their own models, knowledge, tools and workflows.
 
 Commercial · Free tier available
 
@@ -35,7 +33,7 @@ Commercial · Free tier available
 - **Computer use** that lets Claude interact with desktop applications and web interfaces
 - **MCP (Model Context Protocol)** which Anthropic created to standardize how AI tools connect to data sources
 - **Safety-first design** through Anthropic's constitutional AI approach
-- **Strong at code** with excellent code generation, review, and debugging
+- **Strong at code** with excellent code generation, review and debugging
 - **Projects** for organizing conversations with persistent context and instructions
 
 ---
@@ -44,10 +42,10 @@ Commercial · Free tier available
 
 - **Full agentic platform** with [builtin tools](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) the model calls itself, [MCP](/features/extensibility/mcp) servers, [sub-agents](/features/chat-conversations/chat-features/subagents), [timers](/features/chat-conversations/chat-features/timers) and [automations](/features/chat-conversations/chat-features/automations), driving Claude and every other model the same way
 - **Customise practically everything**, from per-model prompts, tools, knowledge and parameters to [filters, pipes, actions and event functions](/features/extensibility/plugin/functions) that change behaviour anywhere in the pipeline, plus theming, banners and per-group permissions
-- **Any model, one interface** so you can use Claude *alongside* GPT-5.6, Gemini, and local models
+- **Any model, one interface** so you can use Claude *alongside* GPT-5.6, Gemini and local models
 - **Self-hosted** so the platform itself runs on your infrastructure
 - **Knowledge & RAG** for persistent knowledge bases with advanced retrieval
-- **Team platform** with Channels, Notes, Automations, RBAC, SSO/OIDC/LDAP, and SCIM 2.0
+- **Team platform** with Channels, Notes, Automations, RBAC, SSO/OIDC/LDAP and SCIM 2.0
 - **Open Terminal** providing a full sandboxed computing environment
 - **Free community edition** for unlimited users on your own infrastructure
 
@@ -63,23 +61,23 @@ Commercial · Free tier available
 | **Knowledge & RAG** | 13 vector DBs, 8 extraction engines, hybrid search | Projects with persistent context |
 | **Code execution** | Python in-browser + Open Terminal | Artifacts with interactive code |
 | **Data** | Self-hosted, your infrastructure | Cloud-hosted by Anthropic |
-| **Pricing** | Free community edition; Enterprise plans available | Free tier, Pro, Team, and Enterprise plans |
+| **Pricing** | Free community edition. Enterprise plans available | Free tier, Pro, Team and Enterprise plans |
 
 ---
 
 ## When to Use Each
 
-**Choose Claude if** you want the best writing and reasoning experience available, especially for long-context work, code review, or nuanced analysis. The extended thinking mode is particularly strong for complex problems. Claude Code and computer use push the boundaries of what AI can do autonomously.
+**Choose Claude if** you want the best writing and reasoning experience available, especially for long-context work, code review or nuanced analysis. The extended thinking mode is particularly strong for complex problems.
 
-**Choose Open WebUI if** you want to use Claude alongside other models in one interface, build persistent knowledge bases, or need team collaboration features. Open WebUI also supports Claude's extended thinking via the API.
+**Choose Open WebUI if** you want to use Claude alongside other models in one interface, build persistent knowledge bases or need team collaboration features. Open WebUI also supports Claude's extended thinking via the API.
 
-**Use both.** Connect Open WebUI to the Anthropic API and use Claude for deep analysis alongside GPT-5.6 for other tasks and local models for privacy-sensitive work. Use claude.ai directly when you want Artifacts, Projects, or computer use.
+**Use both.** Connect Open WebUI to the Anthropic API and use Claude for deep analysis alongside GPT-5.6 for other tasks and local models for privacy-sensitive work. Use claude.ai directly when you want Artifacts, Projects or computer use.
 
 ---
 
 ## Use Claude Through Open WebUI
 
-Claude models are available through Open WebUI via the Anthropic API. Many Open WebUI users run Claude as their primary model, getting Claude's reasoning alongside Open WebUI's knowledge bases, tools, and team features.
+Claude models are available through Open WebUI via the Anthropic API. Many Open WebUI users run Claude as their primary model, getting Claude's reasoning alongside Open WebUI's knowledge bases, tools and team features.
 
 **How to connect:**
 
@@ -92,8 +90,6 @@ You can use Claude for complex analysis and writing while routing simpler tasks 
 
 ---
 
-*Claude raised the bar for thoughtful writing, long-context work, agentic coding, and tool standards. Open WebUI lets teams use Claude where they already manage their models, knowledge, tools, and workflows.*
-
 **Ready to try Open WebUI?** [Get started →](/getting-started)
 
 ---
@@ -101,7 +97,7 @@ You can use Claude for complex analysis and writing while routing simpler tasks 
 ## Frequently Asked Questions
 
 **Can I self-host Claude?**
-Not Claude itself, but you can use Claude models through Open WebUI via the Anthropic API. Open WebUI itself runs on your infrastructure, though API calls still go to Anthropic.
+Claude itself runs only on Anthropic's servers. You can use Claude models through Open WebUI via the Anthropic API, and Open WebUI runs on your infrastructure, though API calls still go to Anthropic.
 
 **Can I use Claude in Open WebUI?**
 Yes. Add your Anthropic API key in Settings and Claude models appear in the model selector.

@@ -13,18 +13,18 @@ Open WebUI's enterprise solutions provide mission-critical businesses with **ded
 
 Enterprise customers receive a **single point of contact** for guidance, onboarding, and strategy. Your dedicated account manager can provide:
 
-* **Onboarding Guidance** ,  Structured support through initial deployment and rollout.
-* **Ongoing Strategy** ,  Check-ins to help your deployment evolve with your needs.
-* **Internal Advocacy** ,  A direct line to the Open WebUI team who understands your requirements.
+* **Onboarding Guidance.** Structured support through initial deployment and rollout.
+* **Ongoing Strategy.** Check-ins to help your deployment evolve with your needs.
+* **Internal Advocacy.** A direct line to the Open WebUI team who understands your requirements.
 
 #### Office Hours with Core Engineers
 
 Directly work with the engineers evolving Open WebUI. These exclusive sessions provide opportunities to:
 
-* **Solve Hard Problems** ,  Discuss complex technical challenges with the people who know the codebase best.
-* **Roadmap Insight** ,  Get insight into upcoming features and architectural direction.
-* **Direct Feedback** ,  Provide input that directly influences product development.
-* **Architecture Review** ,  Review your deployment architecture with expert guidance.
+* **Solve Hard Problems.** Discuss complex technical challenges with the people who know the codebase best.
+* **Roadmap Insight.** Get insight into upcoming features and architectural direction.
+* **Direct Feedback.** Provide input that directly influences product development.
+* **Architecture Review.** Review your deployment architecture with expert guidance.
 
 #### Communication Channels
 
@@ -41,13 +41,13 @@ Stay connected with the Open WebUI team through dedicated channels suited to you
 
 During consulting hours, our team can provide **high-level guidance** on a range of enterprise topics, including:
 
-* **Theming & Branding** ,  Guidance on white-labeling Open WebUI to reflect your organization's identity.
-* **Model Integration** ,  Architectural advice for integrating proprietary or third-party AI models.
-* **Custom Feature Planning** ,  Strategic input on extending Open WebUI for your organization's workflows.
-* **Deployment Architecture** ,  Best practices for on-premise, hybrid, or cloud deployments.
+* **Theming & Branding.** Guidance on white-labeling Open WebUI to reflect your organization's identity.
+* **Model Integration.** Architectural advice for integrating proprietary or third-party AI models.
+* **Custom Feature Planning.** Strategic input on extending Open WebUI for your organization's workflows.
+* **Deployment Architecture.** Best practices for on-premise, hybrid, or cloud deployments.
 
 :::note
-Open WebUI provides **guidance and expertise**, not implementation services. For hands-on development work, we recommend engaging a qualified systems integrator or internal engineering team.
+Open WebUI provides **guidance and expertise**. For hands-on development work, we recommend engaging a qualified systems integrator or internal engineering team.
 :::
 
 ### What This Means for Your Organization
@@ -58,7 +58,7 @@ You are not navigating deployment challenges alone. Direct access to the Open We
 
 #### For Procurement & Legal
 
-Enterprise support provides a formal relationship with the organization behind the platform, documented, accountable, and structured with Service Level Agreements (SLAs).
+Enterprise support provides a formal relationship with the organization behind the platform, documented, accountable and structured with Service Level Agreements (SLAs).
 
 #### For Executive Leadership
 

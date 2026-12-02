@@ -43,27 +43,11 @@ Active [Automations](/features/chat-conversations/chat-features/automations) app
 
 ### Shared calendars
 
-Calendars can be shared with specific users or groups through the API, as described in [Sharing Calendars](#sharing-calendars). The calendar view has no share control. Team members see the events of a calendar shared with them alongside their own. Attendees and their RSVP status (pending, accepted, declined, tentative) are also set through the API.
+Calendars can be shared with specific users or groups through the API, as described in [Sharing Calendars](#sharing-calendars). Team members see the events of a calendar shared with them alongside their own. Attendees and their RSVP status (pending, accepted, declined, tentative) are also set through the API.
 
 ### Multi-calendar organization
 
 Organize events across multiple calendars (e.g., "Personal", "Team Meetings", "On-Call") with color coding. Each user gets a **Personal** calendar created automatically on first access. Users with Automations access also see a **Scheduled Tasks** calendar.
-
----
-
-## Key Features
-
-| | |
-| :--- | :--- |
-| **Month/Week/Day views** | Full calendar UI with month, week, and day views |
-| **Recurring events** | RRULE-based recurrence (daily, weekly, monthly, custom) |
-| **Agentic management** | Models can search, create, update, and delete events autonomously |
-| **Automation overlay** | Active automations and past runs surface as virtual calendar events |
-| **Calendar sharing** | Share calendars with users or groups through the API |
-| **Location & description** | Attach locations and rich descriptions to events |
-| **Color coding** | Per-calendar and per-event color customization |
-| **RSVP / Attendees** | Invite users to events with pending/accepted/declined/tentative status through the API |
-| **Reminders** | Per-event alerts via toast, browser notification, and webhook |
 
 ---
 
@@ -123,7 +107,7 @@ The **+** button opens the form on today's date, starting at the current time an
 
 ### Edit or Delete an Event
 
-Click any event on the calendar to open the event editor. From there you can update details or delete the event. Automation-generated virtual events cannot be edited directly; clicking them navigates to the automation or the run's chat.
+Click any event on the calendar to open the event editor. From there you can update details or delete the event. Automation-generated virtual events cannot be edited directly. Clicking them navigates to the automation or the run's chat.
 
 Clicking one occurrence of a repeating event opens the whole series, dated from its first occurrence. **Save** changes every occurrence, and **Delete** removes the series.
 
@@ -149,7 +133,7 @@ Use the **arrow buttons** to navigate forward/backward, or click **Today** to ju
 
 Set **Repeat** in the event form to make an event come back: **No Repeat** (the default), **Daily**, **Monday – Friday**, **Weekly**, **Monthly** or **Yearly**. Occurrences are counted from the event's own start, so a weekly event lands on the weekday it starts on and a monthly one on the same day of the month.
 
-Every occurrence sits at the clock time you set, read in your time zone rather than the server's. A 09:00 standup shows at 09:00 whether the server runs on UTC or anywhere else, and it stays at 09:00 after the clocks go forward or back for daylight saving.
+Every occurrence sits at the clock time you set, read in your own time zone. A 09:00 standup shows at 09:00 whether the server runs on UTC or anywhere else, and it stays at 09:00 after the clocks go forward or back for daylight saving.
 
 Your time zone comes from your browser and is stored on your account, so there is nothing to configure. When an account carries no usable time zone, its recurring events fall back to the server's time zone.
 
@@ -157,15 +141,15 @@ Your time zone comes from your browser and is stored on your account, so there i
 
 An event cannot repeat more often than once a day. Saving a rule that comes back every hour, or every fifteen minutes, is refused with **Recurring events cannot repeat more often than daily**. This is checked on the server, so it applies to events created through the API and by a model, as well as ones created in the interface.
 
-Anything faster than daily is a job rather than an appointment, and it belongs in [Automations](/features/chat-conversations/chat-features/automations), which are built to run on that kind of schedule.
+Anything faster than daily belongs in [Automations](/features/chat-conversations/chat-features/automations), which are built to run on that kind of schedule.
 
-Sub-daily events saved before the limit existed keep running as they are. They cannot be saved again until their repeat rule is changed, so editing anything else about such an event means fixing the rule at the same time.
+An existing event with a sub-daily rule cannot be saved again until its repeat rule is changed, so editing anything else about it means fixing the rule at the same time.
 
 ---
 
 ## Automation Integration
 
-The **Scheduled Tasks** calendar bridges the gap between automations and the calendar view. It is a **virtual calendar**, not stored in the database, that is synthesized at API response time whenever the user has access to the Automations feature.
+The **Scheduled Tasks** calendar bridges the gap between automations and the calendar view. It is built from your active automations each time you open it, for users with access to the Automations feature.
 
 ### Future runs
 
@@ -177,8 +161,6 @@ Completed automation runs appear as historical events. Each shows the automation
 
 ### How it works
 
-- The virtual calendar uses a constant ID (`__scheduled_tasks__`) and is excluded from the event editor's calendar picker
-- Virtual events have IDs prefixed with `auto_` (future) or `run_` (past)
 - They cannot be edited or deleted from the calendar UI
 - Clicking a future run event navigates to the automation editor
 - Clicking a past run event navigates to the run's chat
@@ -224,7 +206,7 @@ Calendars support the same access grant system used by knowledge bases, models, 
 
 ### Share a calendar
 
-The calendar view has no share control. Sharing is set through the API: send the calendar's full list of access grants to `POST /api/v1/calendars/{calendar_id}/access/update`, each grant naming a user or group with `read` or `write` permission.
+Sharing is set through the API. Each grant names a user or group with `read` or `write` permission. Endpoints change often, so point an agent at the backend to read the current ones.
 
 ### What shared access provides
 
@@ -236,7 +218,7 @@ The calendar view has no share control. Sharing is set through the API: send the
 Only the calendar **owner** (or an admin) can manage access grants and delete the calendar itself.
 
 :::info Sharing is permission-gated
-Users who are not admins can share only as far as their [sharing permissions](/features/authentication-access/rbac/permissions#2-sharing-permissions) allow. **Calendars Public Sharing** opens a calendar to every user with Calendar. Calendars can never be shared with people who are not signed in.
+Users who are not admins can share only as far as their [sharing permissions](/features/authentication-access/rbac/permissions#2-sharing-permissions) allow. **Calendars Public Sharing** opens a calendar to every signed-in user with Calendar.
 :::
 
 ---
@@ -275,7 +257,7 @@ The default is **10 minutes before**.
 2. **Browser notification**: if browser notifications are enabled in user settings, a native OS notification is shown.
 3. **Webhook**: if the user has a webhook URL configured in **Settings > Notifications**, a `calendar_alert` payload is sent.
 
-Alerts are de-duplicated server-side via `meta.alerted_at`, so each event fires at most once per start time, even across restarts and multi-instance deployments. Moving an event to a new start time arms its alert again.
+Each event alerts at most once per start time. Moving an event to a new start time arms its alert again.
 
 The global alert polling window is configurable via [`CALENDAR_ALERT_LOOKAHEAD_MINUTES`](/reference/env-configuration#calendar_alert_lookahead_minutes) (default: 10 minutes).
 
@@ -299,12 +281,9 @@ Calendar can also be toggled from **Settings > Features** (admin section).
 
 ### No external calendar sync
 
-Calendar is currently a standalone feature within Open WebUI. It does not sync with Google Calendar, Outlook, or other external calendar services via CalDAV/iCal.
+Calendar works only with events created in Open WebUI.
 
 ### Scheduled Tasks calendar is virtual and read-only
 
 The Scheduled Tasks calendar is generated at runtime and is not stored in the database. Its events cannot be edited or deleted from the calendar UI. Manage the underlying automations from the [Automations](/features/chat-conversations/chat-features/automations) page instead.
 
-### Recurring event expansion
-
-Recurring events are expanded server-side at query time. Very complex RRULE patterns or extremely long date ranges may increase response time.

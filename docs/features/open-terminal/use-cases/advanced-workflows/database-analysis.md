@@ -20,12 +20,8 @@ Connect to your PostgreSQL, MySQL, or SQLite database directly and let the AI ex
 6. Generates charts (revenue trends, top products, regional breakdowns)
 7. Saves everything as a report
 
-{/* TODO: Screenshot: Chat showing the AI connecting to a PostgreSQL database, listing tables, and then running a query. Results show a formatted table with product names, quantities sold, and revenue. */}
-
-{/* TODO: Screenshot: Charts generated from the database query: a bar chart of top 10 products by revenue, a line chart showing monthly order trends, and a pie chart of sales by region. */}
-
 :::tip Keep credentials safe
-Pass database credentials as environment variables when starting Open Terminal, or store them in a `.env` file in the container. Never paste passwords directly in chat: they get saved in chat history. Example:
+Pass database credentials as environment variables when starting Open Terminal, or store them in a `.env` file in the container. Never paste passwords directly in chat, because they get saved in the chat history. Example:
 
 ```bash
 docker run -d --name open-terminal \

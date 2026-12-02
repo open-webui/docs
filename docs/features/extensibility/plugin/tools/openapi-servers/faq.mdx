@@ -5,27 +5,7 @@ title: "FAQ"
 
 #### Q: Why isn't my local OpenAPI tool server accessible from the WebUI interface?
 
-**A:** If you added the server under your own **Settings → Integrations**, the browser calls it directly, so a tool server on `http://localhost:8000` is subject to CORS (Cross-Origin Resource Sharing). Global tool servers added in Admin Settings are called by the Open WebUI backend instead, and CORS never applies to them.
-
-Make sure to explicitly enable CORS headers in your OpenAPI server. For example, if you're using FastAPI, you can add:
-
-```python
-from fastapi.middleware.cors import CORSMiddleware
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # or specify your client origin
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-```
-
-Also, if Open WebUI is served over HTTPS (e.g., https://yourdomain.com), your local server must meet one of the following conditions:
-
-- Be accessed from the same domain using HTTPS (e.g., https://localhost:8000).
-- OR run on localhost (127.0.0.1) to allow browsers to relax security for local development.
-- Otherwise, browsers may block insecure requests from HTTPS pages to HTTP APIs due to mixed-content rules.
+**A:** Tool servers added in **Admin Settings > Integrations** are called by the Open WebUI backend, so CORS does not apply to them. The URL must be reachable from the backend, see [Connect Tool Server in Open WebUI](/features/extensibility/plugin/tools/openapi-servers/open-webui#1-tool-servers-added-by-an-admin).
 
 To work securely in production over HTTPS, your OpenAPI servers must also be served over HTTPS.
 
@@ -43,32 +23,6 @@ To work securely in production over HTTPS, your OpenAPI servers must also be ser
 
 The key is to ensure your server exposes a valid OpenAPI schema, and that it communicates over HTTP(S).
 Set an `operationId` on every endpoint. Open WebUI leaves operations without one out of the tool list, see [Some endpoints are missing from the tool list](/features/extensibility/plugin/tools/openapi-servers/open-webui#some-endpoints-are-missing-from-the-tool-list).
-
----
-
-#### Q: Why choose OpenAPI over MCP?
-
-**A:** OpenAPI wins over MCP in most real-world scenarios due to its simplicity, tooling ecosystem, stability, and developer-friendliness. Here's why:
-
-- **Reuse Your Existing Code**: If you’ve built REST APIs before, you're mostly done: you don’t need to rewrite your logic. Just define a compliant OpenAPI spec and expose your current code as a tool server.
-
-  With MCP, you had to reimplement your tool logic inside a custom protocol layer, duplicating work and increasing the surface area to maintain.
-
-- **Less to Maintain & Debug**: OpenAPI fits naturally into modern dev workflows. You can test endpoints with Postman, inspect logs with built-in APIs, troubleshoot easily with mature ecosystem tools, and often without modifying your core app at all.
-
-  MCP introduced new layers of transport, schema parsing, and runtime quirks, all of which had to be debugged manually.
-
-- **Standards-Based**: OpenAPI is widely adopted across the tech industry. Its well-defined structure means tools, agents, and servers can interoperate immediately, without needing special bridges or translations.
-
-- **Better Tooling**: There’s an entire universe of tools that support OpenAPI: automatic client/server generation, documentation, validation, mocking, testing, and even security audit tools.
-
-- **First-Class Security Support**: OpenAPI includes native support for things like OAuth2, JWTs, API Keys, and HTTPS, making it easier to build secure endpoints with common libraries and standards.
-
-- **More Devs Already Know It**: Using OpenAPI means you're speaking a language already familiar to backend teams, frontend developers, DevOps, and product engineers. There’s no learning curve or costly onboarding required.
-
-- **Future-Proof & Extensible**: OpenAPI evolves with API standards and is designed for forward compatibility. MCP, by contrast, was less standardized, often requiring changes as the surrounding ecosystem changed.
-
-Bottom line: OpenAPI lets you do more with less effort, less code duplication, and fewer surprises. It’s a production-ready, developer-friendly route to powering LLM tools, without rebuilding everything from scratch.
 
 ---
 
@@ -155,7 +109,7 @@ Just make sure they’re securely configured and publicly reachable (or VPN'd) i
 
 #### Q: What if I have an existing MCP server?
 
-**A:** Great news! You can use our MCP-to-OpenAPI Bridge: [mcpo](https://github.com/open-webui/mcpo), exposing your existing MCP-based tools as OpenAPI-compatible APIs is now easier than ever. No rewrites, no headaches, just plug and go!
+**A:** You can expose existing MCP tools as OpenAPI-compatible APIs with the MCP-to-OpenAPI bridge [mcpo](https://github.com/open-webui/mcpo).
 
 If you've already built tools using the MCP protocol, `mcpo` helps you instantly unlock compatibility with Open WebUI and any OpenAPI-based agent, helping keep your hard work accessible and future-ready.
 
@@ -165,8 +119,6 @@ If you've already built tools using the MCP protocol, `mcpo` helps you instantly
 ```bash
 uvx mcpo --port 8000 -- uvx mcp-server-time --local-timezone=America/New_York
 ```
-
-That’s it, your MCP server is now OpenAPI-ready!
 
 ---
 

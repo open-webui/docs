@@ -17,9 +17,9 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
   style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
 />
 
-**Monitor usage, evaluate model quality, and communicate with your users, all from the Admin Panel.**
+**Monitor usage, evaluate model quality and communicate with your users, all from the Admin Panel.**
 
-Open WebUI gives administrators a full operational toolkit. Track which models your team uses and how much they cost. Run blind evaluations to find the best model for your workload. Push announcements to every user with customizable banners. Wire up webhooks to get notified when users sign up or when long-running tasks finish.
+Track which models your team uses and how many tokens they consume. Run blind evaluations to find the best model for your workload. Push announcements to every user with customizable banners. Wire up webhooks to get notified when users sign up or when long-running tasks finish.
 
 ---
 
@@ -28,24 +28,24 @@ Open WebUI gives administrators a full operational toolkit. Track which models y
 | | |
 | :--- | :--- |
 | **[Task Models](/features/administration/task-models)** | The model and parameters behind titles, tags, follow-ups, autocomplete, search queries and compaction summaries |
-| **[Analytics](/features/administration/analytics)** | Usage dashboards with message volume, token consumption, model breakdowns, and per-user activity |
-| **[Evaluation](/features/administration/evaluation)** | Blind A/B testing, ELO-based leaderboards, and chat snapshots for fine-tuning |
+| **[Analytics](/features/administration/analytics)** | Usage dashboards with message volume, token consumption, model breakdowns and per-user activity |
+| **[Evaluation](/features/administration/evaluation)** | Blind A/B testing, ELO-based leaderboards and a chat snapshot saved with each rating |
 | **[Banners](/features/administration/banners)** | Customizable system-wide announcements with dismissible notifications |
 | **[Default Interface Settings](/features/administration/interface-defaults)** | Instance-wide starting values for the options on everyone's Settings > Preferences page |
 | **[Translations](/features/administration/translations)** | Per-language names, descriptions, valve labels and banner text for the things you create |
-| **[Webhooks](/features/administration/webhooks)** | Automated notifications for user sign-ups, chat completions, and external service integration |
+| **[Webhooks](/features/administration/webhooks)** | Automated notifications for user sign-ups, chat completions and external service integration |
 
 On most Admin Settings pages, **Save** first lists every setting you changed with its old and new value so you can confirm.
 
 ---
 
-![Admin settings, General](/images/admin/admin-general.png)
+![Admin settings, Features](/images/admin/admin-general.png)
 
 ## Task Models
 
 Chat titles, tags, follow-up suggestions, autocomplete, search query rewriting and context compaction summaries all run as separate model calls in the background. Out of the box they run on whatever model the user is chatting with, which is why a flagship model can quietly write a lot of three-word titles.
 
-**Use it for:** moving that work onto a small, fast model, capping what those requests are allowed to spend, and switching off the ones your instance does not want.
+**Use it for:** moving that work onto a small, fast model, capping what those requests are allowed to spend and switching off the ones your instance does not want.
 
 [**Learn about Task Models →**](/features/administration/task-models)
 
@@ -53,9 +53,9 @@ Chat titles, tags, follow-up suggestions, autocomplete, search query rewriting a
 
 ## Analytics
 
-Get a bird's-eye view of how your instance is being used. The analytics dashboard shows message volume, token consumption, model popularity, and user activity, filterable by time period and user group.
+Get a bird's-eye view of how your instance is being used. The analytics dashboard shows message volume, token consumption, model popularity and user activity, filterable by time period and user group.
 
-**Use it for:** capacity planning, cost estimation, identifying popular models, tracking adoption trends, and per-department usage reporting.
+**Use it for:** capacity planning, cost estimation, identifying popular models, tracking adoption trends and per-department usage reporting.
 
 [**Learn about Analytics →**](/features/administration/analytics)
 
@@ -63,7 +63,7 @@ Get a bird's-eye view of how your instance is being used. The analytics dashboar
 
 ## Evaluation
 
-Not sure which model fits your team best? The evaluation system lets users rate model responses with thumbs up/down during normal conversations. Ratings feed into an ELO-based leaderboard, and rated chats are snapshotted for future model fine-tuning.
+Not sure which model fits your team best? The evaluation system lets users rate model responses with thumbs up/down during normal conversations. Ratings feed into an ELO-based leaderboard, and each rating saves a snapshot of its chat.
 
 **Two evaluation modes:**
 - **Blind comparison**: A [router model](/features/administration/router-models) with a random strategy and two or more default models picks one per message and hides which one it picked, removing bias
@@ -75,7 +75,7 @@ Not sure which model fits your team best? The evaluation system lets users rate 
 
 ## Banners
 
-Push high-visibility messages to every logged-in user. Use banners for maintenance windows, incident alerts, policy reminders, and feature announcements. Configure via the Admin Panel or the `WEBUI_BANNERS` environment variable for GitOps workflows.
+Push high-visibility messages to every logged-in user. Use banners for maintenance windows, incident alerts, policy reminders and feature announcements. Configure via the Admin Panel or the `WEBUI_BANNERS` environment variable for GitOps workflows.
 
 | Type | Color | Best for |
 |------|-------|----------|
@@ -92,7 +92,7 @@ Push high-visibility messages to every logged-in user. Use banners for maintenan
 
 Choose the starting values of everyone's **Settings > Preferences** page. Set it in the Admin Panel or with the `DEFAULT_INTERFACE_SETTINGS` environment variable for GitOps workflows.
 
-**Use it for:** giving a team a consistent look on day one, turning a distracting option off by default, or pushing a house style that people can still adjust for themselves. Untouched options keep following your defaults, so a later change reaches everyone who has not overridden it.
+**Use it for:** giving a team a consistent look on day one, turning a distracting option off by default or pushing a house style that people can still adjust for themselves. Untouched options keep following your defaults, so a later change reaches everyone who has not overridden it.
 
 [**Learn about Default Interface Settings →**](/features/administration/interface-defaults)
 

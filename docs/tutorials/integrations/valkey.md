@@ -7,24 +7,24 @@ title: "Using Valkey (Redis-compatible)"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/contributing).
 
 :::
 
 ## What is Valkey?
 
-[Valkey](https://valkey.io/) is a BSD-licensed fork of Redis that speaks the **Redis protocol**, so Open WebUI talks to it through the same `REDIS_*` settings. This is the **same setup as the [Redis tutorial](/tutorials/integrations/redis)** with the Valkey image swapped in. Valkey is not part of what Open WebUI tests; see [Step 2: Add Redis](/getting-started/advanced-topics/scaling#step-2-add-redis) for what that means.
+[Valkey](https://valkey.io/) is a BSD-licensed fork of Redis that speaks the **Redis protocol**, so Open WebUI talks to it through the same `REDIS_*` settings. This is the **same setup as the [Redis tutorial](/tutorials/integrations/redis)** with the Valkey image swapped in.
 
 :::info Two different "Valkey" features, do not mix them up
 - **Valkey as the Redis layer (this page)** is the cache, websocket and session store. It is configured with **`REDIS_URL`** and the `redis://` scheme, because Open WebUI uses the Redis protocol.
 - **Valkey as a vector database** is a separate, non-core [vector store](/reference/env-configuration#valkey) (`VECTOR_DB=valkey`, the `valkey-search` module). It is configured with **`VALKEY_URL`** and the `valkey://` scheme.
 
-They are unrelated and you can run either, both, or neither. This tutorial is about the first one.
+They are unrelated and you can run either, both or neither. This tutorial is about the first one.
 :::
 
 ## When do you need it?
 
-The same as for Redis: see [When is Redis Required?](/tutorials/integrations/redis#when-is-redis-required).
+The same as for Redis. See [When is Redis Required?](/tutorials/integrations/redis#when-is-redis-required).
 
 ## Setting up Valkey
 
@@ -79,7 +79,7 @@ With the default `timeout 0`, idle connections never close and accumulate until 
 
 ## Connecting Open WebUI
 
-Point Open WebUI at the Valkey container. The variables and the `redis://` scheme are unchanged; only the host (the container name) differs:
+Point Open WebUI at the Valkey container. The variables and the `redis://` scheme stay the same. Only the host, the container name, changes:
 
 ```bash
 REDIS_URL="redis://valkey:6379/0"
@@ -87,7 +87,7 @@ WEBSOCKET_MANAGER="redis"
 ```
 
 :::info The scheme stays `redis://`
-Open WebUI connects over the Redis protocol, so the connection string is `redis://...` even though the server is Valkey. There is no `valkey://` form of these variables (that scheme belongs to the unrelated vector-database feature noted above).
+Open WebUI connects over the Redis protocol, so the connection string is `redis://...` even though the server is Valkey. The `valkey://` scheme belongs to the unrelated vector-database feature noted above.
 :::
 
 ## Verify
@@ -95,10 +95,7 @@ Open WebUI connects over the Redis protocol, so the connection string is `redis:
 ```bash
 docker exec -it valkey valkey-cli ping                              # → PONG
 docker logs open-webui 2>&1 | grep -i redis                          # general connection
-docker logs open-webui 2>&1 | grep "Using Redis to manage websockets"
 ```
-
-The log line says "Redis" because Open WebUI uses the Redis protocol; that is expected and correct when the server is Valkey.
 
 ## Everything else is identical to Redis
 

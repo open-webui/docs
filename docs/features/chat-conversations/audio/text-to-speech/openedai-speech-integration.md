@@ -5,7 +5,7 @@ title: "Openedai-speech Using Docker"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is contributed and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -17,7 +17,7 @@ This tutorial is a community contribution and is not supported by the Open WebUI
 
 [openedai-speech](https://github.com/matatonic/openedai-speech) is an OpenAI audio/speech API compatible text-to-speech server.
 
-It serves the `/v1/audio/speech` endpoint and provides a free, private text-to-speech experience with custom voice cloning capabilities. This service is in no way affiliated with OpenAI and does not require an OpenAI API key.
+It serves the `/v1/audio/speech` endpoint and provides a free, private text-to-speech experience with custom voice cloning capabilities. This service is independent of OpenAI and needs no OpenAI API key.
 
 :::
 
@@ -39,7 +39,7 @@ Create a new folder, for example, `openedai-speech-service`, to store the `docke
 git clone https://github.com/matatonic/openedai-speech.git
 ```
 
-This will download the `openedai-speech` repository to your local machine, which includes the Docker Compose files (`docker-compose.yml`, `docker-compose.min.yml`, and `docker-compose.rocm.yml`) and other necessary files.
+This will download the `openedai-speech` repository to your local machine, which includes the Docker Compose files (`docker-compose.yml`, `docker-compose.min.yml` and `docker-compose.rocm.yml`) and other necessary files.
 
 ## Step 3: Rename the `sample.env` file to `speech.env` (Customize if needed)
 
@@ -159,7 +159,7 @@ Open the Open WebUI settings and navigate to the **Text-to-Speech** section unde
 
 Under `TTS Voice` within the same audio settings menu in the admin panel, you can set the `TTS Model` to use from the following choices below that `openedai-speech` supports. The voices of these models are optimized for the English language.
 
-- `tts-1` or `tts-1-hd`: `alloy`, `echo`, `echo-alt`, `fable`, `onyx`, `nova`, and `shimmer` (`tts-1-hd` is configurable; uses OpenAI samples by default)
+- `tts-1` or `tts-1-hd`: `alloy`, `echo`, `echo-alt`, `fable`, `onyx`, `nova` and `shimmer` (`tts-1-hd` is configurable; uses OpenAI samples by default)
 
 ## Step 8: Press `Save` to apply the changes and start enjoying naturally sounding voices
 
@@ -179,7 +179,7 @@ If you encounter any problems integrating `openedai-speech` with Open WebUI, fol
 
 - **Verify `openedai-speech` service**: Ensure that the `openedai-speech` service is running and the port you specified in the docker-compose.yml file is exposed.
 - **Check access to host.docker.internal**: Verify that the hostname `host.docker.internal` is resolvable from within the Open WebUI container. This is necessary because `openedai-speech` is exposed via `localhost` on your PC, but `open-webui` cannot normally access it from inside its container. You can add a volume to the `docker-compose.yml` file to mount a file from the host to the container, for example, to a directory that will be served by openedai-speech.
-- **Review API key configuration**: Make sure the API key is set to a dummy value or effectively left unchecked because `openedai-speech` doesn't require an API key.
+- **Review API key configuration**: Make sure the API key field holds any value, such as a dummy key, since `openedai-speech` does not require one.
 - **Check voice configuration**: Verify that the voice you are trying to use for TTS exists in your `voice_to_speaker.yaml` file and the corresponding files (e.g., voice XML files) are present in the correct directory.
 - **Verify voice model paths**: If you're experiencing issues with voice model loading, double-check that the paths in your `voice_to_speaker.yaml` file match the actual locations of your voice models.
 
@@ -220,7 +220,7 @@ networks:
     driver: bridge
 ```
 
-Then reference `http://openedai-speech:8000/v1` instead of `localhost`.
+Then use `http://openedai-speech:8000/v1` as the API Base URL.
 
 For more troubleshooting tips, see the [Audio Troubleshooting Guide](/troubleshooting/audio).
 
@@ -228,9 +228,9 @@ For more troubleshooting tips, see the [Audio Troubleshooting Guide](/troublesho
 
 **How can I control the emotional range of the generated audio?**
 
-There is no direct mechanism to control the emotional output of the generated audio. Certain factors such as capitalization or grammar may affect the output audio, but internal testing has yielded mixed results.
+Certain factors such as capitalization or grammar may affect the output audio, but internal testing has yielded mixed results.
 
-**Where are the voice files stored? What about the configuration file?**.
+**Where are the voice files stored? What about the configuration file?**
 
 The configuration files, which define the available voices and their properties, are stored in the config volume. Specifically, the default voices are defined in voice_to_speaker.default.yaml.
 

@@ -5,7 +5,7 @@ title: "OneDrive & SharePoint"
 
 :::info
 
-This tutorial provides a step-by-step guide for integrating Open WebUI with **Microsoft OneDrive for Business & SharePoint**, as well as the separate, optional integration for **Personal Microsoft OneDrive** accounts. You can enable one or both integrations. This documentation is up to date as of Open WebUI v0.6.37.
+This tutorial provides a step-by-step guide for integrating Open WebUI with **Microsoft OneDrive for Business & SharePoint**, as well as the separate, optional integration for **Personal Microsoft OneDrive** accounts. You can enable one or both integrations.
 
 :::
 
@@ -62,7 +62,7 @@ Next, grant the application permission to read files from OneDrive and SharePoin
     -   `AllSites.Read`: Legacy SharePoint permission for reading site data.
     -   `MyFiles.Read`: Allows the app to read the user's personal drive.
     -   `Sites.Search.All`: Enables file search functionality across sites.
-5. If your organization uses SharePoint API permissions separately, repeat the process by selecting **SharePoint** instead of Microsoft Graph and add the applicable delegated permissions.
+5. If your organization uses SharePoint API permissions separately, repeat the process with **SharePoint** selected, and add the applicable delegated permissions.
 6. After adding all permissions, you must grant admin consent. Click the **"Grant admin consent for [Your Tenant Name]"** button. The status for these permissions should change to "Granted".
 
 :::warning
@@ -101,7 +101,7 @@ ONEDRIVE_SHAREPOINT_URL="https://your-tenant-name.sharepoint.com"
 
 :::info
 
-After setting these variables and restarting Open WebUI, check the OneDrive toggle in the admin panel; see the Final Step section below.
+After setting these variables and restarting Open WebUI, check the OneDrive toggle in the admin panel. See the Final Step section below.
 
 :::
 
@@ -140,19 +140,11 @@ ONEDRIVE_CLIENT_ID_PERSONAL="zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz"
 
 ## Final Step: Enable OneDrive Integration in Admin Settings
 
-After setting your environment variables and restarting your Open WebUI instance, check that the feature is enabled in the admin panel. On a fresh database `ENABLE_ONEDRIVE_INTEGRATION=true` seeds the toggle on; on a database that already holds the setting from an earlier start, the stored value wins over the environment variable and the toggle must be switched on here.
+After setting your environment variables and restarting your Open WebUI instance, check that the feature is enabled in the admin panel. On a fresh database `ENABLE_ONEDRIVE_INTEGRATION=true` seeds the toggle on. On a database that already holds the setting from an earlier start, the stored value wins over the environment variable, and the toggle must be switched on here.
 
 1. Navigate to **Settings → Documents** (admin section).
 2. Toggle on the **"OneDrive"** switch.
 3. Refresh your browser or log out and log back in.
-
-:::warning
-
-Check the Admin Toggle
-
-This matters when `ENABLE_ONEDRIVE_INTEGRATION=true` was added after the first start: the toggle is a persistent database setting that the environment variable seeds only once, so a value stored by an earlier start is what applies until you change it here.
-
-:::
 
 ## Verifying the Integration
 

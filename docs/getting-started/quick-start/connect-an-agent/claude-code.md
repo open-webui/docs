@@ -15,6 +15,6 @@ Start `claude` in your project folder. Follow its sign-in prompts, or use `/logi
 
 ## Select Claude Code in Open WebUI
 
-In a new saved chat, select your **Terminal**, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `claude-code/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
+In a new saved chat, select your machine, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `claude-code/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
 
 Open Terminal launches Claude Code in streaming JSON mode. File reads and edits appear as steps in chat. Try asking Claude to update one sentence in a document, then open the file in **Files** to review the change.

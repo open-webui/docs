@@ -17,7 +17,7 @@ This guide provides a comprehensive overview of strategies to optimize Open WebU
 
 3.  **High Scale for Many Users (e.g., Enterprise/Production)**:
     *   *Goal*: Stability and concurrency.
-    *   *Strategy*: Requires a dedicated vector DB (PGVector, Milvus or Qdrant), increased thread pools, caching to handle load, and **PostgreSQL** instead of SQLite.
+    *   *Strategy*: Requires a dedicated vector DB (PGVector, Milvus or Qdrant), increased thread pools, caching to handle load and **PostgreSQL** as the database.
 
 ---
 
@@ -62,7 +62,7 @@ If you are using **OpenRouter** or any provider with hundreds/thousands of model
 Reuses the LLM-generated Web-Search search queries for RAG search within the same chat turn. This prevents redundant LLM calls when multiple retrieval features act on the same user prompt.
 
 - **Env Var**: `ENABLE_QUERIES_CACHE=True`
-  *   *Note*: If enabled, the same search query will be reused for RAG instead of generating new queries for RAG, saving on inference cost and API calls, thus improving performance.
+  *   *Note*: If enabled, the same search query is reused for RAG, so no new queries are generated. This saves inference cost and API calls, thus improving performance.
 
 ---
 
@@ -82,11 +82,11 @@ Open WebUI tracks online/"active" presence by writing each user's `last_active_a
 
 -   **Env Var**: `DATABASE_USER_ACTIVE_STATUS_UPDATE_INTERVAL`
 -   **Default**: `60` seconds
--   **Recommendation**: `120`, which halves the presence writes again. Keep it below `180`: active presence counts users whose timestamp falls in the last 180 seconds, so a longer interval makes the active-user figure oscillate. `0` disables throttling. See [`DATABASE_USER_ACTIVE_STATUS_UPDATE_INTERVAL`](/reference/env-configuration#database_user_active_status_update_interval).
+-   **Recommendation**: `120`, which halves the presence writes again. Keep it below `180`. Active presence counts users whose timestamp falls in the last 180 seconds, so a longer interval makes the active-user figure oscillate. `0` disables throttling. See [`DATABASE_USER_ACTIVE_STATUS_UPDATE_INTERVAL`](/reference/env-configuration#database_user_active_status_update_interval).
 
 ### Database Session Sharing
 
-Session sharing lets a database call reuse the session its request already holds instead of opening a new one.
+Session sharing lets a database call reuse the session its request already holds.
 
 -   **Env Var**: `DATABASE_ENABLE_SESSION_SHARING`
 -   **Default**: `False`
@@ -113,14 +113,14 @@ SQLite uses its own pool sizing, see [SQLite Memory Footprint on Constrained Con
 ### Vector Database (RAG)
 For multi-user setups, the choice of Vector DB matters.
 
-A knowledge base search runs without holding up the worker that issued it, so everyone else's responses keep streaming while it is in flight, and several collections are searched at the same time rather than one after another. A slow vector database therefore costs the chat that is searching rather than every user on that worker. It still has to cope with being reached by several replicas at once, which is what the choices below are about.
+A knowledge base search runs without holding up the worker that issued it, so everyone else's responses keep streaming while it is in flight, and several collections are searched at the same time. A slow vector database therefore holds up only the chat that is searching. It still has to cope with being reached by several replicas at once, which is what the choices below are about.
 
 -   **ChromaDB (Default)**: **NOT SAFE** for multi-replica deployments. The default ChromaDB keeps its data in local SQLite files that only one process may write; several replicas writing at once crash them. See the [Scaling & HA troubleshooting guide](/troubleshooting/multi-replica#6-worker-crashes-during-document-upload-chromadb--multi-worker) for the full crash sequence and solutions.
 -   **Recommendations**:
     *   **Milvus** or **Qdrant**: Best for improved scale and performance, when run as servers. A server deployment is safe for multi-replica access, because every replica talks to it over the network.
-    *   **Milvus Lite**: for small single-instance deployments whose knowledge base is small and stays roughly the same size, where it uses less disk and less memory than local ChromaDB. Avoid it if you upload documents in bulk or keep adding files over time: the duplicate check Open WebUI runs before every upload scans the whole collection on Milvus Lite, so ingestion gets slower the more you have stored. See [Swap ChromaDB for Milvus Lite](#4-swap-chromadb-for-milvus-lite-small-deployments) for the measurements. A Milvus server remains the right choice for anything larger, and Milvus Lite is embedded, so it carries the same multi-process restriction as local ChromaDB. Point `MILVUS_URI` at a Milvus server before adding replicas.
+    *   **Milvus Lite**: for small single-instance deployments whose knowledge base is small and stays roughly the same size, where it uses less disk and less memory than local ChromaDB. Avoid it if you upload documents in bulk or keep adding files over time. The duplicate check Open WebUI runs before every upload scans the whole collection on Milvus Lite, so ingestion gets slower the more you have stored. See [Swap ChromaDB for Milvus Lite](#4-swap-chromadb-for-milvus-lite-small-deployments) for the measurements. A Milvus server remains the right choice for anything larger, and Milvus Lite is embedded, so it carries the same multi-process restriction as local ChromaDB. Point `MILVUS_URI` at a Milvus server before adding replicas.
     *   **PGVector**: Excellent choice if you are already using PostgreSQL. Also fully multi-process safe.
-    *   **ChromaDB HTTP mode**: If you want to keep using ChromaDB, run it as a [separate server](/reference/env-configuration#chroma_http_host) so Open WebUI connects via HTTP instead of local SQLite.
+    *   **ChromaDB HTTP mode**: If you want to keep using ChromaDB, run it as a [separate server](/reference/env-configuration#chroma_http_host) so Open WebUI connects to it over HTTP.
 -   **Multitenancy**: Recommended whenever you use Milvus or Qdrant; without it, larger instances quickly hit scaling problems. See [Step 4 of the scaling guide](/getting-started/advanced-topics/scaling#step-4-switch-to-an-external-vector-database).
     *   `ENABLE_MILVUS_MULTITENANCY_MODE=True` (default `False`)
     *   `ENABLE_QDRANT_MULTITENANCY_MODE=True` (default)
@@ -150,7 +150,7 @@ Using an external extractor moves the memory-intensive parsing out of the Open W
 The **default SentenceTransformers** embedding engine (all-MiniLM-L6-v2) loads PyTorch and the model into the Open WebUI process at startup. Each replica loads its own copy. Fine for personal use; for multi-user or production deployments, **offload embeddings to an external service**.
 :::
 
--   **Recommended**: `RAG_EMBEDDING_ENGINE=openai` (OpenAI or compatible APIs), `azure_openai`, or `ollama` (self-hosted, with models like `nomic-embed-text`).
+-   **Recommended**: `RAG_EMBEDDING_ENGINE=openai` (OpenAI or compatible APIs), `azure_openai` or `ollama` (self-hosted, with models like `nomic-embed-text`).
 -   **Effect**: No embedding model is loaded into the Open WebUI process.
 -   **Keeping the local engine**: raise **Embedding Batch Size** in **Settings > Documents** (admin section) or [`RAG_EMBEDDING_BATCH_SIZE`](/reference/env-configuration#rag_embedding_batch_size). The default of `1` makes the local model embed one chunk at a time, which makes large CSV, XLSX and multi-file uploads slow. Larger batches use more memory.
 
@@ -197,7 +197,7 @@ Open WebUI reads the provider's stream line by line and sends each text update t
 1.  **Stream Chat Response is off.** With it set to **Off**, Open WebUI asks the provider for the whole reply in one response and the chat shows it only when it is finished. It is set in the model's **Advanced Params** under **Workspace** > **Models**, in the chat's **Controls** > **Advanced Params**, and in **Settings** > **Profile** > **Advanced** > **Advanced Parameters**. The model's value wins over the chat's, and the chat's wins over **Settings**.
 2.  **The chunk size is raised.** `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE` and the **Stream Delta Chunk Size** parameter group that many text updates into one before the chat receives it. Open WebUI uses the larger of the two, and a value set on the model replaces the one set in the chat. The parameter appears in the same **Advanced Params** sections, for admins only. Set the env var to `1` and the parameter to **Default** to see each update as it arrives.
 3.  **A reverse proxy buffers the stream.** See **[Streaming Troubleshooting](/troubleshooting/connection-error#garbled-markdown--streaming-response-corruption)**.
-4.  **The provider releases text in chunks.** The provider, a gateway in front of it, or a content filter on the provider side can hold text back and send it in larger pieces. Send the same prompt to the provider's API directly with streaming on. If the text arrives in the same bursts there, the cause is outside Open WebUI.
+4.  **The provider releases text in chunks.** The provider, a gateway in front of it or a content filter on the provider side can hold text back and send it in larger pieces. Send the same prompt to the provider's API directly with streaming on. If the text arrives in the same bursts there, the cause is outside Open WebUI.
 5.  **Security software scans HTTP traffic.** Antivirus, endpoint protection or a network web filter on the user's machine or network can hold a streamed response while it scans it. Test from another network or another browser, or exclude the Open WebUI address from scanning, and compare.
 
 #### HTTP Response Compression
@@ -214,12 +214,12 @@ By default, Open WebUI compresses HTTP responses (JSON API responses and the sta
 See [`ENABLE_COMPRESSION_MIDDLEWARE`](/reference/env-configuration#enable_compression_middleware) for the full trade-off discussion.
 
 #### Streamed Response Assembly
-Open WebUI rebuilds a response's text on every chunk that arrives, copying everything received so far each time. The cost grows with the square of the answer length, and it is spent on the event loop, so one worker assembling a very long answer holds up every other stream it is serving. Growing the text in place instead removes the copying, and lowers peak memory with it, since a copy needs the old and the new string in memory at once.
+Open WebUI copies the whole answer on every chunk, so one very long answer slows every other stream on the same worker. Growing the text in place instead removes the copying, and lowers peak memory with it, since a copy needs the old and the new string in memory at once.
 
 - **Env Var**: `ENABLE_CHAT_RESPONSE_STREAM_INPLACE_APPEND=true`
 
 *   *Recommendation*: turn it on wherever long answers are normal (agent transcripts, large code dumps, long tool output) and several of them stream at once. An ordinary chat answer is sub-millisecond either way, so a small instance will not notice.
-*   *What you give up*: if memory runs out during an append, that one message is left empty instead of keeping the text collected so far. A container memory limit kills the process instead, so this needs an allocation to be refused, which is rare.
+*   *What you give up*: if memory runs out during an append, that one message is left empty, and the text collected so far is lost. A container memory limit kills the process instead, so this needs an allocation to be refused, which is rare.
 
 See [`ENABLE_CHAT_RESPONSE_STREAM_INPLACE_APPEND`](/reference/env-configuration#enable_chat_response_stream_inplace_append) for the full description.
 
@@ -249,7 +249,7 @@ Open WebUI encodes and decodes JSON for every request body, API response, saved 
 
 *   **Where it matters most**: Socket.IO encoding in clustered deployments, parsing of streamed chunks, and saving and opening long chats.
 *   **Where it does not**: a single-user instance with ordinary-sized chats.
-*   **Fallback**: anything orjson cannot encode falls back to the standard library. One difference: `NaN` and `Infinity` floats serialize as `null`; the standard library raises an error.
+*   **Fallback**: anything orjson cannot encode falls back to the standard library. One difference is that `NaN` and `Infinity` floats serialize as `null`, where the standard library raises an error.
 
 - **Env Var**: `ENABLE_ORJSON=True`
   *   *Recommendation*: leave it on.
@@ -266,7 +266,7 @@ Messages the level filters out are never built, so raising it saves CPU as well 
 See [What the Log Level Costs](../getting-started/advanced-topics/logging.md#what-the-log-level-costs) for the full explanation.
 
 #### Thread Pool Size
-Caps how many **concurrent** blocking operations (sync DB calls, file I/O, sync route handlers and other work offloaded to a thread) may run at once. It is a ceiling, not a pre-spawned pool: threads are created lazily and reused, so a high value costs nothing while idle.
+Caps how many **concurrent** blocking operations (sync DB calls, file I/O, sync route handlers and other work offloaded to a thread) may run at once. Threads are created lazily and reused, so a high value costs nothing while idle.
 *   **Default**: unset, so the AnyIO limit of 40 applies. That is far too low for production.
 *   **Servers**: `2000` or higher. Never go below the default.
 *   **Symptom if too low**: further requests queue and the **whole app appears to hang** while CPU and RAM look fine.
@@ -285,7 +285,7 @@ Requests to model providers have no total timeout by default, so a long completi
 
 #### DNS Resolver
 
-By default Open WebUI asks the operating system to resolve hostnames, and those lookups queue behind each other and behind other background work, so under load a lookup that should take milliseconds delays the request it belongs to. The c-ares resolver does not queue, so many simultaneous lookups take about as long as one. The win is largest on instances making many outbound requests at once and invisible on a quiet one.
+By default Open WebUI asks the operating system to resolve hostnames, and those lookups queue behind each other and behind other background work, so under load a lookup that should take milliseconds delays the request it belongs to. With the c-ares resolver, many simultaneous lookups take about as long as one. The win is largest on instances making many outbound requests at once and invisible on a quiet one.
 
 - **Env Var**: `AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER=True`
   *   *Recommendation*: try it, then exercise your models, web search and any internal services and switch it back off if lookups start failing. Requires a restart.
@@ -335,10 +335,10 @@ When deploying Open WebUI in cloud Kubernetes environments (AKS, EKS, GKE), you 
 
 The most common cause of cloud performance issues is **network latency between Open WebUI and its database**.
 
-Many cloud deployments place the database on a separate node, availability zone, or even a managed database service. While this is architecturally sound, it introduces latency to *every single database query*. Open WebUI makes multiple database calls per request, so even 10-20ms of network latency per query can compound into multi-second response times under concurrent load.
+Many cloud deployments place the database on a separate node, availability zone or even a managed database service. While this is architecturally sound, it introduces latency to *every single database query*. Open WebUI makes multiple database calls per request, so even 10-20ms of network latency per query can compound into multi-second response times under concurrent load.
 
 **Symptoms:**
-- Health check endpoints show high response times instead of being near-instant.
+- Health check endpoints take a long time to respond.
 - Simple API calls or normal chat completions become sluggish under concurrent load, even when CPU and Memory usage appear low.
 - Significant performance gap between local development/testing and cloud production environments.
 
@@ -351,7 +351,7 @@ Many cloud deployments place the database on a separate node, availability zone,
   # Or use ping/nc to check raw latency
   nc -zv <db-host> 5432
   ```
-- **Ideal Latency Target:** You should aim for **1-2ms or lower** for database queries. If network latency to your database exceeds **5ms**, it is highly not recommended for production deployments and will likely be your primary performance bottleneck.
+- **Ideal Latency Target:** You should aim for **1-2ms or lower** for database queries. If network latency to your database exceeds **5ms**, it is not recommended for production deployments and will likely be your primary performance bottleneck.
 
 **Solutions:**
 1. **Co-locate services:** Deploy Open WebUI and PostgreSQL in the same availability zone, or even on the same node pool if possible, to minimize network hops.
@@ -366,14 +366,14 @@ If you're using **SQLite** (the default) in a cloud environment, you may be trad
 Cloud storage (Azure Disks, AWS EBS, GCP Persistent Disks) often has significantly higher latency and lower IOPS than local NVMe/SSD storage, especially on lower-tier storage classes. 
 
 :::danger SQLite on NFS / SMB / Azure Files Is Not Supported, by SQLite Itself
-This restriction does **not** come from Open WebUI. It comes from **SQLite upstream**. The SQLite project [officially states](https://www.sqlite.org/faq.html#q5) that SQLite databases on network filesystems (NFS, SMB/CIFS, and similar) are **not supported**: file locking over those protocols is unreliable, and concurrent writers **can corrupt the database**. The SQLite documentation explicitly warns against it, and Open WebUI inherits that constraint because it uses SQLite.
+This restriction comes from **SQLite upstream**. The SQLite project [officially states](https://www.sqlite.org/faq.html#q5) that SQLite databases on network filesystems (NFS, SMB/CIFS and similar) are **not supported**, since file locking over those protocols is unreliable and concurrent writers **can corrupt the database**. The SQLite documentation explicitly warns against it, and Open WebUI inherits that constraint because it uses SQLite.
 
 As a consequence, for Open WebUI the **only supported storage configurations are**:
 
 - **PostgreSQL**: recommended for any multi-user deployment and required for anything not on a directly-attached local SSD. This sidesteps the SQLite-on-network-storage problem entirely. **Or**
 - **SQLite on a directly-attached SSD / NVMe**: single-user / small deployments only. Must be a **local** disk on the host; SQLite upstream's guidance applies regardless of the application.
 
-**Not supported** for SQLite (per SQLite's own documentation, not an Open WebUI policy): **NFS, SMB/CIFS, Azure Files, GlusterFS, CephFS, object-storage-backed FUSE mounts, network PVCs, any remote or low-IOPS storage.** This includes Docker bind mounts and Kubernetes PersistentVolumeClaims backed by those filesystems. Beyond the performance symptoms below, you are risking **database corruption**, again, per SQLite, not us.
+**Not supported** for SQLite, per SQLite's own documentation: **NFS, SMB/CIFS, Azure Files, GlusterFS, CephFS, object-storage-backed FUSE mounts, network PVCs, any remote or low-IOPS storage.** This includes Docker bind mounts and Kubernetes PersistentVolumeClaims backed by those filesystems. Beyond the performance symptoms below, this can corrupt the **database**.
 
 If your storage is anything other than a local SSD/NVMe, **use PostgreSQL**.
 
@@ -388,7 +388,7 @@ Typical symptoms of SQLite on network storage:
 
 #### Why the async backend makes network-storage SQLite fail suddenly
 
-Open WebUI runs its database calls asynchronously, so many of them are in flight at once. On slow storage they pile up until the app stops responding. `DATABASE_POOL_SIZE` and similar settings treat the symptom; the storage is the cause.
+Open WebUI runs its database calls asynchronously, so many of them are in flight at once. On slow storage they pile up until the app stops responding. `DATABASE_POOL_SIZE` and similar settings treat the symptom. The storage is the cause.
 
 **The core thing is `fsync()`.** SQLite guarantees durability with synchronous flushes to disk (with the default WAL mode and `synchronous=NORMAL`, at each checkpoint). `fsync` latency depends entirely on where the file lives:
 
@@ -407,11 +407,11 @@ sqlalchemy.exc.TimeoutError: QueuePool limit of size 512 overflow 10 reached,
 connection timed out, timeout 30.00
 ```
 
-A bigger pool only moves the breaking point: more connections mean more concurrent slow flushes against the same storage.
+A bigger pool only moves the breaking point. More connections mean more concurrent slow flushes against the same storage.
 
-**And WAL over NFS is specifically broken.** SQLite's WAL mode uses an `mmap`-backed `-shm` file for cross-process coordination. [SQLite upstream says plainly](https://www.sqlite.org/faq.html#q5) that `mmap` on NFS is unreliable: some NFS versions don't support it at all. Under concurrency you hit actual locking pathologies (deadlocks, `PRAGMA journal_mode=WAL` that starts and never completes, multi-minute stalls on trivial queries).
+**And WAL over NFS is specifically broken.** SQLite's WAL mode uses an `mmap`-backed `-shm` file for cross-process coordination. [SQLite upstream says plainly](https://www.sqlite.org/faq.html#q5) that `mmap` on NFS is unreliable, and some NFS versions do not support it at all. Under concurrency you hit actual locking pathologies (deadlocks, `PRAGMA journal_mode=WAL` that starts and never completes, multi-minute stalls on trivial queries).
 
-**Why Postgres is the fix:** the Postgres server manages its own I/O concurrency against its own local storage. Your app reaches it over a network socket, a hop orders of magnitude cheaper than an NFS `fsync`, and Postgres is built for concurrent writers: no file-level locking, no cross-process `mmap` coordination, no WAL-on-network-FS caveats. Open WebUI talks to it through the async `psycopg` driver.
+**Why Postgres is the fix:** the Postgres server manages its own I/O concurrency against its own local storage. Your app reaches it over a network socket, a hop orders of magnitude cheaper than an NFS `fsync`, and Postgres is built for concurrent writers. It has no file-level locking, no cross-process `mmap` coordination and no WAL-on-network-FS caveats. Open WebUI talks to it through the async `psycopg` driver.
 
 **Symptoms:**
 - Performance is acceptable with a single user but degrades rapidly as concurrency increases.
@@ -429,7 +429,7 @@ A bigger pool only moves the breaking point: more connections mean more concurre
    DATABASE_POOL_SIZE=1
    DATABASE_SQLITE_PRAGMA_BUSY_TIMEOUT=30000
    ```
-   `DATABASE_POOL_SIZE=1` shrinks the SQLite pool to one connection plus 10 overflow, so far fewer writers hit the storage at once, trading concurrency for stability. `DATABASE_SQLITE_PRAGMA_BUSY_TIMEOUT=30000` gives SQLite 30 seconds to acquire locks, which NFS can take much longer to grant than local disk. This is **not a supported long-term configuration**: expect degraded throughput, intermittent stalls, and potential corruption. Plan to migrate to PostgreSQL or local SSD as soon as possible. A warm pool may briefly appear fine after restart, but the problem returns under load.
+   `DATABASE_POOL_SIZE=1` shrinks the SQLite pool to one connection plus 10 overflow, so far fewer writers hit the storage at once, trading concurrency for stability. `DATABASE_SQLITE_PRAGMA_BUSY_TIMEOUT=30000` gives SQLite 30 seconds to acquire locks, which NFS can take much longer to grant than local disk. This is **not a supported long-term configuration**. Expect degraded throughput, intermittent stalls and potential corruption. Plan to migrate to PostgreSQL or local SSD as soon as possible. A warm pool may briefly appear fine after restart, but the problem returns under load.
 4. **Cloud block storage:** When using cloud block storage for the Open WebUI data volume (for PostgreSQL or the application itself), use SSD-backed **Block Storage** classes (e.g., `Premium_LRS` on Azure Disks, `gp3` on AWS EBS, `pd-ssd` on GCP). Avoid "File" based storage classes (like `azurefile-csi`) for any database workload, including SQLite.
 
 ### Other Cloud-Specific Considerations
@@ -470,7 +470,7 @@ If your models, embeddings, document extraction and speech run as external servi
 | Speech | An external `AUDIO_STT_ENGINE`, or `web` for browser recognition. An external `AUDIO_TTS_ENGINE`, or the default browser voice. `BYPASS_PYDUB_PREPROCESSING` is always on |
 | Database and files | `DATABASE_URL` on SQLite or PostgreSQL, `STORAGE_PROVIDER=local` or `s3`. Anything else stops startup |
 
-Two things are downloaded at runtime instead of shipped: the tiktoken encoding, on first use of the `token` text splitter (cached in `TIKTOKEN_CACHE_DIR`), and the code interpreter's Python packages, which the browser fetches from `cdn.jsdelivr.net`. See [Why choose slim?](/getting-started/quick-start#what-slim-leaves-out) for the full feature table.
+The tiktoken encoding downloads on first use of the `token` text splitter (cached in `TIKTOKEN_CACHE_DIR`), and the browser fetches the code interpreter's Python packages from `cdn.jsdelivr.net`. See [Why choose slim?](/getting-started/quick-start#what-slim-leaves-out) for the full feature table.
 
 ### 1. Offload Auxiliary Models (Local Deployments Only)
 
@@ -566,10 +566,10 @@ This RAM problem applies **even on fast local SSD/NVMe** (for the latency and co
 On SQLite, when `DATABASE_POOL_SIZE` is unset or `0`, the pool holds up to **512** connections plus 10 overflow. `DATABASE_POOL_MAX_OVERFLOW` has no effect on SQLite. Each pooled connection independently:
 
 - lazily grows its **own** SQLite page cache up to the `DATABASE_SQLITE_PRAGMA_CACHE_SIZE` cap. The default `-65536` is roughly **64 MB of committed RAM per connection**.
-- memory-maps the database file up to `DATABASE_SQLITE_PRAGMA_MMAP_SIZE`, default **256 MB per connection**. This is mostly virtual and file-backed, but it inflates `total-vm` and the resident portion counts against a cgroup memory limit.
+- memory-maps the database file up to `DATABASE_SQLITE_PRAGMA_MMAP_SIZE`, default **256 MB per connection**. This is mostly virtual and file-backed, but it inflates the reported virtual memory size, and the resident portion counts against a cgroup memory limit.
 - runs on its **own OS thread** (the async SQLite driver uses one thread per connection), adding thread-stack memory.
 
-Peak memory therefore scales with the number of **simultaneously active connections**. A workflow that fans out many short-lived connections, for example editing model or knowledge-base access control and then reloading a long model list, can briefly drive dozens of connections live. On a small container the page caches alone (active connections times up to 64 MB) exceed the limit and the OOM killer terminates the process. A profiler (py-spy, memray) attributes almost everything to `aiosqlite/core.py`, where each connection allocates its cache and materialises rows. That is the signature of many connections, unrelated to any remote vector database.
+Peak memory therefore scales with the number of **simultaneously active connections**. A workflow that fans out many short-lived connections, for example editing model or knowledge-base access control and then reloading a long model list, can briefly drive dozens of connections live. On a small container the page caches alone (active connections times up to 64 MB) exceed the limit and the OOM killer terminates the process. A profiler (py-spy, memray) attributes almost everything to the SQLite async driver, where each connection allocates its cache and materialises rows. That is the signature of many connections, unrelated to any remote vector database.
 
 :::tip Constrained / Low-Spec Containers (SQLite)
 On any deployment with a tight memory limit (small VPS, Raspberry Pi, a Docker `mem_limit` of 1 to 2 GB), set these explicitly:
@@ -624,7 +624,7 @@ Processing a document holds its chunks and their embeddings in memory while they
 5.  **Thread Pool**: `THREAD_POOL_SIZE=2000` (Prevent timeouts).
 6.  **Streaming**: `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE=7` (Reduce CPU and network load).
 7.  **Image**: `:slim` when the vector DB is PGVector. Everything in this profile runs as an external service, so the local model stack in the standard image goes unused. See [The Slim Image](#the-slim-image).
-8.  **Vector DB**: **Milvus**, **Qdrant**, or **PGVector**. **Do not use ChromaDB's default local mode**: its SQLite backend will crash under multi-replica access.
+8.  **Vector DB**: **Milvus**, **Qdrant** or **PGVector**. **Do not use ChromaDB's default local mode**: its SQLite backend will crash under multi-replica access.
 9.  **Task Model**: External/Hosted (Offload compute).
 10. **Caching**: `ENABLE_BASE_MODELS_CACHE=True`, `MODELS_CACHE_TTL=300`, `ENABLE_QUERIES_CACHE=True`.
 11. **Redis**: Single instance with `timeout 1800` and high `maxclients` (10000+). See [Redis Tuning](#redis-tuning) below.

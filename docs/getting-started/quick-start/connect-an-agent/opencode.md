@@ -13,6 +13,6 @@ Install OpenCode in your terminal workspace. Run `opencode` and use `/connect` t
 
 ## Select OpenCode in Open WebUI
 
-In a new saved chat, select your **Terminal**, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `opencode/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
+In a new saved chat, select your machine, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `opencode/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
 
 OpenCode can include the provider in a model name, so the full picker entry can look like `opencode/<provider>/<model>`. Open Terminal starts `opencode acp` automatically. Running that command by hand leaves the process waiting for protocol messages. Use the interactive `opencode` command to test your login. [OpenCode ACP guide](https://opencode.ai/docs/cli/acp/)

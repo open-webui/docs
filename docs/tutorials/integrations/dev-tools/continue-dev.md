@@ -7,13 +7,13 @@ title: "Continue.dev"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/contributing).
+This tutorial is an independently maintained guide and sits outside the core Open WebUI support. It shows how to customize Open WebUI for a specific use case.
 
 :::
 
 ## Download Extension
 
-You can download the VS Code extension on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=Continue.continue) or directly via the `EXTENSION:MARKETPLACE` within VS Code by searching for `continue`.
+You can download the VS Code extension on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=Continue.continue) or directly from the **Extensions** view in VS Code by searching for `continue`.
 Once installed, you can access the application via the `continue` tab in the side bar of VS Code.
 
 **VS Code side bar icon:**
@@ -33,7 +33,7 @@ This will open the `config.yaml` file in your editor. Here you can change the se
 
 Currently the `ollama` provider does not support authentication so we cannot use this provider with Open WebUI.
 However Ollama and Open WebUI both have compatibility with OpenAI API spec. Read more about the specification in the [Ollama blog post on OpenAI compatibility](https://ollama.com/blog/openai-compatibility).
-We can still setup continue.dev to use the openai provider which will allow us to use Open WebUI's authentication token.
+We can still setup continue.dev to use the openai provider which will allow us to use an Open WebUI API key.
 
 :::
 
@@ -49,8 +49,6 @@ models:
   - name: Qwen3.6
     provider: openai
     model: qwen3.6:27b
-    env:
-      useLegacyCompletionsEndpoint: false
     apiBase: http://localhost:3000/api
     apiKey: YOUR_OPEN_WEBUI_API_KEY
     roles:
@@ -71,26 +69,9 @@ context:
 
 ### Miscellaneous Configuration Settings
 
-These values are needed by the extension to work properly. Find more information in the [official config guide](https://docs.continue.dev/reference).
-
-```yaml
-name: Local Assistant
-version: 1.0.0
-schema: v1
-```
+The `name`, `version` and `schema` values at the top of the example config are needed by the extension to work properly. Find more information in the [official config guide](https://docs.continue.dev/reference).
 
 The context section provides additional information to the models. Find more information in the [official config guide](https://docs.continue.dev/reference#context) and in the [context provider guide](https://docs.continue.dev/customize/model-providers/overview).
-
-```yaml
-context:
-  - provider: code
-  - provider: docs
-  - provider: diff
-  - provider: terminal
-  - provider: problems
-  - provider: folder
-  - provider: codebase
-```
 
 ---
 
@@ -109,10 +90,6 @@ models:
 
 Sets the name for the model you want to use. This will be displayed within the chat input of the extension.
 
-```yaml
-name: Qwen3.6
-```
-
 ![continue.dev chat input](/images/tutorials/continue-dev/continue_dev_extension_input_field.png)
 
 ---
@@ -121,10 +98,6 @@ name: Qwen3.6
 
 Specifies the method used to communicate with the API, which in our case is the OpenAI API endpoint provided by Open WebUI.
 
-```yaml
-provider: openai
-```
-
 ---
 
 ### Model
@@ -132,43 +105,20 @@ provider: openai
 This is the actual name of your model in Open WebUI. Navigate to `Settings` > `Models` (admin section), and then click on your preferred LLM.
 Below the user-given name, you'll find the actual model name.
 
-```yaml
-model: qwen3.6:27b
-```
-
----
-
-### Legacy completions endpoint
-
-This setting is not needed for Open WebUI, though more information is available in the [original guide](https://platform.openai.com/docs/guides/completions).
-
-```yaml
-env:
-  useLegacyCompletionsEndpoint: false
-```
-
 ---
 
 ### APIBase
 
-This is a crucial step: you need to direct the continue.dev extension requests to your Open WebUI instance.
+This is a crucial step. You need to direct the continue.dev extension requests to your Open WebUI instance.
 Either use an actual domain name if the instance is hosted somewhere (e.g., `https://example.com/api`) or your localhost setup (e.g., `http://localhost:3000/api`).
 You can find more information about the URLs in the [API Endpoints guide](/reference/api-endpoints).
-
-```yaml
-apiBase: http://localhost:3000/api
-```
 
 ---
 
 ### API Key
 
-To authenticate with your Open WebUI instance, you'll need to generate an API key. API keys are off by default: an admin must turn them on ([`ENABLE_API_KEYS`](/reference/env-configuration#enable_api_keys)), and non-admin users also need the **API Keys** permission ([`USER_PERMISSIONS_FEATURES_API_KEYS`](/reference/env-configuration#user_permissions_features_api_keys), off by default).
+To authenticate with your Open WebUI instance, you'll need to generate an API key. API keys are off by default. An admin must turn them on ([`ENABLE_API_KEYS`](/reference/env-configuration#enable_api_keys)), and non-admin users also need the **API Keys** permission ([`USER_PERMISSIONS_FEATURES_API_KEYS`](/reference/env-configuration#user_permissions_features_api_keys), off by default).
 Follow the instructions in the [API Endpoints guide](/reference/api-endpoints) to create it.
-
-```yaml
-apiKey: YOUR_OPEN_WEBUI_API_KEY
-```
 
 ---
 
@@ -176,11 +126,5 @@ apiKey: YOUR_OPEN_WEBUI_API_KEY
 
 The roles will allow your model to be used by the extension for certain tasks. For the beginning you can choose `chat` and `edit`.
 You can find more information about roles in the [official roles guide](https://docs.continue.dev/customize/model-roles/intro).
-
-```yaml
-roles:
-  - chat
-  - edit
-```
 
 The setup is now completed and you can interact with your model(s) via the chat input. Find more information about the features and usage of the continue.dev plugin in the [official documentation](https://docs.continue.dev/getting-started/overview).

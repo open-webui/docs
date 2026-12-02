@@ -1,6 +1,6 @@
 # Using Podman
 
-Podman is a daemonless container engine for developing, managing, and running OCI Containers.
+Podman is a daemonless container engine for developing, managing and running OCI Containers.
 
 ## Basic Commands
 
@@ -17,8 +17,6 @@ Podman is a daemonless container engine for developing, managing, and running OC
   ```
 
 ## Networking with Podman
-
-If networking issues arise (specifically on rootless Podman), you may need to adjust the network bridge settings.
 
 :::warning Slirp4netns Deprecation
 Older Podman instructions often recommended `slirp4netns`. However, `slirp4netns` is being **deprecated** and will be removed in **Podman 6**. 

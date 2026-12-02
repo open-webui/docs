@@ -8,7 +8,7 @@ title: "Azure AI Speech TTS"
 This guide covers how to use Azure AI Speech for Text-to-Speech with Open WebUI. Open WebUI sends text to Azure's [text to speech REST API](https://learn.microsoft.com/azure/ai-services/speech-service/rest-text-to-speech) and plays back the audio it returns.
 
 :::tip Looking for STT?
-See the companion guide: [Using Azure AI Speech for Speech-to-Text](/features/chat-conversations/audio/speech-to-text/azure-stt-integration)
+The companion guide covers [Using Azure AI Speech for Speech-to-Text](/features/chat-conversations/audio/speech-to-text/azure-stt-integration).
 :::
 
 ## Requirements
@@ -21,7 +21,7 @@ See the companion guide: [Using Azure AI Speech for Speech-to-Text](/features/ch
 
 1. Click your **profile icon** (bottom-left corner)
 2. Select **Admin Panel**, then **Settings**. Settings opens in a window.
-3. In the sidebar, choose **Audio** under **Admin**, in the *Tools* group. The other **Audio** entry, in the *Preferences* group, holds your personal audio settings. On a narrow screen these labels are hidden; open the admin one directly at `/?settings=admin:audio`.
+3. In the sidebar, choose **Audio** under **Admin**, in the *Capabilities* group. The other **Audio** entry, in the *Personal* group, holds your personal audio settings. On a narrow screen these labels are hidden. Open the admin one directly at `/?settings=admin:audio`.
 4. Configure the following:
 
 | Setting | Value |
@@ -50,9 +50,9 @@ If **Azure Region** and **Endpoint URL** are both blank, speech is still request
 
 ## Choosing Voices
 
-Open WebUI loads the voice list for your region from Azure. Each row in **TTS Voice** shows the voice's full name, such as `en-US-JennyNeural`, with its display label next to it in grey. Only a few rows show at a time, so type part of a name or a language, such as `en-GB`, to narrow the list.
+Open WebUI loads the voice list for your region from Azure. Each row in **TTS Voice** shows the voice's full name, such as `en-US-JennyNeural`. Type part of a name or a language, such as `en-GB`, to narrow the list.
 
-The full name is what Open WebUI sends to Azure, and it takes the speech language from the first two parts of that name (`en-US` from `en-US-JennyNeural`). If you type a voice instead of picking one, use the full name.
+The full name is what Open WebUI sends to Azure, and it takes the speech language from the first two parts of that name (`en-US` from `en-US-JennyNeural`). If you type a voice, use the full name.
 
 Which voice is used for a reply:
 
@@ -66,7 +66,7 @@ For the full list of voices and languages, see Microsoft's [Language and voice s
 
 By default, Open WebUI sends requests to `https://<region>.tts.speech.microsoft.com`, built from **Azure Region**. **Endpoint URL** replaces that address. Open WebUI adds `/cognitiveservices/v1` to it to request speech and `/cognitiveservices/voices/list` to load the voice list, so enter only the scheme and host, with no path.
 
-This is not your resource's endpoint from **Keys and Endpoint**, the one the [STT guide](/features/chat-conversations/audio/speech-to-text/azure-stt-integration#endpoint-url) can use. Microsoft documents the voice list at `/tts/cognitiveservices/voices/list` on that address, while Open WebUI requests `/cognitiveservices/voices/list`, so the voice list would not load.
+Do not enter the endpoint from **Keys and Endpoint** here, even though the [STT guide](/features/chat-conversations/audio/speech-to-text/azure-stt-integration#endpoint-url) can use it. Microsoft documents the voice list at `/tts/cognitiveservices/voices/list` on that address, while Open WebUI requests `/cognitiveservices/voices/list`, so the voice list would not load.
 
 For the sovereign clouds, Microsoft documents these addresses, with `<region>` replaced by your region identifier:
 
@@ -79,7 +79,7 @@ See [Speech service in sovereign clouds](https://learn.microsoft.com/azure/ai-se
 
 ## Output Format
 
-**Output format** is sent to Azure as the audio format to return. Keep one of the MP3 formats, such as the default `audio-24khz-160kbitrate-mono-mp3`. Open WebUI stores the audio it receives as an `.mp3` file and, except in the slim image, serves it as MP3 whatever format Azure returned. The slim image refuses audio types outside its list of browser-playable formats, such as MP3, WAV and Ogg. Microsoft's [audio outputs list](https://learn.microsoft.com/azure/ai-services/speech-service/rest-text-to-speech#audio-outputs) has every value.
+**Output format** is sent to Azure as the audio format to return. Keep one of the MP3 formats, such as the default `audio-24khz-160kbitrate-mono-mp3`. Microsoft's [audio outputs list](https://learn.microsoft.com/azure/ai-services/speech-service/rest-text-to-speech#audio-outputs) has every value.
 
 ## Environment Variables Setup
 

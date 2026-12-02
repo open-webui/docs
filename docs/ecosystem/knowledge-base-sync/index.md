@@ -22,9 +22,9 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 [oikb](https://github.com/open-webui/oikb) is the official companion tool for mirroring content into [Knowledge Bases](/features/workspace/knowledge). Point it at a local folder, a GitHub repo, a Confluence space, an S3 bucket or any of its 44 connectors, and it keeps the Knowledge Base current.
 
-Unlike a one-time upload, which is stale the moment the source changes, oikb does **incremental** sync: it wires a Knowledge Base to a living source once, then keeps it fresh on a schedule, on every push or on demand. A docs repo, a wiki, a storage bucket, all stay current without anyone babysitting them.
+Unlike a one-time upload, which is stale the moment the source changes, oikb does **incremental** sync. It wires a Knowledge Base to a living source once, then keeps it fresh on a schedule, on every push or on demand. A docs repo, a wiki, a storage bucket, all stay current without anyone babysitting them.
 
-It is a separate program (a command-line tool plus an optional long-running [daemon](/ecosystem/knowledge-base-sync/daemon)), not part of the Open WebUI server, but it is built for Open WebUI and talks to it over the normal REST API.
+It is a separate program, a command-line tool plus an optional long-running [daemon](/ecosystem/knowledge-base-sync/daemon). It runs outside the Open WebUI server and talks to it over the normal REST API.
 
 :::info Requires Open WebUI 0.9.6+
 oikb drives the incremental sync endpoints (`POST /api/v1/knowledge/{id}/sync/diff` and `.../sync/cleanup`). The server side of these endpoints is documented under [Knowledge → Syncing a local directory](/features/workspace/knowledge#syncing-a-local-directory).
@@ -40,7 +40,7 @@ Every file is hashed (SHA-256) and compared against what the server already has,
 
 ### Built for large libraries
 
-The in-app **Sync Directory** action runs in your browser, so on a large set (thousands of files or a multi-gigabyte vault) it gets slow and shows little progress. oikb runs natively with progress bars, parallel uploads and retries, so a library of tens of thousands of files syncs reliably. **If your corpus is large, this is the recommended way to load it.**
+The in-app **Sync directory** action runs in your browser, so on a large set (thousands of files or a multi-gigabyte vault) it gets slow and shows little progress. oikb runs natively with progress bars, parallel uploads and retries, so a library of tens of thousands of files syncs reliably. **If your corpus is large, this is the recommended way to load it.**
 
 ### One tool, every source
 
@@ -110,11 +110,11 @@ oikb sync github:owner/repo --kb-id your-kb-id
 oikb sync ./docs --kb-id your-kb-id --dry-run
 ```
 
-`--kb-id` is the Knowledge Base's ID, the UUID in its URL in the Workspace (`.../knowledge/<kb-id>`). Run the same command twice and the second run does nothing: only files whose contents changed are touched.
+`--kb-id` is the Knowledge Base's ID, the UUID in its URL in the Workspace (`.../knowledge/<kb-id>`). Run the same command twice and the second run does nothing. Only files whose contents changed are touched.
 
 ### What a sync looks like
 
-The first run uploads everything; every run after that moves only what changed:
+The first run uploads everything. Every run after that moves only what changed:
 
 ```console
 $ oikb sync github:acme/handbook --kb-id 8f3a2b1c-...
@@ -124,10 +124,10 @@ $ oikb sync github:acme/handbook --kb-id 8f3a2b1c-...
 Sync complete: 3 added, 1 modified, 2 deleted, 1198 unchanged
 ```
 
-The `Diff` line is the server's answer to "what actually changed": three new files, one modified, two deleted and 1,198 left exactly as they were.
+The `Diff` line is the server's answer to "what actually changed". It reports three new files, one modified, two deleted and 1,198 left exactly as they were.
 
 :::note Access is your access
-The API key authenticates as **your** user. oikb can only read and write Knowledge Bases that user already has access to. It is not an admin backdoor, and it does not bypass [access control](/features/authentication-access/rbac).
+The API key authenticates as **your** user. oikb reads and writes only the Knowledge Bases that user can already reach under [access control](/features/authentication-access/rbac).
 :::
 
 ### Saving credentials
@@ -151,10 +151,10 @@ Saved to `~/.config/oikb/config.yaml` (override the directory with `OIKB_CONFIG_
 ## How incremental sync works
 
 1. oikb scans the source and computes a **SHA-256** checksum for every file.
-2. It sends that manifest (path, filename, checksum and size, **not** the file contents) to Open WebUI's `/sync/diff`, which replies with exactly what is **added**, **modified** and **deleted**, plus which directories to create or remove. This call is read-only; it does not change the Knowledge Base.
-3. oikb deletes the stale files (and now-empty directories), creates any missing directories, then uploads only the **new** and **modified** files, each tagged with its hash so the server skips re-hashing. On the server, cleanup also deletes a stale file's record and stored bytes unless `ENABLE_KNOWLEDGE_FILE_RETENTION=true`, the file is still linked to another Knowledge Base, or the key's user is neither the file's owner nor an admin. A file uploaded before 0.9.6 has no stored checksum and is reported as modified on the first sync, so it is replaced once and unchanged after that.
+2. It sends that manifest (path, filename, checksum and size, **not** the file contents) to Open WebUI's `/sync/diff`, which replies with exactly what is **added**, **modified** and **deleted**, plus which directories to create or remove. This call only reads, and the Knowledge Base stays unchanged.
+3. oikb deletes the stale files (and now-empty directories), creates any missing directories, then uploads only the **new** and **modified** files, each tagged with its hash so the server skips re-hashing. On the server, cleanup also deletes a stale file's record and stored bytes unless `ENABLE_KNOWLEDGE_FILE_RETENTION=true`, the file is still linked to another Knowledge Base, or the key's user is neither the file's owner nor an admin.
 
-Because the diff is by content hash, an unchanged repository re-syncs almost instantly: nothing is re-uploaded, re-extracted or re-embedded, so there is no cost to running it often. Only real changes do any work.
+Because the diff is by content hash, an unchanged repository re-syncs almost instantly. Nothing is re-uploaded, re-extracted or re-embedded, so there is no cost to running it often. Only real changes do any work.
 
 Transient server errors (HTTP 5xx) during upload are retried up to three times with exponential backoff. Uploads run sequentially by default; pass `--concurrency N` (or set `concurrency:` per entry) to upload N files in parallel for large syncs.
 
@@ -164,7 +164,7 @@ The matching server-side behaviour and the same two endpoints exposed for your o
 
 ## Sources and connectors
 
-A **source** is either a local path or a `scheme:target` string. oikb resolves the scheme to a connector, pulls the files and syncs them into the Knowledge Base. Credentials are never written into the source string or `.oikb.yaml`; each connector reads them from **environment variables**, so secrets stay out of your config (pair with [`${VAR}` interpolation](/ecosystem/knowledge-base-sync/daemon#the-oikbyaml-config-file) to keep config files committable).
+A **source** is either a local path or a `scheme:target` string. oikb resolves the scheme to a connector, pulls the files and syncs them into the Knowledge Base. Credentials are never written into the source string or `.oikb.yaml`. Each connector reads them from **environment variables**, so secrets stay out of your config (pair with [`${VAR}` interpolation](/ecosystem/knowledge-base-sync/daemon#the-oikbyaml-config-file) to keep config files committable).
 
 In the table below, `[brackets]` mark optional parts of the source string.
 
@@ -218,7 +218,7 @@ In the table below, `[brackets]` mark optional parts of the source string.
 A few connector notes worth knowing:
 
 - **GitHub** reads through the Trees API, so there is no local clone. Add `--branch` and `--path` (or `branch:` / `path:` in config) to target a branch or subdirectory.
-- **Chat connectors** (Slack, Discord, Teams) split history by day so the sync is genuinely incremental: past days are immutable, so their checksums never change and they are never re-uploaded.
+- **Chat connectors** (Slack, Discord, Teams) split history by day so the sync is genuinely incremental. Past days are immutable, so their checksums never change and they are never re-uploaded.
 - **Jira** and **ServiceNow** accept extra options in the source string (query, fields, output format, result limit), for example `servicenow:incident?query=...&limit=500`. See the [oikb repository](https://github.com/open-webui/oikb) for each connector's full options.
 
 ---
@@ -238,7 +238,7 @@ sources:
       max-size: 50mb                        # skip anything larger
 ```
 
-`max-size` accepts `b`, `kb`, `mb`, `gb`. Oversized files are warned about and skipped before the diff, so they never upload. It is also available as a CLI flag: `oikb sync ./docs --kb-id abc --max-file-size 50mb`. Open WebUI also enforces its own limits when an admin has set them (both are unset by default): files larger than the admin's Max Upload Size (`RAG_FILE_MAX_SIZE`, in MB) are rejected with HTTP 413, and extensions outside Allowed File Extensions (`RAG_ALLOWED_FILE_EXTENSIONS`) with HTTP 400, so such files fail on every sync until you filter them out here.
+`max-size` accepts `b`, `kb`, `mb`, `gb`. Oversized files are warned about and skipped before the diff, so they never upload. It is also available as a CLI flag: `oikb sync ./docs --kb-id abc --max-file-size 50mb`. Open WebUI also enforces its own limits when an admin has set them. Both are unset by default. Files larger than the admin's Max Upload Size (`RAG_FILE_MAX_SIZE`, in MB) are rejected with HTTP 413. Extensions outside Allowed File Extensions (`RAG_ALLOWED_FILE_EXTENSIONS`) are rejected with HTTP 400. Such files fail on every sync until you filter them out here.
 
 To route different parts of one source into different Knowledge Bases, use separate entries with different `filter.include` and `kb-id`:
 
@@ -258,7 +258,7 @@ sources:
 
 When syncing a **local directory**, oikb always skips hidden entries (anything starting with `.`) and a built-in list: `.git`, `.svn`, `.hg`, `.DS_Store`, `Thumbs.db`, `__pycache__`, `.pytest_cache`, `node_modules`, `.oikb`, `.env`.
 
-For project-specific exclusions, drop a `.oikbignore` file in the sync root. It uses gitignore-style globs (a trailing `/` matches directories only, a leading `/` anchors to the root). Negation with `!` is not yet supported.
+For project-specific exclusions, drop a `.oikbignore` file in the sync root. It uses gitignore-style globs (a trailing `/` matches directories only, a leading `/` anchors to the root).
 
 ---
 
@@ -270,7 +270,7 @@ For a local directory you are actively editing, `watch` re-syncs the moment a fi
 oikb watch ./docs --kb-id your-kb-id
 ```
 
-It uses filesystem events (not polling), debounced one second (tune with `--debounce`), and runs until you stop it with Ctrl+C. Good for a live notes folder; for anything remote or unattended, use the [daemon](/ecosystem/knowledge-base-sync/daemon) instead.
+It uses filesystem events (not polling), debounced one second (tune with `--debounce`), and runs until you stop it with Ctrl+C. Good for a live notes folder. For anything remote or unattended, use the [daemon](/ecosystem/knowledge-base-sync/daemon) instead.
 
 ---
 
@@ -313,7 +313,7 @@ The Docker image runs as a one-shot command, which makes it a drop-in [GitHub Ac
 Add `-q` / `--quiet` to any command to suppress non-error output (useful in scripts), and `-v` / `--verbose` for per-file detail.
 
 :::warning `oikb reset` deletes everything in the KB
-`reset` removes every file in the target Knowledge Base, not just files oikb uploaded. It is the one destructive command. The confirmation prompt is there for a reason.
+`reset` removes every file in the target Knowledge Base, including files that oikb did not upload. It is the one destructive command.
 :::
 
 ---
@@ -326,7 +326,7 @@ Wire your docs repo (`github:acme/docs`) to a Knowledge Base and sync on every m
 
 ### A large personal or family vault
 
-Thousands of mixed documents (PDFs, Markdown, scans, records) in one well-organized folder. Point oikb at the top of the vault and it syncs the whole tree, every subdirectory included, into a single Knowledge Base, so household members can ask questions without needing to know which subfolder holds the answer. The in-app sync struggles at this size; oikb is built for it.
+Thousands of mixed documents (PDFs, Markdown, scans, records) in one well-organized folder. Point oikb at the top of the vault and it syncs the whole tree, every subdirectory included, into a single Knowledge Base, so household members can ask questions without needing to know which subfolder holds the answer. The in-app sync struggles at this size. oikb is built for it.
 
 ### Company handbook from the wiki
 
@@ -334,26 +334,23 @@ Mirror a Confluence space or Notion workspace into a KB on a morning cron. An "A
 
 ### Support knowledge from tickets
 
-Sync resolved Zendesk or Jira tickets into a KB so a triage model can surface how similar issues were handled before, grounded in your own history rather than generic training data.
+Sync resolved Zendesk or Jira tickets into a KB so a triage model can surface how similar issues were handled before, using your own history as the source.
 
 ### Code-aware assistant
 
-Split one repo across two Knowledge Bases with filters: prose under `docs/**` into a "Docs" KB, source under `src/**` into a "Code" KB. Attach whichever fits the model, and both stay in sync from a single config.
+Split one repo across two Knowledge Bases with filters. Prose under `docs/**` goes into a "Docs" KB, and source under `src/**` goes into a "Code" KB. Attach whichever fits the model, and both stay in sync from a single config.
 
 ---
 
 ## Limitations
 
-### Requires Open WebUI 0.9.6+
-
-
 ### The daemon runs as one process
 
-Scheduling and the per-KB locks live in a single process, so the [daemon](/ecosystem/knowledge-base-sync/daemon#deployment) is meant to run as one replica. To cover more sources, add entries to one daemon rather than running several copies.
+Scheduling and the per-KB locks live in a single process, so the [daemon](/ecosystem/knowledge-base-sync/daemon#deployment) is meant to run as one replica. To cover more sources, add entries to that one daemon.
 
 ### Indexing still happens server-side
 
-oikb uploads fast, but Open WebUI extracts and embeds each new file asynchronously. Upload returns as soon as the file is stored; extraction, embedding and the link into the Knowledge Base happen in a background task, and `GET /api/v1/files/{id}/process/status` reports when a file is `completed` or `failed`. Until then it does not appear in the Knowledge Base's file list.
+oikb uploads fast, but Open WebUI extracts and embeds each new file asynchronously. Upload returns as soon as the file is stored. Extraction, embedding and the link into the Knowledge Base happen in a background task, and `GET /api/v1/files/{id}/process/status` reports when a file is `completed` or `failed`. Until then it does not appear in the Knowledge Base's file list.
 
 ---
 
@@ -361,7 +358,7 @@ oikb uploads fast, but Open WebUI extracts and embeds each new file asynchronous
 
 **`Connection refused` or `401 Unauthorized`**: the URL or key is wrong or unset. Check with `oikb config get`, or `echo $OPEN_WEBUI_URL` and `echo $OPEN_WEBUI_API_KEY`. The key must be a valid Open WebUI API key (Settings → Profile). API keys are off by default, so an admin must enable them (`ENABLE_API_KEYS`), and non-admin users also need the API Keys permission, or the Profile page shows no API keys section.
 
-**`403 Forbidden`**: the key is valid but API keys are disabled on the server, your user lacks the API Keys permission, endpoint restrictions are on (`ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS`) and `API_KEYS_ALLOWED_ENDPOINTS` does not include `/api/v1/knowledge` and `/api/v1/files`, or your user has no write access to the target Knowledge Base.
+**`403 Forbidden`**: the key is valid, but one of these blocks it. API keys are disabled on the server. Your user lacks the API Keys permission. Endpoint restrictions are on (`ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS`) and `API_KEYS_ALLOWED_ENDPOINTS` does not include `/api/v1/knowledge` and `/api/v1/files`. Or your user has no write access to the target Knowledge Base.
 
 **`No source specified and no .oikb.yaml found`**: you ran `oikb sync` with no source and there is no `.oikb.yaml` in the current directory. Either pass a source (`oikb sync ./docs --kb-id ...`) or create a config with `oikb init`.
 

@@ -157,7 +157,7 @@ The filter stays on version 3 of the Langfuse Python SDK. Version 4 requires new
    - **All models**: open the filter's **⋮** menu and turn on **Global**.
    - **Selected models**: go to **Workspace > Models**, edit a model and add the Langfuse filter under **Filters**.
 
-The filter connects to Langfuse on its first traced reply. If you later change the **Host** or **Secret Key** but keep the same **Public Key**, restart Open WebUI to apply the change.
+The filter connects to Langfuse on its first traced reply.
 
 :::note
 

@@ -6,13 +6,13 @@ description: Connect Open WebUI to your Notion workspace using Notion's hosted M
 keywords: [notion, mcp, model context protocol, integration, productivity, tools, streamable http, oauth]
 ---
 
-:::warning Community Contribution
+:::warning Contributed Tutorial
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial/).
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial/).
 
 :::
 
-Notion hosts a remote MCP server at `https://mcp.notion.com/mcp` that Open WebUI connects to natively via **Streamable HTTP**. Authentication is handled through Notion's OAuth flow: no API tokens, no proxies, no extra containers.
+Notion hosts a remote MCP server at `https://mcp.notion.com/mcp` that Open WebUI connects to natively via **Streamable HTTP**. Authentication is handled through Notion's OAuth flow, so there are no API tokens, proxies or extra containers to set up.
 
 
 ## Setup
@@ -38,7 +38,7 @@ Click **Register Client**, then **Save**. Use `OAuth 2.1 (Static)` if you have p
 <details>
 <summary>Alternative: Import JSON</summary>
 
-You can also save this configuration to a `.json` file and load it with **Import** in the modal, which opens a file chooser; you still need to click Register Client and Save afterwards:
+You can also save this configuration to a `.json` file and load it with **Import** in the modal, which opens a file chooser. You still need to click Register Client and Save afterwards:
 
 ```json
 [

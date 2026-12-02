@@ -4,7 +4,7 @@ title: "Azure CLI Authentication"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves as a demonstration of how to customize Open WebUI for a specific use case. Want to contribute? See [Contributing to Docs](/tutorials/contributing-tutorial).
 
 :::
 
@@ -13,7 +13,7 @@ This guide explains how to configure Open WebUI to authenticate with Azure OpenA
 ## Prerequisites
 
 - **Azure CLI**: Install from [Microsoft Learn](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli)
-- **Open WebUI**: Version 0.6.30 or later
+- **Open WebUI**: A running instance, see the [Quick Start](/getting-started/quick-start)
 - **Azure Subscription**: With access to Azure OpenAI resources
 - **RBAC Role**: Your user or group must have the `Cognitive Services OpenAI User` role assigned to your Azure OpenAI instance
 
@@ -81,7 +81,7 @@ services:
     environment:
       - 'OLLAMA_BASE_URL=http://ollama:11434/'
       - AZURE_CONFIG_DIR=/app/.azure # THIS IS THE IMPORTANT BIT*
-      - 'WEBUI_SECRET_KEY='
+      - 'WEBUI_SECRET_KEY=<a long random string>'
     extra_hosts:
       - host.docker.internal:host-gateway
     restart: unless-stopped

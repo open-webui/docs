@@ -1,6 +1,6 @@
 ---
 title: "Open WebUI Tether"
-description: "Put AI to work on your computer, check the results from your phone, and bring your own models and tools. Download Tether for macOS, Windows, and Linux."
+description: "Put AI to work on your computer, check the results from your phone, and bring your own models and tools. Download Tether for macOS, Windows and Linux."
 sidebar_position: 3
 ---
 
@@ -8,48 +8,48 @@ sidebar_position: 3
 
 **Put your AI to work on your computer, even when you're away.**
 
-Ask it to turn a folder of exports into a report, fix a bug in your project, or organize your files. Check the result from your phone. Come back to the files it created on your computer.
+Ask it to turn a folder of exports into a report, fix a bug in your project or organize your files. Check the result from your phone. Come back to the files it created on your computer.
 
-Tether is the desktop app that connects your computer to your Open WebUI. It brings your files, tools, and local models into chat, with an optional workspace sandbox to choose where the AI can work.
+Tether is the desktop app that connects your computer to your Open WebUI. It brings your files, tools and local models into chat, with an optional workspace sandbox to choose where the AI can work.
 
-**[Download for macOS, Windows, and Linux](https://github.com/open-webui/tether/releases/latest)** · **[Get started](#get-started)**
+**[Download for macOS, Windows and Linux](https://github.com/open-webui/tether/releases/latest)** · **[Get started](#get-started)**
 
 ## Your Workspace, Within Reach
 
-Your project already has its dependencies, your documents are in their folders, and your tools are installed. Tether lets your AI work in that environment through **Open Terminal**. Follow the commands, inspect the files, and ask for changes in Open WebUI. You can also use [supported agents such as Claude Code and Codex](/getting-started/quick-start/connect-an-agent) after installing and signing in to them in the terminal environment.
+Your project already has its dependencies, your documents are in their folders, and your tools are installed. Tether lets your AI work in that environment through **Open Terminal**. Follow the commands, inspect the files and ask for changes in Open WebUI. You can also use [supported agents such as Claude Code and Codex](/getting-started/quick-start/connect-an-agent) after installing and signing in to them in the terminal environment.
 
 Open the same Open WebUI instance on another device, sign in with the same account, and select your computer under **Your devices** in the terminal menu. The work runs on the connected computer. For a team, each person's devices connect to their own account on the shared Open WebUI instance.
 
-Tether connects outward, so you need no inbound port or router forwarding. Keep the computer awake, online, and running Tether. Enable **Run in background** to stay connected when you close its window, and **Browser Notifications** in Open WebUI to hear when a chat finishes or fails. Allow notifications in your operating system too.
+Tether connects outward, so you need no inbound port or router forwarding. Keep the computer awake, online and running Tether. Enable **Run in background** to stay connected when you close its window, and **Browser Notifications** in Open WebUI to hear when a chat finishes or fails. Allow notifications in your operating system too.
 
 ## Ask About What's on Your Screen
 
 An error you don't recognize. A chart you want explained. Something you would otherwise have to describe from scratch.
 
-Press **Cmd+Shift+I** on macOS or **Ctrl+Shift+I** on Windows and Linux to open **Spotlight** over your current app. Capture a screen region or attach a clipboard image, ask your question, and send it to Open WebUI. Use an image-capable model for screenshots; customize the shortcut in **Tether Settings > General**.
+Press **Cmd+Shift+I** on macOS or **Ctrl+Shift+I** on Windows and Linux to open **Spotlight** over your current app. Capture a screen region or attach a clipboard image, ask your question, and send it to Open WebUI. Use an image-capable model for screenshots. Customize the shortcut in **Tether Settings > General**.
 
 ## Give It a Folder to Work In
 
-Tether's optional **workspace sandbox** lets you start with a defined set of files. Operating-system restrictions limit Open Terminal and its commands to the chosen workspace, temporary storage, and required program files. Sandboxed commands have network access off by default; enable it when the task needs it.
+Tether's optional **workspace sandbox** lets you start with a defined set of files. Operating-system restrictions limit Open Terminal and its commands to the chosen workspace, temporary storage and required program files. Sandboxed commands have network access off by default. Enable it when the task needs it.
 
-The sandbox runs natively on **macOS and supported Windows devices**, without Docker or a VM. It is **unavailable on Linux**. Under **Tether Settings > Open Terminal > Sandbox**, choose **Restrict file access**, select a folder, and **Apply and restart**. Tether checks the restrictions before starting; wait for **Sandbox active**.
+The sandbox runs natively on **macOS and supported Windows devices**, without Docker or a VM. It is **unavailable on Linux**. Under **Tether Settings > Open Terminal > Sandbox**, choose **Restrict file access**, select a folder, and **Apply and restart**. Tether checks the restrictions before starting. Wait for **Sandbox active**.
 
 <details>
 <summary>Sandbox scope</summary>
 
-Files inside the workspace can still be changed or deleted. All WebUI connections in that Tether installation share the selected folder. Browser control, desktop control, and direct HTTP access are disabled while sandboxing is active.
+Files inside the workspace can still be changed or deleted. All WebUI connections in that Tether installation share the selected folder. Browser control, desktop control and direct HTTP access are disabled while sandboxing is active.
 
-Local MCP commands, separately connected terminals, and **Host shell (unrestricted)** are outside this sandbox. A file-browser starting folder alone does not restrict access. See the [sandbox guide](https://github.com/open-webui/tether/blob/main/docs/sandbox.md) for platform and process-lifetime details.
+Local MCP commands, separately connected terminals and **Host shell (unrestricted)** are outside this sandbox. Only the sandbox limits what Open Terminal can reach. See the [sandbox guide](https://github.com/open-webui/tether/blob/main/docs/sandbox.md) for platform and process-lifetime details.
 
 </details>
 
 ## Bring Your Own Models and Tools
 
-Use the model running in Ollama or LM Studio from your Open WebUI. Bring an installed MCP server's tools into chat, or connect an internal service through OpenAPI. Add them in **Tether Settings > Integrations**; Tether reaches them from your computer through its existing connection. Local MCP commands need no separate HTTP bridge. See [MCP setup](https://github.com/open-webui/tether/blob/main/docs/mcp.md).
+Use the model running in Ollama or LM Studio from your Open WebUI. Bring an installed MCP server's tools into chat, or connect an internal service through OpenAPI. Add them in **Tether Settings > Integrations**. Tether reaches them from your computer through its existing connection. Local MCP commands need no separate HTTP bridge. See [MCP setup](https://github.com/open-webui/tether/blob/main/docs/mcp.md).
 
 For browser work, Open Terminal can use a separate Chrome profile or, with remote debugging enabled and your approval, your running Chrome session. Desktop control is available on supported systems. Both require workspace sandboxing to be off.
 
-Integration keys stay on the Tether computer. Prompts, file content, and tool results used in chat still pass through Open WebUI and the model services involved.
+Integration keys stay on the Tether computer. Prompts, file content and tool results used in chat still pass through Open WebUI and the model services involved.
 
 ## Get Started
 
@@ -75,9 +75,9 @@ Personal, non-commercial use is free under the [personal-use exception](https://
 <details>
 <summary>Connection requirements and troubleshooting</summary>
 
-Use compatible versions of Tether, Open WebUI, and Open Terminal. The instance needs [`ENABLE_WEBSOCKET_SUPPORT`](/reference/env-configuration#enable_websocket_support) and, for terminal access, [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers). More than one [`UVICORN_WORKERS`](/reference/env-configuration#uvicorn_workers) worker requires [Redis](/reference/env-configuration#redis_url).
+Use compatible versions of Tether, Open WebUI and Open Terminal. The instance needs [`ENABLE_WEBSOCKET_SUPPORT`](/reference/env-configuration#enable_websocket_support) and, for terminal access, [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers). More than one [`UVICORN_WORKERS`](/reference/env-configuration#uvicorn_workers) worker requires [Redis](/reference/env-configuration#redis_url).
 
-If your computer is missing, check that Tether and Open Terminal are running and connected, and that both devices use the same instance and account. If the model does not use it, check its [Terminal capability](/features/workspace/models#capabilities-and-bindings) and [native tool-calling mode](/features/open-terminal/setup/connecting#8-enable-native-function-calling).
+If your computer is missing, check that Tether and Open Terminal are running and connected, and that both devices use the same instance and account. If the model does not use it, check its [Machine capability](/features/workspace/models#capabilities-and-bindings) and [native tool-calling mode](/features/open-terminal/setup/connecting#8-enable-native-function-calling).
 
 For missing models or tools, enable their connections in Tether and confirm the services are reachable from that computer. MCP requires matching relay support and external tools enabled in Open WebUI.
 

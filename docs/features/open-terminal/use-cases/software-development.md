@@ -5,7 +5,7 @@ title: "Software Development"
 
 # Software Development
 
-Open Terminal enables the AI to interact with real codebases: cloning repos, running tests, reading errors, installing dependencies, and iterating on fixes.
+Open Terminal enables the AI to interact with real codebases: cloning repos, running tests, reading errors, installing dependencies and iterating on fixes.
 
 ---
 
@@ -16,8 +16,8 @@ Open Terminal enables the AI to interact with real codebases: cloning repos, run
 The AI:
 1. Runs `git clone` to pull the repo
 2. Scans the directory structure, reads key files (`README`, `package.json`, `pyproject.toml`, etc.)
-3. Identifies the tech stack, entry points, and major components
-4. Returns a structured summary with file counts, dependencies, and architecture notes
+3. Identifies the tech stack, entry points and major components
+4. Returns a structured summary with file counts, dependencies and architecture notes
 
 ![AI listing project files and describing the structure](/images/open-terminal-ai-file-listing.png)
 
@@ -44,7 +44,7 @@ The AI sees the same terminal output a developer would: stack traces, assertion 
 
 ## Set up a development environment
 
-> **You:** Set up this project so I can develop on it. Install all dependencies, create the database, and run the dev server.
+> **You:** Set up this project so I can develop on it. Install all dependencies, create the database and run the dev server.
 
 The AI:
 1. Reads setup docs (`README`, `Makefile`, `docker-compose.yml`)
@@ -121,7 +121,7 @@ The AI:
 
 ## Build and verify an API
 
-> **You:** Create a REST API for managing a bookstore. I need CRUD for books, authors, and categories. Use FastAPI and SQLite.
+> **You:** Create a REST API for managing a bookstore. I need CRUD for books, authors and categories. Use FastAPI and SQLite.
 
 The AI:
 1. Scaffolds the project structure
@@ -129,9 +129,9 @@ The AI:
 3. Implements all endpoints with validation
 4. Creates seed data
 5. Starts the server and tests every endpoint with `curl`
-6. Shows you the Swagger docs page
+6. Summarises what it built and the address where the server is running
 
-![AI creating and running a web application](/images/open-terminal-ai-web-dev.png)
+![AI starting a small web server, checking that its status page responds and summarising the result, with the Files panel open](/images/open-terminal-ai-web-dev.png)
 
 ---
 
@@ -147,10 +147,10 @@ The Docker image comes with common development tools pre-installed:
 | **Editors** | nano, vim |
 | **Build tools** | make, gcc, g++ |
 
-The AI can install additional tools on the fly: Rust, Go, Java, Docker CLI, database clients, and anything else available via `apt` or language-specific package managers.
+The AI can install additional tools on the fly: Rust, Go, Java, database clients and anything else available via `apt` or language-specific package managers.
 
 ## Related
 
 - **[Code execution →](./code-execution.md)**: quick scripts and one-off tasks
 - **[Web development →](./web-development.md)**: build and preview websites
-- **[Advanced workflows →](./advanced-workflows/)**: skills for code review, database analysis, and more
+- **[Advanced workflows →](./advanced-workflows/)**: skills for code review, database analysis and more

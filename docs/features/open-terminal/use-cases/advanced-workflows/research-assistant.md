@@ -16,7 +16,7 @@ Give the AI a question, and it gathers information from the web, organizes it, a
 2. Parses HTML to extract the useful text
 3. Cross-references facts across multiple sources
 4. Creates a structured Markdown briefing with sections, source citations, and comparison tables
-5. Saves as both Markdown and PDF
+5. Saves as Markdown, and optionally as PDF
 
 {/* TODO: Screenshot: Chat showing the AI gathering information from 6+ sources and producing a structured briefing document. The file browser shows research_briefing.md being previewed with headers, bullet points, and a comparison table. */}
 

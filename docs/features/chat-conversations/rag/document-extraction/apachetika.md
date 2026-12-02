@@ -5,13 +5,13 @@ title: "Apache Tika Extraction"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
 ## Apache Tika Extraction
 
-This documentation provides a step-by-step guide to integrating Apache Tika with Open WebUI. Apache Tika is a content analysis toolkit that can be used to detect and extract metadata and text content from over a thousand different file types. All of these file types can be parsed through a single interface, making Tika useful for search engine indexing, content analysis, translation, and much more.
+This documentation provides a step-by-step guide to integrating Apache Tika with Open WebUI. Apache Tika is a content analysis toolkit that can be used to detect and extract metadata and text content from over a thousand different file types.
 
 ## Prerequisites
 
@@ -68,24 +68,14 @@ To use Apache Tika as the context extraction engine in Open WebUI, follow these 
 - Click on the `Documents` tab.
 - Set **Content Extraction Engine** to **Tika**.
 - Set **Tika Server URL** to `http://tika:9998`.
-- Set **Tika Server Version** to match the server you are running, **Tika 3.x** or **Tika 4.x**. The two major versions expose different endpoints, so a mismatch makes extraction fail against a server that is otherwise running correctly. The default is **Tika 3.x**, and the same choice is available as [`TIKA_SERVER_VERSION`](/reference/env-configuration#tika_server_version). **Tika 4.x** also extracts to Markdown rather than plain text, so headings, lists and tables reach the model with their structure intact.
+- Set **Tika Server Version** to match the server you are running, **Tika 3.x** or **Tika 4.x**. The two major versions expose different endpoints, so a mismatch makes extraction fail against a server that is otherwise running correctly. The default is **Tika 3.x**, and the same choice is available as [`TIKA_SERVER_VERSION`](/reference/env-configuration#tika_server_version). **Tika 4.x** also extracts to Markdown, so headings, lists and tables reach the model with their structure intact.
 - Save the changes.
 
 ## Verifying Apache Tika in Docker
 
 To verify that Apache Tika is working correctly in a Docker environment, you can follow these steps:
 
-### 1. Start the Apache Tika Docker Container
-
-First, ensure that the Apache Tika Docker container is running. You can start it using the following command:
-
-```bash
-docker run -p 9998:9998 apache/tika
-```
-
-This command starts the Apache Tika container and maps port 9998 from the container to port 9998 on your local machine.
-
-### 2. Verify the Server is Running
+### 1. Verify the Server is Running
 
 You can verify that the Apache Tika server is running by sending a GET request:
 
@@ -99,7 +89,7 @@ This command should return the following response:
 This is Tika Server. Please PUT
 ```
 
-### 3. Verify the Integration
+### 2. Verify the Integration
 
 Upload a small PDF with selectable text to a knowledge base. Open the file's **Indexed text** tab and look for a sentence you recognize from the PDF. Open WebUI reads plain text files locally even when Tika is selected, so use a PDF to exercise the Tika extraction path.
 
@@ -119,15 +109,3 @@ Open WebUI sends documents to Tika from the backend. If a test from the Docker h
 - On Docker Desktop, when Tika is published on the host, use `http://host.docker.internal:9998` and replace `9998` with the published host port. [Docker Desktop networking](https://docs.docker.com/desktop/features/networking/#i-want-to-connect-from-a-container-to-a-service-on-the-host)
 
 Set **Tika Server URL** to the address the container can reach, then upload a PDF to a knowledge base to verify extraction.
-
-## Benefits of Integration
-
-Integrating Apache Tika with Open WebUI provides several benefits, including:
-
-- **Improved Metadata Extraction**: Apache Tika's advanced metadata extraction capabilities can help you extract accurate and relevant data from your files.
-- **Support for Multiple File Formats**: Apache Tika supports a wide range of file formats, making it an ideal solution for organizations that work with diverse file types.
-- **Enhanced Content Analysis**: Apache Tika's advanced content analysis capabilities can help you extract valuable insights from your files.
-
-## Conclusion
-
-Integrating Apache Tika with Open WebUI is a straightforward process that can improve the metadata extraction capabilities of your Open WebUI instance. By following the steps outlined in this documentation, you can easily set up Apache Tika as a context extraction engine for Open WebUI.

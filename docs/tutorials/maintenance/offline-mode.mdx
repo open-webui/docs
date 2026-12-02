@@ -2,30 +2,30 @@
 sidebar_position: 300
 title: "Run Open WebUI Offline"
 sidebar_label: "Offline Mode"
-description: "Prepare local models and document processing, enable offline settings, restrict network access, and verify Open WebUI without internet access."
+description: "Prepare local models and document processing, enable offline settings, restrict network access and verify Open WebUI without internet access."
 ---
 
 # Run Open WebUI Offline {#running-open-webui-in-offline-mode}
 
-To use Open WebUI without an internet connection, prepare local inference, embedding, and document extraction services before disconnecting. Running the interface locally does not make those services local. Offline settings prevent selected downloads and update checks; preventing external network access requires separate network controls.
+To use Open WebUI without an internet connection, prepare local inference, embedding and document extraction services before disconnecting. Each of these services must run locally too. Offline settings block selected downloads and update checks. Blocking external network access needs separate network controls.
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/contributing).
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/contributing).
 
 :::
 
 ## What must be available locally {#what-does-offline-mode-mean}
 
-Start with a working Open WebUI installation and administrator access. The machine, container, and any services it uses must have the files and dependencies they need before internet access is removed:
+Start with a working Open WebUI installation and administrator access. The machine, container and any services it uses must have the files and dependencies they need before internet access is removed:
 
-- **Chat:** a local inference server and downloaded model. Follow the existing [Ollama connection guide](/getting-started/quick-start/connect-a-provider/starting-with-ollama), then select a local model rather than an Ollama cloud model or another hosted endpoint.
-- **Document retrieval:** a downloaded embedding model or reachable local embedding service, local document extraction, and a local reranker if you enable reranking. Check the providers selected in **Settings → Documents** (admin section); a local chat model alone does not keep document processing local.
-- **Installation and storage:** the Open WebUI image or packages, required dependencies, and persistent model caches. Any optional extraction or tool service needs its own installation files and dependencies too.
+- **Chat:** a local inference server and downloaded model. Follow the existing [Ollama connection guide](/getting-started/quick-start/connect-a-provider/starting-with-ollama), then select a model that runs on your own machine. Ollama cloud models and other hosted endpoints need the internet.
+- **Document retrieval:** a downloaded embedding model or reachable local embedding service, local document extraction and a local reranker if you enable reranking. Check the providers selected in **Settings → Documents** (admin section) separately from the chat model, because document processing runs on its own services.
+- **Installation and storage:** the Open WebUI image or packages, required dependencies and persistent model caches. Any optional extraction or tool service needs its own installation files and dependencies too.
 - **Sign-in:** an authentication method that remains reachable on the isolated network. Test it before removing access to an external identity provider.
-- **Speech, if needed:** local speech models, voices, and dependencies. Speech features are optional for chat and document retrieval.
+- **Speech, if needed:** local speech models, voices and dependencies. Speech features are optional for chat and document retrieval.
 
-Cloud models, hosted web search, external authentication, and other internet services may stop working when network access is removed. See [Chat Data Privacy & Encryption](/security/chat-data-privacy-and-encryption) for how configured services affect data flow.
+Cloud models, hosted web search, external authentication and other internet services may stop working when network access is removed. See [Chat Data Privacy & Encryption](/security/chat-data-privacy-and-encryption) for how configured services affect data flow.
 
 ## Prepare while connected {#approach-ii}
 
@@ -41,13 +41,13 @@ If the machine can connect to the internet during setup, prepare the same instal
 
 In **Settings → Documents** (admin section), select your local embedding model, such as [sentence-transformers/all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), and use the download control. If you use a separate local embedding service, prepare its model and confirm Open WebUI can reach it.
 
-Upload a small text-based PDF or text file, wait for processing, and ask a question whose answer is in the file. Follow the [document-question quickstart](/features/workspace/knowledge#ask-your-first-document-question) for the complete workflow. A successful ordinary chat does not confirm that document processing is ready.
+Upload a small text-based PDF or text file, wait for processing, and ask a question whose answer is in the file. Follow the [document-question quickstart](/features/workspace/knowledge#ask-your-first-document-question) for the complete workflow. Only a document question shows that document processing is ready.
 
 ## Prepare a machine that is already offline {#approach-i}
 
-Use a connected staging machine to download the application image or packages, model files, and dependencies for the target machine's operating system and hardware. Transfer them through your approved process. Keep model cache directory structures intact, including any symlinks and their targets, and ensure the Open WebUI process can read the transferred files.
+Use a connected staging machine to download the application image or packages, model files and dependencies for the target machine's operating system and hardware. Transfer them through your approved process. Keep model cache directory structures intact, including any symlinks and their targets, and ensure the Open WebUI process can read the transferred files.
 
-Prepare the inference server and its models using the [Ollama guide](/getting-started/quick-start/connect-a-provider/starting-with-ollama). For Open WebUI's local processing models, the examples below download caches on the connected staging machine. The destination paths shown are defaults for the Docker installation; adapt them if you use a different data directory.
+Prepare the inference server and its models using the [Ollama guide](/getting-started/quick-start/connect-a-provider/starting-with-ollama). For Open WebUI's local processing models, the examples below download caches on the connected staging machine. The destination paths shown are defaults for the Docker installation. Adapt them if you use a different data directory.
 
 ### Optional speech-to-text {#i-speech-to-text}
 
@@ -66,7 +66,7 @@ Copy the contents of that cache directory to `/app/backend/data/cache/whisper/mo
 
 ### Optional text-to-speech {#i-text-to-speech}
 
-If you need speech output, prepare a local service such as [Openedai-speech](/features/chat-conversations/audio/text-to-speech/openedai-speech-integration), including its voices, model files, and dependencies. Confirm it works without downloading anything at runtime. Browser speech availability depends on the browser and installed voices; test it on the client devices you will use offline.
+If you need speech output, prepare a local service such as [Openedai-speech](/features/chat-conversations/audio/text-to-speech/openedai-speech-integration), including its voices, model files and dependencies. Confirm it works without downloading anything at runtime. Browser speech availability depends on the browser and installed voices. Test it on the client devices you will use offline.
 
 ### Embedding model {#i-embedding-model}
 
@@ -95,7 +95,7 @@ RAG_RERANKING_MODEL_AUTO_UPDATE=false
 WHISPER_MODEL_AUTO_UPDATE=false
 ```
 
-`OFFLINE_MODE=true` on its own sets `HF_HUB_OFFLINE=1`, disables the version check and forces all three `*_AUTO_UPDATE` flags to false, so the four extra lines are redundant but harmless; `ENABLE_VERSION_UPDATE_CHECK=false` is the standalone switch for the version check alone. `WHISPER_MODEL_AUTO_UPDATE=false` does not by itself stop a download: if the Whisper model is missing from the cache, Open WebUI retries with downloads enabled, and only `HF_HUB_OFFLINE=1` blocks that attempt, which is why the cache must be prepared first. See the [offline configuration reference](/reference/env-configuration#offline_mode) for the full behavior.
+`OFFLINE_MODE=true` on its own sets `HF_HUB_OFFLINE=1`, disables the version check and forces all three `*_AUTO_UPDATE` flags to false. The four extra lines repeat that, so they are optional. `ENABLE_VERSION_UPDATE_CHECK=false` is the standalone switch for the version check alone. `WHISPER_MODEL_AUTO_UPDATE=false` only blocks the first attempt. If the Whisper model is missing from the cache, Open WebUI retries with downloads enabled, and only `HF_HUB_OFFLINE=1` blocks that retry, so prepare the cache first. See the [offline configuration reference](/reference/env-configuration#offline_mode) for the full behavior.
 
 :::warning Prepare caches before enabling offline settings
 
@@ -103,13 +103,13 @@ With `HF_HUB_OFFLINE=1`, missing models cannot be downloaded. A fresh installati
 
 :::
 
-These variables do not block outbound connections. External model APIs, OAuth providers, web search, tools, and other configured services can still make network requests if the network permits them.
+These variables only cover downloads and update checks. External model APIs, OAuth providers, web search, tools and other configured services still make network requests if the network allows them.
 
 ## Restrict external network access {#sidenote}
 
-Use firewall rules, container networking, or physical network isolation appropriate to your deployment to prevent external access. Keep the required local paths reachable: the browser must reach Open WebUI, and Open WebUI must reach its local inference and processing services.
+Use firewall rules, container networking or physical network isolation appropriate to your deployment to prevent external access. Keep the required local paths reachable: the browser must reach Open WebUI, and Open WebUI must reach its local inference and processing services.
 
-The following Docker Compose fragment is an **example of an internal container network**, not a complete deployment. It assumes the image is already present, the model-cache directories contain the prepared caches, and you provide a reverse proxy connected to this network. Your local model server and any extraction or embedding services must also be reachable from this network; an isolated Open WebUI container cannot use a model server on an unrelated network. Adapt and test connectivity before relying on this example for isolation.
+The following Docker Compose fragment is an **example of an internal container network**. It assumes the image is already present, the model-cache directories contain the prepared caches, and you provide a reverse proxy connected to this network. Your local model server and any extraction or embedding services must also be reachable from this network. An isolated Open WebUI container cannot use a model server on an unrelated network. Adapt and test connectivity before relying on this example for isolation.
 
 ```yaml
 services:
@@ -149,6 +149,6 @@ With internet access blocked and the required local services still reachable:
 2. **Send a normal chat message.** Select your local model and confirm it responds after the restart.
 3. **Upload a new small document.** Use a text file or text-based PDF containing a distinctive fact, such as “The test office opens at 09:15.” Wait for processing to finish.
 4. **Ask about that fact.** Attach the file or knowledge base, ask when the test office opens, and compare the answer with the document. See [Knowledge Bases](/features/workspace/knowledge#ask-your-first-document-question) for attachment steps and prerequisites.
-5. **Check network controls separately.** Confirm through your firewall or network monitoring that external access is blocked. Successful chat and retrieval demonstrate those workflows work offline; they do not by themselves prove network isolation.
+5. **Check network controls separately.** Confirm through your firewall or network monitoring that external access is blocked. Successful chat and retrieval show that these workflows work offline. Network isolation needs its own check.
 
 If chat works but the document test fails, check the selected extraction and embedding providers, cache permissions, and the [document retrieval troubleshooting guide](/troubleshooting/rag). Test speech separately if you enabled it.

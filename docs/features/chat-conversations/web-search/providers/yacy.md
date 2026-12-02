@@ -5,7 +5,7 @@ title: "Yacy"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/contributing).
 
 :::
 
@@ -26,7 +26,7 @@ Having issues with web search? Check out the [Web Search Troubleshooting Guide](
 ### Setup
 
 1. Navigate to: `Settings` -> `Web Search` (admin section)
-2. Toggle `Enable Web Search`
+2. Turn on the `Web Search` toggle
 3. Set `Web Search Engine` from dropdown menu to `yacy`
 4. Set `Yacy Instance URL` to one of the following examples:
 

@@ -3,11 +3,9 @@ sidebar_position: 7
 title: "Partners & Agencies"
 ---
 
-We carefully select our partners to maintain the highest standards and provide the best experience to our community.
-
 ### For Agencies and Solutions Providers
 
-If you are a **consulting agency**, **AI services provider**, or **reseller**, please **do not** contact enterprise sales directly. As noted in our guidelines, direct sales inquiries from agencies may not receive a response.
+If you are a **consulting agency**, **AI services provider** or **reseller**, please **do not** contact enterprise sales directly. As noted in our guidelines, direct sales inquiries from agencies may not receive a response.
 
 Instead, we ask that you **fill out our partnership interest form**:
 
