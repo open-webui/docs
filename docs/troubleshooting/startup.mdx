@@ -21,7 +21,7 @@ Replace `open-webui` with your container name. A restart count that keeps increa
 
 ## Cannot connect after Docker install
 
-Check readiness inside the Open WebUI container, then through the published port. The v0.13.4 image's Docker health check calls `/health` inside the container. A healthy status confirms the web server answered there. The `/ready` endpoint also checks whether startup has finished and whether the database and configured Redis connection respond.
+Check readiness inside the Open WebUI container, then through the published port. The image's Docker health check calls `/health` inside the container. A healthy status confirms the web server answered there. The `/ready` endpoint also checks whether startup has finished and whether the database and configured Redis connection respond.
 
 ```bash
 docker exec open-webui sh -c 'curl -i --max-time 5 "http://127.0.0.1:${PORT:-8080}/ready"'

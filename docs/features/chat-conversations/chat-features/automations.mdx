@@ -96,6 +96,8 @@ When a run creates a chat, its initial title is the automation's saved **Title**
 
 The automation editor has a **Machine** list and, once one is picked, a **Working Directory** field. The run uses that machine and starts in that folder. With the field empty it starts in the machine's default folder. The list appears when at least one machine is available to you, and a machine picked here replaces the one configured on the model.
 
+A run that posts into a folder on a shared machine uses the folder's [machine and working directory](/features/chat-conversations/chat-features/conversation-organization#default-machine-and-working-directory), whatever is picked here.
+
 Without a machine in the editor, a run uses the machine configured on its model. Set that in **Workspace > Models**: edit the model and pick the machine from the **Default machine** field. The list appears when at least one machine is available to you and the model's **Terminal** capability is on, which it is by default.
 
 :::info Terminal limits in automations
@@ -144,7 +146,7 @@ return result
 ```
 
 - **Tools.** Saving approves the tools the program calls. You can approve any tool you can use yourself, and the **Tools** row lists them. A run can call nothing else. Tools run with your account.
-- **Sandbox.** The program runs in a restricted Python interpreter that supports only part of the standard library (for example `json`, `re` and `datetime`) and no generators (`yield`). Saving refuses Python syntax errors and `yield`. Other unsupported code fails on its first run, and a code action created from a chat gets a preview run first.
+- **Sandbox.** The program runs in a restricted Python interpreter that supports only part of the standard library (for example `json`, `re` and `datetime`) and no generators (`yield`). Modules that reach the network or disk, such as `smtplib`, and installed packages are not available, so anything outside goes through `call_tool`. To use any library, write it into a tool in **Workspace > Tools**, which runs as normal Python on the server, and call that tool from the program. Saving refuses Python syntax errors and `yield`. Other unsupported code fails on its first run, and a code action created from a chat gets a preview run first.
 - **Time limit.** A run may compute for [`AUTOMATION_CODE_TIMEOUT`](/reference/env-configuration#automation_code_timeout) seconds, not counting the time spent waiting on tools. A scheduled run also stops before its next run is due.
 - **Sharing.** Only the creator changes the code, as for every other action setting.
 

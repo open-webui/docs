@@ -37,11 +37,11 @@ You can configure the admin webhook in two ways:
 
 #### Option 2: Through Environment Variables
 
-A `WEBHOOK_URL` environment variable is migrated once at startup into a **Default webhook** subscribed to every event. Narrow it to `auth.signup` or `user.created` if you only want sign-ups. For more details, refer to the [Environment Variable Configuration](https://docs.openwebui.com/reference/env-configuration/#webhook_url) documentation.
+A `WEBHOOK_URL` environment variable is migrated once at startup into a **Default webhook** subscribed to every event. Narrow it to `auth.signed_up` or `user.created` if you only want sign-ups. For more details, refer to the [Environment Variable Configuration](https://docs.openwebui.com/reference/env-configuration/#webhook_url) documentation.
 
 ### Payload Format
 
-When a matching event fires, Open WebUI sends a `POST` request to the configured URL. A form sign-up fires `user.created` and then `auth.signup`, so a webhook subscribed to every event posts twice. Users created through OAuth, LDAP, SCIM or by an admin fire only `user.created`, with `source` set accordingly. Generic URLs receive the event envelope; Slack and Google Chat get `{"text": ...}`, Discord `{"content": ...}`, and Teams a MessageCard.
+When a matching event fires, Open WebUI sends a `POST` request to the configured URL. A form sign-up fires `user.created` and then `auth.signed_up`, so a webhook subscribed to every event posts twice. Users created through OAuth, LDAP, SCIM or by an admin fire only `user.created`, with `source` set accordingly. Generic URLs receive the event envelope. Slack and Google Chat get `{"text": ...}`, Discord `{"content": ...}` and Teams a MessageCard.
 
 **Payload Example:**
 
@@ -49,7 +49,7 @@ When a matching event fires, Open WebUI sends a `POST` request to the configured
 {
   "schema": "0.11.3",
   "id": "8b1f...",
-  "event": "auth.signup",
+  "event": "auth.signed_up",
   "resource": "auth",
   "operation": "signup",
   "created_at": 1758150000,

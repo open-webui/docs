@@ -16,7 +16,7 @@ To embed HTML content, your tool should return an `HTMLResponse` with the `Conte
 ```python
 from fastapi.responses import HTMLResponse
 
-def render_checklist(self, items: list[str]) -> HTMLResponse:
+async def render_checklist(self, items: list[str]) -> HTMLResponse:
     """
     Renders an interactive checklist that embeds in the chat.
 
@@ -55,7 +55,7 @@ To provide the LLM with actionable context about the embed, return a **tuple** o
 ```python
 from fastapi.responses import HTMLResponse
 
-def render_feedback_form(self, prompt: str) -> tuple:
+async def render_feedback_form(self, prompt: str) -> tuple:
     """
     Renders an interactive feedback form and returns context to the LLM.
 

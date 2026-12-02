@@ -96,7 +96,7 @@ Set these on the model in **Settings > Models** (admin section), click the penci
 | **Citations** | Optional: **Off**, with your citation rules written into the system prompt | With Native function calling citations keep the cache intact. Off makes the request smaller and removes the source pills under the reply |
 | **Builtin Tools** | On, with the categories you need enabled | Retrieval stays on demand, so results are appended at the end and the cached opening is untouched |
 | **Function calling** | **Native** | Builtin tools do not exist in Legacy mode |
-| **Memory** | Use Native function calling, where recalled memories arrive once per reply after your message, or set `ENABLE_MEMORY_SYSTEM_CONTEXT=false` and let the model fetch them with the memory tools | With Legacy, memories are appended to your message on every turn and shift as the conversation changes topic |
+| **Memory** | Use Native function calling, where recalled memories arrive after your message only when the chat has not received them yet, or set `ENABLE_MEMORY_SYSTEM_CONTEXT=false` and let the model fetch them with the memory tools | With Legacy, memories are appended to your message on every turn and shift as the conversation changes topic |
 
 Keep the tool list itself stable as well. Tool definitions sit next to the system prompt in the cached part, so switching categories or turning web search on mid-conversation invalidates the cache from that point. Voice mode needs no attention: its prompt is prepended once and stays constant for the session.
 
