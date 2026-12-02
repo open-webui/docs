@@ -50,5 +50,5 @@ You can also copy the Target URI from your deployment page, but delete everythin
 4. Leave **API Version** empty.
 
 :::tip
-You can find your LiteLLM connection details under **Settings** > **Connections** (admin section), in the OpenAI API connection.
+You can find your LiteLLM connection details under **Settings** > **Connections** (admin section), in the OpenAI-Compatible connection.
 :::

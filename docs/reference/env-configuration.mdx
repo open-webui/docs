@@ -298,7 +298,7 @@ is also being used and set to `True`. **Never disable this if OAUTH/SSO is not b
 
 - Type: `dict` (JSON object)
 - Default: `{}` (every control shown)
-- Description: Hides controls from non-admin users. Set a control ID to `false` to hide it, for example `{"chat.fork": false, "models.pin": false, "settings.usage": false}`. Admins always see every control. Hiding only removes the control from view; the feature behind it keeps working. Also configurable as **Visible controls** in **Settings > Interface** (admin section).
+- Description: Hides controls from non-admin users. Set a control ID to `false` to hide it, for example `{"chat.fork": false, "models.pin": false, "settings.usage": false}`. Admins always see every control. Hiding only removes the control from view. The feature behind it keeps working. Also configurable as **Visible controls** in **Settings > Interface** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `ui.visibility`.
 
 :::info
@@ -452,7 +452,7 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables temporary end-to-end [encrypted chats](/features/channels/encrypted-chats) in direct messages and private group channels. Messages are encrypted in the browser, and the server only relays them without storing them. Needs [`ENABLE_CHANNELS`](#enable_channels) on as well. Users also need the [`USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`](#user_permissions_features_encrypted_channels) and [`USER_PERMISSIONS_FEATURES_CHANNELS`](#user_permissions_features_channels) permissions; admins always qualify. Encrypted chats need a websocket connection (HTTP long polling is refused), [`WEBSOCKET_SERVER_LOGGING`](#websocket_server_logging) and [`WEBSOCKET_SERVER_ENGINEIO_LOGGING`](#websocket_server_engineio_logging) off and HTTPS when [`ENV`](#env) is `prod`. Can also be set in **Settings > Features** (admin section) (**Encrypted channels**), which appears once channels are enabled.
+- Description: Enables temporary end-to-end [encrypted chats](/features/channels/encrypted-chats) in direct messages and private group channels. Messages are encrypted in the browser, and the server only relays them without storing them. Needs [`ENABLE_CHANNELS`](#enable_channels) on as well. Users also need the [`USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`](#user_permissions_features_encrypted_channels) and [`USER_PERMISSIONS_FEATURES_CHANNELS`](#user_permissions_features_channels) permissions, and admins always qualify. Encrypted chats need a websocket connection (HTTP long polling is refused), [`WEBSOCKET_SERVER_LOGGING`](#websocket_server_logging) and [`WEBSOCKET_SERVER_ENGINEIO_LOGGING`](#websocket_server_engineio_logging) off and HTTPS when [`ENV`](#env) is `prod`. Can also be set in **Settings > Features** (admin section) (**Encrypted channels**), which appears once channels are enabled.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_APPS`
@@ -474,7 +474,7 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 - Type: `str`
 - Options: `thread` (default), `channel`
 - Default: `thread`
-- Description: Where a model's reply goes when it is mentioned in a message posted at the top level of a channel. `thread` starts a thread under that message, keeping a long answer out of the main timeline. `channel` posts the reply straight into the channel, where everyone reads it without opening anything. A mention **inside** an existing thread always answers in that thread, whichever mode is set. Can also be set in **Settings > Features** (admin section) (**Model Response Mode**), which appears once channels are enabled; an unrecognised value is ignored and the current setting is kept.
+- Description: Where a model's reply goes when it is mentioned in a message posted at the top level of a channel. `thread` starts a thread under that message, keeping a long answer out of the main timeline. `channel` posts the reply straight into the channel, where everyone reads it without opening anything. A mention **inside** an existing thread always answers in that thread, whichever mode is set. Can also be set in **Settings > Features** (admin section) (**Model Response Mode**), which appears once channels are enabled. An unrecognised value is ignored and the current setting is kept.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_FOLDERS`
@@ -691,7 +691,7 @@ The foreground limit is applied to a semaphore created at the first limited fore
 
 - Type: `bool`
 - Default: `True`
-- Description: When the [memory feature](/features/chat-conversations/memory) is on, controls whether stored memories are injected into the model's system context. Set to `False` to keep the memory tools available (the model can still add, update and delete memories) while no longer adding remembered context to the prompt. Injection additionally requires the user to hold the `features.memories` permission ([`USER_PERMISSIONS_FEATURES_MEMORIES`](#user_permissions_features_memories); admins are exempt). Surfaced as the "Memory System Context" toggle under **Settings > Features** (admin section) when Memories is enabled.
+- Description: When the [memory feature](/features/chat-conversations/memory) is on, controls whether stored memories are injected into the model's system context. Set to `False` to keep the memory tools available (the model can still add, update and delete memories) while no longer adding remembered context to the prompt. Injection additionally requires the user to hold the `features.memories` permission ([`USER_PERMISSIONS_FEATURES_MEMORIES`](#user_permissions_features_memories), and admins are exempt). Surfaced as the "Memory System Context" toggle under **Settings > Features** (admin section) when Memories is enabled.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `WEBHOOK_URL`
@@ -1609,7 +1609,7 @@ when using OpenAI-compatible endpoints.
 
 - Type: `dict` (JSON object)
 - Default: `{}`
-- Description: The generation parameters sent with background task requests, taking the same keys as a model's advanced parameters. Left empty, title generation stops at 1000 output tokens and the other tasks send no parameters. Setting anything here drops the title limit, so include `max_tokens` yourself if you still want one; raising it is the fix for a reasoning task model that spends its budget thinking and returns a title that stops mid-sentence. Context compaction summaries have no output limit unless `max_tokens` is set here. Can also be set in **Settings > Tasks** (admin section), under **Model**. See [Task Models](/features/administration/task-models).
+- Description: The generation parameters sent with background task requests, taking the same keys as a model's advanced parameters. Left empty, title generation stops at 1000 output tokens and the other tasks send no parameters. Setting anything here drops the title limit, so include `max_tokens` yourself if you still want one. Raising it is the fix for a reasoning task model that spends its budget thinking and returns a title that stops mid-sentence. Context compaction summaries have no output limit unless `max_tokens` is set here. Can also be set in **Settings > Tasks** (admin section), under **Model**. See [Task Models](/features/administration/task-models).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `task.model.params`.
 
 :::info
@@ -1645,7 +1645,7 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `str` (empty or `decisions`)
 - Default: Empty string
-- Description: What decides which tool calls need approval in **Auto**. Empty lets the chat model decide: Open WebUI adds the approval policy to the system prompt and a required `__approval__` argument to each tool. `decisions` sends each tool call to a review service at [`TOOL_PERMISSIONS_AUTO_DECISIONS_API_BASE_URL`](#tool_permissions_auto_decisions_api_base_url). Any other value makes every call in **Auto** ask for approval. See [Auto](/features/extensibility/plugin/tools#auto). Can also be set in **Settings > Features** (admin section) (**Engine**: **Default** or **Decisions API**).
+- Description: What decides which tool calls need approval in **Auto**. Empty lets the chat model decide: Open WebUI adds the approval policy to the system prompt and a required `__approval__` argument to each tool. `decisions` sends each tool call to a review service at [`TOOL_PERMISSIONS_AUTO_DECISIONS_API_BASE_URL`](#tool_permissions_auto_decisions_api_base_url). Any other value makes every call in **Auto** ask for approval. See [Auto](/features/extensibility/plugin/tools#auto). Can also be set in **Settings > Features** (admin section) (**Engine**, set to **Default** or **Decisions API**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.engine`.
 
 #### `TOOL_PERMISSIONS_AUTO_PROMPT`
@@ -1715,7 +1715,7 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `int`
 - Default: `40`
-- Description: The percentage of the most recent messages kept verbatim when context compaction runs; everything older than that is replaced by the summary. Values are clamped to the range `10` to `50`, so at least a tenth and at most half of the conversation is retained in full. At the start of a turn compaction splits on a user message, so the retained portion begins at a turn boundary; between tool rounds of a long tool loop it splits at the start of a tool round, keeping each tool call with its results. Can also be set in **Settings > Features** (admin section) (**Retained Messages**).
+- Description: The percentage of the most recent messages kept verbatim when context compaction runs. Everything older than that is replaced by the summary. Values are clamped to the range `10` to `50`, so at least a tenth and at most half of the conversation is retained in full. At the start of a turn compaction splits on a user message, so the retained portion begins at a turn boundary. Between tool rounds of a long tool loop it splits at the start of a tool round, keeping each tool call with its results. Can also be set in **Settings > Features** (admin section) (**Retained Messages**).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `CONTEXT_COMPACTION_PROMPT_TEMPLATE`
@@ -1792,7 +1792,7 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `str` (comma-separated)
 - Default: Empty string
-- Description: Tool names or glob patterns that are always sent in full when [`ENABLE_TOOL_SEARCH`](#enable_tool_search) is on, for example `jira_create_issue,github_*`. Patterns match the tool names the model sees and are case-sensitive; MCP tools carry their server's ID as a prefix. Can also be set in **Settings > Features** (admin section) (**Always Loaded Tools**).
+- Description: Tool names or glob patterns that are always sent in full when [`ENABLE_TOOL_SEARCH`](#enable_tool_search) is on, for example `jira_create_issue,github_*`. Patterns match the tool names the model sees and are case-sensitive. MCP tools carry their server's ID as a prefix. Can also be set in **Settings > Features** (admin section) (**Always Loaded Tools**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.always_loaded`.
 
 #### `TOOL_SEARCH_LIST_TOOLS`
@@ -1813,7 +1813,7 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `bool`
 - Default: `False`
-- Description: Gives the model the `run_program` built-in tool, which runs a short Python program that calls its other tools and returns only what the program prints. See [Programmatic Tool Calling](/features/extensibility/plugin/tools#programmatic-tool-calling). Can also be toggled in **Settings > Features** (admin section) (**Programmatic Tool Calling**).
+- Description: Gives the model the `run_program` built-in tool, which runs a short Python program that calls its other tools and returns what the program prints or returns. See [Programmatic Tool Calling](/features/extensibility/plugin/tools#programmatic-tool-calling). Can also be toggled in **Settings > Features** (admin section) (**Programmatic Tool Calling**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.programmatic_tool_calling.enable`.
 
 #### `PROGRAMMATIC_TOOL_CALLING_TIMEOUT`
@@ -2528,7 +2528,7 @@ If you have already deployed with `JWT_EXPIRES_IN=-1`, you can rotate or change 
 
 ### Memory
 
-Settings for the experimental long-term memory system (**Settings → Personalization**). Memories are stored per user and can be of `type` `user` (explicit facts) or `context` (learned from conversation).
+Settings for the experimental long-term memory system (**Settings > Personalization**). Memories are stored per user and can be of `type` `user` (explicit facts) or `context` (learned from conversation).
 
 #### `ENABLE_MEMORY_BACKGROUND_REVIEW`
 
@@ -2794,7 +2794,7 @@ directly. Ensure that no users are present in the database if you intend to turn
 
 - Type: `bool`
 - Default: `False`
-- Description: Requires every user to enter a code from an authenticator app after their password, LDAP, OAuth or trusted-header sign-in. Users without an authenticator set one up at their next sign-in. The **Multi-factor authentication** section in **Settings > Profile** only shows to users whose sign-in requires an authenticator, so it is hidden from everyone while this is off. Needs [`WEBUI_AUTH`](#webui_auth) and [`ENABLE_PERSISTENT_CONFIG`](#enable_persistent_config) on; while it is on, Open WebUI refuses to start if either is off or if a stored authenticator secret cannot be decrypted with the current key (see [`MFA_ENCRYPTION_KEY`](#mfa_encryption_key)). See [Two-Factor Sign-In (MFA)](/features/authentication-access/mfa).
+- Description: Requires every user to enter a code from an authenticator app after their password, LDAP, OAuth or trusted-header sign-in. Users without an authenticator set one up at their next sign-in. The **Multi-factor authentication** section in **Settings > Profile** only shows to users whose sign-in requires an authenticator, so it is hidden from everyone while this is off. Needs [`WEBUI_AUTH`](#webui_auth) and [`ENABLE_PERSISTENT_CONFIG`](#enable_persistent_config) on. While it is on, Open WebUI refuses to start if either is off or if a stored authenticator secret cannot be decrypted with the current key (see [`MFA_ENCRYPTION_KEY`](#mfa_encryption_key)). See [Two-Factor Sign-In (MFA)](/features/authentication-access/mfa).
 - Also a toggle: **Require an authenticator for all users** in the **Multi-factor authentication** section of **Settings > Authentication** (admin section), which applies immediately and needs no restart.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
@@ -6308,7 +6308,7 @@ Note: If none of the specified languages are available and `en` was not in your 
 
 - Type: `bool`
 - Default: `True`
-- Description: Master switch for the voice-mode system prompt. When `True`, voice-mode chats prepend either the custom `VOICE_MODE_PROMPT_TEMPLATE` (if set) or `DEFAULT_VOICE_MODE_PROMPT_TEMPLATE`. When `False`, no voice-specific system prompt is injected: the model uses only the regular system prompt and chat history. Configurable in **Settings → Tasks → Voice Mode Prompt** (admin section) (toggle).
+- Description: Master switch for the voice-mode system prompt. When `True`, voice-mode chats prepend either the custom `VOICE_MODE_PROMPT_TEMPLATE` (if set) or `DEFAULT_VOICE_MODE_PROMPT_TEMPLATE`. When `False`, no voice-specific system prompt is injected. The model uses only the regular system prompt and chat history. Configurable in **Settings > Tasks > Voice Mode Prompt** (admin section) (toggle).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `task.voice.prompt.enable`.
 
 #### `VOICE_MODE_PROMPT_TEMPLATE`
@@ -7738,7 +7738,7 @@ See [Sub-agents](/features/chat-conversations/chat-features/subagents#enable-sub
 
 - Type: `bool`
 - Default: `True`
-- Description: Gives non-admin users access to the whole [Channels](/features/channels) feature: listing, opening, creating and managing channels, reading and posting messages, reactions and pins, managing channel webhooks and receiving live channel messages. Channel automations a user created run only while they hold this permission. Without it, the **Compress Images in Channels** setting in **Settings > Preferences** is hidden too. Admins always have access. Messages sent to a channel's incoming webhook URL are accepted whenever [`ENABLE_CHANNELS`](#enable_channels) is on, since that URL carries its own token.
+- Description: Gives non-admin users access to the whole [Channels](/features/channels) feature, covering listing, opening, creating and managing channels, reading and posting messages, reactions and pins, managing channel webhooks and receiving live channel messages. Channel automations a user created run only while they hold this permission. Without it, the **Compress Images in Channels** setting in **Settings > Preferences** is hidden too. Admins always have access. Messages sent to a channel's incoming webhook URL are accepted whenever [`ENABLE_CHANNELS`](#enable_channels) is on, since that URL carries its own token.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`

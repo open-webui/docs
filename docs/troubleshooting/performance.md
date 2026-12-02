@@ -29,7 +29,7 @@ If Open WebUI feels slow or unresponsive, especially during chat generation or h
 
 By default, Open WebUI automates background tasks like title generation, tagging, and autocomplete. These run in the background and can slow down your main chat model if they share the same resources.
 
-![Task model settings](/images/admin/admin-interface.png)
+![Task model settings in Settings > Tasks (admin section)](/images/admin/admin-interface.png)
 
 **Recommendation**: Use a **very fast, small, and cheap NON-REASONING model** for these tasks. Avoid a large reasoning model: it spends seconds thinking, and charges you for those thinking tokens, before producing a three word chat title. Every major provider offers a small tier that suits this far better than its flagship.
 

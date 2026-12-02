@@ -77,11 +77,11 @@ Administrators can set global limits on automation usage for non-admin users. Th
    - **Model**, **Destination** and **Machine** under **Properties**. **Destination** is **New chat**, a **Folder** or a **Channel**. The folder picker lists your own folders. To post into a shared folder, create the automation from that folder's page instead (see [Folders](#folders)).
 4. Click **Create**
 
-After creation, Open WebUI opens the dedicated automation editor page at `/automations/{id}`.
+After you create an automation from the Automations list, Open WebUI opens its editor page.
 
 ### Model settings used by a run
 
-For a model backed by an Ollama or OpenAI-compatible connection, runs use the model's **System Prompt** and **Advanced Params**. In **Instructions**, enter the task you want the model to perform. The automation editor has no **Model controls** picker. Runs use the model's [default options](/features/workspace/models#model-controls), including when you choose **Run now**.
+For a model backed by an Ollama or OpenAI-compatible connection, runs use the model's **System Prompt** and **Advanced Params**. In **Prompt**, enter the task you want the model to perform. The automation editor has no **Model controls** picker. Runs use the model's [default options](/features/workspace/models#model-controls), including when you choose **Run now**.
 
 When [**Tool Permissions**](/features/extensibility/plugin/tools#tool-approval) is on, a run uses the mode of the chat it continues, else the mode you last picked in a chat, and **Auto** or **Full access** when you never picked one. Nobody is there to answer during a run, so a tool call that waits for approval is refused and the run fails. To let runs use such tools, pick **Full access** in a chat, which also makes it your mode for runs.
 
@@ -89,7 +89,7 @@ A model's **Default Features** can turn on Web Search, Image Generation, or Vide
 
 ### Chat titles
 
-When a run creates a chat, its initial title is the automation's saved **Title**. Prompt variables such as `{{CURRENT_DATE}}` expand in **Instructions**. In **Title**, they appear as literal text.
+When a run creates a chat, its initial title is the automation's name. Prompt variables such as `{{CURRENT_DATE}}` expand in the **Prompt**. In the name, they appear as literal text.
 
 ### Giving a Run a Machine
 

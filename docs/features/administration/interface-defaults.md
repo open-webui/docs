@@ -33,7 +33,7 @@ Untouched options keep tracking your default, so changing a default later moves 
 :::info Matching the default releases the option
 Moving a control to whatever your default currently is releases the override: the **Default** label comes back and the option follows your defaults again. That is how someone undoes a choice they made earlier.
 
-Releasing happens when that person saves their settings, and it compares against your defaults as they stand at that moment. So setting a default to the value someone had already chosen for themselves does not release their override on its own: so their choice stays pinned and your next change still will not reach them. It is released the next time they save anything in **Preferences**, at which point every option of theirs that matches your current defaults is released together, not only the one they just changed.
+Releasing happens when that person saves their settings, and it compares against your defaults as they stand at that moment. So setting a default to the value someone had already chosen for themselves does not release their override on its own. Their choice stays pinned and your next change still will not reach them. It is released the next time they save anything in **Preferences**, at which point every option of theirs that matches your current defaults is released together, not only the one they just changed.
 :::
 
 ---
@@ -201,7 +201,7 @@ A few controls only appear when they can apply, for example the terminal setting
 
 ## Locking the defaults
 
-If a set of accounts should stay exactly on your values, remove the **Interface Settings Access** permission from them (see [Permissions](/features/authentication-access/rbac/permissions)). Doing so hides the interface options in **Settings > Preferences** and refuses any attempt to save personal settings, so those accounts keep whatever you have configured. Admins are exempt from the permission and can always change their own settings.
+If a set of accounts should stay exactly on your values, remove the **Interface Settings Access** permission from them (see [Permissions](/features/authentication-access/rbac/permissions)). Doing so hides the interface options in **Settings > Preferences** and drops any interface change those accounts try to save, so their interface keeps whatever you have configured. Admins are exempt from the permission and can always change their own settings.
 
 ---
 

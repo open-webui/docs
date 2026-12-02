@@ -21,7 +21,7 @@ Open WebUI is multi-user from day one. Even if you are the only person using it,
 | **Access** | Administrators only |
 | **Scope** | The entire instance and all users |
 
-Admin Settings control everything about the Open WebUI instance itself: API connections, feature toggles, security policies, and default behaviors. Think of this as the **control panel for the building**. It determines what is installed and available for everyone.
+The admin section controls everything about the Open WebUI instance itself: API connections, feature toggles, security policies, and default behaviors. Think of this as the **control panel for the building**. It determines what is installed and available for everyone.
 
 **Examples of what lives here:**
 
@@ -58,7 +58,7 @@ User Settings control personal preferences: your default model, interface theme,
 
 Many features follow a **two-layer pattern**:
 
-1. The admin decides whether a feature is **available** (Admin Settings)
+1. The admin decides whether a feature is **available** (admin section)
 2. Each user decides whether they **personally want to use it** (User Settings)
 
 **Example: Autocomplete (AI-powered typing suggestions)**
@@ -88,7 +88,7 @@ Set it in **Settings > Interface** (admin section), under **Customization > Defa
 
 ## Quick Reference
 
-| | Admin Settings | User Settings |
+| | Admin section | User Settings |
 |---|---|---|
 | **Scope** | Entire instance (all users) | Individual user only |
 | **Access** | Admins only | Everyone |

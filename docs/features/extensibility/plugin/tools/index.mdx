@@ -390,7 +390,7 @@ An administrator turns it on in **Settings > Features** (admin section), in the 
 | **List Deferred Tools** ([`TOOL_SEARCH_LIST_TOOLS`](/reference/env-configuration#tool_search_list_tools)) | On | Lists the name and a short description of every deferred tool in the system prompt, so the model knows what to search for. |
 | **Always Loaded Tools** ([`TOOL_SEARCH_ALWAYS_LOADED`](/reference/env-configuration#tool_search_always_loaded)) | Empty | Comma-separated tool names or glob patterns, such as `jira_create_issue, github_*`, that are always sent in full. Matching is case-sensitive. |
 
-![Tool Search settings](/images/features/plugin/tools/tool-search-settings.webp)
+![Tool Search settings in the Tools section of Settings > Features (admin section)](/images/features/plugin/tools/tool-search-settings.webp)
 
 How it works:
 
@@ -463,7 +463,7 @@ These are the **Builtin Tools** (the capability name shown in the Model Editor).
 | `edit_image` | Edits existing images based on a prompt and image URLs. Requires `ENABLE_IMAGE_EDIT`. |
 | **Code Interpreter** | *Requires `ENABLE_CODE_INTERPRETER` enabled (default: on) AND per-chat "Code Interpreter" toggle enabled.* |
 | `execute_code` | Executes code in a sandboxed environment and returns the output. |
-| **Programmatic Tool Calling** | *Requires [Programmatic Tool Calling](#programmatic-tool-calling) turned on by an administrator.* |
+| **Programmatic Tool Calling** | *Turned on for every model and user by an administrator. See [Programmatic Tool Calling](#programmatic-tool-calling).* |
 | `run_program` | Runs a short Python program that calls the chat's other tools and returns what it prints or returns. |
 | **Memory** | *Requires Memory feature enabled AND per-model "Memory" capability and "Memory" category enabled (default: on).* |
 | `search_memories` | Searches the user's personal memory/personalization bank. |

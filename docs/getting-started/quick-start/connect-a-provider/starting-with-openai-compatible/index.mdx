@@ -704,7 +704,7 @@ With **Auth** set to **OAuth**, Open WebUI sends the access token from the user'
 
 ## The Provider Setting
 
-Every OpenAI connection has a **Provider** dropdown, hidden behind **Advanced** in the connection dialog. It is a hint about what the server on the other end actually is. Open WebUI cannot tell a llama.cpp server from a LiteLLM proxy by looking at `/v1/chat/completions`, since both answer it the same way, so the dropdown is how you tell it, and each option switches on the extras that server supports.
+Every OpenAI-Compatible connection has a **Provider** dropdown, hidden behind **Advanced** in the connection dialog. It is a hint about what the server on the other end actually is. Open WebUI cannot tell a llama.cpp server from a LiteLLM proxy by looking at `/v1/chat/completions`, since both answer it the same way, so the dropdown is how you tell it, and each option switches on the extras that server supports.
 
 **Default** works for any plain OpenAI-compatible server. Choosing the option that names your server turns on its extras, and for llama.cpp servers and DeepSeek's API those include sending reasoning back and continuing a reply, as the table shows.
 
@@ -718,7 +718,7 @@ Every OpenAI connection has a **Provider** dropdown, hidden behind **Advanced** 
 | **LiteLLM** | Requests arriving at Open WebUI's own [Anthropic Messages endpoint](/reference/api-endpoints#anthropic-messages-api) are forwarded to LiteLLM as-is instead of being converted to Chat Completions and back. Nothing changes for chats started inside Open WebUI. |
 
 :::info Where the dropdown is not shown
-The **Provider** dropdown belongs to OpenAI connections only. Ollama connections are recognised on their own, and the [connections users add in Tether](/ecosystem/tether#bring-your-own-models-and-tools) do not offer it.
+The **Provider** dropdown belongs to OpenAI-Compatible connections only. Ollama connections are recognised on their own, and the [connections users add in Tether](/ecosystem/tether#bring-your-own-models-and-tools) do not offer it.
 :::
 
 ---
