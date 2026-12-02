@@ -432,18 +432,20 @@ Things to know about the chat_view_state table:
 | user_id         | Text          | NOT NULL                | Owner of the automation |
 | folder_id       | Text          | nullable                | Folder the runs' chats are created in |
 | name            | Text          | NOT NULL                | Automation display name |
-| data            | JSON          | NOT NULL                | Automation payload (`prompt`, `model_id`, `rrule`, optional machine config) |
+| data            | JSON          | NOT NULL                | Automation payload holding `triggers` (schedules and a webhook) and one `action` (a prompt or code) |
+| state           | JSON          | nullable                | What a code action keeps between runs |
 | meta            | JSON          | nullable                | Optional metadata |
 | is_active       | Boolean       | NOT NULL, default=True  | Active/paused state |
 | last_run_at     | BigInteger    | nullable                | Last execution time |
 | next_run_at     | BigInteger    | nullable                | Next scheduled execution time |
+| expires_at      | BigInteger    | nullable                | Time after which the automation stops running |
 | created_at      | BigInteger    | NOT NULL                | Creation timestamp |
 | updated_at      | BigInteger    | NOT NULL                | Last update timestamp |
 
 Things to know about the automation table:
 
 - `next_run_at` is indexed for efficient due-run polling.
-- `data.rrule` defines recurrence and drives scheduler calculations.
+- The `rrule` of each schedule in `data.triggers` defines recurrence and drives scheduler calculations.
 - `folder_id` was added by migration `959eaac8f909` together with a (`user_id`, `folder_id`) index, so an owner's automations can be listed per folder. It is not a foreign key: deleting a folder clears the column on that owner's automations instead of deleting the automation, and a run whose folder has disappeared in the meantime clears the column and files its chat outside any folder.
 
 ## Automation Run Table
@@ -455,6 +457,7 @@ Things to know about the automation table:
 | chat_id         | Text          | nullable        | Chat created by this run (if available) |
 | status          | Text          | NOT NULL        | Run status (`success` / `error`) |
 | error           | Text          | nullable        | Error details when status is `error` |
+| output          | Text          | nullable        | What a code run printed and returned |
 | created_at      | BigInteger    | NOT NULL        | Execution record timestamp |
 
 Things to know about the automation_run table:

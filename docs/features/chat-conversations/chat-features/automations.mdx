@@ -5,7 +5,11 @@ title: "Automations"
 
 # Automations
 
-Automations let you schedule prompts to run automatically at recurring times, or run a small [Python program](#code-automations) that checks something without calling a model and only sends a prompt when it finds something. By default each run creates a chat and executes through the normal chat completion pipeline, so model defaults, tools, filters, and other pipeline behavior still apply.
+Automations do a task for you in the background. Every automation has **triggers** that decide when it runs and an **action** that decides what it does. Use one for a daily summary, a weekly report, a check that runs every few minutes or a job another service starts through a [webhook](#webhooks).
+
+- **Triggers** are one or more [schedules](#scheduling) and one optional [webhook](#webhooks). An automation with no trigger runs only when you click **Run now**.
+- **Prompt action.** Each run sends your instructions to a model. By default each run creates a chat and executes through the normal chat completion pipeline, so model defaults, tools, filters and other pipeline behavior still apply.
+- **Code action.** Each run executes a short [Python program](#code-actions) without a model. The program reads or checks something and sends a prompt to the model only when there is something to act on.
 
 Runs use [memory](/features/chat-conversations/memory) the same way your chats do. When memory is on for you, a run gets the memory tools and, with **Memory System Context** on, your stored memories in its context, under the same model, permission and admin settings as a chat. Whether memory is on follows your **Memory** switch in **Settings > Personalization**; if you never set it, the [default interface settings](/features/administration/interface-defaults) decide, and without those, whether Memories is enabled for the instance.
 
@@ -13,7 +17,8 @@ Automations can be enabled or disabled globally by an administrator via the [`EN
 
 ## What You Can Automate
 
-- Run a prompt on a schedule (hourly, daily, weekly, monthly, custom RRULE)
+- Run a prompt on one or more schedules (hourly, daily, weekly, monthly, custom RRULE)
+- Run a [code action](#code-actions) that watches something and only calls the model when it finds news
 - Start a run from another service with a [webhook](#webhooks) URL, optionally passing it text
 - [Share](#sharing) an automation with users and groups so they can follow its runs
 - Trigger a run manually with **Run now**
@@ -67,7 +72,7 @@ Administrators can set global limits on automation usage for non-admin users. Th
 2. Click **New Automation**
 3. Set:
    - **Title**
-   - **Instructions** (a prompt for the model), or switch to **Code** for a [code automation](#code-automations)
+   - **Instructions** (prompt), or switch to **Code** for a [code action](#code-actions)
    - **Model**
    - **Schedule**, or **None** for an automation that runs only when you click **Run now** or call its [webhook](#webhooks)
 4. (Optional) Choose a **Folder** for the chats the automation creates. The picker lists your own folders; to post into a shared folder, create the automation from that folder's page instead (see [Folders](#folders))
@@ -78,6 +83,8 @@ After creation, Open WebUI opens the dedicated automation editor page at `/autom
 ### Model settings used by a run
 
 For a model backed by an Ollama or OpenAI-compatible connection, runs use the model's **System Prompt** and **Advanced Params**. In **Instructions**, enter the task you want the model to perform. The automation editor has no **Model controls** picker. Runs use the model's [default options](/features/workspace/models#model-controls), including when you choose **Run now**.
+
+When [**Tool Permissions**](/features/extensibility/plugin/tools#tool-approval) is on, a run uses the mode of the chat it continues, else the mode you last picked in a chat, and **Auto** or **Full access** when you never picked one. Nobody is there to answer during a run, so a tool call that waits for approval is refused and the run fails. To let runs use such tools, pick **Full access** in a chat, which also makes it your mode for runs.
 
 A model's **Default Features** can turn on Web Search, Image Generation, or Video Generation for a run when the matching capability and instance setting are both enabled. The **Code Interpreter** switch in **Default Features** only applies to interactive chats.
 
@@ -101,53 +108,66 @@ Machines, including the limits for channel automations, are described in [Creati
 
 With a machine picked, the **Model** list also offers the agents that machine reports, named `<agent>/<model>`. Changing the machine or folder reloads the list, and **Create** and **Save** wait for it. An agent automation needs a machine before you can save it. Its results always go to a chat. Before each run Open WebUI checks that the machine and the agent are still available and the run fails if either is gone.
 
-## Code Automations
+## Code Actions
 
-Every automation has two parts. **Triggers** decide when it runs: a schedule, a [webhook](#webhooks) or **Run now**. The **Action** decides what happens on each run, and it is either a **Prompt** or **Code**.
+A code action is a short Python program that runs on every trigger without a model. It suits jobs that mostly find nothing to report, such as watching a mailbox, a status page or a log every few minutes. A prompt action would ask the model every time. A code action asks it only when the program decides to, so quiet runs cost no tokens.
 
-A **Prompt** action asks the model on every run. That costs a model call even when there is nothing new. A **Code** action runs a short Python program instead. The program checks what you care about (a web page, your inbox, a command on a machine) and only hands a prompt to the model when it finds something. A check every 10 minutes that finds nothing most of the time then costs no model calls at all.
+To set one up, open **New Automation**, switch **Instructions** to **Code**, pick a **Model** (it answers the prompts the program sends), add a schedule and write the program. In an existing automation, set **Action** to **Code** in the **Action** section.
 
-Pick **Code** in the **Instructions** / **Code** switch when you create the automation, or set **Action** to **Code** in the editor. The **Code** box under it holds the program, and **Edit** opens it in a larger editor. **Model**, **Destination** and **Machine** stay the same as for a prompt and are used when the program sends one.
+Here are the values the program has ready to use.
 
-This program watches a page and asks the model to summarize it whenever it changes:
+| Name | Holds |
+|------|-------|
+| `state` | What the previous run returned as `state`. `None` on the first run. |
+| `args` | Fixed JSON stored with the automation, set when a chat creates it. |
+| `now` | The current time in your account's timezone, or the server's time when the account has none. |
+| `trigger` | `{"type": "schedule"}`, `{"type": "webhook"}` or `{"type": "manual"}`. |
+| `event` | The query parameters and JSON body of a [webhook](#webhooks) call. `None` for other triggers. |
 
-```python
-page = await call_tool("builtin.fetch_url", {"url": "https://example.com/status"})
-if page == state:
-    return None
-return {"state": page, "prompt": "The status page changed. Summarize what is new:\n\n" + page}
-```
-
-**What the program gets.** `state` is what the program saved on its last run (empty on the first run, and again after you change the code). `now` is the current time in your timezone. `trigger["type"]` says what started the run: `schedule`, `webhook` or `manual`. On a webhook run, `event` holds the values the call sent.
-
-**What the program returns.** A dictionary with any of these keys, or nothing:
+It calls a tool with `await call_tool("namespace.name", {arguments})`. The namespace is the tool's ID or the MCP server's ID. `machine` stands for the tools of the automation's machine and `builtin` for `fetch_url`. The path has to be written out as text, for example `call_tool("mail.search_emails", {...})`. At the end the program returns nothing to stay quiet, or a result with any of these keys.
 
 | Key | Effect |
 |-----|--------|
-| `state` | Saved for the next run. Leave it out to keep the saved state |
-| `prompt` | Sent to the model, and the reply goes to the destination like a normal run |
-| `next_run_at` | Moves the next run once, for example `"20m"`, `"in 2 hours"` or a time like `2026-05-01T09:00:00+02:00` |
-| `done` | `True` pauses the automation |
+| `prompt` | Sends this text to the model and destination of the automation, as a prompt action would. |
+| `state` | Saved and handed to the next run as `state`. Leaving it out keeps the saved one. |
+| `next_run_at` | Moves the next run, once, to a time such as `20m`, `in 2 hours` or an RFC 3339 time. |
+| `done` | `true` turns the automation off. |
 
-Returning nothing keeps the state and sends no prompt.
+For example, a program that tells the model about new mail from one sender and otherwise stays quiet:
 
-**Calling tools.** The program runs in a sandbox with a small part of the Python standard library, such as `json`, `re` and `random`. Modules that talk to the network or disk, such as `smtplib`, and installed packages are not available. The program reaches the outside world only through `call_tool("<id>.<name>", {...})`, so to send an email, call an email tool or MCP server. The ID is a tool from **Workspace > Tools** or an MCP server you can use, `machine` for the tools of the machine picked in **Machine**, and `builtin.fetch_url` reads a web page. Write the tool name as plain text in the call. Saving checks every call and refuses code that names a tool you cannot use. **Runtime** in the editor lists the tools the automation may call and the saved **State**.
+```python
+found = await call_tool("mail.search_emails", {"query": "from:billing@example.com"})
+seen = (state or {}).get("seen", [])
+new = [m for m in found if m["id"] not in seen]
+result = {"state": {"seen": [m["id"] for m in found]}}
+if new:
+    result["prompt"] = "New mail from billing: " + new[0]["subject"]
+return result
+```
 
-**Run history.** A run that sent no prompt shows as **Checked**. Click it to see what the program printed and returned. A run that sent a prompt shows as **Ran** and opens its chat. A program that fails shows as **Failed** with the error.
+- **Tools.** Saving approves the tools the program calls. You can approve any tool you can use yourself, and the **Tools** row lists them. A run can call nothing else. Tools run with your account.
+- **Sandbox.** The program runs in a restricted Python interpreter that supports only part of the standard library (for example `json`, `re` and `datetime`) and no generators (`yield`). Modules that reach the network or disk, such as `smtplib`, and installed packages are not available, so anything outside goes through `call_tool`. To use any library, write it into a tool in **Workspace > Tools**, which runs as normal Python on the server, and call that tool from the program. Saving refuses Python syntax errors and `yield`. Other unsupported code fails on its first run, and a code action created from a chat gets a preview run first.
+- **Time limit.** A run may compute for [`AUTOMATION_CODE_TIMEOUT`](/reference/env-configuration#automation_code_timeout) seconds, not counting the time spent waiting on tools. A scheduled run also stops before its next run is due.
+- **Sharing.** Only the creator changes the code, as for every other action setting.
 
-A run may take at most 30 seconds, not counting time spent waiting on tools, and must finish before its next scheduled run. Admins change the limit with **Automation Code Timeout** in **Admin Settings > General** or [`AUTOMATION_CODE_TIMEOUT`](/reference/env-configuration#automation_code_timeout).
-
-The assistant can also write code automations for you from a chat (see [Managing Automations from Chat](#managing-automations-from-chat)). It can only call tools that chat has, and it runs the program once right away to check it works and set the first state.
+With a machine picked, the program can use the machine's tools as `machine.<tool name>`.
 
 ## Edit and Manage
 
 From the Automations list, click an automation to open its dedicated editor page.
 
-The page is the editor. Its **Overview** tab lists **Triggers** (add or remove schedules and the webhook), **Expires** (a time after which it never runs), the **Action** with its prompt or code, then **Properties** (**Status**, **Model**, **Destination**, **Machine**) and **Runtime** (next and last run). Click any value to change it in place. A **Save** button appears in the header as soon as something differs from the saved automation. The **Status** switch pauses or resumes the automation straight away without **Save**.
+The page is the editor and has two tabs, **Overview** and **Run history**. **Overview** groups the settings into sections. Click any value to change it in place.
+
+- **Triggers** holds the schedules, the **Webhook** and **Expires**. Set **Expires** to a date and time after which its schedules and webhook no longer start runs, for example to watch something only until the end of a project. **Run now** still runs it. To run it again, clear **Expires** or move it later and click **Save**. If **Status** shows **Paused**, switch it back on.
+- **Action** switches between **Prompt** and **Code** and holds the instructions or the program.
+- **Properties** holds **Status**, **Model**, **Destination** and **Machine**.
+- **Runtime** holds the next and last run, and for a code action the **Tools** the program may call and the **State** it keeps between runs.
+
+A **Save** button appears in the header as soon as something differs from the saved automation. The **Status** switch pauses or resumes the automation straight away without **Save**.
 
 The header also has **Run now**, **Copy link** and a **More** menu with **Duplicate** and **Delete**. **Duplicate** opens the new-automation form pre-filled with the same settings and "(Copy)" added to the name. Nothing is saved until you click **Create**.
 
-The **Run history** tab lists the runs, newest first, each marked **Ran**, **Checked** (a [code](#code-automations) run that sent no prompt) or **Failed** with its time. Click a run to open its chat. **Show more** at the end of the list loads earlier runs, and the **Sort** button switches between **Newest first** and **Oldest first**. The list ends with an **Automation created** entry that shows when the automation was made. With **Oldest first**, that entry comes first.
+**Run history** lists the runs, newest first, each marked **Ran**, **Checked** or **Failed** with its time. **Ran** is a run that sent a prompt to the model, and clicking it opens its chat. **Checked** is a [code run](#code-actions) that sent no prompt, and clicking it shows what the code printed and returned. Search the runs, filter them by **Succeeded** or **Failed** and switch the order with **Sort**. **Show more** loads older runs. An **Automation created** entry marks when the automation was made.
 
 The **Destination** menu has a **Start each run in new chat** switch (**Start each run in new thread** for a channel), on by default. Switch it off and every run continues one ongoing chat or channel thread, so each run sees the earlier runs.
 
@@ -192,13 +212,13 @@ A folder's own page works as a home for its automations. Pick **Automations** in
 
 ## Webhooks
 
-A webhook gives an automation a URL. Calling it starts a run, so a CI job, a monitoring alert or a Git host can trigger an automation without waiting for a schedule. An automation can have a schedule, a webhook or both, and one with neither runs only with **Run now**.
+A webhook gives an automation a URL. Calling it starts a run, so a CI job, a monitoring alert or a Git host can trigger an automation without waiting for a schedule. An automation can have schedules, one webhook or both, and one with neither runs only with **Run now**.
 
 To add one, open the automation, set **Webhook** to on and **Save**. The URL appears once saved. **Regenerate** creates a new URL and the old one stops working. Use it when a URL has leaked. Only the creator sees the URL and can regenerate it.
 
-- **Text for the run.** Put `{{name}}` placeholders in the instructions, for example `Summarize this alert: {{message}}`. A query parameter of the URL or a field of a JSON body with that name fills the placeholder. A `variables` object in the body works too, and bodies from services such as GitHub or Gitea are read as they are. Placeholders can carry defaults and types like in any [prompt](/features/workspace/prompts); a missing required value, a wrong type or a body that is not a JSON object is answered with `400` and no run starts.
+- **Text for the run.** A [code action](#code-actions) reads the same values as its `event`. For a prompt action, put `{{name}}` placeholders in the instructions, for example `Summarize this alert: {{message}}`. A query parameter of the URL or a field of a JSON body with that name fills the placeholder. A `variables` object in the body works too, and bodies from services such as GitHub or Gitea are read as they are. Placeholders can carry defaults and types like in any [prompt](/features/workspace/prompts). A missing required value, a wrong type or a body that is not a JSON object is answered with `400` and no run starts.
 - **Allow GET.** `POST` works by default. Switch **Allow GET** on to also accept `GET`, for services that can only open a link. With it off, a `GET` call is answered with `405`.
-- **Limits.** Bodies over 64 KB are answered with `413`. An automation takes 30 calls per minute, and further calls get `429`. A paused automation answers `409`. A successful call answers `202`.
+- **Limits.** Bodies over 64 KB are answered with `413`. An automation takes 30 calls per minute, and further calls get `429`. A paused or expired automation answers `409`. A successful call answers `202`.
 
 :::warning Anyone with the URL can start the automation
 The URL is the credential, so share it only with the service that needs it. The call needs no sign-in, and whoever holds the URL starts a run under the creator's account and decides what text goes into the prompt. Only create webhooks for automations whose instructions are safe to run with untrusted text.
@@ -212,7 +232,7 @@ An automation can be shared with specific users and groups, so a team follows a 
 
 - **Read** lets people open the automation, see its schedule and read the chats its runs created. To list the automations shared directly with you, open **Filter** in the Automations list header and pick **Shared with me** under **Owner**.
 - **Write** adds running it, pausing it and changing its name and schedule.
-- Only the creator changes the instructions, model, destination and webhook, because runs always use the creator's account. The creator and admins can share and delete.
+- Only the creator changes the action, model, destination and webhook, because runs always use the creator's account. The creator and admins can share and delete.
 
 Automations that sit in a shared folder follow the folder's access (see [Folders](#folders)).
 
@@ -223,13 +243,13 @@ With **Destination** set to **Channel**, a run posts into a [channel](/features/
 - Saving needs write access to a standard channel or membership in a group channel. Users who are not admins also need the **Channels** permission.
 - Each run posts the instructions into the channel as a message from you. The model's reply goes into a thread under that message, or into the channel as its own message when **Reply in thread** is off. With **Start each run in new thread** off, the instructions and the reply are both posted into the automation's one ongoing thread.
 - With **Start each run in new thread** on, the model receives only the instructions. With it off, the model also receives the earlier messages of that thread, including replies other people posted there. It never receives messages from the rest of the channel.
-- Clicking a run in **Activity** opens the channel.
+- Clicking a run in **Run history** opens the channel.
 - Agent automations need a chat destination. Saving one with **Channel** is refused with `Agent automations require a chat destination.`, or with `This machine requires a chat destination.` when the machine comes from a template. That second message also refuses a template machine limited to chats.
 - A run fails with `Channel not found` when channels are turned off for the instance, and with `Owner no longer permitted to use channels` when its creator has lost the **Channels** permission.
 
 ## Scheduling
 
-Supported schedule modes:
+An automation can have several schedules, for example one for weekdays and one for the weekend. Add them with the **+** button next to **Schedule** in the editor. It runs whenever any of them is due. Each schedule uses one of these modes.
 
 - **Once**
 - **Hourly**
@@ -246,14 +266,14 @@ Custom schedules accept standard RRULE syntax. Invalid or exhausted rules are re
 
 To run twice a day, choose **Schedule > Custom** and enter `RRULE:FREQ=DAILY;BYHOUR=8,16;BYMINUTE=0` for 08:00 and 16:00 in your schedule timezone.
 
-In Open WebUI 0.13.4, reopening this schedule can show **Daily** with only the first time. Saving an edit to another field while leaving **Schedule** untouched keeps the stored rule. If you change the time in **Daily**, saving replaces the rule with a single daily time. To change the times in a multi-time rule, select **Custom** and re-enter the complete rule before clicking **Save**.
+Reopening this schedule can show **Daily** with only the first time. Saving an edit to another field while leaving **Schedule** untouched keeps the stored rule. If you change the time in **Daily**, saving replaces the rule with a single daily time. To change the times in a multi-time rule, select **Custom** and re-enter the complete rule before clicking **Save**.
 
 A few rules about how a custom rule is read:
 
 - **Sub-daily rules snap to the clock.** A `SECONDLY`, `MINUTELY` or `HOURLY` rule with no `DTSTART` is anchored to the clock, so every 5 minutes means `:00`, `:05`, `:10` rather than five minutes after you happened to save it.
 - **A `DTSTART` is honored where it is still meaningful.** Give the rule a start time and the schedule counts from there, keeping any phase you intended. If that start lies so far in the past that following it literally would mean walking through more than 100,000 occurrences to reach now, the rule falls back to clock alignment instead of stalling.
 - **`INTERVAL` must be a positive whole number.** Zero or a negative value is rejected rather than quietly treated as one.
-- **One rule per schedule.** Multiple `RRULE` lines are rejected, and `EXRULE` is not supported at all; build the exclusion into the rule itself.
+- **One rule per schedule.** Multiple `RRULE` lines are rejected, and `EXRULE` is not supported at all. Build the exclusion into the rule itself.
 - Property names are read case-insensitively, so `freq=daily` behaves like `FREQ=DAILY`.
 
 ## Notes
@@ -265,17 +285,13 @@ A few rules about how a custom rule is read:
 
 ## Managing Automations from Chat
 
-When using **Native Function Calling Mode** with a capable model, automations can also be created and managed directly from within a chat conversation using builtin tools. This allows you to say things like *"Schedule a daily summary report at 9am"* and the model will create the automation for you.
+When using **Native Function Calling Mode** with a capable model, automations can also be created and managed directly from within a chat conversation using builtin tools. This allows you to say things like *"Schedule a daily summary report at 9am"* or *"Check my inbox every 15 minutes and tell me when the landlord writes"* and the model will create the automation for you. A request like the first suits a prompt action, and one like the second a code action.
 
 ### Available tools
 
-| Tool | What it does |
-|------|-------------|
-| `create_automation` | Create a new automation with a name, a prompt or [code](#code-automations) action, RRULE schedules, and optionally a folder for its chats and an expiry. Uses the current chat model. |
-| `update_automation` | Update an existing automation's name, prompt, schedule, model, or folder |
-| `list_automations` | List your scheduled automations with status, folder, schedule, and next runs |
-| `toggle_automation` | Pause or resume a scheduled automation |
-| `delete_automation` | Delete a scheduled automation and all its run history |
+Five tools cover the lifecycle: `create_automation`, `update_automation`, `list_automations`, `toggle_automation` and `delete_automation`. Creating one uses the current chat model and machine, and a code action runs once right away as a preview, so nothing is saved if that first run fails. Inside a run of an automation, `update_automation` updates that automation. The [Builtin Tools reference](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) lists every tool with its parameters.
+
+A code action created from a chat may call the tools that are available in that chat. See [Code actions](#code-actions) for what the program can do.
 
 ### Requirements
 
@@ -289,7 +305,6 @@ For chat-based automation tools to be available:
 
 The folder argument these tools accept is a folder ID, and it is checked against the folders you own: a folder that is not yours, or no longer exists, comes back as an error instead of being applied.
 
-- On `update_automation`, omitting the argument or passing a blank string keeps the automation's current folder. Passing `null` clears it. The same applies to `model_id`: a blank value is ignored rather than wiping the automation's model.
+- On `update_automation`, omitting the argument or passing a blank string keeps the automation's current folder. Passing `null` clears it. The automation keeps its current model, and its machine when it has one.
 - On `list_automations`, omitting the argument or passing a blank string lists across all folders.
 
-See the [Builtin Tools reference](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) for full details on all builtin tools.
