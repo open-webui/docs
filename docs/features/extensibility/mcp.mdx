@@ -85,6 +85,8 @@ Browser-based, multi-user deployments increase the surface area (CORS/CSRF, per-
 *   **OAuth 2.1**: Uses Dynamic Client Registration (DCR). Best when your MCP server supports registering OAuth clients automatically.
 *   **OAuth 2.1 (Static)**: Uses a pre-created client ID/client secret. Best when your provider does not support DCR, or when your security team requires manually managed credentials.
 
+With **None**, **Bearer**, **Session** or **OAuth**, **Verify Connection** connects with that auth and lists the server's tools. Some servers list their tools to anyone and ask for credentials only when a tool runs. On those servers the check passes even with a wrong credential, so call a read-only tool in a chat to confirm it works.
+
 :::info OAuth Resource Parameter
 With **OAuth 2.1** or **OAuth 2.1 (Static)**, an **OAuth Resource Parameter** setting appears. It controls whether Open WebUI sends the OAuth `resource` parameter ([RFC 8707 resource indicators](https://datatracker.ietf.org/doc/html/rfc8707)) on the authorization and token requests:
 
