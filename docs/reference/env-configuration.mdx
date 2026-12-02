@@ -1736,7 +1736,7 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `str` (`bm25`, `embeddings`, `decisions` or `structured_outputs`)
 - Default: `bm25`
-- Description: How [Tool Search](/features/extensibility/plugin/tools#tool-search) matches a search to deferred tools. `bm25` ranks by keywords, `embeddings` uses the Documents embedding model and `decisions` asks a [Decisions API](/features/extensibility/plugin/tools#search-engines) service and `structured_outputs` asks the connected model chosen in [`TOOL_SEARCH_STRUCTURED_OUTPUTS_MODEL`](#tool_search_structured_outputs_model). Only the selected engine runs. Can also be set in **Settings > Features** (admin section) (**Search engine**).
+- Description: How [Tool Search](/features/extensibility/plugin/tools#tool-search) matches a search to deferred tools. `bm25` ranks by keywords, `embeddings` uses the Documents embedding model and `decisions` asks the [Decisions API](/features/extensibility/plugin/tools#search-engines) and `structured_outputs` asks the connected model chosen in [`TOOL_SEARCH_STRUCTURED_OUTPUTS_MODEL`](#tool_search_structured_outputs_model). Only the selected engine runs. Can also be set in **Settings > Features** (admin section) (**Search engine**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.engine`.
 
 #### `TOOL_SEARCH_DECISIONS_API_BASE_URL`

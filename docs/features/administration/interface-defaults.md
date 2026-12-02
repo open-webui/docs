@@ -26,7 +26,7 @@ These settings decide the starting values of the options users see. To change th
 2. Otherwise your instance default is used.
 3. If you have set no default for it, the built-in value is used.
 
-An on/off option someone has never touched shows a small **Default** label beside its switch in **Settings > Preferences**. The options that are not switches carry no label, but they inherit the same way.
+When you set a default for an on/off option, everyone who has never touched it sees a small **Default** label beside its switch in **Settings > Preferences**. The options that are not switches carry no label, but they inherit the same way.
 
 Untouched options keep tracking your default, so changing a default later moves everyone who has not overridden that option. Saving **Preferences** keeps them inherited, **Font Family** and the **Image Compression** size included.
 

@@ -694,7 +694,7 @@ For detailed information on all available variables, see the [Environment Config
 | `AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER` | [DNS Resolver](/reference/env-configuration#aiohttp_client_async_dns_resolver) |
 | `RAG_EMBEDDING_ENGINE` | [Embedding Engine](/reference/env-configuration#rag_embedding_engine) |
 | `CONTENT_EXTRACTION_ENGINE` | [Content Extraction Engine](/reference/env-configuration#content_extraction_engine) |
-| `AUDIO_STT_ENGINE` | [STT Engine](/reference/env-configuration#audio_stt_engine) |
+| `AUDIO_STT_ENGINE` | [Speech-to-Text Engine](/reference/env-configuration#audio_stt_engine) |
 | `BYPASS_PYDUB_PREPROCESSING` | [Bypass pydub audio preprocessing](/reference/env-configuration#bypass_pydub_preprocessing) |
 | `RAG_RERANKING_ENGINE` | [Reranking Engine](/reference/env-configuration#rag_reranking_engine) |
 | `RAG_EMBEDDING_BUFFER_SIZE` | [Embedding Buffer Size](/reference/env-configuration#rag_embedding_buffer_size) |

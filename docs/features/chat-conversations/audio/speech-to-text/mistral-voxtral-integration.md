@@ -107,7 +107,7 @@ If you see "Mistral API key is required":
 ### Transcription Not Working
 
 1. Check container logs: `docker logs open-webui -f`
-2. Verify the STT Engine is set to `MistralAI`
+2. Verify the Speech-to-Text Engine is set to `MistralAI`
 3. Try the standard transcription method (disable chat completions)
 4. If the error is `Failed to parse Mistral response: Empty transcript in response`, the reply had no text. With **Use Chat Completions API** on, try another **STT Model** or turn the toggle off
 
