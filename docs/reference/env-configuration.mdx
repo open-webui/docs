@@ -561,6 +561,13 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 - Description: Maximum number of automation runs executing at once. Runs beyond the limit wait for a free slot. Empty means no limit. Applies to every run, admin automations included. Counted per worker process, so the effective ceiling is this value multiplied by the number of workers or replicas. A changed value takes effect after a restart.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
+#### `AUTOMATION_CODE_TIMEOUT`
+
+- Type: `int`
+- Default: `30`
+- Description: Seconds a [code automation](/features/chat-conversations/chat-features/automations#code-automations) may run each time, not counting time spent waiting on tools. A scheduled run also stops before its next run is due. Can also be set with **Automation Code Timeout** in **Admin Settings > General**.
+- Persistence: This environment variable is a `ConfigVar` variable.
+
 #### `ENABLE_AUTOMATION_WEBHOOKS`
 
 - Type: `bool`
