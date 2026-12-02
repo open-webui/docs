@@ -5,7 +5,7 @@ title: "Automations"
 
 # Automations
 
-Automations let you schedule prompts to run automatically at recurring times. By default each run creates a chat and executes through the normal chat completion pipeline, so model defaults, tools, filters, and other pipeline behavior still apply.
+Automations let you schedule prompts to run automatically at recurring times, or run a small [Python program](#code-automations) that checks something without calling a model and only sends a prompt when it finds something. By default each run creates a chat and executes through the normal chat completion pipeline, so model defaults, tools, filters, and other pipeline behavior still apply.
 
 Runs use [memory](/features/chat-conversations/memory) the same way your chats do. When memory is on for you, a run gets the memory tools and, with **Memory System Context** on, your stored memories in its context, under the same model, permission and admin settings as a chat. Whether memory is on follows your **Memory** switch in **Settings > Personalization**; if you never set it, the [default interface settings](/features/administration/interface-defaults) decide, and without those, whether Memories is enabled for the instance.
 
@@ -67,7 +67,7 @@ Administrators can set global limits on automation usage for non-admin users. Th
 2. Click **New Automation**
 3. Set:
    - **Title**
-   - **Instructions** (prompt)
+   - **Instructions** (a prompt for the model), or switch to **Code** for a [code automation](#code-automations)
    - **Model**
    - **Schedule**, or **None** for an automation that runs only when you click **Run now** or call its [webhook](#webhooks)
 4. (Optional) Choose a **Folder** for the chats the automation creates. The picker lists your own folders; to post into a shared folder, create the automation from that folder's page instead (see [Folders](#folders))
@@ -101,15 +101,53 @@ Machines, including the limits for channel automations, are described in [Creati
 
 With a machine picked, the **Model** list also offers the agents that machine reports, named `<agent>/<model>`. Changing the machine or folder reloads the list, and **Create** and **Save** wait for it. An agent automation needs a machine before you can save it. Its results always go to a chat. Before each run Open WebUI checks that the machine and the agent are still available and the run fails if either is gone.
 
+## Code Automations
+
+Every automation has two parts. **Triggers** decide when it runs: a schedule, a [webhook](#webhooks) or **Run now**. The **Action** decides what happens on each run, and it is either a **Prompt** or **Code**.
+
+A **Prompt** action asks the model on every run. That costs a model call even when there is nothing new. A **Code** action runs a short Python program instead. The program checks what you care about (a web page, your inbox, a command on a machine) and only hands a prompt to the model when it finds something. A check every 10 minutes that finds nothing most of the time then costs no model calls at all.
+
+Pick **Code** in the **Instructions** / **Code** switch when you create the automation, or set **Action** to **Code** in the editor. The **Code** box under it holds the program, and **Edit** opens it in a larger editor. **Model**, **Destination** and **Machine** stay the same as for a prompt and are used when the program sends one.
+
+This program watches a page and asks the model to summarize it whenever it changes:
+
+```python
+page = await call_tool("builtin.fetch_url", {"url": "https://example.com/status"})
+if page == state:
+    return None
+return {"state": page, "prompt": "The status page changed. Summarize what is new:\n\n" + page}
+```
+
+**What the program gets.** `state` is what the program saved on its last run (empty on the first run, and again after you change the code). `now` is the current time in your timezone. `trigger["type"]` says what started the run: `schedule`, `webhook` or `manual`. On a webhook run, `event` holds the values the call sent.
+
+**What the program returns.** A dictionary with any of these keys, or nothing:
+
+| Key | Effect |
+|-----|--------|
+| `state` | Saved for the next run. Leave it out to keep the saved state |
+| `prompt` | Sent to the model, and the reply goes to the destination like a normal run |
+| `next_run_at` | Moves the next run once, for example `"20m"`, `"in 2 hours"` or a time like `2026-05-01T09:00:00+02:00` |
+| `done` | `True` pauses the automation |
+
+Returning nothing keeps the state and sends no prompt.
+
+**Calling tools.** The program runs in a sandbox with a small part of the Python standard library, such as `json`, `re` and `random`. Modules that talk to the network or disk, such as `smtplib`, and installed packages are not available. The program reaches the outside world only through `call_tool("<id>.<name>", {...})`, so to send an email, call an email tool or MCP server. The ID is a tool from **Workspace > Tools** or an MCP server you can use, `machine` for the tools of the machine picked in **Machine**, and `builtin.fetch_url` reads a web page. Write the tool name as plain text in the call. Saving checks every call and refuses code that names a tool you cannot use. **Runtime** in the editor lists the tools the automation may call and the saved **State**.
+
+**Run history.** A run that sent no prompt shows as **Checked**. Click it to see what the program printed and returned. A run that sent a prompt shows as **Ran** and opens its chat. A program that fails shows as **Failed** with the error.
+
+A run may take at most 30 seconds, not counting time spent waiting on tools, and must finish before its next scheduled run. Admins change the limit with **Automation Code Timeout** in **Admin Settings > General** or [`AUTOMATION_CODE_TIMEOUT`](/reference/env-configuration#automation_code_timeout).
+
+The assistant can also write code automations for you from a chat (see [Managing Automations from Chat](#managing-automations-from-chat)). It can only call tools that chat has, and it runs the program once right away to check it works and set the first state.
+
 ## Edit and Manage
 
 From the Automations list, click an automation to open its dedicated editor page.
 
-The page is the editor. Name and instructions sit at the top, followed by a **Properties** list with **Status**, **Schedule**, **Model**, **Destination**, **Machine** and **Next run**. Click any value to change it in place. A **Save** button appears in the header as soon as something differs from the saved automation. The **Status** switch pauses or resumes the automation straight away without **Save**.
+The page is the editor. Its **Overview** tab lists **Triggers** (add or remove schedules and the webhook), **Expires** (a time after which it never runs), the **Action** with its prompt or code, then **Properties** (**Status**, **Model**, **Destination**, **Machine**) and **Runtime** (next and last run). Click any value to change it in place. A **Save** button appears in the header as soon as something differs from the saved automation. The **Status** switch pauses or resumes the automation straight away without **Save**.
 
 The header also has **Run now**, **Copy link** and a **More** menu with **Duplicate** and **Delete**. **Duplicate** opens the new-automation form pre-filled with the same settings and "(Copy)" added to the name. Nothing is saved until you click **Create**.
 
-Below the properties, **Activity** lists the runs, newest first, each marked **Ran** or **Failed** with its time. Click a run to open its chat. **Show more** at the end of the list loads earlier runs, and the **Sort** button switches between **Newest first** and **Oldest first**. The list ends with an **Automation created** entry that shows when the automation was made. With **Oldest first**, that entry comes first.
+The **Run history** tab lists the runs, newest first, each marked **Ran**, **Checked** (a [code](#code-automations) run that sent no prompt) or **Failed** with its time. Click a run to open its chat. **Show more** at the end of the list loads earlier runs, and the **Sort** button switches between **Newest first** and **Oldest first**. The list ends with an **Automation created** entry that shows when the automation was made. With **Oldest first**, that entry comes first.
 
 The **Destination** menu has a **Start each run in new chat** switch (**Start each run in new thread** for a channel), on by default. Switch it off and every run continues one ongoing chat or channel thread, so each run sees the earlier runs.
 
@@ -233,7 +271,7 @@ When using **Native Function Calling Mode** with a capable model, automations ca
 
 | Tool | What it does |
 |------|-------------|
-| `create_automation` | Create a new scheduled automation with a name, prompt, and RRULE schedule, and optionally a folder for its chats. Uses the current chat model. |
+| `create_automation` | Create a new automation with a name, a prompt or [code](#code-automations) action, RRULE schedules, and optionally a folder for its chats and an expiry. Uses the current chat model. |
 | `update_automation` | Update an existing automation's name, prompt, schedule, model, or folder |
 | `list_automations` | List your scheduled automations with status, folder, schedule, and next runs |
 | `toggle_automation` | Pause or resume a scheduled automation |
