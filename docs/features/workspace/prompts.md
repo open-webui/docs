@@ -97,12 +97,12 @@ Automatically replaced with their value at runtime:
 | `{{USER_NAME}}` | Your display name |
 | `{{USER_EMAIL}}` | Your email address |
 | `{{USER_ROLE}}` | Your role, such as `admin` or `user` |
-| `{{USER_BIO}}` | Bio from Settings > Account > User Profile (unreplaced if not set) |
-| `{{USER_GENDER}}` | Gender from Settings > Account > User Profile (unreplaced if not set) |
-| `{{USER_BIRTH_DATE}}` | Birth date from Settings > Account > User Profile (unreplaced if not set) |
+| `{{USER_BIO}}` | Bio from Settings > Profile (unreplaced if not set) |
+| `{{USER_GENDER}}` | Gender from Settings > Profile (unreplaced if not set) |
+| `{{USER_BIRTH_DATE}}` | Birth date from Settings > Profile (unreplaced if not set) |
 | `{{USER_AGE}}` | Age calculated from birth date (unreplaced if not set) |
 | `{{USER_LANGUAGE}}` | Your selected language |
-| `{{USER_LOCATION}}` | Your location. The browser asks for geolocation permission directly, which needs HTTPS or `localhost`. When the browser blocks the request, you deny it, or no position arrives within 10 seconds, Open WebUI shows `Location access not allowed` and inserts `LOCATION_UNKNOWN`. The Interface toggle only controls the location sent with chat requests |
+| `{{USER_LOCATION}}` | Your location. The browser asks for geolocation permission directly, which needs HTTPS or `localhost`. When the browser blocks the request, you deny it, or no position arrives within 10 seconds, Open WebUI shows `Location access not allowed` and inserts `LOCATION_UNKNOWN`. The **Allow User Location** toggle in **Settings > Preferences** only controls the location sent with chat requests |
 | `{{USER_GROUPS}}` | Comma-separated list of the groups the user belongs to, including groups inherited through parent groups (empty if none). Resolved from the database only when the placeholder is present, and only in model system prompts and task templates. In a prompt inserted with `/` it stays literal. |
 
 ### Custom input variables

@@ -13,11 +13,11 @@ Automations do a task for you in the background. Every automation has **triggers
 
 Runs use [memory](/features/chat-conversations/memory) the same way your chats do. When memory is on for you, a run gets the memory tools and, with **Memory System Context** on, your stored memories in its context, under the same model, permission and admin settings as a chat. Whether memory is on follows your **Memory** switch in **Settings > Personalization**; if you never set it, the [default interface settings](/features/administration/interface-defaults) decide, and without those, whether Memories is enabled for the instance.
 
-Automations can be enabled or disabled globally by an administrator via the [`ENABLE_AUTOMATIONS`](/reference/env-configuration#enable_automations) environment variable or the **Settings > General** (admin section) toggle. When disabled, the automation worker stops processing, API endpoints return `403`, and the sidebar entry is hidden.
+Automations can be enabled or disabled globally by an administrator via the [`ENABLE_AUTOMATIONS`](/reference/env-configuration#enable_automations) environment variable or the **Settings > Features** (admin section) toggle. When disabled, the automation worker stops processing, API endpoints return `403`, and the sidebar entry is hidden.
 
 ## What You Can Automate
 
-- Run a prompt on one or more schedules (hourly, daily, weekly, monthly, custom RRULE)
+- Run a prompt on one or more [schedules](#scheduling), such as every few hours, every weekday morning or once on a set date
 - Run a [code action](#code-actions) that watches something and only calls the model when it finds news
 - Start a run from another service with a [webhook](#webhooks) URL, optionally passing it text
 - [Share](#sharing) an automation with users and groups so they can follow its runs
@@ -69,20 +69,19 @@ Administrators can set global limits on automation usage for non-admin users. Th
 ## Create an Automation
 
 1. Open **User Menu > Automations**
-2. Click **New Automation**
-3. Set:
-   - **Title**
-   - **Instructions** (prompt), or switch to **Code** for a [code action](#code-actions)
-   - **Model**
-   - **Schedule**, or **None** for an automation that runs only when you click **Run now** or call its [webhook](#webhooks)
-4. (Optional) Choose a **Folder** for the chats the automation creates. The picker lists your own folders; to post into a shared folder, create the automation from that folder's page instead (see [Folders](#folders))
-5. Click **Create**
+2. Click **+** (**New automation**)
+3. Enter a name at the top, then set:
+   - **Triggers**, one or more. A new automation starts with one daily schedule. Click **Add trigger** for more, or the **x** on a trigger to remove it. With no trigger the automation runs only when you click **Run now**. See [Scheduling](#scheduling) and [Webhooks](#webhooks).
+   - **Expires** (optional), a date and time after which the triggers stop starting runs
+   - **Action**, **Prompt** with your instructions, or **Code** for a [code action](#code-actions)
+   - **Model**, **Destination** and **Machine** under **Properties**. **Destination** is **New chat**, a **Folder** or a **Channel**. The folder picker lists your own folders. To post into a shared folder, create the automation from that folder's page instead (see [Folders](#folders)).
+4. Click **Create**
 
-After creation, Open WebUI opens the dedicated automation editor page at `/automations/{id}`.
+After you create an automation from the Automations list, Open WebUI opens its editor page.
 
 ### Model settings used by a run
 
-For a model backed by an Ollama or OpenAI-compatible connection, runs use the model's **System Prompt** and **Advanced Params**. In **Instructions**, enter the task you want the model to perform. The automation editor has no **Model controls** picker. Runs use the model's [default options](/features/workspace/models#model-controls), including when you choose **Run now**.
+For a model backed by an Ollama or OpenAI-compatible connection, runs use the model's **System Prompt** and **Advanced Params**. In **Prompt**, enter the task you want the model to perform. The automation editor has no **Model controls** picker. Runs use the model's [default options](/features/workspace/models#model-controls), including when you choose **Run now**.
 
 When [**Tool Permissions**](/features/extensibility/plugin/tools#tool-approval) is on, a run uses the mode of the chat it continues, else the mode you last picked in a chat, and **Auto** or **Full access** when you never picked one. Nobody is there to answer during a run, so a tool call that waits for approval is refused and the run fails. To let runs use such tools, pick **Full access** in a chat, which also makes it your mode for runs.
 
@@ -90,7 +89,7 @@ A model's **Default Features** can turn on Web Search, Image Generation, or Vide
 
 ### Chat titles
 
-When a run creates a chat, its initial title is the automation's saved **Title**. Prompt variables such as `{{CURRENT_DATE}}` expand in **Instructions**. In **Title**, they appear as literal text.
+When a run creates a chat, its initial title is the automation's name. Prompt variables such as `{{CURRENT_DATE}}` expand in the **Prompt**. In the name, they appear as literal text.
 
 ### Giving a Run a Machine
 
@@ -112,7 +111,7 @@ With a machine picked, the **Model** list also offers the agents that machine re
 
 A code action is a short Python program that runs on every trigger without a model. It suits jobs that mostly find nothing to report, such as watching a mailbox, a status page or a log every few minutes. A prompt action would ask the model every time. A code action asks it only when the program decides to, so quiet runs cost no tokens.
 
-To set one up, open **New Automation**, switch **Instructions** to **Code**, pick a **Model** (it answers the prompts the program sends), add a schedule and write the program. In an existing automation, set **Action** to **Code** in the **Action** section.
+To set one up, click **+** (**New automation**), set **Action** to **Code**, pick a **Model** (it answers the prompts the program sends), add a trigger and write the program. In an existing automation, set **Action** to **Code** in the **Action** section.
 
 Here are the values the program has ready to use.
 
@@ -158,7 +157,7 @@ From the Automations list, click an automation to open its dedicated editor page
 
 The page is the editor and has two tabs, **Overview** and **Run history**. **Overview** groups the settings into sections. Click any value to change it in place.
 
-- **Triggers** holds the schedules, the **Webhook** and **Expires**. Set **Expires** to a date and time after which its schedules and webhook no longer start runs, for example to watch something only until the end of a project. **Run now** still runs it. To run it again, clear **Expires** or move it later and click **Save**. If **Status** shows **Paused**, switch it back on.
+- **Triggers** holds the schedules and the webhook as one list, plus **Expires**. Set **Expires** to a date and time after which its schedules and webhook no longer start runs, for example to watch something only until the end of a project. **Run now** still runs it. To run it again, clear **Expires** or move it later and click **Save**. If **Status** shows **Paused**, switch it back on.
 - **Action** switches between **Prompt** and **Code** and holds the instructions or the program.
 - **Properties** holds **Status**, **Model**, **Destination** and **Machine**.
 - **Runtime** holds the next and last run, and for a code action the **Tools** the program may call and the **State** it keeps between runs.
@@ -214,7 +213,7 @@ A folder's own page works as a home for its automations. Pick **Automations** in
 
 A webhook gives an automation a URL. Calling it starts a run, so a CI job, a monitoring alert or a Git host can trigger an automation without waiting for a schedule. An automation can have schedules, one webhook or both, and one with neither runs only with **Run now**.
 
-To add one, open the automation, set **Webhook** to on and **Save**. The URL appears once saved. **Regenerate** creates a new URL and the old one stops working. Use it when a URL has leaked. Only the creator sees the URL and can regenerate it.
+To add one, open the automation, click **Add trigger**, change its kind to **Webhook** and **Save**. The URL appears once saved. An automation has at most one webhook, and the kind is offered only when an administrator allows webhooks. **Regenerate** creates a new URL and the old one stops working. Use it when a URL has leaked. **Remove trigger** (the **x**) turns the webhook off. Only the creator sees the URL and can regenerate it.
 
 - **Text for the run.** A [code action](#code-actions) reads the same values as its `event`. For a prompt action, put `{{name}}` placeholders in the instructions, for example `Summarize this alert: {{message}}`. A query parameter of the URL or a field of a JSON body with that name fills the placeholder. A `variables` object in the body works too, and bodies from services such as GitHub or Gitea are read as they are. Placeholders can carry defaults and types like in any [prompt](/features/workspace/prompts). A missing required value, a wrong type or a body that is not a JSON object is answered with `400` and no run starts.
 - **Allow GET.** `POST` works by default. Switch **Allow GET** on to also accept `GET`, for services that can only open a link. With it off, a `GET` call is answered with `405`.
@@ -224,7 +223,7 @@ To add one, open the automation, set **Webhook** to on and **Save**. The URL app
 The URL is the credential, so share it only with the service that needs it. The call needs no sign-in, and whoever holds the URL starts a run under the creator's account and decides what text goes into the prompt. Only create webhooks for automations whose instructions are safe to run with untrusted text.
 :::
 
-Admins control webhooks with **Automation Webhooks** in **Admin Settings > General**, or [`ENABLE_AUTOMATION_WEBHOOKS`](/reference/env-configuration#enable_automation_webhooks) (on by default). With it off, existing URLs stop working. Creating a webhook needs admin rights or the **Features > Automations** permission, and a webhook stops working when its creator loses that permission.
+Admins control webhooks with **Automation Webhooks** in **Settings > Features** (admin section), or [`ENABLE_AUTOMATION_WEBHOOKS`](/reference/env-configuration#enable_automation_webhooks) (on by default). With it off, existing URLs stop working. Creating a webhook needs admin rights or the **Features > Automations** permission, and a webhook stops working when its creator loses that permission.
 
 ## Sharing
 
@@ -249,24 +248,19 @@ With **Destination** set to **Channel**, a run posts into a [channel](/features/
 
 ## Scheduling
 
-An automation can have several schedules, for example one for weekdays and one for the weekend. Add them with the **+** button next to **Schedule** in the editor. It runs whenever any of them is due. Each schedule uses one of these modes.
+An automation can have several triggers, for example one schedule for weekdays and one for the weekend. It runs whenever any of them is due. Click **Add trigger**, then click the kind at the start of the trigger to change it.
 
-- **Once**
-- **Hourly**
-- **Daily**
-- **Weekly**
-- **Monthly**
-- **Custom** (`RRULE`)
+- **Schedule** repeats. It reads as a sentence, for example *Starting 2026-01-05 every 1 day on weekdays at 09:00*. Pick the start date, the interval and the unit (hours, days, weeks or months), then the days (all days, weekdays, weekends or single days) and the time. Hours repeat from midnight of the start date and have no time field. Months take a day of the month.
+- **Once** runs on one date and time.
+- **Custom** takes an `RRULE` for anything the other kinds cannot express.
 
-**Daily**, **Weekly** and **Monthly** are scheduled for the minute you pick in your account's stored timezone. Open WebUI reads the timezone from your browser when you sign in or reload the signed-in app. If the server has no valid timezone for the account, it uses its own local timezone.
+Schedules and **Once** run in your account's stored timezone. Open WebUI reads the timezone from your browser when you sign in or reload the signed-in app. If the server has no valid timezone for the account, it uses its own local timezone.
 
 If the schedule looks wrong, check your device's timezone and reload Open WebUI to sync it. Make an edit to the automation and click **Save** to recalculate its next run with the updated timezone.
 
-Custom schedules accept standard RRULE syntax. Invalid or exhausted rules are rejected.
+Custom schedules accept standard RRULE syntax. Invalid or exhausted rules are rejected, and so is an empty **Custom** trigger.
 
-To run twice a day, choose **Schedule > Custom** and enter `RRULE:FREQ=DAILY;BYHOUR=8,16;BYMINUTE=0` for 08:00 and 16:00 in your schedule timezone.
-
-Reopening this schedule can show **Daily** with only the first time. Saving an edit to another field while leaving **Schedule** untouched keeps the stored rule. If you change the time in **Daily**, saving replaces the rule with a single daily time. To change the times in a multi-time rule, select **Custom** and re-enter the complete rule before clicking **Save**.
+To run twice a day, add a **Custom** trigger and enter `RRULE:FREQ=DAILY;BYHOUR=8,16;BYMINUTE=0` for 08:00 and 16:00 in your schedule timezone. A saved rule with several times, an end date or a count other than 1 reopens as **Custom**.
 
 A few rules about how a custom rule is read:
 

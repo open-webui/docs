@@ -87,7 +87,7 @@ This means your team can discuss freely without AI interrupting, and call on exa
 
 #### Where the reply appears
 
-By default a model answering a top-level mention replies **in a thread** under your message, so a long answer does not push the channel's conversation off the screen. An administrator can change this in **Settings > General** (admin section) (**Model Response Mode**, or [`CHANNEL_MODEL_RESPONSE_MODE`](/reference/env-configuration#channel_model_response_mode)): set it to **Channel** and the reply is posted into the timeline instead, where the team reads it without opening a thread. Mentioning a model from inside a thread always answers in that thread either way.
+By default a model answering a top-level mention replies **in a thread** under your message, so a long answer does not push the channel's conversation off the screen. An administrator can change this in **Settings > Features** (admin section) (**Model Response Mode**, or [`CHANNEL_MODEL_RESPONSE_MODE`](/reference/env-configuration#channel_model_response_mode)). Set it to **Channel** and the reply is posted into the timeline instead, where the team reads it without opening a thread. Mentioning a model from inside a thread always answers in that thread either way.
 
 #### What the model reads
 
@@ -115,7 +115,7 @@ Use `@username` to notify teammates. The suggestion list puts the channel's own 
 
 You can also type a mention out in full without picking from the list. When you paste or send, `@name` becomes a real mention if it matches the name of exactly one person, model or app, or a model's ID such as `@gpt-5.6`. `#name` becomes a channel link if it matches exactly one channel. Two matches with the same name need a pick from the list. Mentions pasted from another message keep pointing at the same person.
 
-Point at someone's profile picture next to their messages or in the channel's member list, or at an `@mention` of them, to open their profile card. It shows their name, online state, status, bio, groups, local time and when they were last active. Local time follows the time zone of the browser they last used Open WebUI in. Click the picture, the name above a message or the `@mention` to open their full profile, with their banner and a **Message** button. Every signed-in user can open any other user's card and profile, and the same details, plus email address and role, are available to them through the API. Add your own banner in **Settings > Account** with **Add banner**, as a PNG, JPEG, WebP or GIF image of up to 5 MiB.
+Point at someone's profile picture next to their messages or in the channel's member list, or at an `@mention` of them, to open their profile card. It shows their name, online state, status, bio, groups, local time and when they were last active. Local time follows the time zone of the browser they last used Open WebUI in. Click the picture, the name above a message or the `@mention` to open their full profile, with their banner and a **Message** button. Every signed-in user can open any other user's card and profile, and the same details, plus email address and role, are available to them through the API. Add your own banner in **Settings > Profile** with **Add banner**, as a PNG, JPEG, WebP or GIF image of up to 5 MiB.
 
 ### Message interactions
 
@@ -143,7 +143,7 @@ Membership is measured against the accounts that still exist. When someone's acc
 
 ### Encrypted chats
 
-In a direct message or a private group channel, members with the **Encrypted Channels** permission can start a temporary [encrypted chat](/features/channels/encrypted-chats) from the conversation's **...** menu with **Encrypted Chat**. Messages are end-to-end encrypted in the browser and never stored on the server. An administrator turns this on in **Settings > General** (admin section) (**Encrypted channels**) and grants the permission, which is off by default.
+In a direct message or a private group channel, members with the **Encrypted Channels** permission can start a temporary [encrypted chat](/features/channels/encrypted-chats) from the conversation's **...** menu with **Encrypted Chat**. Messages are end-to-end encrypted in the browser and never stored on the server. An administrator turns this on in **Settings > Features** (admin section) (**Encrypted channels**) and grants the permission, which is off by default.
 
 ---
 
@@ -173,7 +173,7 @@ If you want a one-click path from a chat message into a channel, the community *
 Channels must be enabled by an administrator before use.
 :::
 
-1. Navigate to **Settings > General** (admin section)
+1. Navigate to **Settings > Features** (admin section)
 2. Toggle **Channels** on and save
 3. Channels appear in the sidebar. Click **(+)** to create your first one
 

@@ -83,11 +83,11 @@ User webhooks are disabled by default. Administrators can enable this feature fo
 This can be done in two ways:
 
 1.  **Directly in the Admin Panel:**
-    - Go to **Settings > General > Features** (admin section).
+    - Go to **Settings > Features > Notifications** (admin section).
     - Toggle the switch for **"User Webhooks"**.
 
 2.  **Using Environment Variables:**
-    - The feature is off by default. `ENABLE_USER_WEBHOOKS` defaults to `False`, and so does the **User Webhooks** permission, so to offer it set `ENABLE_USER_WEBHOOKS=True` (or the toggle) and grant the permission. Setting it to `False` turns it back off and hides the setting from user profiles.
+    - The feature is off by default. `ENABLE_USER_WEBHOOKS` defaults to `False`, and so does the **User Webhooks** permission, so to offer it set `ENABLE_USER_WEBHOOKS=True` (or the toggle) and grant the permission. Setting it to `False` turns it back off and hides the notification targets in **Settings > Notifications**.
 
 Users also need the `features.webhooks` permission ([`USER_PERMISSIONS_FEATURES_USER_WEBHOOKS`](/reference/env-configuration#user_permissions_features_user_webhooks)); admins always have it.
 
@@ -97,10 +97,6 @@ Users also need the `features.webhooks` permission ([`USER_PERMISSIONS_FEATURES_
 2.  Navigate to **Settings > Notifications**.
 3.  Add a target with your webhook URL, and pick the events it should receive.
 4.  Use **Send Test** to confirm it works.
-
-:::info Upgrading from the old Notification Webhook field
-The single **Notification Webhook** field under **Settings > Account** has been replaced by targets. An existing URL is migrated automatically into a target subscribed to all events, so notifications keep arriving without any action.
-:::
 
 ## 3. Channel Webhooks: External Message Integration
 
@@ -240,8 +236,3 @@ If you're not receiving webhook notifications, here are a few things to check:
 -   **Firewall/Proxy:** Make sure your network or firewall is not blocking outgoing requests from the Open WebUI server.
 -   **Open WebUI Logs:** Check the Open WebUI server logs for any error messages related to webhook failures.
 
-:::note
-
-The webhook features in Open WebUI are continuously being improved. Stay tuned for more event types and customization options in future updates.
-
-:::

@@ -113,7 +113,7 @@ services:
 To use Kokoro-FastAPI with Open WebUI, follow these steps:
 
 - Go to `Settings` -> `Audio` (admin section)
-- Set your TTS Settings to match the following:
+- Set your **Text-to-Speech** settings to match the following:
 - - Text-to-Speech Engine: OpenAI
   - API Base URL: `http://localhost:8880/v1` # you may need to use `host.docker.internal` instead of `localhost`
   - API Key: `not-needed`

@@ -184,7 +184,7 @@ After the admin account is created, sign-up is automatically disabled for securi
 
 - Type: `bool`
 - Default: `True`
-- Description: Controls visibility of the password change UI in **Settings > Account**. When set to `False`, users do not see the password update form, which is useful for SSO-focused deployments where password changes should not be presented in the UI.
+- Description: Controls visibility of the password change UI in **Settings > Profile**. When set to `False`, users do not see the password update form, which is useful for SSO-focused deployments where password changes should not be presented in the UI.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `PASSWORD_HASH_ALGORITHM`
@@ -218,7 +218,7 @@ is also being used and set to `True`. **Never disable this if OAUTH/SSO is not b
 
 - Type: `str`
 - Default: Empty string, which lets the browser's language pick the locale, with `en-US` as the fallback when no translation matches
-- Description: Sets the language a browser starts in on its first visit, overriding the browser's own language. A `?lang=` URL parameter and a language picked under **Settings > General > Language** take precedence over it. The first visit saves the language in that browser, so changing this value later only affects browsers that have not opened Open WebUI yet. Dates and times are written in the format of the interface language.
+- Description: Sets the language a browser starts in on its first visit, overriding the browser's own language. A `?lang=` URL parameter and a language picked under **Settings > Preferences > Theme & Language** take precedence over it. The first visit saves the language in that browser, so changing this value later only affects browsers that have not opened Open WebUI yet. Dates and times are written in the format of the interface language.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `DEFAULT_MODELS`
@@ -282,7 +282,7 @@ is also being used and set to `True`. **Never disable this if OAUTH/SSO is not b
 
 - Type: `dict` (JSON object)
 - Default: `{}`
-- Description: Sets instance-wide starting values for the personal options in **Settings > Interface**, so every account opens on your preferences instead of the built-in ones, for example `{"chatBubble": false, "widescreenMode": true, "chatHoverPreview": false}`. A user's own choice always wins. An option nobody has touched keeps following the default, so changing it later moves everyone who has not overridden it. The defaults also reach personal settings written outside the **Interface** page, such as `system` and `params`, which the admin editor does not offer. Configurable via **Settings > General > UI > Default Interface Settings** (admin section). See [Default Interface Settings](/features/administration/interface-defaults) for the full list of keys, their labels and their built-in values.
+- Description: Sets instance-wide starting values for the personal options in **Settings > Preferences**, so every account starts with your values, for example `{"chatBubble": false, "widescreenMode": true, "chatHoverPreview": false}`. A user's own choice always wins. An option nobody has touched keeps following the default, so changing it later moves everyone who has not overridden it. The defaults also reach personal settings written outside the **Preferences** page, such as `system` and `params`, which the admin editor does not offer. Configurable via **Settings > Interface > Customization > Default Interface Settings** (admin section). See [Default Interface Settings](/features/administration/interface-defaults) for the full list of keys, their labels and their built-in values.
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `ui.default_interface_settings`.
 
 :::info
@@ -298,7 +298,7 @@ is also being used and set to `True`. **Never disable this if OAUTH/SSO is not b
 
 - Type: `dict` (JSON object)
 - Default: `{}` (every control shown)
-- Description: Hides controls from non-admin users. Set a control ID to `false` to hide it, for example `{"chat.fork": false, "models.pin": false, "settings.usage": false}`. Admins always see every control. Hiding only removes the control from view; the feature behind it keeps working. Also configurable as **Visible controls** in **Settings > Interface** (admin section), under **Visibility**.
+- Description: Hides controls from non-admin users. Set a control ID to `false` to hide it, for example `{"chat.fork": false, "models.pin": false, "settings.usage": false}`. Admins always see every control. Hiding only removes the control from view. The feature behind it keeps working. Also configurable as **Visible controls** in **Settings > Interface** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `ui.visibility`.
 
 :::info
@@ -379,19 +379,19 @@ is also being used and set to `True`. **Never disable this if OAUTH/SSO is not b
 | `settings.usage` | Usage | The **Usage** tab in **Settings** |
 | `settings.speech_to_text_engine` | Speech-to-Text Engine | **Speech-to-Text Engine** in **Settings > Audio** |
 | `settings.text_to_speech_engine` | Text-to-Speech Engine | **Text-to-Speech Engine** in **Settings > Audio** |
-| `settings.user_location` | Allow User Location | **Allow User Location** in **Settings > Interface** |
-| `settings.chat_bubble` | Chat Bubble UI | **Chat Bubble UI** in **Settings > Interface** |
-| `settings.widescreen` | Widescreen Mode | **Widescreen Mode** in **Settings > Interface** |
-| `settings.floating_action_buttons` | Floating Quick Actions | **Floating Quick Actions** in **Settings > Interface** |
-| `settings.rich_text_input` | Rich Text Input for Chat | **Rich Text Input for Chat** in **Settings > Interface** |
-| `settings.large_text_as_file` | Paste Large Text as File | **Paste Large Text as File** in **Settings > Interface** |
-| `settings.detect_artifacts` | Detect Artifacts Automatically | **Detect Artifacts Automatically** in **Settings > Interface** |
-| `settings.iframe_sandbox_allow_scripts` | iframe Sandbox Allow Scripts | **iframe Sandbox Allow Scripts** in **Settings > Interface** |
-| `settings.iframe_sandbox_allow_same_origin` | iframe Sandbox Allow Same Origin | **iframe Sandbox Allow Same Origin** in **Settings > Interface** |
-| `settings.iframe_sandbox_allow_forms` | iframe Sandbox Allow Forms | **iframe Sandbox Allow Forms** in **Settings > Interface** |
-| `settings.iframe_sandbox_allow_downloads` | iframe Sandbox Allow Downloads | **iframe Sandbox Allow Downloads** in **Settings > Interface** |
+| `settings.user_location` | Allow User Location | **Allow User Location** in **Settings > Preferences** |
+| `settings.chat_bubble` | Chat Bubble UI | **Chat Bubble UI** in **Settings > Preferences** |
+| `settings.widescreen` | Widescreen Mode | **Widescreen Mode** in **Settings > Preferences** |
+| `settings.floating_action_buttons` | Floating Quick Actions | **Floating Quick Actions** in **Settings > Preferences** |
+| `settings.rich_text_input` | Rich Text Input for Chat | **Rich Text Input for Chat** in **Settings > Preferences** |
+| `settings.large_text_as_file` | Paste Large Text as File | **Paste Large Text as File** in **Settings > Preferences** |
+| `settings.detect_artifacts` | Detect Artifacts Automatically | **Detect Artifacts Automatically** in **Settings > Preferences** |
+| `settings.iframe_sandbox_allow_scripts` | iframe Sandbox Allow Scripts | **iframe Sandbox Allow Scripts** in **Settings > Preferences** |
+| `settings.iframe_sandbox_allow_same_origin` | iframe Sandbox Allow Same Origin | **iframe Sandbox Allow Same Origin** in **Settings > Preferences** |
+| `settings.iframe_sandbox_allow_forms` | iframe Sandbox Allow Forms | **iframe Sandbox Allow Forms** in **Settings > Preferences** |
+| `settings.iframe_sandbox_allow_downloads` | iframe Sandbox Allow Downloads | **iframe Sandbox Allow Downloads** in **Settings > Preferences** |
 
-The `chat.selected_*` indicators show only while the user has **Show Input Selections** on in **Settings > Interface**.
+The `chat.selected_*` indicators show only while the user has **Show Input Selections** on in **Settings > Preferences**.
 
 #### `DEFAULT_USER_ROLE`
 
@@ -445,21 +445,21 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables or disables channel support. While it is off, the **Compress Images in Channels** setting in **Settings > Interface** is hidden.
+- Description: Enables or disables channel support. While it is off, the **Compress Images in Channels** setting in **Settings > Preferences** is hidden.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_ENCRYPTED_CHANNELS`
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables temporary end-to-end [encrypted chats](/features/channels/encrypted-chats) in direct messages and private group channels. Messages are encrypted in the browser, and the server only relays them without storing them. Needs [`ENABLE_CHANNELS`](#enable_channels) on as well. Users also need the [`USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`](#user_permissions_features_encrypted_channels) and [`USER_PERMISSIONS_FEATURES_CHANNELS`](#user_permissions_features_channels) permissions; admins always qualify. Encrypted chats need a websocket connection (HTTP long polling is refused), [`WEBSOCKET_SERVER_LOGGING`](#websocket_server_logging) and [`WEBSOCKET_SERVER_ENGINEIO_LOGGING`](#websocket_server_engineio_logging) off and HTTPS when [`ENV`](#env) is `prod`. Can also be set in **Settings > General** (admin section) (**Encrypted channels**), which appears once channels are enabled.
+- Description: Enables temporary end-to-end [encrypted chats](/features/channels/encrypted-chats) in direct messages and private group channels. Messages are encrypted in the browser, and the server only relays them without storing them. Needs [`ENABLE_CHANNELS`](#enable_channels) on as well. Users also need the [`USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`](#user_permissions_features_encrypted_channels) and [`USER_PERMISSIONS_FEATURES_CHANNELS`](#user_permissions_features_channels) permissions, and admins always qualify. Encrypted chats need a websocket connection (HTTP long polling is refused), [`WEBSOCKET_SERVER_LOGGING`](#websocket_server_logging) and [`WEBSOCKET_SERVER_ENGINEIO_LOGGING`](#websocket_server_engineio_logging) off and HTTPS when [`ENV`](#env) is `prod`. Can also be set in **Settings > Features** (admin section) (**Encrypted channels**), which appears once channels are enabled.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_APPS`
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables [Apps](/features/channels/apps): external services that join channels as members, answer mentions and post messages with buttons. Adds the **Apps** section to **Settings > Integrations** (admin section), where admins install and connect apps. Apps act only in channels, so [`ENABLE_CHANNELS`](#enable_channels) must be on too. Turning it off closes every app connection. Experimental. Can also be set in **Settings > General** (admin section) (**Apps**).
+- Description: Enables [Apps](/features/channels/apps), external services that join channels as members, answer mentions and post messages with buttons. Adds the **Apps** section to **Settings > Integrations** (admin section), where admins install and connect apps. Apps act only in channels, so [`ENABLE_CHANNELS`](#enable_channels) must be on too. Turning it off closes every app connection. Experimental. Can also be set in **Settings > Features** (admin section) (**Apps**).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `APP_ALLOWED_PRIVATE_ORIGINS`
@@ -474,7 +474,7 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 - Type: `str`
 - Options: `thread` (default), `channel`
 - Default: `thread`
-- Description: Where a model's reply goes when it is mentioned in a message posted at the top level of a channel. `thread` starts a thread under that message, keeping a long answer out of the main timeline. `channel` posts the reply straight into the channel, where everyone reads it without opening anything. A mention **inside** an existing thread always answers in that thread, whichever mode is set. Can also be set in **Settings > General** (admin section) (**Model Response Mode**), which appears once channels are enabled; an unrecognised value is ignored and the current setting is kept.
+- Description: Where a model's reply goes when it is mentioned in a message posted at the top level of a channel. `thread` starts a thread under that message, keeping a long answer out of the main timeline. `channel` posts the reply straight into the channel, where everyone reads it without opening anything. A mention **inside** an existing thread always answers in that thread, whichever mode is set. Can also be set in **Settings > Features** (admin section) (**Model Response Mode**), which appears once channels are enabled. Any value other than `thread` posts the reply in the channel.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_FOLDERS`
@@ -489,49 +489,49 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 - Type: `int`
 - Default: `("") empty string`
 - Description: Sets the maximum number of files processing allowed per folder.
-- Persistence: This environment variable is a `ConfigVar` variable. It can be configured in the **Settings > General > Folder Max File Count** (admin section). Default is none (empty string) which is unlimited.
+- Persistence: This environment variable is a `ConfigVar` variable. It can be configured in the **Settings > Features > Folder Max File Count** (admin section). Default is none (empty string) which is unlimited.
 
 #### `ENABLE_SKILL_LAZY_LOADING`
 
 - Type: `bool`
 - Default: `False`
 - Description: Lists the skills selected for a chat, including model skills, in the skill manifest, so the model loads them only when needed. A skill mentioned with `$` is still sent with every message. Needs the skill tools. See [Skills](/features/workspace/skills#loading-selected-skills-on-demand).
-- Persistence: This environment variable is a `ConfigVar` variable. It can be configured in **Settings > General > Load selected skills on demand** (admin section).
+- Persistence: This environment variable is a `ConfigVar` variable. It can be configured in **Settings > Features > Load selected skills on demand** (admin section).
 
 #### `SKILL_CONTENT_MAX_CHARS`
 
 - Type: `int`
 - Default: empty, which uses `20000`
 - Description: The most characters of a skill's text the model gets in one read. A longer `SKILL.md` is sent as a preview of `SKILL_PREVIEW_MAX_CHARS` characters. Must be a positive integer, or Open WebUI stops at startup. See [Skills](/features/workspace/skills).
-- Persistence: This environment variable is a `ConfigVar` variable. It can be configured in **Settings > General > Skill Read Limit** (admin section). Leave the field empty to use the default.
+- Persistence: This environment variable is a `ConfigVar` variable. It can be configured in **Settings > Features > Skill Read Limit** (admin section). Leave the field empty to use the default.
 
 #### `SKILL_PREVIEW_MAX_CHARS`
 
 - Type: `int`
 - Default: empty, which uses `5000`
 - Description: How many characters of a skill's instructions the model gets when the `SKILL.md` is longer than `SKILL_CONTENT_MAX_CHARS`. Capped at `SKILL_CONTENT_MAX_CHARS`. Must be a positive integer, or Open WebUI stops at startup.
-- Persistence: This environment variable is a `ConfigVar` variable. It can be configured in **Settings > General > Skill Preview Length** (admin section). Leave the field empty to use the default.
+- Persistence: This environment variable is a `ConfigVar` variable. It can be configured in **Settings > Features > Skill Preview Length** (admin section). Leave the field empty to use the default.
 
 #### `VIEW_CHAT_MAX_CHARS`
 
 - Type: `int`
 - Default: empty, which means no limit
 - Description: The most characters of message text the `view_chat` tool returns when a model reads a previous chat. The newest messages are kept, and the result tells the model it was cut and how many messages it holds. Must be a positive integer, or Open WebUI stops at startup. See [Built-in System Tools](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode).
-- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chats.view_max_chars`. It can be configured in **Settings > General > Chat Read Limit** (admin section). Leave the field empty for no limit.
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chats.view_max_chars`. It can be configured in **Settings > Features > Chat Read Limit** (admin section). Leave the field empty for no limit.
 
 #### `TOOL_OUTPUT_MAX_CHARS`
 
 - Type: `int`
 - Default: empty, which means no limit
 - Description: The most characters of a tool result that reach the model, see [Tools](/features/extensibility/plugin/tools). Must be a positive integer, or Open WebUI stops at startup.
-- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `tools.output_max_chars`. It can be configured in **Settings > General > Tool Output Limit** (admin section). Leave the field empty for no limit.
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `tools.output_max_chars`. It can be configured in **Settings > Features > Tool Output Limit** (admin section). Leave the field empty for no limit.
 
 #### `VISUALIZATION_PROMPT_TEMPLATE`
 
 - Type: `str`
 - Default: Empty string, which falls back to the built-in instructions.
 - Description: The instructions the model receives for the `render_visualization` tool, which decide when and how it draws. See [Visualizations](/features/chat-conversations/chat-features/visualizations).
-- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.visualizations.prompt_template`. It can be configured in **Settings > Interface > Visualization Prompt** (admin section).
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.visualizations.prompt_template`. It can be configured in **Settings > Features > Visualization Prompt** (admin section).
 
 #### `ENABLE_AUTOMATIONS`
 
@@ -576,7 +576,7 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 
 - Type: `bool`
 - Default: `True`
-- Description: Allows automations to be started by a webhook URL. Anyone with the URL can start the automation and send it text. When disabled, existing webhook URLs stop working. See [Webhooks](/features/chat-conversations/chat-features/automations#webhooks). Can also be set with **Automation Webhooks** in **Admin Settings > General**.
+- Description: Allows automations to be started by a webhook URL. Anyone with the URL can start the automation and send it text. When disabled, existing webhook URLs stop working. See [Webhooks](/features/chat-conversations/chat-features/automations#webhooks). Can also be set with **Automation Webhooks** in **Settings > Features** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `AUTOMATION_AUTH_TOKEN_EXPIRES_IN`
@@ -590,7 +590,7 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 
 - Type: `int`
 - Default: `30`
-- Description: Maximum number of seconds a [code action](/features/chat-conversations/chat-features/automations#code-actions) may compute per run, not counting the time it waits on tools. Can also be set with **Automation Code Timeout** in **Admin Settings > General**, where an empty field keeps the current value.
+- Description: Maximum number of seconds a [code action](/features/chat-conversations/chat-features/automations#code-actions) may compute per run, not counting the time it waits on tools. Can also be set with **Automation Code Timeout** in **Settings > Features** (admin section), where an empty field keeps the current value.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_SUBAGENTS`
@@ -670,14 +670,14 @@ The foreground limit is applied to a semaphore created at the first limited fore
 
 - Type: `bool`
 - Default: `False`
-- Description: Turns on [comments](/features/chat-conversations/chat-features/comments). Also set in **Settings > General > Comments** (admin section).
+- Description: Turns on [comments](/features/chat-conversations/chat-features/comments). Also set in **Settings > Features > Comments** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_NOTIFICATIONS`
 
 - Type: `bool`
 - Default: `True`
-- Description: Turns on the [notification inbox](/features/chat-conversations/chat-features/notifications#inbox) for all users. Also set in **Settings > General > Notifications** (admin section).
+- Description: Turns on the [notification inbox](/features/chat-conversations/chat-features/notifications#inbox) for all users. Also set in **Settings > Features > Notifications** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_MEMORIES`
@@ -691,7 +691,7 @@ The foreground limit is applied to a semaphore created at the first limited fore
 
 - Type: `bool`
 - Default: `True`
-- Description: When the [memory feature](/features/chat-conversations/memory) is on, controls whether stored memories are injected into the model's system context. Set to `False` to keep the memory tools available (the model can still add, update and delete memories) while no longer adding remembered context to the prompt. Injection additionally requires the user to hold the `features.memories` permission ([`USER_PERMISSIONS_FEATURES_MEMORIES`](#user_permissions_features_memories); admins are exempt). Surfaced as the "Memory System Context" toggle under **Settings > General** (admin section) when Memories is enabled.
+- Description: When the [memory feature](/features/chat-conversations/memory) is on, controls whether stored memories are injected into the model's system context. Set to `False` to keep the memory tools available (the model can still add, update and delete memories) while no longer adding remembered context to the prompt. Injection additionally requires the user to hold the `features.memories` permission ([`USER_PERMISSIONS_FEATURES_MEMORIES`](#user_permissions_features_memories), and admins are exempt). Surfaced as the "Memory System Context" toggle under **Settings > Features** (admin section) when Memories is enabled.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `WEBHOOK_URL`
@@ -772,7 +772,7 @@ Treat anything in this cluster as *what the admin sees and does in the product U
 
 - Type: `str`
 - Default: `""` (empty, no text is added)
-- Description: Sets a text that is appended, after a blank line, when a user copies an assistant reply with its **Copy** button. For example, `"This text was generated by AI."` is added to the end of every reply copied that way. Also set under **Response Watermark** in **Settings > General** (admin section).
+- Description: Sets a text that is appended, after a blank line, when a user copies an assistant reply with its **Copy** button. For example, `"This text was generated by AI."` is added to the end of every reply copied that way. Also set under **Response Watermark** in **Settings > Features** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 :::info The name is only a setting name
@@ -840,13 +840,13 @@ On weak hardware (Raspberry Pi, tiny VPS, containers capped at about 250m CPU or
 - Type: `bool`
 - Default: `True`
 - Description: Controls the user status feature: the emoji, message and expiry a user sets on their own account to tell other people what they are up to. Enabled, the control sits in the user menu and a status set there is shown to others beside that user. Disabled, the control is gone and the two endpoints behind it (`GET /api/v1/users/user/status` and `POST /api/v1/users/user/status/update`) answer `403`.
-- Persistence: This environment variable is a `ConfigVar` variable. It can be toggled in the **Settings > General > User Status** (admin section).
+- Persistence: This environment variable is a `ConfigVar` variable. It can be toggled in the **Settings > Features > User Status** (admin section).
 
 #### `ENABLE_EASTER_EGGS`
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables easter egg features in the UI, such as special themes (e.g., the "Her" theme option in the theme selector). Set to `False` to hide these optional novelty features from users.
+- Description: Enables or disables the joke Doge language in the language list. Set to `False` to hide it from users.
 
 #### `ADMIN_EMAIL`
 
@@ -1105,7 +1105,7 @@ WEBUI_BANNERS="[{\"id\": \"1\", \"type\": \"warning\", \"title\": \"Your message
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables chat title generation. While it is off, the **Title Auto-Generation** switch in **Settings > Interface** is hidden. A saved choice is kept and applies again once generation is turned back on.
+- Description: Enables or disables chat title generation. While it is off, the **Title Auto-Generation** switch in **Settings > Preferences** is hidden. A saved choice is kept and applies again once generation is turned back on.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `LICENSE_KEY`
@@ -1609,7 +1609,7 @@ when using OpenAI-compatible endpoints.
 
 - Type: `dict` (JSON object)
 - Default: `{}`
-- Description: The generation parameters sent with background task requests, taking the same keys as a model's advanced parameters. Left empty, title generation stops at 1000 output tokens and the other tasks send no parameters. Setting anything here drops the title limit, so include `max_tokens` yourself if you still want one; raising it is the fix for a reasoning task model that spends its budget thinking and returns a title that stops mid-sentence. Context compaction summaries have no output limit unless `max_tokens` is set here. Can also be set in **Settings > Interface** (admin section), under **Tasks**. See [Task Models](/features/administration/task-models).
+- Description: The generation parameters sent with background task requests, taking the same keys as a model's advanced parameters. Left empty, title generation stops at the task model's `max_tokens` (1000 if it has none) and the other tasks send no parameters. Setting anything here drops the title limit, so include `max_tokens` yourself if you still want one. Raising it is the fix for a reasoning task model that spends its budget thinking and returns a title that stops mid-sentence. Context compaction summaries have no output limit unless `max_tokens` is set here. Can also be set in **Settings > Tasks** (admin section), under **Model**. See [Task Models](/features/administration/task-models).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `task.model.params`.
 
 :::info
@@ -1624,77 +1624,77 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `bool`
 - Default: `False`
-- Description: In Native function calling mode, asks the model to write a short running and completed label for each tool call in the user's language, which the chat shows in place of the default tool call text. Each tool gets an extra required `__labels__` argument that Open WebUI removes before the tool runs. Hidden tools and tools whose parameters are not a plain JSON object are skipped. See [Tool call labels](/features/extensibility/plugin/tools#tool-call-labels). Can also be toggled in **Settings > Interface > Tool Call Labels** (admin section).
+- Description: In Native function calling mode, asks the model to write a short running and completed label for each tool call in the user's language, which the chat shows in place of the default tool call text. Each tool gets an extra required `__labels__` argument that Open WebUI removes before the tool runs. Hidden tools and tools whose parameters are not a plain JSON object are skipped. See [Tool call labels](/features/extensibility/plugin/tools#tool-call-labels). Can also be toggled in **Settings > Features > Tool Call Labels** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_call_labels.enable`.
 
 #### `ENABLE_TOOL_PERMISSIONS`
 
 - Type: `bool`
 - Default: `False`
-- Description: Adds a **Tool Permissions** entry to the chat input's **+** menu, where a user picks **Full access** (run tools without asking, the default when **Auto** is not offered), **Ask for approval** (stop before each tool call until it is allowed or denied) or, with [`ENABLE_TOOL_PERMISSIONS_AUTO`](#enable_tool_permissions_auto) on, **Auto**. Experimental. While the setting is off, every request runs with full access and the `tool_approval_mode` parameter is ignored. Channel replies always run with full access. Automations use the mode described in [Tool Approval](/features/extensibility/plugin/tools#tool-approval). Can also be toggled in **Settings > Interface** (admin section).
+- Description: Adds a **Tool Permissions** entry to the chat input's **+** menu, where a user picks **Full access** (run tools without asking, the default when **Auto** is not offered), **Ask for approval** (stop before each tool call until it is allowed or denied) or, with [`ENABLE_TOOL_PERMISSIONS_AUTO`](#enable_tool_permissions_auto) on, **Auto**. Experimental. While the setting is off, requests run with full access, except that a saved **Auto** choice asks for approval. Channel replies always run with full access. Automations use the mode described in [Tool Approval](/features/extensibility/plugin/tools#tool-approval). Can also be toggled in **Settings > Features** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.enable`.
 
 #### `ENABLE_TOOL_PERMISSIONS_AUTO`
 
 - Type: `bool`
 - Default: `False`
-- Description: Adds **Auto** next to **Full access** and **Ask for approval** in the **Tool Permissions** entry when [`ENABLE_TOOL_PERMISSIONS`](#enable_tool_permissions) is on. In **Auto**, the engine set by [`TOOL_PERMISSIONS_AUTO_ENGINE`](#tool_permissions_auto_engine) decides for each tool call whether it runs or waits for approval. Users who have not chosen a mode get **Auto**. Not available in channel chats. See [Tool Approval](/features/extensibility/plugin/tools#tool-approval). Can also be toggled in **Settings > Interface** (admin section) (**Auto permissions**).
+- Description: Adds **Auto** next to **Full access** and **Ask for approval** in the **Tool Permissions** entry when [`ENABLE_TOOL_PERMISSIONS`](#enable_tool_permissions) is on. In **Auto**, the engine set by [`TOOL_PERMISSIONS_AUTO_ENGINE`](#tool_permissions_auto_engine) decides for each tool call whether it runs or waits for approval. Users who have not chosen a mode get **Auto**. Not available in channel chats. See [Tool Approval](/features/extensibility/plugin/tools#tool-approval). Can also be toggled in **Settings > Features** (admin section) (**Auto permissions**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.enable`.
 
 #### `TOOL_PERMISSIONS_AUTO_ENGINE`
 
 - Type: `str` (empty or `decisions`)
 - Default: Empty string
-- Description: What decides which tool calls need approval in **Auto**. Empty lets the chat model decide: Open WebUI adds the approval policy to the system prompt and a required `__approval__` argument to each tool. `decisions` sends each tool call to a review service at [`TOOL_PERMISSIONS_AUTO_DECISIONS_API_BASE_URL`](#tool_permissions_auto_decisions_api_base_url). Any other value makes every call in **Auto** ask for approval. See [Auto](/features/extensibility/plugin/tools#auto). Can also be set in **Settings > Interface** (admin section) (**Engine**: **Default** or **Decisions API**).
+- Description: What decides which tool calls need approval in **Auto**. Empty lets the chat model decide. Open WebUI adds the approval policy to the system prompt and a required `__approval__` argument to each tool. `decisions` sends each tool call to the Decisions API at [`TOOL_PERMISSIONS_AUTO_DECISIONS_API_BASE_URL`](#tool_permissions_auto_decisions_api_base_url). Any other value makes every call in **Auto** ask for approval. See [Auto](/features/extensibility/plugin/tools#auto). Can also be set in **Settings > Features** (admin section) (**Engine**, set to **Default** or **Decisions API**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.engine`.
 
 #### `TOOL_PERMISSIONS_AUTO_PROMPT`
 
 - Type: `str`
 - Default: Empty string (use the built-in approval policy)
-- Description: Approval policy that describes which tool calls need approval in **Auto**. Used by both engines. An empty or whitespace-only value uses the built-in policy. A custom value replaces the built-in policy in full. See [Auto](/features/extensibility/plugin/tools#auto) for the built-in text and how each engine uses it. Can also be set in **Settings > Interface** (admin section) (**Approval policy prompt**, shown once **Auto permissions** is on).
+- Description: Approval policy that describes which tool calls need approval in **Auto**. Used by both engines. An empty or whitespace-only value uses the built-in policy. A custom value replaces the built-in policy in full. See [Auto](/features/extensibility/plugin/tools#auto) for the built-in text and how each engine uses it. Can also be set in **Settings > Features** (admin section) (**Approval policy prompt**, shown once **Auto permissions** is on).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.prompt`.
 
 #### `TOOL_PERMISSIONS_AUTO_DECISIONS_API_BASE_URL`
 
 - Type: `str`
 - Default: `https://api.openai.com/v1`
-- Description: Base URL of the review service used when [`TOOL_PERMISSIONS_AUTO_ENGINE`](#tool_permissions_auto_engine) is `decisions`. Open WebUI sends each review request to `<base URL>/decisions`. It must be an HTTP(S) URL without credentials, query or fragment. Can also be set in **Settings > Interface** (admin section) (**API Base URL**).
+- Description: Base URL of the Decisions API used when [`TOOL_PERMISSIONS_AUTO_ENGINE`](#tool_permissions_auto_engine) is `decisions`. Open WebUI sends each review request to `<base URL>/decisions`. It must be an HTTP(S) URL without credentials, query or fragment. Can also be set in **Settings > Features** (admin section) (**API Base URL**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.decisions.api_base_url`.
 
 #### `TOOL_PERMISSIONS_AUTO_DECISIONS_API_KEY`
 
 - Type: `str`
 - Default: Empty string
-- Description: API key sent as a Bearer token to the review service. Without a key, no `Authorization` header is sent. Can also be set in **Settings > Interface** (admin section) (**API Key**).
+- Description: API key sent as a Bearer token to the Decisions API. Without a key, no `Authorization` header is sent. Can also be set in **Settings > Features** (admin section) (**API Key**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.decisions.api_key`.
 
 #### `TOOL_PERMISSIONS_AUTO_DECISIONS_MODEL`
 
 - Type: `str`
 - Default: `gpt-6-luna`
-- Description: Model name sent to the review service. Can also be set in **Settings > Interface** (admin section) (**Model**).
+- Description: Model name sent to the Decisions API. Can also be set in **Settings > Features** (admin section) (**Model**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.decisions.model`.
 
 #### `TOOL_PERMISSIONS_AUTO_DECISIONS_THRESHOLD`
 
 - Type: `float`
 - Default: `0.5`
-- Description: A value from `0` to `1`. A tool call asks for approval when the review service's probability that it needs approval is at or above this value. A value outside that range makes every call ask for approval. Can also be set in **Settings > Interface** (admin section) (**Approval threshold**).
+- Description: A value from `0` to `1`. A tool call asks for approval when the Decisions API's probability that it needs approval is at or above this value. A value outside that range makes every call ask for approval. Can also be set in **Settings > Features** (admin section) (**Approval threshold**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.decisions.threshold`.
 
 #### `ENABLE_CONTEXT_COMPACTION`
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables automatic [context compaction](/troubleshooting/context-window#the-built-in-option-context-compaction). When a chat's estimated context exceeds `CONTEXT_COMPACTION_TOKEN_THRESHOLD`, older messages are summarized into a checkpoint and dropped from what is sent to the model, while recent messages are kept, so long conversations stay within the model's context window. The check runs at the start of each turn and again between tool rounds of a native tool loop. Can also be toggled in **Settings > Interface** (admin section).
+- Description: Enables automatic [context compaction](/troubleshooting/context-window#the-built-in-option-context-compaction). When a chat's estimated context exceeds `CONTEXT_COMPACTION_TOKEN_THRESHOLD`, older messages are summarized into a checkpoint and dropped from what is sent to the model, while recent messages are kept, so long conversations stay within the model's context window. The check runs at the start of each turn and again between tool rounds of a native tool loop. Can also be toggled in **Settings > Features** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `CONTEXT_COMPACTION_MODEL`
 
 - Type: `str`
 - Default: Empty string (use the chat's own model)
-- Description: The model that writes context compaction summaries. Leave it empty to use the chat's own model. Set it to give summarization its own model. A model ID that is not available falls back to the chat model, so a stale value never blocks compaction. Can also be set in **Settings > Interface** (admin section) (**Context Compaction Model**), where **Current Model** means follow the chat.
+- Description: The model that writes context compaction summaries. Leave it empty to use the chat's own model. Set it to give summarization its own model. A model ID that is not available falls back to the chat model, so a stale value never blocks compaction. Can also be set in **Settings > Features** (admin section) (**Context Compaction Model**), where **Current Model** means follow the chat.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `CONTEXT_COMPACTION_TOKEN_THRESHOLD`
@@ -1708,14 +1708,14 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `int`
 - Default: falls back to `CONTEXT_COMPACTION_TOKEN_THRESHOLD` when unset
-- Description: The absolute ceiling, in tokens, for any per-model context compaction threshold. A model can raise or lower its own threshold with the `compact_token_threshold` advanced parameter, but the effective value is clamped to this cap. When unset it equals `CONTEXT_COMPACTION_TOKEN_THRESHOLD`, reproducing the previous behaviour in which per-model thresholds could only be lowered. Can also be set in **Settings > Interface** (admin section) (**Token Cap**).
+- Description: The absolute ceiling, in tokens, for any per-model context compaction threshold. A model can raise or lower its own threshold with the `compact_token_threshold` advanced parameter, but the effective value is clamped to this cap. When unset it equals `CONTEXT_COMPACTION_TOKEN_THRESHOLD`, reproducing the previous behaviour in which per-model thresholds could only be lowered. Can also be set in **Settings > Features** (admin section) (**Token Cap**).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `CONTEXT_COMPACTION_RETENTION_PERCENTAGE`
 
 - Type: `int`
 - Default: `40`
-- Description: The percentage of the most recent messages kept verbatim when context compaction runs; everything older than that is replaced by the summary. Values are clamped to the range `10` to `50`, so at least a tenth and at most half of the conversation is retained in full. At the start of a turn compaction splits on a user message, so the retained portion begins at a turn boundary; between tool rounds of a long tool loop it splits at the start of a tool round, keeping each tool call with its results. Can also be set in **Settings > Interface** (admin section) (**Retained Messages**).
+- Description: The percentage of the most recent messages kept verbatim when context compaction runs. Everything older than that is replaced by the summary. Values are clamped to the range `10` to `50`, and the retained share is approximate. At the start of a turn compaction splits on a user message, so the retained portion begins at a turn boundary. Between tool rounds of a long tool loop it splits at the start of a tool round, keeping each tool call with its results. Can also be set in **Settings > Features** (admin section) (**Retained Messages**).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `CONTEXT_COMPACTION_PROMPT_TEMPLATE`
@@ -1729,78 +1729,99 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables [Tool Search](/features/extensibility/plugin/tools#tool-search) for chats in Native Mode. Tools with large definitions are left out of the request, and the model loads the ones it needs with the built-in `search_tools` tool and runs them through the built-in `call_tool` tool. Experimental. Can also be toggled in **Settings > Interface** (admin section) (**Tool Search**).
+- Description: Enables [Tool Search](/features/extensibility/plugin/tools#tool-search) for chats in Native Mode. Tools with large definitions are left out of the request, and the model loads the ones it needs with the built-in `search_tools` tool and runs them through the built-in `call_tool` tool. Experimental. Can also be toggled in **Settings > Features** (admin section) (**Tool Search**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.enable`.
 
 #### `TOOL_SEARCH_ENGINE`
 
-- Type: `str` (`bm25`, `embeddings` or `decisions`)
+- Type: `str` (`bm25`, `embeddings`, `decisions` or `structured_outputs`)
 - Default: `bm25`
-- Description: How [Tool Search](/features/extensibility/plugin/tools#tool-search) matches a search to deferred tools. `bm25` ranks by keywords, `embeddings` uses the Documents embedding model and `decisions` asks a [Decisions API](/features/extensibility/plugin/tools#search-engines) service. Only the selected engine runs. Can also be set in **Settings > Interface** (admin section) (**Search engine**).
+- Description: How [Tool Search](/features/extensibility/plugin/tools#tool-search) matches a search to deferred tools. `bm25` ranks by keywords, `embeddings` uses the Documents embedding model and `decisions` asks the [Decisions API](/features/extensibility/plugin/tools#search-engines) and `structured_outputs` asks the connected model chosen in [`TOOL_SEARCH_STRUCTURED_OUTPUTS_MODEL`](#tool_search_structured_outputs_model). Only the selected engine runs. Can also be set in **Settings > Features** (admin section) (**Search engine**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.engine`.
 
 #### `TOOL_SEARCH_DECISIONS_API_BASE_URL`
 
 - Type: `str`
 - Default: `https://api.openai.com/v1`
-- Description: Base URL of the service used when [`TOOL_SEARCH_ENGINE`](#tool_search_engine) is `decisions`. Open WebUI sends each search request to `<base URL>/decisions`. It must be an HTTP(S) URL without credentials, query or fragment. Can also be set in **Settings > Interface** (admin section) (**API Base URL**).
+- Description: Base URL of the service used when [`TOOL_SEARCH_ENGINE`](#tool_search_engine) is `decisions`. Open WebUI sends each search request to `<base URL>/decisions`. It must be an HTTP(S) URL without credentials, query or fragment. Can also be set in **Settings > Features** (admin section) (**API Base URL**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.decisions.api_base_url`.
 
 #### `TOOL_SEARCH_DECISIONS_API_KEY`
 
 - Type: `str`
 - Default: Empty string
-- Description: API key sent as a Bearer token to the Tool Search Decisions service. Without a key, no `Authorization` header is sent. Can also be set in **Settings > Interface** (admin section) (**API Key**).
+- Description: API key sent as a Bearer token to the Decisions API. Without a key, no `Authorization` header is sent. Can also be set in **Settings > Features** (admin section) (**API Key**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.decisions.api_key`.
 
 #### `TOOL_SEARCH_DECISIONS_MODEL`
 
 - Type: `str`
 - Default: `gpt-6-luna`
-- Description: Model name sent to the Tool Search Decisions service. Can also be set in **Settings > Interface** (admin section) (**Model**).
+- Description: Model name sent to the Decisions API. Can also be set in **Settings > Features** (admin section) (**Model**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.decisions.model`.
+
+#### `TOOL_SEARCH_STRUCTURED_OUTPUTS_MODEL`
+
+- Type: `str`
+- Default: Empty string
+- Description: ID of the connected model used when [`TOOL_SEARCH_ENGINE`](#tool_search_engine) is `structured_outputs`. It rates each tool's relevance in a structured response through its existing connection. It cannot be a router model. Can also be set in **Settings > Features** (admin section) (**Model**).
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.structured_outputs.model`.
 
 #### `TOOL_SEARCH_DECISIONS_THRESHOLD`
 
 - Type: `float`
 - Default: `0.5`
-- Description: A value from `0` to `1`. Only tools whose relevance probability is at or above this value are returned. Can also be set in **Settings > Interface** (admin section) (**Relevance threshold**).
+- Description: A value from `0` to `1`. Only tools whose relevance probability is at or above this value are returned. Can also be set in **Settings > Features** (admin section) (**Relevance threshold**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.decisions.threshold`.
 
 #### `TOOL_SEARCH_DECISIONS_PROMPT`
 
 - Type: `str`
 - Default: Empty string (use the built-in relevance instructions)
-- Description: Instructions the Decisions service follows when it rates a tool's relevance. The search query and tool definition are added automatically. Can also be set in **Settings > Interface** (admin section) (**Prompt**).
+- Description: Instructions the Decisions API follows when it rates a tool's relevance. The search query and tool definition are added automatically. Can also be set in **Settings > Features** (admin section) (**Prompt**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.decisions.prompt`.
 
 #### `TOOL_SEARCH_DEFER_THRESHOLD`
 
 - Type: `int`
 - Default: `400`
-- Description: The length, in characters, above which a tool's JSON definition (name, description and parameter schema) is deferred when [`ENABLE_TOOL_SEARCH`](#enable_tool_search) is on. `0` defers every tool. Can also be set in **Settings > Interface** (admin section) (**Deferral Threshold (characters)**).
+- Description: The length, in characters, above which a tool's JSON definition (name, description and parameter schema) is deferred when [`ENABLE_TOOL_SEARCH`](#enable_tool_search) is on. `0` defers every tool. Can also be set in **Settings > Features** (admin section) (**Deferral Threshold (characters)**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.defer_threshold`.
 
 #### `TOOL_SEARCH_ALWAYS_LOADED`
 
 - Type: `str` (comma-separated)
 - Default: Empty string
-- Description: Tool names or glob patterns that are always sent in full when [`ENABLE_TOOL_SEARCH`](#enable_tool_search) is on, for example `jira_create_issue,github_*`. Patterns match the tool names the model sees and are case-sensitive; MCP tools carry their server's ID as a prefix. Can also be set in **Settings > Interface** (admin section) (**Always Loaded Tools**).
+- Description: Tool names or glob patterns that are always sent in full when [`ENABLE_TOOL_SEARCH`](#enable_tool_search) is on, for example `jira_create_issue,github_*`. Patterns match the tool names the model sees and are case-sensitive. MCP tools carry their server's ID as a prefix. Can also be set in **Settings > Features** (admin section) (**Always Loaded Tools**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.always_loaded`.
 
 #### `TOOL_SEARCH_LIST_TOOLS`
 
 - Type: `bool`
 - Default: `True`
-- Description: Lists the name and a short description of every deferred tool in the system prompt, so the model knows what to search for with [Tool Search](/features/extensibility/plugin/tools#tool-search). See [Prompt Caching](/features/chat-conversations/prompt-caching) for the effect on the provider's cache. Can also be toggled in **Settings > Interface** (admin section) (**List Deferred Tools**).
+- Description: Lists the name and a short description of every deferred tool in the system prompt, so the model knows what to search for with [Tool Search](/features/extensibility/plugin/tools#tool-search). See [Prompt Caching](/features/chat-conversations/prompt-caching) for the effect on the provider's cache. Can also be toggled in **Settings > Features** (admin section) (**List Deferred Tools**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.list_tools`.
 
 #### `TOOL_SEARCH_DEFER_BUILTIN_TOOLS`
 
 - Type: `bool`
 - Default: `True`
-- Description: Lets [Tool Search](/features/extensibility/plugin/tools#tool-search) defer built-in tools like any other tool. Set it to `False` to always send built-in tools in full. Can also be toggled in **Settings > Interface** (admin section) (**Defer Built-in Tools**).
+- Description: Lets [Tool Search](/features/extensibility/plugin/tools#tool-search) defer built-in tools like any other tool. Set it to `False` to always send built-in tools in full. Can also be toggled in **Settings > Features** (admin section) (**Defer Built-in Tools**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.defer_builtin_tools`.
+
+#### `ENABLE_PROGRAMMATIC_TOOL_CALLING`
+
+- Type: `bool`
+- Default: `False`
+- Description: Gives the model the `run_program` built-in tool, which runs a short Python program that calls its other tools and returns what the program prints or returns. See [Programmatic Tool Calling](/features/extensibility/plugin/tools#programmatic-tool-calling). Can also be toggled in **Settings > Features** (admin section) (**Programmatic Tool Calling**).
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.programmatic_tool_calling.enable`.
+
+#### `PROGRAMMATIC_TOOL_CALLING_TIMEOUT`
+
+- Type: `int`
+- Default: `30`
+- Description: Seconds a program may compute, not counting time spent waiting on tools. Can also be set in **Settings > Features** (admin section) (**Program Timeout (seconds)**).
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.programmatic_tool_calling.timeout`.
 
 #### `TITLE_GENERATION_PROMPT_TEMPLATE`
 
@@ -1842,7 +1863,7 @@ JSON format: { "title": "your concise title here" }
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables follow up generation. While it is off, the **Follow-Up Auto-Generation** switch in **Settings > Interface** is hidden. A saved choice is kept and applies again once generation is turned back on. The settings for keeping and inserting follow-up prompts stay visible, since they still apply to follow-ups saved in existing chats.
+- Description: Enables or disables follow up generation. While it is off, the **Follow-Up Auto-Generation** switch in **Settings > Preferences** is hidden. A saved choice is kept and applies again once generation is turned back on. The settings for keeping and inserting follow-up prompts stay visible, since they still apply to follow-ups saved in existing chats.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `FOLLOW_UP_GENERATION_PROMPT_TEMPLATE`
@@ -1882,7 +1903,7 @@ With the built-in template, the chat history it receives is the first user messa
 #### `TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`
 
 - Type: `str`
-- Description: System prompt for the tool-selection request that [Legacy Mode](/features/extensibility/plugin/tools#how-legacy-mode-picks-tools) sends to the task model before each reply. Not used in Native Mode. `{{TOOLS}}` is replaced with the JSON list of the chat's tool definitions, and no other placeholder is filled. The reply must contain a JSON object with a `tool_calls` array of `{"name": ..., "parameters": {...}}` entries. Can also be set in **Settings > Interface** (admin section) (**Tools Function Calling Prompt**, under **Generation**).
+- Description: System prompt for the tool-selection request that [Legacy Mode](/features/extensibility/plugin/tools#how-legacy-mode-picks-tools) sends to the task model before each reply. Not used in Native Mode. `{{TOOLS}}` is replaced with the JSON list of the chat's tool definitions, and no other placeholder is filled. The reply must contain a JSON object with a `tool_calls` array of `{"name": ..., "parameters": {...}}` entries. Can also be set in **Settings > Tasks** (admin section) (**Tools Function Calling Prompt**, under **Prompts**).
 - Default: Empty string, which falls back to the built-in template shown below. (`DEFAULT_TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE` is a built-in constant, not an environment variable, so it cannot be set.)
 
 `DEFAULT_TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`:
@@ -2253,7 +2274,7 @@ Output:
 
 - Type: `str` (JSON)
 - Default: `[]`
-- Description: Defines [router models](/features/administration/router-models) as a JSON list, mirroring what can be set under **Settings > Models** (admin section). The JSON shape is shown in [Set them up from the environment](/features/administration/router-models#set-them-up-from-the-environment). The value holds the Decisions API key, so treat it as a secret.
+- Description: Defines [router models](/features/administration/router-models) as a JSON list, mirroring what can be set under **Settings > Models** (admin section). The JSON shape is shown in [Set them up from the environment](/features/administration/router-models#set-them-up-from-the-environment). The value can hold a Decisions API key, so treat it as a secret. For conditions scored by a connected model, set `engine` to `structured_outputs` and `model_id` to that model's ID inside `decisions`.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `AUXILIARY_EMBEDDING_MODEL`
@@ -2296,7 +2317,7 @@ When `ENABLE_COMMUNITY_SHARING` is set to `False`, all community sharing buttons
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables tag generation. While it is off, the **Chat Tags Auto-Generation** switch in **Settings > Interface** is hidden. A saved choice is kept and applies again once generation is turned back on.
+- Description: Enables or disables tag generation. While it is off, the **Chat Tags Auto-Generation** switch in **Settings > Preferences** is hidden. A saved choice is kept and applies again once generation is turned back on.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `TAGS_GENERATION_PROMPT_TEMPLATE`
@@ -2429,7 +2450,7 @@ The header name is matched case-insensitively by the ASGI layer, so pick whateve
 
 - Type: `bool`
 - Default: `False`
-- Description: When enabled, caches the list of base models from connected Ollama and OpenAI-compatible endpoints. This reduces the number of API calls made to external model providers when loading the model selector, improving performance particularly for deployments with many users or slow connections to model endpoints. Can also be configured from Settings > Connections > "Cache Base Model List" (admin section).
+- Description: When enabled, caches the list of base models from connected Ollama and OpenAI-compatible endpoints. This reduces the number of API calls made to external model providers when loading the model selector, improving performance particularly for deployments with many users or slow connections to model endpoints. Can also be configured from Settings > Models > Advanced > "Cache Base Model List" (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 **How the cache works:**
@@ -2441,7 +2462,7 @@ The header name is matched case-insensitively by the ASGI layer, so pick whateve
   - The application restarts (without Redis; a list stored in Redis survives restarts)
   - The connection settings are saved in the **Settings > Connections** (admin section) (clicking the **Save** button on the bottom right will trigger a refresh and update the cache with the newly fetched models)
   - An admin downloads, deletes, loads or unloads a model on a connection
-  - An admin selects **Refresh** beside **Cache Base Model List** under **Admin Panel > Settings > Connections > User Connections**. The button appears only while caching is enabled. It requests fresh model lists from connected providers without changing the connection settings.
+  - An admin selects **Refresh** beside **Cache Base Model List** under **Settings > Models > Advanced** (admin section). The button appears only while caching is enabled. It requests fresh model lists from connected providers without changing the connection settings.
 - **No TTL**: There is no automatic time-based expiration.
 
 :::tip Performance Consideration
@@ -2507,7 +2528,7 @@ If you have already deployed with `JWT_EXPIRES_IN=-1`, you can rotate or change 
 
 ### Memory
 
-Settings for the experimental long-term memory system (**Settings → Personalization → Memory**). Memories are stored per user and can be of `type` `user` (explicit facts) or `context` (learned from conversation).
+Settings for the experimental long-term memory system (**Settings > Personalization**). Memories are stored per user and can be of `type` `user` (explicit facts) or `context` (learned from conversation).
 
 #### `ENABLE_MEMORY_BACKGROUND_REVIEW`
 
@@ -2773,7 +2794,7 @@ directly. Ensure that no users are present in the database if you intend to turn
 
 - Type: `bool`
 - Default: `False`
-- Description: Requires every user to enter a code from an authenticator app after their password, LDAP, OAuth or trusted-header sign-in. Users without an authenticator set one up at their next sign-in. The **Multi-factor authentication** section in **Settings > Account** only shows to users whose sign-in requires an authenticator, so it is hidden from everyone while this is off. Needs [`WEBUI_AUTH`](#webui_auth) and [`ENABLE_PERSISTENT_CONFIG`](#enable_persistent_config) on; while it is on, Open WebUI refuses to start if either is off or if a stored authenticator secret cannot be decrypted with the current key (see [`MFA_ENCRYPTION_KEY`](#mfa_encryption_key)). See [Two-Factor Sign-In (MFA)](/features/authentication-access/mfa).
+- Description: Requires every user to enter a code from an authenticator app after their password, LDAP, OAuth or trusted-header sign-in. Users without an authenticator set one up at their next sign-in. The **Multi-factor authentication** section in **Settings > Profile** only shows to users whose sign-in requires an authenticator, so it is hidden from everyone while this is off. Needs [`WEBUI_AUTH`](#webui_auth) and [`ENABLE_PERSISTENT_CONFIG`](#enable_persistent_config) on. While it is on, Open WebUI refuses to start if either is off or if a stored authenticator secret cannot be decrypted with the current key (see [`MFA_ENCRYPTION_KEY`](#mfa_encryption_key)). See [Two-Factor Sign-In (MFA)](/features/authentication-access/mfa).
 - Also a toggle: **Require an authenticator for all users** in the **Multi-factor authentication** section of **Settings > Authentication** (admin section), which applies immediately and needs no restart.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
@@ -5081,7 +5102,7 @@ You **MUST** provide the full URL, including the endpoint path (e.g., `https://a
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables retrieval query generation. Also set as **Retrieval Query Generation** in **Settings > Interface** (admin section). When on, the task model writes the search queries for attached files and knowledge bases from the conversation, so the same question can retrieve different sources between runs. When off, the last user message is used as the query as written. See [The Same Question Retrieves Different Sources Each Time](/troubleshooting/rag#19-the-same-question-retrieves-different-sources-each-time).
+- Description: Enables or disables retrieval query generation. Also set as **Retrieval Query Generation** in **Settings > Tasks** (admin section). When on, the task model writes the search queries for attached files and knowledge bases from the conversation, so the same question can retrieve different sources between runs. When off, the last user message is used as the query as written. See [The Same Question Retrieves Different Sources Each Time](/troubleshooting/rag#19-the-same-question-retrieves-different-sources-each-time).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_QUERIES_CACHE`
@@ -6287,7 +6308,7 @@ Note: If none of the specified languages are available and `en` was not in your 
 
 - Type: `bool`
 - Default: `True`
-- Description: Master switch for the voice-mode system prompt. When `True`, voice-mode chats prepend either the custom `VOICE_MODE_PROMPT_TEMPLATE` (if set) or `DEFAULT_VOICE_MODE_PROMPT_TEMPLATE`. When `False`, no voice-specific system prompt is injected: the model uses only the regular system prompt and chat history. Configurable in **Settings → Interface → Voice Mode Prompt** (admin section) (toggle).
+- Description: Master switch for the voice-mode system prompt. When `True`, voice-mode chats prepend either the custom `VOICE_MODE_PROMPT_TEMPLATE` (if set) or `DEFAULT_VOICE_MODE_PROMPT_TEMPLATE`. When `False`, no voice-specific system prompt is injected. The model uses only the regular system prompt and chat history. Configurable in **Settings > Tasks > Voice Mode Prompt** (admin section) (toggle).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `task.voice.prompt.enable`.
 
 #### `VOICE_MODE_PROMPT_TEMPLATE`
@@ -7465,7 +7486,7 @@ If you set both `OAUTH_AUDIENCE` and `OAUTH_AUTHORIZE_PARAMS` containing an `aud
 
 - Type: `bool`
 - Default: `True`
-- Description: Acts as a master switch for the **Controls** section of the **Model controls** menu next to the message input, which holds chat files, valves, system prompt and advanced parameters. **If this is set to False, users will not see Controls, and the granular permissions below will have no effect**. It also hides the **System Prompt** and **Advanced Parameters** sections in the user's **Settings > General**. [Model controls](/features/workspace/models#using-model-controls-in-chat) stay available to anyone with access to the model. Configurable per-group as **Allow Chat Controls**.
+- Description: Acts as a master switch for the **Controls** section of the **Model controls** menu next to the message input, which holds chat files, valves, system prompt and advanced parameters. **If this is set to False, users will not see Controls, and the granular permissions below will have no effect**. It also hides the **System Prompt** and **Advanced Parameters** sections in the user's **Settings > Profile > Advanced**. [Model controls](/features/workspace/models#using-model-controls-in-chat) stay available to anyone with access to the model. Configurable per-group as **Allow Chat Controls**.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_CHAT_VALVES`
@@ -7486,7 +7507,7 @@ If you set both `OAUTH_AUDIENCE` and `OAUTH_AUTHORIZE_PARAMS` containing an `aud
 
 - Type: `bool`
 - Default: `True`
-- Description: When `USER_PERMISSIONS_CHAT_CONTROLS` is enabled, this setting specifically controls the visibility of the "Advanced Params" section under **Controls** in the **Model controls** menu and the **Advanced Parameters** section in the user's **Settings > General**. It has no effect on [model controls](/features/workspace/models#using-model-controls-in-chat), which anyone with access to the model can pick. Parameters a user saves to their account are kept whatever this setting is. These permissions only hide the panels: a user can still set parameters through the API, in a chat request or a settings save. That is the chosen trade-off, so admins can hide the panels and still offer model controls. Configurable per-group as **Allow Chat Params**.
+- Description: When `USER_PERMISSIONS_CHAT_CONTROLS` is enabled, this setting specifically controls the visibility of the "Advanced Params" section under **Controls** in the **Model controls** menu and the **Advanced Parameters** section in the user's **Settings > Profile > Advanced**. It has no effect on [model controls](/features/workspace/models#using-model-controls-in-chat), which anyone with access to the model can pick. Parameters a user saves to their account are kept whatever this setting is. These permissions only hide the panels. A user can still set parameters through the API, in a chat request or a settings save. That is the chosen trade-off, so admins can hide the panels and still offer model controls. Configurable per-group as **Allow Chat Params**.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_CHAT_FILE_UPLOAD`
@@ -7717,7 +7738,7 @@ See [Sub-agents](/features/chat-conversations/chat-features/subagents#enable-sub
 
 - Type: `bool`
 - Default: `True`
-- Description: Gives non-admin users access to the whole [Channels](/features/channels) feature: listing, opening, creating and managing channels, reading and posting messages, reactions and pins, managing channel webhooks and receiving live channel messages. Channel automations a user created run only while they hold this permission. Without it, the **Compress Images in Channels** setting in **Settings > Interface** is hidden too. Admins always have access. Messages sent to a channel's incoming webhook URL are accepted whenever [`ENABLE_CHANNELS`](#enable_channels) is on, since that URL carries its own token.
+- Description: Gives non-admin users access to the whole [Channels](/features/channels) feature, covering listing, opening, creating and managing channels, reading and posting messages, reactions and pins, managing channel webhooks and receiving live channel messages. Channel automations a user created run only while they hold this permission. Without it, the **Compress Images in Channels** setting in **Settings > Preferences** is hidden too. Admins always have access. Messages sent to a channel's incoming webhook URL are accepted whenever [`ENABLE_CHANNELS`](#enable_channels) is on, since that URL carries its own token.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`
@@ -7731,7 +7752,7 @@ See [Sub-agents](/features/chat-conversations/chat-features/subagents#enable-sub
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables or disables the ability for users to set their own personal webhook URL (under **Settings > Account**) for notifications. Disabled by default.
+- Description: Enables or disables the ability for users to set their own personal webhook URL (under **Settings > Notifications**) for notifications. Disabled by default.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_FEATURES_API_KEYS`

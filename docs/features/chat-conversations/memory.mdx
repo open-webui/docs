@@ -58,7 +58,7 @@ There are two ways these memories are used:
 ### 1. Manual Management (Settings)
 
 Users can manually add, edit, or delete memories by navigating to:
-**Settings > Personalization > Memory**
+**Settings > Personalization**
 
 **Saved Memories** is listed only while the **Memory** switch is on. Turning the switch off hides the list and stops memories being added to your chats, but it deletes nothing; turn it back on and the same memories return.
 
@@ -94,7 +94,7 @@ To manage them, open the folder's **Edit** dialog and pick **Personalization**. 
 - **Default**: the folder's chats use the folder's memories and your account memories.
 - **Folder only**: the folder's chats use only the folder's memories. Their chat search tools look only at the folder's own past chats, and chats elsewhere cannot look up the folder's chats.
 
-Folder memories are your own, also in a folder shared with you. **Settings > Personalization > Memory** lists them along with your account memories, each with its folder's name. Deleting a folder deletes its memories. A folder's **User** memories reach its chats like account ones, but they count toward the Context budget.
+Folder memories are your own, also in a folder shared with you. **Settings > Personalization** lists them along with your account memories, each with its folder's name. Deleting a folder deletes its memories. A folder's **User** memories reach its chats like account ones, but they count toward the Context budget.
 
 ## Benefits of the Memory System
 
@@ -127,7 +127,7 @@ Administrators have full control over the Memory feature, including the ability 
 
 ### Global Toggle
 The Memory feature can be toggled on or off for the entire instance. When disabled, the "Personalization" tab is hidden from all users, the memory-related API endpoints are blocked, stored memories are no longer added to the model's context and the model is no longer given the memory tools.
-- **Admin UI**: Settings > General > Features > **Memories** (admin section)
+- **Admin UI**: Settings > Features > Chats > **Memories** (admin section)
 - **Environment Variable**: [`ENABLE_MEMORIES`](/reference/env-configuration#enable_memories) (Default: `True`)
 
 ### Granular Permissions
@@ -158,7 +158,7 @@ Use `memories.context_char_limit` for the context memory budget.
 
 ### Memory System Context
 By default Open WebUI adds the user's stored memories to the model's context so the model is aware of them. With Native function calling they arrive as a hidden `recall_memories` tool result after the user's message. Memories the chat already received are not sent again, so a message that brings up nothing new adds no result. Otherwise they are appended to the user's message on every turn. Recall also needs the model's **Memory** capability. This injection can be turned off independently of the memory tools: when disabled, the model can still add, update and delete memories on request, but remembered information is no longer added to the prompt automatically.
-- **Admin UI**: Settings > General > Features > **Memory System Context** (admin section) (shown when Memories is enabled)
+- **Admin UI**: Settings > Features > Chats > **Memory System Context** (admin section) (shown when Memories is enabled)
 - **Environment Variable**: [`ENABLE_MEMORY_SYSTEM_CONTEXT`](/reference/env-configuration#enable_memory_system_context) (Default: `True`)
 
 ## Privacy & Security

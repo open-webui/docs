@@ -107,7 +107,7 @@ More detail: [Prompt Caching (KV Cache) Optimization](/features/chat-conversatio
 ## Task models
 
 :::info Good to know
-By default, background tasks (titles, tags, follow-ups) use your main chat model; autocomplete is off until an admin enables it and **Prompt Autocompletion** is turned on in Settings > Interface (by each user, or for everyone through the admin's Default Interface Settings). Setting a dedicated task model is the easiest way to improve speed and reduce unnecessary API costs.
+By default, background tasks (titles, tags, follow-ups) use your main chat model. Autocomplete is off until an admin enables it and **Prompt Autocompletion** is turned on in Settings > Preferences (by each user, or for everyone through the admin's Default Interface Settings). Setting a dedicated task model is the easiest way to improve speed and reduce unnecessary API costs.
 :::
 
 Every time Open WebUI needs a short piece of "thinking" for a UI feature (writing a chat **title** for the sidebar, generating **tags**, suggesting **follow-up messages**, powering the **autocomplete** in the prompt box) it calls a **Task Model**. By default that task model is whatever main model you are currently chatting with, which means:
@@ -118,23 +118,23 @@ Every time Open WebUI needs a short piece of "thinking" for a UI feature (writin
 
 These run in the background, so they are easy to overlook. A dedicated task model is a small change that makes a noticeable difference.
 
-**Fix:** In **Settings > Interface** (admin section), set a dedicated Task Model. There are two fields, because the right choice depends on what your main chat model is:
+**Fix:** In **Settings > Tasks** (admin section), set a dedicated Task Model. There are two fields, because the right choice depends on what your main chat model is:
 
 :::tip Recommended task models
-- **Task Model (External)**: Set to a fast, cheap, *non-reasoning* cloud model like `gpt-5.6-luna`, `gemini-3.5-flash-lite`, or `deepseek-v4-flash`.
-- **Task Model (Local)**: Set to a small local model like `qwen3.5:2b` or `qwen3.5:0.8b`. Title and tag generation needs very little capability, don't spend a 27B model on it.
+- **External Task Model**: Set to a fast, cheap, *non-reasoning* cloud model like `gpt-5.6-luna`, `gemini-3.5-flash-lite`, or `deepseek-v4-flash`.
+- **Local Task Model**: Set to a small local model like `qwen3.5:2b` or `qwen3.5:0.8b`. Title and tag generation needs very little capability, don't spend a 27B model on it.
 
 The main chat experience does not change. The background chores just stop dragging.
 :::
 
-Under the two pickers, **Task Model Parameters** sets what those background requests are allowed to spend. Most people never touch it, so leave it until something looks wrong: see [Task Models](/features/administration/task-models#task-model-parameters).
+Under the two pickers, **Task Model Parameters** sets what those background requests are allowed to spend. Most people never touch it, so leave it until something looks wrong. See [Task Models](/features/administration/task-models#task-model-parameters).
 
-While you are in the Interface settings, you can also disable these chores entirely if you are on a low-spec machine or simply do not want them. Each one has both an **admin toggle** in the same page and an **environment variable**:
+While you are in the Tasks settings, you can also disable these chores entirely if you are on a low-spec machine or simply do not want them. Each one has both an **admin toggle** in the same page and an **environment variable**:
 
-| Chore | Admin toggle (Settings > Interface) | Env var |
+| Chore | Admin toggle (Settings > Tasks) | Env var |
 | :--- | :--- | :--- |
 | Autocomplete *(fires on every keystroke)* | **Autocomplete Generation** | `ENABLE_AUTOCOMPLETE_GENERATION=False` |
-| Follow-up suggestions | **Follow-up Generation** | `ENABLE_FOLLOW_UP_GENERATION=False` |
+| Follow-up suggestions | **Follow Up Generation** | `ENABLE_FOLLOW_UP_GENERATION=False` |
 | Chat title generation | **Title Generation** | `ENABLE_TITLE_GENERATION=False` |
 | Tag generation | **Tags Generation** | `ENABLE_TAGS_GENERATION=False` |
 
@@ -160,7 +160,7 @@ This error comes from your model provider, not from Open WebUI. Every time you s
 
 Open WebUI ships **Context Compaction** for exactly this. Once a chat's estimated context passes a token threshold, a model summarizes the older messages, and the conversation continues from that summary plus the most recent messages, so a long chat keeps going instead of hitting the wall. It runs server-side and changes only what is sent to the model on that turn. Your chat is still stored and displayed in full, and nothing is deleted. A **Context compacted** line marks the message where older messages were summarized, and clicking it shows the summary. While compaction runs, the chat shows **Compacting context** in that place, and an error there if it fails.
 
-It is **off by default**. An administrator turns it on in **Settings > Interface** (admin section), where the token threshold (default `80000`), the model that writes the summaries, the share of recent messages kept verbatim and an optional custom summary prompt are all configurable. Set the threshold below your model's real context window.
+It is **off by default**. An administrator turns it on in **Settings > Features** (admin section), where the token threshold (default `80000`), the model that writes the summaries, the share of recent messages kept verbatim and an optional custom summary prompt are all configurable. Set the threshold below your model's real context window.
 
 Two things to know before you lean on it:
 

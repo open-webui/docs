@@ -103,7 +103,7 @@ To give an existing model shell and file access, select the machine and keep you
 
 ## Connect an Existing Agent Gateway
 
-If your agent already runs as a service with an OpenAI-compatible API, add its endpoint under **Settings > Connections > OpenAI** (admin section). The gateway manages its own workspace, tools, and conversation handling.
+If your agent already runs as a service with an OpenAI-compatible API, add its endpoint under **Settings > Connections** (admin section). Click **+** and choose **OpenAI-Compatible**. The gateway manages its own workspace, tools, and conversation handling.
 
 - **Hermes Agent** supports both routes. Choose the terminal integration above to use Hermes in a selected project folder, or connect the API of a running Hermes gateway. [Hermes gateway setup](/getting-started/quick-start/connect-an-agent/hermes-agent#connect-the-hermes-gateway)
 - **OpenClaw** exposes a gateway that you can select as a model in chat. [OpenClaw gateway setup](/getting-started/quick-start/connect-an-agent/openclaw)

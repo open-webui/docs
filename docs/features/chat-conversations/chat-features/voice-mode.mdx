@@ -67,11 +67,11 @@ The admin's **Response Splitting** setting decides how much of the reply is spok
 | **Paragraphs** | Speaks one paragraph at a time |
 | **None** | Waits for the whole reply, then speaks it |
 
-What you say is always transcribed on the server with the admin's speech-to-text engine, even if you chose **Web API** for dictation in your own settings. The **Language** under **Settings > Audio > STT Settings** is passed along with it. If the admin's speech-to-text engine is set to **Web API**, Voice Mode is not available.
+In a Standard call, what you say is always transcribed on the server with the admin's speech-to-text engine, even if you chose **Web API** for dictation in your own settings. The **Language** under **Settings > Audio > Speech-to-Text** is passed along with it. If the admin's speech-to-text engine is set to **Web API**, Standard calls are not available.
 
 ## Your Voice Mode Settings
 
-Two options in **Settings > Interface**, under **Voice**, apply only to Voice Mode. Both are off by default. The section needs the [**Allow Call**](/features/authentication-access/rbac/permissions#3-chat-permissions) permission.
+Two options in **Settings > Preferences**, under **Voice**, apply only to Voice Mode. Both are off by default. The section needs the [**Allow Call**](/features/authentication-access/rbac/permissions#3-chat-permissions) permission.
 
 | Setting | What it does |
 | :--- | :--- |
@@ -82,7 +82,7 @@ Two options in **Settings > Interface**, under **Voice**, apply only to Voice Mo
 
 While Voice Mode is on, Open WebUI adds voice instructions to the start of the system prompt. The built-in instructions tell the model it is in a live voice call and ask for short, warm, conversational answers that are easy to follow by ear.
 
-Admins can turn this off, or replace the instructions with their own, under **Settings > Interface > Voice Mode Prompt** (admin section). The same settings are available as [`ENABLE_VOICE_MODE_PROMPT`](/reference/env-configuration#enable_voice_mode_prompt) and [`VOICE_MODE_PROMPT_TEMPLATE`](/reference/env-configuration#voice_mode_prompt_template). An empty template uses the built-in instructions.
+Admins can turn this off, or replace the instructions with their own, under **Settings > Tasks > Voice Mode Prompt** (admin section). The same settings are available as [`ENABLE_VOICE_MODE_PROMPT`](/reference/env-configuration#enable_voice_mode_prompt) and [`VOICE_MODE_PROMPT_TEMPLATE`](/reference/env-configuration#voice_mode_prompt_template). An empty template uses the built-in instructions.
 
 The Voice Mode Prompt applies in both call modes. In a Realtime call, the chat model gets it with every message while the call is connected, including messages you type during the call, and the voice model speaks the answer.
 
@@ -223,7 +223,7 @@ A Realtime call fills the chat like a typed conversation:
 - **Answers from the chat model** are ordinary assistant messages. What the voice model actually said about them is stored with the message as a transcript.
 - **The voice model's own replies**, such as greetings, become assistant messages labelled with the voice model's name, for example `gpt-realtime-2.1-mini`.
 
-Open WebUI keeps text transcripts of the call. The audio itself is streamed and played back only. A call started on a new chat creates the chat with your first spoken message, and calls in a temporary chat follow the usual temporary chat rules. A new chat gets a generated title and tags right away, following your **Title Auto-Generation** and **Chat Tags Auto-Generation** settings in **Settings > Interface** and the admin's [**Title Generation** and **Tags Generation**](/features/administration/task-models#turning-individual-tasks-off) switches. Without a generated title, the chat is named after the first 100 characters of your first message.
+Open WebUI keeps text transcripts of the call. The audio itself is streamed and played back only. A call started on a new chat creates the chat with your first spoken message, and calls in a temporary chat follow the usual temporary chat rules. A new chat gets a generated title and tags right away, following your **Title Auto-Generation** and **Chat Tags Auto-Generation** settings in **Settings > Preferences** and the admin's [**Title Generation** and **Tags Generation**](/features/administration/task-models#turning-individual-tasks-off) switches. Without a generated title, the chat is named after the first 100 characters of your first message.
 
 ### During a Realtime Call
 

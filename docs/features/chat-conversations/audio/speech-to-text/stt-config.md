@@ -50,7 +50,7 @@ This is enforced server-side in addition to the MIME-type check (`AUDIO_STT_SUPP
 
 In addition the instance settings provisioned in the admin panel, there are also a couple of user-level settings that can provide additional functionality.
 
-- **STT Settings:** Contains settings related to Speech-to-Text functionality.
+- **Speech-to-Text:** Contains settings related to Speech-to-Text functionality.
 - **Speech-to-Text Engine:** Determines the engine used for speech recognition (Default or Web API).
 
 These settings are on the **Audio** tab of your **Settings**. The tab shows for admins and for users who hold at least one of **Allow Speech to Text**, **Allow Text to Speech** or **Allow Call** (see [Permissions](/features/authentication-access/rbac/permissions#3-chat-permissions)).

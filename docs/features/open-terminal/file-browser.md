@@ -102,7 +102,7 @@ HTML files render in a **sandboxed** iframe. Scripts and downloads work, but the
 
 That isolation is the point: a previewed file is untrusted content, and giving it your origin would let it act as you. A page that needs same-origin behaviour will fail quietly rather than with an error, which is usually the explanation when a preview looks broken but the file is fine.
 
-If you understand the risk and need it, the per-user **Settings > Interface > iframe Sandbox Allow Same Origin** toggle grants it. It is **off by default** and applies to every embedded iframe, not just this preview. See [Rich UI](/features/extensibility/plugin/development/rich-ui#sandbox-and-security) for the full trade-off.
+If you understand the risk and need it, the per-user **Settings > Preferences > iframe Sandbox Allow Same Origin** toggle grants it. It is **off by default** and also applies to embeds shown from tool results and messages, to artifacts and to HTML in a citation popup. See [Rich UI](/features/extensibility/plugin/development/rich-ui#sandbox-and-security) for the full trade-off.
 
 ---
 
@@ -168,7 +168,7 @@ A presentation arrives the same way, with its slide rail, page controls and zoom
 
 The card header is a toggle, so a preview can be folded down to just the filename when it is taking up too much of the reply, and image and document previews carry a zoom control and a resize handle.
 
-By default the AI decides, and a file it shows opens in the file browser unless it asks for the card. **Settings > Interface > Machine File Display** changes which one you get when the AI does not say: leave it on **Sidebar** for the browser, or set it to **Inline** to have files arrive in the message.
+By default the AI decides, and a file it shows opens in the file browser unless it asks for the card. **Settings > Preferences > Machine File Display** changes which one you get when the AI does not say. Leave it on **Sidebar** for the browser, or set it to **Inline** to have files arrive in the message.
 
 ![A Word report opened in the file viewer beside the chat](/images/open-terminal-display-file-report-viewer.png)
 

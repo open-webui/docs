@@ -107,10 +107,10 @@ Controls the features available to the user inside the chat interface.
 
 | Permission | Description |
 | :--- | :--- |
-| **Allow Chat Controls** | **(Parent)** Access to advanced chat settings. When disabled, **Controls** in the chat's **Model controls** menu and the **System Prompt** and **Advanced Parameters** sections in **Settings > General** are hidden. [Model controls](/features/workspace/models#using-model-controls-in-chat) stay available, so admins can offer choices such as a thinking level without the full **Controls** section. |
+| **Allow Chat Controls** | **(Parent)** Access to advanced chat settings. When disabled, **Controls** in the chat's **Model controls** menu and the **System Prompt** and **Advanced Parameters** sections in **Settings > Profile > Advanced** are hidden. [Model controls](/features/workspace/models#using-model-controls-in-chat) stay available, so admins can offer choices such as a thinking level without the full **Controls** section. |
 | **Allow Chat Valves** | *(Requires Allow Chat Controls)* Access to [valves](/features/extensibility/plugin/development/valves) ([`USER_PERMISSIONS_CHAT_VALVES`](/reference/env-configuration#user_permissions_chat_valves)), including a pipe model's **Valves** button in the chat input. |
 | **Allow Chat System Prompt** | *(Requires Allow Chat Controls)* Ability to edit the system prompt for a conversation. |
-| **Allow Chat Params** | *(Requires Allow Chat Controls)* Ability to adjust LLM parameters (e.g., temperature, top_k). When disabled, the **Advanced Params** sections in the chat and in **Settings > General** are hidden. This only hides them: users can still set parameters through the API. That trade-off lets admins hide the panels and still offer [model controls](/features/workspace/models#using-model-controls-in-chat). |
+| **Allow Chat Params** | *(Requires Allow Chat Controls)* Ability to adjust LLM parameters (e.g., temperature, top_k). When disabled, the **Advanced Params** sections in the chat and in **Settings > Profile > Advanced** are hidden. This only hides them. Users can still set parameters through the API. That trade-off lets admins hide the panels and still offer [model controls](/features/workspace/models#using-model-controls-in-chat). |
 | **Allow File Upload** | Ability to upload files to the chat. |
 | **Allow Web Upload** | Ability to attach a web page to a chat by URL, using **Attach Webpage** in the message input's attach menu ([`USER_PERMISSIONS_CHAT_WEB_UPLOAD`](/reference/env-configuration#user_permissions_chat_web_upload)). On by default. When disabled, the option is greyed out and the attach is refused. Admins are always exempt. |
 | **Allow Chat Delete** | Ability to delete chats ([`USER_PERMISSIONS_CHAT_DELETE`](/reference/env-configuration#user_permissions_chat_delete)). On by default. When disabled, every chat delete control is hidden, including **Delete All Chats**, and deleting a folder together with its chats is refused. Archiving still works. |
@@ -150,7 +150,7 @@ Controls access to broad platform capabilities.
 | **Automations** | Ability for non-admin users to access the Automations page and create, edit and delete their own automations and to run and pause automations shared with them for writing. Webhooks are available to everyone with this permission. Anyone who can edit a folder can also run and pause the automations that post into it. See [Folders](/features/chat-conversations/chat-features/automations#folders). |
 | **Calendar** | Access to the Calendar feature for creating calendars, managing events, and viewing shared calendars. |
 | **Sub-agents** | Ability to use the `delegate_task`, `timer` and `send_message` tools ([`USER_PERMISSIONS_FEATURES_SUBAGENTS`](/reference/env-configuration#user_permissions_features_subagents)). The switch shows while [sub-agents](/features/chat-conversations/chat-features/subagents) are enabled. |
-| **User Webhooks** | Ability for users to set their own personal webhook URL (under **Settings > Account**) for notifications. Disabled by default. |
+| **User Webhooks** | Ability for users to set their own personal notification targets (under **Settings > Notifications**). Disabled by default. |
 
 :::info Image Generation and the Active Model
 
@@ -192,13 +192,13 @@ Controls access to user settings areas.
 
 :::info Interface Settings Access and instance defaults
 
-Taking this permission away hides the **Interface** page, so the people affected stay on whatever [Default Interface Settings](/features/administration/interface-defaults) you have configured. Leave it on, and those defaults are only a starting point that each person can change. Admins are exempt.
+Taking this permission away hides the interface options in **Settings > Preferences**, so the people affected stay on whatever [Default Interface Settings](/features/administration/interface-defaults) you have configured. Leave it on, and those defaults are only a starting point that each person can change. Admins are exempt.
 
 It reaches no further than that. Interface fields in a save from such a user are dropped and the rest is saved, so a system prompt, pinned models, audio, notifications and shortcuts still save. **Allow Chat System Prompt** works the same way for the system prompt.
 
 The one exception is the **default model** a person saves with **Set as default** in the model selector. It is stored as an Interface field, so it stops being saved when this permission is off.
 
-There is no permission that locks personal settings as a whole. This one hides a page and filters that page's fields, nothing more.
+There is no permission that locks personal settings as a whole. This one hides the interface options and filters their fields out of saves, nothing more.
 
 :::
 

@@ -66,8 +66,8 @@ Saving a connection does not test it. Clicking the **Verify Connection** button 
 ## Step 1: Add Your Provider Connection
 
 1. Open Open WebUI in your browser.
-2. Go to **Settings > Connections** (admin section) and find the **Manage OpenAI API Connections** list.
-3. Click **Add Connection**.
+2. Go to **Settings > Connections** (admin section) and click **+**.
+3. Choose **OpenAI-Compatible**.
 4. Fill in the **URL** and **API Key** for your provider (see tabs below). The URL field will **suggest common provider endpoints** as you type.
 5. If your provider doesn't support `/models` auto-detection, add your model IDs to the **Model IDs** allowlist. After a successful **Verify Connection**, the **Model IDs** field suggests the provider's model IDs as you type.
 6. Click **Save**.
@@ -77,7 +77,11 @@ If running Open WebUI in Docker and your model server is on the host machine, re
 :::
 
 :::tip Enable/Disable Connections
-Each connection has a **toggle switch** that lets you enable or disable it without deleting the connection. This is useful for temporarily deactivating a provider while preserving its configuration.
+Each connection has a **toggle switch** that lets you enable or disable it without deleting the connection. This is useful for temporarily deactivating a provider while preserving its configuration. Under **Advanced** at the bottom of the connection list, the **OpenAI-Compatible** and **Ollama** switches turn all connections of that type on or off.
+:::
+
+:::tip Connection Image
+On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF with the image button in the connection dialog. Every model from that connection without an image of its own shows it.
 :::
 
 ### Cloud Providers
@@ -230,7 +234,7 @@ Each connection has a **toggle switch** that lets you enable or disable it witho
   **Step 3: Configure Connection in Open WebUI**
 
   1. Open Open WebUI and navigate to **Settings > Connections** (admin section).
-  2. Click the **+** (plus) icon under the **OpenAI API** section.
+  2. Click **+** and choose **OpenAI-Compatible**.
   3. Enter the URL and API Key from the table above.
   4. **Important**: MiniMax does not expose a `/models` endpoint, so you must add the model manually.
   5. In the **Model IDs**, type `MiniMax-M3` and click the **+** icon.
@@ -275,7 +279,7 @@ Each connection has a **toggle switch** that lets you enable or disable it witho
   :::tip
   OpenRouter exposes **thousands of models**, which will clutter your model selector and slow down the admin panel. We **strongly recommend**:
   1. **Use an allowlist**: add only the specific model IDs you need (e.g., `anthropic/claude-sonnet-5`, `google/gemini-3.6-flash`).
-  2. **Enable model caching** via `Settings > Connections > Cache Base Model List` (admin section) or `ENABLE_BASE_MODELS_CACHE=True`. Without caching, page loads can take 10-15+ seconds. See the [Performance Guide](/troubleshooting/performance) for more details.
+  2. **Enable model caching** via `Settings > Models > Advanced > Cache Base Model List` (admin section) or `ENABLE_BASE_MODELS_CACHE=True`. Without caching, page loads can take 10-15+ seconds. See the [Performance Guide](/troubleshooting/performance) for more details.
   :::
 
   </TabItem>
@@ -351,7 +355,7 @@ Each connection has a **toggle switch** that lets you enable or disable it witho
   **Step 2: Add Connection in Open WebUI**
 
   1. Go to **Settings > Connections** (admin section).
-  2. Use the **+** button to add a new connection under OpenAI.
+  2. Click **+** and choose **OpenAI-Compatible**.
   3. For the URL, use `http://host.docker.internal:8000/api/v1`.
   4. For the API Key, the default key defined in BAG is `bedrock` (you can change this via `DEFAULT_API_KEYS` in BAG settings).
   5. Click **Verify Connection**. You should see a "Server connection verified" alert.
@@ -700,7 +704,7 @@ With **Auth** set to **OAuth**, Open WebUI sends the access token from the user'
 
 ## The Provider Setting
 
-Every OpenAI connection has a **Provider** dropdown, hidden behind **Advanced** in the connection dialog. It is a hint about what the server on the other end actually is. Open WebUI cannot tell a llama.cpp server from a LiteLLM proxy by looking at `/v1/chat/completions`, since both answer it the same way, so the dropdown is how you tell it, and each option switches on the extras that server supports.
+Every OpenAI-Compatible connection has a **Provider** dropdown, hidden behind **Advanced** in the connection dialog. It is a hint about what the server on the other end actually is. Open WebUI cannot tell a llama.cpp server from a LiteLLM proxy by looking at `/v1/chat/completions`, since both answer it the same way, so the dropdown is how you tell it, and each option switches on the extras that server supports.
 
 **Default** works for any plain OpenAI-compatible server. Choosing the option that names your server turns on its extras, and for llama.cpp servers and DeepSeek's API those include sending reasoning back and continuing a reply, as the table shows.
 
@@ -714,7 +718,7 @@ Every OpenAI connection has a **Provider** dropdown, hidden behind **Advanced** 
 | **LiteLLM** | Requests arriving at Open WebUI's own [Anthropic Messages endpoint](/reference/api-endpoints#anthropic-messages-api) are forwarded to LiteLLM as-is instead of being converted to Chat Completions and back. Nothing changes for chats started inside Open WebUI. |
 
 :::info Where the dropdown is not shown
-The **Provider** dropdown belongs to OpenAI connections only. Ollama connections are recognised on their own, and the [connections users add in Tether](/ecosystem/tether#bring-your-own-models-and-tools) do not offer it.
+The **Provider** dropdown belongs to OpenAI-Compatible connections only. Ollama connections are recognised on their own, and the [connections users add in Tether](/ecosystem/tether#bring-your-own-models-and-tools) do not offer it.
 :::
 
 ---

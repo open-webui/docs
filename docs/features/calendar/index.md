@@ -47,7 +47,7 @@ Calendars can be shared with specific users or groups through the API, as descri
 
 ### Multi-calendar organization
 
-Organize events across multiple calendars (e.g., "Personal", "Team Meetings", "On-Call") with color coding. Each user gets **Personal** and **Scheduled Tasks** calendars created automatically on first access.
+Organize events across multiple calendars (e.g., "Personal", "Team Meetings", "On-Call") with color coding. Each user gets a **Personal** calendar created automatically on first access. Users with Automations access also see a **Scheduled Tasks** calendar.
 
 ---
 
@@ -92,7 +92,7 @@ You can also set this default via [`USER_PERMISSIONS_FEATURES_CALENDAR`](/refere
 
 ### Access the Calendar
 
-Open **User Menu > Calendar** from the sidebar. On first visit, two default calendars are created automatically:
+Open **User Menu > Calendar** from the sidebar. On first visit, your **Personal** calendar is created automatically. A **Scheduled Tasks** calendar also shows when you have Automations access:
 
 :::tip Quick Access
 Hold **Shift** in the User Menu to reveal pin/unpin buttons. Pinning Calendar adds a shortcut icon to the sidebar rail for one-click access.
@@ -103,13 +103,13 @@ Hold **Shift** in the User Menu to reveal pin/unpin buttons. Pinning Calendar ad
 
 ### Create a Calendar
 
-Click the small **+** button next to the **Calendars** heading in the calendar sidebar to open the **New Calendar** modal. Enter a name and pick a color from the preset palette (blue, red, green, amber, violet, pink, cyan, orange) and click **Create**. The new calendar appears in the sidebar immediately and shows up in the calendar picker when creating or editing events. Each calendar belongs to its creator and can be shared through the API, as described in [Sharing Calendars](#sharing-calendars).
+Open the **Calendars** menu (the filter icon in the top bar) and click **New calendar** to open the **New Calendar** modal. Enter a name and pick a color from the preset palette (blue, red, green, amber, violet, pink, cyan, orange) and click **Create**. The new calendar appears in the **Calendars** menu immediately and shows up in the calendar picker when creating or editing events. Each calendar belongs to its creator and can be shared through the API, as described in [Sharing Calendars](#sharing-calendars).
 
-To rename or recolor your Personal calendar or one you created, hover it in the sidebar and click the pencil (**Edit**), change the name or color and click **Save**.
+To rename or recolor your Personal calendar or one you created, open the **Calendars** menu, pick it under **Edit**, change the name or color and click **Save**.
 
 ### Create an Event
 
-1. Click **New Event** (sidebar or top bar) or click an hour in week or day view
+1. Click the **+** (**Create**) button in the top bar or click an hour in week or day view
 2. Fill in the event details:
    - **Title** (required)
    - **Calendar**: which calendar to add the event to
@@ -119,7 +119,7 @@ To rename or recolor your Personal calendar or one you created, hover it in the 
    - **Description** (optional)
 3. Click **Create**
 
-**New Event** opens the form on today's date, starting at the current time and ending an hour later. Both come from your own clock, so opening the form late in the evening or early in the morning still gives you today rather than tomorrow or yesterday. Clicking an hour in week or day view opens the form on that hour instead, for example 09:00 to 10:00. Clicking a day in month view, or a day's header in week view, opens that day in day view.
+The **+** button opens the form on today's date, starting at the current time and ending an hour later. Both come from your own clock, so opening the form late in the evening or early in the morning still gives you today. Clicking an hour in week or day view opens the form on that hour instead, for example 09:00 to 10:00. Clicking a day in month view, or a day's header in week view, opens that day in day view.
 
 ### Edit or Delete an Event
 
@@ -141,7 +141,7 @@ Switch between views using the dropdown in the top bar:
 | **Week** | 7-day time grid with hourly slots. Scroll vertically through the day. |
 | **Day** | Single-day time grid with hourly slots for detailed scheduling. |
 
-Use the **arrow buttons** to navigate forward/backward, or click **Today** to jump to the current date. The mini calendar in the sidebar provides quick date navigation.
+Use the **arrow buttons** to navigate forward/backward, or click **Today** to jump to the current date. Click the date in the top bar to open a mini month and jump to another day. The **Calendars** menu shows or hides each calendar.
 
 ---
 
@@ -291,7 +291,7 @@ The global alert polling window is configurable via [`CALENDAR_ALERT_LOOKAHEAD_M
 | [`SCHEDULER_POLL_INTERVAL`](/reference/env-configuration#scheduler_poll_interval) | `10` | Seconds between scheduler ticks (shared with automations) |
 | [`CALENDAR_ALERT_LOOKAHEAD_MINUTES`](/reference/env-configuration#calendar_alert_lookahead_minutes) | `10` | Default alert window in minutes for upcoming events |
 
-Calendar can also be toggled from **Settings > General** (admin section) under the Features section.
+Calendar can also be toggled from **Settings > Features** (admin section).
 
 ---
 

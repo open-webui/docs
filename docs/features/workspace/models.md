@@ -192,7 +192,7 @@ The **Advanced Params** row shows how many parameters this model changes, for ex
 - **Temperature, Top P, etc.**: Adjust creativity and determinism.
 - **Context Compaction Threshold**: Set this model's own [context compaction](/troubleshooting/context-window#the-built-in-option-context-compaction) threshold. It only shows while context compaction is on.
 
-What you set here applies to every chat that does not set the same parameter itself. A user who sets one in a chat under **Model controls > Controls** or in their own **Settings > General**, and an API caller who sends one in the request, use their own value instead. See [Chat Parameters](/features/chat-conversations/chat-features/chat-params).
+What you set here applies to every chat that does not set the same parameter itself. A user who sets one in a chat under **Model controls > Controls** or in their own **Settings > Profile > Advanced**, and an API caller who sends one in the request, use their own value instead. See [Chat Parameters](/features/chat-conversations/chat-features/chat-params).
 
 ### Model controls
 
@@ -228,7 +228,7 @@ The icon is there whenever a selected model has controls, and for anyone allowed
 
 - **Choices are saved to the account, per model.** Picking an option saves it right away and it applies to every chat with that model, new and existing, on every device, until the person picks something else.
 - **Default follows the model.** While **Default** is ticked, every message sends the default option's parameters, or nothing from that control when the default option is **None**. If someone later changes the default option, everyone on **Default** moves with it.
-- **A picked option replaces the same parameter everywhere else.** Its values win over the model's **Advanced Params**, the [Global Model Defaults](#global-model-defaults-admin), the person's **Settings > General** and the chat's **Controls**. If two controls set the same parameter, the one lower in the list wins.
+- **A picked option replaces the same parameter everywhere else.** Its values win over the model's **Advanced Params**, the [Global Model Defaults](#global-model-defaults-admin), the person's **Settings > Profile > Advanced** and the chat's **Controls**. If two controls set the same parameter, the one lower in the list wins.
 - **A removed option blocks the model until a new pick.** If an editor removes an option someone picked, that person's messages to the model fail with `Model control <key>: the selected option is no longer available.` until they pick another option or **Default**. A pick for a removed control is skipped.
 - **Automations use the defaults.** An [automation](/features/chat-conversations/chat-features/automations#model-settings-used-by-a-run) uses each control's default option. A default of **None** leaves the underlying parameter settings in effect.
 

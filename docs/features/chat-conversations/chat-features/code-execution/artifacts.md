@@ -26,7 +26,7 @@ To use artifacts in Open WebUI, a model must provide content that triggers the r
 
 ## How do I use Artifacts in Open WebUI?
 
-Open **Artifacts** from the **+** menu in the [tab bar](/features/chat-conversations/chat-features/#tabs-side-panel). This entry appears when the chat contains a renderable artifact and the Artifacts control is visible for your account. **Settings > Interface > Artifacts > Detect Artifacts Automatically** is on by default and controls whether the tab opens as a new artifact is generated. Automatic opening skips mobile and compact previews. You can still use the tab menu with automatic detection off.
+Open **Artifacts** from the **+** menu in the [tab bar](/features/chat-conversations/chat-features/#tabs-side-panel). This entry appears when the chat contains a renderable artifact and the Artifacts control is visible for your account. **Settings > Preferences > Artifacts > Detect Artifacts Automatically** is on by default and controls whether the tab opens as a new artifact is generated. Automatic opening skips mobile and compact previews. You can still use the tab menu with automatic detection off.
 
 - **Editing and iterating**: Ask an LLM within the chat to edit or iterate on the content, and these updates will be displayed directly in the Artifact window. You can switch between versions using the version selector at the top left of the Artifact. Each edit creates a new version, allowing you to track changes using the version selector.
 - **Updates**: Open WebUI may update an existing Artifact based on your messages. The Artifact window will display the latest content.
@@ -51,7 +51,7 @@ An overly strict policy can make a preview appear blank, since many artifacts re
 
 ## What a preview is allowed to do
 
-The sandbox on the preview iframe is assembled from four settings under **Settings > Interface**, so you can tighten or loosen what generated HTML may do without touching the CSP.
+The sandbox on the preview iframe is assembled from four settings under **Settings > Preferences**, so you can tighten or loosen what generated HTML may do without touching the CSP.
 
 | Setting | Default | What it allows |
 | :--- | :--- | :--- |
@@ -141,7 +141,7 @@ If you encounter an issue where the code preview in the chat interface does not 
 
 **Solution:**
 
-1. Go to **Settings > Interface**.
+1. Go to **Settings > Preferences**.
 2. Toggle on **iframe Sandbox Allow Same Origin**.
 3. Save your settings.
 

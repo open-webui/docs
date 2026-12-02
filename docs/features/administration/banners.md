@@ -35,7 +35,7 @@ Banners are best for short, high-visibility messages such as:
 This is the most straightforward way to manage banners:
 
 1. Log in to your Open WebUI instance as an administrator.
-2. Navigate to **Settings** → **General** (admin section).
+2. Navigate to **Settings** → **Interface** (admin section).
 3. Locate the **Banners** section.
 4. Click the **+** icon to add a new banner.
 5. Click **Save** to apply your changes.
@@ -394,7 +394,7 @@ If you keep adding banners without removing old ones, users may ignore them. Rem
 - Ensure `WEBUI_BANNERS` is a valid JSON **array** of objects (not a single object).
 - Check the server logs for parsing errors related to `WEBUI_BANNERS`.
 - If using Admin Panel, confirm you clicked **Save**.
-- If changes to `WEBUI_BANNERS` have no effect after a restart, check **Banners** under **Settings > General** (admin section). When persistent configuration is enabled, the saved list takes precedence over the environment variable, even if the saved list is empty. Update the list there and click **Save**.
+- If changes to `WEBUI_BANNERS` have no effect after a restart, check **Banners** under **Settings > Interface** (admin section). When persistent configuration is enabled, the saved list takes precedence over the environment variable, even if the saved list is empty. Update the list there and click **Save**.
 
 ### Banner cannot be dismissed
 

@@ -320,7 +320,7 @@ When Preload files is disabled, file content is **not automatically extracted or
 :::tip Per-File Retrieval Mode
 Individual files and knowledge bases attached in the chat can also be set to bypass RAG entirely using the **Full text** switch. This injects the full file content into every message regardless of native function calling settings. See [Retrieval Modes](/features/workspace/knowledge#retrieval-modes) for details.
 
-To stop choosing per file, set **Default Upload Mode** in **Settings > Interface > File**: every file you attach then starts in the mode you picked, and can still be switched individually afterwards.
+To stop choosing per file, set **Default Upload Mode** in **Settings > Preferences > File**. Every file you attach then starts in the mode you picked, and can still be switched individually afterwards.
 :::
 
 :::info

@@ -29,15 +29,15 @@ If Open WebUI feels slow or unresponsive, especially during chat generation or h
 
 By default, Open WebUI automates background tasks like title generation, tagging, and autocomplete. These run in the background and can slow down your main chat model if they share the same resources.
 
-![Task model settings under Settings > Interface (admin section)](/images/admin/admin-interface.png)
+![Task model settings in Settings > Tasks (admin section)](/images/admin/admin-interface.png)
 
-**Recommendation**: Use a **very fast, small, and cheap NON-REASONING model** for these tasks. Avoid a large reasoning model: it spends seconds thinking, and charges you for those thinking tokens, before producing a three word chat title. Every major provider offers a small tier that suits this far better than its flagship.
+**Recommendation**: Use a **very fast, small, and cheap NON-REASONING model** for these tasks. Avoid a large reasoning model. It spends seconds thinking and charges you for those thinking tokens before producing a three word chat title. Every major provider offers a small tier that suits this far better than its flagship.
 
 **Good options:**
 *   **External/Cloud**: `gpt-5.6-luna`, `gemini-3.5-flash-lite`, `claude-haiku-4-5-20251001` (OpenAI, Google and Anthropic directly, or the same models through OpenRouter).
 *   **Local**: `qwen3.5:2b`, `gemma4:e2b`, `llama3.2:3b`.
 
-**Configuration:** the two model pickers, the parameters those background requests are sent with, and the switches for turning individual tasks off are all in **Settings > Interface** (admin section). See [Task Models](/features/administration/task-models) for the walkthrough.
+**Configuration:** the two model pickers, the parameters those background requests are sent with, and the switches for turning individual tasks off are all in **Settings > Tasks** (admin section). See [Task Models](/features/administration/task-models) for the walkthrough.
 
 ### 2. Caching & Latency Optimization
 
@@ -50,9 +50,9 @@ Drastically reduces startup time and API calls to external providers.
 If you are using **OpenRouter** or any provider with hundreds/thousands of models, enabling model caching is **highly recommended**. Without caching, initial page loads can take **10-15+ seconds** as the application queries all available models. Enabling the cache reduces this to near-instant.
 :::
 
-- **Admin Panel**: `Settings > Connections > Cache Base Model List` (admin section)
+- **Admin Panel**: `Settings > Models > Advanced > Cache Base Model List` (admin section)
 - **Env Var**: `ENABLE_BASE_MODELS_CACHE=True`
-  *   *Note*: Caches the base model list, in Redis when Redis is configured (shared by all replicas), otherwise in each replica's memory. It refreshes when you click **Save** in Connections settings or use the refresh button next to the toggle. Without Redis it also refreshes on restart.
+  *   *Note*: Caches the base model list, in Redis when Redis is configured (shared by all replicas), otherwise in each replica's memory. It refreshes when you click **Save** in Connections settings or use the refresh button next to the toggle in **Settings > Models > Advanced**. Without Redis it also refreshes on restart.
   *   *Stale model selector*: while the cache is on, the model selector shows the cached list. Models added to or removed from a provider do not appear or disappear, and the **Loaded** label on llama.cpp and LM Studio models keeps the state it had when the list was cached, so a model the provider loaded or unloaded by itself shows its old state. Loading, unloading, downloading or deleting a model from Open WebUI refreshes the list. Otherwise click **Refresh** next to **Cache Base Model List**.
 
 - **Env Var**: `MODELS_CACHE_TTL=300`
@@ -194,7 +194,7 @@ Increasing the chunk size buffers these updates, sending them to the client in l
 #### Replies Arrive in Bursts or Only When Finished
 Open WebUI reads the provider's stream line by line and sends each text update to the chat as soon as its line is complete. With the default settings it adds no batching of its own. If a reply appears in large bursts, or all at once when it is finished, check these in order:
 
-1.  **Stream Chat Response is off.** With it set to **Off**, Open WebUI asks the provider for the whole reply in one response and the chat shows it only when it is finished. It is set in the model's **Advanced Params** under **Workspace** > **Models**, in the chat's **Controls** > **Advanced Params**, and in **Settings** > **General** > **Advanced Parameters**. The model's value wins over the chat's, and the chat's wins over **Settings**.
+1.  **Stream Chat Response is off.** With it set to **Off**, Open WebUI asks the provider for the whole reply in one response and the chat shows it only when it is finished. It is set in the model's **Advanced Params** under **Workspace** > **Models**, in the chat's **Controls** > **Advanced Params**, and in **Settings** > **Profile** > **Advanced** > **Advanced Parameters**. The model's value wins over the chat's, and the chat's wins over **Settings**.
 2.  **The chunk size is raised.** `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE` and the **Stream Delta Chunk Size** parameter group that many text updates into one before the chat receives it. Open WebUI uses the larger of the two, and a value set on the model replaces the one set in the chat. The parameter appears in the same **Advanced Params** sections, for admins only. Set the env var to `1` and the parameter to **Default** to see each update as it arrives.
 3.  **A reverse proxy buffers the stream.** See **[Streaming Troubleshooting](/troubleshooting/connection-error#garbled-markdown--streaming-response-corruption)**.
 4.  **The provider releases text in chunks.** The provider, a gateway in front of it, or a content filter on the provider side can hold text back and send it in larger pieces. Send the same prompt to the provider's API directly with streaming on. If the text arrives in the same bursts there, the cause is outside Open WebUI.
@@ -490,7 +490,7 @@ The default engine is local Whisper, which loads into the Open WebUI process on 
 
 -   **Recommendation**: Use **Web API** (browser-based). It uses the user's device, costing no server RAM.
 -   **Configuration**:
-    *   **Admin Panel**: `Settings > Audio > STT Engine` (admin section)
+    *   **Admin Panel**: `Settings > Audio > Speech-to-Text Engine` (admin section)
     *   **Env Var**: `AUDIO_STT_ENGINE=web`
 
 -   **Bypass Audio Preprocessing (offload to the STT provider)**: If you use an external STT engine (OpenAI, Deepgram, Azure, Mistral) that already accepts raw audio and handles format conversion on its side, set `BYPASS_PYDUB_PREPROCESSING=true`. This skips Open WebUI's pydub-based MP3 conversion, compression and chunk splitting, removing a CPU-heavy step on every upload and reducing latency on large files. Only enable it when you are confident the provider handles unprocessed audio correctly.
@@ -511,11 +511,11 @@ If resource usage is critical, disable automated features that constantly trigge
 **Recommendation order (Highest Impact first):**
 
 1.  **Autocomplete**: `ENABLE_AUTOCOMPLETE_GENERATION=False` (the default; keep it off, it triggers on every keystroke)
-    *   Admin: `Settings > Interface > Autocomplete` (admin section)
+    *   Admin: `Settings > Tasks` (admin section), **Autocomplete Generation**
 2.  **Follow-up Questions**: `ENABLE_FOLLOW_UP_GENERATION=False`
-    *   Admin: `Settings > Interface > Follow-up` (admin section)
+    *   Admin: `Settings > Tasks` (admin section), **Follow Up Generation**
 3.  **Title Generation**: `ENABLE_TITLE_GENERATION=False`
-    *   Admin: `Settings > Interface > Chat Title` (admin section)
+    *   Admin: `Settings > Tasks` (admin section), **Title Generation**
 4.  **Tag Generation**: `ENABLE_TAGS_GENERATION=False`
 
 ### 4. Swap ChromaDB for Milvus Lite (Small Deployments)
@@ -678,8 +678,8 @@ For detailed information on all available variables, see the [Environment Config
 
 | Variable | Description & Link |
 | :--- | :--- |
-| `TASK_MODEL` | [Task Model (Local)](/reference/env-configuration#task_model) |
-| `TASK_MODEL_EXTERNAL` | [Task Model (External)](/reference/env-configuration#task_model_external) |
+| `TASK_MODEL` | [Local Task Model](/reference/env-configuration#task_model) |
+| `TASK_MODEL_EXTERNAL` | [External Task Model](/reference/env-configuration#task_model_external) |
 | `TASK_MODEL_PARAMS` | [Task Model Parameters](/reference/env-configuration#task_model_params) |
 | `ENABLE_BASE_MODELS_CACHE` | [Cache Model List](/reference/env-configuration#enable_base_models_cache) |
 | `MODELS_CACHE_TTL` | [Model Cache TTL](/reference/env-configuration#models_cache_ttl) |
@@ -694,7 +694,7 @@ For detailed information on all available variables, see the [Environment Config
 | `AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER` | [DNS Resolver](/reference/env-configuration#aiohttp_client_async_dns_resolver) |
 | `RAG_EMBEDDING_ENGINE` | [Embedding Engine](/reference/env-configuration#rag_embedding_engine) |
 | `CONTENT_EXTRACTION_ENGINE` | [Content Extraction Engine](/reference/env-configuration#content_extraction_engine) |
-| `AUDIO_STT_ENGINE` | [STT Engine](/reference/env-configuration#audio_stt_engine) |
+| `AUDIO_STT_ENGINE` | [Speech-to-Text Engine](/reference/env-configuration#audio_stt_engine) |
 | `BYPASS_PYDUB_PREPROCESSING` | [Bypass pydub audio preprocessing](/reference/env-configuration#bypass_pydub_preprocessing) |
 | `RAG_RERANKING_ENGINE` | [Reranking Engine](/reference/env-configuration#rag_reranking_engine) |
 | `RAG_EMBEDDING_BUFFER_SIZE` | [Embedding Buffer Size](/reference/env-configuration#rag_embedding_buffer_size) |
