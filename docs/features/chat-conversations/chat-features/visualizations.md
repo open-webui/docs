@@ -19,7 +19,7 @@ Visualizations are off by default. Turn them on per model in the model editor, u
 
 ## Change the Instructions
 
-The instructions the model receives for the tool decide when and how it draws. Admins can rewrite them in the **Visualization Prompt** field, the last field of the **Tools** section in **Settings > Interface** (admin section), or with [`VISUALIZATION_PROMPT_TEMPLATE`](/reference/env-configuration#visualization_prompt_template). An empty value uses the default. The field is on the admin **Interface** tab only. The personal **Interface** tab does not have it.
+The instructions the model receives for the tool decide when and how it draws. Admins can rewrite them in the **Visualization Prompt** field, a field of the **Tools** section in **Settings > Features** (admin section), or with [`VISUALIZATION_PROMPT_TEMPLATE`](/reference/env-configuration#visualization_prompt_template). An empty value uses the default. The field is on the admin **Features** tab only. The personal **Preferences** tab does not have it.
 
 ## If Nothing Renders
 
@@ -32,6 +32,6 @@ The instructions the model receives for the tool decide when and how it draws. A
 A visualization renders in an isolated frame. Two controls decide what it can do:
 
 - [`IFRAME_CSP`](/reference/env-configuration#iframe_csp) applies to the frame like any other `srcdoc` iframe.
-- Scripts run only while **iframe Sandbox Allow Scripts** is on in **Settings > Interface**. See [What a preview is allowed to do](/features/chat-conversations/chat-features/code-execution/artifacts#what-a-preview-is-allowed-to-do).
+- Scripts run only while **iframe Sandbox Allow Scripts** is on in **Settings > Preferences**. See [What a preview is allowed to do](/features/chat-conversations/chat-features/code-execution/artifacts#what-a-preview-is-allowed-to-do).
 
 When a visualization wants to send a message to the chat, the user must confirm it first.

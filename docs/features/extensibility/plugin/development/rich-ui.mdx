@@ -207,7 +207,7 @@ When `allowSameOrigin` is **on** (via the user setting `iframeSandboxAllowSameOr
 
 Embedded iframes run inside a [sandbox](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe#sandbox). `allow-scripts` and `allow-downloads` are always on. `allow-popups` is on for tool call results, for embeds inside a grouped details block and for embeds attached to an assistant message, but not for embeds opened from a citation in the Embeds panel.
 
-Two more flags can be toggled by the user in **Settings → Interface**:
+Two more flags can be toggled by the user in **Settings → Preferences**:
 
 | Setting | Default | Description |
 |---|---|---|
@@ -232,7 +232,7 @@ This is the most important flag to be aware of. It is **off by default** for sec
 - Chart.js and Alpine.js dependencies are automatically injected if detected
 - **Use with caution**: only enable this when you trust the embedded content
 
-Users can toggle this setting in **Settings → Interface → iframe Sandbox Allow Same Origin**.
+Users can toggle this setting in **Settings → Preferences → iframe Sandbox Allow Same Origin**.
 
 :::caution Practical Impact of Sandbox Settings
 When `allowSameOrigin` is **off** (default), the Rich UI iframe is heavily sandboxed. This means:
@@ -240,7 +240,7 @@ When `allowSameOrigin` is **off** (default), the Rich UI iframe is heavily sandb
 - **JavaScript in the embed cannot interact with Open WebUI itself**: the iframe has no access to the parent page's DOM, cookies, localStorage, or any Open WebUI APIs
 - **Cross-frame communication** is limited to `postMessage` only. However, [prompt submission](#prompt-submission) works cross-origin with a user confirmation dialog
 
-If your Rich UI embed needs to trigger downloads, interact with Open WebUI's frontend, or execute JavaScript that impacts the parent page, **enabling same-origin iframe access is required**. Enable it in **Settings → Interface → iframe Sandbox Allow Same Origin**.
+If your Rich UI embed needs to trigger downloads, interact with Open WebUI's frontend, or execute JavaScript that impacts the parent page, **enabling same-origin iframe access is required**. Enable it in **Settings → Preferences → iframe Sandbox Allow Same Origin**.
 
 As an alternative for ephemeral interactions that need full page access, consider using the [`execute` event](/features/extensibility/plugin/development/events#execute-works-with-both-__event_call__-and-__event_emitter__) instead, which runs unsandboxed in the main page context.
 :::
@@ -318,7 +318,7 @@ When a **Tool** method returns a Rich UI embed inline at the tool-call display (
 ```
 
 :::warning Requires `allowSameOrigin`, otherwise `window.args` is silently `undefined`
-The args are injected from the parent page via `iframe.contentWindow.args = ...`, which the browser blocks under same-origin policy unless the iframe sandbox carries `allow-same-origin`. That is gated by the per-user **Settings → Interface → "iframe Sandbox Allow Same Origin"** toggle, which is **off by default**. If `window.args` comes back undefined and you have not changed this setting, that is the cause: turn it on and reload. See [allowSameOrigin](#allowsameorigin) above for the security trade-off.
+The args are injected from the parent page via `iframe.contentWindow.args = ...`, which the browser blocks under same-origin policy unless the iframe sandbox carries `allow-same-origin`. That is gated by the per-user **Settings → Preferences → "iframe Sandbox Allow Same Origin"** toggle, which is **off by default**. If `window.args` comes back undefined and you have not changed this setting, that is the cause. Turn it on and reload. See [allowSameOrigin](#allowsameorigin) above for the security trade-off.
 :::
 
 :::note Where `window.args` is set, and where it is not

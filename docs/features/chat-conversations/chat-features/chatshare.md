@@ -9,7 +9,7 @@ To enable community sharing, follow these steps:
 
 1. Navigate to the **Admin Panel** page as an **Admin**.
 2. Click on the **Settings** tab.
-3. Toggle on **Community Sharing** within the **General** settings tab.
+3. Toggle on **Community Sharing** in the **Features** settings tab.
 
 :::note
 
@@ -26,7 +26,7 @@ To share a chat:
 1. Select the chat conversation you want to share.
 2. Click on the 3-dots that appear when hovering the mouse pointer above the desired chat. On a touchscreen the 3-dots are always shown, so tap them directly.
 3. Then click on the **Share** option.
-4. Select either **Share to Open WebUI Community** (if **Community Sharing** is toggled on by an **Admin** under **Settings > General > Features**; creating any share link also needs the **Allow Chat Share** permission, `USER_PERMISSIONS_CHAT_SHARE`) or **Copy Link**.
+4. Select either **Share to Open WebUI Community** (if **Community Sharing** is toggled on by an **Admin** under **Settings > Features**) or **Copy Link**. Creating any share link also needs the **Allow Chat Share** permission (`USER_PERMISSIONS_CHAT_SHARE`).
 
 :::info Sharing scope is controlled by RBAC
 
@@ -97,7 +97,7 @@ Once at least one person or group has access, the modal also shows a **Sharing m
 
 In a chat with replies allowed:
 
-- In the bubble layout, messages from other people sit on the left with their name and profile picture, and your own sit on the right without them. With **Chat Bubble UI** off in **Settings > Interface**, every message shows its sender's name and picture.
+- In the bubble layout, messages from other people sit on the left with their name and profile picture, and your own sit on the right without them. With **Chat Bubble UI** off in **Settings > Preferences**, every message shows its sender's name and picture.
 - A line above the message input shows who is typing.
 - The chat's top bar shows the other people who have the chat open right now. Click there for the **Collaborators** list.
 - Anyone who can write into the chat and has the **Allow Regenerate Response** permission can **Regenerate** any reply. The new version belongs to the person who generated it. Each person continues, stops and rates only the reply versions they generated.

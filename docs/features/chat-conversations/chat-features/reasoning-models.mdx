@@ -333,7 +333,7 @@ The `reasoning_content` in the thinking mode must be passed back to the API.
 
 **Fix:**
 
-1. Edit the DeepSeek connection in **Settings → Connections → OpenAI** (admin section), open **Advanced** and set **Provider** to **llama.cpp**. Open WebUI then sends stored reasoning back as `reasoning_content`, and gives tool-call turns that have no reasoning an empty `reasoning_content`.
+1. Edit the DeepSeek connection in **Settings > Connections** (admin section), open **Advanced** and set **Provider** to **llama.cpp**. Open WebUI then sends stored reasoning back as `reasoning_content`, and gives tool-call turns that have no reasoning an empty `reasoning_content`.
 2. If the error remains, for example on a DeepSeek model reached through another service, turn thinking off for that model: under **Advanced Params**, switch **Reasoning Effort** to **Custom** and enter `none`. Open WebUI forwards it as `reasoning_effort: "none"`.
 
 On a connection with **API Type** set to **Responses**, the same requirement shows up as ``The `reasoning_text` in the thinking mode must be passed back to the API.`` Switch **API Type** to **Chat Completions** and **Provider** to **llama.cpp**, or set **Reasoning Effort** to `none`.

@@ -85,7 +85,7 @@ Create a dedicated "API Users" or "Monitoring" group and add only the accounts t
 ### Step 3: Generate a Key
 
 1. Click your **profile icon** (bottom-left sidebar)
-2. Select **Settings > Account**
+2. Select **Settings > Profile**
 3. Scroll to the **API keys** section and click **Show** next to **Secrets**
 4. Click **Create new secret key**
 5. Copy the key with the copy button next to the field
@@ -173,11 +173,11 @@ Retiring an integration for good is a **Delete** rather than a rotation, since t
 
 ## Troubleshooting
 
-**The API keys section in Settings > Account looks empty?**
+**The API keys section in Settings > Profile looks empty?**
 
 - **Click Show:** the section is collapsed behind the **Show** button next to **Secrets**. The key field and the **Create new secret key** button only render once it is expanded.
 
-**No API keys section at all in Settings > Account?**
+**No API keys section at all in Settings > Profile?**
 
 - **Check the global toggle:** verify that an admin has enabled API keys in **Settings > Authentication** (admin section). See [`ENABLE_API_KEYS`](/reference/env-configuration#enable_api_keys).
 - **Check your permissions (non-admin users):** verify that your account or group has the **API Keys** feature permission under **Features Permissions**. See [`USER_PERMISSIONS_FEATURES_API_KEYS`](/reference/env-configuration#user_permissions_features_api_keys).

@@ -210,7 +210,7 @@ Some older filters used a pattern like `if self.toggle: enable_feature() else: d
 When a toggleable filter is in scope for the current chat, it shows up in two places:
 
 - **The + menu in the chat input.** Lists every toggleable filter in scope with its `self.icon`, name and an on/off **Switch**. A filter that defines a `UserValves` class also gets a **Valves** button there.
-- **A chip beside the + button**, only while the user has **Show Input Selections** on in **Settings > Interface** (off by default). It shows for each selected filter. Clicking it opens the user-valves modal if the filter defines `UserValves`, otherwise it removes the filter from the selection; the **x** on hover always removes it.
+- **A chip beside the + button**, only while the user has **Show Input Selections** on in **Settings > Preferences** (off by default). It shows for each selected filter. Clicking it opens the user-valves modal if the filter defines `UserValves`, otherwise it removes the filter from the selection. The **x** on hover always removes it.
 
 A filter whose switch is on runs on the next request.
 
@@ -500,7 +500,7 @@ class WebSearchFilter:
 2.  **Chat input → + menu**
     - Lists every toggleable filter in scope for the current model, each with an on/off **Switch**, and a **Valves** button when the filter defines `UserValves`.
 3.  **Chat input → chip beside the + button**
-    - Shown for every toggleable filter in the user's selection, only while **Show Input Selections** is on in **Settings > Interface**.
+    - Shown for every toggleable filter in the user's selection, only while **Show Input Selections** is on in **Settings > Preferences**.
     - Clicking the chip **opens the user-valves modal** if the filter defines `UserValves`, otherwise **removes the filter from the selection**.
     - `self.icon` renders as the chip's image.
 

@@ -41,7 +41,7 @@ A shared instance means shared knowledge.
 | **Shared Chats** | Send an exact conversation snapshot to a colleague. A share link is private to the users and groups you grant; instance-wide or no-sign-in links need the public-sharing and open-sharing chat permissions, which are off by default for non-admin users |
 | **Global Prompts & Knowledge** | Build specialized agents and make them instantly available to everyone |
 
-The share dialog can also upload a chat to the Open WebUI Community site. Turn off **Community Sharing** in Settings > General (admin section) (or set `ENABLE_COMMUNITY_SHARING=false` before the first start) to keep everything in-house.
+The share dialog can also upload a chat to the Open WebUI Community site. Turn off **Community Sharing** in Settings > Features (admin section) (or set `ENABLE_COMMUNITY_SHARING=false` before the first start) to keep everything in-house.
 
 ### Shared Compute
 

@@ -179,9 +179,9 @@ Your avatar > **Settings** is yours alone (theme, language). The **Admin** secti
 
 Open WebUI has no models of its own. Go to your avatar > **Settings > Connections** (admin section).
 
-**Ollama on this machine?** It is picked up automatically at `http://host.docker.internal:11434` from Docker (that is what `--add-host` in step 1 is for) or `http://localhost:11434` from Python, and shows under **Manage Ollama API Connections**. As the admin, download a model by typing its name into the model selector of a new chat and confirming the pull. Ollama on another machine: `-e OLLAMA_BASE_URL=http://server:11434`, or set the URL on the connection.
+**Ollama on this machine?** It is picked up automatically at `http://host.docker.internal:11434` from Docker (that is what `--add-host` in step 1 is for) or `http://localhost:11434` from Python, and shows in the connection list. As the admin, download a model by typing its name into the model selector of a new chat and confirming the pull. For Ollama on another machine, use `-e OLLAMA_BASE_URL=http://server:11434` or set the URL on the connection.
 
-**An API key from OpenAI, Anthropic or any OpenAI-compatible provider?** Click the **+** next to **Manage OpenAI API Connections**, enter the provider URL (OpenAI: `https://api.openai.com/v1`) and your key, then **Save**. Models are listed automatically.
+**An API key from OpenAI, Anthropic or any OpenAI-compatible provider?** Click **+**, choose **OpenAI-Compatible**, enter the provider URL (OpenAI: `https://api.openai.com/v1`) and your key, then **Save**. Models are listed automatically.
 
 Guides: [Ollama](/getting-started/quick-start/connect-a-provider/starting-with-ollama) · [OpenAI](/getting-started/quick-start/connect-a-provider/starting-with-openai) · [Anthropic](/getting-started/quick-start/connect-a-provider/starting-with-anthropic) · [OpenAI-compatible APIs and local servers](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible) · [all providers](/getting-started/quick-start/connect-a-provider)
 

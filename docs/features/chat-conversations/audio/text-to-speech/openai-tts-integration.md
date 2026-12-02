@@ -165,7 +165,7 @@ The fix is to explicitly request MP3 by adding `{"response_format": "mp3"}` to t
 
 1. Click your **profile icon** (bottom-left corner)
 2. Select **Admin Panel**
-3. Click **Settings** → **Audio** tab → **Text-to-Speech Settings**
+3. Click **Settings** → **Audio** tab → **Text-to-Speech**
 4. Configure the following:
 
 | Setting | Value |

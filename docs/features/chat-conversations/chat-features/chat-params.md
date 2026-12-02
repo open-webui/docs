@@ -19,7 +19,7 @@ Open WebUI joins the system prompts of the levels below into a single `system` m
 
 1. The model's **System Prompt**, set in **Workspace > Models**.
 2. The folder's **System Prompt**, when the chat is in a [folder](/features/chat-conversations/chat-features/conversation-organization#system-prompt) that has one.
-3. The chat's **System Prompt** from **Controls**. When the chat has none, the account's **System Prompt** from **Settings > General** takes its place. The two are never sent together.
+3. The chat's **System Prompt** from **Controls**. When the chat has none, the account's **System Prompt** from **Settings > Profile > Advanced** takes its place. The two are never sent together.
 
 Variables such as `{{CURRENT_DATE}}`, [chat variables](#chat-variables) and [user variables](#user-variables) are filled in at every level. The order is the same for Ollama and OpenAI-compatible connections. A request to the `/api/chat/completions` API follows the same order, with the request's own `system` message in place of the chat or account prompt. A request sent straight to `/openai/chat/completions` or `/ollama/api/chat` gets only the model's system prompt, placed in front of any `system` message the request carries.
 
@@ -45,7 +45,7 @@ Suppose a user wants to set a custom system prompt for a specific conversation. 
 ### 2. **Per-account basis:**
 
 - **Description**: The per-account basis setting refers to the default system prompt and advanced parameters configured for a specific user account. Any user-specific changes can serve as a fallback in situations where lower-level settings aren't defined.
-- **How to set**: Users can set their own system prompt and advanced parameters for their account within the **General** section of the **Settings** menu in Open WebUI.
+- **How to set**: Users can set their own system prompt and advanced parameters for their account under **Advanced** in **Settings > Profile** in Open WebUI.
 - **Override capabilities**: Users can set their own system prompt on their account. It is sent in every chat whose **Controls** leave the **System Prompt** empty, after the model's system prompt when the model has one. An **Advanced Parameter** set here is sent in place of the model's, and is itself replaced by anything the chat sets in its **Controls**.
 
 <!-- markdownlint-disable-next-line MD033 -->
@@ -66,9 +66,9 @@ Suppose a user wants to set their own system prompt for their account. They can 
 - **Description**: The per-model basis setting refers to the default system prompt and advanced parameters configured for a specific model. These settings are applicable to all chat instances using that model.
 - **How to set**: Administrators can set the default system prompt and advanced parameters for a specific model within the **Models** section of the **Workspace** in Open WebUI.
 - **Override capabilities**: **User** accounts are restricted from modifying the **System Prompt** or specific **Advanced Parameters** on a per-model basis (**#3**). This restriction prevents users from inappropriately altering default settings.
-- **System prompt preservation:** When an Admin sets a model's **System Prompt** in the **Workspace** section, it is sent with every chat that uses the model, and a **User** account cannot remove or edit it from the **General** settings or a chat's **Controls**. A system prompt set there is added after the model's, not in place of it.
-- **Parameter precedence:** An **Advanced Parameter** an Admin sets on the model applies to every chat that does not set that same parameter itself. A **User** account that sets it in the **General** settings or in a chat's **Controls** sends its own value, and the per-chat value wins over the per-account one. A parameter nobody has set at any of those levels falls through to the instance-wide values under [Global Model Defaults](/features/workspace/models#global-model-defaults-admin). This includes the context length: a `num_ctx` set in a chat's **Controls** is the one sent, even for a model that carries its own. **Stream Chat Response** is the exception: a value set on the model wins, then the chat's, then the account's.
-- **Model controls:** When the model has [Model controls](/features/workspace/models#model-controls), the option picked there (or the control's default option) sits above every level: its parameters replace the same ones set in a chat's **Controls**, the **General** settings, the model or the Global Model Defaults. The choice is saved per model on the account, so it carries across all chats with that model.
+- **System prompt preservation:** When an Admin sets a model's **System Prompt** in the **Workspace** section, it is sent with every chat that uses the model, and a **User** account cannot remove or edit it from **Settings > Profile > Advanced** or a chat's **Controls**. A system prompt set there is added after the model's.
+- **Parameter precedence:** An **Advanced Parameter** an Admin sets on the model applies to every chat that does not set that same parameter itself. A **User** account that sets it in **Settings > Profile > Advanced** or in a chat's **Controls** sends its own value, and the per-chat value wins over the per-account one. A parameter nobody has set at any of those levels falls through to the instance-wide values under [Global Model Defaults](/features/workspace/models#global-model-defaults-admin). This includes the context length, so a `num_ctx` set in a chat's **Controls** is the one sent, even for a model that carries its own. **Stream Chat Response** is the exception. A value set on the model wins, then the chat's, then the account's.
+- **Model controls:** When the model has [Model controls](/features/workspace/models#model-controls), the option picked there (or the control's default option) sits above every level: its parameters replace the same ones set in a chat's **Controls**, **Settings > Profile > Advanced**, the model or the Global Model Defaults. The choice is saved per model on the account, so it carries across all chats with that model.
 
 <!-- markdownlint-disable-next-line MD033 -->
 <details>
@@ -111,7 +111,7 @@ For a model from an Ollama connection, Open WebUI puts each of these into the re
 
 For what each option does on your Ollama version, see Ollama's [Modelfile parameters](https://docs.ollama.com/modelfile#valid-parameters-and-values) and the "Generate request (With options)" example in its [API reference](https://github.com/ollama/ollama/blob/main/docs/api.md). Neither page lists every option above.
 
-**use_mmap**, **use_mlock**, **num_thread (Ollama)**, **num_gpu (Ollama)** and **keep_alive (Ollama)** appear in **Settings > General** and in a chat's **Controls** only for admin accounts. The model editor in **Workspace > Models** and the admin [Global Model Defaults](/features/workspace/models#global-model-defaults-admin) always show them. A value set at any level follows the [parameter precedence](#3-per-model-basis) described above.
+**use_mmap**, **use_mlock**, **num_thread (Ollama)**, **num_gpu (Ollama)** and **keep_alive (Ollama)** appear in **Settings > Profile > Advanced** and in a chat's **Controls** only for admin accounts. The model editor in **Workspace > Models** and the admin [Global Model Defaults](/features/workspace/models#global-model-defaults-admin) always show them. A value set at any level follows the [parameter precedence](#3-per-model-basis) described above.
 
 ## **Optimize System Prompt Settings for Maximum Flexibility**
 
@@ -120,7 +120,7 @@ For what each option does on your Ollama version, see Ollama's [Modelfile parame
 **Bonus Tips**
 **This tip applies for both administrators and user accounts. To achieve maximum flexibility with your system prompts, we recommend considering the following setup:**
 
-- Assign your primary System Prompt (**i.e., to give an LLM a defining character**) you want to use in your **General** settings **System Prompt** field. This sets it on a per-account level and allows it to work as the system prompt across all your LLMs without requiring adjustments within a model from the **Workspace** section.
+- Assign your primary System Prompt (**i.e., to give an LLM a defining character**) you want to use in the **System Prompt** field under **Settings > Profile > Advanced**. This sets it on a per-account level and allows it to work as the system prompt across all your LLMs without requiring adjustments within a model from the **Workspace** section.
 
 - For your secondary System Prompt (**i.e, to give an LLM a task to perform**), choose whether to place it in the **System Prompt** field under **Model controls > Controls** (on a per-chat basis) or the **Models** section of the **Workspace** section (on a per-model basis) for Admins, allowing you to set them directly. Your account-level system prompt works together with a per-model system prompt, since both are sent. A per-chat system prompt in **Controls** replaces the account-level one for that chat.
 
@@ -206,7 +206,7 @@ The model editor lists what it found under **Detected Variables**, split into **
 
 User variables let one shared system prompt produce a different result for each person using it. An administrator writes a placeholder into a model's system prompt, and every user fills in their own value.
 
-Each user manages their own values under **Settings > Account > User Variables**, as a list of key and value pairs. Reference them in a system prompt with:
+Each user manages their own values under **Settings > Profile > Advanced > User Variables**, as a list of key and value pairs. Reference them in a system prompt with:
 
 ```txt
 {{user.variables.key_name}}
@@ -231,7 +231,7 @@ Both are written into a model's system prompt and both are filled in by users ra
 | | Chat variables | User variables |
 | --- | --- | --- |
 | Written as | `{{chat.variables.key}}` | `{{user.variables.key}}` |
-| Who fills them in | whoever opens the chat, in a form | each user, once, in **Settings > Account** |
+| Who fills them in | whoever opens the chat, in a form | each user, once, in **Settings > Profile** |
 | How long they last | that one conversation | every request that user sends |
 | Field types | typed, defined after the pipe | plain text only |
 | When they are asked for | when the chat starts | never, they are set ahead of time |

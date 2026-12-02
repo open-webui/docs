@@ -208,7 +208,7 @@ We recommend running with the frontend interface so you can upload the audio fil
 To use Chatterbox TTS API with Open WebUI, follow these steps:
 
 - Go to `Settings` -> `Audio` (admin section)
-- Set your TTS Settings to match the following:
+- Set your **Text-to-Speech** settings to match the following:
 - - Text-to-Speech Engine: OpenAI
   - API Base URL: `http://localhost:4123/v1` # alternatively, try `http://host.docker.internal:4123/v1`
   - API Key: `none`

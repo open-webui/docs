@@ -77,7 +77,7 @@ Notes uses a context-aware **floating toolbar** for formatting:
 The top bar shows real-time **word and character counts**. The note's chat input records audio like the [chat input](/features/chat-conversations/chat-features). If you can edit the note, the recording is saved to it as soon as it is uploaded, and its transcription finishes on the server.
 
 :::info Rich Text in Chats
-This editor can also be enabled for standard chats: **Settings > Interface > Rich Text Input for Chat** and **Show Formatting Toolbar**.
+This editor can also be enabled for standard chats: **Settings > Preferences > Rich Text Input for Chat** and **Show Formatting Toolbar**.
 :::
 
 ---

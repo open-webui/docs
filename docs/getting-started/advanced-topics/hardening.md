@@ -100,7 +100,7 @@ This removes the email/password form from the UI and refuses local sign-ups, ste
 ENABLE_PASSWORD_AUTH=false
 ```
 
-If you want to keep login-form behavior separate from account-page password updates, you can hide the password change form in **Settings > Account**:
+To hide the password change form in **Settings > Profile**, set this:
 
 ```bash
 ENABLE_PASSWORD_CHANGE_FORM=false

@@ -98,7 +98,7 @@ For production, a Docker image is published at `ghcr.io/open-webui/oikb`. See [R
 
 ```bash
 export OPEN_WEBUI_URL=http://localhost:3000
-export OPEN_WEBUI_API_KEY=sk-your-api-key   # Settings → Account → API keys
+export OPEN_WEBUI_API_KEY=sk-your-api-key   # Settings → Profile → API keys
 
 # Sync a local folder into a Knowledge Base
 oikb sync ./docs --kb-id your-kb-id
@@ -359,7 +359,7 @@ oikb uploads fast, but Open WebUI extracts and embeds each new file asynchronous
 
 ## Troubleshooting
 
-**`Connection refused` or `401 Unauthorized`**: the URL or key is wrong or unset. Check with `oikb config get`, or `echo $OPEN_WEBUI_URL` and `echo $OPEN_WEBUI_API_KEY`. The key must be a valid Open WebUI API key (Settings → Account). API keys are off by default: an admin must enable them (`ENABLE_API_KEYS`), and non-admin users also need the API Keys permission, or the Account page shows no API keys section.
+**`Connection refused` or `401 Unauthorized`**: the URL or key is wrong or unset. Check with `oikb config get`, or `echo $OPEN_WEBUI_URL` and `echo $OPEN_WEBUI_API_KEY`. The key must be a valid Open WebUI API key (Settings → Profile). API keys are off by default, so an admin must enable them (`ENABLE_API_KEYS`), and non-admin users also need the API Keys permission, or the Profile page shows no API keys section.
 
 **`403 Forbidden`**: the key is valid but API keys are disabled on the server, your user lacks the API Keys permission, endpoint restrictions are on (`ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS`) and `API_KEYS_ALLOWED_ENDPOINTS` does not include `/api/v1/knowledge` and `/api/v1/files`, or your user has no write access to the target Knowledge Base.
 

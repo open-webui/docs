@@ -54,7 +54,7 @@ Channel messages from an app can carry buttons and cards. A link button opens a 
 
 ### Enable apps
 
-1. Go to **Settings > General** (admin section).
+1. Go to **Settings > Features** (admin section).
 2. Turn on **Apps** and **Channels**, then save. Apps only act in channels, so both are needed.
 3. An **Apps** section appears at the bottom of **Settings > Integrations** (admin section).
 

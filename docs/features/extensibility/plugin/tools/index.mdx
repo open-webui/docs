@@ -144,7 +144,7 @@ Models that depend on the prompt-based behavior need **Legacy** set [per chat, p
 
 Open WebUI exposes the setting in **Model Settings → Advanced Params → Function Calling**: **Native Mode (Agentic Mode)**, the default and only supported mode, and **Legacy Mode**, the prompt-based opt-out kept only for backward compatibility.
 
-In both modes, an administrator can cap how much of a tool result reaches the model with [`TOOL_OUTPUT_MAX_CHARS`](/reference/env-configuration#tool_output_max_chars) (**Settings > General > Tool Output Limit**). A longer result is cut off and ends with a note of its original length. When the chat has a [machine](/features/open-terminal), the full result is also saved as a text file on it, and the note gives the model the path so it can read the rest. The saved copy is made for the results of every tool except the machine's own.
+In both modes, an administrator can cap how much of a tool result reaches the model with [`TOOL_OUTPUT_MAX_CHARS`](/reference/env-configuration#tool_output_max_chars) (**Settings > Features > Tool Output Limit**). A longer result is cut off and ends with a note of its original length. When the chat has a [machine](/features/open-terminal), the full result is also saved as a text file on it, and the note gives the model the path so it can read the rest. The saved copy is made for the results of every tool except the machine's own.
 
 ### Legacy Mode (Prompt-based)
 
@@ -165,7 +165,7 @@ Why it is legacy:
 
 Before each reply, Legacy Mode sends a separate request to the [task model](/features/administration/task-models), which is the chat model unless a task model is set. That request carries two messages:
 
-- **System:** the **Tools Function Calling Prompt** from the **Generation** section of **Settings > Interface** (admin section) ([`TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`](/reference/env-configuration#tools_function_calling_prompt_template)), or the built-in prompt when that field is empty. `{{TOOLS}}` is replaced with the JSON list of the chat's tool definitions. No other placeholder is filled.
+- **System:** the **Tools Function Calling Prompt** from the **Prompts** section of **Settings > Tasks** (admin section) ([`TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`](/reference/env-configuration#tools_function_calling_prompt_template)), or the built-in prompt when that field is empty. `{{TOOLS}}` is replaced with the JSON list of the chat's tool definitions. No other placeholder is filled.
 - **User:** `History:` followed by up to four messages before your latest one, each as `ROLE: """text"""`, then `Query:` and your latest message. With no earlier messages, only the `Query:` line is sent.
 
 Open WebUI reads the reply from its first `{` to its last `}` and parses that text as JSON. Each entry in a `tool_calls` array runs as a tool call with its `name` and `parameters`. When `tool_calls` is missing or empty, the object itself is treated as one call, so `{"tool_calls": []}` runs nothing. A name that matches no enabled tool is skipped and logged as `Tool "<name>" not found`. When the reply is empty or is not valid JSON, no tool runs and the chat model answers without tool results. The tool results are added to the chat model's context the same way as retrieved documents, through the RAG template.
@@ -230,7 +230,7 @@ Native Mode is the **default**, so new and existing models use it unless they ar
 
 #### Tool call labels
 
-A finished tool call shows in the chat as **View Result from** and the tool's name. Open WebUI's built-in tools show a fixed label instead, such as **Searching the web** while `search_web` runs, **Searched the web** when it finishes and **Failed to search the web** when it fails. Turn on **Tool Call Labels** in **Settings > Interface** (admin section) ([`ENABLE_TOOL_CALL_LABELS`](/reference/env-configuration#enable_tool_call_labels)) to have the model write a short label for each call in the user's language, one shown while the call runs and one after it completes. A label the model writes replaces a built-in tool's fixed label, except on a call that failed. Open WebUI adds a required `__labels__` argument to each tool and removes it before the tool runs. Hidden tools and tools whose parameters are not a plain JSON object keep the default line.
+A finished tool call shows in the chat as **View Result from** and the tool's name. Open WebUI's built-in tools show a fixed label instead, such as **Searching the web** while `search_web` runs, **Searched the web** when it finishes and **Failed to search the web** when it fails. Turn on **Tool Call Labels** in **Settings > Features** (admin section) ([`ENABLE_TOOL_CALL_LABELS`](/reference/env-configuration#enable_tool_call_labels)) to have the model write a short label for each call in the user's language, one shown while the call runs and one after it completes. A label the model writes replaces a built-in tool's fixed label, except on a call that failed. Open WebUI adds a required `__labels__` argument to each tool and removes it before the tool runs. Hidden tools and tools whose parameters are not a plain JSON object keep the default line.
 
 #### Model Requirements & Caveats
 
@@ -326,7 +326,7 @@ If a model keeps writing calls as text, check whether the model server has a too
 
 ### Tool Approval
 
-By default a model runs its tool calls as soon as it makes them. An administrator can offer more modes by turning on **Tool Permissions** in **Settings > Interface** (admin section) ([`ENABLE_TOOL_PERMISSIONS`](/reference/env-configuration#enable_tool_permissions)). The feature is **experimental** and off by default.
+By default a model runs its tool calls as soon as it makes them. An administrator can offer more modes by turning on **Tool Permissions** in **Settings > Features** (admin section) ([`ENABLE_TOOL_PERMISSIONS`](/reference/env-configuration#enable_tool_permissions)). The feature is **experimental** and off by default.
 
 Once it is on, the chat input's **+** menu gains a **Tool Permissions** entry with two choices, or three when **Auto permissions** is on:
 
@@ -344,7 +344,7 @@ Your choice is saved to your user settings, so it carries over to new chats unti
 
 #### Auto
 
-An administrator turns on **Auto permissions** below **Tool Permissions** in **Settings > Interface** (admin section) ([`ENABLE_TOOL_PERMISSIONS_AUTO`](/reference/env-configuration#enable_tool_permissions_auto)) and picks the **Engine** that decides which calls need approval:
+An administrator turns on **Auto permissions** below **Tool Permissions** in **Settings > Features** (admin section) ([`ENABLE_TOOL_PERMISSIONS_AUTO`](/reference/env-configuration#enable_tool_permissions_auto)) and picks the **Engine** that decides which calls need approval:
 
 | Setting | Default |
 | :--- | :--- |
@@ -379,18 +379,18 @@ In a saved chat the pending call is stored on the assistant message, so approval
 
 With many tools enabled, their definitions alone can fill a large part of every request. **Tool Search** keeps large tool definitions out of the request until the model asks for them. The feature is **experimental**, off by default and applies to chats in Native Mode.
 
-An administrator turns it on in **Settings > Interface** (admin section), in the **Chat** section. The settings apply to every model and every user:
+An administrator turns it on in **Settings > Features** (admin section), in the **Tools** section. The settings apply to every model and every user:
 
 | Setting | Default | What it does |
 | :--- | :--- | :--- |
 | **Tool Search** ([`ENABLE_TOOL_SEARCH`](/reference/env-configuration#enable_tool_search)) | Off | Turns the feature on. The settings below appear once it is on. |
-| **Search engine** ([`TOOL_SEARCH_ENGINE`](/reference/env-configuration#tool_search_engine)) | **BM25** | How a search is matched to deferred tools: **BM25**, **Embeddings** or **Decisions API**. See [Search engines](#search-engines). |
+| **Search engine** ([`TOOL_SEARCH_ENGINE`](/reference/env-configuration#tool_search_engine)) | **BM25** | How a search is matched to deferred tools: **BM25**, **Embeddings**, **Decisions API** or **Structured Outputs**. See [Search engines](#search-engines). |
 | **Defer Built-in Tools** ([`TOOL_SEARCH_DEFER_BUILTIN_TOOLS`](/reference/env-configuration#tool_search_defer_builtin_tools)) | On | Treats built-in tools like any other tool. Turn it off to always send built-in tools in full. |
 | **Deferral Threshold (characters)** ([`TOOL_SEARCH_DEFER_THRESHOLD`](/reference/env-configuration#tool_search_defer_threshold)) | `400` | A tool whose definition (name, description and parameter schema, as JSON) is longer than this many characters is deferred. `0` defers every tool. |
 | **List Deferred Tools** ([`TOOL_SEARCH_LIST_TOOLS`](/reference/env-configuration#tool_search_list_tools)) | On | Lists the name and a short description of every deferred tool in the system prompt, so the model knows what to search for. |
 | **Always Loaded Tools** ([`TOOL_SEARCH_ALWAYS_LOADED`](/reference/env-configuration#tool_search_always_loaded)) | Empty | Comma-separated tool names or glob patterns, such as `jira_create_issue, github_*`, that are always sent in full. Matching is case-sensitive. |
 
-![The Chat section of Settings > Interface (admin section) with Tool Search switched on, Defer Built-in Tools, Deferral Threshold (characters) set to 400 and an empty Always Loaded Tools field](/images/features/plugin/tools/tool-search-settings.webp)
+![Tool Search settings](/images/features/plugin/tools/tool-search-settings.webp)
 
 How it works:
 
@@ -408,10 +408,28 @@ How it works:
 | **BM25** (default) | Keyword match of the query against each tool's name, description and parameter names. |
 | **Embeddings** | Similarity between the query and each tool's definition, using the [Documents](/features/chat-conversations/rag) embedding model. The tool embeddings are cached in memory per worker (up to 2048 entries in total, kept separately for each user) and are not stored. They are recomputed after a restart or when the embedding model changes. |
 | **Decisions API** | A service rates each tool's relevance to the query. Tools at or above the **Relevance threshold** ([`TOOL_SEARCH_DECISIONS_THRESHOLD`](/reference/env-configuration#tool_search_decisions_threshold), default `0.5`) are returned, best first. |
+| **Structured Outputs** | A connected model rates each tool's relevance and answers in a structured (JSON schema) response, so it needs no separate service. **Relevance threshold** and **Prompt** are the same as for **Decisions API**. |
 
 The **Decisions API** engine has its own **API Base URL** ([`TOOL_SEARCH_DECISIONS_API_BASE_URL`](/reference/env-configuration#tool_search_decisions_api_base_url), default `https://api.openai.com/v1`), **API Key** ([`TOOL_SEARCH_DECISIONS_API_KEY`](/reference/env-configuration#tool_search_decisions_api_key)), **Model** ([`TOOL_SEARCH_DECISIONS_MODEL`](/reference/env-configuration#tool_search_decisions_model), default `gpt-6-luna`) and **Prompt** ([`TOOL_SEARCH_DECISIONS_PROMPT`](/reference/env-configuration#tool_search_decisions_prompt), empty for the built-in instructions). Each search sends a `POST` request to `<API Base URL>/decisions` with the **Model**, the model's search query and one question per deferred tool, which holds the **Prompt** and that tool's definition (in batches of up to 400 tools, within 30 seconds in total). The service answers with a probability per tool. When a search fails, the model receives an error message instead of results.
 
+The **Structured Outputs** engine asks one connected model instead. Pick it in **Model** ([`TOOL_SEARCH_STRUCTURED_OUTPUTS_MODEL`](/reference/env-configuration#tool_search_structured_outputs_model)). It sends the same questions in the same batches, uses the model's existing connection, and needs no **API Base URL** or **API Key**. Pick a direct model whose connection supports structured (JSON schema) responses. Router models are rejected.
+
 Write Always Loaded patterns against the [tool names the model sees](/features/extensibility/mcp#tool-names-the-model-sees). MCP tools carry their server's ID as a prefix (a `get_issue` tool on a server with the ID `github` is named `github_get_issue`), so `github_*` keeps every tool of that server loaded.
+
+### Programmatic Tool Calling
+
+Some tasks need dozens of tool calls, such as counting how often a topic appears across many chats, or tools that return far more than the model needs. Calling them one by one fills the conversation with raw results. With **Programmatic Tool Calling** the model writes a short Python program that calls its other tools, loops over the results and prints only the answer. Only what the program prints or returns comes back to the conversation, which saves tokens and model round trips. The feature is **experimental**, off by default and applies to chats in Native Mode.
+
+An administrator turns it on in **Settings > Features** (admin section), in the **Tools** section. The setting applies to every model and every user. The model then gets a `run_program` built-in tool and decides by itself when a program beats direct calls. It still calls a tool directly when one or a few calls are enough.
+
+| Setting | Default | What it does |
+| :--- | :--- | :--- |
+| **Programmatic Tool Calling** ([`ENABLE_PROGRAMMATIC_TOOL_CALLING`](/reference/env-configuration#enable_programmatic_tool_calling)) | Off | Gives the model the `run_program` tool. |
+| **Program Timeout (seconds)** ([`PROGRAMMATIC_TOOL_CALLING_TIMEOUT`](/reference/env-configuration#programmatic_tool_calling_timeout)) | `30` | How long a program may run, not counting time spent waiting on tools. |
+
+In the chat, the call shows as **Running program** and then **Ran program**. Expand it to see the program and its output.
+
+The program runs in the same sandbox as [code actions](/features/chat-conversations/chat-features/automations#code-actions), with no packages, files or network. All data comes through tools. Use `execute_code` for analysis that needs packages. A program can call the chat's tools, except `ask_user` and `run_program`. When a program calls a tool that needs [approval](#tool-approval), that call returns an error and the model calls the tool directly.
 
 ### Built-in System Tools (Native/Agentic Mode)
 
@@ -445,6 +463,8 @@ These are the **Builtin Tools** (the capability name shown in the Model Editor).
 | `edit_image` | Edits existing images based on a prompt and image URLs. Requires `ENABLE_IMAGE_EDIT`. |
 | **Code Interpreter** | *Requires `ENABLE_CODE_INTERPRETER` enabled (default: on) AND per-chat "Code Interpreter" toggle enabled.* |
 | `execute_code` | Executes code in a sandboxed environment and returns the output. |
+| **Programmatic Tool Calling** | *Requires [Programmatic Tool Calling](#programmatic-tool-calling) turned on by an administrator.* |
+| `run_program` | Runs a short Python program that calls the chat's other tools and returns what it prints or returns. |
 | **Memory** | *Requires Memory feature enabled AND per-model "Memory" capability and "Memory" category enabled (default: on).* |
 | `search_memories` | Searches the user's personal memory/personalization bank. |
 | `list_memory_paths` | Lists the paths memories are filed under. |
@@ -585,6 +605,8 @@ When [`ENABLE_KB_EXEC`](/reference/env-configuration#enable_kb_exec) is set, Ope
 | `edit_image` | `prompt` (required), `image_urls` (required; image URLs or [absolute file paths in the selected terminal](/features/chat-conversations/image-generation-and-editing/usage#image-editing-inpainting)), `size` (optional, `WIDTHxHEIGHT` such as `1536x1024`; omit for the configured default) | `{status, message, images}`, auto-displayed. With a terminal selected, each image also carries `terminal_path` |
 | **Code Interpreter** | | |
 | `execute_code` | `code` (required) | `{status, stdout, stderr, result}` |
+| **Programmatic Tool Calling** | | |
+| `run_program` | `code` (required), Python source where each tool is called as `await tools["name"](argument=value)` | `{status, stdout, stderr, result}` |
 | **Memory** | | |
 | `search_memories` | `query` (default: `""`), `count` (default: 5), `type` (default: `all`), `path`, `memory_id` | Array of `{id, type, path, content, created_at, updated_at}` |
 | `list_memory_paths` | `query` (default: `""`), `count` (default: 100), `type` (default: `all`) | The paths memories are filed under |

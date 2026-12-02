@@ -572,8 +572,8 @@ Asking the same question about the same files returns different sources or a dif
 **Solutions:**
 
 1. **Compare the queries**: open the status history of each response and check the chips under **Querying**.
-2. **Turn off Retrieval Query Generation** in **Settings > Interface** (admin section), under **Generation**, or set [`ENABLE_RETRIEVAL_QUERY_GENERATION=False`](/reference/env-configuration#enable_retrieval_query_generation). Retrieval then uses only your last message as is, so the same message searches the same way each time and a follow-up such as "what about the second one?" is searched with those words alone.
-3. **Change the task model** under **Task Model** in the **Tasks** section of the same page, if you keep query generation on. The queries come from that model, not from the chat model.
+2. **Turn off Retrieval Query Generation** in **Settings > Tasks** (admin section), under **Search**, or set [`ENABLE_RETRIEVAL_QUERY_GENERATION=False`](/reference/env-configuration#enable_retrieval_query_generation). Retrieval then uses only your last message as is, so the same message searches the same way each time and a follow-up such as "what about the second one?" is searched with those words alone.
+3. **Change the task model** under **Task Model** in the **Model** section of the same page, if you keep query generation on. The queries come from that model, not from the chat model.
 
 ---
 
