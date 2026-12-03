@@ -1,0 +1,34 @@
+---
+sidebar_position: 30
+title: "OceanToken"
+description: "Connect Open WebUI to OceanToken, an OpenAI-compatible API for models from the leading labs."
+---
+
+
+# Connect Open WebUI to OceanToken
+
+[OceanToken](https://oceantoken.ai) is an OpenAI-compatible API for models from the leading labs.
+Open WebUI talks to it through its built-in OpenAI connection, so no extra pipeline is needed.
+
+## Steps
+
+1. Create an API key at [oceantoken.ai](https://oceantoken.ai).
+2. In Open WebUI, go to **Admin Panel → Settings → Connections → OpenAI API** and add a connection:
+   - **URL**: `https://api.oceantoken.ai/v1`
+   - **Key**: your OceanToken key
+3. Save. The model list loads from `GET /v1/models`. Use **Model IDs (filter)** to keep only the models you want in the picker, for example `deepseek/deepseek-v4-pro`, `anthropic/claude-sonnet-5.5`, `google/gemini-3.5-flash`.
+
+## Docker
+
+```bash
+docker run -d -p 3000:8080 \
+  -e OPENAI_API_BASE_URL=https://api.oceantoken.ai/v1 \
+  -e OPENAI_API_KEY=<your OceanToken key> \
+  -v open-webui:/app/backend/data --name open-webui \
+  ghcr.io/open-webui/open-webui:main
+```
+
+## Images
+
+Under **Admin Panel → Settings → Images**, choose the OpenAI engine, set the same URL and key,
+and enter an image model id from [oceantoken.ai/models](https://oceantoken.ai/models?type=image).
