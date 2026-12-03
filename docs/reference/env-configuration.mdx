@@ -802,10 +802,10 @@ Whether a deployment has to mark or disclose AI-generated content, and in what f
 - Default: unset (the AnyIO limit of `40` and Python's default executor size apply)
 - Description: Sets the maximum number of **concurrent** blocking operations (file I/O, sync route handlers, some library calls) that may run in worker threads at once. A positive value sets both the AnyIO thread limit and the size of the event loop's default thread pool. Threads are created on demand and reused. After a traffic burst, the memory pools glibc gave those threads can keep gigabytes of memory in the process. See [Memory That Keeps Growing With a Large Thread Pool](/troubleshooting/performance#7-memory-that-keeps-growing-with-a-large-thread-pool). Knowledge base uploads use at most half of the pool, so chat attachments are not stuck behind them.
 
-:::warning Set this to 2000 or higher on a large multi-user server
-The default of `40` is far too low for production. When more than `THREAD_POOL_SIZE` blocking operations are needed at once, every further request waits for a free slot and the whole app appears to hang while CPU and memory look fine. `2000` is a lower bound for large multi-user instances. Going higher is fine.
+:::warning Set this to about 500 on a multi-user server
+The default of `40` is far too low for production. When more than `THREAD_POOL_SIZE` blocking operations are needed at once, every further request waits for a free slot and the whole app appears to hang while CPU and memory look fine. `500` suits most multi-user instances. Raise it only when requests queue under load, since a much higher value can keep gigabytes of memory after traffic bursts (see [Memory That Keeps Growing With a Large Thread Pool](/troubleshooting/performance#7-memory-that-keeps-growing-with-a-large-thread-pool)).
 
-On weak hardware (Raspberry Pi, tiny VPS, containers capped at about 250m CPU or very little RAM) keep the default or set a few hundred. Each concurrent blocking operation uses a real OS thread with its own stack, so a huge ceiling lets a traffic burst exhaust RAM on a small device.
+On weak hardware (Raspberry Pi, tiny VPS, containers capped at about 250m CPU or very little RAM) keep the default or set about 100. Each concurrent blocking operation uses a real OS thread with its own stack, so a huge ceiling lets a traffic burst exhaust RAM on a small device.
 :::
 
 #### `THREAD_POOL_THREAD_NAME_PREFIX`
