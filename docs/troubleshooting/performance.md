@@ -266,7 +266,7 @@ Messages the level filters out are never built, so raising it saves CPU as well 
 See [What the Log Level Costs](../getting-started/advanced-topics/logging.md#what-the-log-level-costs) for the full explanation.
 
 #### Thread Pool Size
-Caps how many **concurrent** blocking operations (sync DB calls, file I/O, sync route handlers and other work offloaded to a thread) may run at once. Threads are created on demand and reused. The event loop's pool keeps every thread it started, so after a traffic burst a high value can keep gigabytes of memory in the process. See [Memory That Keeps Growing With a Large Thread Pool](#7-memory-that-keeps-growing-with-a-large-thread-pool).
+Caps how many **concurrent** blocking operations (sync DB calls, file I/O, sync route handlers and other work offloaded to a thread) may run at once. Threads are created on demand and reused. After a traffic burst, the memory pools glibc gave those threads can keep gigabytes of memory in the process. See [Memory That Keeps Growing With a Large Thread Pool](#7-memory-that-keeps-growing-with-a-large-thread-pool).
 *   **Default**: unset, so the AnyIO limit of 40 applies. That is far too low for production.
 *   **Servers**: `2000` or higher, together with `MALLOC_ARENA_MAX=2`. Never go below the default.
 *   **Symptom if too low**: further requests queue and the **whole app appears to hang** while CPU and RAM look fine.
