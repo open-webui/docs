@@ -235,7 +235,7 @@ REFERRER_POLICY=strict-origin-when-cross-origin
 PERMISSIONS_POLICY=camera=(),microphone=(),geolocation=()
 
 # Content Security Policy
-CONTENT_SECURITY_POLICY=default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'
+CONTENT_SECURITY_POLICY=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob: ws: wss:
 
 # Content Security Policy in report-only mode (logs violations without enforcing)
 CONTENT_SECURITY_POLICY_REPORT_ONLY=default-src 'self'; report-uri /csp-report
@@ -251,7 +251,7 @@ REPORTING_ENDPOINTS=default="https://your-report-collector.example/reports"
 
 :::tip
 
-If you set a Content Security Policy, start permissive and tighten incrementally. An overly strict CSP will break the frontend. Use `CONTENT_SECURITY_POLICY_REPORT_ONLY` to test a policy before enforcing it. Browser dev tools will show you which resources are being blocked.
+If you set a Content Security Policy, start permissive and tighten incrementally. An overly strict CSP will break the frontend. Open WebUI starts with inline scripts, so `script-src` needs `'unsafe-inline'`. Converting HEIC photos also needs `'unsafe-eval'` and `worker-src blob:`. Use `CONTENT_SECURITY_POLICY_REPORT_ONLY` to test a policy before enforcing it. Browser dev tools will show you which resources are being blocked.
 
 :::
 
