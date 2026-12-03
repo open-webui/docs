@@ -268,11 +268,11 @@ See [What the Log Level Costs](../getting-started/advanced-topics/logging.md#wha
 #### Thread Pool Size
 Caps how many **concurrent** blocking operations (sync DB calls, file I/O, sync route handlers and other work offloaded to a thread) may run at once. Threads are created on demand and reused. After a traffic burst, the memory pools glibc gave those threads can keep gigabytes of memory in the process. See [Memory That Keeps Growing With a Large Thread Pool](#7-memory-that-keeps-growing-with-a-large-thread-pool).
 *   **Default**: unset, so the AnyIO limit of 40 applies. That is far too low for production.
-*   **Servers**: `2000` or higher, together with `MALLOC_ARENA_MAX=2`. Never go below the default.
+*   **Servers**: `500`, together with `MALLOC_ARENA_MAX=2`. Raise it only when requests queue under load. Never go below the default.
 *   **Symptom if too low**: further requests queue and the **whole app appears to hang** while CPU and RAM look fine.
-*   **Weak hardware** (Raspberry Pi, tiny VPS, containers capped at about 250m CPU or very little RAM): keep the default or a few hundred. Each concurrent blocking operation uses a real OS thread with its own stack, so a huge ceiling lets a traffic burst exhaust RAM.
+*   **Weak hardware** (Raspberry Pi, tiny VPS, containers capped at about 250m CPU or very little RAM): keep the default or set about 100. Each concurrent blocking operation uses a real OS thread with its own stack, so a huge ceiling lets a traffic burst exhaust RAM.
 
-- **Env Var**: `THREAD_POOL_SIZE=2000`
+- **Env Var**: `THREAD_POOL_SIZE=500`
 
 See [`THREAD_POOL_SIZE`](/reference/env-configuration#thread_pool_size).
 
@@ -639,7 +639,7 @@ To fix it:
 2.  **Content Extraction**: **Tika**, **Docling**, **or any other external document loader** (Mandatory: default pypdf leaks memory). See [Content Extraction Engine](#content-extraction-engine).
 3.  **Embeddings**: **External**: `RAG_EMBEDDING_ENGINE=openai`, `azure_openai` or `ollama` (Mandatory: default SentenceTransformers consumes too much RAM at scale). See [Embedding Engine](#embedding-engine).
 4.  **Tool Calling**: **Native Mode** (the default; Legacy Mode is unsupported and breaks KV cache). All models should be configured for Native Mode. See [Tool Calling Modes](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native).
-5.  **Thread Pool**: `THREAD_POOL_SIZE=2000` (Prevent timeouts).
+5.  **Thread Pool**: `THREAD_POOL_SIZE=500` (Prevent timeouts).
 6.  **Streaming**: `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE=7` (Reduce CPU and network load).
 7.  **Image**: `:slim` when the vector DB is PGVector. Everything in this profile runs as an external service, so the local model stack in the standard image goes unused. See [The Slim Image](#the-slim-image).
 8.  **Vector DB**: **Milvus**, **Qdrant** or **PGVector**. **Do not use ChromaDB's default local mode**: its SQLite backend will crash under multi-replica access.
