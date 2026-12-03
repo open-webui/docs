@@ -266,9 +266,9 @@ Messages the level filters out are never built, so raising it saves CPU as well 
 See [What the Log Level Costs](../getting-started/advanced-topics/logging.md#what-the-log-level-costs) for the full explanation.
 
 #### Thread Pool Size
-Caps how many **concurrent** blocking operations (sync DB calls, file I/O, sync route handlers and other work offloaded to a thread) may run at once. Threads are created lazily and reused, so a high value costs nothing while idle.
+Caps how many **concurrent** blocking operations (sync DB calls, file I/O, sync route handlers and other work offloaded to a thread) may run at once. Threads are created on demand and reused. The event loop's pool keeps every thread it started, so after a traffic burst a high value can keep gigabytes of memory in the process. See [Memory That Keeps Growing With a Large Thread Pool](#7-memory-that-keeps-growing-with-a-large-thread-pool).
 *   **Default**: unset, so the AnyIO limit of 40 applies. That is far too low for production.
-*   **Servers**: `2000` or higher. Never go below the default.
+*   **Servers**: `2000` or higher, together with `MALLOC_ARENA_MAX=2`. Never go below the default.
 *   **Symptom if too low**: further requests queue and the **whole app appears to hang** while CPU and RAM look fine.
 *   **Weak hardware** (Raspberry Pi, tiny VPS, containers capped at about 250m CPU or very little RAM): keep the default or a few hundred. Each concurrent blocking operation uses a real OS thread with its own stack, so a huge ceiling lets a traffic burst exhaust RAM.
 
@@ -591,6 +591,24 @@ Processing a document holds its chunks and their embeddings in memory while they
 
 -   **Env Var**: `RAG_EMBEDDING_BUFFER_SIZE` (default `1000`). Chunks are embedded and saved in steps of this many, so a very large document never holds all its embeddings at once. Lower it to cut the peak on small devices. See [`RAG_EMBEDDING_BUFFER_SIZE`](/reference/env-configuration#rag_embedding_buffer_size).
 -   **Env Var**: `RAG_FILE_MAX_SIZE` (in MB, unset by default). Rejects larger uploads before they are extracted and embedded. See [`RAG_FILE_MAX_SIZE`](/reference/env-configuration#rag_file_max_size).
+
+### 7. Memory That Keeps Growing With a Large Thread Pool
+
+With a high `THREAD_POOL_SIZE`, the memory of each Open WebUI process can climb over hours or days and stay up when traffic drops. With a container memory limit, the process is eventually killed (exit code `137`). Replies that were streaming at that moment stop and stay stuck in progress.
+
+The threads themselves are cheap. The memory sits in glibc, the C library that hands out memory to Python. The event loop's thread pool keeps every thread it ever started, and glibc gives threads that are busy at the same time their own memory pools, up to 8 per CPU core of the host, even with a container CPU limit. A pool keeps the memory freed in it for reuse and never returns it to the system, so after a few bursts every pool holds its own reserve.
+
+To confirm, count the threads of the process. Hundreds or thousands of mostly idle threads point to this.
+
+```bash
+PID=$(docker inspect -f '{{.State.Pid}}' open-webui)
+ls /proc/$PID/task | wc -l
+```
+
+To fix it:
+
+-   **Env Var**: `MALLOC_ARENA_MAX=2` in the container environment caps the number of memory pools. Some workloads keep more memory with it, so compare memory use before and after.
+-   **Env Var**: `THREAD_POOL_SIZE` sized to the concurrency the instance really sees. Bursts above it wait for a free thread and leave no new threads behind.
 
 ---
 
