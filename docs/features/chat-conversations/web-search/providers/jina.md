@@ -5,7 +5,7 @@ title: "Jina"
 
 :::warning
 
-This tutorial was contributed by a user and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
