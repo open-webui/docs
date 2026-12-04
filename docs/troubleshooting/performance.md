@@ -266,13 +266,13 @@ Messages the level filters out are never built, so raising it saves CPU as well 
 See [What the Log Level Costs](../getting-started/advanced-topics/logging.md#what-the-log-level-costs) for the full explanation.
 
 #### Thread Pool Size
-Caps how many **concurrent** blocking operations (sync DB calls, file I/O, sync route handlers and other work offloaded to a thread) may run at once. It is a ceiling, not a pre-spawned pool: threads are created lazily and reused, so a high value costs nothing while idle.
+Caps how many **concurrent** blocking operations (sync DB calls, file I/O, sync route handlers and other work offloaded to a thread) may run at once. Threads are created on demand and reused. Open WebUI returns the memory they free to the system, see [Memory That Keeps Growing With a Large Thread Pool](#7-memory-that-keeps-growing-with-a-large-thread-pool).
 *   **Default**: unset, so the AnyIO limit of 40 applies. That is far too low for production.
-*   **Servers**: `2000` or higher. Never go below the default.
+*   **Servers**: `500` or higher. Never go below the default.
 *   **Symptom if too low**: further requests queue and the **whole app appears to hang** while CPU and RAM look fine.
-*   **Weak hardware** (Raspberry Pi, tiny VPS, containers capped at about 250m CPU or very little RAM): keep the default or a few hundred. Each concurrent blocking operation uses a real OS thread with its own stack, so a huge ceiling lets a traffic burst exhaust RAM.
+*   **Weak hardware** (Raspberry Pi, tiny VPS, containers capped at about 250m CPU or very little RAM): keep the default or set about 100. Each concurrent blocking operation uses a real OS thread with its own stack, so a huge ceiling lets a traffic burst exhaust RAM.
 
-- **Env Var**: `THREAD_POOL_SIZE=2000`
+- **Env Var**: `THREAD_POOL_SIZE=500`
 
 See [`THREAD_POOL_SIZE`](/reference/env-configuration#thread_pool_size).
 
@@ -592,6 +592,26 @@ Processing a document holds its chunks and their embeddings in memory while they
 -   **Env Var**: `RAG_EMBEDDING_BUFFER_SIZE` (default `1000`). Chunks are embedded and saved in steps of this many, so a very large document never holds all its embeddings at once. Lower it to cut the peak on small devices. See [`RAG_EMBEDDING_BUFFER_SIZE`](/reference/env-configuration#rag_embedding_buffer_size).
 -   **Env Var**: `RAG_FILE_MAX_SIZE` (in MB, unset by default). Rejects larger uploads before they are extracted and embedded. See [`RAG_FILE_MAX_SIZE`](/reference/env-configuration#rag_file_max_size).
 
+### 7. Memory That Keeps Growing With a Large Thread Pool
+
+The memory of each Open WebUI process can climb after traffic bursts and stay up when traffic drops. With a container memory limit, the process is eventually killed (exit code `137`). Replies that were streaming at that moment stop and stay stuck in progress.
+
+The memory sits in glibc, the C library that hands out memory to Python. glibc keeps freed memory in one pool per busy thread, up to 8 per CPU core of the host, even with a container CPU limit. After the first large blocks are freed, it raises its own limits so far that it hands almost nothing back. A high `THREAD_POOL_SIZE` means more busy threads and more pools.
+
+On Linux with glibc, which includes the official Docker image, Open WebUI returns this memory to the system by default with two settings. Keep both on, since the periodic release alone does not stop the growth.
+
+-   **Env Var**: `MALLOC_RELEASE_THRESHOLD` (default 1 MB). Blocks of this size and larger go back to the system as soon as they are freed. See [`MALLOC_RELEASE_THRESHOLD`](/reference/env-configuration#malloc_release_threshold).
+-   **Env Var**: `MALLOC_TRIM_INTERVAL` (default 30 seconds). Every interval, the freed memory glibc still holds goes back too. See [`MALLOC_TRIM_INTERVAL`](/reference/env-configuration#malloc_trim_interval).
+
+If memory still grows, check that neither is set to `0`. On a host with very little memory, lower `MALLOC_RELEASE_THRESHOLD` to `131072` (128 KB). It returns more memory and makes requests slower.
+
+To see how many threads hold memory pools, count the threads of the process.
+
+```bash
+PID=$(docker inspect -f '{{.State.Pid}}' open-webui)
+ls /proc/$PID/task | wc -l
+```
+
 ---
 
 ## Recommended Configuration Profiles
@@ -621,7 +641,7 @@ Processing a document holds its chunks and their embeddings in memory while they
 2.  **Content Extraction**: **Tika**, **Docling**, **or any other external document loader** (Mandatory: default pypdf leaks memory). See [Content Extraction Engine](#content-extraction-engine).
 3.  **Embeddings**: **External**: `RAG_EMBEDDING_ENGINE=openai`, `azure_openai` or `ollama` (Mandatory: default SentenceTransformers consumes too much RAM at scale). See [Embedding Engine](#embedding-engine).
 4.  **Tool Calling**: **Native Mode** (the default; Legacy Mode is unsupported and breaks KV cache). All models should be configured for Native Mode. See [Tool Calling Modes](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native).
-5.  **Thread Pool**: `THREAD_POOL_SIZE=2000` (Prevent timeouts).
+5.  **Thread Pool**: `THREAD_POOL_SIZE=500` (Prevent timeouts).
 6.  **Streaming**: `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE=7` (Reduce CPU and network load).
 7.  **Image**: `:slim` when the vector DB is PGVector. Everything in this profile runs as an external service, so the local model stack in the standard image goes unused. See [The Slim Image](#the-slim-image).
 8.  **Vector DB**: **Milvus**, **Qdrant**, or **PGVector**. **Do not use ChromaDB's default local mode**: its SQLite backend will crash under multi-replica access.
