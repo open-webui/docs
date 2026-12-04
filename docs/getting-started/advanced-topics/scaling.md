@@ -500,7 +500,7 @@ AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER=True
 ```
 
 :::warning Don't skip THREAD_POOL_SIZE
-Open WebUI runs blocking work (database calls, file I/O, sync handlers) in a thread pool limited to **40** concurrent operations by default. Once 40 are in flight, further requests queue and the app appears to freeze while CPU and RAM look fine. `THREAD_POOL_SIZE` raises that limit. Start with `500`. A much higher value can keep gigabytes of memory after traffic bursts. See [Thread Pool Size](/troubleshooting/performance#thread-pool-size).
+Open WebUI runs blocking work (database calls, file I/O, sync handlers) in a thread pool limited to **40** concurrent operations by default. Once 40 are in flight, further requests queue and the app appears to freeze while CPU and RAM look fine. `THREAD_POOL_SIZE` raises that limit. Start with `500` and raise it if requests still queue. See [Thread Pool Size](/troubleshooting/performance#thread-pool-size).
 :::
 
 ### Security defaults to revisit at scale
