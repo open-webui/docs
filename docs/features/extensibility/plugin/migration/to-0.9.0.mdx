@@ -160,7 +160,7 @@ A one-line diff in the simplest case, but every model call inside `inlet`, `outl
 
 ### 4. Tools
 
-Tool methods can be declared `async def` (and should be, if they touch the DB). For Tools that only call external APIs and never query Open WebUI's database, no change is required.
+Every public tool method must be declared `async def`, including tools that only call external APIs and never query Open WebUI's database. Current versions rewrite a plain `def` tool method as `async def` when the toolkit is saved or loaded. A method with a decorator, or one the toolkit calls itself as `self.<name>`, is not rewritten, and the toolkit fails to save until you change it.
 
 #### Before (0.8.x): a Tool that reads a file:
 ```python

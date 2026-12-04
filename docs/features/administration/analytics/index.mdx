@@ -13,7 +13,7 @@ Analytics is only accessible to users with **admin** role. Access it via **Setti
 
 :::tip Disabling Analytics
 
-If you don't need the Analytics tab, you can hide it entirely by setting the [`ENABLE_ADMIN_ANALYTICS`](/reference/env-configuration#enable_admin_analytics) environment variable to `False`. This prevents the analytics API router from being mounted and removes the tab from the admin navigation. A restart is required for this change to take effect.
+If you don't need the Analytics tab, you can hide it entirely by setting the [`ENABLE_ADMIN_ANALYTICS`](/reference/env-configuration#enable_admin_analytics) environment variable to `False`. This prevents the analytics API router from being mounted and removes the **Analytics** view. The **Analytics** tab stays in Settings and opens on **Leaderboard**, with **Feedback** next to it. A restart is required for this change to take effect.
 
 :::
 
@@ -201,7 +201,7 @@ Pick **Users** in the switch above the table to track user engagement and token 
 
 **Features:**
 - **Sortable columns**: Sort by name, messages, share or any of the three token columns. The table shows the 50 users with the most tokens in the period, or with the most messages when the chart counts messages.
-- **User identification**: Profile pictures and display names. Hover or click a picture to open that person's profile card
+- **User identification**: Profile pictures and display names. Hover a picture to open that person's profile card, or click it to open their full profile
 - **Token attribution**: See resource consumption per user
 
 **Use cases:**

@@ -407,10 +407,11 @@ INFO:     Child process [12] died
 The cause is the **default ChromaDB** vector database with `UVICORN_WORKERS > 1` or several replicas. Embedded ChromaDB keeps its data in local SQLite files that only one process may write. When several processes write at once, they crash. You will typically see this pattern within the same second:
 
 ```
-save_docs_to_vector_db:1573 - adding to collection file-id
 INFO:     Waiting for child process [pid]
 INFO:     Child process [pid] died
 ```
+
+With [`GLOBAL_LOG_LEVEL`](/reference/env-configuration#global_log_level) set to `DEBUG`, an `adding to collection file-id` line from `save_docs_to_vector_db` comes just before them.
 
 **Solution:** set `UVICORN_WORKERS=1` and scale with replicas. With more than one replica, switch away from the embedded ChromaDB:
 - Set [`VECTOR_DB`](/reference/env-configuration#vector_db) to `pgvector`, `mariadb-vector`, `milvus` or `qdrant`
@@ -560,6 +561,6 @@ Asking the same question about the same files returns different sources or a dif
 **Solutions:**
 
 1. **Compare the queries**: open the status history of each response and check the chips under **Querying**.
-2. **Turn off Retrieval Query Generation** in **Settings > Tasks** (admin section), under **Search**, or set [`ENABLE_RETRIEVAL_QUERY_GENERATION=False`](/reference/env-configuration#enable_retrieval_query_generation). Retrieval then uses only your last message as is, so the same message searches the same way each time and a follow-up such as "what about the second one?" is searched with those words alone.
-3. **Change the task model** with **Local Task Model** or **External Task Model** in the **Model** section of the same page, if you keep query generation on. The queries come from that model.
+2. **Turn off Retrieval Query Generation** in **Settings > System Model** (admin section), under **Search**, or set [`ENABLE_RETRIEVAL_QUERY_GENERATION=False`](/reference/env-configuration#enable_retrieval_query_generation). Retrieval then uses only your last message as is, so the same message searches the same way each time and a follow-up such as "what about the second one?" is searched with those words alone.
+3. **Change the task model** with **Local System Model** or **External System Model** in the **Model** section of the same page, if you keep query generation on. The queries come from that model.
 

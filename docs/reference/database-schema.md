@@ -117,8 +117,8 @@ Note on the `document` table: it is a **legacy** table from before the Knowledge
 | id              | Text          | PRIMARY KEY             | Unique identifier                                      |
 | resource_type   | Text          | NOT NULL                | Type of resource (e.g., `model`, `knowledge`, `tool`)  |
 | resource_id     | Text          | NOT NULL                | ID of the specific resource                            |
-| principal_type  | Text          | NOT NULL                | Type of grantee: `user`, `group` or `anyone`           |
-| principal_id    | Text          | NOT NULL                | ID of the user or group (or `*` for public)            |
+| principal_type  | Text          | NOT NULL                | Type of grantee: `user`, `group`, `team` or `anyone`   |
+| principal_id    | Text          | NOT NULL                | ID of the user, group or team (or `*` for public)      |
 | permission      | Text          | NOT NULL                | Permission level: `read` or `write`                    |
 | created_at      | BigInteger    | NOT NULL                | Grant creation timestamp                               |
 
@@ -128,7 +128,7 @@ Things to know about the access_grant table:
 - Indexed on (`resource_type`, `resource_id`) and (`principal_type`, `principal_id`) for efficient lookups
 - `principal_type` of `user` with `principal_id` of `*` represents public access for every signed-in user
 - `principal_type` of `anyone` is the no-sign-in grant behind [open share links](/features/chat-conversations/chat-features/chatshare#open-links-no-sign-in). It is only ever stored as `anyone` / `*` / `read`. Any other combination is rejected. It is honoured only for the `shared_chat` resource type, and every other resource drops it
-- Supports both group-level and individual user-level access grants
+- Supports user, group and team grants. A team grant applies to the team's members, and deleting a team deletes its grants
 - A group-level grant also applies to the members of that group's subgroups. Deleting a group deletes its grants, and deleting a user deletes the grants made to that user
 
 ## API Key Table
@@ -683,7 +683,7 @@ Things to know about the folder_view_state table:
 
 - The primary key is (`user_id`, `folder_id`), with an index on `folder_id` (`ix_folder_view_state_folder_id`).
 - It holds the tabs a user had open in a folder, so they are restored when the folder is reopened, on any device. Each row is private to its user, even for shared folders.
-- Deleting a folder deletes its rows.
+- Deleting a folder deletes its rows, and deleting a user deletes that user's rows.
 
 ## Function Table
 
@@ -833,6 +833,7 @@ Things to know about the memory table:
 - `type` distinguishes `user` memories (explicit, user-curated facts) from `context` memories (learned from conversation). It is indexed for per-type lookups.
 - `path` and `meta` back the expanded builtin memory tools, which let the model organize memories under paths and attach structured metadata.
 - A covering index on `(id, user_id)` speeds up per-user memory lookups.
+- The index `ix_memory_user_id_folder_id` on `(user_id, folder_id)` speeds up folder memory lookups. `folder_id` is not a foreign key. Deleting a folder deletes the memories that carry its ID.
 
 ## Message Table
 
@@ -1518,6 +1519,7 @@ erDiagram
         string user_id FK
         string type
         text path
+        text folder_id
         text content
         json meta
         text folder_id

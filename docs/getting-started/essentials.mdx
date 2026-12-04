@@ -118,20 +118,20 @@ Every time Open WebUI needs a short piece of "thinking" for a UI feature (writin
 
 These run in the background, so they are easy to overlook. A dedicated task model is a small change that makes a noticeable difference.
 
-**Fix:** In **Settings > Tasks** (admin section), set a dedicated Task Model. There are two fields, because the right choice depends on what your main chat model is:
+**Fix:** In **Settings > System Model** (admin section), set a dedicated Task Model. There are two fields, because the right choice depends on what your main chat model is:
 
 :::tip Recommended task models
-- **External Task Model**: Set to a fast, cheap, *non-reasoning* cloud model like `gpt-5.6-luna`, `gemini-3.5-flash-lite` or `deepseek-v4-flash`.
-- **Local Task Model**: Set to a small local model like `qwen3.5:2b` or `qwen3.5:0.8b`. Title and tag generation needs very little capability, don't spend a 27B model on it.
+- **External System Model**: Set to a fast, cheap, *non-reasoning* cloud model like `gpt-5.6-luna`, `gemini-3.5-flash-lite` or `deepseek-v4-flash`.
+- **Local System Model**: Set to a small local model like `qwen3.5:2b` or `qwen3.5:0.8b`. Title and tag generation needs very little capability, don't spend a 27B model on it.
 
 Your main chat stays the same. The background chores stop slowing it down.
 :::
 
-Under the two pickers, **Task Model Parameters** sets what those background requests are allowed to spend. Most people never touch it, so leave it until something looks wrong. See [Task Models](/features/administration/task-models#task-model-parameters).
+Under the two pickers, **System Model Parameters** sets what those background requests are allowed to spend. Most people never touch it, so leave it until something looks wrong. See [Task Models](/features/administration/task-models#task-model-parameters).
 
-While you are in the Tasks settings, you can also disable these chores entirely if you are on a low-spec machine or simply do not want them. Each one has both an **admin toggle** in the same page and an **environment variable**:
+While you are in the System Model settings, you can also disable these chores entirely if you are on a low-spec machine or simply do not want them. Each one has both an **admin toggle** in the same page and an **environment variable**:
 
-| Chore | Admin toggle (Settings > Tasks) | Env var |
+| Chore | Admin toggle (Settings > System Model) | Env var |
 | :--- | :--- | :--- |
 | Autocomplete *(fires on every keystroke)* | **Autocomplete Generation** | `ENABLE_AUTOCOMPLETE_GENERATION=False` |
 | Follow-up suggestions | **Follow Up Generation** | `ENABLE_FOLLOW_UP_GENERATION=False` |

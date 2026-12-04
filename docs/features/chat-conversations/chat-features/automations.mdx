@@ -65,7 +65,7 @@ Administrators can set global limits on automation usage for non-admin users. Th
 ## Create an Automation
 
 1. Open **User Menu > Automations**
-2. Click **+** (**New automation**)
+2. Click **+** (**New automation**) and pick **Create manually**. **Create with chat** instead starts a new chat that asks the model to set the automation up with you, see [Managing Automations from Chat](#managing-automations-from-chat).
 3. Enter a name at the top, then set:
    - **Triggers**, one or more. A new automation starts with one daily schedule. Click **Add trigger** for more, or the **x** on a trigger to remove it. With no trigger the automation runs only when you click **Run now**. See [Scheduling](#scheduling) and [Webhooks](#webhooks).
    - **Expires** (optional), a date and time after which the triggers stop starting runs
@@ -107,7 +107,7 @@ With a machine picked, the **Model** list also offers the agents that machine re
 
 A code action is a short Python program that runs on every trigger without a model. It suits jobs that mostly find nothing to report, such as watching a mailbox, a status page or a log every few minutes. A prompt action would ask the model every time. A code action asks it only when the program decides to, so quiet runs cost no tokens.
 
-To set one up, click **+** (**New automation**), set **Action** to **Code**, pick a **Model** (it answers the prompts the program sends), add a trigger and write the program. In an existing automation, set **Action** to **Code** in the **Action** section.
+To set one up, click **+** (**New automation**), pick **Create manually**, set **Action** to **Code**, pick a **Model** (it answers the prompts the program sends), add a trigger and write the program. In an existing automation, set **Action** to **Code** in the **Action** section.
 
 Here are the values the program has ready to use.
 

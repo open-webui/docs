@@ -13,7 +13,7 @@ Every Open WebUI instance is a **Progressive Web App (PWA)**. You can install it
 - **Full-screen experience** with no browser toolbar or address bar
 - **Standalone window** on desktop, full-screen on mobile
 - **Separate from the browser** with its own window and task entry
-- **Browser notifications** for finished responses, channel messages and calendar reminders, once you turn on **Browser Notifications** in Settings > Notifications. They fire only while the app is open. If your admin enables user webhooks, you can also send these alerts to a webhook. See [Notifications](/features/chat-conversations/chat-features/notifications).
+- **Browser notifications** for finished responses, channel messages and calendar reminders, once you turn on **Browser Notifications** in Settings > Notifications. They fire only while the app is open. Chrome on Android does not allow them, so there you see only the in-app notification. If your admin enables user webhooks, you can also send these alerts to a webhook. See [Notifications](/features/chat-conversations/chat-features/notifications).
 
 ---
 

@@ -76,7 +76,7 @@ Terminal connections are now called machines. Your connections and their access 
 :::
 
 :::info Tools and functions must use async def
-Tool methods and function hooks written with plain `def` stop working. Such a tool or function is switched off the first time it fails to load, and saving one fails with an error naming the methods to change. Change them to `async def`, then switch it back on. See [Writing A Custom Toolkit](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit).
+Open WebUI rewrites tool methods and function hooks written with plain `def` as `async def` when it saves or loads them. A method that has a decorator, that your code calls as `self.<name>`, or that cannot be rewritten still fails to load, and saving it fails with an error naming the methods to change. Change those to `async def`. A tool or function that fails to load is switched off, so switch it back on afterward. See [Writing A Custom Toolkit](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit).
 :::
 
 :::info v0.13.5 moves chat messages to their own table

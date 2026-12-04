@@ -85,6 +85,8 @@ curl -X POST -H "Authorization: Bearer YOUR_API_KEY" \
 
 This gives reproducible, version-controlled model definitions. For additive updates that never delete existing models, use `/import`. Run the sync step on deploy, in CI or at container startup to load your models automatically.
 
+**Functions work the same way.** `GET /api/v1/functions/export` returns every function as a JSON array, with its Valves when you add `?include_valves=true`. `POST /api/v1/functions/sync` takes `{"functions": [ ... ]}` and makes the instance match that list exactly: it creates and updates the functions you send and **deletes** any function that is not in the list, together with its version history. Both are admin only. `created_at` and `updated_at` are optional in the sync payload. A new function gets the current time, an existing one keeps its creation time, and `updated_at` is always set to the time of the sync.
+
 ### Chat Completions
 
 - **Endpoint**: `POST /api/chat/completions`

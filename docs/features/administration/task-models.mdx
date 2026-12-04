@@ -11,7 +11,7 @@ By default all of that runs on the model the user is chatting with. On an expens
 
 Only chat requests run [Filter Functions](/features/extensibility/plugin/functions/filter#filter-execution-flow), so a filter that logs, redacts or rewrites chat messages sees only those.
 
-The settings below are in **Settings > Tasks** (admin section).
+The settings below are in **Settings > System Model** (admin section).
 
 ---
 
@@ -21,8 +21,8 @@ The **Model** section holds two pickers. Open WebUI picks between them based on 
 
 | Field | Environment variable | Used when the chat model comes from |
 | :--- | :--- | :--- |
-| **Local Task Model** | [`TASK_MODEL`](/reference/env-configuration#task_model) | a connection typed **Local** (Ollama and anything else you marked local) |
-| **External Task Model** | [`TASK_MODEL_EXTERNAL`](/reference/env-configuration#task_model_external) | every chat model not typed **Local**, including pipe and function models and models with no connection type |
+| **Local System Model** | [`TASK_MODEL`](/reference/env-configuration#task_model) | a connection typed **Local** (Ollama and anything else you marked local) |
+| **External System Model** | [`TASK_MODEL_EXTERNAL`](/reference/env-configuration#task_model_external) | every chat model not typed **Local**, including pipe and function models and models with no connection type |
 
 Both default to **Current Model**, which means background work runs on the chat's own model. If you name a model that is no longer in Open WebUI's model list, background work falls back to the chat's model.
 
@@ -39,15 +39,15 @@ The server log shows `reason=model_read_denied` for a task model the user cannot
 
 ### Agent chats
 
-A chat with an [agent model](/features/open-terminal/agents) from Open Terminal cannot run background work on that agent. Chat titles and autocomplete use the **External Task Model** instead, or the **Local Task Model** when the external one is **Current Model**, unavailable or itself an agent. The connection type does not matter here.
+A chat with an [agent model](/features/open-terminal/agents) from Open Terminal cannot run background work on that agent. Chat titles and autocomplete use the **External System Model** instead, or the **Local System Model** when the external one is **Current Model**, unavailable or itself an agent. The connection type does not matter here.
 
 When neither picker names an available model that is not an agent, an agent chat is titled with the first 50 characters of its first message, and autocomplete offers nothing. Agent chats never get tags or follow-up suggestions, whatever the task model.
 
 :::tip What to pick
 Small, fast and **non-reasoning**. A reasoning model spends seconds thinking before producing a three-word title, and you pay for those thinking tokens.
 
-- **External Task Model**: `gpt-5.4-nano`, `gemini-3.5-flash-lite`, `claude-haiku-4-5-20251001`.
-- **Local Task Model**: `qwen3.5:2b`, `gemma4:e2b`, `llama3.2:3b`.
+- **External System Model**: `gpt-5.4-nano`, `gemini-3.5-flash-lite`, `claude-haiku-4-5-20251001`.
+- **Local System Model**: `qwen3.5:2b`, `gemma4:e2b`, `llama3.2:3b`.
 
 The main chat experience does not change. The background work just stops dragging.
 :::
@@ -56,7 +56,7 @@ The main chat experience does not change. The background work just stops draggin
 
 ## Task model parameters
 
-**Task Model Parameters > Configure**, in the same **Model** section, opens the advanced parameter controls you already know from a model and applies them to every background request. The equivalent environment variable is [`TASK_MODEL_PARAMS`](/reference/env-configuration#task_model_params), which takes a JSON object such as `{"max_tokens":4000,"temperature":0.3}`.
+**System Model Parameters > Configure**, in the same **Model** section, opens the advanced parameter controls you already know from a model and applies them to every background request. The equivalent environment variable is [`TASK_MODEL_PARAMS`](/reference/env-configuration#task_model_params), which takes a JSON object such as `{"max_tokens":4000,"temperature":0.3}`.
 
 Leave it empty and background requests behave as they always have. Title calls use the task model's own `max_tokens` from its model editor when one is set, and 1000 output tokens when none is. Context compaction has its own **Context Compaction Model** picker under **Chats** in **Settings > Features** (`CONTEXT_COMPACTION_MODEL`, default Current Model) and does not use the Local or External task model. Its summaries have no output limit unless `max_tokens` is set here.
 
@@ -77,7 +77,7 @@ Background requests also receive the task model's own per-model parameters from 
 On Ollama this shows up with `num_ctx`. A **num_ctx (Ollama)** value set in a chat's **Controls** or in a user's **Settings > Profile > Advanced** goes out only with the chat request. A title, tag or query request on the same model goes out with the model editor's `num_ctx`, or with none, so the two requests ask Ollama for different context lengths. Users see the next reply start after a long pause. A separate task model that does not fit in memory beside the chat model has a similar effect, since Ollama unloads an idle model to make room for a new one ([Ollama FAQ](https://docs.ollama.com/faq#how-does-ollama-handle-concurrent-requests)). The same holds for an embedding model on that Ollama when **Embedding Model Engine** is **Ollama**. To avoid the reloads:
 
 - Set `num_ctx` in the model's editor instead of per chat or per account, so chat and background requests send the same value.
-- Or set the same `num_ctx` in **Task Model Parameters**, when every task model is on Ollama. Other connections receive `num_ctx` as a top-level request field.
+- Or set the same `num_ctx` in **System Model Parameters**, when every task model is on Ollama. Other connections receive `num_ctx` as a top-level request field.
 - Or pick a task model small enough to stay loaded beside the chat model, and check with `ollama ps` that both are listed.
 
 ---

@@ -44,15 +44,15 @@ Pick **Single** when sentences or tables often continue onto the next page and y
 
 ## Dependencies for ODT, MSG, and PowerPoint
 
-When the default **Content Extraction Engine** runs on a non-slim installation, these formats use the following parsers.
+With the default **Content Extraction Engine**, these formats use the following parsers. The standard Docker image and a plain `pip install open-webui` do not include `unstructured`. Install it, for example with `pip install "open-webui[unstructured]"`, to read these formats.
 
 | Format | Extraction dependencies |
 | --- | --- |
-| OpenDocument Text (`.odt`) | Requires `unstructured`, `pypandoc`, and a Pandoc executable. The parser converts the file to DOCX before extracting its text. |
+| OpenDocument Text (`.odt`) | Requires `unstructured`, `pypandoc`, and a Pandoc executable. The parser converts the file to DOCX before extracting its text. The standard Docker image includes neither `pypandoc` nor Pandoc. |
 | Outlook messages (`.msg`) | Requires `unstructured` and `python-oxmsg` for Outlook MSG content. Open WebUI skips message attachments. |
 | PowerPoint (`.ppt`, `.pptx`) | Uses `unstructured` when it can be imported. If that import fails, Open WebUI tries `python-pptx`, which reads `.pptx` files. Legacy binary `.ppt` files need an extractor that supports that format. |
 
-The PowerPoint fallback only runs when the `unstructured` import fails.
+Without `unstructured`, PowerPoint files use `python-pptx` and Excel files are read with pandas. Word 97-2003 (`.doc`) and EPUB files also require `unstructured`, and their upload fails without it.
 
 **Allowed File Extensions** controls which uploads are accepted for processing. For RAG indexing, the selected extractor must also be able to read the file. Preview support depends on the file viewer.
 

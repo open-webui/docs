@@ -89,7 +89,7 @@ Hold **Shift** in the User Menu to reveal pin/unpin buttons. Pinning Calendar ad
 
 Open the **Calendars** menu (the filter icon in the top bar) and click **New calendar** to open the **New Calendar** modal. Enter a name and pick a color from the preset palette (blue, red, green, amber, violet, pink, cyan, orange) and click **Create**. The new calendar appears in the **Calendars** menu immediately and shows up in the calendar picker when creating or editing events. Each calendar belongs to its creator and can be shared through the API, as described in [Sharing Calendars](#sharing-calendars).
 
-To rename or recolor your Personal calendar or one you created, open the **Calendars** menu, pick it under **Edit**, change the name or color and click **Save**.
+To rename or recolor your Personal calendar or one you created, open the **Calendars** menu, pick it under **Edit**, change the name or color and click **Save**. The same dialog has a **Delete** button for a calendar you created, which deletes the calendar and all its events after you confirm. Your Personal calendar cannot be deleted.
 
 ### Create an Event
 
@@ -125,7 +125,7 @@ Switch between views using the dropdown in the top bar:
 | **Week** | 7-day time grid with hourly slots. Scroll vertically through the day. |
 | **Day** | Single-day time grid with hourly slots for detailed scheduling. |
 
-Use the **arrow buttons** to navigate forward/backward, or click **Today** to jump to the current date. Click the date in the top bar to open a mini month and jump to another day. The **Calendars** menu shows or hides each calendar.
+Use the **arrow buttons** to navigate forward/backward, or click **Today** to jump to the current date. Click the date in the top bar to open a mini month, and click a date in it to open that day in day view. The **Calendars** menu shows or hides each calendar. A dot on the button means at least one calendar is hidden. Every calendar shows again when you reload the page.
 
 ---
 

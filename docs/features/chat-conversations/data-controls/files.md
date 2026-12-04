@@ -28,7 +28,7 @@ The File Manager modal offers several powerful tools for maintaining your data:
   - **File Size**: See how much space each document occupies (e.g., KB, MB).
   - **Upload Date**: Track when each file was added to your instance.
 - **Built-in Viewer**: Click on any file to open the **File Item Viewer**, which displays the file's metadata and specific details (such as size and type).
-  - **Preview tab**: Word documents, presentations, spreadsheets, PDFs, audio, code and Markdown open on a **Content** tab with the extracted text. The **Preview** tab beside it renders the file itself. The same viewer opens for files attached in a chat or on a note.
+  - **Preview tab**: Word documents, presentations, spreadsheets, PDFs, audio, code and Markdown open on a **Content** tab with the extracted text. The **Preview** tab beside it renders the file itself. The same viewer opens for files attached on a note. A file attached in a chat opens in the **Preview** tab beside the conversation instead.
 - **Selection**: Tick files to select them, or use **Select all matching files** to select every file that matches the search.
 - **Download**: **Download** in a file's menu, or in the **Actions** menu for a selection. Several files download as one `files.zip`.
 - **Safe Deletion**: Delete a file from its menu, or a selection from the **Actions** menu, after a confirmation. Shift-click **Delete** to skip it. A **Stop** button ends a running delete or download.

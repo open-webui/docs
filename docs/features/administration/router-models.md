@@ -24,7 +24,7 @@ A router model checks its rules in this order, and the first rule that applies d
 | Rule | How it matches |
 | :--- | :--- |
 | **Patterns** | Regular expressions (not case-sensitive) checked against the conversation. The first pattern that matches wins, without a scoring call. |
-| **Conditions** | Plain-language conditions such as "the user asks about programming". One scoring call scores all of them, and the most likely condition wins if it reaches the **Threshold**. |
+| **Conditions** | Plain-language conditions such as "the user asks about programming". One [Condition Scoring](#condition-scoring) call scores all of them, and the most likely condition wins if it reaches the **Threshold**. |
 | **Default** | Used when no pattern or condition applies. |
 
 Patterns are checked before conditions, each in list order.
@@ -38,9 +38,14 @@ Add one or more default models and pick a **Strategy**.
 - **First** always uses the top model in the list.
 - **Random** needs at least two default models. It picks one per message at random when no pattern or condition applies and hides which one it picked until you open the rating for the response. This is the blind comparison used in [Evaluation](/features/administration/evaluation#1-blind-comparison-with-a-router-model).
 
-### Decisions API
+### Condition Scoring
 
-Conditions need something that scores them. Under **Condition Scoring**, pick **Decisions API** or **Structured Outputs** and set the threshold (a probability from 0 to 1, default 0.5).
+Conditions need something that scores them. Under **Condition Scoring**, pick an **Engine**:
+
+- **Decisions API** sends the conditions to a Decisions API service. Set its **API Base URL**, **API Key** and **Model**. The service is the same kind used by [Tool Search](/features/extensibility/plugin/tools#tool-search).
+- **Structured Outputs** asks one of your connected models instead. Pick it under **Select a model**. The person chatting needs access to that model, or scoring fails.
+
+Both engines use the **Threshold** (a probability from 0 to 1, default 0.5). Scoring runs at most once per request and only when no pattern matches. If it fails, the router model falls back to its default models.
 
 - **Decisions API** calls a Decisions API service, the same kind [Tool Search](/features/extensibility/plugin/tools#search-engines) can use. Set its **API Base URL**, **API Key** and **Model**.
 - **Structured Outputs** asks one of your connected models instead, which suits providers that have no Decisions API. Pick one of your connected models from the list. Its connection must support structured (JSON schema) responses.
@@ -80,3 +85,5 @@ In a saved chat, the patterns and conditions see the current branch of the conve
   }
 ]
 ```
+
+To score conditions with a connected model instead, set `"engine": "structured_outputs"` and `"model_id"` to that model's ID in `decisions`. `engine` defaults to `decisions`, which uses `api_base_url`, `api_key` and `model`.

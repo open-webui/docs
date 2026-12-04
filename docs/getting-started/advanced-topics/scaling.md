@@ -218,10 +218,11 @@ It is opt-in because c-ares reads fewer name sources than the operating system d
 The default ChromaDB runs embedded in the Open WebUI process and stores its data in local SQLite files under `DATA_DIR/vector_db`. Only one process may write to them. With several replicas, concurrent writes (for example during document uploads) kill the process:
 
 ```
-save_docs_to_vector_db:1619 - adding to collection file-id
 INFO:     Waiting for child process [pid]
 INFO:     Child process [pid] died
 ```
+
+With [`GLOBAL_LOG_LEVEL`](/reference/env-configuration#global_log_level) set to `DEBUG`, an `adding to collection file-id` line from `save_docs_to_vector_db` comes just before them.
 
 See [Worker Crashes During Document Upload](/troubleshooting/multi-replica#6-worker-crashes-during-document-upload-chromadb--multi-worker).
 

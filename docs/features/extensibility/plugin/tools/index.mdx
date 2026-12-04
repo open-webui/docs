@@ -92,6 +92,7 @@ Every save that changes a tool's name, description, translations or code is kept
 - **Open a version** by picking it. The editor shows its name, description, translations and code read-only.
 - **Compare to current** shows what differs between that version and Production. It shows the changed fields side by side, then the code as a diff. A change that touches only line endings is reported as **Only line endings changed**. Code longer than 5000 lines in either version cannot be compared (`Diff is limited to 5000 lines per version`).
 - **Set as Production** makes the opened version the one chats use. Its code is loaded and checked the same way as a save. If the editor holds unsaved changes, you are asked to confirm first, since they are discarded.
+- **Leaving the editor** with unsaved changes, including text typed into **Describe this change**, asks **Discard unsaved changes?** first. The function editor does the same.
 - **Delete** in a version's **⋯** menu removes it. The Production version cannot be deleted. Versions saved on top of a deleted one are relinked to its parent, so the chain stays complete.
 
 A version holds the name, description, translations and code. Valves and access settings belong to the tool itself and keep their current values when you change versions. Setting a version as Production is refused when:
@@ -160,7 +161,7 @@ Why it is legacy:
 
 Before each reply, Legacy Mode sends a separate request to the [task model](/features/administration/task-models), which is the chat model unless a task model is set. That request carries two messages:
 
-- **System:** the **Tools Function Calling Prompt** from the **Prompts** section of **Settings > Tasks** (admin section) ([`TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`](/reference/env-configuration#tools_function_calling_prompt_template)), or the built-in prompt when that field is empty. `{{TOOLS}}` is replaced with the JSON list of the chat's tool definitions. No other placeholder is filled.
+- **System:** the **Tools Function Calling Prompt** from the **Prompts** section of **Settings > System Model** (admin section) ([`TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`](/reference/env-configuration#tools_function_calling_prompt_template)), or the built-in prompt when that field is empty. `{{TOOLS}}` is replaced with the JSON list of the chat's tool definitions. No other placeholder is filled.
 - **User:** `History:` followed by up to four messages before your latest one, each as `ROLE: """text"""`, then `Query:` and your latest message. With no earlier messages, only the `Query:` line is sent.
 
 Open WebUI reads the reply from its first `{` to its last `}` and parses that text as JSON. Each entry in a `tool_calls` array runs as a tool call with its `name` and `parameters`. When `tool_calls` is missing or empty, the object itself is treated as one call, so `{"tool_calls": []}` runs nothing. A name that matches no enabled tool is skipped and logged as `Tool "<name>" not found`. When the reply is empty or is not valid JSON, no tool runs and the chat model answers without tool results. The tool results are added to the chat model's context the same way as retrieved documents, through the RAG template.
@@ -283,6 +284,7 @@ The loop stops in these cases:
 
 - The model repeats a call (same tool and same arguments) that failed twice in a row. The repeat returns an error and the model is asked to answer with the results it has.
 - The reply is cut off, for example by the token limit or a content filter. Its tool calls do not run.
+- The model provider sends an error partway through the reply. The error stays in the chat, the reply's tool calls do not run and no further request is sent.
 - The iteration limit ([`CHAT_RESPONSE_MAX_TOOL_CALL_ITERATIONS`](/reference/env-configuration#chat_response_max_tool_call_iterations)) is reached. The model writes a final answer without tools.
 
 Earlier tool calls in the chat history whose arguments cannot be read are sent to Ollama with empty arguments.
@@ -453,7 +455,7 @@ These are the **Builtin Tools** (the capability name shown in the Model Editor).
 | `search_memories` | Searches the user's personal memory/personalization bank. |
 | `list_memory_paths` | Lists the paths memories are filed under. |
 | `read_memory_path` | Reads the memories stored under one path. |
-| `list_memories` | Lists all stored memories for the user. |
+| `list_memories` | Lists the memories the chat can use: the user's account memories, plus the folder's memories in a folder's chat. |
 | `update_memory` | Applies a batch of `add`, `replace`, `move` or `remove` operations. |
 | `add_memory` | Stores a new fact in the user's personalization memory. |
 | `replace_memory_content` | Updates an existing memory record by its unique ID. |
@@ -473,9 +475,9 @@ These are the **Builtin Tools** (the capability name shown in the Model Editor).
 | `search_channel_messages` | Search for specific messages inside accessible channels. |
 | `view_channel_message` | View a specific message or its details in a channel. |
 | `view_channel_thread` | View a full message thread/replies in a channel. |
-| **Task Management** | *Requires per-model "Task Management" category enabled (default: on) AND a saved chat, since the checklist is stored on the chat. Not available in a [temporary chat](/features/chat-conversations/chat-features/url-params).* |
-| `create_tasks` | Create a structured task checklist for the current chat. Called once at the start of multi-step work to define all steps. |
-| `update_task` | Update the status of a single task by id (`pending`, `in_progress`, `completed`, `cancelled`). Called after finishing each step. |
+| **To-dos** | *Requires per-model "To-dos" category enabled (default: on) AND a saved chat, since the checklist is stored on the chat. Not available in a [temporary chat](/features/chat-conversations/chat-features/url-params).* |
+| `create_todos` | Create a structured to-do checklist for the current chat. Called once at the start of multi-step work to define all steps. |
+| `update_todo` | Update the status of a single to-do by id (`pending`, `in_progress`, `completed`, `cancelled`). Called after finishing each step. |
 | **Automations** | *Requires per-model "Automations" category enabled (default: on) AND `ENABLE_AUTOMATIONS` enabled AND user has `features.automations` permission (admins always pass).* |
 | `create_automation` | Create an [automation](/features/chat-conversations/chat-features/automations) from a name, an action (a prompt or a Python code action) and optional RRULE schedules, optionally filed into a folder. Uses the current chat model and machine. A code action runs once right away as a preview, and nothing is saved if that first run fails. |
 | `update_automation` | Update an existing automation's name, action, schedules or folder, or set when it runs next. A webhook set in the editor is kept. Inside a run of an automation it updates that automation. |
@@ -615,9 +617,9 @@ When [`ENABLE_KB_EXEC`](/reference/env-configuration#enable_kb_exec) is set, Ope
 | `search_channel_messages` | `query` (required), `count` (default: 10), `start_timestamp`, `end_timestamp` | Array of `{channel_id, channel_name, message_id, content_snippet, is_thread_reply, parent_id, created_at}` |
 | `view_channel_message` | `message_id` (required) | `{id, content, user_name, created_at, reply_count}` |
 | `view_channel_thread` | `parent_message_id` (required) | `{channel_id, channel_name, thread_id, message_count, messages: [...]}` |
-| **Task Management** | | |
-| `create_tasks` | `tasks` (required): list of `{content (required), status (default: pending), id (optional, auto-generated)}` | `{tasks: [...], summary: {total, pending, in_progress, completed, cancelled}}` |
-| `update_task` | `id` (required), `status` (default: `completed`; one of `pending`, `in_progress`, `completed`, `cancelled`) | `{tasks: [...], summary: {total, pending, in_progress, completed, cancelled}}` |
+| **To-dos** | | |
+| `create_todos` | `todos` (required): list of `{content (required), status (default: pending), id (optional, auto-generated)}` | `{todos: [...], summary: {total, pending, in_progress, completed, cancelled}}` |
+| `update_todo` | `id` (required), `status` (default: `completed`; one of `pending`, `in_progress`, `completed`, `cancelled`) | `{todos: [...], summary: {total, pending, in_progress, completed, cancelled}}` |
 | **Automations** | | |
 | `create_automation` | `name` (required), `action` (required, a prompt `{type: "prompt", prompt, new_chat}` or a code `{type: "code", code, args, new_chat}`), `triggers` (optional, a list of `{rrule}` schedules, none means manual runs only), `folder_id` (optional, files the generated chats into one of the user's folders), `expires_at` (optional, when it stops running, such as `8h` or an RFC 3339 time with a timezone) | `{status, id, name, folder_id, triggers, action, is_active, next_runs}` plus `preview` for code |
 | `update_automation` | `automation_id` (defaults to the automation of the current run), `name`, `action`, `triggers`, `folder_id`, `next_run_at`, `expires_at` (all optional, and only provided fields change, an empty `expires_at` removes the expiry). A blank `folder_id` keeps the current folder, `folder_id: null` clears it, and `triggers: []` removes the schedules | `{status, id, name, folder_id, triggers, action, is_active, next_run_at, expires_at, next_runs}` |
@@ -761,7 +763,7 @@ When the **Builtin Tools** capability is enabled, you can further control which 
 | **Image Generation** | `generate_image`, `edit_image` | Generate and edit images |
 | **Code Interpreter** | `execute_code` | Execute code in a sandboxed environment |
 | **Channels** | `search_channels`, `search_channel_messages`, `view_channel_message`, `view_channel_thread` | Search channels and channel messages |
-| **Task Management** | `create_tasks`, `update_task` | Create a structured task/todo list and update individual task statuses in the active chat |
+| **To-dos** | `create_todos`, `update_todo` | Create a structured task/todo list and update individual task statuses in the active chat |
 | **Automations** | `create_automation`, `update_automation`, `list_automations`, `toggle_automation`, `delete_automation` | Create and manage [automations](/features/chat-conversations/chat-features/automations) from chat |
 | **Calendar** | `search_calendar_events`, `create_calendar_event`, `update_calendar_event`, `delete_calendar_event` | Search, create, update, and delete calendar events |
 | **Skills** | `view_skill`, `read_skill_file`, `grep_skill_files`, `update_skill_files`, `create_skill` | Find, read, search, edit and create skills |
@@ -852,7 +854,7 @@ In an interleaved workflow, the model follows a cycle:
 4.  **Iterate**: If the answer isn't clear, call another tool (e.g., `view_knowledge_file` to read a specific document or `fetch_url` to read a specific page) or refine the search.
 5.  **Finalize**: Only after completing this "Deep Research" cycle does the model provide a final, grounded answer.
 
-For long-running workflows, combine interleaved tool use with `create_tasks` (to lay out the plan upfront) and `update_task` (to mark each step done as work progresses) so the model can plan explicitly, track progress and keep users aligned on next actions.
+For long-running workflows, combine interleaved tool use with `create_todos` (to lay out the plan upfront) and `update_todo` (to mark each step done as work progresses) so the model can plan explicitly, track progress and keep users aligned on next actions.
 
 ---
 

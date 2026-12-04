@@ -24,7 +24,7 @@ Create a new folder to organize your conversations:
 2. Enter a name for your folder.
 3. Click **Save**.
 
-To work on a project that lives on a machine, choose **Open directory** in the same menu. Pick the machine if you have several, browse to the project's directory or [clone a Git repository](/features/open-terminal/file-browser#cloning-a-repository) into a new one, then click **Use this directory**. Open WebUI opens the folder you already have on that directory, or creates one named after it with its [machine and working directory](#default-machine-and-working-directory) set.
+To work on a project that lives on a machine, choose **Open directory** in the same menu. Pick the machine if you have several, browse to the project's directory or [clone a Git repository](/features/open-terminal/file-browser#cloning-a-repository) into a new one, then click **Use this directory**. Open WebUI opens the folder you already have on that directory, or creates one named after it with its [machine and working directory](#default-machine-and-working-directory) set. When you delete a folder that is on a machine directory, or that contains one, **Delete all contents inside this folder** starts unticked, so its chats are kept unless you tick it.
 
 ### Moving Conversations into Folders
 
@@ -85,7 +85,7 @@ A folder's three-dot menu also has **New Chat**, which opens the folder the same
 
 Each folder in the sidebar is a link to its own page, so a middle click or Ctrl/Cmd click opens the folder in a new tab.
 
-A folder keeps its own tabs for you, so opening it again brings back the chats, files and terminals you left open there. The new chat page lists your folders with work in progress under **Continue**, meaning a chat that is running or waiting for your approval, or tabs left open, so you can pick up where you left off. It shows up to three folders. It lists those waiting for your approval first, then those with a chat running, then the most recently used.
+A folder keeps its own tabs for you, so opening it again brings back the chats, files and terminals you left open there. While you are on a folder's page, clicking one of its chats in the sidebar opens the chat as a tab on that page instead of leaving the folder. The new chat page lists your folders with work in progress under **Continue**, meaning a chat that is running or waiting for your approval, or tabs left open, so you can pick up where you left off. It shows up to three folders. It lists those waiting for your approval first, then those with a chat running, then the most recently used.
 
 Moving a chat into a folder requires **write access** to it. That means the folder is yours, or it is shared with you with write access, either directly or through a folder above it. Read-only access on a shared folder lets you open it and read the chats in it, but sending the first message of a new chat there is refused.
 
@@ -93,9 +93,15 @@ The check is the same in all three places a chat is given a folder. Those places
 
 ## The Folder Page
 
-Click a folder in the sidebar and its page shows every chat in it, laid out like a small project tracker. It suits folders that collect more than a handful of conversations, such as a research project, a queue of requests or a weekly report, where you want to see what is finished, what is waiting and what needs your attention. In a folder shared with you the page works the same way, and what you can change depends on your access.
+Click a folder in the sidebar to open its page. The **Chats** tab shows every chat in it, laid out like a small project tracker. It suits folders that collect more than a handful of conversations, such as a research project, a queue of requests or a weekly report, where you want to see what is finished, what is waiting and what needs your attention. In a folder shared with you the page works the same way, and what you can change depends on your access.
 
-A folder with a [machine](#default-machine-and-working-directory) you can use also has a **Files** section in the switch at the top of the page, which browses the folder's working directory, and the page opens on it. The page reopens on the section and directory you left it on. The sidebar shows the machine's name next to such a folder.
+A folder with a [machine](#default-machine-and-working-directory) you can use also has a **Files** tab at the top of the page, which browses the folder's working directory. A folder opens on its **Overview** the first time, then reopens on the tab and directory you left it on. The sidebar shows the machine's name next to such a folder.
+
+### Overview
+
+A folder opens on its **Overview**. Anyone who can edit the folder can write a one-line summary under its name (**Add a short summary…**) and a longer **Description**, and click the icon to pick an emoji for the folder. The Overview lists up to ten recent chats, notes and automations, plus the folder's subfolders, default models and knowledge. Click a group's heading to fold it. The column on the right shows the teams the folder is shared with and its **Working Directory**, and **Go to** opens the **Chats** tab or **Edit Folder**.
+
+Drag a tab at the top of the page to change the order, or open **Tabs** (**⋯**) beside them to hide or show one. **Overview** always stays. Your order and hidden tabs are saved with your settings and apply to every folder.
 
 ### List and Board
 
@@ -130,16 +136,16 @@ Tags label chats by topic and feed the grouping, board and filter options above.
 
 ### Notes
 
-A folder can hold [notes](/features/notes) next to its chats, such as a project brief or meeting notes. Pick **Notes** in the switch at the top of the folder page to list the folder's notes, whoever wrote them. Add a note in either of these ways.
+A folder can hold [notes](/features/notes) next to its chats, such as a project brief or meeting notes. Pick the **Notes** tab at the top of the folder page to list the folder's notes, whoever wrote them. Add a note in either of these ways.
 
-- Click **+** in the folder page header, to the right of the switch, or pick **New Note** in the folder's **⋯** menu in the sidebar.
+- Click **+** (**New Note**) at the right end of the folder page header, or pick **New Note** in the folder's **⋯** menu in the sidebar.
 - Drag a note from the Notes list onto the folder in the sidebar, or pick the folder under **Move** in the note's **⋯** menu. **Move > No folder** takes it out again.
 
 Adding notes needs write access to the folder. Deleting the folder with **Delete all contents inside this folder** ticked also deletes the owner's notes in it, and notes other people put there move out of the folder and stay theirs.
 
 ### Automations
 
-The page header has a **Chats**, **Notes**, **Automations** and **Knowledge** switch. **Notes** shows for users who have the Notes feature. **Automations** is there for users who have the [Automations](/features/chat-conversations/chat-features/automations) feature. It lists the folder's automations and has a **New automation** button. See [Folders](/features/chat-conversations/chat-features/automations#folders) on the Automations page for who can do what.
+The page has **Overview**, **Chats**, **Notes**, **Knowledge** and **Automations** tabs at the top, plus **Files** for a folder with a machine you can use. **Notes** shows for users who have the Notes feature. **Automations** is there for users who have the [Automations](/features/chat-conversations/chat-features/automations) feature. It lists the folder's automations and has a **New automation** button. See [Folders](/features/chat-conversations/chat-features/automations#folders) on the Automations page for who can do what.
 
 ### Renaming from the Tab
 
@@ -153,7 +159,7 @@ Folders can be configured as full project workspaces with their own AI behavior 
 2. Click the **three-dot menu** (⋯).
 3. Select **"Edit"** to open the folder settings modal.
 
-On desktop, resting the pointer on a folder's name in the sidebar shows a preview of the folder. The preview lists its number of chats, its default model and how many knowledge items are attached, plus the owner's name for a folder shared with you. With write access, the preview also has an **Edit Folder** button that opens the same settings.
+On desktop, resting the pointer on a folder's name in the sidebar shows a preview of the folder. The preview lists its number of chats, its machine and working directory, its default model and how many knowledge items are attached, plus the owner's name for a folder shared with you. With write access, the preview also has an **Edit Folder** button that opens the same settings.
 
 ![The hover preview of the shared Product Launch folder: 5 chats, shared by Alex Chen, the Team Assistant default model, two knowledge items and an Edit Folder button](/images/features/chat/folder-hover-preview.webp)
 
@@ -163,7 +169,7 @@ Change the name of your folder to better reflect its purpose or project.
 
 ### Description
 
-Add a short note on what the folder is for. It shows under the folder's name on the folder's page, cut off after two lines.
+Add a short note on what the folder is for. It shows under **Description** on the folder's **Overview**, where anyone who can edit the folder can also change it in place.
 
 ### Folder Background Image
 
@@ -214,7 +220,7 @@ Attach **knowledge bases, notes and files** in the folder's **Knowledge** field 
 
 ## Sharing Folders
 
-Share a folder, and the chats inside it, with specific users or groups so a team can work from the same set of conversations.
+Share a folder, and the chats inside it, with specific users, groups or teams so people can work from the same set of conversations.
 
 Sharing a folder needs the **Folders Sharing** permission, which is off by default. An administrator turns it on under **Admin Panel > Users > Groups** or with [`USER_PERMISSIONS_FOLDERS_ALLOW_SHARING`](/reference/env-configuration#user_permissions_folders_allow_sharing).
 
@@ -239,7 +245,7 @@ Shared folders appear in the recipient's sidebar among their own folders, marked
 - **Someone else's chat opens under their name.** In a folder set to **Clone only** it is read-only. With **Allow replies** on and **Write** access to the folder, it opens with the message input and you can write into it. Each message carries the name and profile picture of the person who sent it, both in the conversation and on the message nodes in the **Overview** tab.
 - **The folder's owner can tidy up other people's chats.** In a folder you own, you can rename chats other people started (title only) and move them to other folders in the same shared tree.
 - **Edit and regenerate together.** With **Allow replies** on, people with **Write** access can edit any prompt into a new branch and regenerate any reply, the same as in a [shared chat with replies](/features/chat-conversations/chat-features/chatshare#allowing-replies).
-- **Each chat shows who wrote in it.** In a shared folder, every chat in the sidebar and on the folder's page shows the profile pictures of the people who wrote in it, the chat's owner first. Up to three pictures show, followed by a count such as **+2**. Click the count to see everyone. Hover or click a picture to open that person's profile card.
+- **Each chat shows who wrote in it.** In a shared folder, every chat in the sidebar and on the folder's page shows the profile pictures of the people who wrote in it, the chat's owner first. Up to three pictures show, followed by a count such as **+2**. Click the count to see everyone. Hover a picture to open that person's profile card, or click it to open their full profile.
 - **Chats in a shared folder can be attached as context.** Drag one from the sidebar into the message input of another chat and the model receives that conversation's messages, the same as for a chat you own. Read access on the folder, whether granted on it directly or inherited from a folder above it, is enough.
 - **Archiving a chat takes it out of the folder.** People who could see it only through the folder lose access.
 - **Only the owner or an admin can delete a shared root folder.** People with write access can add and edit chats and subfolders.

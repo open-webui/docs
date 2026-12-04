@@ -148,7 +148,7 @@ curl -s -X POST $OWUI_URL/api/chat/completions \
 Response:
 
 ```json
-{"status": true, "task_ids": ["..."], "chat_id": "..."}
+{"status": true, "run_ids": ["..."], "chat_id": "..."}
 ```
 
 This response confirms that the work was accepted and is running server-side.
@@ -160,8 +160,8 @@ Field by field:
 | `stream: true` | Required. The native tool loop only exists on the streaming path. |
 | `chat_id` + `id` | Required. Without both, no tools are executed server-side at all. |
 | `user_message` | The user message this run answers, as stored in A1. The backend sets the assistant message's `parentId` from its `id`; without it the assistant message is saved with no parent. |
-| `session_id` | **The built-in tools switch.** Any non-empty string works. Without it, built-in tools are not offered to the model. It also makes the request asynchronous (you get `task_ids` instead of blocking). |
-| `features` | Turns on the four togglable built-in groups: `web_search`, `code_interpreter`, `image_generation`, `memory`. The other built-ins (knowledge, files, notes, channels, calendar, automations, chats, time, tasks, sub-agents) need no flag and are offered whenever their global setting, your permission and the model's category allow it. |
+| `session_id` | **The built-in tools switch.** Any non-empty string works. Without it, built-in tools are not offered to the model. It also makes the request asynchronous (you get `run_ids` instead of blocking). |
+| `features` | Turns on the four togglable built-in groups: `web_search`, `code_interpreter`, `image_generation`, `memory`. The other built-ins (knowledge, files, notes, channels, calendar, automations, chats, time, to-dos, sub-agents) need no flag and are offered whenever their global setting, your permission and the model's category allow it. |
 | `tool_ids` | Workspace tools and MCP servers. Optional. |
 | `machine_id` | The ID of a machine. Optional, and independent of `session_id`. A machine with `scope` `chat` additionally requires that `chat_id` be a saved chat, which Path A already satisfies. |
 | `background_tasks` | Turn title, tag and follow-up generation off unless you want the extra model calls. |
@@ -176,7 +176,7 @@ A `tools` custom parameter set on the model (**Add Custom Parameter** in the mod
 
 ```bash
 while [ "$(curl -s -H "Authorization: Bearer $OWUI_KEY" \
-  "$OWUI_URL/api/tasks/chat/$CHAT_ID" | jq '.task_ids | length')" != "0" ]; do
+  "$OWUI_URL/api/v1/chats/$CHAT_ID/runs" | jq '.run_ids | length')" != "0" ]; do
   sleep 2
 done
 ```
@@ -243,7 +243,7 @@ Limits, in exchange for the simplicity:
 
 | Request | HTTP response |
 | :--- | :--- |
-| Path A with `session_id` | `{"status": true, "task_ids": [...], "chat_id": "..."}`, immediately |
+| Path A with `session_id` | `{"status": true, "run_ids": [...], "chat_id": "..."}`, immediately |
 | Path A without `session_id` | `null`, after the full loop finishes |
 | Path B, `stream: false` | Normal chat completion object, plus `sources` |
 | Path B, `stream: true` | SSE: a `sources` frame, then standard OpenAI deltas, then `[DONE]` |
@@ -371,10 +371,10 @@ def run(
 
     deadline = time.time() + timeout
     while time.time() < deadline:
-        tasks = requests.get(
-            f"{OWUI_URL}/api/tasks/chat/{chat_id}", headers=_headers()
+        runs = requests.get(
+            f"{OWUI_URL}/api/v1/chats/{chat_id}/runs", headers=_headers()
         ).json()
-        if not tasks.get("task_ids"):
+        if not runs.get("run_ids"):
             break
         time.sleep(2)
     else:
