@@ -266,9 +266,9 @@ Messages the level filters out are never built, so raising it saves CPU as well 
 See [What the Log Level Costs](../getting-started/advanced-topics/logging.md#what-the-log-level-costs) for the full explanation.
 
 #### Thread Pool Size
-Caps how many **concurrent** blocking operations (sync DB calls, file I/O, sync route handlers and other work offloaded to a thread) may run at once. Threads are created on demand and reused. After a traffic burst, the memory pools glibc gave those threads can keep gigabytes of memory in the process. See [Memory That Keeps Growing With a Large Thread Pool](#7-memory-that-keeps-growing-with-a-large-thread-pool).
+Caps how many **concurrent** blocking operations (sync DB calls, file I/O, sync route handlers and other work offloaded to a thread) may run at once. Threads are created on demand and reused. Open WebUI returns the memory they free to the system, see [Memory That Keeps Growing With a Large Thread Pool](#7-memory-that-keeps-growing-with-a-large-thread-pool).
 *   **Default**: unset, so the AnyIO limit of 40 applies. That is far too low for production.
-*   **Servers**: `500`, together with `MALLOC_ARENA_MAX=2`. Raise it only when requests queue under load. Never go below the default.
+*   **Servers**: `500` or higher. Never go below the default.
 *   **Symptom if too low**: further requests queue and the **whole app appears to hang** while CPU and RAM look fine.
 *   **Weak hardware** (Raspberry Pi, tiny VPS, containers capped at about 250m CPU or very little RAM): keep the default or set about 100. Each concurrent blocking operation uses a real OS thread with its own stack, so a huge ceiling lets a traffic burst exhaust RAM.
 
@@ -594,21 +594,23 @@ Processing a document holds its chunks and their embeddings in memory while they
 
 ### 7. Memory That Keeps Growing With a Large Thread Pool
 
-With a high `THREAD_POOL_SIZE`, the memory of each Open WebUI process can climb over hours or days and stay up when traffic drops. With a container memory limit, the process is eventually killed (exit code `137`). Replies that were streaming at that moment stop and stay stuck in progress.
+The memory of each Open WebUI process can climb after traffic bursts and stay up when traffic drops. With a container memory limit, the process is eventually killed (exit code `137`). Replies that were streaming at that moment stop and stay stuck in progress.
 
-The threads themselves are cheap. The memory sits in glibc, the C library that hands out memory to Python. The event loop's thread pool keeps every thread it ever started, and glibc gives threads that are busy at the same time their own memory pools, up to 8 per CPU core of the host, even with a container CPU limit. A pool keeps the memory freed in it for reuse and never returns it to the system, so after a few bursts every pool holds its own reserve.
+The memory sits in glibc, the C library that hands out memory to Python. glibc keeps freed memory in one pool per busy thread, up to 8 per CPU core of the host, even with a container CPU limit. After the first large blocks are freed, it raises its own limits so far that it hands almost nothing back. A high `THREAD_POOL_SIZE` means more busy threads and more pools.
 
-To confirm, count the threads of the process. Hundreds or thousands of mostly idle threads point to this.
+On Linux with glibc, which includes the official Docker image, Open WebUI returns this memory to the system by default with two settings. Keep both on, since the periodic release alone does not stop the growth.
+
+-   **Env Var**: `MALLOC_RELEASE_THRESHOLD` (default 1 MB). Blocks of this size and larger go back to the system as soon as they are freed. See [`MALLOC_RELEASE_THRESHOLD`](/reference/env-configuration#malloc_release_threshold).
+-   **Env Var**: `MALLOC_TRIM_INTERVAL` (default 30 seconds). Every interval, the freed memory glibc still holds goes back too. See [`MALLOC_TRIM_INTERVAL`](/reference/env-configuration#malloc_trim_interval).
+
+If memory still grows, check that neither is set to `0`. On a host with very little memory, lower `MALLOC_RELEASE_THRESHOLD` to `131072` (128 KB). It returns more memory and makes requests slower.
+
+To see how many threads hold memory pools, count the threads of the process.
 
 ```bash
 PID=$(docker inspect -f '{{.State.Pid}}' open-webui)
 ls /proc/$PID/task | wc -l
 ```
-
-To fix it:
-
--   **Env Var**: `MALLOC_ARENA_MAX=2` in the container environment caps the number of memory pools. Some workloads keep more memory with it, so compare memory use before and after.
--   **Env Var**: `THREAD_POOL_SIZE` sized to the concurrency the instance really sees. Bursts above it wait for a free thread and leave no new threads behind.
 
 ---
 

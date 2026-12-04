@@ -801,10 +801,10 @@ Whether a deployment has to mark or disclose AI-generated content, and in what f
 
 - Type: `int`
 - Default: unset (the AnyIO limit of `40` and Python's default executor size apply)
-- Description: Sets the maximum number of **concurrent** blocking operations (file I/O, sync route handlers, some library calls) that may run in worker threads at once. A positive value sets both the AnyIO thread limit and the size of the event loop's default thread pool. Threads are created on demand and reused. After a traffic burst, the memory pools glibc gave those threads can keep gigabytes of memory in the process. See [Memory That Keeps Growing With a Large Thread Pool](/troubleshooting/performance#7-memory-that-keeps-growing-with-a-large-thread-pool). Knowledge base uploads use at most half of the pool, so chat attachments are not stuck behind them.
+- Description: Sets the maximum number of **concurrent** blocking operations (file I/O, sync route handlers, some library calls) that may run in worker threads at once. A positive value sets both the AnyIO thread limit and the size of the event loop's default thread pool. Threads are created on demand and reused, and the memory they free goes back to the system (see [`MALLOC_RELEASE_THRESHOLD`](#malloc_release_threshold)). Knowledge base uploads use at most half of the pool, so chat attachments are not stuck behind them.
 
-:::warning Set this to about 500 on a multi-user server
-The default of `40` is far too low for production. When more than `THREAD_POOL_SIZE` blocking operations are needed at once, every further request waits for a free slot and the whole app appears to hang while CPU and memory look fine. `500` suits most multi-user instances. Raise it only when requests queue under load, since a much higher value can keep gigabytes of memory after traffic bursts (see [Memory That Keeps Growing With a Large Thread Pool](/troubleshooting/performance#7-memory-that-keeps-growing-with-a-large-thread-pool)).
+:::warning Set this to 500 or higher on a multi-user server
+The default of `40` is far too low for production. When more than `THREAD_POOL_SIZE` blocking operations are needed at once, every further request waits for a free slot and the whole app appears to hang while CPU and memory look fine. `500` suits most multi-user instances. Raise it when requests still queue under load.
 
 On weak hardware (Raspberry Pi, tiny VPS, containers capped at about 250m CPU or very little RAM) keep the default or set about 100. Each concurrent blocking operation uses a real OS thread with its own stack, so a huge ceiling lets a traffic burst exhaust RAM on a small device.
 :::
@@ -814,6 +814,18 @@ On weak hardware (Raspberry Pi, tiny VPS, containers capped at about 250m CPU or
 - Type: `str`
 - Default: Empty string
 - Description: Prefix for the names of the worker threads in the pool sized by [`THREAD_POOL_SIZE`](#thread_pool_size), so they can be told apart from other threads in thread dumps and profilers. Empty keeps Python's default `ThreadPoolExecutor-N_M` naming.
+
+#### `MALLOC_RELEASE_THRESHOLD`
+
+- Type: `int` (bytes)
+- Default: `1048576` (1 MB)
+- Description: On Linux with glibc, memory blocks of this size and larger go back to the system as soon as they are freed. Smaller blocks stay in the process for fast reuse. A lower value returns more memory and makes requests slower. In tests the default made requests about 5% slower on a chat load and about 9% slower on an upload-heavy load. `131072` (128 KB) returned about twice as much memory for about 12% slower requests, so it suits hosts with very little memory. The maximum is `33554432` (32 MB). `0` turns it off. While it is on, it overrides glibc's own `MALLOC_MMAP_THRESHOLD_` and `MALLOC_TRIM_THRESHOLD_` and the matching `GLIBC_TUNABLES`, so set it to `0` to tune glibc directly. Alpine-based images, macOS and Windows ignore it. See [Memory That Keeps Growing With a Large Thread Pool](/troubleshooting/performance#7-memory-that-keeps-growing-with-a-large-thread-pool).
+
+#### `MALLOC_TRIM_INTERVAL`
+
+- Type: `int` (seconds)
+- Default: `30`
+- Description: On Linux with glibc, Open WebUI returns the freed memory glibc still holds to the system at this interval. It catches what [`MALLOC_RELEASE_THRESHOLD`](#malloc_release_threshold) leaves behind. The interval only sets how fast memory drops after a burst. Shorter intervals end at the same level. Each run takes a few milliseconds. `0` turns it off. Alpine-based images, macOS and Windows ignore it.
 
 #### `ENABLE_CUSTOM_MODEL_FALLBACK`
 
