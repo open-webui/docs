@@ -6,12 +6,12 @@ title: "Anthropic (Claude)"
 
 ## Overview
 
-Open WebUI supports **Anthropic's Claude models** natively through their OpenAI-compatible endpoint. Just plug in your API key and start chatting: no middleware, no pipes, no extra setup required.
+Open WebUI supports **Anthropic's Claude models** natively through their OpenAI-compatible endpoint. Just plug in your API key and start chatting. No middleware, no pipes and no extra setup are required.
 
-Open WebUI detects Anthropic URLs (any URL containing `api.anthropic.com`) and handles model discovery for them: the native models list is paged with `x-api-key` and reshaped into the OpenAI list format. Chat requests themselves are sent unchanged to Anthropic's OpenAI-compatible `/v1/chat/completions` with Bearer auth. Open WebUI also exposes its own Anthropic Messages endpoint at `/api/v1/messages`, and for a connection on `api.anthropic.com` those requests are passed through natively to `/v1/messages`, outside the chat pipeline.
+Open WebUI detects Anthropic URLs (any URL containing `api.anthropic.com`) and handles model discovery for them. The native models list is paged with `x-api-key` and reshaped into the OpenAI list format. Chat requests themselves are sent unchanged to Anthropic's OpenAI-compatible `/v1/chat/completions` with Bearer auth.
 
 :::warning Anthropic's Compatibility Disclaimer
-Anthropic states that their OpenAI-compatible API is intended **for evaluation and testing**, not production workloads. In practice, everything (including tool calling) works as intended, but be aware of this official stance. For full Claude-native features (PDF processing, citations, extended thinking, prompt caching), Anthropic recommends their native `/v1/messages` API, which can be accessed via a [pipe function](/features/extensibility/plugin/functions/pipe) or a proxy like [LiteLLM](https://docs.litellm.ai/).
+Anthropic states that their OpenAI-compatible API is intended **for evaluation and testing** only. In practice, everything (including tool calling) works as intended, but be aware of this official stance. For full Claude-native features (PDF processing, citations, extended thinking, prompt caching), Anthropic recommends their native `/v1/messages` API, which can be accessed via a [pipe function](/features/extensibility/plugin/functions/pipe) or a proxy like [LiteLLM](https://docs.litellm.ai/).
 :::
 
 ---

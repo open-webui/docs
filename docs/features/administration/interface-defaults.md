@@ -40,7 +40,7 @@ A setting someone has changed keeps its own value, even when that value equals y
 
 1. Log in to your Open WebUI instance as an administrator.
 2. Navigate to **Settings** → **Interface** (admin section).
-3. Locate the **Customization** section and click **Configure** next to **Default Interface Settings**.
+3. Locate the **Customization** section and click **Default Interface Settings** to expand it.
 4. Set the options you want. The list is the same one users see in **Settings > Preferences**.
 5. Click **Save** at the bottom of the page.
 
@@ -95,7 +95,7 @@ Every option on the **Settings > Preferences** page, in the order it appears the
 | `showUpdateToast` | Toast Notifications for New Updates | `true` |
 | `showChangelog` | Show "What's New" Modal on Login | `true` |
 
-`textScale` is the **UI Scale** slider and `highContrastMode` is **Accessibility Mode**. With Accessibility Mode on, phones allow pinch zoom up to 5x; with it off, zoom stays locked so phones do not zoom into small text fields on their own.
+`textScale` is the **UI Scale** slider and `highContrastMode` is **Accessibility Mode**. With Accessibility Mode on, phones allow pinch zoom up to 5x. With it off, zoom stays locked, so phones do not zoom into small text fields on their own.
 
 With **Copy Formatted Text** enabled, the assistant response's **Copy** action tries to put both HTML and plain text on the clipboard. The app you paste into chooses the format, so a plain-text editor still pastes plain text. If the browser's rich clipboard write fails, Open WebUI tries to copy plain text instead.
 
@@ -203,13 +203,7 @@ If a set of accounts should stay exactly on your values, remove the **Interface 
 
 ## Hiding controls
 
-**Visible controls** in **Settings > Interface** (admin section) hides single controls from everyone except admins. Hiding only removes the control from view: its value and the feature behind it stay in effect, so use a [permission](/features/authentication-access/rbac/permissions) to stop people using a feature. Hiding **Archive** also hides unarchiving and **Archive All Chats**. A section or menu entry whose controls are all hidden disappears with them, such as **Attachments** in the chat input menu or the **Features** section of the model editor. The same list can be set with [`UI_VISIBILITY`](/reference/env-configuration#ui_visibility).
-
----
-
-## Checking what an account has overridden
-
-`GET /api/v1/users/user/settings` returns the signed-in account's settings with your defaults already filled in, which is what the app itself uses. Add `?raw=true` to get that account's own stored settings instead, without the defaults merged in, so you can see exactly which options it has pinned and which are still inherited.
+**Visible controls** in **Settings > Interface** (admin section) hides single controls from everyone except admins. Hiding only removes the control from view. Its value and the feature behind it stay in effect, so use a [permission](/features/authentication-access/rbac/permissions) to stop people using a feature. Hiding **Archive** also hides unarchiving and **Archive All Chats**. A section or menu entry whose controls are all hidden disappears with them, such as **Attachments** in the chat input menu or the **Features** section of the model editor. The same list can be set with [`UI_VISIBILITY`](/reference/env-configuration#ui_visibility).
 
 ---
 

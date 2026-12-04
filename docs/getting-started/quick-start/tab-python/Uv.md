@@ -1,6 +1,6 @@
 ## Installation with `uv`
 
-The `uv` runtime manager ensures seamless Python environment management for applications like Open WebUI. Follow these steps to get started:
+Follow these steps to install and run Open WebUI with `uv`:
 
 ### 1. Install `uv`
 
@@ -20,7 +20,7 @@ Pick the appropriate installation command for your operating system:
 
 ### 2. Run Open WebUI
 
-Once `uv` is installed, running Open WebUI is a breeze. Use the command below, ensuring to set the `DATA_DIR` environment variable to avoid data loss. Example paths are provided for each platform:
+Once `uv` is installed, run Open WebUI with the command below. Set the `DATA_DIR` environment variable to avoid data loss. Example paths are provided for each platform:
 
 - **macOS/Linux**:
 
@@ -37,7 +37,7 @@ Once `uv` is installed, running Open WebUI is a breeze. Use the command below, e
 Open WebUI runs at [http://localhost:8080](http://localhost:8080).
 
 :::tip Why set DATA_DIR?
-Setting `DATA_DIR` ensures your chats and settings are saved in a predictable location. If you don't set it, `uvx` might store it in a temporary folder that gets deleted when the process ends.
+Setting `DATA_DIR` ensures your chats and settings are saved in a predictable location. If you don't set it, the data is stored inside the installed package, which `uvx` keeps in its cache until `uv cache clean` removes it.
 :::
 
 ### Uninstall
@@ -57,7 +57,7 @@ To remove Open WebUI when running with `uvx`:
     ```
 
 4.  **Remove Data (WARNING: Deletes all data):**
-    Delete the directory you set as `DATA_DIR`. Without it, the data was inside the cached tool environment cleared above, which is why the tip above tells you to set one:
+    Delete the directory you set as `DATA_DIR`. Without it, the data sits in the uv cache that step 3 clears:
     ```bash
     rm -rf ~/.open-webui
     ```

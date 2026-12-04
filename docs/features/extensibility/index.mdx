@@ -19,7 +19,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 **Make Open WebUI do anything with Python, HTTP, or community plugins you install in one click.**
 
-Open WebUI ships with powerful defaults, but your workflows aren't default. Extensibility is how you close the gap: give models real-time data, enforce compliance rules, add new AI providers, or connect to any external service. Write a few lines of Python, point at an OpenAPI endpoint, or browse the community library. The platform adapts to you, not the other way around.
+Open WebUI ships with powerful defaults, but your workflows aren't default. Extensibility is how you close the gap: give models real-time data, enforce compliance rules, add new AI providers, or connect to any external service. Write a few lines of Python, point at an OpenAPI endpoint, or browse the community library. The platform adapts to you.
 
 There are two layers, and most teams end up using both:
 
@@ -34,14 +34,14 @@ The names don't always map obviously to what they do. Start from what you're try
 
 | I want to... | Use | Why this one |
 |---|---|---|
-| Let the model **call an API or perform an action** (and keep a secret/API key the user and model can never read) | **[Tool](plugin/tools)** | The key lives inside the tool, server-side. The model only sees the *result*, never the credential. |
+| Let the model **call an API or perform an action** (and keep a secret/API key the user and model can never read) | **[Tool](plugin/tools)** | The key lives inside the tool, server-side. The model only sees the *result*. |
 | **Add a new model or provider** to the model selector | **[Pipe Function](plugin/functions/pipe)** | A Pipe appears as a selectable "model" and handles the request however you like. |
 | Add a **button on a message** that runs custom code | **[Action Function](plugin/functions/action)** | Actions are user-triggered, per-message operations. |
 | **Modify messages** going in or out (redact PII, inject system text, log, translate) | **[Filter Function](plugin/functions/filter)** | Filters run on every message via `inlet`/`outlet`/`stream` without touching model config. |
-| Connect an **existing external service** that already speaks HTTP | **[OpenAPI / MCP server](mcp)** | Point Open WebUI at the spec; endpoints become callable tools. No glue code. |
+| Connect an **existing external service** that already speaks HTTP | **[OpenAPI / MCP server](mcp)** | Point Open WebUI at the spec. Endpoints become callable tools. No glue code. |
 
 :::info Looking for Models, Knowledge, Prompts or Skills?
-Those are **Workspace** building blocks, they configure a model rather than extend the platform with code. See the [**Workspace**](/features/workspace) section.
+Those are **Workspace** building blocks. They configure a model without adding code. See the [**Workspace**](/features/workspace) section.
 :::
 
 ---
@@ -70,7 +70,7 @@ If you genuinely need **GPU access, large or conflicting dependencies, hard isol
 
 Browse hundreds of community-built Tools and Functions from the Open WebUI Community site. Find what you need, click **Import**, and it's live. No `pip install`, no restart.
 
-Featured or popular status on the community site is not a security or quality review, so read the code before you import. See [Community Plugins](community) for a beginner's guide to browsing and importing safely.
+Read the code of every plugin before you import it, whatever its featured or popular status. See [Community Plugins](community) for a beginner's guide to browsing and importing safely.
 
 ---
 
@@ -105,7 +105,7 @@ Most users start with **Tools & Functions**. They require no extra setup, have a
 
 ### Real-time data enrichment
 
-A sales team builds a Tool that queries their CRM API. When a rep asks *"What's the latest on the Acme deal?"*, the model calls the tool, retrieves the pipeline stage, last activity, and deal value, and synthesizes a briefing with live data, not stale training knowledge.
+A sales team builds a Tool that queries their CRM API. When a rep asks *"What's the latest on the Acme deal?"*, the model calls the tool, retrieves the pipeline stage, last activity, and deal value, and synthesizes a briefing with live data.
 
 ### Enterprise compliance filters
 
@@ -117,7 +117,7 @@ An engineering team uses Pipe Functions to add Anthropic, Google Vertex AI, and 
 
 ### GPU-bound external processing
 
-A research group needs to re-rank retrieval results with a cross-encoder model that requires a GPU. They run it as a small service on a dedicated GPU node and expose it to Open WebUI as an **[OpenAPI tool server](mcp)**. The model calls it like any other tool while the main instance stays on commodity hardware. (The async backend means lighter custom logic can simply run in-process as a Function, and only the GPU dependency pushes this particular workload to a separate service.)
+A research group needs to re-rank retrieval results with a cross-encoder model that requires a GPU. They run it as a small service on a dedicated GPU node and expose it to Open WebUI as an **[OpenAPI tool server](mcp)**. The model calls it like any other tool while the main instance stays on commodity hardware. (Lighter custom logic can run in-process as a Function. Only the GPU dependency moves this workload to a separate service.)
 
 ---
 
@@ -129,7 +129,7 @@ Tools and Functions execute **arbitrary Python code** on your server. Only insta
 
 ### Resource sharing
 
-In-process Tools and Functions share CPU and memory with Open WebUI. The async backend keeps long-running `async def` work from stalling other requests (blocking code must be offloaded to a thread), but it does not create more hardware: genuinely CPU- or GPU-heavy workloads still compete for the same machine. For those, run the work as an external service behind an [OpenAPI / MCP tool server](mcp) so it scales independently.
+In-process Tools and Functions share CPU and memory with Open WebUI. The async backend keeps long-running `async def` work from stalling other requests (blocking code must be offloaded to a thread). CPU- or GPU-heavy workloads still compete for the same machine. For those, run the work as an external service behind an [OpenAPI / MCP tool server](mcp) so it scales independently.
 
 ### MCP transport
 

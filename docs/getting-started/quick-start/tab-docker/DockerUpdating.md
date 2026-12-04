@@ -26,7 +26,7 @@ docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock nickfedor/wat
    docker pull ghcr.io/open-webui/open-webui:main
    ```
 
-   Pull the same tag you run, such as `:cuda`, `:ollama` or a version tag, and use it again in step 3. Pulling `:main` does not update the image of a container started from `:cuda`, so it starts the old version again.
+   Pull the same tag you run, such as `:cuda`, `:ollama` or a version tag, and use that same tag in step 3.
 
 3. Start the container again:
 
@@ -41,4 +41,4 @@ docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock nickfedor/wat
 Without a persistent `WEBUI_SECRET_KEY`, you'll be logged out every time the container is recreated. Generate one with `openssl rand -hex 32`.
 :::
 
-For version pinning, rollback, automated update tools, and backup procedures, see the [full update guide](/getting-started/updating).
+For version pinning, rollback, automated update tools and backup procedures, see the [full update guide](/getting-started/updating).

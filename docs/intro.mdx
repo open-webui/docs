@@ -12,7 +12,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Open WebUI
 
-Open WebUI is **a home for AI**, a self-hosted AI platform that's **[extensible](https://docs.openwebui.com/features/extensibility/plugin/)**, **[feature-rich](https://docs.openwebui.com/features/)**, user-friendly, and built to run **[entirely offline](https://openwebui.com/sovereign-ai)**. With support for **Ollama**, **OpenAI-compatible APIs**, and the **[Agent Client Protocol (ACP)](/features/open-terminal/agents)**, it gives you a powerful, provider-agnostic interface for local and cloud models and agents.
+Open WebUI is **a home for AI**, a self-hosted AI platform that's **[extensible](https://docs.openwebui.com/features/extensibility/plugin/)**, **[feature-rich](https://docs.openwebui.com/features/)**, user-friendly and built to run **[entirely offline](https://openwebui.com/sovereign-ai)**. With support for **Ollama**, **OpenAI-compatible APIs**, and the **[Agent Client Protocol (ACP)](/features/open-terminal/agents)**, it gives you a powerful, provider-agnostic interface for local and cloud models and agents.
 
 <ThemedImage
   alt="Open WebUI: a cube of blocks with one corner block lifted out"
@@ -49,14 +49,14 @@ Then open [http://localhost:8080](http://localhost:8080).
   <TabItem value="docker" label="Docker">
 
 :::tip Pick the right image
-Use `:main` for built-in embeddings, document extraction and speech recognition. Choose `:slim` for a **lean, memory-efficient, scalable** deployment: **197 MB to download** (88% smaller) and **about 300 MiB of RAM at idle** in our [test](/getting-started/quick-start#slim-memory-usage). You get the same chat experience with **minimal overhead** and a **small footprint**, with external services handling embeddings, document extraction and voice. [Why choose slim?](/getting-started/quick-start#what-slim-leaves-out)
+Use `:main` for built-in embeddings, document extraction and speech recognition. Choose `:slim` for a **lean, memory-efficient, scalable** deployment. It takes **197 MB to download** (88% smaller) and **about 300 MiB of RAM at idle** in our [test](/getting-started/quick-start#slim-memory-usage). You get the same chat experience with **minimal overhead** and a **small footprint**, with external services handling embeddings, document extraction and voice. [Why choose slim?](/getting-started/quick-start#what-slim-leaves-out)
 :::
 
 ```bash
 docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data -e WEBUI_SECRET_KEY=your-secret-key --name open-webui --restart always ghcr.io/open-webui/open-webui:main
 ```
 
-For GPU support, Docker Compose, and more → [Quick Start](/getting-started/quick-start) and [Docker images and tags](/getting-started/quick-start#image-variants)
+For GPU support, Docker Compose and more → [Quick Start](/getting-started/quick-start) and [Docker images and tags](/getting-started/quick-start#image-variants)
 
 Then open [http://localhost:3000](http://localhost:3000).
 
@@ -85,11 +85,11 @@ Download the desktop app from [**github.com/open-webui/desktop**](https://github
 </video>
 
 <p style={{ fontSize: '0.85rem', opacity: 0.7, margin: '0 0 1rem' }}>
-  Powered by <a href="/features/open-terminal">Open Terminal</a> and some of our <a href="/features/extensibility/community">amazing community built plugins</a>.
+  Powered by <a href="/features/open-terminal">Open Terminal</a> and some of our <a href="/features/extensibility/community">published plugins</a>.
 </p>
 
 :::tip Running? Read this next.
-Installed Open WebUI but not sure where to start? The [**Essentials for Open WebUI**](/getting-started/essentials) guide covers what every new user needs to know: plugins, tool calling, task models, context management, RAG, web search and Open Terminal.
+Installed Open WebUI but not sure where to start? The [**Essentials for Open WebUI**](/getting-started/essentials) guide covers what every new user needs to know, from plugins and tool calling to task models, context management, RAG, web search and Open Terminal.
 :::
 
 ---
@@ -97,12 +97,12 @@ Installed Open WebUI but not sure where to start? The [**Essentials for Open Web
 ## Getting Started
 
 - [**Quick Start**](/getting-started/quick-start): Docker, Python, Kubernetes and desktop app install options
-- [**Connect a Provider**](/getting-started/quick-start/connect-a-provider): Ollama, OpenAI, Anthropic, vLLM, and more
-- [**Essentials for Open WebUI**](/getting-started/essentials): Start here after your first install. Plugins, tool calling, task models, context management, RAG, web search, Open Terminal.
-- [**Connect an Agent**](/getting-started/quick-start/connect-an-agent): Claude Code, Codex, Hermes Agent, OpenClaw, and other autonomous AI agents
+- [**Connect a Provider**](/getting-started/quick-start/connect-a-provider): Ollama, OpenAI, Anthropic, vLLM and more
+- [**Essentials for Open WebUI**](/getting-started/essentials): Start here after your first install.
+- [**Connect an Agent**](/getting-started/quick-start/connect-an-agent): Claude Code, Codex, Hermes Agent, OpenClaw and other autonomous AI agents
 - [**Updating**](/getting-started/updating): Keep your instance current
 - [**Development Branch**](/getting-started/quick-start#using-the-dev-branch): Help test the latest changes before stable release
-- [**Advanced Topics**](/getting-started/advanced-topics): Scaling, logging, and advanced configuration
+- [**Advanced Topics**](/getting-started/advanced-topics): Scaling, logging and advanced configuration
 
 ---
 
@@ -118,7 +118,7 @@ Installed Open WebUI but not sure where to start? The [**Essentials for Open Web
 
 ## Agentic Execution with Open Terminal
 
-[**Open Terminal**](/features/open-terminal) gives an agent a real terminal and filesystem, so it can carry out multi-step work instead of only describing it: analyze data, run scripts, fix its own errors, and hand you the files it produced, all inside the chat. A [file browser](/features/open-terminal/file-browser) beside the conversation shows everything it creates.
+[**Open Terminal**](/features/open-terminal) gives an agent a real terminal and filesystem, so it carries out multi-step work itself. It can analyze data, run scripts, fix its own errors and hand you the files it produced, all inside the chat. A [file browser](/features/open-terminal/file-browser) beside the conversation shows everything it creates.
 
 For teams, [**Terminals**](/features/open-terminal/terminals) is the enterprise layer on top, giving every user an isolated environment with resource limits and automatic lifecycle management.
 
@@ -126,8 +126,8 @@ For teams, [**Terminals**](/features/open-terminal/terminals) is the enterprise 
 
 ## Also by Open WebUI
 
-- [**open-terminal**](https://github.com/open-webui/open-terminal): Turn Open WebUI into a full agent harness with a real action runtime: sandboxed files, shell, code execution, previews, and artifacts.
-- [**oikb**](https://github.com/open-webui/oikb): Keep your Open WebUI knowledge bases in sync. Watches local folders, GitHub repos, S3 buckets, Confluence, and 40+ other sources.
+- [**open-terminal**](https://github.com/open-webui/open-terminal): Turn Open WebUI into a full agent harness with a real action runtime: sandboxed files, shell, code execution, previews and artifacts.
+- [**oikb**](https://github.com/open-webui/oikb): Keep your Open WebUI knowledge bases in sync. Watches local folders, GitHub repos, S3 buckets, Confluence and 40+ other sources.
 - [**mcpo**](https://github.com/open-webui/mcpo): MCP-to-OpenAPI proxy. Use any MCP tool server with Open WebUI (or any OpenAPI client) without custom glue code.
 
 ---
@@ -136,7 +136,7 @@ For teams, [**Terminals**](/features/open-terminal/terminals) is the enterprise 
 
 Built for teams and organizations, Open WebUI combines full control over your data and infrastructure with a stateless architecture that [scales from a pilot to an organization-wide deployment](/getting-started/advanced-topics/scaling).
 
-Need **custom branding**, **SLA support**, or **Long-Term Support (LTS)**?
+Need **custom branding**, **SLA support** or **Long-Term Support (LTS)**?
 → [Learn about Enterprise plans](/enterprise)
 
 ---

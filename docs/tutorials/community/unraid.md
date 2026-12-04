@@ -7,7 +7,7 @@ title: "Unraid Deployment (Beginner-Safe)"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -24,7 +24,7 @@ This guide is for first-time Unraid users who want a stable Docker deployment wi
 ## Before You Start
 
 - Docker is enabled in Unraid.
-- You have a persistent appdata path, for example: `/mnt/user/appdata/open-webui`.
+- You have a persistent appdata path, for example `/mnt/user/appdata/open-webui`.
 - Optional: Ollama is running either on:
   - the Unraid host, or
   - another reachable machine.
@@ -87,7 +87,7 @@ Choose one setup.
 - Open WebUI state is stored in `/app/backend/data`.
 - Set a fixed `WEBUI_SECRET_KEY` in your Unraid template and keep it the same across recreates to avoid unnecessary session invalidation.
 - Keep host mapping consistent across updates/recreates.
-- Use a directory mapping, not a file mapping.
+- Map a directory, never a single file.
 - If persistence fails, check folder permissions for `/mnt/user/appdata/open-webui`.
 
 ## 5. Upgrade Steps (Safe Workflow)
@@ -128,8 +128,8 @@ Symptoms:
 
 Checks:
 - Ensure proxy forwards WebSocket upgrade headers.
-- Open WebUI has no base-path setting, so a subpath such as `/openwebui` cannot work: the frontend requests `/api/...`, `/ws/socket.io` and `/_app/...` from the domain root. Serve it on a subdomain or at the root instead.
-- Set `WEBUI_URL` to that public URL without a trailing slash, for example `WEBUI_URL=https://ai.example.com`; it feeds OAuth redirects and links, not routing. On an install that has already started, change **WebUI URL** in Settings > General (admin section) instead, since the environment variable only sets it on the first start.
+- The frontend requests `/api/...`, `/ws/socket.io` and `/_app/...` from the domain root, so a subpath such as `/openwebui` fails. Serve Open WebUI on a subdomain or at the root.
+- Set `WEBUI_URL` to that public URL without a trailing slash, for example `WEBUI_URL=https://ai.example.com`. It sets the URL used for OAuth redirects and links. On an install that has already started, change **WebUI URL** in Settings > General (admin section), because the environment variable only sets it on the first start.
 
 For broader reverse-proxy debugging, see [Connection Errors](/troubleshooting/connection-error).
 

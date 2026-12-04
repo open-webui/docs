@@ -5,13 +5,13 @@ title: "Kokoro-FastAPI Using Docker"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
 ## What is `Kokoro-FastAPI`?
 
-[Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) is a dockerized FastAPI wrapper for the [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) text-to-speech model that implements the OpenAI API endpoint specification. It offers high-performance text-to-speech with impressive generation speeds.
+[Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) is a dockerized FastAPI wrapper for the [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) text-to-speech model that implements the OpenAI API endpoint specification.
 
 ## Key Features
 
@@ -22,22 +22,6 @@ This tutorial is a community contribution and is not supported by the Open WebUI
 - Integrated web interface on localhost:8880/web (or additional container in repo for gradio)
 - Phoneme endpoints for conversion and generation
 
-## Voices
-
-- af
-- af_bella
-- af_irulan
-- af_nicole
-- af_sarah
-- af_sky
-- am_adam
-- am_michael
-- am_gurney
-- bf_emma
-- bf_isabella
-- bm_george
-- bm_lewis
-
 ## Languages
 
 - en_us
@@ -47,7 +31,7 @@ This tutorial is a community contribution and is not supported by the Open WebUI
 
 - Docker installed on your system
 - Open WebUI running
-- For GPU support: NVIDIA GPU with CUDA 12.3
+- For GPU support: NVIDIA GPU with CUDA 12.8
 - For CPU-only: No special requirements
 
 ## Quick start
@@ -166,11 +150,19 @@ If Open WebUI can't reach Kokoro, this is usually a Docker networking issue. Cho
 
 **Option 1, Docker Desktop (Windows/Mac):**
 
-Use `host.docker.internal` instead of `localhost`:http://host.docker.internal:8880/v1
+Set the API Base URL to this value:
+
+```
+http://host.docker.internal:8880/v1
+```
 
 **Option 2, Docker Compose (same network):**
 
-Use the service name directly:http://kokoro-fastapi-gpu:8880/v1
+Set the API Base URL to this value:
+
+```
+http://kokoro-fastapi-gpu:8880/v1
+```
 
 **Option 3, Docker Network (recommended for Linux):**
 

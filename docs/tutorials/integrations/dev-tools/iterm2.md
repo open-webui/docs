@@ -6,7 +6,7 @@ title: "iTerm2"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/contributing).
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -14,11 +14,11 @@ You can use your Open WebUI models within the Iterm2 AI plugin. This guide shows
 
 ## Why use the Iterm2 AI plugin?
 
-Whenever you forget a command or need a quick bash script for a repetitive task, you likely already use AI responses. To streamline this workflow, the Iterm2 AI plugin allows you to send requests to your specified AI provider or your Open WebUI.
+The Iterm2 AI plugin sends requests to an AI provider, and it can also send them to your Open WebUI.
 
 ## Why connect to your Open WebUI instance?
 
-Open WebUI provides a simple and straightforward way to interact with your LLMs via its [API Endpoints](/reference/api-endpoints). This is particularly beneficial if you are running your own LLMs locally. Furthermore, you can leverage all your implemented features, monitoring, and other capabilities.
+Open WebUI provides a simple and straightforward way to interact with your LLMs via its [API Endpoints](/reference/api-endpoints). This is particularly beneficial if you are running your own LLMs locally.
 
 ## Prerequisites
 
@@ -29,7 +29,7 @@ Unzip the file and move the application into your **Applications** folder.
 
 ### 2. Generate your Open WebUI API key
 
-To authenticate with your Open WebUI instance, you'll need to generate an API key. API keys are off by default: an admin must turn them on ([`ENABLE_API_KEYS`](/reference/env-configuration#enable_api_keys)), and non-admin users also need the **API Keys** permission ([`USER_PERMISSIONS_FEATURES_API_KEYS`](/reference/env-configuration#user_permissions_features_api_keys), off by default). If endpoint restrictions are on, `/api/chat/completions` must be listed in `API_KEYS_ALLOWED_ENDPOINTS`.
+To authenticate with your Open WebUI instance, you'll need to generate an API key. API keys are off by default. An admin must turn them on ([`ENABLE_API_KEYS`](/reference/env-configuration#enable_api_keys)), and non-admin users also need the **API Keys** permission ([`USER_PERMISSIONS_FEATURES_API_KEYS`](/reference/env-configuration#user_permissions_features_api_keys), off by default). If endpoint restrictions are on, `/api/chat/completions` must be listed in `API_KEYS_ALLOWED_ENDPOINTS`.
 Follow the instructions in the [API Endpoints guide](/reference/api-endpoints) to create it.
 
 ## Configuration
@@ -76,29 +76,17 @@ You can read more about the Iterm2 prompt in the [Iterm2 documentation](https://
 
 ### Select Your LLM
 
-Since the iTerm2 AI plugin does not automatically list your custom models, you'll need to add your preferred one manually.
+Add your preferred model by hand.
 In your Open WebUI instance, navigate to `Settings` > `Models` (admin section), and then click on your preferred LLM.
-Below the user-given name, you'll find the actual model name that you need to enter into iTerm2 (e.g., name: Gemma3 - model name: `/models/gemma3-27b-it-Q4_K_M.gguf`).
-
----
-
-### Adjust the Tokens
-
-Set your preferred amount of tokens here. Typically, your inference tool will already have a limitation set.
+Below the user-given name, you'll find the actual model name that you need to enter into iTerm2 (for example, the name Gemma3 and the model name `/models/gemma3-27b-it-Q4_K_M.gguf`).
 
 ---
 
 ### Adjust the URL
 
-This is a crucial step: you need to direct the iTerm2 AI plugin requests to your Open WebUI instance.
+This is a crucial step. You need to direct the iTerm2 AI plugin requests to your Open WebUI instance.
 Either use an actual domain name if the instance is hosted somewhere (e.g., `https://example.com/api/chat/completions`) or your localhost setup (e.g., `http://localhost:8080/api/chat/completions`).
 You can find more information about the URLs in the [API Endpoints guide](/reference/api-endpoints).
-
----
-
-### Legacy Completions API
-
-This setting is not needed for Open WebUI, though more information is available in the [original guide](https://platform.openai.com/docs/guides/completions).
 
 ---
 

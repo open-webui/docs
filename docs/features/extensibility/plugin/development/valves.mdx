@@ -88,7 +88,7 @@ The renderer picks the control in a fixed order. A `Literal` or enum field alway
 
 ### Password Input (Masked Fields)
 
-For sensitive fields like passwords, API keys, or secrets, you can use the password input type to mask the value in the UI. This prevents the password from being visible on screen (protecting against shoulder surfing).
+For sensitive fields like passwords, API keys or secrets, you can use the password input type to mask the value in the UI. This prevents the password from being visible on screen (protecting against shoulder surfing).
 
 ```python
 from pydantic import BaseModel, Field
@@ -102,7 +102,7 @@ class Tools:
         )
 ```
 
-When rendered, this field will appear as a masked input (dots instead of characters) with a toggle to reveal the value if needed, using Open WebUI's `SensitiveInput` component.
+When rendered, this field will appear as a masked input (shown as dots) with a toggle to reveal the value if needed, using Open WebUI's `SensitiveInput` component.
 
 :::tip
 Use password input types for any credential or secret that users configure in their Valves or UserValves. This is especially important for UserValves since they are configurable by end users directly from the chat interface.
@@ -110,7 +110,7 @@ Use password input types for any credential or secret that users configure in th
 
 ### Encrypting Valve Values at Rest
 
-Password input only masks values **in the UI**, it does not change how they are stored. By default, Valve values (including secrets) are saved as plaintext JSON in the database. To encrypt them at rest, an administrator can set [`ENABLE_VALVE_ENCRYPTION=true`](/reference/env-configuration#enable_valve_encryption), which encrypts Tool and Function Valve values with Fernet (AES-128) using a key derived from [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key).
+Password input only masks values **in the UI**. By default, Valve values (including secrets) are saved as plaintext JSON in the database. To encrypt them at rest, an administrator can set [`ENABLE_VALVE_ENCRYPTION=true`](/reference/env-configuration#enable_valve_encryption), which encrypts Tool and Function Valve values with Fernet (AES-128) using a key derived from [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key).
 
 :::warning
 A `WEBUI_SECRET_KEY` of any length is hashed into a valid Fernet key, with one exception: a key exactly 44 characters long is used verbatim and must therefore be url-safe base64 that decodes to 32 bytes. What matters most is that it stays stable, since rotating it makes previously encrypted Valve values unreadable and they have to be re-entered. See [`ENABLE_VALVE_ENCRYPTION`](/reference/env-configuration#enable_valve_encryption) for details.
@@ -167,7 +167,7 @@ class Tools:
 
 #### Dynamic Options
 
-For options that need to be generated at runtime (e.g., fetching available models, databases, or user-specific resources), specify a method name as a string. The method is called synchronously each time the valves dialog opens, and it must return a list. An `async def` returns a coroutine, which fails that check and leaves the field with no options and a warning in the log. The method may take a `__user__` or `user` argument to receive the current user as a dict:
+For options that need to be generated at runtime (e.g., fetching available models, databases or user-specific resources), specify a method name as a string. The method is called synchronously each time the valves dialog opens, and it must return a list. An `async def` returns a coroutine, which fails that check and leaves the field with no options and a warning in the log. The method may take a `__user__` or `user` argument to receive the current user as a dict:
 
 ```python
 from pydantic import BaseModel, Field
@@ -236,7 +236,7 @@ class Tools:
 
 ### Multi-Select Input
 
-When a field should hold **several** of the offered options rather than one, declare it as a list and use the multiselect input type. It renders a dropdown of checkboxes, with the chosen labels shown in the closed field:
+When a field should hold **several** of the offered options, declare it as a list and use the multiselect input type. It renders a dropdown of checkboxes, with the chosen labels shown in the closed field:
 
 ```python
 from pydantic import BaseModel, Field
@@ -261,7 +261,7 @@ class Tools:
 
 Options are declared exactly as for a select: a plain list of strings, or `{"value": ..., "label": ...}` pairs, or the name of a method that returns them.
 
-The value stays a real list end to end. Other `list` valves are edited as comma-separated text and split back apart on save, which makes any option containing a comma impossible to express; a multiselect field skips that round trip entirely, so your code receives the selected values as a list exactly as they were defined.
+The value stays a real list end to end. Other `list` valves are edited as comma-separated text and split back apart on save, which makes any option containing a comma impossible to express. A multiselect field skips that round trip entirely, so your code receives the selected values as a list exactly as they were defined.
 
 :::tip
 Dynamic options are particularly useful for:
@@ -289,4 +289,4 @@ class Tools:
         )
 ```
 
-`step` is optional. Without it the slider moves in whole steps of 1. Always set `ge` and `le`; without them the slider runs from 0 to 100. It works in `Valves` and `UserValves`.
+`step` is optional. Without it the slider moves in whole steps of 1. Always set `ge` and `le`. Without them the slider runs from 0 to 100. It works in `Valves` and `UserValves`.

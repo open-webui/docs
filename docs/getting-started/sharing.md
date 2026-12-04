@@ -7,7 +7,7 @@ description: "Give a team access to one Open WebUI instance, configure accounts 
 
 # Share Open WebUI with Your Team {#sharing-open-webui}
 
-Share one Open WebUI instance so your team can use connected models from their browsers. Configure network access, accounts, and permissions before inviting users.
+Share one Open WebUI instance so your team can use connected models from their browsers. Configure network access, accounts and permissions before inviting users.
 
 Open WebUI is built to be shared. A single instance can serve your whole organization. Users just open a browser and start chatting. No per-seat installs, no client-side dependencies, no fragmented data across machines.
 
@@ -15,21 +15,21 @@ Open WebUI is built to be shared. A single instance can serve your whole organiz
 
 ## Set up a small team
 
-Start with an administrator account and a model endpoint the Open WebUI server can reach. A small team can begin with one instance; use the [scaling guide](/getting-started/advanced-topics/scaling) when your workload requires more capacity.
+Start with an administrator account and a model endpoint the Open WebUI server can reach. A small team can begin with one instance. Use the [scaling guide](/getting-started/advanced-topics/scaling) when your workload requires more capacity.
 
 1. [Install Open WebUI](/getting-started/quick-start) and [connect a model](/getting-started/quick-start/connect-a-provider). Confirm that the administrator can send a message and receive an answer.
 2. Choose a [network-access option](#opening-your-instance-to-the-team) below and check that a teammate can reach the login page. Use HTTPS for remote access.
 3. [Approve user accounts](#the-pending-queue) or [configure SSO](/features/authentication-access/auth/sso) with your identity provider.
-4. Create [groups](/features/authentication-access/rbac/groups) and grant access to the appropriate [models](/features/workspace/models) and [knowledge bases](/features/workspace/knowledge). Review [default and group permissions](/features/authentication-access/rbac/permissions) together: permissions are additive.
-5. Sign in as a regular user and follow the [access checks](#verify-team-access) at the end of this page. An administrator's view does not prove that a teammate has the intended access.
+4. Create [groups](/features/authentication-access/rbac/groups) and grant access to the appropriate [models](/features/workspace/models) and [knowledge bases](/features/workspace/knowledge). Review [default and group permissions](/features/authentication-access/rbac/permissions) together. Permissions are additive.
+5. Sign in as a regular user and follow the [access checks](#verify-team-access) at the end of this page. Check as a teammate, because an administrator sees more than a regular account does.
 
-Sharing an instance does not automatically share everyone's documents or conversations. Grant access to knowledge bases explicitly, and use [chat sharing](/features/chat-conversations/chat-features/chatshare) when you want to share a conversation snapshot.
+Knowledge bases and conversations stay private to their owners. Grant access to knowledge bases explicitly, and use [chat sharing](/features/chat-conversations/chat-features/chatshare) when you want to share a conversation snapshot.
 
 ## Built for Teams
 
 ### Streamlined Onboarding
 
-End users don't need to install anything, manage Docker, or touch a terminal. They open a browser, navigate to your instance URL, and log in.
+End users don't need to install anything, manage Docker or touch a terminal. They open a browser, navigate to your instance URL, and log in.
 
 ### Collaborative Intelligence
 
@@ -38,18 +38,18 @@ A shared instance means shared knowledge.
 | | |
 | :--- | :--- |
 | **[Channels](/features/channels)** | Persistent spaces where your team and AI models work together in real time |
-| **Shared Chats** | Send an exact conversation snapshot to a colleague. A share link is private to the users and groups you grant; instance-wide or no-sign-in links need the public-sharing and open-sharing chat permissions, which are off by default for non-admin users |
+| **Shared Chats** | Send an exact conversation snapshot to a colleague. A share link is private to the users and groups you grant. Instance-wide or no-sign-in links need the public-sharing and open-sharing chat permissions, which are off by default for non-admin users |
 | **Global Prompts & Knowledge** | Build specialized agents and make them instantly available to everyone |
 
 The share dialog can also upload a chat to the Open WebUI Community site. Turn off **Community Sharing** in Settings > Features (admin section) (or set `ENABLE_COMMUNITY_SHARING=false` before the first start) to keep everything in-house.
 
 ### Shared Compute
 
-When running local models, a single powerful server (or cluster) serves your entire team instead of requiring capable hardware on every desk.
+When running local models, a single powerful server (or cluster) serves your entire team, so no one needs capable hardware at their desk.
 
 ### Centralized Administration
 
-Manage everything from one place: control which models users can access, configure [**Role-Based Access Control (RBAC)**](/features/authentication-access/rbac), review audit logs, and restrict features as needed.
+Manage everything from one place. Control which models users can access, configure [**Role-Based Access Control (RBAC)**](/features/authentication-access/rbac), review audit logs and restrict features as needed.
 
 ---
 
@@ -107,7 +107,7 @@ For organizations where manual approval doesn't scale, Open WebUI integrates wit
 
 | | |
 | :--- | :--- |
-| **OAuth / OIDC** | Authenticate via **Google**, **Microsoft**, **Okta**, or **Keycloak** |
+| **OAuth / OIDC** | Authenticate via **Google**, **Microsoft**, **Okta** or **Keycloak** |
 | **Group mapping** | Map IdP groups directly to Open WebUI groups |
 | **[SCIM 2.0](/features/authentication-access/auth/scim)** | Automated user and group provisioning and deprovisioning |
 

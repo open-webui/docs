@@ -50,7 +50,7 @@ sources:
 
 **Per-entry keys:** `name`, `source`, `kb-id` (the two required ones are `source` and `kb-id`), `interval`, `concurrency`, `branch`, `path`, `filter` (`include` / `exclude` / `max-size`), `notify`, `webhook` and the per-provider webhook secrets (`github_secret`, `gitlab_secret`, `slack_signing_secret`). You can also set `url` and `token` per entry to point different sources at different servers.
 
-**Defaults** are deep-merged into each entry, so nested blocks like `filter` and `notify` combine rather than replace; any key set on an entry wins over the default.
+**Defaults** are deep-merged into each entry, so nested blocks like `filter` and `notify` combine. Any key set on an entry wins over the default.
 
 **Environment interpolation:** every string value supports `${VAR}` and `${VAR:-default}`. This keeps secrets out of the file so it can be committed:
 
@@ -99,11 +99,11 @@ Simple durations accept `s`, `m`, `h`, `d`. Both styles can be mixed across entr
 | `POST /sync/{name-or-kb-id}` | authenticated | Trigger an immediate sync. Add `?dry_run=true` to preview only. |
 | `POST /webhooks/github` · `/gitlab` · `/slack` · `/confluence` | signature | Real-time sync on push (see [Webhooks](#webhooks)). |
 
-A triggered sync runs in the background and returns immediately; poll `/health` for progress. A `dry_run=true` trigger runs synchronously and returns the added/modified/deleted counts.
+A triggered sync runs in the background and returns immediately. Poll `/health` for progress. A `dry_run=true` trigger runs synchronously and returns the added/modified/deleted counts.
 
 ### Authentication
 
-Set `OIKB_API_KEY` to protect the daemon. The health, readiness, metrics and dashboard endpoints stay public (so probes and scrapers keep working); `/history` and `/sync` then require a bearer token:
+Set `OIKB_API_KEY` to protect the daemon. The health, readiness, metrics and dashboard endpoints stay public so probes and scrapers keep working. `/history` and `/sync` then require a bearer token:
 
 ```bash
 export OIKB_API_KEY=your-secret-key
@@ -121,7 +121,7 @@ For Docker/Kubernetes secrets, set `OIKB_API_KEY_FILE` to a file path instead of
 
 ## Webhooks
 
-Turn on `webhook: true` for an entry and the daemon syncs it the instant the source changes, instead of waiting for the next interval. The push payload is matched to the right entry by repository or space, so one daemon serves many sources.
+Turn on `webhook: true` for an entry and the daemon syncs it the instant the source changes, without waiting for the next interval. The push payload is matched to the right entry by repository or space, so one daemon serves many sources.
 
 ```yaml
 sources:
@@ -143,7 +143,7 @@ If you do not set a secret, the signature check is skipped, so only expose the d
 
 ### Sync locking
 
-Each Knowledge Base has its own lock. If a webhook fires while a scheduled sync of the same KB is still running, the duplicate is skipped (and logged) rather than racing the first one. This is automatic and needs no configuration.
+Each Knowledge Base has its own lock. If a webhook fires while a scheduled sync of the same KB is still running, the duplicate is skipped and logged. This is automatic and needs no configuration.
 
 ---
 
@@ -222,10 +222,10 @@ It serves a spec at `GET /openapi.json` exposing exactly three actions (the dash
 
 To connect it:
 
-1. **Secure it first.** Set `OIKB_API_KEY` so `/sync` and `/history` are not open to anyone who can reach the daemon.
-2. Add the daemon's URL (for example `http://oikb:8080`) as a tool server: **Settings → Integrations** (admin section) for an instance-wide connection, or **Settings → Integrations** for a personal one. Supply the same `OIKB_API_KEY` as the connection's API key.
+1. **Secure it first.** Set `OIKB_API_KEY` so that only holders of the key can call `/sync` and `/history`.
+2. Add the daemon's URL (for example `http://oikb:8080`) as a tool server. Use **Settings → Integrations** (admin section). Supply the same `OIKB_API_KEY` as the connection's API key.
 
-This is a standard OpenAPI tool-server connection, the same mechanism described on the [OpenAPI / MCP tool servers](/features/extensibility/mcp) page; oikb just happens to be the thing on the other end.
+This is a standard OpenAPI tool-server connection, the same mechanism described on the [OpenAPI / MCP tool servers](/features/extensibility/mcp) page.
 
 ---
 
@@ -326,12 +326,12 @@ spec:
 ```
 
 :::caution Run a single replica
-The scheduler and per-KB locks live in one process, so the daemon is meant to run as **one replica**. Scaling it horizontally would let two schedulers sync the same Knowledge Base at once. For more sources, add entries to one daemon rather than running several copies of the same config.
+The scheduler and per-KB locks live in one process, so the daemon is meant to run as **one replica**. Scaling it horizontally would let two schedulers sync the same Knowledge Base at once. For more sources, add entries to the one daemon.
 :::
 
 ### GitHub Actions
 
-For push-based, build-time syncing instead of a long-running daemon, run the image as a one-shot step. See [One-shot sync in CI](/ecosystem/knowledge-base-sync#one-shot-sync-in-ci) on the main page.
+To sync at build time, run the image as a one-shot step. See [One-shot sync in CI](/ecosystem/knowledge-base-sync#one-shot-sync-in-ci) on the main page.
 
 ---
 

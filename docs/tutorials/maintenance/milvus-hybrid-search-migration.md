@@ -3,7 +3,7 @@ sidebar_position: 320
 title: "Milvus Native Hybrid Search Migration"
 ---
 
-Open WebUI uses native hybrid search on Milvus 2.5 and newer. Milvus data from older versions is migrated once, on the first start. Nothing is re-embedded: Open WebUI copies each collection with its existing vectors and text into a new collection, and Milvus builds the keyword index from the stored text. Depending on the size of your data this takes minutes or hours.
+Open WebUI uses native hybrid search on Milvus 2.5 and newer. Milvus data from older versions is migrated once, on the first start. Nothing is re-embedded. Open WebUI copies each collection with its existing vectors and text into a new collection, and Milvus builds the keyword index from the stored text. Depending on the size of your data this takes minutes or hours.
 
 :::danger Back up first
 Back up your Milvus data before upgrading, and make sure Milvus has free disk space for a full second copy of it. See the [Milvus warning in the environment reference](/reference/env-configuration#milvus) for the full checklist.
@@ -12,8 +12,8 @@ Back up your Milvus data before upgrading, and make sure Milvus has free disk sp
 ## What to Expect
 
 - The migration runs when [`ENABLE_DB_MIGRATIONS`](/reference/env-configuration#enable_db_migrations) is on, which is the default. On Milvus older than 2.5 it is skipped and hybrid search keeps working the way it did before. The copy then runs on the first Open WebUI start after Milvus reaches 2.5, so back up and plan the downtime for that start the same way.
-- **Open WebUI does not serve requests until the migration is done.**
-- The log shows `Migrating N Milvus collections to native hybrid search.` when it starts and `Migrated N Milvus collections to native hybrid search.` when it is done. Nothing is logged in between, so use the [monitoring script](#monitoring-progress) below to follow the progress.
+- **Open WebUI serves requests only after the migration is done.**
+- The log shows `Migrating N Milvus collections to native hybrid search.` when it starts and `Migrated N Milvus collections to native hybrid search.` when it is done. To follow the progress in between, use the [monitoring script](#monitoring-progress) below.
 - **Do not restart Open WebUI during the migration.** An interrupted run discards its partial copies on the next start and begins again from zero.
 - Your original collections are deleted only after every copy has succeeded. If a copy fails, the log shows `Milvus migration to native hybrid search failed, all collections are kept unchanged.` and Open WebUI keeps using the original collections.
 - If you run several Open WebUI instances, start only one for the upgrade and start the others after the `Migrated` line appears.
@@ -32,7 +32,7 @@ Plan your downtime accordingly. As long as storage and memory keep up, the migra
 
 This script shows how far the migration is. It runs on any machine that can reach Milvus, prints one line per minute and only reads metadata, so it does not slow the migration down.
 
-It uses the Milvus REST API, which Milvus standalone and cluster provide. Milvus Lite has no REST API, so the script does not work with it.
+It uses the Milvus REST API, which Milvus standalone and cluster provide, so it works with those two deployments only.
 
 1. Save the script as `milvus-progress.sh`.
 2. If Milvus requires authentication, set `TOKEN` to the value of your `MILVUS_TOKEN`. Leave it empty otherwise.
@@ -45,7 +45,7 @@ bash milvus-progress.sh http://milvus-host:19530
 ```bash title="milvus-progress.sh"
 #!/bin/bash
 # Leave TOKEN empty if Milvus has no authentication. Change PREFIX only if you run Milvus multitenancy mode with a custom MILVUS_COLLECTION_PREFIX.
-TOKEN='user:password'
+TOKEN=''
 PREFIX='open_webui'
 URL="${1:-http://localhost:19530}/v2/vectordb"
 

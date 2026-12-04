@@ -4,7 +4,7 @@ title: "AUTOMATIC1111"
 ---
 
 :::warning
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 :::
 
 Open WebUI supports image generation through the **AUTOMATIC1111** [API](https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki/API). Here are the steps to get started:
@@ -14,8 +14,8 @@ Open WebUI supports image generation through the **AUTOMATIC1111** [API](https:/
 1. Ensure that you have [AUTOMATIC1111](https://github.com/AUTOMATIC1111/stable-diffusion-webui) installed.
 2. Launch AUTOMATIC1111 with additional flags to enable API access:
 
-```python
-/webui.sh --api --listen
+```bash
+./webui.sh --api --listen
 ```
 
 ### Setting Up Open WebUI with AUTOMATIC1111

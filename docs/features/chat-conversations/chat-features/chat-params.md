@@ -3,7 +3,7 @@ sidebar_position: 6
 title: "Chat Parameters"
 ---
 
-Within Open WebUI, there are three levels to setting a **System Prompt** and **Advanced Parameters**: per-chat basis, per-model basis, and per-account basis. This hierarchical system allows for flexibility while maintaining structured administration and control.
+Within Open WebUI, there are three levels to setting a **System Prompt** and **Advanced Parameters**: per-chat basis, per-model basis and per-account basis. This hierarchical system allows for flexibility while maintaining structured administration and control.
 
 ## System Prompt and Advanced Parameters Hierarchy Chart
 
@@ -11,7 +11,7 @@ Within Open WebUI, there are three levels to setting a **System Prompt** and **A
 | --- | --- | --- | --- |
 | **Per-Chat** | System prompt and advanced parameters for a specific chat instance | Users can modify. The system prompt replaces the per-account one, and is sent after the model's system prompt | An advanced parameter set here is the one sent, in place of the per-account and per-model value |
 | **Per-Account** | Default system prompt and advanced parameters for a specific user account | Users can set. A chat's own system prompt replaces this one for that chat | An advanced parameter set here replaces the per-model value, and gives way to a per-chat one |
-| **Per-Model** | Default system prompt and advanced parameters for a specific model | Administrators can set, Users cannot modify | The system prompt is sent first, ahead of the folder, chat or account system prompt, and does not replace them. Advanced parameters apply to every chat that has not set them itself |
+| **Per-Model** | Default system prompt and advanced parameters for a specific model | Administrators can set, Users cannot modify | The system prompt is sent first, ahead of the folder, chat or account system prompt, and sits alongside them. Advanced parameters apply to every chat that has not set them itself |
 
 ### How system prompts combine
 
@@ -25,9 +25,9 @@ Variables such as `{{CURRENT_DATE}}`, [chat variables](#chat-variables) and [use
 
 ### 1. **Per-chat basis:**
 
-- **Description**: The per-chat basis setting refers to the system prompt and advanced parameters configured for a specific chat instance. These settings are only applicable to the current conversation and do not affect future chats.
+- **Description**: The per-chat basis setting refers to the system prompt and advanced parameters configured for a specific chat instance. These settings last only for the current conversation.
 - **How to set**: Open the **Model controls** menu (the knobs icon next to the message input) and expand **Controls**. It holds the chat's files, valves, system prompt and advanced parameters, and shows for admins and for users with the **Allow Chat Controls** [permission](/features/authentication-access/rbac/permissions#3-chat-permissions).
-- **Override capabilities**: A **System Prompt** set here replaces the per-account one (**#2**) for that chat. It does not replace the model's system prompt (**#3**), which is still sent ahead of it. An **Advanced Parameter** set here is the value sent for that chat, even when the model carries one of its own.
+- **Override capabilities**: A **System Prompt** set here replaces the per-account one (**#2**) for that chat. It is sent after the model's system prompt (**#3**). An **Advanced Parameter** set here is the value sent for that chat, even when the model carries one of its own.
 
 <!-- markdownlint-disable-next-line MD033 -->
 <details>
@@ -85,7 +85,7 @@ Suppose an administrator wants to set a default system prompt for a specific mod
 
 :::note `top_k` takes whole numbers
 
-`top_k` counts candidate tokens, so it accepts integers from 0 to 1000 and nothing else. Both its slider and its number box step by 1, and typing a fraction, a negative number or any other non-integer leaves the previous value in place instead of accepting it. This applies wherever the parameter is edited, per chat, per account or per model.
+`top_k` counts candidate tokens, so it takes whole numbers. Its slider covers 0 to 1000 and steps by 1, and typing a fraction in the number box keeps the previous value. This applies wherever the parameter is edited, per chat, per account or per model.
 
 :::
 
@@ -124,7 +124,7 @@ For what each option does on your Ollama version, see Ollama's [Modelfile parame
 
 - For your secondary System Prompt (**i.e, to give an LLM a task to perform**), choose whether to place it in the **System Prompt** field under **Model controls > Controls** (on a per-chat basis) or the **Models** section of the **Workspace** section (on a per-model basis) for Admins, allowing you to set them directly. Your account-level system prompt works together with a per-model system prompt, since both are sent. A per-chat system prompt in **Controls** replaces the account-level one for that chat.
 
-- As an administrator, you should assign your LLM parameters on a per-model basis using **Models** section for optimal flexibility. For both of these secondary System Prompts, ensure to set them in a manner that maximizes flexibility and minimizes required adjustments across different per-account or per-chat instances. It is essential for both your Admin account as well as all User accounts to understand the priority order by which system prompts within **Controls** and the **Models** section will be applied to the **LLM**.
+- As an administrator, you should assign your LLM parameters on a per-model basis using **Models** section for optimal flexibility. For both of these secondary System Prompts, ensure to set them in a manner that maximizes flexibility and minimizes required adjustments across different per-account or per-chat instances.
 
 :::
 
@@ -151,13 +151,13 @@ That produces a single-line text field. Add a definition after the pipe for a ty
 {{chat.variables.tone | select:options=["Formal","Casual"]:default="Formal"}}
 ```
 
-The grammar and the available field types are the same ones used by [prompt input variables](/features/workspace/prompts#available-input-types). Keys must be lowercase snake case: start with a letter, then letters, digits, or underscores.
+The grammar and the available field types are the same ones used by [prompt input variables](/features/workspace/prompts#available-input-types). Keys must be lowercase snake case. They start with a letter, then use letters, digits or underscores.
 
 :::danger The `chat.variables.` prefix is required
 
 Only a placeholder carrying the full `chat.variables.` prefix declares a chat variable. A bare `{{project_name | text:required}}` is the [prompt input variable](/features/workspace/prompts#custom-input-variables) syntax, which works in prompt content and does nothing in a system prompt.
 
-Writing one in a system prompt declares no variable at all: no control appears next to the chat input, no form ever opens, and the placeholder itself is sent to the model as literal text. Nothing warns you, so the model looks like it simply ignored the feature.
+Writing one in a system prompt declares no variable at all. No control appears next to the chat input, no form ever opens and the placeholder itself is sent to the model as literal text. Nothing warns you, so the model looks like it simply ignored the feature.
 
 The check is the **Detected Variables** list in the model editor. It updates as you type, and a placeholder missing the prefix never shows up in it.
 
@@ -165,9 +165,9 @@ The check is the **Detected Variables** list in the model editor. It updates as 
 
 ### Filling them in
 
-When a selected model declares chat variables, a control appears next to the chat input and opens the **Chat Variables** form. Selecting the model does not open it: nothing is shown until you either press that control or try to send a message. The values can be changed from the same control later, and take effect for messages sent after the change.
+When a selected model declares chat variables, a control appears next to the chat input and opens the **Chat Variables** form. The form opens when you press that control or try to send a message. The values can be changed from the same control later, and take effect for messages sent after the change.
 
-Sending a message opens the form instead of sending only when there is nothing usable to send with, which means one of:
+Sending a message opens the form only when there is nothing usable to send with, which means one of:
 
 - a `required` field has neither a value nor a `default`, or
 - **every** field is without a value and without a `default`.
@@ -176,11 +176,11 @@ Otherwise the message goes straight to the model and any unfilled variable is su
 
 :::tip Choosing between `required` and `default`
 
-The form is an input gate rather than a confirmation step, so it only interrupts when the chat cannot sensibly proceed without an answer. A field carrying a `default` already has one, which is why a model whose variables all have defaults starts the chat immediately.
+The form is an input gate, so it only interrupts when the chat cannot sensibly proceed without an answer. A field carrying a `default` already has one, which is why a model whose variables all have defaults starts the chat immediately.
 
 That also means one `default` is enough to stop the form appearing for the other optional fields alongside it. They stay reachable from the control next to the chat input, they are just not asked for.
 
-So: mark a field `required` when the answer has to come from the user, and give a `default` when you are happy for the chat to start without asking.
+In short, mark a field `required` when the answer has to come from the user, and give a `default` when you are happy for the chat to start without asking.
 
 :::
 
@@ -190,7 +190,7 @@ A single value can be up to 20,000 characters, and all of a chat's variables tog
 
 :::warning Editing a definition can blank existing chats
 
-Values are validated against the current definitions when the prompt is assembled, and if any of them fails, every chat variable in that prompt renders empty rather than just the offending one. Removing an option from a `select` therefore silently blanks the whole set for chats that were storing the removed value, so re-open affected chats and re-fill the form after changing a definition.
+Values are validated against the current definitions when the prompt is assembled, and if any of them fails, every chat variable in that prompt renders empty, including the valid ones. Removing an option from a `select` therefore silently blanks the whole set for chats that were storing the removed value, so re-open affected chats and re-fill the form after changing a definition.
 
 :::
 
@@ -200,7 +200,7 @@ Selecting more than one model merges their variables. Identical definitions coll
 
 ### Authoring checks
 
-The model editor lists what it found under **Detected Variables**, split into **Chat Variables** and **User Variables**. It warns about a key that is not lowercase snake case, a `select` with no `options=[...]`, the same key defined two different ways, and a user variable given a definition, since those are configured by each user and a definition has no effect on them.
+The model editor lists what it found under **Detected Variables**, split into **Chat Variables** and **User Variables**. It warns about a key that is not lowercase snake case, a `select` with no `options=[...]`, the same key defined two different ways and a user variable given a definition, since those are configured by each user and a definition has no effect on them.
 
 ## User Variables
 
@@ -218,15 +218,15 @@ For example, a single shared model can carry `Address the user as {{user.variabl
 
 ### Rules for keys and values
 
-- Keys must be lowercase snake case: start with a letter, then letters, digits, or underscores (`preferred_name`, `team2`). Keys that do not match are rejected.
-- Values are plain text. A single value can be up to 20,000 characters, and all of a user's variables together up to 100,000 characters.
+- Keys must be lowercase snake case. They start with a letter, then use letters, digits or underscores (`preferred_name`, `team2`). Keys that do not match are rejected.
+- Values are plain text, with the same length limits as chat variables.
 - Values are stored per user and are only ever substituted into that user's own requests.
 
-Values are personal, so treat them as user-supplied text rather than a place for secrets: anything put in a variable is inserted into the prompt sent to the model configured for that chat.
+Values are personal and plain text, so do not put secrets in them. Anything put in a variable is inserted into the prompt sent to the model configured for that chat.
 
 ### User variables or chat variables?
 
-Both are written into a model's system prompt and both are filled in by users rather than administrators. The difference is who is asked and how long the answer lasts.
+Both are written into a model's system prompt and both are filled in by users. The difference is who is asked and how long the answer lasts.
 
 | | Chat variables | User variables |
 | --- | --- | --- |
@@ -236,4 +236,4 @@ Both are written into a model's system prompt and both are filled in by users ra
 | Field types | typed, defined after the pipe | plain text only |
 | When they are asked for | when the chat starts | never, they are set ahead of time |
 
-Definitions after the pipe only apply to chat variables. Writing one on a user variable has no effect, and the model editor flags it, since each user configures their own value in settings rather than being prompted for it.
+Definitions after the pipe only apply to chat variables. Writing one on a user variable has no effect, and the model editor flags it, because each user sets their own value in settings and is never prompted for it.

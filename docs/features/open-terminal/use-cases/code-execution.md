@@ -5,7 +5,7 @@ title: "Code Execution"
 
 # Code Execution
 
-Open Terminal allows the AI to write, execute, and debug code in real time. It handles the full cycle: writing the script, running it, reading errors, and iterating until the result is correct.
+Open Terminal allows the AI to write, execute, and debug code in real time. It handles the full cycle. The AI writes the script, runs it, reads errors and iterates until the result is correct.
 
 ---
 

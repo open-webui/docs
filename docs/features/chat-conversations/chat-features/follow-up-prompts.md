@@ -9,7 +9,7 @@ Open WebUI can automatically suggest follow-up messages after each model respons
 
 With the built-in prompt, each suggestion is written as a message you might send next, a question or a request, and the strongest one comes first. Admins can replace it with **Follow Up Generation Prompt** in **Settings > Tasks** (admin section) or with [`FOLLOW_UP_GENERATION_PROMPT_TEMPLATE`](/reference/env-configuration#follow_up_generation_prompt_template).
 
-With the built-in prompt, the task model sees the first user message of the chat plus the last four messages of the current branch, the last being the reply the suggestions are for. Each of these messages that is longer than 1,000 characters is cut to 1,000: its start and its end, joined by `...`. A custom **Follow Up Generation Prompt** receives the whole branch uncut, and the `{{MESSAGES}}` variable in your template decides what the model sees. For example, `{{MESSAGES:END:6|middletruncate:1000}}` passes the last six messages and shortens each to 1,000 characters.
+With the built-in prompt, the task model sees the first user message of the chat plus the last four messages of the current branch, the last being the reply the suggestions are for. Each of these messages that is longer than 1,000 characters is cut to 1,000 characters, keeping its start and its end joined by `...`. A custom **Follow Up Generation Prompt** receives the whole branch uncut, and the `{{MESSAGES}}` variable in your template decides what the model sees. For example, `{{MESSAGES:END:6|middletruncate:1000}}` passes the last six messages and shortens each to 1,000 characters.
 
 ## Settings
 
@@ -36,7 +36,7 @@ By default, follow-up prompts only appear for the most recent message and disapp
 - **Off**: Only the last message shows follow-up prompts
 
 :::tip Perfect for Knowledge Exploration
-Enable this setting when exploring a knowledge base. You can see all the suggested follow-ups from previous responses, making it easy to revisit and explore alternative paths through the information.
+Enable this when you explore a knowledge base and want to return to earlier suggestions.
 :::
 
 ### Insert Follow-Up Prompt to Input

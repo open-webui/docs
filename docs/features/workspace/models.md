@@ -18,11 +18,11 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
   style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
 />
 
-**Wrap any model with custom instructions, tools, and knowledge to build specialized agents.**
+**Wrap any model with custom instructions, tools and knowledge to build specialized agents.**
 
-The Models workspace lets you create configuration presets that sit on top of any base model. Pick GPT-5.6, Claude, Qwen 3.6, or anything else connected to Open WebUI, then bind a system prompt, knowledge bases, tools, skills, and parameter overrides to it. The result is a purpose-built agent without modifying the underlying model.
+The Models workspace lets you create configuration presets that sit on top of any base model. Pick GPT-5.6, Claude, Qwen 3.6 or anything else connected to Open WebUI, then bind a system prompt, knowledge bases, tools, skills and parameter overrides to it. The result is a purpose-built agent without modifying the underlying model.
 
-A "Python Tutor" that always uses your style guide. A "Meeting Summarizer" with your company's template. A "Code Reviewer" with your linting rules baked in. Every agent is a thin wrapper: pick a base model, configure it, and share it with your team.
+A "Python Tutor" that always uses your style guide. A "Meeting Summarizer" with your company's template. A "Code Reviewer" with your linting rules baked in. Every agent is a thin wrapper. Pick a base model, configure it and share it with your team.
 
 ---
 
@@ -30,7 +30,7 @@ A "Python Tutor" that always uses your style guide. A "Meeting Summarizer" with 
 
 ### One base model, many personas
 
-The same GPT-5.6 can power a coding assistant, a customer support bot, and a creative writer. Each preset has its own system prompt, tools, and knowledge, so the model behaves differently depending on which preset is selected.
+The same GPT-5.6 can power a coding assistant, a customer support bot and a creative writer. Each preset has its own system prompt, tools and knowledge, so the model behaves differently depending on which preset is selected.
 
 ### Knowledge and tools come pre-attached
 
@@ -38,13 +38,13 @@ Instead of manually attaching documents and enabling tools every chat, bind them
 
 ### Granular access control
 
-Restrict models to specific users or groups. A finance team sees their models; engineering sees theirs. Admins control what's available instance-wide.
+Restrict models to specific users or groups. A finance team sees their models, and engineering sees theirs. Admins control what's available instance-wide.
 
-Read access lets a user chat with a model, not see how it is built. In **Workspace > Models** such a model carries a **Read Only** badge, and opening its editor returns `You do not have permission to edit this model`. Its system prompt and other parameters are left out of what Open WebUI sends that user. Only the owner, admins (while `BYPASS_ADMIN_ACCESS_CONTROL` is on) and users with write access receive them.
+Read access lets a user chat with a model. In **Workspace > Models** such a model carries a **Read Only** badge, and opening its editor returns `You do not have permission to edit this model`. Its system prompt and other parameters are left out of what Open WebUI sends that user. Only the owner, admins (while `BYPASS_ADMIN_ACCESS_CONTROL` is on) and users with write access receive them.
 
 ### Dynamic system prompts
 
-Use variables like `{{USER_NAME}}` and `{{CURRENT_DATE}}` so the system prompt adapts to each user and session automatically. Write them without spaces inside the braces: the spaced form reaches the model as literal text. Only the chat and user variables (`{{ chat.variables.x }}`, `{{ user.variables.x }}`) tolerate spaces.
+Use variables like `{{USER_NAME}}` and `{{CURRENT_DATE}}` so the system prompt adapts to each user and session automatically. Write them without spaces inside the braces. A spaced form reaches the model as literal text. Only the chat and user variables (`{{ chat.variables.x }}`, `{{ user.variables.x }}`) tolerate spaces.
 
 ---
 
@@ -52,7 +52,7 @@ Use variables like `{{USER_NAME}}` and `{{CURRENT_DATE}}` so the system prompt a
 
 | | |
 | :--- | :--- |
-| **Model presets** | System prompt, tools, knowledge, skills, and parameters in one package |
+| **Model presets** | System prompt, tools, knowledge, skills and parameters in one package |
 | **Dynamic variables** | `{{USER_NAME}}`, `{{CURRENT_DATE}}`, `{{CURRENT_TIME}}` injected automatically |
 | **Bound tools** | Force-enable specific tools per model |
 | **Attached knowledge** | Knowledge bases, notes and files the model works from in every chat |
@@ -72,17 +72,17 @@ Click **Create** in the **Workspace** header while the **Models** tab is selecte
 
 ### Editor layout
 
-The editor opens on a banner header: the background image fills the banner, with the model's picture, name and ID set over its lower edge. Below it come the description, the base model, the tags and the system prompt. A saved system prompt opens folded to a short preview; click it or **Show more** to edit it. **Compare revision** beside the system prompt opens it next to an empty **Proposed revision** pane. Paste the revised version there and click **Compare** to mark the changes, then step through them with the arrows. **Apply to draft** puts the right-hand pane into the system prompt, so drop a change you do not want with **Original →**, which copies the original text of that change into the right-hand pane. For a change that replaces text, **Keep both** puts the original text followed by the proposed text into the right-hand pane. Save the model afterwards.
+The editor opens on a banner header with the model's picture, name and ID. Below it come the description, the base model, the tags and the system prompt. A saved system prompt opens folded to a short preview. Click it or **Show more** to edit it. To review a rewrite, click **Compare revision**, paste the revised text into the **Proposed revision** pane, click **Compare** and step through the changes with the arrows. Use **Apply to draft** to take a change, **Original →** to drop it, or **Keep both** for a change that replaces text. Save the model afterwards.
 
 Everything else sits in rows, one per setting, and a row opens when you click it.
 
 - **Switches**: **Features**, **Default Features** and **Builtin Tools** open into switches. Hover over a switch label to see what it does.
-- **Pickers**: **Knowledge**, **Tools**, **Skills**, **Filters** and **Actions** open a searchable picker. **Clear** removes every selected item and **Manage** opens the workspace page where those items are created. **Enable all** selects every item matching the search (Knowledge has **Upload Files** in its place). Items marked **Global** are always on. Tools, Skills, Filters, Actions and Sub-agents show each item's description under its name. When the list is empty, the picker names the workspace page where items are added.
+- **Pickers**: **Knowledge**, **Tools**, **Skills**, **Filters** and **Actions** open a searchable picker. **Clear** removes every selected item and **Manage** opens the workspace page where those items are created.
 - **Advanced Params** shows how many parameters you changed (**N modified**), or **Default** when none.
 - **Prompts** holds the model's prompt suggestions.
 - **Voice** holds the realtime voice, the voice avatar and the TTS voice.
 
-The editor saves with **Save & Update** (**Save & Create** for a new model). When you edit an existing model, the **Describe this change** field sits beside it. **Save & Create** is always active; **Save & Update** becomes active once something has changed.
+The editor saves with **Save & Update** (**Save & Create** for a new model). When you edit an existing model, the **Describe this change** field sits beside it. **Save & Create** is always active. **Save & Update** becomes active once something has changed.
 
 ### Core configuration
 
@@ -90,8 +90,8 @@ The editor saves with **Save & Update** (**Save & Create** for a new model). Whe
 | :--- | :--- |
 | **Avatar** | Upload a custom image. Animated GIF and WebP are supported |
 | **Background** | An image shown in the editor's banner and behind the chat whenever this model is in use. Hover the banner and use **Add background**, **Change** or **Remove**. It has to be uploaded here, since only a file held by this instance is accepted: an external URL or a pasted data URI is refused outright. PNG, JPEG, WebP or GIF, at most 5 MiB and 25 megapixels |
-| **Name and ID** | Display name and unique identifier. An ID holds no whitespace (spaces, tabs or line breaks) and is at most 256 characters. The editor refuses whitespace with `Model ID cannot contain whitespace.`, and the API refuses both cases with `The model id is too long. Please make sure your model id is less than 256 characters long.` Import skips any model whose ID breaks these rules. On a new model the ID is filled from the name: lowercase, spaces turned into hyphens, other characters outside a to z, 0 to 9 and hyphens removed. Editing the name rewrites the ID, so change the ID last. The ID cannot be changed after the model is saved |
-| **Base Model (From)** | The actual model that powers this agent. Admins can pick hidden models here. Other users see them in this list only with the [**Hidden Models**](/features/authentication-access/rbac/permissions#1-workspace-permissions) permission, which is off by default. Hidden models still stay out of their chat model selector. The permission changes only this list, not who can use a hidden model. Personal Tether models are excluded from this picker |
+| **Name and ID** | Display name and unique identifier. The ID cannot contain whitespace and is at most 256 characters. A new model's ID is filled from the name. Editing the name rewrites the ID, so change the ID last. The ID cannot be changed after the model is saved |
+| **Base Model (From)** | The actual model that powers this agent. Admins can pick hidden models here. Other users see them in this list only with the [**Hidden Models**](/features/authentication-access/rbac/permissions#1-workspace-permissions) permission, which is off by default. Hidden models stay out of their chat model selector. The permission only controls this list. Personal Tether models are excluded from this picker |
 | **Description** | Short summary shown in the model selector and on the new chat page. A model without a description shows a greeting with your first name there instead |
 | **Tags** | Organize models in the dropdown |
 | **Provider details** | Admins only. What the provider's model list reports for the model: inputs and outputs, context window, max output and supported parameters. **Not provided** when the provider leaves a field out. Hidden when the provider reports none of them |
@@ -99,14 +99,6 @@ The editor saves with **Save & Update** (**Save & Create** for a new model). Whe
 | **Language** | The globe selector at the top right, next to **Access**, switches the editor to a translation of the name, description, prompt suggestions and model controls. See [Translations](#translations) |
 
 ![The model editor with base model, description and system prompt](/images/workspace/model-editor.png)
-
-:::warning A model saved with a space in its ID
-
-IDs with whitespace are refused now, in the editor, on the API and on import, where such a model is skipped rather than created.
-
-A model already stored with a space in its ID keeps answering requests, but saving it or changing its access grants fails, because both go through the same check. Recreate it under an ID without whitespace and delete the old one.
-
-:::
 
 ### System prompt and variables
 
@@ -117,7 +109,7 @@ The system prompt defines the behavior and persona. To review a rewritten system
 | `{{CURRENT_DATE}}` | `2024-10-27` |
 | `{{CURRENT_TIME}}` | `14:30:05` |
 | `{{USER_NAME}}` | `Admin` |
-| `{{USER_GROUPS}}` | `Engineering, Beta Testers` (comma-separated, including groups inherited through parent groups; empty if the user is in no groups) |
+| `{{USER_GROUPS}}` | `Engineering, Beta Testers` (comma-separated, including groups inherited through parent groups, empty if the user is in no groups) |
 
 ```
 You are a helpful assistant for {{USER_NAME}}.
@@ -126,14 +118,14 @@ The current date is {{CURRENT_DATE}}.
 
 :::note System prompts are instructions, not a guarantee
 
-Open WebUI does not require a special format for system prompts. Plain text, Markdown lists, and short structured sections all work; the only special syntax Open WebUI handles here is supported variables such as `{{CURRENT_DATE}}` and chat/user variables.
+Plain text, Markdown lists and short structured sections all work. The only special syntax here is the supported variables, such as `{{CURRENT_DATE}}`, and the chat and user variables.
 
-How closely the assistant follows the prompt depends on the selected **Base Model**, the provider or local server's chat template, the full conversation context, and any extra instructions added by tools, files, RAG, skills, memory, or filters. If a prompt is configured in the right place but the model still ignores rules, compare against a stronger instruction-following model and check the provider/backend request formatting before assuming the prompt needs a different Open WebUI-specific format.
+How closely the assistant follows the prompt depends on the base model and on any extra instructions added by tools, files, RAG, skills, memory or filters. If a model still ignores a rule, try a stronger model first.
 
 :::
 
 :::tip Group-aware system prompts
-`{{USER_GROUPS}}` lets a single shared model adapt its behavior to the caller's RBAC groups, e.g. *"You may discuss internal roadmap items only when `{{USER_GROUPS}}` contains 'Engineering'."* The placeholder is resolved server-side at chat time, and the database lookup runs only when the variable is actually referenced in the template.
+`{{USER_GROUPS}}` lets a single shared model adapt its behavior to the caller's RBAC groups, e.g. *"You may discuss internal roadmap items only when `{{USER_GROUPS}}` contains 'Engineering'."* The placeholder is resolved on the server at chat time.
 :::
 
 ### Capabilities and bindings
@@ -156,22 +148,22 @@ The editor shows only the options that can work on this instance, for example **
 
 | Setting | What it controls |
 | :--- | :--- |
-| **Vision** | Enable image analysis (requires a vision-capable base model). Raster images (PNG, JPEG, WebP, GIF) reach the model as image inputs; an SVG is read as a document, so it travels on **File Upload** and the model works from its source text. With Vision off, images returned by tools reach the model as a short `[image]` note. |
+| **Vision** | Enable image analysis (requires a vision-capable base model). Raster images (PNG, JPEG, WebP, GIF) reach the model as image inputs. An SVG is read as a document, so it travels on **File Upload** and the model works from its source text. With Vision off, images returned by tools reach the model as a short `[image]` note. |
 | **Web Search** | Enable the configured search provider |
 | **Code Interpreter** | Enable Python code execution |
-| **Terminal** | Let the model drive an attached [Open Terminal](/features/open-terminal) machine to run commands and work with files. On by default. With it off, a chat's machine is never handed to the model |
+| **Machine** | Let the model drive an attached [Open Terminal](/features/open-terminal) machine to run commands and work with files. On by default. With it off, a chat's machine is never handed to the model |
 | **Image Generation** | Enable image generation. With it on and more than one [image model](/features/chat-conversations/image-generation-and-editing) available, a **Default image model** row appears for choosing the image model this model's chats use unless the user picks another |
 | **Video Generation** | Enable [video generation](/features/chat-conversations/image-generation-and-editing/video-generation). With it on and more than one video model available, a **Default video model** row appears for choosing the video model this model's chats use unless the user picks another |
 | **Usage** | Ask the provider to report token counts on streamed replies (`stream_options.include_usage`). Off by default. Most OpenAI-compatible providers report nothing unless asked, so without it a response has no token figures to show and none to aggregate in [Analytics](/features/administration/analytics) |
-| **Citations** | Show the sources behind a reply, from knowledge, file retrieval and the builtin tools that return them. On by default; with it off no sources are shown. Web search hits are not sources in Native mode, see [Agentic Search](/features/chat-conversations/web-search/agentic-search) |
+| **Citations** | Show the sources behind a reply, from knowledge, file retrieval and the builtin tools that return them. On by default. With it off, no sources are shown. In Native mode, web search results are covered on the [Agentic Search](/features/chat-conversations/web-search/agentic-search) |
 | **Status Updates** | Show the progress lines a reply emits while it works, web search steps for example. On by default |
-| **Memory** | Whether the user's stored memories are injected into this model's context (on by default). Turn it off for a model that should answer without personal context; it does not delete anything, and it is separate from the **Memory** builtin tool category, which is about the model reading and writing memories itself |
+| **Memory** | Whether the user's stored memories are injected into this model's context (on by default). Turn it off for a model that should answer without personal context. Turning it off keeps the stored memories, and the separate **Memory** builtin tool category controls whether the model reads and writes memories itself |
 | **Builtin Tools** | The capability switches the built-in tools on as a whole. While it is on, a **Builtin Tools** row below **Features** controls which tool categories are available, see [Built-in System Tools](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode). A category shows only while its feature is on |
 | **Sub-agents** | Shown while the **Sub-agents** builtin tool category is on: the models this model can hand [sub-agent](/features/chat-conversations/chat-features/subagents) work to. Users only get the listed models they have access to. Left empty, sub-agents run on the current model |
-| **File Upload** | Whether files can be attached to a message at all. On by default; with it off an upload in a chat using this model is refused, and **Preload files** disappears from this editor since there is nothing to extract |
-| **Preload files** | When enabled, attached files are processed via RAG and injected into the conversation. When disabled, nothing is injected and the model reads attached files with the builtin **Files** tools. Off by default with Native function calling and on with Legacy; the editor and **Model Defaults** show the effective value |
-| **Default Features** | The row right below **Features** lists **Web Search**, **Image Generation**, **Video Generation** and **Code Interpreter**, each only while that capability is on. A feature switched on here starts enabled in every new chat with this model; users can still turn it off per chat |
-| **Default machine** | Shown while **Terminal** is on: the [machine](/features/open-terminal/setup/connecting) selected by default for chats with this model. A machine with a separate instance per model needs access to the model |
+| **File Upload** | Whether files can be attached to a message at all. On by default. With it off, an upload in a chat using this model is refused, and **Preload files** disappears from this editor since there is nothing to extract |
+| **Preload files** | When enabled, attached files are processed via RAG and injected into the conversation. When disabled, nothing is injected and the model reads attached files with the builtin **Files** tools. Off by default with Native function calling and on with Legacy. The editor and **Model Defaults** show the effective value |
+| **Default Features** | The row right below **Features** lists **Web Search**, **Image Generation**, **Video Generation** and **Code Interpreter**, each only while that capability is on. A feature switched on here starts enabled in every new chat with this model. Users can still turn it off per chat |
+| **Default machine** | Shown while **Machine** is on: the [machine](/features/open-terminal/setup/connecting) selected by default for chats with this model. A machine with a separate instance per model needs access to the model |
 | **TTS Voice** | In the **Voice** row: a specific voice for this model's responses |
 
 :::info Usage covers every chat the model runs
@@ -212,7 +204,7 @@ The controls are saved with the model and apply to everyone who can use it. Peop
 | **Display** | **Menu** shows the options as a list. **Slider** shows them as steps on a slider, in the order listed here, and needs at least two options |
 | **Options** | Each option has a name and one or more **Parameter** and **Value** pairs, added with **Add parameter**. Drag the handle to reorder options |
 
-An option's parameters work like the ones added with **Add Custom Parameter** in **Advanced Params**: the parameter name goes to the provider exactly as written, and a value that reads as JSON (a number, `true`, an object) is sent as that type, anything else as text. When an option has several parameters, all of them are sent together. For an Ollama model they end up in Ollama's `options`, except `think`, `format` and `keep_alive`, which go at the top level of the request. A `think`, `format` or `keep_alive` the model sets itself still wins over a control; leave those three unset on the model if a control should drive them.
+Option parameters work like the ones added with **Add Custom Parameter** in **Advanced Params**. The parameter name goes to the provider as written. A value that reads as JSON, such as a number, `true` or an object, is sent as that type. Anything else is sent as text. For an Ollama model, parameters go in Ollama's `options`, except `think`, `format` and `keep_alive`, which go at the top level of the request. A `think`, `format` or `keep_alive` the model sets itself still wins over a control. Leave those three unset on the model if a control should drive them.
 
 Saving controls on a model backed by a pipe function or on a router model fails with **Model controls require a server-managed provider model.**
 
@@ -238,7 +230,7 @@ API callers get the same controls. See [Chat Completions](/reference/api-endpoin
 
 Clickable starter chips that appear when a user opens a fresh chat with this model. Add phrases like "Explain this code step-by-step" or "Summarize this document" to guide users. They can be translated per language, see below.
 
-They live in the **Prompts** row. On **Default** the model shows the instance-wide suggestions from [Global Model Defaults](#global-model-defaults-admin); **Customize** gives it its own list, summarized as **Custom** with the number of suggestions, and **Use default** goes back to the instance-wide ones.
+They live in the **Prompts** row. On **Default** the model shows the instance-wide suggestions from [Global Model Defaults](#global-model-defaults-admin). **Customize** gives it its own list, summarized as **Custom** with the number of suggestions, and **Use default** goes back to the instance-wide ones.
 
 ### Translations
 
@@ -278,7 +270,7 @@ Every **Save & Update** that changes a model's configuration is kept as a versio
 - **Set as Production** makes the opened version the live configuration. If the editor holds unsaved changes, you are asked to confirm first, since they are discarded.
 - **Delete** in a version's **⋯** menu removes it. The Production version cannot be deleted. Versions saved on top of a deleted one are relinked to its parent, so the chain stays complete.
 
-A version holds the name, base model, system prompt, parameters and the rest of the editor's settings, such as the description, tags, capabilities, prompt suggestions and the bound knowledge, tools, skills, filters, actions and machine. The access settings, **Hide Model** and the **Enabled** switch belong to the live model and keep their current values when you change versions. Every existing model starts with one version, created by the upgrade.
+A version holds the name, base model, system prompt, parameters and the rest of the editor's settings, such as the description, tags, capabilities, prompt suggestions and the bound knowledge, tools, skills, filters, actions and machine. The access settings, **Hide Model** and the **Enabled** switch belong to the live model and keep their current values when you change versions. Every model has at least one version.
 
 Setting a version as Production checks everything it points to, because an older version can reference things that have since been deleted or that you cannot reach. The live configuration stays as it was, and the switch is refused, when:
 
@@ -289,11 +281,9 @@ Setting a version as Production checks everything it points to, because an older
 
 To go ahead, bring the missing item back or get access to it, or pick another version.
 
-The same actions are available over the API, each taking the model ID as `?id=`: `GET /api/v1/models/model/history` (paged with `&page=`), `GET /api/v1/models/model/history/{history_id}`, `POST /api/v1/models/model/update/version` with `{"version_id": "..."}` and `DELETE /api/v1/models/model/history/{history_id}`. A save through `POST /api/v1/models/model/update` accepts an optional `commit_message`.
-
 ### Enabled and disabled
 
-Rows you can edit also carry an **Enabled** switch, in **Workspace > Models** and in **Settings > Models** (admin section) alike. Switching it off pulls that one model out of the model list for everyone: it leaves the selector, and a request that names it fails with **"Model not found"**. Nothing is deleted, every other model stays where it was, and switching it back on brings the model straight back.
+Rows you can edit also carry an **Enabled** switch, in **Workspace > Models** and in **Settings > Models** (admin section) alike. Switching it off pulls that one model out of the model list for everyone. It leaves the selector, and a request that names it fails with **"Model not found"**. Nothing is deleted, every other model stays where it was, and switching it back on brings the model straight back.
 
 **Hide** is the lighter option. It keeps the model in the list and only takes it out of the selector, which is why a hidden base model still powers the presets built on it. A hidden model still comes back from `/api/models` with `info.meta.hidden` set to `true`, and still answers API requests that name it.
 
@@ -301,9 +291,9 @@ Rows you can edit also carry an **Enabled** switch, in **Workspace > Models** an
 
 - **Import**: From `.json` files or Open WebUI community links
 - **Export**: Download every custom model you can edit as a single `.json`, whatever the search box or filter shows. Admins get every custom model while `BYPASS_ADMIN_ACCESS_CONTROL` is on, which is the default
-- **Discover**: Browse community presets at the bottom of the page
+- **Discover**: Browse published presets at the bottom of the page
 
-A model's background image travels with it. Export carries the image inside the file, and import stores it on the target instance as a fresh upload, so a model moved between instances keeps its background without you moving files by hand. A model's picture travels with it too: a picture added in the model editor is stored as a file on the instance, and export puts it inside the file. See the [API endpoints reference](/reference/api-endpoints) for the export and import calls.
+A model's background image travels with it. Export carries the image inside the file, and import stores it on the target instance as a fresh upload, so a model moved between instances keeps its background without you moving files by hand. A model's picture travels with it too. A picture added in the model editor is stored as a file on the instance, and export puts it inside the file. See the [API endpoints reference](/reference/api-endpoints) for the export and import calls.
 
 A model whose ID is already taken by a model you cannot edit stops the import with **Uh-oh! This model id is already registered. Please choose another model id string.** Models before it in the file are imported.
 
@@ -318,12 +308,12 @@ To download new base models, go to **Settings > Connections** (admin section) an
 Administrators can set baseline capabilities and parameters that apply to all models in **Settings > Models** (admin section). Click **Model Defaults** at the top of the list to open it, and save with the page's **Save** button. It uses the same rows as the model editor: **Model Capabilities** holds the **Features**, **Default Features** and **Builtin Tools** rows, a **Tools** picker sets the default tools, **Model Parameters** holds the advanced parameters and **Prompt Suggestions** the starter chips.
 
 - **Default Model Metadata** (`DEFAULT_MODEL_METADATA`): Baseline capabilities (vision, web search, preload files, code interpreter, builtin tools). Per-model overrides always win on conflicts.
-- **Default Model Params** (`DEFAULT_MODEL_PARAMS`): Baseline inference parameters (temperature, top_p, max_tokens, function_calling). Per-model values take precedence when explicitly set. This value is loaded from the environment as JSON; invalid JSON is ignored and falls back to `{}`.
+- **Default Model Params** (`DEFAULT_MODEL_PARAMS`): Baseline inference parameters (temperature, top_p, max_tokens, function_calling). Per-model values take precedence when explicitly set. This value is loaded from the environment as JSON. Invalid JSON is ignored and falls back to `{}`.
 - **Tools**: tools that start enabled in new chats for every model without a tool list of its own. A model with its own tool list keeps it. The new model form starts with these tools selected.
 - **Default machine**: the machine new chats start with for every model that has no machine of its own.
 - **Prompt suggestions**: the starter chips shown when a model has none of its own. A user who already has chats sees their recent chats in that place, so these mainly reach new users. The globe selector translates them per language, the same way a model's own suggestions are translated. See [Translations](#translations).
 
-These cover chat completions. Background task requests (titles, tags, follow-ups, search queries, autocomplete, context compaction summaries) do not go through them; their parameters are set separately, in [Task Models](/features/administration/task-models).
+These apply to chat completions only. Background task requests, such as titles, tags, follow-ups, search queries, autocomplete and context compaction summaries, set their parameters in [Task Models](/features/administration/task-models).
 
 ### Merge behavior
 
@@ -350,16 +340,16 @@ See [Knowledge Base troubleshooting](/troubleshooting/rag#13-knowledge-base-atta
 
 ### Bulk management
 
-The admin model list opens on the **Available** view: every base model a connection currently offers, plus every workspace model. **Unavailable** lists the base models that no connection offers anymore but that still have saved settings, for example after a provider retired a model or a connection was removed. **All** shows both.
+The admin model list opens on the **Available** view. It shows every base model a connection currently offers, plus every workspace model. **Unavailable** lists the base models that no connection offers anymore but that still have saved settings, for example after a provider retired a model or a connection was removed. **All** shows both.
 
 Each model's ellipsis (**...**) menu starts with one of two actions, and both ask for confirmation first:
 
 - **Reset**, on base models a connection still offers, puts the settings saved for that model back to their defaults. The model stays in the list.
 - **Delete**, on workspace models and unavailable base models, removes the model and its saved settings from the list.
 
-Filter the admin model list by status (Enabled, Disabled, Visible, Hidden, Public, Private, Selected, Pinned) and use the **Actions** menu to enable, disable, show or hide every model in the current view at once. Useful when external providers expose hundreds of models. Drag-to-reorder works in a filtered view too: the model you move lands next to the visible model you dropped it by, and every model the filter hides keeps its place.
+Filter the admin model list by status and use the **Actions** menu to enable, disable, show or hide every model in the current view at once. Useful when external providers expose hundreds of models. Drag-to-reorder works in a filtered view too. The model you move lands next to the visible model you dropped it by, and every model the filter hides keeps its place.
 
-The menu labels these **Enable All**, **Disable All**, **Show All** and **Hide All**. **Hide All** marks every model in the current view as hidden, workspace models included, which takes them out of the model selector for everyone, admins too. Its toast reads `All models are now hidden` even when the view held only some models. **Show All** in the same view undoes it in one step, but it also shows models that were hidden before, so check the **Hidden** view first if some were hidden on purpose. **Hide All** does not change the **Selected** or **Pinned** model settings, but hidden models are skipped when a new chat picks its model. If every model is hidden, a new chat opens with no model selected.
+**Hide All** hides every model in the current view, workspace models included, and hides them for everyone, admins too. The **Selected** and **Pinned** settings stay in place. Hidden models are skipped when a new chat picks its model, so if every model is hidden, a new chat opens with no model selected.
 
 Each row shows **Public**, **Shared** or **Private** next to the model name. **Public** means every user has read access. **Shared** means specific users or groups have access. **Private** means the model has no access grants. **Make Public** and **Make Private** in the row's ellipsis (**...**) menu switch this without opening the model. **Make Private** removes every access grant, group and user shares included, not only public access. **Make Public** on a base model that has no saved settings saves an entry for it. The **Private** filter lists shared models too.
 
@@ -367,17 +357,17 @@ Each row shows **Public**, **Shared** or **Private** next to the model name. **P
 
 ## Selected and Pinned Models (Admin)
 
-These are the two instance-wide settings that decide which model or models a user starts out with. They were previously called **default models**; the interface now calls them **Selected** and **Pinned** models. The configuration keys behind them are unchanged, so existing environment configuration keeps working.
+These two instance-wide settings decide which model or models a user starts out with.
 
 | Setting | Menu action | What it does | Config key |
 | :--- | :--- | :--- | :--- |
 | **Selected Model** | **Set as Selected Model** | Pre-selects this model in a new chat for users who have no model preference of their own and no [group default models](/features/authentication-access/rbac/groups#default-models-per-group) | [`DEFAULT_MODELS`](/reference/env-configuration#default_models) |
 | **Pinned Model** | **Set as Pinned Model** | Shows this model as a shortcut in the sidebar for users who have never pinned, unpinned or reordered a model themselves | [`DEFAULT_PINNED_MODELS`](/reference/env-configuration#default_pinned_models) |
 
-Both accept more than one model, so you can hand users a small starting set rather than a single model.
+Both accept more than one model, so you can hand users a small starting set.
 
 :::info Not the same as Model Defaults
-The **Model Defaults** panel at the top of the same page is a different feature: it sets baseline capabilities, parameters and prompt suggestions for all models. See [Global Model Defaults](#global-model-defaults-admin).
+The **Model Defaults** panel at the top of the same page is a different feature. It sets baseline capabilities, parameters and prompt suggestions for all models. See [Global Model Defaults](#global-model-defaults-admin).
 :::
 
 ### Setting a selected or pinned model
@@ -392,14 +382,14 @@ The **Model Defaults** panel at the top of the same page is a different feature:
 The change is saved immediately, no separate save step, and the row picks up a **Selected** or **Pinned** label next to the model name. Repeat on as many models as you want. To take one back out, open the same menu and choose **Remove Selected Model** or **Remove Pinned Model**.
 
 :::tip Faster toggling
-Hold **Shift** while the model list is open and every row exposes inline icon buttons for the same actions: the eye toggles visibility, the check toggles Selected, the pin toggles Pinned, the globe or lock toggles public access, and the pencil opens the model. A model that is already pinned shows a crossed-out pin, because clicking it removes the pin. Releasing Shift hides the icons again. While a button or link you reached with `Tab` has focus, holding Shift does not show the inline quick-action icons, so `Shift+Tab` moves back through the list as usual.
+Hold **Shift** while the model list is open to show inline quick-action icons on each row.
 
 ![Inline quick-action icons revealed by holding Shift](/images/features/models/model-quick-actions.png)
 :::
 
 ### Reviewing what is configured
 
-Open the view filter (the dropdown next to **Actions**, which starts on **Available**) and pick **Selected** or **Pinned** to list only the models currently configured as such. The same dropdown also filters by All, Available, Unavailable, Enabled, Disabled, Visible, Hidden, Public and Private, and by **Base Models** or **Workspace Models** to separate what your providers offer from the models built on top of them here. **Router Models** lists the [router models](/features/administration/router-models) an admin has set up.
+Open the view filter (the dropdown next to **Actions**, which starts on **Available**) and pick **Selected** or **Pinned** to list only the models configured as such. **Router Models** lists the [router models](/features/administration/router-models) an admin has set up.
 
 ![The view filter with the Selected and Pinned options](/images/features/models/model-view-filter.png)
 
@@ -417,27 +407,27 @@ For a new chat, Open WebUI takes the first of these that yields a model the user
 
 Steps 4 to 6 also pick the starting model in Notes and the Playground.
 
-Models that have been hidden or removed are dropped at every step, so a user whose last-used model disappeared lands on a working one instead of an empty selector.
+Models that have been hidden or removed are dropped at every step, so a user whose last-used model disappeared lands on a working model.
 
 Opening an existing chat follows the same rule. The chat's models that were removed, or that the user can no longer access, are dropped from the selector. If none are left, the chat falls back through steps 4 to 7: the user's own default model, then the group default models or the **Selected Models**, then the first available model. A model that was only hidden stays selected in that chat.
 
 **Pinned Models** work differently: a user who has never pinned, unpinned or reordered a model follows the instance's **Pinned Models** in the sidebar, so later changes to them keep reaching that user. The first time the user pins, unpins or reorders a model, the current list becomes the user's own and admin changes stop reaching them. An own list emptied by unpinning everything stays empty. Pins pointing at hidden or deleted models, or models the user cannot access, stay in the user's settings but are left out of the sidebar, so they come back if the model does.
 
-:::warning Selected is a starting point, not a restriction
-Setting a model as Selected does not stop anyone from switching to another model they have access to. To control what a user can reach, use per-model access control or **Hide**, described in [Curated-Interface Deployments](#curated-interface-deployments).
+:::warning Selected only sets the starting model
+Users can switch to any model they have access to, whatever is Selected. To control what a user can reach, use per-model access control or **Hide**, described in [Curated-Interface Deployments](#curated-interface-deployments).
 :::
 
 ---
 
 ## Model Switching in Chat
 
-Switch models mid-conversation without losing context. Select up to two models simultaneously to compare responses side-by-side, using the arrow buttons to navigate between them. The model picker is **searchable**, type in the **Search a model** box to filter a long list, and a custom model is only selectable when its **base model** is available.
+Switch models mid-conversation without losing context. Select up to two models simultaneously to compare responses side-by-side, using the arrow buttons to navigate between them. The model picker is **searchable**. Type in the **Search a model** box to filter a long list, and a custom model is only selectable when its **base model** is available.
 
-In the chat model picker, open **All** next to the search box and choose a model tag to show only models with that tag. The same menu offers **Local** and **External** when those connection types are available. You can apply one menu filter at a time and still use **Search a model** to narrow the results by name, ID, or tag. Select **Clear filters** (×) next to the active filter to return to **All**.
+In the chat model picker, open **All** next to the search box and choose a model tag to show only models with that tag. Select **Clear filters** to go back to **All**.
 
 ![The model selector, searchable and showing pinned models](/images/features/chat/model-selector.png)
 
-You can also switch without opening the picker. Send `/model` followed by a model id, for example `/model gpt-5.1`, and the chat moves to that model; send `/model` on its own and it tells you which model the chat is on. The id has to match exactly, the display name will not do, and an id you cannot reach reports `Model not found`. Picking **Model** from the `/` menu opens the picker with its search box focused instead. See [Chat Features](/features/chat-conversations/chat-features/) for the other built-in slash commands.
+You can also switch without opening the picker. Send `/model` followed by an exact model id, for example `/model gpt-5.1`, and the chat moves to that model. Send `/model` on its own to see which model the chat is on. An id you cannot reach reports `Model not found`. Picking **Model** from the `/` menu opens the picker with its search box focused instead. See [Chat Features](/features/chat-conversations/chat-features/) for the other built-in slash commands.
 
 A model change is saved with the chat right away, so the chat reopens on that model. Switching applies the new model's default tools, skills, filters, features and machine, and keeps anything you turned on or off yourself. Features and filters the new model cannot use are turned off. Sending a message to a model picked with `@` switches the chat to that model.
 
@@ -447,7 +437,7 @@ A model change is saved with the chat right away, so the chat reopens on that mo
 
 ### Team-specific agents
 
-Create a "Sales Assistant" with your CRM knowledge base, objection-handling prompts, and email drafting tools. Share it with the sales group. Engineering never sees it.
+Create a "Sales Assistant" with your CRM knowledge base, objection-handling prompts and email drafting tools. Share it with the sales group. Engineering never sees it.
 
 ### Onboarding new users
 
@@ -455,7 +445,7 @@ Build models with descriptive prompt suggestions ("Ask me about our company poli
 
 ### Enforcing organizational standards
 
-Set global defaults to disable code interpreter across all models, enforce a consistent temperature, or require function calling. Individual models can override when needed.
+Set global defaults to disable code interpreter across all models, enforce a consistent temperature or require function calling. Individual models can override when needed.
 
 ---
 
@@ -467,7 +457,7 @@ Before picking an approach, understand the one rule that governs all of this.
 
 ### The rule: a custom model always requires access to its base model
 
-Every model you create under **Workspace > Models** is a *workspace model*: it points at a base model and stores a reference to it, rather than being a standalone copy of that base. Creating one never produces a second, independent base model. It always sits on top of an existing base.
+Every model you create under **Workspace > Models** is a *workspace model*. It points at a base model and stores a reference to it, so it always sits on top of an existing base.
 
 When a user runs a workspace model, Open WebUI checks access to **both** the workspace model **and** its underlying base model. If the user cannot access the base model, the request fails with **"Model not found"**, even when the workspace model itself is shared publicly with them.
 
@@ -475,11 +465,7 @@ A base model counts as accessible to a non-admin only when it has a saved entry 
 
 This is by design. Without it, anyone could bypass a base model's access control by building a workspace model on a restricted base and sharing that wrapper publicly. A shared wrapper can never grant access that the base model withholds.
 
-:::warning
-If you previously relied on a workspace model to hand users a base model they could not otherwise see, that depended on an access-control gap that has since been patched. It no longer works, and it was never safe.
-:::
-
-The practical consequence: anyone who should use your curated model must also have access to its base model. You **hide** the base from those users, you do not restrict it away from them.
+Anyone who should use your curated model must also have access to its base model. Make the base model public and hide it, as described below.
 
 ### Recommended: a hidden public base model with a curated model on top
 
@@ -497,9 +483,9 @@ When you move to a newer LLM, update the base model selection on the curated wor
 
 ### If some users must also see the raw base model
 
-**Hide** is global: a hidden base model is hidden for everyone, so you cannot use it to show the raw model to power users while keeping it out of regular users' pickers. A workspace model cannot do this either, because it inherits base access as described above.
+**Hide** is global. A hidden base model is hidden for everyone, so you cannot use it to show the raw model to power users while keeping it out of regular users' pickers. A workspace model cannot do this either, because it inherits base access as described above.
 
-To give one group the raw model in their picker while everyone else gets only the curated model, the same upstream LLM has to appear as **two independent base models**, each with its own access control. That is a connection-level setup (for example, adding the model through a second connection), not something you can create from **Workspace > Models**. Restrict one base entry to your power users and make the curated one public. Because both are base models, neither inherits the other's access.
+To give one group the raw model in their picker while everyone else gets only the curated model, the same upstream LLM has to appear as **two independent base models**, each with its own access control. That is a connection-level setup, for example adding the model through a second connection. You cannot create it from **Workspace > Models**. Restrict one base entry to your power users and make the curated one public. Because both are base models, neither inherits the other's access.
 
 ---
 
@@ -507,7 +493,7 @@ To give one group the raw model in their picker while everyone else gets only th
 
 ### Preset, not fine-tune
 
-Model presets configure behavior through system prompts and tool bindings. They do not modify the underlying model weights. For deep behavioral changes, you need actual fine-tuning.
+Model presets configure behavior through system prompts, tool bindings and parameters. Deep behavioral changes need actual fine-tuning.
 
 ### Fallback requires configuration
 

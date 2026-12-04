@@ -24,13 +24,7 @@ Pull requests are opened against `dev` as well. One opened against `main` has to
 This guide covers setting up a local development environment with the frontend (SvelteKit) and backend (Python/FastAPI) running side by side. You will need two terminal sessions, one for each.
 
 :::tip Don't need a full dev environment?
-Run the `:dev` pre-release image instead. It is the same code, rebuilt nightly as changes land, with nothing for you to build:
-
-```bash
-docker run -d -p 3001:8080 --add-host=host.docker.internal:host-gateway -v open-webui-dev:/app/backend/data -e WEBUI_SECRET_KEY=your-secret-key --name open-webui-dev --restart always ghcr.io/open-webui/open-webui:dev
-```
-
-Testing it and reporting what you find is the lowest-effort way to help, and it is what makes releases good. See [Using the Dev Branch](/getting-started/quick-start#using-the-dev-branch) for the details, and note the separate volume.
+Run the `:dev` pre-release image instead, with nothing to build. See [Using the Dev Branch](/getting-started/quick-start#using-the-dev-branch) for the command and the separate volume.
 :::
 
 ---
@@ -44,7 +38,7 @@ Testing it and reporting what you find is the lowest-effort way to help, and it 
 | **Git** | Any recent version |
 
 :::info Python version compatibility
-Open WebUI supports **Python 3.11 and 3.12**. **3.13 is not supported yet**: a few of our dependencies still need to ship 3.13-compatible releases, and until they do, installs on 3.13 will fail or break at runtime.
+Open WebUI supports **Python 3.11 and 3.12**. **3.13 is not supported yet.** A few of our dependencies still need to ship 3.13-compatible releases, and until they do, installs on 3.13 will fail or break at runtime.
 
 - **For production**, use the [Docker image](/getting-started/quick-start) or the **latest Python 3.12**. The Docker image runs Python 3.12 on Debian 13.
 - **3.11 also works** for development and pip installs.
@@ -64,7 +58,7 @@ cd open-webui
 git checkout dev
 ```
 
-`git checkout dev` is the important line. Without it you are building the last release rather than the current code.
+`git checkout dev` is the important line. Skip it and you build the last release.
 
 ---
 
@@ -79,7 +73,7 @@ npm run build
 npm run dev
 ```
 
-`npm run build` compiles the frontend and catches build-time errors early. It runs Vite with a 12 GB Node.js heap limit. `npm run dev` then starts the dev server at [http://localhost:5173](http://localhost:5173). Until the backend is running it shows a "Backend Required" page; click **Check Again** once the backend is up.
+`npm run build` compiles the frontend and catches build-time errors early. `npm run dev` then starts the dev server at [http://localhost:5173](http://localhost:5173). Until the backend is running it shows a "Backend Required" page. Click **Check Again** once the backend is up.
 
 :::tip
 If `npm install` fails with compatibility warnings, run `npm install --force`.
@@ -114,7 +108,7 @@ pip install -r requirements.txt -U
 sh dev.sh
 ```
 
-`dev.sh` does not generate a secret key, so set `WEBUI_SECRET_KEY` to a long random value (exported in your shell or in the root `.env`) first; without it the backend exits at startup. The backend starts at [http://localhost:8080](http://localhost:8080). API docs are available at [http://localhost:8080/docs](http://localhost:8080/docs). The `/docs` page is served only when `ENV=dev`, the default when running from source; the Docker image sets `ENV=prod` and does not serve it.
+Set `WEBUI_SECRET_KEY` to a long random value first, exported in your shell or in the root `.env`. The backend exits at startup without it. The backend starts at [http://localhost:8080](http://localhost:8080). API docs are available at [http://localhost:8080/docs](http://localhost:8080/docs). The `/docs` page is served only when `ENV=dev`, the default when running from source. The Docker image sets `ENV=prod`, which turns that page off.
 
 Refresh the frontend at [http://localhost:5173](http://localhost:5173) and you should see the full application.
 
@@ -133,7 +127,7 @@ export CORS_ALLOW_ORIGIN="http://localhost:5173;http://localhost:8080;http://192
 
 3. Restart the backend and browse to `http://192.168.1.42:5173`
 
-`npm run dev` runs `vite dev --host`, so the dev server already listens on every interface and proxies `/api`, `/ollama`, `/openai`, `/oauth` and `/ws` to the backend. The CORS entry is still needed because Socket.IO checks the browser's `Origin` header against `CORS_ALLOW_ORIGIN`. If the backend runs on another machine, point the proxy at it with `WEBUI_BACKEND_URL=http://<host>:8080 npm run dev`.
+The CORS entry is still needed because Socket.IO checks the browser's `Origin` header against `CORS_ALLOW_ORIGIN`. If the backend runs on another machine, point the proxy at it with `WEBUI_BACKEND_URL=http://<host>:8080 npm run dev`.
 
 ---
 
@@ -162,11 +156,11 @@ lsof -i :5173
 Get-Process -Id (Get-NetTCPConnection -LocalPort 5173).OwningProcess
 ```
 
-Terminate the process, or start on another port: `PORT=9000 sh dev.sh` for the backend (then start the frontend with `WEBUI_BACKEND_URL=http://localhost:9000 npm run dev`), and `npm run dev:5050` for the frontend (add `http://localhost:5050` to `CORS_ALLOW_ORIGIN` in `backend/dev.sh` first).
+Terminate the process, or start on another port. For the backend, run `PORT=9000 sh dev.sh` (then start the frontend with `WEBUI_BACKEND_URL=http://localhost:9000 npm run dev`). For the frontend, run `npm run dev:5050` (add `http://localhost:5050` to `CORS_ALLOW_ORIGIN` in `backend/dev.sh` first).
 
 ### Icons not loading
 
-Static assets come from the Vite dev server, and API requests go through its proxy on the same origin, so `CORS_ALLOW_ORIGIN` does not affect them. Check the dev server's terminal and the browser's Network tab for the failing request instead.
+Static assets come from the Vite dev server, and API requests go through its proxy on the same origin. Check the dev server's terminal and the browser's Network tab for the failing request.
 
 ### Hot reload not working
 

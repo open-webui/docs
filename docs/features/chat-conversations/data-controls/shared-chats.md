@@ -30,7 +30,7 @@ The **Shared Chats** modal provides a unified interface for the chats you have s
     - :::warning
       Revoking access immediately invalidates the link. Anyone attempting to visit the URL is redirected to the home page, or to the login page when signed out. For a chat shared with [Allow replies](/features/chat-conversations/chat-features/chatshare#allowing-replies), the people you shared with also lose access to the chat itself. This action is permanent, though you can generate a *new* unique link by sharing the chat again from the main interface.
       :::
-- **Pagination**: The list loads 60 entries at a time and fetches the next batch automatically when you scroll to the bottom. An **Unshare All Shared Chats** button at the bottom revokes every link at once, after a confirmation.
+- **Pagination**: More entries load as you scroll to the bottom. An **Unshare All Shared Chats** button at the bottom revokes every link at once, after a confirmation.
 
 ## FAQ
 

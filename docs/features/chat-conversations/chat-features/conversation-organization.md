@@ -5,7 +5,7 @@ title: "Folders & Projects"
 
 # Folders & Projects
 
-Open WebUI provides powerful folder-based organization that turns simple chat containers into full-featured **project workspaces**. Folders allow you to not only group related conversations but also define specific contexts, system prompts, and knowledge bases that apply to all chats within them.
+Open WebUI provides powerful folder-based organization that turns simple chat containers into full-featured **project workspaces**. Folders group related conversations and define specific contexts, system prompts and knowledge bases that apply to all chats within them.
 
 ## Enabling Folders
 
@@ -42,9 +42,9 @@ Folders can be nested within other folders to create hierarchical organization:
 - **Create subfolder from menu**: Click the three-dot menu on any folder and select **"Create Folder"** to create a new subfolder directly inside it.
 - **Drag and drop**: Drag a folder onto another folder to make it a subfolder.
 - **Reorder**: Drag a folder just above or below another one to place it there, at that folder's level. This works while **Sort by** is **Manual**. The order is saved with your settings, so it is the same on every device, and folders you have not placed yet sort by name at the end. [Shared folders](#sharing-folders) sit among your own at the top level and can be reordered there too.
-- **Export**: the same three-dot menu on a folder also has **Export**, which downloads the folder's chats. It needs the [Allow Chat Export](/features/authentication-access/rbac/permissions#3-chat-permissions) permission. There is no move entry. Folders are re-parented by drag and drop only.
+- **Export**: the same three-dot menu on a folder also has **Export**, which downloads the folder's chats. It needs the [Allow Chat Export](/features/authentication-access/rbac/permissions#3-chat-permissions) permission. Folders are re-parented by drag and drop only.
 - Folders can be expanded or collapsed to show/hide their contents.
-- Subfolder names must be unique within the same parent folder. If a duplicate name is entered, a number is automatically appended (e.g., "Notes 1").
+- Subfolder names must be unique within the same parent folder. A duplicate name is refused, so pick another name.
 
 A chat in a child folder uses that folder's **System Prompt** and **Knowledge** settings. For example, if a parent folder has a handbook attached, attach the handbook to the child as well to make it available automatically in chats there.
 
@@ -59,12 +59,12 @@ To keep related folders together, choose **New section** in the same menu and ty
 A folder shows a count of the chats inside it that you have not read yet or that are waiting for you to approve a tool call, next to its name in the sidebar.
 
 - The count includes the folder's own chats and everything in its subfolders, so a collapsed parent still shows what is waiting below it.
-- A chat counts as unread when it has changed since you last opened it. Archived chats never count, and a chat whose reply is still being generated is not counted until the response has finished. A chat paused on a tool approval counts once, straight away.
-- Opening a chat clears it from the count immediately, in every window you have open: the server recalculates your folder counts on the spot and pushes them to your other sessions rather than waiting for the next reload.
-- Unread state is about your own reading. Shared folders carry no badge, and chats belonging to someone else never show as unread to you, however recently they were touched.
+- A chat counts as unread when it has changed since you last opened it. Only unarchived chats count. A chat whose reply is still being generated counts once the response has finished. A chat paused on a tool approval counts once, straight away.
+- Opening a chat clears it from the count immediately, in every window you have open.
+- Unread state tracks your own reading only.
 - A title generated automatically for a chat does not make it unread again.
 
-The folder's page marks the same state per chat: a dot for an unread conversation, a spinner for one whose answer is still streaming and a yellow dot for one waiting for approval. The page keeps itself current while you look at it, so a chat that starts or finishes generating updates in place, a chat that arrives in the folder is inserted without a full reload and the page reloads after a dropped connection is restored. Opening a chat from the page clears its dot immediately, without waiting for the chat to load. See [The Folder Page](#the-folder-page) for sorting, grouping and filtering by activity.
+The folder's page marks the same state per chat. A dot marks an unread conversation, a spinner marks one whose answer is still streaming and a yellow dot marks one waiting for approval. The page updates by itself while you look at it. Opening a chat from the page clears its dot immediately, without waiting for the chat to load. See [The Folder Page](#the-folder-page) for sorting, grouping and filtering by activity.
 
 #### Marking Read and Unread
 
@@ -85,11 +85,11 @@ A folder's three-dot menu also has **New Chat**, which opens the folder the same
 
 Each folder in the sidebar is a link to its own page, so a middle click or Ctrl/Cmd click opens the folder in a new tab.
 
-A folder keeps its own tabs for you, so opening it again brings back the chats, files and terminals you left open there. The new chat page lists your folders with work in progress under **Continue**, meaning a chat that is running or waiting for your approval, or tabs left open, so you can pick up where you left off. It shows up to three folders: those waiting for your approval first, then those with a chat running, then the most recently used.
+A folder keeps its own tabs for you, so opening it again brings back the chats, files and terminals you left open there. The new chat page lists your folders with work in progress under **Continue**, meaning a chat that is running or waiting for your approval, or tabs left open, so you can pick up where you left off. It shows up to three folders. It lists those waiting for your approval first, then those with a chat running, then the most recently used.
 
-Moving a chat into a folder requires **write access** to it. That means the folder is yours, or it is shared with you with write access, either directly or through a folder above it. Read-only access on a shared folder lets you open it and read the chats in it, but sending the first message of a new chat there is refused instead of quietly moving the chat into the folder.
+Moving a chat into a folder requires **write access** to it. That means the folder is yours, or it is shared with you with write access, either directly or through a folder above it. Read-only access on a shared folder lets you open it and read the chats in it, but sending the first message of a new chat there is refused.
 
-The check is the same in all three places a chat is given a folder: creating a chat through the API, moving an existing chat into a folder, and sending the first message of a chat started inside one. Naming a folder that does not exist is refused the same way as naming one you cannot write to.
+The check is the same in all three places a chat is given a folder. Those places are creating a chat through the API, moving an existing chat into a folder and sending the first message of a chat started inside one. Naming a folder that does not exist is refused the same way as naming one you cannot write to.
 
 ## The Folder Page
 
@@ -110,9 +110,9 @@ Open **Display options** (the sliders icon beside search and filter) to pick a *
 
 ### Searching and Filtering
 
-The search icon, or the `/` key, opens a search box that matches chat titles and message text. The filter icon, or the `f` key, opens a menu with **Status**, **Priority**, **Tags**, **Users**, **Activity** and **Updated** (**Today**, **Last 7 days** or **Last 30 days**). Status, priority, tags and users accept several values at once, and the tag list includes **Untagged** for chats without tags.
+The search icon, or the `/` key, opens a search box that matches chat titles and message text. The filter icon, or the `f` key, opens a menu of filters, such as **Status** and **Tags**. Status, priority, tags and users accept several values at once, and the tag list includes **Untagged** for chats without tags.
 
-Each chat in the list or on the board has the same three-dot menu as in the sidebar, with rename, move, clone, share, archive, delete and mark as unread. In a chat someone else started, the menu has only **Rename**. In a folder shared with you as read-only, chats you did not start have no menu.
+Each chat in the list or on the board has the same three-dot menu as in the sidebar, with the same actions. In a chat someone else started, the menu has only **Rename**. In a folder shared with you as read-only, only the chats you started have a menu.
 
 ### Statuses
 
@@ -126,7 +126,7 @@ A chat can also get a priority (**Urgent**, **High**, **Medium** or **Low**) fro
 
 ### Tags
 
-Tags label chats by topic and feed the grouping, board and filter options above. A chat's owner adds them, and in a shared folder so does anyone who can edit the folder, with the **Tag** button that appears on hover in the chat's row (or by clicking its existing tags), or, for your own chats, from the **Tags** submenu in the chat's top-bar menu. Both open the same picker: type to find a tag and tick it to add or remove it. To make a new one, choose **Create “name”**. The colored dot beside a ticked tag opens the color choices, and the color applies to that tag wherever it is used. Tags a folder editor adds, removes or recolors on someone else's chat belong to the chat owner, so they show up in the owner's own tag list. Anyone without edit access sees the tags without the picker.
+Tags label chats by topic and feed the grouping, board and filter options above. A chat's owner adds them, and in a shared folder so does anyone who can edit the folder, with the **Tag** button that appears on hover in the chat's row (or by clicking its existing tags), or, for your own chats, from the **Tags** submenu in the chat's top-bar menu. Both open the same picker. Type to find a tag and tick it to add or remove it. To make a new one, choose **Create “name”**. The colored dot beside a ticked tag opens the color choices, and the color applies to that tag wherever it is used. Anyone without edit access sees the tags without the picker.
 
 ### Notes
 
@@ -153,7 +153,7 @@ Folders can be configured as full project workspaces with their own AI behavior 
 2. Click the **three-dot menu** (⋯).
 3. Select **"Edit"** to open the folder settings modal.
 
-On desktop, resting the pointer on a folder's name in the sidebar shows a preview of the folder: its number of chats, its default model and how many knowledge items are attached, plus the owner's name for a folder shared with you. With write access, the preview also has an **Edit Folder** button that opens the same settings.
+On desktop, resting the pointer on a folder's name in the sidebar shows a preview of the folder. The preview lists its number of chats, its default model and how many knowledge items are attached, plus the owner's name for a folder shared with you. With write access, the preview also has an **Edit Folder** button that opens the same settings.
 
 ![The hover preview of the shared Product Launch folder: 5 chats, shared by Alex Chen, the Team Assistant default model, two knowledge items and an Edit Folder button](/images/features/chat/folder-hover-preview.webp)
 
@@ -208,7 +208,7 @@ Attach **knowledge bases, notes and files** in the folder's **Knowledge** field 
 
 **Whose access decides what is attached.** Attaching needs both your access and the **folder owner's**. Every chat in the folder then follows the owner's access.
 
-- Attaching a file, knowledge base or note to a folder requires both the person attaching it and the owner to be able to read it. So someone with write access to a shared folder cannot attach documents into it that its owner could not open themselves, including their own private ones, nor documents they cannot open themselves. The same check applies to a subfolder created inside a shared folder, which belongs to the parent's owner.
+- Attaching a file, knowledge base or note to a folder requires both the person attaching it and the owner to be able to read it. So someone with write access to a shared folder cannot attach a document the owner cannot open. The same check applies to a subfolder created inside a shared folder, which belongs to the parent's owner.
 - Every chat in the folder re-checks the attachments against the owner's current access before using them. If the owner loses access to a knowledge base after attaching it, it stops being used in the folder's chats.
 - Entries that are not a file, knowledge base or note, or that carry no ID, are ignored.
 
@@ -229,7 +229,7 @@ Sharing a folder needs the **Folders Sharing** permission, which is off by defau
 Each change applies as soon as you make it.
 
 
-Only the folder's owner or an admin can change who a folder is shared with and its sharing mode. People with write access do not get the **Access** button in the **Edit Folder** dialog.
+Only the folder's owner or an admin can change who a folder is shared with and its sharing mode. Only they see the **Access** button in the **Edit Folder** dialog.
 
 The **Add Access** picker lists only the people and groups the folder is not already shared with, so you cannot add the same person twice and the list shrinks as you go. To move someone between **Read** and **Write**, or to drop them entirely, use their row in the **Access List** instead.
 
@@ -243,11 +243,11 @@ Shared folders appear in the recipient's sidebar among their own folders, marked
 - **Chats in a shared folder can be attached as context.** Drag one from the sidebar into the message input of another chat and the model receives that conversation's messages, the same as for a chat you own. Read access on the folder, whether granted on it directly or inherited from a folder above it, is enough.
 - **Archiving a chat takes it out of the folder.** People who could see it only through the folder lose access.
 - **Only the owner or an admin can delete a shared root folder.** People with write access can add and edit chats and subfolders.
-- **Write access covers the folder page.** People with write access can set the status and priority of every chat in the folder and change the folder's statuses, and people with read access can see the statuses. See [The Folder Page](#the-folder-page).
 - **Automations can post into a shared folder.** Anyone with write access can create one there, and everyone who can write to the folder can pause it. See [Folders](/features/chat-conversations/chat-features/automations#folders) on the Automations page.
 - **Clone a chat to continue it yourself.** In a folder set to **Clone only**, or with **Read** access only, use **Clone Chat** or **Fork chat** to continue a chat in your own chats. See [Cloning or Forking a Shared Chat](/features/chat-conversations/chat-features/chatshare#cloning-or-forking-a-shared-chat).
 - **The folder's machine is not shared with it.** When some people you share with cannot use the folder's machine, the **Access** dialog says so. They see the folder's chats but not its files.
-- **Folders cannot be shared publicly**, by admins either. Sharing is always to specific users or groups.
+- **Write access covers the folder page.** People with write access can set the status and priority of every chat in the folder and change the folder's statuses, and people with read access can see the statuses. See [The Folder Page](#the-folder-page).
+- **Sharing is always to specific users or groups**, for admins too.
 
 ![A shared folder in the sidebar where each chat shows the pictures of the people who wrote in it. The Launch checklist chat shows three pictures followed by +2](/images/features/chat/shared-folder-chat-writers.webp)
 
@@ -280,7 +280,6 @@ In addition to folders, **tags** provide a flexible labeling system for conversa
 - **Adding Tags**: Apply keyword labels to conversations based on content or purpose.
 - **Searching by Tags**: Type `tag:<name>` in the search window to list your chats with that tag, or `tag:none` for chats without tags. See [Filtering results](/features/chat-conversations/chat-features/history-search#filtering-results).
 - **Flexible Organization**: Tags can be added or removed at any time and don't affect folder structure.
-- **Colors and folder views**: A tag can have a color, and a folder's page can group, filter and lay out its chats by tag. See [Tags](#tags) on the folder page.
 - **Automatic Tags**: A task model can tag your chats for you. Turn this off for yourself with **Chat Tags Auto-Generation** in **Settings > Preferences**. The switch shows only while the admin has **Tags Generation** on.
 
 :::tip **Tagging by Topic**

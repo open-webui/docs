@@ -59,7 +59,7 @@ Pair a skill with [Open Terminal](/features/open-terminal) or any tool server. T
 | **Per-chat toggle** | Switch skills on for one chat from the **+** menu, no model edit needed |
 | **Model binding** | Attach skills to models so new chats start with them selected |
 | **Lazy loading** | Skills you did not select are listed in a manifest and load on demand |
-| **Import/Export** | Import ZIP archives, `.skill` files, skill folders, JSON or single `.md` files, or load them from a URL; export as `.skill`, ZIP or JSON |
+| **Import/Export** | Import ZIP archives, `.skill` files, skill folders, JSON or single `.md` files, or load them from a URL. Export as `.skill`, ZIP or JSON |
 | **Community** | Find skills on openwebui.com and share your own |
 | **Access control** | Private by default, shareable with users or groups |
 | **Active/Inactive toggle** | Deactivate skills without deleting them |
@@ -117,9 +117,9 @@ Leave a field empty for the default, or set [`SKILL_CONTENT_MAX_CHARS`](/referen
 
 ### Skills from a machine
 
-A connected [Open Terminal](/features/open-terminal) machine can carry its own skills, kept in the workspace next to the files they describe. Open WebUI reads them from the server and offers them in the `$` picker beside your workspace skills, under ids of the form `terminal:<url-encoded name>`. They behave like any other skill: `$` mention injects the content, otherwise they sit in the same manifest and load through `view_skill`. What gets injected carries the skill's directory and the files it ships with, so the model knows where to read them from in the workspace. `read_skill_file` pages through a terminal skill's `SKILL.md` and `grep_skill_files` searches it; its other files stay on the machine, and the model opens them with the machine's own file tools. The skill editor, version history and `update_skill_files` work on workspace skills.
+A connected [Open Terminal](/features/open-terminal) machine can carry its own skills, kept in the workspace next to the files they describe. Open WebUI reads them from the server and offers them in the `$` picker beside your workspace skills, under ids of the form `terminal:<url-encoded name>`. They behave like any other skill: `$` mention injects the content, otherwise they sit in the same manifest and load through `view_skill`. What gets injected carries the skill's directory and the files it ships with, so the model knows where to read them from in the workspace. `read_skill_file` pages through a terminal skill's `SKILL.md` and `grep_skill_files` searches it. Its other files stay on the machine, and the model opens them with the machine's own file tools. The skill editor, version history and `update_skill_files` work on workspace skills.
 
-A machine an admin configured is called by the Open WebUI server, with the connection's auth, `Accept: application/json`, `X-User-Id`, `X-Session-Id` (the chat id) and, for orchestrated machines, the [`X-Terminal-*` headers](/features/open-terminal/terminals/orchestration/api-troubleshooting#headers-sent-to-the-terminals-server), the same identity headers as every other machine call, so a server that scopes skills per user or per chat has what it needs. Redirects are not followed. A machine a user added in the [Tether app](/ecosystem/tether#bring-your-own-models-and-tools) is called through Tether from the user's computer, so the machine behind it works with Open WebUI hosted elsewhere while Tether is connected.
+A machine an admin configures receives the user's identity from the Open WebUI server, so a server that scopes skills per user or per chat has what it needs. Redirects are not followed. A machine a user added in the [Tether app](/ecosystem/tether#bring-your-own-models-and-tools) is called through Tether from the user's computer, so the machine behind it works with Open WebUI hosted elsewhere while Tether is connected.
 
 ---
 
@@ -136,13 +136,13 @@ Navigate to **Workspace > Skills** and click **Create** in the Workspace header.
 
 The globe selector beside the name translates the **Name** and **Description** per language, so a skill reads in the user's own language wherever it is listed. See [Translations](/features/administration/translations).
 
-While you create a skill, YAML frontmatter typed or pasted into `SKILL.md` fills in an empty **Name** and **Description**: `name: code-review-guidelines` becomes the name "Code Review Guidelines". The frontmatter is parsed as real YAML, so quoted and multi-line values come through as written.
+While you create a skill, YAML frontmatter typed or pasted into `SKILL.md` fills in an empty **Name** and **Description**: `name: code-review-guidelines` becomes the name "Code Review Guidelines".
 
 Add a short note in **Describe this change** beside **Save** to label the version the save creates (see [Version History](#version-history)).
 
 ### Supporting files
 
-A skill is a small folder: `SKILL.md` at its root, plus any files the instructions refer to, such as scripts in `scripts/`, detailed docs in `references/`, reusable outputs in `templates/` and images or other assets in `assets/`. The file panel in the editor lists them as a tree. Its **...** menu offers **New File**, **New Folder**, **Upload** and **Upload Folder**. Entries can be renamed, deleted or dragged into another folder, and the open file has a **Download** button. A text file also has **Copy**, which copies its content, and, when you can edit the skill, **Compare revision**: it opens the file next to an empty **Proposed revision** pane. Paste a revised version there and click **Compare** to mark the changes, then step through them with the arrows. **Apply to draft** puts the right-hand pane into the file. Save the skill afterwards. Markdown files have a **Preview**, images and PDFs open in place and other binary files are offered for download.
+A skill is a small folder: `SKILL.md` at its root, plus any files the instructions refer to, such as scripts in `scripts/`, detailed docs in `references/`, reusable outputs in `templates/` and images or other assets in `assets/`. The file panel in the editor lists them as a tree and lets you add, upload, rename, move and delete files. To compare a text file with a revised version, open **Compare revision**, paste the new text into **Proposed revision**, click **Compare**, then **Apply to draft**. Save the skill afterwards. Markdown files have a **Preview**, images and PDFs open in place and other binary files are offered for download.
 
 | Limit | Value |
 | :--- | :--- |
@@ -160,11 +160,11 @@ The chevron menu beside **Create** has three import entries:
 - **Import from URL** (admins only) downloads skills from a link. See [Importing from a URL](#importing-from-a-url).
 - **Import folder** takes a skill folder from your computer, or a folder holding several skill folders, each with its own `SKILL.md`. Needs the **Skills Access** and **Import Skills** permissions.
 
-Every import opens a preview listing each skill with its name, ID and files. For each one, choose **Create**, **Create copy**, **Replace** or **Skip**. A skill whose ID or name already exists starts on **Skip**; give it a unique ID and name to create it as a copy. **Replace** appears for existing skills you can edit, and saves the import as a new version of that skill with its sharing unchanged. New skills and copies start private.
+Every import opens a preview listing each skill with its name, ID and files. For each one, choose **Create**, **Create copy**, **Replace** or **Skip**. A skill whose ID or name already exists starts on **Skip**. Give it a unique ID and name to create it as a copy. **Replace** appears for existing skills you can edit, and saves the import as a new version of that skill with its sharing unchanged. New skills and copies start private.
 
 ### Importing from Markdown
 
-Skills imported from a ZIP, a folder or a `.md` file take their name and description from the `SKILL.md` frontmatter, and the ID from the name; a JSON export carries its own:
+Skills imported from a ZIP, a folder or a `.md` file take their name and description from the `SKILL.md` frontmatter, and the ID from the name. A JSON export carries its own:
 
 ```yaml
 ---
@@ -188,9 +188,9 @@ description: Step-by-step instructions for thorough code reviews
 | A GitHub `SKILL.md`, `https://github.com/owner/repo/blob/<branch>/<folder>/SKILL.md` | The skill in that `SKILL.md`'s folder, with all its files |
 | A direct link to a `.zip`, `.skill`, `.json` or `.md` file | The skills in that file, read the same way as an upload |
 
-GitHub links are downloaded as a ZIP of the repository at that branch, tag or commit, so a skill arrives with its supporting files. A branch name containing `/` has to be URL-encoded (`%2F`), or use a commit link. A ZIP or `.skill` file downloaded from any link skips symbolic links and other special files outside the skill folders, so a repository with such links elsewhere still imports. A symbolic link or special file inside a skill folder refuses the import with `Archives cannot contain links or special files`. The skills found open in the same import preview as an upload, where you choose what to create.
+GitHub links are downloaded as a ZIP of the repository at that branch, tag or commit, so a skill arrives with its supporting files. A branch name containing `/` has to be URL-encoded (`%2F`), or use a commit link. A symbolic link or special file inside a skill folder refuses the import with `Archives cannot contain links or special files`. The skills found open in the same import preview as an upload, where you choose what to create.
 
-The link is checked against the same address rules as web fetching before the download starts and again at every redirect, so with [`ENABLE_LOCAL_WEB_FETCH`](/reference/env-configuration#enable_local_web_fetch) off a link that leads into your private network is refused. It follows up to 5 redirects, gives up after 60 seconds and stops at 200 MiB. A link that returns a web page is refused with a hint to use a raw file or a ZIP download link; on GitHub, the repository, folder and `SKILL.md` links above work as they are.
+The link is checked against the same address rules as web fetching before the download starts and again at every redirect, so with [`ENABLE_LOCAL_WEB_FETCH`](/reference/env-configuration#enable_local_web_fetch) off a link that leads into your private network is refused. It follows up to 5 redirects, gives up after 60 seconds and stops at 200 MiB. A link that returns a web page is refused with a hint to use a raw file or a ZIP download link. On GitHub, the repository, folder and `SKILL.md` links above work as they are.
 
 ### From a chat with `/skills:create`
 
@@ -233,7 +233,7 @@ This is the standard Open WebUI itself follows when it writes a skill through `/
 
 **Framing the tools.** Name tools in backticks, `run_command`, `write_file` and `view_skill` among them, and describe shell work as run through `run_command`. Prefer the read and search tools over raw shell utilities where one exists. Third-party CLIs are fine inside a procedure as long as it is clear the agent invokes them through `run_command`.
 
-**Quality bar.** Use commands, routes, paths, function names, config keys and error text exactly as they appear in the source; invented flags or APIs are the main way a skill goes wrong. Keep `SKILL.md` scannable, roughly 100 lines for a simple workflow and 200 for a complex one, and put the bulk elsewhere: larger scripts in `scripts/`, detailed docs in `references/`, reusable outputs in `templates/`, binary or visual assets in `assets/`. A skill that only points at other skills is worth nothing; write the one that does the work.
+**Quality bar.** Use commands, routes, paths, function names, config keys and error text exactly as they appear in the source. Invented flags or APIs are the main way a skill goes wrong. Keep `SKILL.md` scannable, roughly 100 lines for a simple workflow and 200 for a complex one, and put the bulk elsewhere: larger scripts in `scripts/`, detailed docs in `references/`, reusable outputs in `templates/`, binary or visual assets in `assets/`. A skill that only points at other skills is worth nothing. Write the one that does the work.
 
 ---
 
@@ -257,7 +257,7 @@ From the Skills workspace list, use the ellipsis menu (**...**) on a skill you c
 | **Edit** | Open the skill in the editor |
 | **Access** | Open the skill's access settings straight from the list. Changes save as you make them. Shown to non-admins only with the **Skills Sharing** permission |
 | **Clone** | Create a private copy of the current version, with all its files, and open it in the editor. The copy's name and ID get a short random suffix |
-| **Export .skill** | Download the skill with all its files as one `.skill` file, a ZIP holding the skill's folder. On import, the name and description come from the `SKILL.md` frontmatter and the ID from that name; tags stay behind. Use **Export JSON** to keep the ID, name, description and tags. Needs the **Skills Access** and **Export Skills** permissions |
+| **Export .skill** | Download the skill with all its files as one `.skill` file, a ZIP holding the skill's folder. On import, the name and description come from the `SKILL.md` frontmatter and the ID from that name. Tags stay behind. Use **Export JSON** to keep the ID, name, description and tags. Needs the **Skills Access** and **Export Skills** permissions |
 | **Export JSON** / **Export ZIP** | Download the skill with all its files. Needs the **Skills Access** and **Export Skills** permissions |
 | **Share** | Publish the skill with all its files on openwebui.com. Needs **Community Sharing** on and the **Export Skills** permission. See [Community skills](#community-skills) |
 | **Delete** | Permanently remove the skill and its whole version history (Shift+Click for quick deletion) |
@@ -278,7 +278,7 @@ With **Community Sharing** switched on (see [Open WebUI Community](/ecosystem/co
 
 ## Version History
 
-Every save that changes a skill's name, description, translations or files stores a complete snapshot of the skill as a new version. Switching a skill on or off and changing its access leave the history as it is. Skills that existed before the upgrade start with one version holding their current content.
+Every save that changes a skill's name, description, translations or files stores a complete snapshot of the skill as a new version. Switching a skill on or off and changing its access leave the history as it is.
 
 The version menu at the top of the editor's file panel lists **Current** and every earlier version, newest first and 20 per page, each with its author and the note from **Describe this change** (or a short version ID when there is none). Picking an earlier version opens it read-only with two actions:
 
@@ -300,11 +300,11 @@ Skills use the same [Access Control](/features/authentication-access/rbac) syste
 - **Read-only access**: Users with read access can view but not edit. The editor shows a "Read Only" badge.
 
 :::caution Attached skills still require user access
-Attaching a skill to a model does **not** bypass access control. When a user chats with the model, Open WebUI checks whether that user has read access to each attached skill. Skills the user can't access are silently excluded.
+Attached skills are subject to access control. When a user chats with the model, Open WebUI checks whether that user has read access to each attached skill. Skills the user can't access are silently excluded.
 
-**Example**: An admin creates a private skill and attaches it to a shared model. Regular users chatting with this model will not get the skill because they don't have read access.
+**Example**: An admin creates a private skill and attaches it to a shared model. Regular users chatting with this model get the skill only when they have read access to it.
 
-**Solution**: Make sure users who need the model's skills also have read access to each skill (via access grants, group permissions, or by making the skill public).
+**Solution**: Make sure users who need the model's skills also have read access to each skill (via access grants, group permissions or by making the skill public).
 :::
 
 ### Required permissions
@@ -321,29 +321,6 @@ See [Permissions](/features/authentication-access/rbac/permissions) for configur
 
 ---
 
-## Skills API
-
-The editor's file, version, import and export features are backed by these endpoints under `/api/v1/skills`. Reads need read access to the skill; changing the current version and deleting a version need write access.
-
-| Endpoint | What it does |
-| :--- | :--- |
-| `GET /id/{id}/files` | Lists the skill's files with path, size and encoding. `version_id` picks a historical version. |
-| `GET /id/{id}/files/content` | Downloads one file, given `path` and `version_id`. |
-| `GET /id/{id}/history` | Lists versions, newest first, 20 per `page`. |
-| `GET /id/{id}/history/{history_id}` | Returns one version with its file list. |
-| `GET /id/{id}/history/diff` | Lists what changed between `from_id` and `to_id`: metadata and added, deleted or modified files. `/history/diff/file` with a `path` returns the line diff of one text file. |
-| `POST /id/{id}/update/version` | Makes a stored version the current one. The body carries `version_id` and `expected_version_id`, the version you believe is current; when that no longer matches, the call returns `409`. |
-| `DELETE /id/{id}/history/{history_id}` | Deletes a version other than the current one and links its child versions to its parent. |
-| `POST /id/{id}/clone` | Copies the skill under a new `id` and `name`, optionally from a given `version_id`. The copy is private. |
-| `GET /export` | Exports skills as `format=json`, `format=zip` or `format=skill`. Repeat `ids` to pick skills; `format=skill` takes exactly one. With exactly one id, `version_id` exports a historical version. |
-| `POST /load/url` | Admins only. Downloads the skills behind `{"url": "..."}` (see [Importing from a URL](#importing-from-a-url)) and returns them as skill packages, without saving anything. |
-| `POST /import/preview` | Reads uploaded ZIP, `.skill`, JSON or Markdown files (up to 200 MiB in total) and lists the skills found, flagging IDs and names that already exist. |
-| `POST /import` | Imports the same uploads with a `decisions` list, one entry per skill: `action` (`create`, `copy`, `replace` or `skip`), an optional `id` and `name`, plus `expected_version_id` for `replace`. |
-
-`POST /create` and `POST /id/{id}/update` take the skill's files as `files`, and an optional `commit_message` that labels the new version. An update can send `operations` (`put`, `move`, `delete`) to change single files. An update that sends `files` or `operations` needs `expected_version_id` and returns `409` when someone saved the skill in the meantime.
-
----
-
 ## Use Cases
 
 ### Code review standards
@@ -352,7 +329,7 @@ Write your team's review checklist as a skill: naming conventions, error handlin
 
 ### Writing style guide
 
-Document tone, formatting rules, and terminology in a skill. Attach it to content-writing models. Every draft follows your brand voice.
+Document tone, formatting rules and terminology in a skill. Attach it to content-writing models. Every draft follows your brand voice.
 
 ### Troubleshooting playbooks
 

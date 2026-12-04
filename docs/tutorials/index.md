@@ -5,9 +5,9 @@ title: "Tutorials"
 
 # Tutorials
 
-**Step-by-step guides for real-world scenarios, contributed by the Open WebUI community.**
+**Step-by-step guides for real-world scenarios, written by contributors.**
 
-These tutorials walk through specific tasks: connecting identity providers, integrating developer tools, managing deployments, and more. Each guide covers a practical scenario you can follow from start to finish.
+These tutorials walk through specific tasks such as connecting identity providers, integrating developer tools, managing deployments and more. Each guide covers a practical scenario you can follow from start to finish.
 
 :::tip Where should I start?
 If you're looking for **initial setup**, see [Getting Started](/getting-started). For **feature documentation**, see [Features](/features). Tutorials are for when you already have Open WebUI running and want to **do more with it**.
@@ -17,7 +17,7 @@ If you're looking for **initial setup**, see [Getting Started](/getting-started)
 
 ## Authentication & SSO
 
-Configure single sign-on, LDAP, and identity federation.
+Configure single sign-on, LDAP and identity federation.
 
 | Tutorial | What you'll achieve | Details |
 |----------|-------------------|---------|
@@ -33,7 +33,7 @@ Configure single sign-on, LDAP, and identity federation.
 
 ## Integrations
 
-Connect Open WebUI to LLM providers, monitoring platforms, developer tools, and external services.
+Connect Open WebUI to LLM providers, monitoring platforms, developer tools and external services.
 
 | Tutorial | What you'll achieve | Details |
 |----------|-------------------|---------|
@@ -57,7 +57,7 @@ Connect Open WebUI to LLM providers, monitoring platforms, developer tools, and 
 
 ## Maintenance
 
-Keep your deployment healthy: backups, storage, offline mode, and database management.
+Keep your deployment healthy with backups, storage, offline mode and database management.
 
 | Tutorial | What you'll achieve | Details |
 |----------|-------------------|---------|
@@ -74,5 +74,5 @@ Keep your deployment healthy: backups, storage, offline mode, and database manag
 
 | Page | Description |
 |------|------------|
-| [Contributing to Docs](/tutorials/contributing-tutorial) | Set up a fork, draft a tutorial, and submit a PR to the docs repo |
-| [Community Guides & Videos →](/tutorials/community) | Deployment tutorials, reviews, and walkthroughs from the community |
+| [Contributing to Docs](/tutorials/contributing-tutorial) | Set up a fork, draft a tutorial and submit a PR to the docs repo |
+| [Community Guides & Videos →](/tutorials/community) | Deployment tutorials, reviews and walkthroughs from the community |

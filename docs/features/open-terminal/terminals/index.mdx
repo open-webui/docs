@@ -15,9 +15,7 @@ import Kubernetes from './tab-deployment/Kubernetes.md';
 
 [View on GitHub →](https://github.com/open-webui/terminals)
 
-Open Terminal gives an Open WebUI chat a real workspace to act in. Terminals manages those workspaces for many people, so everyone gets the right one without hand-wiring containers. Open WebUI is where you create, share and use terminals. Terminals starts, reuses and cleans up the instances behind them.
-
-Terminals can give every person, chat or model its own workspace, so files and processes never mix. It also offers ready-made environments: set an image, resources, a start directory and a setup script once, then share the terminal with a group. Idle instances are cleaned up after the idle timeout you set. It is for admins who run Open WebUI for a team. Use it when one shared Open Terminal is not enough because people need separate files, tools and limits.
+Terminals can give every person, chat or model its own workspace, so files and processes never mix. It also offers ready-made environments. Set an image, resources, a start directory and a setup script once, then share the terminal with a group. Use it when one shared Open Terminal is not enough because people need separate files, tools and limits.
 
 :::tip Quick navigation
 - **Need to operate per-user terminal environments?** → [Orchestration](/features/open-terminal/terminals/orchestration)
@@ -51,7 +49,7 @@ The orchestrator sits between Open WebUI and the Open Terminal instances:
 3. The orchestrator reads the selected [terminal](/features/open-terminal/terminals/orchestration/creating-terminals): image, resources, storage, env vars, start directory, setup script and instance scope.
 4. The orchestrator provisions or reuses the matching Open Terminal instance: one per user, chat or model, or a single one for everyone, depending on the terminal's instance scope.
 5. All traffic goes through the orchestrator.
-6. Idle instances are cleaned up after the idle timeout you set. Files in the home folder are kept: Docker keeps them in the data folder, Kubernetes keeps them on a persistent volume when storage is enabled.
+6. Idle instances are cleaned up after the idle timeout you set. Files in the home folder are kept. Docker keeps them in the data folder, and Kubernetes keeps them on a persistent volume when storage is enabled.
 
 The orchestrator exposes the same OpenAPI-based tool interface as Open Terminal, so the AI can work with files, run code, execute commands, start servers and inspect results, all inside the instance the terminal's scope selects.
 
@@ -93,7 +91,7 @@ The orchestrator serves a built-in minimal admin UI at `/` with **Templates** (c
 
 ## Authentication
 
-Open WebUI and the orchestrator share one API key. Set `TERMINALS_API_KEY` on the orchestrator, and on the connection in Open WebUI set **Auth** to **Bearer** with the same value as **API Key**. Open WebUI checks who may use a terminal. Terminal requests carry the verified user ID, and the orchestrator accepts requests that carry the key. Keep the key secret: it also opens the built-in admin UI and the templates API.
+Open WebUI and the orchestrator share one API key. Set `TERMINALS_API_KEY` on the orchestrator, and on the connection in Open WebUI set **Auth** to **Bearer** with the same value as **API Key**. Open WebUI checks who may use a terminal. Terminal requests carry the verified user ID, and the orchestrator accepts requests that carry the key. Keep the key secret. It also opens the built-in admin UI and the templates API.
 
 If `TERMINALS_API_KEY` is unset, `terminals serve` generates a key and prints it. The generated key changes on every restart, so set a fixed value for any real deployment.
 

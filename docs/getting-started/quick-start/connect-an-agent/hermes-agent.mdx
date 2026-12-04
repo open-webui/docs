@@ -12,20 +12,20 @@ Use Hermes through **Open Terminal** when you want it to work in the project fol
 ## Run Hermes through Open Terminal
 
 1. Install Hermes as the user running your terminal. In that environment, run `hermes model` to configure the model provider, then start `hermes` and send a test prompt. [Hermes Agent quickstart](https://hermes-agent.nousresearch.com/docs/getting-started/quickstart)
-2. Connect the workspace using the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal). In a new saved chat, select the **Terminal** and use **Choose working directory** to select your project.
+2. Connect the workspace using the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal). In a new saved chat, select the machine and use **Choose working directory** to select your project.
 3. Pick a model beginning with `hermes/`. Open Terminal starts `hermes acp` for you. Ask it to read a file from the project and compare its reply with the file in **Files**.
 
 ## Connect the Hermes gateway
 
 **Use Open WebUI as the chat frontend for Nous Research's autonomous AI agent.**
 
-[Hermes Agent](https://github.com/NousResearch/hermes-agent) by **Nous Research** is an autonomous AI agent with built-in tools: terminal access, file operations, web search, memory, and extensible skills. It exposes an **OpenAI-compatible API server**, so connecting it to Open WebUI takes just a few minutes.
+[Hermes Agent](https://github.com/NousResearch/hermes-agent) by **Nous Research** is an autonomous AI agent with built-in tools: terminal access, file operations, web search, memory and extensible skills. It exposes an **OpenAI-compatible API server**, so connecting it to Open WebUI takes just a few minutes.
 
-When you send a message through Open WebUI, Hermes Agent receives it, decides which tools to use (if any), executes them, and streams the final response back. You'll see inline progress indicators in real time (e.g., `ls -la`, `searching...`).
+When you send a message through Open WebUI, Hermes Agent receives it, decides which tools to use (if any), executes them and streams the final response back. You'll see inline progress indicators in real time (e.g., `ls -la`, `searching...`).
 
 :::info What You'll Need
 - **Hermes Agent** installed on your machine ([quickstart guide](https://hermes-agent.nousresearch.com/docs/getting-started/quickstart))
-- **Open WebUI** running (via Docker, pip, or desktop app)
+- **Open WebUI** running (via Docker, pip or desktop app)
 - **~10 minutes** to complete this setup
 :::
 
@@ -109,7 +109,7 @@ http://host.docker.internal:8642/v1
 
 The `hermes-agent` model should now appear in the model dropdown. Select it and start chatting. Your agent has full access to its toolset (terminal, file ops, web search, memory, skills) right through Open WebUI's interface.
 
-Streaming is enabled by default. You'll see brief inline indicators as tools execute before the agent's final response appears.
+Streaming is enabled by default.
 
 ---
 
@@ -143,7 +143,7 @@ docker compose up -d
 Then open [http://localhost:3000](http://localhost:3000) and create your admin account.
 
 :::note
-Environment variables only take effect on Open WebUI's **first launch**. After that, connection settings are stored in its internal database. To change them later, use the Admin UI or delete the Docker volume and start fresh.
+[`ConfigVar`](/reference/env-configuration#important-note-on-configvar-environment-variables) environment variables only take effect on Open WebUI's **first launch**. After that, connection settings are stored in its internal database. To change them later, use the Admin UI or delete the Docker volume and start fresh.
 :::
 
 ---
@@ -152,7 +152,7 @@ Environment variables only take effect on Open WebUI's **first launch**. After t
 
 ### No models appear in the dropdown
 
-- Verify the URL includes `/v1`: `http://localhost:8642/v1` (not just `:8642`)
+- Verify the URL ends in `/v1`, for example `http://localhost:8642/v1`
 - Check the gateway is running: `curl http://localhost:8642/health` → `{"status": "ok"}`
 - Check model listing: `curl http://localhost:8642/v1/models` → should list `hermes-agent`
 
@@ -187,6 +187,6 @@ docker run -e OPENAI_API_BASE_URL=http://172.17.0.1:8642/v1 ...
 
 ## Learn More
 
-- [Hermes Agent Documentation](https://hermes-agent.nousresearch.com/docs/) - Full docs, skills, and integrations
+- [Hermes Agent Documentation](https://hermes-agent.nousresearch.com/docs/) - Full docs, skills and integrations
 - [Nous Research Discord](https://discord.gg/NousResearch) - Community support
 - [GitHub](https://github.com/NousResearch/hermes-agent) - Source code and issues

@@ -11,10 +11,10 @@ Welcome to the Open WebUI 0.5 migration guide! If you're working on existing pro
 
 ## What Has Changed and Why?
 
-With Open WebUI 0.5, we’ve overhauled the architecture to make the project **simpler, more unified, and scalable**. Here's the big picture:
+With Open WebUI 0.5, we’ve overhauled the architecture to make the project **simpler, more unified and scalable**. Here's the big picture:
 
 - **Old Architecture:** Previously, Open WebUI was built on a **sub-app architecture** where each app (e.g., `ollama`, `openai`) was a separate FastAPI application. This caused fragmentation and extra complexity when managing apps.
-- **New Architecture:** With version 0.5, we have transitioned to a **single FastAPI app** with multiple **routers**. This means better organization, centralized flow, and reduced redundancy.
+- **New Architecture:** With version 0.5, we have transitioned to a **single FastAPI app** with multiple **routers**. This means better organization, centralized flow and reduced redundancy.
 
 ### Key Changes:
 Here’s an overview of what changed:
@@ -26,7 +26,7 @@ Here’s an overview of what changed:
    - The old `open_webui.apps.webui` has been transformed into `open_webui.main`, making it the central entry point for the project.
 
 3. **Unified API Endpoint**
-   - Open WebUI 0.5 introduces a **unified function**, `chat_completion`, in `open_webui.main`, replacing separate functions for models like `ollama` and `openai`. This offers a consistent and streamlined API experience. However, the **direct successor** of these individual functions is `generate_chat_completion` from `open_webui.utils.chat`. If you prefer a lightweight POST request without handling additional parsing (e.g., files, tools, or misc), this utility function is likely what you want.
+   - Open WebUI 0.5 introduces a **unified function**, `chat_completion`, in `open_webui.main`, replacing separate functions for models like `ollama` and `openai`. This offers a consistent and streamlined API experience. However, the **direct successor** of these individual functions is `generate_chat_completion` from `open_webui.utils.chat`. If you prefer a lightweight POST request without handling additional parsing (e.g., files, tools or misc), this utility function is likely what you want.
 
 #### Example:
 ```python
@@ -139,7 +139,7 @@ Depending on your use case, you can choose between:
 
 1. **`open_webui.main.chat_completion`:**
     - Simulates making a POST request to `/api/chat/completions`.
-    - Processes files, tools, and other miscellaneous tasks.
+    - Processes files, tools and other miscellaneous tasks.
     - Best when you want the complete API flow handled automatically.
 
 2. **`open_webui.utils.chat.generate_chat_completion`:**
@@ -247,7 +247,7 @@ Here’s a quick cheat sheet to remember:
 
 ## Hooray! You're Ready!
 
-That's it! You've successfully migrated from **Open WebUI 0.4 to 0.5**. By refactoring your imports, using the unified endpoint, and updating function signatures, you'll be fully equipped to leverage the latest features and improvements in version 0.5.
+That's it! You've successfully migrated from **Open WebUI 0.4 to 0.5**. By refactoring your imports, using the unified endpoint and updating function signatures, you'll be fully equipped to leverage the latest features and improvements in version 0.5.
 
 ---
 

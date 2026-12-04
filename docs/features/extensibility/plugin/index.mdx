@@ -23,9 +23,9 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 1. **Only install from trusted sources.** Never import Tools or Functions from unknown or untrusted sources. Malicious code can compromise your entire system.
 
-2. **Featured does not mean vetted.** A plugin being highlighted, featured, popular, or listed on the [Open WebUI Community site](https://openwebui.com/) is **not** an endorsement and does **not** mean its code was reviewed for security or quality. Listings are community-submitted and unaudited. See [Community Plugins](/features/extensibility/community).
+2. **Featured does not mean vetted.** A plugin's code is unreviewed for security and quality, even when it is highlighted, featured, popular or listed on the [Open WebUI Community site](https://openwebui.com/). Listings are published by their authors and unaudited. See [Community Plugins](/features/extensibility/community).
 
-3. **Review code before importing.** Before installing any community Tool or Function, review its source code. If you don't understand what it does, don't install it.
+3. **Review code before importing.** Before installing any Tool or Function, review its source code. If you don't understand what it does, don't install it.
 
 4. **Protect your data directory.** The `data` directory (mounted at `/app/backend/data` in Docker) contains your database, configurations, and cached Tools/Functions. If an attacker gains write access to this directory, they can inject malicious code that will execute on your server.
 
@@ -42,15 +42,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 - **Tools** extend the abilities of LLMs, allowing them to collect real-world, real-time data like weather, stock prices, etc.
 - **Functions** extend the capabilities of the Open WebUI itself, enabling you to add new AI model support (like Vertex AI) or improve usability (like creating custom buttons or filters).
 
-Getting started with Tools and Functions is easy because everything’s already built into the core system! You just **click a button** and **import these features directly from the community**, so there’s no coding or deep technical work required.
-
-:::tip The plugin system is more capable than these docs can show
-The pages that follow document the full plugin API surface: class shapes, lifecycle methods, arguments, event types, return contracts and every hook into the pipeline. The reference is complete.
-
-What these docs cannot cover is the range of things people actually build with it. Community plugins have been used for live-streaming HTML dashboards, per-user cost enforcement, context managers that summarize and replace older turns, bidirectional interactive UIs, in-chat MCP apps, forensic watermarking and much more.
-
-If you are considering a feature request and thinking "this needs a core change," first ask whether it can be done as a plugin. The plugin system has access to the full request/response lifecycle, persistent state, user metadata, the event emitter and the admin-configurable valves system. In practice, most features that feel like they need core changes (custom authentication logic, per-user rate limiting, response post-processing, provider-specific routing, cost tracking, context management strategies) can be implemented entirely as a plugin without touching the core codebase. Filing a plugin on the community site also means other users benefit immediately, without waiting for a release cycle.
-:::
+Getting started with Tools and Functions is easy because everything’s already built into the core system! You just **click a button** and **import published features directly from openwebui.com**, so there’s no coding or deep technical work required.
 
 ## What are "Tools" and "Functions"?
 
@@ -81,7 +73,7 @@ While **tools** are used by the AI during a conversation, **functions** help ext
 #### Let's break that down:
 
 - **Functions** give you the ability to tweak or add **features** inside **Open WebUI** itself.
-- You’re not giving new abilities to the LLM, but instead, you’re extending the **interface, behavior, or logic** of the platform itself!
+- Functions extend the **interface, behavior, or logic** of the platform itself.
 
 For instance, maybe you want to:
 
@@ -93,21 +85,6 @@ Without functions, these would all be out of reach. But with this framework in O
 
 ### Where to Find and Manage Functions
 
-Functions are not located in the same place as Tools.
-
 - **Tools** are about model access and live in your **Workspace tabs** (where you add models, prompts, and knowledge bases). They can be added by users if granted permissions.
 - **Functions** are about **platform customization** and are found in the **Admin Panel**.
   They are configured and managed only by admins who want to extend the platform interface or behavior for all users.
-
-### Summary of Differences:
-
-- **Tools** are things that allow LLMs to **do more things** outside their default abilities (such as retrieving live info or performing custom tasks based on external data).
-- **Functions** help the WebUI itself **do more things**, like adding new AI models or creating smarter ways to filter data.
-
-Both are designed to be **pluggable**, meaning you can easily import them into your system with just one click from the community! You won’t have to spend hours coding or tinkering with them.
-
-## Want to Try?
-
-Jump into Open WebUI, head over to the community section, and try importing a tool like **weather updates** or maybe adding a new feature to the toolbar with a function. Exploring these tools will show you how powerful and flexible Open WebUI can be!
-
-There's always more to learn, so stay curious and keep experimenting!

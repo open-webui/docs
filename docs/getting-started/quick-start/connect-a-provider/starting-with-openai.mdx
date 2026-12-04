@@ -6,17 +6,9 @@ title: "OpenAI"
 
 ## Overview
 
-Open WebUI makes it easy to connect to **OpenAI** and **Azure OpenAI**. This guide will walk you through adding your API key, setting the correct endpoint, and selecting models, so you can start chatting right away.
+Open WebUI makes it easy to connect to **OpenAI** and **Azure OpenAI**. This guide will walk you through adding your API key, setting the correct endpoint and selecting models, so you can start chatting right away.
 
-For other providers that offer an OpenAI-compatible API (Mistral, Groq, DeepSeek, and many more), see the **[OpenAI-Compatible Providers](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)** guide. For Anthropic's Claude models, see the dedicated **[Anthropic (Claude)](/getting-started/quick-start/connect-a-provider/starting-with-anthropic)** guide.
-
----
-
-## Important: Protocols, Not Providers
-
-Open WebUI is a **protocol-centric** platform. While we provide first-class support for OpenAI models, we do so mainly through the **OpenAI Chat Completions API protocol**.
-
-We focus on universal standards shared across dozens of providers, with support for emerging standards like **[Open Responses](https://www.openresponses.org/)**. For a detailed explanation, see our **[FAQ on protocol support](/faq#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api)**.
+For other providers that offer an OpenAI-compatible API (Mistral, Groq, DeepSeek and many more), see the **[OpenAI-Compatible Providers](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)** guide. For Anthropic's Claude models, see the dedicated **[Anthropic (Claude)](/getting-started/quick-start/connect-a-provider/starting-with-anthropic)** guide.
 
 ---
 
@@ -53,7 +45,7 @@ Once Open WebUI is running:
   2.  **URL**: Your Azure Endpoint (e.g., `https://my-resource.openai.azure.com`).
   3.  **API Version**: e.g., `2024-02-15-preview`.
   4.  **API Key**: Your Azure API Key.
-  5.  **Model IDs (Deployments)**: You **must** add your specific Deployment Names here (e.g., `my-gpt4-deployment`).
+  5.  **Model IDs**: You **must** add your specific deployment names here (e.g., `my-gpt4-deployment`).
 
   </TabItem>
 </Tabs>
@@ -61,12 +53,12 @@ Once Open WebUI is running:
 ### Advanced Configuration
 
 *   **Model IDs** (under **Advanced**):
-    *   *Default (Empty)*: Auto-detects all available models from the provider.
+    *   *Default (Empty)*: Auto-detects the models the provider lists. For `api.openai.com`, models such as DALL-E, TTS, Whisper, embedding, babbage and davinci are left out.
     *   *Set*: Replaces the fetched list. Open WebUI stops calling the provider's `/models` for that connection and lists exactly the IDs you typed, so provider-reported names, sizes and loaded states are gone. Use it to hide older or expensive models, or to name models a provider does not list.
-    *   *One entry per ID*: Leading and trailing spaces are stripped from what you type, and an ID that is already on the list is refused with **Model ID is already added**. Reopening a connection whose stored list contains duplicates collapses them to one entry each, and saving writes the cleaned list back.
+    *   *One entry per ID*: Leading and trailing spaces are stripped from what you type, and an ID that is already on the list is refused with **Model ID is already added**.
 
 *   **Prefix ID**:
-    *   If you connect multiple providers that have models with the same name (e.g., two providers both offering `qwen3.6`), add a prefix here (e.g., `groq`) to distinguish them. Open WebUI joins the prefix and the model ID with a dot, so the model appears as `groq.qwen3.6`, and strips the prefix again before the request goes upstream. A prefix typed as `groq/` produces `groq/.qwen3.6`. Without a prefix, Open WebUI keeps one model per ID: when two connections return the same ID, it lists only the copy from the connection higher in the list and drops the other without a warning.
+    *   If you connect multiple providers that have models with the same name (e.g., two providers both offering `qwen3.6`), add a prefix here (e.g., `groq`) to distinguish them. Open WebUI joins the prefix and the model ID with a dot, so the model appears as `groq.qwen3.6`, and strips the prefix again before the request goes upstream. Without a prefix, Open WebUI keeps one model per ID. When two connections return the same ID, it lists only the copy from the connection higher in the list and drops the other.
 
 *   **Provider**:
     *   Tells Open WebUI what kind of server is behind the URL, which switches on extras such as Azure routing, local model management or Anthropic passthrough. Leave it at **Default** for OpenAI. See [The Provider Setting](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#the-provider-setting).
@@ -102,7 +94,7 @@ Here's what model selection looks like:
 
 ![OpenAI Model Selector](/images/getting-started/quick-start/selector-openai.png)
 
-Simply choose GPT-5.6 Sol, GPT-5.6 Terra, or any compatible model offered by your provider.
+Simply choose GPT-5.6 Sol, GPT-5.6 Terra or any compatible model offered by your provider.
 
 ---
 
@@ -110,7 +102,7 @@ Simply choose GPT-5.6 Sol, GPT-5.6 Terra, or any compatible model offered by you
 
 That's it! Your OpenAI API connection is ready to use.
 
-If you want to connect other providers, see the **[Anthropic (Claude)](/getting-started/quick-start/connect-a-provider/starting-with-anthropic)** guide or the **[OpenAI-Compatible Providers](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)** guide for Mistral, Groq, DeepSeek, and more.
+If you want to connect other providers, see the **[Anthropic (Claude)](/getting-started/quick-start/connect-a-provider/starting-with-anthropic)** guide or the **[OpenAI-Compatible Providers](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)** guide for Mistral, Groq, DeepSeek and more.
 
 If you run into issues or need additional support, visit our [help section](/troubleshooting).
 

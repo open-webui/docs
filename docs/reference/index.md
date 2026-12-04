@@ -17,17 +17,17 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
   style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
 />
 
-**The technical details behind every knob, endpoint, and configuration option.**
+**The technical details behind every knob, endpoint and configuration option.**
 
-Open WebUI is highly configurable. This section is the canonical source of truth for environment variables, API endpoints, network architecture, reverse proxy setups, and production monitoring. Whether you're tuning a single setting or architecting a multi-node deployment, start here.
+Open WebUI is highly configurable. This section is the canonical source of truth for environment variables, API endpoints, network architecture, reverse proxy setups and production monitoring. Whether you're tuning a single setting or architecting a multi-node deployment, start here.
 
 ---
 
 ## Environment Variable Configuration
 
-**Every flag, path, and secret Open WebUI reads at startup, in one place.**
+**Every flag, path and secret Open WebUI reads at startup, in one place.**
 
-Over 200 environment variables control authentication, model routing, storage, logging, and more. Understand `ConfigVar` behavior, troubleshoot ignored settings, and find the exact variable you need.
+Over 200 environment variables control authentication, model routing, storage, logging and more. Understand `ConfigVar` behavior, troubleshoot ignored settings and find the exact variable you need.
 
 | | |
 | :--- | :--- |
@@ -43,9 +43,9 @@ Over 200 environment variables control authentication, model routing, storage, l
 
 ## API Endpoints
 
-**OpenAI-compatible and Anthropic-compatible APIs, plus RAG, file management, and Ollama proxy routes.**
+**OpenAI-compatible and Anthropic-compatible APIs, plus RAG, file management and Ollama proxy routes.**
 
-Open WebUI exposes a full REST API authenticated via Bearer tokens or JWTs. Use the same endpoints the web UI uses to build automations, chatbots, and custom integrations.
+Open WebUI exposes a full REST API authenticated via Bearer tokens or JWTs. Use the same endpoints the web UI uses to build automations, chatbots and custom integrations.
 
 | | |
 | :--- | :--- |
@@ -53,7 +53,7 @@ Open WebUI exposes a full REST API authenticated via Bearer tokens or JWTs. Use 
 | **Anthropic messages** | `POST /api/v1/messages`, works with the Anthropic SDK and Claude Code |
 | **Ollama proxy** | `/ollama/api/*`, passthrough to native Ollama endpoints |
 | **File & knowledge** | Upload files, build knowledge bases, query via RAG |
-| **Filters (inlet/stream/outlet)** | Inlet, stream, and outlet hooks for every request |
+| **Filters (inlet/stream/outlet)** | Inlet, stream and outlet hooks for every request |
 
 [**Explore the API →**](/reference/api-endpoints)
 
@@ -63,7 +63,7 @@ Open WebUI exposes a full REST API authenticated via Bearer tokens or JWTs. Use 
 
 **Send a prompt, have Open WebUI run the tools, get the finished answer back.**
 
-Every request you need to make the model call built-in tools, workspace tools, MCP servers and Open Terminal on the server, with your user's own permissions. Streaming and non-streaming, with and without saving the chat, ending in a reusable script.
+Use it when the model should call built-in tools, workspace tools, MCP servers and Open Terminal on the server, with your user's own permissions. It works with streaming or non-streaming requests and with or without saving the chat.
 
 | | |
 | :--- | :--- |
@@ -77,13 +77,13 @@ Every request you need to make the model call built-in tools, workspace tools, M
 
 ## HTTPS Configuration
 
-**Terminate TLS in front of Open WebUI with Nginx, Caddy, or HAProxy.**
+**Terminate TLS in front of Open WebUI with Nginx, Caddy or HAProxy.**
 
-Step-by-step reverse proxy configurations for securing your deployment with HTTPS. Each guide includes certificate handling, WebSocket support, and production-hardened settings.
+Step-by-step reverse proxy configurations for securing your deployment with HTTPS. Each guide includes certificate handling, WebSocket support and production-hardened settings.
 
 | | |
 | :--- | :--- |
-| **Nginx** | Full config with SSL termination, WebSocket proxying, and headers |
+| **Nginx** | Full config with SSL termination, WebSocket proxying and headers |
 | **Caddy** | Automatic HTTPS with minimal configuration |
 | **HAProxy** | Enterprise-grade load balancing with TLS offloading |
 | **Cloudflare Tunnel** | Expose Open WebUI securely without opening ports |
@@ -96,7 +96,7 @@ Step-by-step reverse proxy configurations for securing your deployment with HTTP
 
 ## API Keys
 
-**Programmatic access to Open WebUI for scripts, bots, and integrations.**
+**Programmatic access to Open WebUI for scripts, bots and integrations.**
 
 Generate personal access tokens that let external code call the same endpoints the web UI uses. Each key inherits the permissions of the user who created it.
 
@@ -112,14 +112,14 @@ Generate personal access tokens that let external code call the same endpoints t
 
 ## Monitoring
 
-**Observe your deployment with Uptime Kuma, OpenTelemetry, Prometheus, and Grafana.**
+**Observe your deployment with Uptime Kuma, OpenTelemetry, Prometheus and Grafana.**
 
-Production monitoring guides covering health checks, model connectivity verification, distributed tracing, metrics, and structured logs. Integrate with your existing observability stack or set up a new one from scratch.
+Production monitoring guides covering health checks, model connectivity verification, distributed tracing, metrics and structured logs. Integrate with your existing observability stack or set up a new one from scratch.
 
 | | |
 | :--- | :--- |
-| **Health checks** | Basic, model connectivity, and deep health checks with Uptime Kuma |
-| **OpenTelemetry** | Traces, metrics, and logs piped to any OTLP-compatible backend |
+| **Health checks** | Basic, model connectivity and deep health checks with Uptime Kuma |
+| **OpenTelemetry** | Traces, metrics and logs piped to any OTLP-compatible backend |
 | **Dashboards** | Prometheus + Grafana for real-time system and model metrics |
 
 [**Set up monitoring →**](/reference/monitoring)
@@ -128,9 +128,9 @@ Production monitoring guides covering health checks, model connectivity verifica
 
 ## Network Diagrams
 
-**See how Open WebUI, Ollama, and Docker communicate across different deployment topologies.**
+**See how Open WebUI, Ollama and Docker communicate across different deployment topologies.**
 
-Visual C4 diagrams covering host networking, Docker Compose stacks, separate networks, and platform-specific differences. Useful for debugging connectivity issues or planning your architecture.
+Visual C4 diagrams covering host networking, Docker Compose stacks, separate networks and platform-specific differences. Useful for debugging connectivity issues or planning your architecture.
 
 | | |
 | :--- | :--- |

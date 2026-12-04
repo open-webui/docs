@@ -91,12 +91,12 @@ Open WebUI uses ordinary Redis commands, so a Redis-protocol server such as [**V
 
 **Key things to know:**
 
-- Single instances work without Redis, but then **signing out does not revoke the session token**: it stays valid until it expires (default: 4 weeks). Password changes and **Sign out all devices** work without Redis. For production or sensitive data, add Redis or shorten `JWT_EXPIRES_IN`. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
+- Single instances work without Redis, but then **the session token stays valid after sign-out** until it expires (default: 4 weeks). Password changes and **Sign out all devices** work without Redis. For production or sensitive data, add Redis or shorten `JWT_EXPIRES_IN`. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
 - [Tether](/ecosystem/tether) connections need Redis when [`UVICORN_WORKERS`](/reference/env-configuration#uvicorn_workers) is above 1. See its [requirements](/ecosystem/tether#requirements).
 - **Redis Sentinel:** set [`REDIS_SENTINEL_HOSTS`](/reference/env-configuration#redis_sentinel_hosts) and [`WEBSOCKET_SENTINEL_HOSTS`](/reference/env-configuration#websocket_sentinel_hosts) (the websocket manager reads only the second). The host part of `REDIS_URL` is the master's service name. Set `REDIS_SOCKET_CONNECT_TIMEOUT=5` so failover does not hang.
 - **Redis Cluster** (for example AWS ElastiCache in cluster mode): set [`REDIS_CLUSTER=true`](/reference/env-configuration#redis_cluster). The websocket manager follows it.
 - Set the Redis server `timeout` (for example `1800`) and a high enough `maxclients` (10000+) to prevent connection exhaustion.
-- For heavy streaming, raise Redis's Pub/Sub output buffer limits; see [WebSocket Pub/Sub Buffer Limits](/tutorials/integrations/redis#websocket-pubsub-buffer-limits).
+- For heavy streaming, raise Redis's Pub/Sub output buffer limits. See [WebSocket Pub/Sub Buffer Limits](/tutorials/integrations/redis#websocket-pubsub-buffer-limits).
 - All instances must use the same [`WEBSOCKET_REDIS_ROOM_CHANNELS`](/reference/env-configuration#websocket_redis_room_channels) value. See [Per-Room Redis Channels](#per-room-redis-channels).
 - A **single Redis instance** is enough for the vast majority of deployments, even with thousands of users. Before reaching for Redis Cluster, check for fixable configuration issues (see [Common Anti-Patterns](/troubleshooting/performance#common-anti-patterns)).
 
@@ -116,10 +116,10 @@ Complete **Steps 1, 2, 4 and 5** first. All replicas also need the same `WEBUI_S
 
 Keep one worker per instance ([`UVICORN_WORKERS=1`](/reference/env-configuration#uvicorn_workers), the default) and scale by changing the number of replicas. Each replica then has its own memory limit and can be restarted on its own.
 
-- **Docker Compose** (one host): set `deploy.replicas` on the Open WebUI service, or run `docker compose up -d --scale open-webui=3`. Remove the fixed host port mapping (such as `3000:8080`) from that service, because only one container can bind a host port. Put a reverse proxy (Nginx, Traefik or Caddy) in the same Compose project and point it at `open-webui:8080`; Docker's DNS returns every replica for the service name, and the proxy spreads requests across them round-robin. With WebSockets on (the default), plain round-robin works; see [Session Affinity](/troubleshooting/multi-replica#session-affinity-sticky-sessions) for when sticky sessions help. Nginx resolves that name only at startup, so reload it after changing the replica count.
+- **Docker Compose** (one host): set `deploy.replicas` on the Open WebUI service, or run `docker compose up -d --scale open-webui=3`. Remove the fixed host port mapping (such as `3000:8080`) from that service, because only one container can bind a host port. Put a reverse proxy (Nginx, Traefik or Caddy) in the same Compose project and point it at `open-webui:8080`; Docker's DNS returns every replica for the service name, and the proxy spreads requests across them round-robin. With WebSockets on (the default), plain round-robin works. See [Session Affinity](/troubleshooting/multi-replica#session-affinity-sticky-sessions) for when sticky sessions help. Nginx resolves that name only at startup, so reload it after changing the replica count.
 - **Docker Swarm** or **Kubernetes** (several hosts): set the replica count of the service or Deployment, or let an autoscaler manage it. See [Docker Swarm](/deployment/docker-swarm) and [Kubernetes](/deployment/kubernetes).
 
-Let only one process run database migrations; see [Updates and Migrations](/troubleshooting/multi-replica#updates-and-migrations). Compose gives every replica the same settings, so `ENABLE_DB_MIGRATIONS` cannot pick one of them. Upgrade by scaling down to one replica (`docker compose up -d --scale open-webui=1`), wait until it is healthy, then scale back up.
+Let only one process run database migrations. See [Updates and Migrations](/troubleshooting/multi-replica#updates-and-migrations). Compose gives every replica the same settings, so `ENABLE_DB_MIGRATIONS` cannot pick one of them. Upgrade by scaling down to one replica (`docker compose up -d --scale open-webui=1`), wait until it is healthy, then scale back up.
 
 ### Offload HTTP Compression to the Load Balancer
 
@@ -171,8 +171,8 @@ location ^~ /_app/immutable/ {
 ```
 
 - `immutable` stops browsers from revalidating on reload. `max-age=2592000, immutable` (30 days) works nearly as well.
-- Keep the HTML shell and `/_app/version.json` uncached or at a few minutes, or users miss upgrades. Open WebUI sends the HTML shell with `Cache-Control: no-cache` unless [`CACHE_CONTROL`](/reference/env-configuration#cache_control) is set; keep that header at the proxy.
-- `proxy_cache` fetches each asset from a replica once per cache lifetime instead of once per user.
+- Keep the HTML shell and `/_app/version.json` uncached or at a few minutes, or users miss upgrades. Open WebUI sends the HTML shell with `Cache-Control: no-cache` unless [`CACHE_CONTROL`](/reference/env-configuration#cache_control) is set. Keep that header at the proxy.
+- `proxy_cache` fetches each asset from a replica once per cache lifetime, for all users together.
 - Nginx compresses on every response (its cache stores the uncompressed body), so use moderate levels: `gzip_comp_level 4;` or brotli quality 4 to 5, plus `gzip_min_length 1000;`.
 
 ### Switch the JSON Encoder to orjson
@@ -253,9 +253,9 @@ The core team maintains PGVector and ChromaDB. The other vector stores are contr
 :::
 
 :::tip
-**PGVector** is the simplest choice if you already run PostgreSQL for the main database: no additional infrastructure.
+**PGVector** is the simplest choice if you already run PostgreSQL for the main database. It needs no additional infrastructure.
 
-**Milvus** and **Qdrant** have a multitenancy mode, and we recommend it whenever you use either. Without it, every file, knowledge base, user's memories and web search gets its own collection, which runs into scaling problems quickly on a larger instance. With it, all data shares a few collections. It is on by default for Qdrant ([`ENABLE_QDRANT_MULTITENANCY_MODE`](/reference/env-configuration#enable_qdrant_multitenancy_mode)) and off for Milvus ([`ENABLE_MILVUS_MULTITENANCY_MODE`](/reference/env-configuration#enable_milvus_multitenancy_mode)), so turn it on for Milvus. Decide before the first start; switching later needs a reindex.
+**Milvus** and **Qdrant** have a multitenancy mode, and we recommend it whenever you use either. Without it, every file, knowledge base, user's memories and web search gets its own collection, which runs into scaling problems quickly on a larger instance. With it, all data shares a few collections. It is on by default for Qdrant ([`ENABLE_QDRANT_MULTITENANCY_MODE`](/reference/env-configuration#enable_qdrant_multitenancy_mode)) and off for Milvus ([`ENABLE_MILVUS_MULTITENANCY_MODE`](/reference/env-configuration#enable_milvus_multitenancy_mode)), so turn it on for Milvus. Decide before the first start. Switching later needs a reindex.
 :::
 
 The slim image supports only PGVector, its default `VECTOR_DB`.
@@ -270,7 +270,7 @@ By default, Open WebUI stores uploaded files under `DATA_DIR` (typically `/app/b
 
 ### Do I need cloud storage (S3)?
 
-**Shared file access is the requirement; object storage is one way to get it.** Use S3, GCS or Azure Blob, or keep `STORAGE_PROVIDER=local` and mount the same shared filesystem at the same path on every replica.
+**Shared file access is the requirement. Object storage is one way to get it.** Use S3, GCS or Azure Blob, or keep `STORAGE_PROVIDER=local` and mount the same shared filesystem at the same path on every replica.
 
 **Your options:**
 
@@ -343,7 +343,7 @@ Uploads are first written to `DATA_DIR/uploads` and then sent to the bucket. Rea
 
 ### Switching an Existing Deployment
 
-Changing `STORAGE_PROVIDER` does **not** migrate existing files or rewrite their stored paths. Plan the transfer of existing objects and their file records before switching; copying files into a bucket is not enough. Back up the database and files first.
+Changing `STORAGE_PROVIDER` does **not** migrate existing files or rewrite their stored paths. Plan the transfer of existing objects and their file records before switching. Copying files into a bucket is not enough. Back up the database and files first.
 
 Before sending production traffic to multiple replicas, upload a file through one replica and download it through another. Check knowledge documents and generated images too, then repeat after replacing the uploading replica.
 
@@ -507,8 +507,8 @@ Open WebUI runs blocking work (database calls, file I/O, sync handlers) in a thr
 
 A few defaults that are reasonable for a single-user evaluation matter more once real users sign in through SSO. The full discussion lives in the [Hardening guide](/getting-started/advanced-topics/hardening). The items most often missed:
 
-- **Disable external profile image redirects** with `ENABLE_PROFILE_IMAGE_URL_FORWARDING=false`. By default the profile image endpoints redirect to whatever external URL `profile_image_url` holds, so every browser showing that avatar sends its IP, User-Agent and Referer to that origin. Keep the default only if you want IdP-hosted avatars (for example Google or Gravatar URLs from `OAUTH_PICTURE_CLAIM`) to display; `data:` URI avatars are stored locally either way. See [SSO configuration](/features/authentication-access/auth/sso).
-- **Set `WEBUI_SECRET_KEY`** to the same value on every replica. `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY` defaults to it; if you set it separately, it must also match everywhere. Otherwise sessions break across replicas and OAuth tokens stored by one pod cannot be decrypted by another.
+- **Disable external profile image redirects** with `ENABLE_PROFILE_IMAGE_URL_FORWARDING=false`. By default the profile image endpoints redirect to whatever external URL `profile_image_url` holds, so every browser showing that avatar sends its IP, User-Agent and Referer to that origin. Keep the default only if you want IdP-hosted avatars (for example Google or Gravatar URLs from `OAUTH_PICTURE_CLAIM`) to display. `data:` URI avatars are stored locally either way. See [SSO configuration](/features/authentication-access/auth/sso).
+- **Set `WEBUI_SECRET_KEY`** to the same value on every replica. `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY` defaults to it. If you set it separately, it must also match everywhere. Otherwise sessions break across replicas and OAuth tokens stored by one pod cannot be decrypted by another.
 - **Lower `JWT_EXPIRES_IN`** from the four-week default if your deployment carries sensitive data, especially without Redis for sign-out revocation. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
 - **Set `ENABLE_OAUTH_ID_TOKEN_COOKIE=false`.** By default the raw IdP id_token is also sent to the browser as a cookie. Open WebUI keeps the id_token in the server-side OAuth session and uses that copy for sign-out.
 
@@ -529,7 +529,7 @@ Beyond this list, the Hardening guide works through the same concerns by topic: 
 
 </div>
 
-†Without Redis, signing out does **not** revoke the session token: it stays valid until `JWT_EXPIRES_IN` expires (default: 4 weeks). See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
+†Without Redis, the session token stays valid after sign-out until `JWT_EXPIRES_IN` expires (default: 4 weeks). See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
 
 :::note About "External Vector DB"
 A client-server database (PGVector, Milvus, Qdrant, Pinecone and others) or ChromaDB running as a separate HTTP server. See [Step 4](#step-4-switch-to-an-external-vector-database).

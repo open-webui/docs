@@ -63,7 +63,7 @@ If your terminal says the command doesn't exist:
 2.  **Remove Data (WARNING: Deletes all data):**
     Without `DATA_DIR`, the data directory sits inside the venv (`.../site-packages/open_webui/data`), so removing the `venv` folder above already deletes it. If you set `DATA_DIR`, delete that directory:
     ```bash
-    rm -rf ~/.open-webui
+    rm -rf <your DATA_DIR path>
     ```
 
 ---

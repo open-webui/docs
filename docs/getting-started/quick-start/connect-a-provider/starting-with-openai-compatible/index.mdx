@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 
 ## Overview
 
-Open WebUI connects to **any server or provider that implements the OpenAI-compatible API**. This guide covers how to set up connections for popular cloud providers, gateways, and local servers.
+Open WebUI connects to **any server or provider that implements the OpenAI-compatible API**. This guide covers how to set up connections for popular cloud providers, gateways and local servers.
 
 For OpenAI itself (or Azure OpenAI), see the dedicated **[OpenAI guide](/getting-started/quick-start/connect-a-provider/starting-with-openai)**.
 
@@ -17,18 +17,13 @@ For OpenAI itself (or Azure OpenAI), see the dedicated **[OpenAI guide](/getting
 
 Explore our official partners and their setup guides:
 
-- **[ai&: AI inference from Japan](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible/aiand)**: Bring open-weight models to your team's workspace with inference hosted in Japan, usage-based pricing and a straightforward OpenAI-compatible connection. A strong fit for teams building and deploying AI in Japan.
+- **[ai&: AI inference from Japan](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible/aiand)**: Bring open-weight models to your team's workspace with inference hosted in Japan, usage-based pricing and a straightforward OpenAI-compatible connection.
 
 ---
 
 ## Protocol-Oriented Design
 
-Open WebUI is built around **Standard Protocols**. Instead of building specific modules for every individual AI provider (which leads to inconsistent behavior and configuration bloat), Open WebUI focuses on protocols like the **OpenAI Chat Completions Protocol**. 
-
-This means that while Open WebUI handles the **interface and tools**, it expects your backend to follow the universal Chat Completions standard. 
-
-- **We Support Protocols**: Any provider that follows widely adopted API standards is natively supported. We also support **[Open Responses](https://www.openresponses.org/)**.
-- **We Avoid Proprietary APIs**: We do not implement provider-specific, non-standard APIs in the core to maintain a universal, maintainable codebase. For unsupported providers, use a [pipe](/features/extensibility/plugin/functions/pipe) or a middleware proxy like LiteLLM or OpenRouter to bridge them.
+Open WebUI is built around standard protocols, mainly the **OpenAI Chat Completions Protocol**, and also supports **[Open Responses](https://www.openresponses.org/)**. For a provider that follows neither, use a [pipe](/features/extensibility/plugin/functions/pipe) or a middleware proxy like LiteLLM or OpenRouter to bridge it.
 
 For a detailed explanation of this architectural decision, see our **[FAQ on protocol support](/faq#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api)**.
 
@@ -36,10 +31,10 @@ For a detailed explanation of this architectural decision, see our **[FAQ on pro
 
 :::warning Important: Connection Verification May Fail for Some Providers
 
-Saving a connection does not test it. Clicking the **Verify Connection** button beside the URL field calls the provider's `/models` endpoint using a standard `Bearer` token and reports **Server connection verified**. **Some providers do not implement the `/models` endpoint** at all or use non-standard authentication for it. In these cases:
+Saving a connection only stores it. Clicking the **Verify Connection** button beside the URL field calls the provider's `/models` endpoint using a standard `Bearer` token and reports **Server connection verified**. **Some providers do not implement the `/models` endpoint** at all or use non-standard authentication for it. In these cases:
 
 - The connection verification will **fail with an error** (e.g., 400, 401 or 403).
-- This does **not** mean the provider is incompatible: **chat completions will still work**.
+- **Chat completions still work** for that provider, even though the verification fails.
 - You just need to **manually add model names** to the **Model IDs** allowlist in the connection settings.
 
 **Providers with known `/models` issues:**
@@ -93,7 +88,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   See the dedicated **[Anthropic (Claude)](/getting-started/quick-start/connect-a-provider/starting-with-anthropic)** guide for a full step-by-step walkthrough.
   :::
 
-  **Anthropic** (Claude) offers an OpenAI-compatible endpoint. Open WebUI includes a built-in compatibility layer that automatically detects Anthropic URLs and handles model discovery: just plug in your API key and models are auto-detected. Note that this is intended for testing and comparison. For production use with full Claude features (PDF processing, citations, extended thinking, prompt caching), Anthropic recommends their native API.
+  **Anthropic** (Claude) offers an OpenAI-compatible endpoint. Open WebUI includes a built-in compatibility layer that automatically detects Anthropic URLs and handles model discovery. Plug in your API key and the models load automatically. Note that this is intended for testing and comparison. For production use with full Claude features (PDF processing, citations, extended thinking, prompt caching), Anthropic recommends their native API.
 
   | Setting | Value |
   |---|---|
@@ -119,13 +114,13 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   :::warning Native tool calling is broken on this endpoint
   Google's compatibility layer departs from the OpenAI streaming schema in two ways. It omits the `index` field that the schema carries on every streamed tool call, and Gemini 3 models attach a proprietary `thought_signature` that Google then requires back on the follow-up request. Open WebUI speaks the OpenAI schema, so on any turn where the model decides to call a tool, the call is discarded and **the assistant message arrives empty**, with nothing in the logs.
 
-  This includes the builtin tools such as Memory, which is why it looks intermittent: the turn only breaks when the model chooses to call something. Your options:
+  This includes the builtin tools such as Memory, which is why it looks intermittent. The turn only breaks when the model chooses to call something. Your options:
 
   - Set **Function Calling** to **Legacy** in the model's **Advanced Params**. Tools then run through a separate non-streaming request that never touches the affected code path. Builtin tools are unavailable in this mode.
   - Turn the **builtin tools** capability off for the model if you only want plain chat.
   - For working native tool calling, put a gateway in front that translates to Google's own API, such as LiteLLM or OpenRouter, or use a pipe that calls `generateContent` directly.
 
-  This is a deviation on Google's side, so Open WebUI will not work around it. [Blank Replies When the Model Uses a Tool](/troubleshooting/connection-error#blank-replies-when-the-model-uses-a-tool) covers the symptom in full, including how to test any other provider for it. Reported in [#28492](https://github.com/open-webui/open-webui/issues/28492).
+  This is a deviation on Google's side. [Blank Replies When the Model Uses a Tool](/troubleshooting/connection-error#blank-replies-when-the-model-uses-a-tool) covers the symptom in full, including how to test any other provider for it. Reported in [#28492](https://github.com/open-webui/open-webui/issues/28492).
   :::
 
   </TabItem>
@@ -159,7 +154,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   :::
 
   :::caution Reasoning replies show raw `thinking` parts
-  With reasoning on, Mistral returns the reply `content` as a list of parts instead of text ([Mistral reasoning docs](https://docs.mistral.ai/inference/conversations/reasoning)). Open WebUI turns any `content` that is not text into text, so the chat shows the raw list, starting with `[{'type': 'thinking'`, instead of a thinking block. One option is to turn reasoning off for the model: under **Advanced Params**, switch **Reasoning Effort** to **Custom** and enter `none`. Mistral then returns plain text, without the reasoning.
+  With reasoning on, Mistral returns the reply `content` as a list of parts ([Mistral reasoning docs](https://docs.mistral.ai/inference/conversations/reasoning)). Open WebUI turns any `content` that is not text into text, so the chat shows the raw list, starting with `[{'type': 'thinking'`, and the thinking block never appears. One option is to turn reasoning off for the model: under **Advanced Params**, switch **Reasoning Effort** to **Custom** and enter `none`. Mistral then returns plain text, without the reasoning.
   :::
 
   </TabItem>
@@ -195,7 +190,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   </TabItem>
   <TabItem value="minimax" label="MiniMax">
 
-  **MiniMax** is a leading AI company providing high-performance coding-focused models. Their latest model, **MiniMax M3**, is optimized for agentic reasoning, tool use, coding, and long-context tasks. Their **Coding Plan** subscription is significantly more cost-effective for high-frequency programming than standard pay-as-you-go pricing.
+  **MiniMax** offers the **MiniMax M3** model through a **Coding Plan** subscription.
 
   | Setting | Value |
   |---|---|
@@ -204,7 +199,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   | **Model IDs** | **Required**, add manually (e.g., `MiniMax-M3`) |
 
   :::note Screenshots below show `MiniMax-M2.5`
-  The screenshots in this section were captured before M3 shipped. The steps are the same: substitute `MiniMax-M3` wherever you see `MiniMax-M2.5`.
+  The screenshots in this section show `MiniMax-M2.5`. Substitute `MiniMax-M3` wherever you see `MiniMax-M2.5`.
   :::
 
   **Step 1: Subscribe to a MiniMax Coding Plan**
@@ -214,7 +209,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   3. Complete the subscription process.
 
   :::info
-  The **Starter** plan provides 100 "prompts" every 5 hours. One prompt is roughly equivalent to 15 requests, offering substantial value compared to token-based billing. See the [MiniMax Coding Plan Official Documentation](https://platform.minimax.io/docs/coding-plan/intro) for details.
+  The **Starter** plan provides 100 "prompts" every 5 hours. One prompt is roughly equivalent to 15 requests. See the [MiniMax Coding Plan Official Documentation](https://platform.minimax.io/docs/coding-plan/intro) for details.
   :::
 
   **Step 2: Obtain Your Coding Plan API Key**
@@ -253,7 +248,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   </TabItem>
   <TabItem value="vercel-ai-gateway" label="Vercel AI Gateway">
 
-  **Vercel AI Gateway** provides a single OpenAI-compatible endpoint for models across multiple providers, with Vercel-side routing, spend monitoring, and provider management.
+  **Vercel AI Gateway** provides a single OpenAI-compatible endpoint for models across multiple providers, with Vercel-side routing, spend monitoring and provider management.
 
   | Setting | Value |
   |---|---|
@@ -285,7 +280,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   </TabItem>
   <TabItem value="bedrock" label="Amazon Bedrock">
 
-  **Amazon Bedrock** is a fully managed AWS service that provides access to foundation models from leading AI companies (Anthropic, Meta, Mistral, Cohere, Stability AI, Amazon, and more) through a single API.
+  **Amazon Bedrock** is a fully managed AWS service that provides access to foundation models from leading AI companies (Anthropic, Meta, Mistral, Cohere, Stability AI, Amazon and more) through a single API.
 
   There are multiple OpenAI-compatible ways to connect Open WebUI to AWS Bedrock:
 
@@ -320,14 +315,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
 
   **Step 1: Configure the Bedrock Access Gateway**
 
-  The BAG is a proxy developed by AWS that wraps around the native Bedrock SDK and exposes OpenAI-compatible endpoints. Here's the endpoint mapping:
-
-  | OpenAI Endpoint | Bedrock Method |
-  |---|---|
-  | `/models` | `list_inference_profiles` |
-  | `/models/{model_id}` | `list_inference_profiles` |
-  | `/chat/completions` | `converse` or `converse_stream` |
-  | `/embeddings` | `invoke_model` |
+  The BAG is a proxy developed by AWS that wraps around the native Bedrock SDK and exposes OpenAI-compatible endpoints.
 
   Set up the BAG from the [Bedrock Access Gateway repo](https://github.com/aws-samples/bedrock-access-gateway):
 
@@ -375,7 +363,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
 
   **Deploying on AWS**
 
-  stdapi.ai provides a full Terraform sample that provisions Open WebUI on ECS Fargate, connects it to stdapi.ai, and includes supporting services like Elasticache Valkey, Aurora PostgreSQL with vector extension, SearXNG, and Playwright.
+  stdapi.ai provides a Terraform sample that deploys Open WebUI on ECS Fargate and connects it to stdapi.ai.
   This method handles both the stdapi.ai and Open WebUI configuration:
 
   - [stdapi.ai Documentation - Open WebUI integration](https://stdapi.ai/use_cases_openwebui/)
@@ -435,7 +423,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   RAG_EMBEDDING_MODEL=cohere.embed-v4:0
   ```
 
-  Image generation and editing: in **Settings** > **Images & Videos** (admin section), add an **OpenAI compatible** [image connection](/features/chat-conversations/image-generation-and-editing#set-up-a-connection) with the URL `YOUR_STDAPI_URL/v1` and your stdapi.ai key. Under **Model IDs**, add `stability.stable-image-core-v1:1` for generation and `stability.stable-image-control-structure-v1:0` for editing. Both models sit on one connection, so pick `stability.stable-image-control-structure-v1:0` as **Default Edit Model** under **Default Models**.
+  For image generation and editing, in **Settings** > **Images & Videos** (admin section), add an **OpenAI compatible** [image connection](/features/chat-conversations/image-generation-and-editing#set-up-a-connection) with the URL `YOUR_STDAPI_URL/v1` and your stdapi.ai key. Under **Model IDs**, add `stability.stable-image-core-v1:1` for generation and `stability.stable-image-control-structure-v1:0` for editing. Both models sit on one connection, so pick `stability.stable-image-control-structure-v1:0` as **Default Edit Model** under **Default Models**.
 
   Speech to text (STT):
 
@@ -494,7 +482,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
 
   You can also set the same values from the Open WebUI admin panel.
 
-  To use the server's AWS credentials instead of an API key, add the connection in **Settings > Connections** (admin section) with the Mantle URL and set **Auth** to **AWS SigV4**. Open WebUI then signs every request with the default AWS credential chain, such as an IAM role attached to the server or the `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. The region is read from the URL. **AWS SigV4** works with Amazon Bedrock URLs only (`bedrock-mantle` and `bedrock-runtime`).
+  To use the server's AWS credentials, add the connection in **Settings > Connections** (admin section) with the Mantle URL and set **Auth** to **AWS SigV4**. Open WebUI then signs every request with the default AWS credential chain, such as an IAM role attached to the server or the `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. The region is read from the URL. **AWS SigV4** works with Amazon Bedrock URLs only (`bedrock-mantle` and `bedrock-runtime`).
 
   For more information, see the [Bedrock Mantle documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/bedrock-mantle.html).
 
@@ -545,7 +533,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   </TabItem>
   <TabItem value="litellm" label="LiteLLM">
 
-  **LiteLLM** is a proxy server that provides a unified OpenAI-compatible API across 100+ LLM providers (Anthropic, Google, Azure, AWS Bedrock, Cohere, and more). It translates between provider-specific APIs and the OpenAI standard.
+  **LiteLLM** is a proxy server that provides a unified OpenAI-compatible API across 100+ LLM providers (Anthropic, Google, Azure, AWS Bedrock, Cohere and more). It translates between provider-specific APIs and the OpenAI standard.
 
   | Setting | Value |
   |---|---|
@@ -553,8 +541,6 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   | **API Key** | Your LiteLLM proxy key (if configured) |
   | **Model IDs** | Auto-detected from your LiteLLM configuration |
   | **Provider** | `LiteLLM` (optional, see below) |
-
-  Setting **Provider** to `LiteLLM` under **Advanced** only matters when something calls Open WebUI's own [Anthropic Messages endpoint](/reference/api-endpoints#anthropic-messages-api), for example an Anthropic SDK or a coding agent pointed at Open WebUI. With it set, such a request is handed to LiteLLM untouched instead of being translated into Chat Completions and back, so Anthropic-only fields survive the trip. The trade is that the request goes straight to LiteLLM and skips the Open WebUI chat pipeline, so filters, tools and knowledge do not run on it. Normal chatting in the Open WebUI interface is unaffected either way.
 
   **Quick setup:**
 
@@ -634,8 +620,6 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
 
   Start the server in LM Studio via the "Local Server" tab before connecting.
 
-  Setting **Provider** to `LM Studio` under **Advanced** marks loaded models in the model selector and lets admins download, load and unload models without leaving Open WebUI. See [Managing Local Models from Open WebUI](#managing-local-models-from-open-webui).
-
   </TabItem>
   <TabItem value="vllm" label="vLLM">
 
@@ -692,8 +676,6 @@ If you've saved an unreachable URL and the UI becomes unresponsive, see the [Mod
 
 Turn it on only for a server you control that authenticates the person behind the request by cookie, typically one sitting inside your own network behind the same sign-on. Everything the browser holds for your Open WebUI domain goes with the request, session cookie included, so a third-party endpoint should never have this on.
 
-**This changed:** connections using the **Session** or **OAuth** auth types used to forward cookies unconditionally. They no longer do. If such a connection stops authenticating after an upgrade, switch this on.
-
 :::
 
 :::info OAuth auth type
@@ -712,10 +694,10 @@ Every OpenAI-Compatible connection has a **Provider** dropdown, hidden behind **
 | :--- | :--- |
 | **Default** | Nothing. The connection is treated as a plain OpenAI-compatible endpoint. |
 | **Azure OpenAI** | Requests are rewritten into Azure's deployment-based URL form with an `api-version` parameter, so the connection needs an **API Version** and the deployment names listed under **Model IDs**. Also switched on automatically for Azure-looking URLs, see the Azure OpenAI tab under [Cloud Providers](#cloud-providers). |
-| **llama.cpp** | Unlocks the [model management panel](#managing-local-models-from-open-webui), the green **Loaded** marker and the admin **Eject** button in the model selector, and the extra model details on the model rows. Stored reasoning is also replayed to the server as a `reasoning_content` field, which llama.cpp routes through the chat template. The option names the request format, so hosted servers that speak it, such as DeepSeek's API (whose thinking mode needs the reasoning sent back), use it too. When you click **Continue Response**, Open WebUI adds `continue_final_message: true` and `add_generation_prompt: false` to the request so the server continues the last reply. Connections left at **Default** do not send these fields, and neither does an **API Type** of **Responses**. If **Continue Response** on a llama.cpp server repeats earlier text or starts a fresh reply, set this option. See the [llama.cpp guide](/getting-started/quick-start/connect-a-provider/starting-with-llama-cpp) and [reasoning models](/features/chat-conversations/chat-features/reasoning-models). |
+| **llama.cpp** | Unlocks the [model management panel](#managing-local-models-from-open-webui), the green **Loaded** marker and the admin **Eject** button in the model selector, and the extra model details on the model rows. The option names the request format, so hosted servers that speak it, such as DeepSeek's API (whose thinking mode needs the reasoning sent back), use it too. When you click **Continue Response**, Open WebUI adds `continue_final_message: true` and `add_generation_prompt: false` to the request so the server continues the last reply. If **Continue Response** on a llama.cpp server repeats earlier text or starts a fresh reply, set this option. See the [llama.cpp guide](/getting-started/quick-start/connect-a-provider/starting-with-llama-cpp) and [reasoning models](/features/chat-conversations/chat-features/reasoning-models). |
 | **LM Studio** | Unlocks the same [model management panel](#managing-local-models-from-open-webui), loaded markers and model details, minus deleting models and minus the **Eject** button. |
 | **vLLM** and **OpenRouter** | Stored reasoning is sent back to the model on later turns. See [reasoning models](/features/chat-conversations/chat-features/reasoning-models#how-reasoning-is-sent-back). |
-| **LiteLLM** | Requests arriving at Open WebUI's own [Anthropic Messages endpoint](/reference/api-endpoints#anthropic-messages-api) are forwarded to LiteLLM as-is instead of being converted to Chat Completions and back. Nothing changes for chats started inside Open WebUI. |
+| **LiteLLM** | Requests arriving at Open WebUI's own [Anthropic Messages endpoint](/reference/api-endpoints#anthropic-messages-api) are forwarded to LiteLLM as-is, without conversion to Chat Completions and back, so they skip the Open WebUI chat pipeline and filters, tools and knowledge do not run on them. Nothing changes for chats started inside Open WebUI. |
 
 :::info Where the dropdown is not shown
 The **Provider** dropdown belongs to OpenAI-Compatible connections only. Ollama connections are recognised on their own, and the [connections users add in Tether](/ecosystem/tether#bring-your-own-models-and-tools) do not offer it.
@@ -725,7 +707,7 @@ The **Provider** dropdown belongs to OpenAI-Compatible connections only. Ollama 
 
 ## Managing Local Models from Open WebUI
 
-Two provider types go beyond plain chat completions: setting **Provider** on the connection tells Open WebUI which management API the server speaks, which unlocks a model management panel for admins.
+Two provider types go beyond plain chat completions. Setting **Provider** on the connection tells Open WebUI which management API the server speaks, which unlocks a model management panel for admins.
 
 Open it from **Settings > Models** (admin section), the **⋯** menu, then **Manage**.
 
@@ -736,17 +718,17 @@ Open it from **Settings > Models** (admin section), the **⋯** menu, then **Man
 | Load / unload a model | Yes | Yes |
 | Delete a cached model | Yes | No |
 
-Everything in the panel is admin-only, and the actions are proxied to the local server rather than run in Open WebUI, so what happens to the files on disk is the server's business.
+Everything in the panel is admin-only, and the actions are proxied to the local server, so what happens to the files on disk is the server's business.
 
-The connection URL you already use for chat is the right one here: Open WebUI strips a trailing `/v1`, `/api/v1` or `/api/v0` before calling the management API, so `http://localhost:1234/v1` and `http://127.0.0.1:10000/v1` both work unchanged.
+The connection URL you already use for chat is the right one here. Open WebUI strips a trailing `/v1`, `/api/v1` or `/api/v0` before calling the management API, so `http://localhost:1234/v1` and `http://127.0.0.1:10000/v1` both work unchanged.
 
 ### From the model selector
 
-Admins do not have to open the panel to pull a model. Type a model ref into the model selector's search box and Open WebUI offers one **Download** row per target: Ollama if it is connected, plus every `llama.cpp` and LM Studio connection, each labelled with the provider it would download from. Arrow keys reach the rows and **Enter** starts the download. A row in progress shows a percentage and an ✕ to cancel it, and up to three downloads can run at once across all targets.
+Admins do not have to open the panel to pull a model. Type a model ref into the model selector's search box and Open WebUI offers one **Download** row per target. The targets are Ollama if it is connected, plus every `llama.cpp` and LM Studio connection, each labelled with the provider it would download from. Arrow keys reach the rows and **Enter** starts the download. A row in progress shows a percentage and an ✕ to cancel it, and up to three downloads can run at once across all targets.
 
 ### Loaded models and eject
 
-Loaded models are marked in the model selector for both provider types. The **Eject** button that admins see on a loaded row only works for `llama.cpp`; on an LM Studio model it returns `Provider "lmstudio" does not support model unloading`, so unload those from the management panel instead.
+Loaded models are marked in the model selector for both provider types. The **Eject** button that admins see on a loaded row only works for `llama.cpp`. On an LM Studio model it returns `Provider "lmstudio" does not support model unloading`, so unload those from the management panel instead.
 
 ---
 
@@ -774,7 +756,7 @@ Before it sends a chat request on any OpenAI-compatible connection, Open WebUI c
 - **Matching IDs:** `max_tokens` is renamed to `max_completion_tokens`. If the first message has the `system` role, it is sent with the `developer` role instead, or with the `user` role for IDs starting with `o1-mini` or `o1-preview`.
 - **Other IDs, on a URL that does not contain `api.openai.com`:** `max_completion_tokens` is renamed to `max_tokens`.
 
-This applies to every server, not only OpenAI, so it explains these cases:
+This applies to every server, including OpenAI, so it explains these cases:
 
 - **Your server returns an error about the `developer` role, or the model does not follow the system prompt, for a model named like `gpt-5` or `o3`.** The model ID matches the rule even though the server behind it is not OpenAI. Give the model a different ID on the server or proxy (for example in your LiteLLM config) so it no longer starts with `o<digit>` or `gpt-<5 or higher>`.
 - **The token limit has no effect for a reasoning model behind a proxy.** For a matching ID, the **max_tokens** value from **Advanced Params** is sent as `max_completion_tokens`. Check that your server or proxy accepts that parameter.
@@ -786,8 +768,5 @@ This applies to every server, not only OpenAI, so it explains these cases:
 
 Select your connected provider's model in the chat menu and get started!
 
-That's it! Whether you choose a cloud provider or a local server, you can manage multiple connections, all from within Open WebUI.
+Whether you choose a cloud provider or a local server, you can manage multiple connections, all from within Open WebUI.
 
----
-
-Enjoy building your perfect AI setup!

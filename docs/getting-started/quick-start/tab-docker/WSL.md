@@ -39,7 +39,7 @@ docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -v open-
 ## Important Notes
 
 - **Run Docker Commands in WSL:**
-  Always run `docker` commands from your WSL terminal, not from PowerShell or Command Prompt.
+  Always run `docker` commands from your WSL terminal.
 
 - **File System Access:**
   When using volume mounts (`-v`), make sure the paths are accessible from your WSL distribution.

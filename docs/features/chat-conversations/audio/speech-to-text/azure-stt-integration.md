@@ -5,7 +5,7 @@ title: "Azure AI Speech STT"
 
 # Using Azure AI Speech for Speech-to-Text
 
-This guide covers how to use Azure AI Speech for Speech-to-Text with Open WebUI. Open WebUI sends each recording to Azure's [fast transcription API](https://learn.microsoft.com/azure/ai-services/speech-service/fast-transcription-create), which returns the text in a single request.
+This guide covers how to use Azure AI Speech for Speech-to-Text with Open WebUI. Open WebUI sends each recording to Azure's [fast transcription API](https://learn.microsoft.com/azure/ai-services/speech-service/fast-transcription-create), which returns the text. Long recordings go out as several requests, see [Long Recordings](#long-recordings).
 
 :::tip Looking for TTS?
 See the companion guide: [Using Azure AI Speech for Text-to-Speech](/features/chat-conversations/audio/text-to-speech/azure-tts-integration)
@@ -13,7 +13,7 @@ See the companion guide: [Using Azure AI Speech for Text-to-Speech](/features/ch
 
 ## Requirements
 
-- An Azure Speech resource (Microsoft's documentation also calls it a Foundry resource for Speech) in a region that offers **fast transcription**. Not every region does: check the **Fast transcription** column of Microsoft's [Speech service regions table](https://learn.microsoft.com/azure/ai-services/speech-service/regions?tabs=stt).
+- An Azure Speech resource (Microsoft's documentation also calls it a Foundry resource for Speech) in a region that offers **fast transcription**. Not every region does. Check the **Fast transcription** column of Microsoft's [Speech service regions table](https://learn.microsoft.com/azure/ai-services/speech-service/regions?tabs=stt).
 - The resource's key, from **Resource Management** > **Keys and Endpoint** in the Azure portal. Either of the two keys works.
 - Open WebUI installed and running
 
@@ -25,7 +25,7 @@ Microsoft lists fast transcription as unsupported in Azure Government, so this e
 
 1. Click your **profile icon** (bottom-left corner)
 2. Select **Admin Panel**, then **Settings**. Settings opens in a window.
-3. In the sidebar, choose **Audio** under **Admin**, in the *Tools* group. The other **Audio** entry, in the *Preferences* group, holds your personal audio settings. On a narrow screen these labels are hidden; open the admin one directly at `/?settings=admin:audio`.
+3. In the sidebar, choose **Audio** under **Capabilities**. The other **Audio** entry, under **Personal**, holds your personal audio settings. On a narrow screen these labels are hidden, so open the admin one directly at `/?settings=admin:audio`.
 4. Configure the following:
 
 | Setting | Value |
@@ -50,9 +50,9 @@ Azure works out which language is being spoken from the list of locales Open Web
 
 Azure identifies one main language per recording. Microsoft notes that a smaller, accurate set of candidate locales can improve detection, so list only the languages your users actually speak. For the locales Azure supports, see [Language and voice support](https://learn.microsoft.com/azure/ai-services/speech-service/language-support?tabs=stt).
 
-Separate locales with commas only. Open WebUI does not trim spaces, so `en-US, de-DE` sends `" de-DE"` with a leading space.
+Separate locales with commas only. Open WebUI sends each locale exactly as typed, so `en-US, de-DE` sends `" de-DE"` with a leading space.
 
-The **Language** each user can set under **Settings** → **Audio** is not used by this engine. Only the admin's **Language Locales** list is sent to Azure.
+Azure receives only the admin's **Language Locales** list, so the **Language** each user sets under **Settings** → **Audio** has no effect on this engine.
 
 ## Endpoint URL
 
@@ -148,5 +148,5 @@ For more troubleshooting, see the [Audio Troubleshooting Guide](/troubleshooting
 Azure bills Speech usage under your Azure subscription. Check [Azure's Speech pricing page](https://azure.microsoft.com/pricing/details/cognitive-services/speech-services/) for current rates. Microsoft's [quotas and limits](https://learn.microsoft.com/azure/ai-services/speech-service/speech-services-quotas-and-limits) list fast transcription limits for the Standard (S0) tier only.
 
 :::tip
-For free STT, use **Local Whisper** (the default) or the browser's **Web API** for basic transcription.
+For free STT, use **Whisper (Local)** (the default) or the browser's **Web API** for basic transcription.
 :::

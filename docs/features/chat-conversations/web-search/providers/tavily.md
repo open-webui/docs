@@ -5,7 +5,7 @@ title: "Tavily"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](https://docs.openwebui.com/contributing).
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -50,7 +50,7 @@ Ensure you have:
 
 1. Log in to Open WebUI with an admin account.
 2. Open the **Admin Panel** and go to **Settings**.
-3. Go to the **Web Search** tab under **Tools**.
+3. Go to the **Web Search** tab under **Capabilities**.
 4. Enable **Web Search** by toggling it **On**.
 5. Select **tavily** from the **Web Search Engine** dropdown.
 6. Paste your Tavily API key into the **Tavily API Key** field.
@@ -70,7 +70,7 @@ Ensure you have:
 ## Optional Configurations
 
 - **Search Parameters**: Open WebUI sends `query`, `max_results` and `search_depth` to Tavily. Set the depth under **Tavily Search Depth** (`ultra-fast`, `fast`, `basic` or `advanced`, default `basic`) or with [`TAVILY_SEARCH_DEPTH`](/reference/env-configuration#tavily_search_depth). Domain filtering is applied by Open WebUI's own **Domain Filter List** after the results return.
-- **Endpoint**: Requests go to `TAVILY_API_BASE_URL` plus `/search`, default `https://api.tavily.com`. The variable is read from the environment only and has no admin field.
+- **Endpoint**: Requests go to `TAVILY_API_BASE_URL` plus `/search`, which defaults to `https://api.tavily.com`. Set that environment variable to change it.
 - **Tavily as the web loader**: set **Web Loader Engine** to `tavily` to read pages through Tavily's `/extract` endpoint. The key is the one in **Tavily API Key**, which the loader section shows when Tavily is not also the search engine. **Tavily Extract Depth** (`TAVILY_EXTRACT_DEPTH`, default `basic`) is sent as `extract_depth`, with up to 20 URLs per request. Open WebUI's loader expects `basic` or `advanced` and passes the text as typed without checking it. A URL Tavily lists as failed is skipped and logged as `Failed to extract content from <url>: <error>`, and one returned without text is logged as `No content extracted from <url>`.
 - **Environment Variables**: Set the `TAVILY_API_KEY` in your `.env` file or Docker command:
 
@@ -95,5 +95,3 @@ For further help, visit the [Open WebUI Community](https://openwebui.com/search)
 - [Tavily API Documentation](https://docs.tavily.com/welcome): API reference and advanced options.
 - [Open WebUI Features](https://docs.openwebui.com/features): Details on RAG and web search.
 - [Contributing to Open WebUI](https://docs.openwebui.com/contributing): Share improvements or report issues.
-
-By completing this tutorial, you’ve enabled Tavily web search in Open WebUI, enhancing your AI with real-time data. Happy searching!

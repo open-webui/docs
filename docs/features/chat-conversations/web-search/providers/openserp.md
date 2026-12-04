@@ -11,7 +11,7 @@ For a comprehensive list of all environment variables related to Web Search (inc
 
 :::tip Troubleshooting
 
-Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts, and empty content.
+Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts and empty content.
 
 :::
 
@@ -31,7 +31,7 @@ Check that it answers:
 curl "http://localhost:7000/mega/search?text=open+webui&limit=3"
 ```
 
-If Open WebUI itself runs in Docker, `localhost` points at the Open WebUI container rather than your host. Use `http://host.docker.internal:7000` instead, or put both containers on the same Docker network and use the service name.
+If Open WebUI itself runs in Docker, `localhost` points at the Open WebUI container. Use `http://host.docker.internal:7000` to reach your host, or put both containers on the same Docker network and use the service name.
 
 ## 2. Point Open WebUI at it
 
@@ -49,6 +49,6 @@ Open a new chat, turn on **Web Search** from the **+** menu in the message input
 
 :::warning Scraping engines can be rate limited
 
-OpenSERP works by scraping search engine result pages rather than using official APIs. Those engines may throttle, present a CAPTCHA, or block the requesting address under load, which surfaces in Open WebUI as a failed search. This is a property of how it obtains results, not a fault in the configuration, and it is the trade-off for needing no API key.
+OpenSERP works by scraping search engine result pages. Those engines may throttle, present a CAPTCHA or block the requesting address under load, which surfaces in Open WebUI as a failed search. This is the trade-off for needing no API key.
 
 :::

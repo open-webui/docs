@@ -5,13 +5,13 @@ title: "Docling Document Extraction"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
 ## Docling Document Extraction
 
-This documentation provides a step-by-step guide to integrating Docling with Open WebUI. Docling is a document processing library designed to transform a wide range of file formats (including PDFs, Word documents, spreadsheets, HTML, and images) into structured data such as JSON or Markdown. With built-in support for layout detection, table parsing, and language-aware processing, Docling streamlines document preparation for AI applications like search, summarization, and retrieval-augmented generation, all through a unified and extensible interface.
+Docling is a document processing library designed to transform a wide range of file formats (including PDFs, Word documents, spreadsheets, HTML and images) into structured data such as JSON or Markdown. With built-in support for layout detection, table parsing, and language-aware processing, Docling streamlines document preparation for AI applications like search, summarization, and retrieval-augmented generation, all through a unified and extensible interface.
 
 ## Prerequisites
 
@@ -186,7 +186,7 @@ Configure via `DOCLING_PARAMS` JSON in **Settings > Documents** (admin section) 
 
 ## Troubleshooting
 
-Open WebUI sends each file to docling-serve as a background job. It posts the file to `/v1/convert/file/async`, checks `/v1/status/poll/<task_id>` every 2 seconds until the job is done, then fetches `/v1/result/<task_id>`. Your docling-serve version, and any proxy in front of it, must serve all three paths.
+Open WebUI sends each file to docling-serve as a background job and waits for the result. Any proxy in front of docling-serve must pass those requests through.
 
 ### "Task result not found. Please wait for a completion status."
 
@@ -202,15 +202,13 @@ Open WebUI sends each file to docling-serve as a background job. It posts the fi
 
 ### 404 Not Found on `/v1/convert/file/async`
 
-**Cause**: Using outdated docling-serve version or Open WebUI version.
+**Cause**: The docling-serve instance does not provide the endpoint Open WebUI calls.
 
-**Solution**: 
-- Update Open WebUI to the latest version
-- Update docling-serve to v1.0+
+**Solution**: Run a docling-serve release that provides `/v1/convert/file/async`, and keep Open WebUI on its latest release.
 
 ### "Invalid JSON for field ..." in the docling-serve logs
 
-**Cause**: A nested Docling parameter was written as an inline object. Open WebUI passes Docling Parameters through as form fields unchanged, so Docling receives the object's keys instead of the object.
+**Cause**: A nested Docling parameter was written as an inline object. Open WebUI passes Docling Parameters through as form fields unchanged, so Docling receives the object's keys as separate form fields.
 
 **Solution**: Write nested values such as `picture_description_api` as escaped JSON strings. See [JSON Configuration Examples](#json-configuration-examples).
 
@@ -234,11 +232,3 @@ Open WebUI sends each file to docling-serve as a background job. It posts the fi
 1. Check docling-serve logs: `docker logs docling-serve`
 2. Test Docling directly via the UI at `http://localhost:5001/ui`
 3. Verify network connectivity between Open WebUI and docling-serve containers
-
-## Conclusion
-
-Integrating Docling with Open WebUI enhances document processing capabilities significantly. Key points to remember:
-
-- **Always set `UVICORN_WORKERS=1`** to avoid task routing issues
-- **Enable `DOCLING_SERVE_ENABLE_REMOTE_SERVICES=true`** when using API-based picture description
-- **Validate JSON syntax** in all configuration fields

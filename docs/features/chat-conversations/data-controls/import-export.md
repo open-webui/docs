@@ -10,18 +10,18 @@ Open WebUI provides tools to backup your chat history and restore it later, or m
 1. Click on your **profile name** or avatar in the bottom-left corner of the sidebar.
 2. Select **Settings** from the menu.
 3. Navigate to the **Data Controls** tab.
-4. Use the **Import Chats** or **Export Chats** buttons.
+4. Use the **Import** or **Export** button on the **Import Chats** or **Export Chats** row.
 
 ## Exporting Chats
 
-Click the **Export Chats** button to download all your conversations as a JSON file. This backup includes:
+Click **Export** on the **Export Chats** row to download all your conversations as a JSON file. This backup includes:
 
 - All chat messages and their metadata
 - Model information used in each conversation
 - Timestamps and conversation structure
 
 :::warning Images and attached files are not in the export
-In a saved chat, images and other files you attach are uploaded to the server as files. The chat, and so the export, keeps only each file's ID and name, and Open WebUI loads the image from `/api/v1/files/<id>/content` when it shows the message. Import the chat on another Open WebUI instance and those images do not load and those files cannot be opened, because that instance has no file with that ID. Keep the original files if you need them after a migration.
+In a saved chat, images and other files you attach are uploaded to the server as files. The chat, and so the export, keeps only each file's ID and name, and Open WebUI loads the image from the server's file store when it shows the message. Import the chat on another Open WebUI instance and those images do not load and those files cannot be opened, because that instance has no file with that ID. Keep the original files if you need them after a migration.
 
 A temporary chat is the exception. Images stay inside the chat as base64 data and other files as their extracted text, so **Download** > **Export chat (.json)** in the chat menu of a temporary chat carries them.
 :::
@@ -36,7 +36,7 @@ To save one conversation as a PDF, open the chat's three-dot menu at the top of 
 
 ## Importing Chats
 
-Click the **Import Chats** button and select a JSON file to restore conversations. Open WebUI supports importing from:
+Click **Import** on the **Import Chats** row and select a JSON file to restore conversations. Open WebUI supports importing from:
 
 - **Open WebUI exports**: Native JSON format from previous exports
 - **ChatGPT exports**: Conversations exported from OpenAI's ChatGPT (auto-detected and converted)
@@ -44,7 +44,7 @@ Click the **Import Chats** button and select a JSON file to restore conversation
 
 :::info Import permission also covers forking
 
-**Allow Chat Import** gates [forking a chat](/features/chat-conversations/chat-features/) as well, which copies an existing conversation into a new one. Where it is not granted, the **Import Chats** row here, the **Fork chat** action under an assistant response and the `/fork` entry in the chat input's `/` menu are all left out of the interface rather than shown and refused. Admins are always exempt. See [Permissions](/features/authentication-access/rbac/permissions#3-chat-permissions).
+**Allow Chat Import** gates [forking a chat](/features/chat-conversations/chat-features/) as well, which copies an existing conversation into a new one. Where it is not granted, the **Import Chats** row here, the **Fork chat** action under an assistant response and the `/fork` entry in the chat input's `/` menu are all hidden from the interface. Admins are always exempt. See [Permissions](/features/authentication-access/rbac/permissions#3-chat-permissions).
 
 :::
 
@@ -153,7 +153,7 @@ If the objects in the array do **not** have a `chat` key, the entire object is t
 | `pinned` | boolean | No | Whether the chat is pinned. Defaults to `false` |
 | `archived` | boolean | No | Whether the chat is archived. Defaults to `false`. An archived chat is imported into **Settings > Archived Chats** |
 | `variables` | object | No | Values filled in for the chat's [chat variables](/features/chat-conversations/chat-features/chat-params#chat-variables). Defaults to `{}` |
-| `folder_id` | string \| null | No | ID of the folder to place the chat in. Defaults to `null`. It has to name a folder you can write to, either one you own or one shared with you with **Write** access. A folder that does not exist, or one shared with you for reading only, is cleared and the chat is imported outside any folder rather than failing the import |
+| `folder_id` | string \| null | No | ID of the folder to place the chat in. Defaults to `null`. It has to name a folder you can write to, either one you own or one shared with you with **Write** access. A folder that does not exist, or one shared with you for reading only, is cleared and the chat is imported outside any folder, so the import still completes |
 | `created_at` | integer \| null | No | Unix timestamp (seconds) for when the chat was created |
 | `updated_at` | integer \| null | No | Unix timestamp (seconds) for when the chat was last updated |
 
@@ -188,12 +188,12 @@ If the objects in the array do **not** have a `chat` key, the entire object is t
 | `context` | string \| null | No | Additional context for the message |
 
 :::info Message Tree Structure
-Messages use a **tree structure** rather than a flat list. Each message references its parent via `parentId` and its children via `childrenIds`. This allows Open WebUI to support branching conversations (e.g. editing a message and getting a different response). The `history.currentId` field points to the last message in the currently active branch.
+Messages form a **tree structure**. Each message references its parent via `parentId` and its children via `childrenIds`. This allows Open WebUI to support branching conversations (e.g. editing a message and getting a different response). The `history.currentId` field points to the last message in the currently active branch.
 :::
 
 ### ChatGPT Export Format
 
-ChatGPT exports are automatically detected when any object in the array contains a `mapping` key; entries without one (ChatGPT's folder and project records) are skipped. You don't need to manually convert ChatGPT exports: just import the file directly and Open WebUI will handle the conversion.
+ChatGPT exports are detected automatically when any object in the array contains a `mapping` key. Entries without one (ChatGPT's folder and project records) are skipped. You don't need to convert ChatGPT exports. Import the file directly and Open WebUI handles the conversion.
 
 ### Minimal Working Example
 
@@ -227,7 +227,7 @@ This uses the legacy format (no `chat` wrapper) with a single user message.
 **A:** No. Imported chats are added alongside your existing conversations.
 
 **Q: Can I import chats from Claude, Gemini, or other platforms?**  
-**A:** There is no built-in converter for these platforms. You would need to transform your export into the JSON structure documented above. The key requirement is building the message tree with correct `parentId` / `childrenIds` relationships.
+**A:** Open WebUI converts only ChatGPT exports. For other platforms, transform your export into the JSON structure documented above. The key requirement is building the message tree with correct `parentId` / `childrenIds` relationships.
 
 **Q: Is there a size limit for imports?**  
 **A:** There's no hard-coded limit, but very large files may take longer to process. The practical limit depends on your server configuration and available memory.
@@ -236,4 +236,4 @@ This uses the legacy format (no `chat` wrapper) with a single user message.
 **A:** Each import creates new chats with fresh IDs, so you will end up with duplicate conversations.
 
 **Q: What message roles are supported?**  
-**A:** The import supports `"user"` and `"assistant"` roles. System messages are typically set via model configurations rather than stored in the chat history.
+**A:** The import supports `"user"` and `"assistant"` roles. System messages are typically set through model configurations.

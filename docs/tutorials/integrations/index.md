@@ -5,9 +5,9 @@ title: "Integrations"
 
 # Integration Tutorials
 
-**Connect Open WebUI to LLM providers, developer tools, monitoring platforms, and external services.**
+**Connect Open WebUI to LLM providers, developer tools, monitoring platforms and external services.**
 
-These community-contributed guides cover specific integration scenarios with step-by-step instructions. For authentication and SSO integrations, see [Authentication & SSO](/tutorials/auth-sso).
+These contributed guides cover specific integration scenarios with step-by-step instructions. For authentication and SSO integrations, see [Authentication & SSO](/tutorials/auth-sso).
 
 ---
 
@@ -25,7 +25,7 @@ These community-contributed guides cover specific integration scenarios with ste
 
 | Tutorial | What you'll achieve | Details |
 |----------|-------------------|---------|
-| [Helicone](/tutorials/integrations/monitoring/helicone) | Log and monitor LLM API calls, costs, and latency | Admin · 15 min |
+| [Helicone](/tutorials/integrations/monitoring/helicone) | Log and monitor LLM API calls, costs and latency | Admin · 15 min |
 | [Langfuse](/tutorials/integrations/monitoring/langfuse) | Trace LLM usage and evaluate prompt quality | Admin · 10 min |
 
 ---

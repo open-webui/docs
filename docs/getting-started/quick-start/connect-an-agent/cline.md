@@ -20,6 +20,6 @@ Choose your provider in the authentication flow, then run `cline` from the proje
 
 ## Select Cline in Open WebUI
 
-In a new saved chat, select your **Terminal**, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `cline/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
+In a new saved chat, select your machine, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `cline/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
 
 Open Terminal runs `cline --acp` to start a session using the Agent Client Protocol (ACP). Ask Cline to find the project’s test command and show where it found it. You can review any tool requests in the same conversation.

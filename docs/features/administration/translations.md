@@ -5,9 +5,9 @@ title: "Translations"
 
 # Translations
 
-Open WebUI translates its own interface into many languages, but the things you create in it, model names, tool descriptions, banner text, are stored as whatever you typed. Translations let you store a version of that text per language, so a user reading the interface in German sees a German model name and German prompt suggestions while everyone else keeps the original.
+Open WebUI translates its own interface into many languages. The things you create in it (model names, tool descriptions and banner text) are stored as whatever you typed. Translations let you store a version of that text per language, so a user reading the interface in German sees a German model name and German prompt suggestions while everyone else keeps the original.
 
-Nothing is translated automatically. You write each version yourself, or import a file someone else prepared.
+You write each version yourself, or import a file someone else prepared.
 
 Separately from that, admins can override Open WebUI's own interface wording, the buttons and labels the application ships with. That is [Interface text](#interface-text) at the bottom of this page.
 
@@ -30,15 +30,15 @@ Separately from that, admins can override Open WebUI's own interface wording, th
 
 ## The language selector
 
-Every editor that supports this has a globe selector. It starts on **Default**, which is the original text, and picking a language switches the editor over to that language: the fields now hold the translated text and show the original as placeholder text. Switch back to **Default** to edit the original again.
+Every editor that supports this has a globe selector. It starts on **Default**, which is the original text. Picking a language switches the editor over to that language. The fields now hold the translated text and show the original as placeholder text. Switch back to **Default** to edit the original again.
 
-Every language Open WebUI ships is offered, English included. **Default** is not a language, it is the original text, and that is what the plain fields hold. Picking `en-US` stores an English translation that English readers see instead of the original, which is usually not what you want: leave English on **Default** unless you deliberately want a separate wording for it.
+Every language Open WebUI ships is offered, English included. **Default** is the original text, and the plain fields hold it. Picking `en-US` stores an English translation, and English readers then see that translation. That is usually not what you want. Leave English on **Default** unless you deliberately want a separate wording for it.
 
 In the resource editors, a language that already carries text is marked with `*`, so you can see at a glance what has been translated.
 
 In the model editor, the banner list and the router model dialog, a translated field carries two small buttons: **Copy default** drops the original in as a starting point, and **Use default** clears the translation so the original is used again. Tool and skill names and descriptions have no buttons, just type in the field, and empty it again to go back to the original.
 
-![A model editor switched to German, with a translated name, description and prompt suggestions](/images/features/translations/model-editor-translations.png)
+![A model editor switched to German, with a translated name and description](/images/features/translations/model-editor-translations.png)
 
 ---
 
@@ -52,7 +52,7 @@ Open WebUI picks by the language the user has the interface set to, in this orde
 
 A field you leave blank is dropped when you save, so an empty translation is the same as no translation and the original shows through. Translate what matters and leave the rest.
 
-Translated text follows the resource everywhere it is named: model and tool pickers, the new chat screen, the `@`, `$` and `/` menus, the **+** menu, the model controls panel, the action buttons under a reply, the sidebar and the Workspace lists. Workspace search matches both the translated name and the original, so searching for either finds the thing.
+Translated text shows wherever the resource is named, including pickers, menus, the sidebar and the Workspace lists. Workspace search matches both the translated name and the original, so searching for either finds the thing.
 
 ---
 
@@ -101,7 +101,7 @@ The translations are stored with the model's other translations in `meta.i18n`, 
 | `model_controls.<key>.description` | Its help text |
 | `model_controls.<key>.options.<value>.label` | The name of one option |
 
-`<key>` is the control's ID and `<value>` the option's ID, the same IDs the API uses under `params.model_controls`. Only the names change; the parameters each option sends stay the same in every language.
+`<key>` is the control's ID and `<value>` the option's ID, the same IDs the API uses under `params.model_controls`. Only the names change. The parameters each option sends stay the same in every language.
 
 ---
 
@@ -111,7 +111,7 @@ Banner content is translated from **Settings > Interface** (admin section), with
 
 ![A banner being edited in German, with the language selector next to the Banners heading](/images/features/translations/banner-translations.png)
 
-This replaces the older habit of putting several languages into one banner. Writing them as translations means each user reads one message in their own language instead of a stack of them. See [Banners](/features/administration/banners).
+Translations give each user one message, in their own language. See [Banners](/features/administration/banners).
 
 ---
 
@@ -121,7 +121,7 @@ Everything above is about the things you create. This one is about Open WebUI's 
 
 Open **Settings > Interface** (admin section) and find **UI Translations**. Each row is a pair. The left side holds the original English string exactly as the application uses it and the right side holds what you want shown instead. The selector picks which language the right-hand column belongs to, and it starts on the language you are currently reading the interface in.
 
-The overrides are merged over the language files Open WebUI ships. Anything you override wins, everything you leave alone keeps the shipped wording, so you never have to supply a whole catalogue to change one word.
+The overrides are merged over the language files Open WebUI ships. Anything you override wins. Everything you leave alone keeps the shipped wording, so you never have to supply a whole catalogue to change one word.
 
 ![The UI Translations panel with three interface strings replaced](/images/features/translations/ui-translations.png)
 
@@ -130,10 +130,10 @@ The result, on the interface itself:
 ![The sidebar showing the replaced labels](/images/features/translations/ui-translations-effect.png)
 
 :::warning The language has to match exactly
-This part does not fall back the way resource translations do. An override stored under `en-US` does nothing for someone reading the interface in `en-GB`, and one stored under `de` does nothing for `de-DE`. Store the override under every language code your users actually run, or the change silently does not appear.
+This part only matches the exact language code, unlike resource translations, which fall back to the base language. An override stored under `en-US` does nothing for someone reading the interface in `en-GB`, and one stored under `de` does nothing for `de-DE`. Store the override under every language code your users actually run, or the change silently does not appear.
 :::
 
-English counts as a language here, which makes this the way to rename things for everyone: put `Knowledge` on the left, `Library` on the right, save it under English, and the whole interface says Library.
+English counts as a language here, which makes this the way to rename things for everyone. Put `Knowledge` on the left, `Library` on the right, save it under English, and the whole interface says Library.
 
 **The left-hand side has to match the original string exactly**, including capitals and punctuation. It is the key the application looks up, so a near miss simply never matches and nothing changes.
 
@@ -148,16 +148,10 @@ A few rules are enforced when you save, and a save that breaks one is refused wi
 
 Your own session updates the moment you save. Everyone else picks the change up the next time their browser loads Open WebUI.
 
-### Setting it through the API
-
-The overrides live in the admin config as `I18N`, a map of language to a map of original string to replacement, sent to `POST /api/v1/auths/admin/config` and readable from `/api/config` as `i18n`. The same rules are enforced there.
-
-Leaving `I18N` out of the request keeps whatever is stored, so an integration that writes other admin settings will not wipe the overrides by accident. Sending `{}` clears them.
-
 ---
 
 ## Notes
 
 - Translations are stored with the resource itself, so exporting a model, tool or skill carries them along.
 - A user with the interface in a language you have not translated sees the original text, never a blank field.
-- Nothing here changes what the model receives. A model still gets the original system prompt, the original valve values and the original tool specification, so translating a description does not change how anything behaves.
+- Translations only change what users read. A model still gets the original system prompt, the original valve values and the original tool specification.

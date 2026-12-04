@@ -9,7 +9,7 @@ Open WebUI makes small model calls in the background, separately from the answer
 
 By default all of that runs on the model the user is chatting with. On an expensive flagship model it is a bill nobody planned for, and on a slow local model it makes the whole interface feel sluggish. Pointing background work at a small, fast model is the highest-value change an administrator can make here.
 
-Background calls do not run [Filter Functions](/features/extensibility/plugin/functions/filter#filter-execution-flow), so a filter that logs, redacts or rewrites chat messages never sees them.
+Only chat requests run [Filter Functions](/features/extensibility/plugin/functions/filter#filter-execution-flow), so a filter that logs, redacts or rewrites chat messages sees only those.
 
 The settings below are in **Settings > Tasks** (admin section).
 
@@ -58,7 +58,7 @@ The main chat experience does not change. The background work just stops draggin
 
 **Task Model Parameters > Configure**, in the same **Model** section, opens the advanced parameter controls you already know from a model and applies them to every background request. The equivalent environment variable is [`TASK_MODEL_PARAMS`](/reference/env-configuration#task_model_params), which takes a JSON object such as `{"max_tokens":4000,"temperature":0.3}`.
 
-Leave it empty and background requests behave as they always have. Task calls use the task model's own `max_tokens` from its model editor when one is set, and 1000 output tokens when none is, and every other parameter is left out. Context compaction has its own **Context Compaction Model** picker under **Chats** in **Settings > Features** (`CONTEXT_COMPACTION_MODEL`, default Current Model) and does not use the Local or External task model. Its summaries have no output limit unless `max_tokens` is set here.
+Leave it empty and background requests behave as they always have. Title calls use the task model's own `max_tokens` from its model editor when one is set, and 1000 output tokens when none is. Context compaction has its own **Context Compaction Model** picker under **Chats** in **Settings > Features** (`CONTEXT_COMPACTION_MODEL`, default Current Model) and does not use the Local or External task model. Its summaries have no output limit unless `max_tokens` is set here.
 
 Reach for it when:
 
@@ -67,14 +67,14 @@ Reach for it when:
 - **Background output is too loose.** Lower `temperature` for steadier titles and tags.
 
 :::warning Setting anything replaces the built-in limit
-As soon as you set a single parameter, the built-in 1000-token limit on titles is dropped. If you still want a limit, include `max_tokens` in what you set. Emoji generation is the one exception: it always asks for 4 tokens and ignores this setting.
+As soon as you set a single parameter, the built-in 1000-token limit on titles is dropped. If you still want a limit, include `max_tokens` in what you set. Emoji generation is the one exception. It always asks for 4 tokens and ignores this setting.
 :::
 
 Five of the controls in the panel have no effect on background requests: **Stream Chat Response**, **Stream Delta Chunk Size**, **Function Calling**, **Reasoning Tags** and **Context Compaction Threshold**. Setting them here changes nothing.
 
-Background requests also receive the task model's own per-model parameters from its model editor, with `TASK_MODEL_PARAMS` winning on conflicting keys. On an Ollama connection, `keep_alive`, `format` and `think` are the exception: a value set in the task model's editor wins over the same key in `TASK_MODEL_PARAMS`. A user's per-chat and per-account [chat parameters](/features/chat-conversations/chat-features/chat-params) never reach them, and neither do the global [model defaults](/features/workspace/models#global-model-defaults-admin).
+Background requests also receive the task model's own per-model parameters from its model editor, with `TASK_MODEL_PARAMS` winning on conflicting keys. On an Ollama connection, `keep_alive`, `format` and `think` are the exception. A value set in the task model's editor wins over the same key in `TASK_MODEL_PARAMS`. A user's per-chat and per-account [chat parameters](/features/chat-conversations/chat-features/chat-params) never reach them, and neither do the global [model defaults](/features/workspace/models#global-model-defaults-admin).
 
-On Ollama this shows up with `num_ctx`. A **num_ctx (Ollama)** value set in a chat's **Controls** or in a user's **Settings > Profile > Advanced** goes out only with the chat request. A title, tag or query request on the same model goes out with the model editor's `num_ctx`, or with none, so the two requests ask Ollama for different context lengths. Users see the next reply start after a long pause, and [`ollama ps`](https://docs.ollama.com/context-length) can show a different **CONTEXT** value for the model after a background task than after a chat reply. A separate task model that does not fit in memory beside the chat model has a similar effect, since Ollama unloads an idle model to make room for a new one ([Ollama FAQ](https://docs.ollama.com/faq#how-does-ollama-handle-concurrent-requests)). The same holds for an embedding model on that Ollama when **Embedding Model Engine** is **Ollama**. To avoid the reloads:
+On Ollama this shows up with `num_ctx`. A **num_ctx (Ollama)** value set in a chat's **Controls** or in a user's **Settings > Profile > Advanced** goes out only with the chat request. A title, tag or query request on the same model goes out with the model editor's `num_ctx`, or with none, so the two requests ask Ollama for different context lengths. Users see the next reply start after a long pause. A separate task model that does not fit in memory beside the chat model has a similar effect, since Ollama unloads an idle model to make room for a new one ([Ollama FAQ](https://docs.ollama.com/faq#how-does-ollama-handle-concurrent-requests)). The same holds for an embedding model on that Ollama when **Embedding Model Engine** is **Ollama**. To avoid the reloads:
 
 - Set `num_ctx` in the model's editor instead of per chat or per account, so chat and background requests send the same value.
 - Or set the same `num_ctx` in **Task Model Parameters**, when every task model is on Ollama. Other connections receive `num_ctx` as a top-level request field.
@@ -111,7 +111,7 @@ Autocomplete is the first thing to turn off. It fires as users type, so a slow t
 
 Most tasks' prompts sit in the **Chats**, **Search** and **Input** sections, next to their switch, each empty by default, meaning the built-in prompt is used. Retrieval and web search share one **Query Generation Prompt**, the **Image Prompt Generation Prompt** sits under **Prompts** while its toggle is on the **Images & Videos** tab, and the **Context Compaction Prompt** is under **Chats** in **Settings > Features**. The [Tasks section of the environment configuration reference](/reference/env-configuration#tasks) has the full text of each built-in prompt and the placeholders it accepts.
 
-A prompt saved in one of these fields is sent as is, and the built-in prompt is used only while the field is empty. Upgrading Open WebUI does not touch a saved prompt, so an instance that saved its own text, or set it through the matching environment variable such as `TITLE_GENERATION_PROMPT_TEMPLATE`, keeps sending that text after the built-in prompt changes.
+A prompt saved in one of these fields is sent as is, and the built-in prompt is used only while the field is empty. A saved prompt stays in use until its field is cleared, even after the built-in prompt changes. The same applies to a prompt set through the matching environment variable such as `TITLE_GENERATION_PROMPT_TEMPLATE`.
 
 For titles this shows up as wrong chat names. Open WebUI reads the title from a JSON object such as `{ "title": "Stock Trends" }` in the task model's reply. When the reply has no such object, the chat is named after its first message, in full. If titles come out as the whole first message while **Title Generation Prompt** holds text, clear that field and click **Save** to go back to the built-in prompt, or rewrite your prompt to ask for that JSON object.
 

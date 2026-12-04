@@ -82,7 +82,7 @@ A Tool or Function imported from the site is Python that runs on your server fro
 
 ### What reaches openwebui.com
 
-openwebui.com never connects to your server. Everything passes between two tabs in a user's browser, so an instance on `localhost` or a private network works the same as a public one, and nothing is sent until a user clicks for it. A user can send two things:
+Everything passes between two tabs in a user's browser, so an instance on `localhost` or a private network works the same as a public one, and nothing is sent until a user clicks for it. A user can send two things:
 
 - **A share.** Whatever they share is published as a post: a model preset or prompt as it's set up, a skill with all its files, a Tool's full source code or a snapshot of a chat, messages included. Admins can also share a Function's full source code.
 - **A stats sync** for the [Leaderboard](#add-your-usage-to-the-leaderboard). Each user decides whether to sync, and it covers only their own chats. They confirm it in a **Sync Usage Stats** dialog on your instance.
@@ -91,10 +91,10 @@ A stats sync sends:
 
 - the Open WebUI version
 - for each chat: its ID, the user's ID on your instance, its created and updated times, and its tags
-- for each message: its ID, role, model, length in characters, token count, timestamp, and the rating and tags it was given
+- for each message: its ID, role, model, length in characters, token count, timestamp, rating and tags it was given
 - per-chat totals: message counts, models used, average message lengths and average response time
 
-It doesn't send message text, prompts, model responses, chat titles, or uploaded files and images.
+The stats sync covers only the fields listed above.
 
 Your instance's own [Evaluation](/features/administration/evaluation) leaderboard, built from your users' ratings, never leaves your instance.
 
@@ -113,7 +113,7 @@ Turning it off hides these for every user, admins included:
 - **Share to Open WebUI Community** in the chat share dialog
 - **Community Reviews** in the model selector, and the review link after rating a reply
 - the **Sync Usage Stats** dialog
-- the **By** line on a new chat that links a model imported from openwebui.com to its author there; the model keeps its author info, so the link returns once sharing is on again
+- the **By** line on a new chat that links a model imported from openwebui.com to its author there. The model keeps its author info, so the link returns once sharing is on again
 
 The stats export behind that dialog still answers admins through the API, and refuses everyone else.
 

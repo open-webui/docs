@@ -5,7 +5,7 @@ title: "Microsoft Web IQ"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](https://docs.openwebui.com/contributing).
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -44,14 +44,14 @@ Obtain an API key for the Microsoft Web IQ API from your Microsoft API provider 
 3. Enable **Web Search** by toggling it **On**.
 4. Select **microsoft_web_iq** from the **Web Search Engine** dropdown.
 5. Paste your API key into the **Microsoft Web IQ API Key** field.
-6. (Optional) Adjust the **API Base URL** and **Language**.
+6. (Optional) Adjust the **Microsoft Web IQ API Base URL** and **Language**.
 7. Save your settings.
 
 ### 3. Test the Integration
 
 1. Start a chat session in Open WebUI.
 2. Click the **plus (+)** button in the prompt field to enable web search.
-3. Enter a query (e.g., `+latest AI news`) and confirm Microsoft Web IQ returns real-time results.
+3. Enter a query (e.g., `latest AI news`) and confirm Microsoft Web IQ returns real-time results.
 
 ## Configuration Reference
 

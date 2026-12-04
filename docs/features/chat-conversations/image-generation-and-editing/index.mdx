@@ -25,8 +25,8 @@ Generate and edit images from a prompt without leaving the chat, using a local o
 
 1. Open **Admin Panel** > **Settings** > **Images & Videos** and switch on **Image Generation**, **Image Edit** or both.
 2. Under **Manage Image Connections**, click **+** (Add Connection).
-3. Pick the **Connection Type**, enter a **Name** and the **URL** (plus the key if the backend needs one), and click the verify icon next to the URL to check the server.
-4. Under **Capabilities**, keep **Generate**, **Edit** or both on. Only capabilities the backend supports can be switched on: AUTOMATIC1111 handles generation only, and a ComfyUI connection needs the matching workflow.
+3. Pick the **Connection Type**, enter a **Name** and the **URL** (plus the key if the backend needs one) and click the verify icon next to the URL to check the server.
+4. Under **Capabilities**, keep **Generate**, **Edit** or both on. Only capabilities the backend supports can be switched on. AUTOMATIC1111 handles generation only, and a ComfyUI connection needs the matching workflow.
 5. Click **Access** and choose the users who may use the connection, then click **Save**.
 
 | Connection Type | Use it for | Edit support |
@@ -55,6 +55,6 @@ Add model IDs when the server offers several, such as `gpt-image-1.5` next to `g
 
 Under **Default Models** you choose the **Default Generation Model** and **Default Edit Model** used when neither the chat nor the model picks one. A model can also carry its own **Default image model** in the model editor, under **Workspace** > **Models** > **Edit**.
 
-**Advanced** holds optional settings that depend on the backend; each engine page names the ones it needs.
+**Advanced** holds optional settings that depend on the backend. Each engine page names the ones it needs.
 
 <DocCardList />

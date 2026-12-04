@@ -58,7 +58,7 @@ Sub-agents need four things to line up.
 1. **Globally enabled**: [`ENABLE_SUBAGENTS`](/reference/env-configuration#enable_subagents), or **Settings > Sub-agents** (admin section).
 2. **Enabled for the model**: the **Sub-agents** category under **Builtin Tools** in **Settings > Models > Edit** (admin section) (or **Workspace > Models** for your own model), on by default once the feature is on.
 3. **The user's permission**: the **Sub-agents** switch under **Features** in the [default and group permissions](/features/authentication-access/rbac/permissions#4-features-permissions), or [`USER_PERMISSIONS_FEATURES_SUBAGENTS`](/reference/env-configuration#user_permissions_features_subagents). Users without it get none of `delegate_task`, `send_message` and `timer`.
-4. **Builtin tools in the chat**: `delegate_task` is a builtin tool, so **Function Calling** must not be set to **Legacy** and the model's **Builtin Tools** capability must be on. Chats, channels and automation runs all qualify. Temporary chats get no sub-agent tools.
+4. **Builtin tools in the chat**: `delegate_task` is a builtin tool, so **Function Calling** must not be set to **Legacy** and the model's **Builtin Tools** capability must be on. Sub-agent tools work in saved chats, channels and automation runs.
 
 Admins always pass the permission check.
 
@@ -79,19 +79,19 @@ Configure these in **Settings > Sub-agents** (admin section), or with the matchi
 Three limits are worth understanding before changing them.
 
 - **They count per worker process.** With multiple workers or replicas, the real ceiling is the limit multiplied by the number of processes.
-- **Changing Max concurrent needs a restart.** Its limit is applied to a semaphore created at the first limited foreground delegation and never resized. Max background applies immediately.
+- **Changing Max concurrent needs a restart.** Max background applies immediately.
 - **A limit is a positive whole number.** Empty or `0` means no limit. Use [`ENABLE_SUBAGENTS`](/reference/env-configuration#enable_subagents) to turn the feature off.
 
 ## What a Sub-agent Cannot Do
 
 Sub-agents are narrower than the parent chat in these ways.
 
-- **No recursion.** A sub-agent cannot delegate again or set timers, so delegation cannot fan out without bound.
-- **No `ask_user`.** A sub-agent cannot pause to ask you a question, and a tool call that needs your approval pauses it until you approve. It can still send a message to the parent chat.
-- **No memory writes.** It can read memories but cannot add, change or delete them, keeping delegated work from quietly rewriting your personalization.
-- **No code interpreter in the background**, unless the engine is Jupyter, since the browser-based Pyodide engine needs a live session.
+- **One level of delegation.** Only the parent chat starts sub-agents and sets timers, so delegation cannot fan out without bound.
+- **Questions go through the parent chat.** The `ask_user` tool stays with the parent chat. A tool call that needs your approval waits until you approve it, and a sub-agent can send a message to the parent chat.
+- **Memories are read-only.** A sub-agent reads your memories and never edits them, which keeps delegated work from quietly rewriting your personalization.
+- **Code interpreter.** Background sub-agents run the code interpreter only with the Jupyter engine, because the browser-based Pyodide engine needs a live session.
+- **Terminal.** A sub-agent uses only the terminal tools that do not read or type into the terminal tab you have open.
 - **Sub-agent targets.** The **Sub-agents** list offers the instance's own models.
-- **No access to your terminal tab.** The tools that read or type into the terminal tab you have open are not available to a sub-agent.
 
 Each sub-agent runs in its own chat. These chats are hidden from chat lists and search, and are deleted together with the parent chat. Admins can read them by id only while [`ENABLE_ADMIN_CHAT_ACCESS`](/reference/env-configuration#enable_admin_chat_access) is on, the same as other chats.
 

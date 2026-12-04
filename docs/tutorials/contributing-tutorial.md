@@ -5,12 +5,6 @@ title: "Contributing to Docs"
 
 # Contributing to Documentation
 
-:::warning
-
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
-
-:::
-
 We appreciate your interest in contributing tutorials to the Open WebUI documentation. Follow the steps below to set up your environment and submit your tutorial.
 
 ## Contributing Steps
@@ -37,7 +31,7 @@ We appreciate your interest in contributing tutorials to the Open WebUI document
      - `BASE_URL` set to `/docs` (or your chosen base URL for the fork).
      - `SITE_URL` set to `https://<your-github-username>.github.io/`.
 
-   These variables take effect only after the workflow and config edits in the next section: the upstream `gh-pages.yml` build step sets no `env`, and `docusaurus.config.ts` hard-codes `url` and `baseUrl`.
+   These variables take effect only after the workflow and config edits in the next section. The upstream `gh-pages.yml` build step sets no `env`, and `docusaurus.config.ts` hard-codes `url` and `baseUrl`.
 
 ### Updating the GitHub Pages Workflow and Config File
 
@@ -75,11 +69,11 @@ b. **Modify `docusaurus.config.ts` to Use Environment Variables**
 5. **Run the Deploy site to Pages Workflow**
 
    - In the **Actions** tab, locate the **Deploy site to Pages** workflow (`gh-pages.yml`).
-   - Trigger the workflow manually if necessary, or it may run automatically based on your setup.
+   - The workflow also runs on every push to `main`. You can also trigger it manually.
 
 6. **Browse to Your Forked Copy**
 
-   - Visit `https://<your-github-username>.github.io/<BASE_URL>` to view your forked documentation.
+   - Visit `https://<your-github-username>.github.io<BASE_URL>` to view your forked documentation.
 
 7. **Draft Your Changes**
 
@@ -97,13 +91,13 @@ b. **Modify `docusaurus.config.ts` to Use Environment Variables**
 
 ## Important
 
-Community-contributed tutorials must include the the following:
+Community-contributed tutorials must include the following:
 
 ```txt
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 

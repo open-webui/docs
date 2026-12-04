@@ -13,7 +13,7 @@ Admins add the Terminals server as a connection and give people **Write** access
 
 ## Connection Access
 
-Add the connection in **Settings > Integrations** (admin section) as described in [Connecting to Open WebUI](/features/open-terminal/setup/connecting) and the [Authentication](/features/open-terminal/terminals#authentication) section. The connection form has the Name, ID, URL, API Key, Auth, **Verify Connection**, Chat Uploads, **Access** and **Advanced** options. Machines themselves are created from the chat or, by an admin, with the **+** on the connection's row in that list (see [Create a Machine](#create-a-machine)).
+Add the connection in **Settings > Integrations** (admin section) as described in [Connecting to Open WebUI](/features/open-terminal/setup/connecting) and the [Authentication](/features/open-terminal/terminals#authentication) section. Machines themselves are created from the chat or, by an admin, with the **+** on the connection's row in that list (see [Create a Machine](#create-a-machine)).
 
 **Access** on the connection has two permissions:
 
@@ -67,11 +67,11 @@ People with access to a machine can run commands in it. With **Separate instance
 
 ## Manage Machines
 
-The **Instances** list in the dialog shows every instance of the machine with its name and whether it is running or stopped. Open the **More options** menu of a row to act on it. A running instance offers **Restart** and **Stop**, plus **System info** and **View files**. A stopped one offers **Start**. Every instance offers **Delete instance**. While an action runs, the row shows what is happening (**Restarting...**, **Stopping...**, **Starting...** or **Deleting...**) with a spinner. **Delete machine** removes the machine and its instances and files.
+The **Instances** list in the dialog shows every instance of the machine with its name and whether it is running or stopped. Open the **More options** menu of a row to act on it. A running instance offers **Restart** and **Stop**, plus **System info** and **View files**. A stopped one offers **Start**. Every instance offers **Delete instance**. **Delete machine** removes the machine and its instances and files.
 
 ## Machine Menu
 
-Each machine in the menu has a **More** menu with **Restart** and **Stop** while the instance runs or **Start** while it is stopped. While the instance runs it also lists **System info** and **View files**. **Machine settings** is always there. **View files** opens the [file browser](/features/open-terminal/file-browser) for that machine without selecting it for the chat. **System info** shows CPU, memory, disk and network use, uptime and top processes, and refreshes every 5 seconds while open.
+The **More** menu of each machine holds the instance actions listed under [Manage Machines](#manage-machines), plus **Machine settings**. **View files** opens the [file browser](/features/open-terminal/file-browser) for that machine without selecting it for the chat. **System info** shows CPU, memory, disk and network use, uptime and top processes, and refreshes every 5 seconds while open.
 
 ## Chats
 
