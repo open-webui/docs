@@ -5,13 +5,13 @@ title: "Hardening Open WebUI"
 
 # Hardening Open WebUI
 
-Open WebUI is a self-hosted application that gives authenticated users access to model inference, tool execution, code pipelines, and more. Like other self-hosted infrastructure (databases, container registries, CI servers), the deploying organization manages its own environment, network exposure, and configuration. Open WebUI provides the controls described in this guide; how you configure them depends on your environment and threat model.
+Open WebUI is a self-hosted application that gives authenticated users access to model inference, tool execution, code pipelines and more. Like other self-hosted infrastructure (databases, container registries, CI servers), the deploying organization manages its own environment, network exposure and configuration. Open WebUI provides the controls described in this guide. How you configure them depends on your environment and threat model.
 
-This guide covers the configuration options available for hardening your deployment. Each section explains what a setting does, what the default is, and how to change it. It is not an exhaustive security guide, and securing your deployment is ultimately your responsibility. Your environment, compliance requirements, and threat model will determine which of these are relevant to you.
+This guide covers the configuration options available for hardening your deployment. Each section explains what a setting does, what the default is and how to change it. Securing your deployment is ultimately your responsibility. Your environment, compliance requirements and threat model will determine which of these are relevant to you.
 
 ## Network Placement
 
-Open WebUI is built for private, trusted networks, similar to other self-hosted infrastructure like databases, container registries, and CI servers. Most deployments run behind a corporate firewall, VPN, or other network boundary where access is limited to known users.
+Open WebUI is built for private, trusted networks, similar to other self-hosted infrastructure like databases, container registries and CI servers. Most deployments run behind a corporate firewall, VPN or other network boundary where access is limited to known users.
 
 For organizations where security is a priority, the recommended deployment places Open WebUI behind one or more of the following:
 
@@ -23,11 +23,11 @@ Automation webhook URLs are reachable without signing in, because the secret in 
 
 DDoS protection and brute-force prevention (rate limiting, connection throttling, fail2ban) should be handled at the proxy or network layer.
 
-Open WebUI listens on every network interface (`0.0.0.0`) by default. When a reverse proxy on the same machine fronts it, keep Open WebUI on loopback so clients cannot bypass the proxy: publish the port as `-p 127.0.0.1:3000:8080` in Docker, or run `open-webui serve --host 127.0.0.1`. See [`HOST`](/reference/env-configuration#host). Open WebUI also reaches Ollama from its backend, so Ollama's port `11434` does not need to be open to your users; see [Keep port 11434 off your network](/troubleshooting/connection-error#accessing-ollama-from-open-webui).
+Open WebUI listens on every network interface (`0.0.0.0`) by default. When a reverse proxy on the same machine fronts it, keep Open WebUI on loopback so clients cannot bypass the proxy. Publish the port as `-p 127.0.0.1:3000:8080` in Docker, or run `open-webui serve --host 127.0.0.1`. See [`HOST`](/reference/env-configuration#host). Open WebUI also reaches Ollama from its backend, so Ollama's port `11434` does not need to be open to your users; see [Keep port 11434 off your network](/troubleshooting/connection-error#accessing-ollama-from-open-webui).
 
 ### Requests for paths that do not exist
 
-Open WebUI serves a single-page application, so a request for a path the application does not know returns the application shell with a status of 200 rather than a 404. Requests for JavaScript files are the exception and do return 404, because a missing script has to fail rather than be handed a page of HTML.
+Open WebUI serves a single-page application, so a request for a path the application does not know returns the application shell with a status of 200. Requests for JavaScript files return 404, because a missing script must fail and cannot be sent a page of HTML.
 
 The visible consequence is in the access log. Automated scanners probe every host they find for the same handful of paths, `/wp-admin/`, `/phpmyadmin`, `.env` and similar, and each of those probes is answered with a 200. Nothing has been found and nothing has been exposed, since the response is the same shell every visitor receives, but the log gives the impression that the requests succeeded.
 
@@ -45,7 +45,7 @@ The `WEBUI_SECRET_KEY` is used to sign JWTs (login tokens) and derive encryption
 
 If you run multiple Open WebUI instances behind a load balancer, every instance must share the same key. Otherwise, a token signed by one instance will be rejected by another, causing login failures. Generate a key with `openssl rand -base64 32` and pass it as an environment variable to all replicas.
 
-**Rotation:** Changing the key invalidates all existing sessions. Users will need to sign in again. If [two-factor sign-in](#two-factor-sign-in) is on, users' authenticator secrets are encrypted with a key derived from `WEBUI_SECRET_KEY`, and once users have enrolled, Open WebUI refuses to start after a rotation. Set [`MFA_ENCRYPTION_KEY`](/reference/env-configuration#mfa_encryption_key) before users enroll to rotate `WEBUI_SECRET_KEY` freely. Installed [apps](/features/channels/apps) stop connecting after a rotation; uninstall each app, connect it again with its API key and add it back to its channels (see [Apps stop connecting after WEBUI_SECRET_KEY changed](/features/channels/apps#apps-stop-connecting-after-webui_secret_key-changed)).
+**Rotation:** Changing the key invalidates all existing sessions. Users will need to sign in again. If [two-factor sign-in](#two-factor-sign-in) is on, users' authenticator secrets are encrypted with a key derived from `WEBUI_SECRET_KEY`, and once users have enrolled, Open WebUI refuses to start after a rotation. Set [`MFA_ENCRYPTION_KEY`](/reference/env-configuration#mfa_encryption_key) before users enroll to rotate `WEBUI_SECRET_KEY` freely. Installed [apps](/features/channels/apps) stop connecting after a rotation. Uninstall each app, connect it again with its API key and add it back to its channels (see [Apps stop connecting after WEBUI_SECRET_KEY changed](/features/channels/apps#apps-stop-connecting-after-webui_secret_key-changed)).
 
 ---
 
@@ -64,7 +64,7 @@ DEFAULT_USER_ROLE=pending
 
 ### Password validation
 
-Open WebUI does not enforce password complexity by default. To enable it:
+Password complexity is off by default. To enable it:
 
 ```bash
 ENABLE_PASSWORD_VALIDATION=true
@@ -159,15 +159,15 @@ Signing an account out of every device is stored in the database and works with 
 - The user sets up or replaces their authenticator or generates new recovery codes, or an operator resets their MFA.
 - An administrator changes the [two-factor sign-in](#two-factor-sign-in) settings, which signs out every account.
 
-From then on, every token issued to the account before that moment is refused. The account's live connections are closed, and automation and sub-agent runs in progress for that user lose access. Every open live connection is also rechecked every 30 seconds and closed once its session has been revoked or has expired. API keys stay valid; delete or regenerate the key to cut it off. The check reads the database on every request, and requests are refused while the database cannot be reached.
+From then on, every token issued to the account before that moment is refused. The account's live connections are closed, and automation and sub-agent runs in progress for that user lose access. Every open live connection is also rechecked every 30 seconds and closed once its session has been revoked or has expired. API keys stay valid. Delete or regenerate the key to cut it off. The check reads the database on every request, and requests are refused while the database cannot be reached.
 
 Deactivating an account keeps the tokens already issued to it, with the account's role rechecked on every request. Use **Sign out all devices** as well to end its sessions.
 
 :::warning Signing Out of a Single Session Requires Redis
 
-Without Redis, **signing out does not invalidate that session's token**. The token remains valid and usable until it expires naturally (default: 4 weeks). This means:
+Without Redis, **a signed-out token stays valid until it expires naturally**. The token remains valid and usable until it expires naturally (default: 4 weeks). This means:
 
-- A stolen or leaked token cannot be revoked by signing out; **Sign out all devices** or a password change ends it
+- Only **Sign out all devices** or a password change ends a stolen or leaked token
 - OIDC back-channel logout cannot revoke tokens
 
 With Redis configured, signing out adds the token to a revocation list that auto-expires, and OIDC back-channel logout signs the affected users out of every device. This is the intended production behavior.
@@ -235,7 +235,7 @@ REFERRER_POLICY=strict-origin-when-cross-origin
 PERMISSIONS_POLICY=camera=(),microphone=(),geolocation=()
 
 # Content Security Policy
-CONTENT_SECURITY_POLICY=default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'
+CONTENT_SECURITY_POLICY=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob: ws: wss:
 
 # Content Security Policy in report-only mode (logs violations without enforcing)
 CONTENT_SECURITY_POLICY_REPORT_ONLY=default-src 'self'; report-uri /csp-report
@@ -251,13 +251,13 @@ REPORTING_ENDPOINTS=default="https://your-report-collector.example/reports"
 
 :::tip
 
-If you set a Content Security Policy, start permissive and tighten incrementally. An overly strict CSP will break the frontend. Use `CONTENT_SECURITY_POLICY_REPORT_ONLY` to test a policy before enforcing it. Browser dev tools will show you which resources are being blocked.
+If you set a Content Security Policy, start permissive and tighten incrementally. An overly strict CSP will break the frontend. Open WebUI starts with inline scripts, so `script-src` needs `'unsafe-inline'`. Converting HEIC photos also needs `'unsafe-eval'` and `worker-src blob:`. Use `CONTENT_SECURITY_POLICY_REPORT_ONLY` to test a policy before enforcing it. Browser dev tools will show you which resources are being blocked.
 
 :::
 
 :::warning Cross-Origin Isolation
 
-Setting `CROSS_ORIGIN_EMBEDDER_POLICY=require-corp` and `CROSS_ORIGIN_OPENER_POLICY=same-origin` together enables cross-origin isolation. This may break resources loaded from third-party origins (e.g., external images, scripts, or iframes) unless those resources explicitly set appropriate CORS headers. Test thoroughly before deploying.
+Setting `CROSS_ORIGIN_EMBEDDER_POLICY=require-corp` and `CROSS_ORIGIN_OPENER_POLICY=same-origin` together enables cross-origin isolation. This may break resources loaded from third-party origins (e.g., external images, scripts or iframes) unless those resources explicitly set appropriate CORS headers. Test thoroughly before deploying.
 
 :::
 
@@ -265,7 +265,7 @@ Setting `CROSS_ORIGIN_EMBEDDER_POLICY=require-corp` and `CROSS_ORIGIN_OPENER_POL
 
 ## HTTPS and TLS
 
-Open WebUI does not terminate TLS itself. Place it behind a reverse proxy (Nginx, Caddy, HAProxy) that handles HTTPS. See the [HTTPS Reference](/reference/https) for step-by-step proxy configurations.
+Run Open WebUI behind a reverse proxy (Nginx, Caddy, HAProxy) that handles HTTPS. See the [HTTPS Reference](/reference/https) for step-by-step proxy configurations.
 
 Once HTTPS is in place:
 
@@ -375,7 +375,7 @@ See the [Scaling Guide](/getting-started/advanced-topics/scaling#step-1-switch-t
 
 ### SQLCipher
 
-SQLCipher is not supported, and Open WebUI refuses to start with `DATABASE_TYPE=sqlite+sqlcipher`. For SQLite deployments that need encryption at rest, put the data directory on an encrypted filesystem (LUKS on Linux, BitLocker on Windows, FileVault on macOS). To keep the data of an existing SQLCipher database, decrypt it first as described in [Upgrading an Existing SQLCipher Database](/reference/database-schema#upgrading-an-existing-sqlcipher-database).
+Open WebUI stops at startup with `DATABASE_TYPE=sqlite+sqlcipher`. For SQLite deployments that need encryption at rest, put the data directory on an encrypted filesystem (LUKS on Linux, BitLocker on Windows, FileVault on macOS). To keep the data of an existing SQLCipher database, decrypt it first as described in [Upgrading an Existing SQLCipher Database](/reference/database-schema#upgrading-an-existing-sqlcipher-database).
 
 ### Connection pool tuning
 
@@ -388,7 +388,7 @@ DATABASE_POOL_TIMEOUT=30
 DATABASE_POOL_RECYCLE=3600
 ```
 
-Total connections across your deployment = pool size x number of instances. Keep this below your PostgreSQL `max_connections` limit (default 100).
+Total connections across your deployment can reach (pool size + max overflow) x number of instances. Keep this below your PostgreSQL `max_connections` limit (default 100).
 
 ---
 
@@ -424,7 +424,7 @@ USER_PERMISSIONS_FEATURES_API_KEYS=true
 
 ## Access Control
 
-Open WebUI uses a layered permission system with roles, groups, and per-resource access grants.
+Open WebUI uses a layered permission system with roles, groups and per-resource access grants.
 
 ### Roles
 
@@ -470,7 +470,7 @@ ENABLE_COMMUNITY_SHARING=true
 ENABLE_ADMIN_EXPORT=true
 ```
 
-`ENABLE_COMMUNITY_SHARING` shows the options that send chats, models, prompts, tools, functions, skills and usage statistics to the Open WebUI Community, and the links to discover community content. Set it to `false` to keep everything on your instance. Chat share links are a separate feature: a new link stays private until its owner picks who can view it, see [Chat Sharing](/features/chat-conversations/chat-features/chatshare).
+`ENABLE_COMMUNITY_SHARING` controls the options that send your content and usage statistics to the Open WebUI Community. Set it to `false` to keep everything on your instance. Chat share links are a separate feature. A new link stays private until its owner picks who can view it. See [Chat Sharing](/features/chat-conversations/chat-features/chatshare).
 
 ### Workspace permissions
 
@@ -489,7 +489,7 @@ All default to `false`. Group-level overrides can enable specific permissions fo
 
 ## Audit Logging
 
-Audit logging records API activity for compliance, debugging, and usage analysis. It is disabled by default.
+Audit logging records API activity for compliance, debugging and usage analysis. It is disabled by default.
 
 ```bash
 AUDIT_LOG_LEVEL=METADATA
@@ -531,15 +531,13 @@ AUDIT_EXCLUDED_PATHS=/chats,/chat,/folders
 
 The sign-in, sign-out, sign-up and MFA endpoints are always audited regardless of path exclusions. The LDAP sign-in endpoint carries no credential, so it is audited only when [`ENABLE_AUDIT_ANONYMOUS_REQUESTS`](/reference/env-configuration#enable_audit_anonymous_requests) is `true`. Requests under `/api/v1/auths` and `/oauth/` are recorded with their metadata only at every level, which keeps passwords, MFA codes and session tokens out of the log. Elsewhere, every field whose name ends in `password`, `secret`, `token`, `key` or `authorization` (or the plural, such as `tokens`), in any letter case, is masked in both request and response bodies. This includes lists of values and values cut off by the body size limit.
 
-Each entry has a `model_id` field with the model the client asked for. It is filled for chat, completion and embedding requests, namely `/api/chat/completions` (also served as `/api/v1/chat/completions`), `/api/embeddings` (also served as `/api/v1/embeddings`), the Anthropic-compatible `/api/v1/messages` (also served as `/api/message`), `/openai/chat/completions`, `/openai/responses` and the chat, completion, embedding, Messages and Responses requests under `/ollama`. Image generation and editing (`/api/v1/images/generations` and `/api/v1/images/edit`) and video generation (`/api/v1/videos/generations`) record the model as `<connection id>:<model>`. With [`ENABLE_OPENAI_API_PASSTHROUGH`](/reference/env-configuration#enable_openai_api_passthrough) on, every request forwarded to the provider under `/openai` records the `model` from its JSON body when the body has one. A request that makes Open WebUI call a model in turn, such as the task endpoints under `/api/v1/tasks`, can record the model that was called. Other requests record `null`. The field is written at every level and in full, whatever `MAX_BODY_LOG_SIZE` is, so `METADATA` is enough to see who used which model. The default exclusions skip `/api/chat/completions`, the endpoint the chat interface uses. To record those requests, drop `/chat` from the list.
+Each entry has a `model_id` field with the model the client asked for, so `METADATA` is enough to see who used which model. The default exclusions skip `/api/chat/completions`, the endpoint the chat interface uses. To record those requests, drop `/chat` from the list.
 
 ```bash
 AUDIT_EXCLUDED_PATHS=/chats,/folders
 ```
 
-With chat requests recorded, every model reply to a `/api/chat/completions` request writes its own audit entry next to the entry for the request. When a reply calls tools, each round of the model's answer between tool calls gets one. Such an entry has the model that answered in `model_id` and the token counts the provider reported in `usage` (`input_tokens`, `output_tokens` and `total_tokens`). Its `extra.request_id` holds the `id` of the request's entry, which links the two. A reply whose provider reports no token counts writes none. Background tasks, such as title and tag generation, write an entry the same way, with the task name in `extra.task`.
-
-Within these filters, the audit log covers `POST`, `PUT`, `PATCH` and `DELETE` requests (add `GET` with [`ENABLE_AUDIT_GET_REQUESTS`](/reference/env-configuration#enable_audit_get_requests)) that carry a credential, plus the authentication endpoints above. A credential is an `Authorization` header (usually `Bearer`), the session cookie or an API key in the `x-api-key` header (renamed with [`CUSTOM_API_KEY_HEADER`](/reference/env-configuration#custom_api_key_header)). A request signed in with an API key is logged under the user who owns the key. A request with a wrong key is logged without a user. A sign-in or sign-up that starts a session is logged under the account that signed in. With two-factor sign-in on, the entry for the code step carries the account. Requests with no credential are skipped unless [`ENABLE_AUDIT_ANONYMOUS_REQUESTS`](/reference/env-configuration#enable_audit_anonymous_requests) is `true`, which has no effect while `AUDIT_LOG_LEVEL` is `NONE`. Socket.IO traffic is outside it on both transports, including the long-polling requests under `/ws/socket.io` that browsers use when [`ENABLE_WEBSOCKET_SUPPORT`](/reference/env-configuration#enable_websocket_support) is off.
+Within these filters, the audit log covers `POST`, `PUT`, `PATCH` and `DELETE` requests that carry a credential, plus the authentication endpoints. A credential is an `Authorization` header, the session cookie or an API key in the `x-api-key` header. Add `GET` with [`ENABLE_AUDIT_GET_REQUESTS`](/reference/env-configuration#enable_audit_get_requests). Requests with no credential are skipped unless [`ENABLE_AUDIT_ANONYMOUS_REQUESTS`](/reference/env-configuration#enable_audit_anonymous_requests) is `true`.
 
 ---
 
@@ -547,7 +545,7 @@ Within these filters, the audit log covers `POST`, `PUT`, `PATCH` and `DELETE` r
 
 ### Outbound TLS
 
-Open WebUI makes outbound HTTPS requests to model APIs, embedding providers, tool servers, and web search services. Certificate verification is on by default:
+Open WebUI makes outbound HTTPS requests to model APIs, embedding providers, tool servers and web search services. Certificate verification is on by default:
 
 ```bash
 REQUESTS_VERIFY=true
@@ -564,9 +562,9 @@ For air-gapped environments:
 OFFLINE_MODE=true
 ```
 
-This disables HuggingFace Hub downloads, version update checks, and automatic updates of the embedding, reranking, and Whisper models. Models and embeddings must be available locally.
+This disables HuggingFace Hub downloads, version update checks, and automatic updates of the embedding, reranking and Whisper models. Models and embeddings must be available locally.
 
-Offline mode governs the connections Open WebUI makes on its own behalf. It does not block connections you configure, such as external model APIs, OAuth providers, web search, tool servers, or object storage. Isolating the instance at the network level is what closes those. See [`OFFLINE_MODE`](/reference/env-configuration#offline_mode) for the full list of what stays functional.
+Offline mode covers only the connections Open WebUI makes on its own behalf. Connections you configure, such as external model APIs, OAuth providers, web search, tool servers and object storage, need network-level isolation to be blocked. See [`OFFLINE_MODE`](/reference/env-configuration#offline_mode) for the full list of what stays functional.
 
 ### SSRF prevention
 
@@ -578,9 +576,7 @@ ENABLE_RAG_LOCAL_WEB_FETCH=false
 
 Setting this to `true` allows the web loader to fetch content from private IP ranges, which may be necessary in some environments but introduces SSRF risk.
 
-The private-address check looks inside IPv6 as well as at it. An address such as `::ffff:169.254.169.254`, or a 6to4, Teredo or NAT64 address wrapping an RFC 1918 or loopback target, is globally routable as IPv6 while still resolving to somewhere internal; Open WebUI extracts the embedded IPv4 address and blocks the fetch on that basis. This applies both when a URL is validated and again at connection time, so a DNS answer that returns one of these forms is rejected too.
-
-Open WebUI also blocks cloud provider metadata endpoints by default (AWS `169.254.169.254`, GCP `metadata.google.internal`, Azure `metadata.azure.com`, and Alibaba Cloud `100.100.100.200`). You can extend this blocklist with additional domains or IPs:
+Open WebUI also blocks cloud provider metadata endpoints by default (AWS `169.254.169.254`, GCP `metadata.google.internal`, Azure `metadata.azure.com` and Alibaba Cloud `100.100.100.200`). You can extend this blocklist with additional domains or IPs:
 
 ```bash
 WEB_FETCH_FILTER_LIST=!internal.yourcompany.com,!10.0.0.0/8
@@ -594,11 +590,11 @@ Outbound HTTP requests also do not follow `3xx` redirects by default. Without th
 AIOHTTP_CLIENT_ALLOW_REDIRECTS=false
 ```
 
-[Apps](/features/channels/apps) have their own gate: an app URL must use HTTPS and resolve to public addresses. Open WebUI refuses redirects from an app and always verifies its certificate. [`APP_ALLOWED_PRIVATE_ORIGINS`](/reference/env-configuration#app_allowed_private_origins) lists the app origins allowed on private addresses or plain HTTP.
+[Apps](/features/channels/apps) have their own gate. An app URL must use HTTPS and resolve to public addresses. Open WebUI refuses redirects from an app and always verifies its certificate. [`APP_ALLOWED_PRIVATE_ORIGINS`](/reference/env-configuration#app_allowed_private_origins) lists the app origins allowed on private addresses or plain HTTP.
 
 ### Profile image URL forwarding
 
-The user and model profile-image endpoints can issue a `302 Found` redirect to whatever origin is stored in `profile_image_url` so that externally-hosted avatars (e.g. Gravatar via an upstream identity provider) display in the UI. That redirect causes the user's browser to make a request directly to the external origin, leaking client IP, User-Agent, and Referer headers. An account whose `profile_image_url` was set to an attacker-controlled host can use that to deanonymize anyone who renders their avatar.
+The user and model profile-image endpoints can issue a `302 Found` redirect to whatever origin is stored in `profile_image_url` so that externally-hosted avatars (e.g. Gravatar via an upstream identity provider) display in the UI. That redirect causes the user's browser to make a request directly to the external origin, leaking client IP, User-Agent and Referer headers. An account whose `profile_image_url` was set to an attacker-controlled host can use that to deanonymize anyone who renders their avatar.
 
 To suppress the redirect entirely and serve the bundled default image instead:
 
@@ -606,9 +602,9 @@ To suppress the redirect entirely and serve the bundled default image instead:
 ENABLE_PROFILE_IMAGE_URL_FORWARDING=false
 ```
 
-Default is `true` so existing deployments relying on external avatars keep working. Data URIs and same-origin/static images are unaffected by this flag: they continue to render normally.
+Default is `true` so existing deployments relying on external avatars keep working. Data URIs and same-origin/static images are unaffected by this flag. They continue to render normally.
 
-Profile images stored as base64 `data:` URIs are also constrained to a MIME-type allowlist. The default is `image/png,image/jpeg,image/gif,image/webp`; SVG is intentionally excluded because it can carry inline `<script>`. Responses also set `X-Content-Type-Options: nosniff` so the browser cannot sniff a non-image payload into an executable type. To narrow further (e.g. PNG/JPEG only), set:
+Profile images stored as base64 `data:` URIs are also constrained to a MIME-type allowlist. The default is `image/png,image/jpeg,image/gif,image/webp`. SVG is intentionally excluded because it can carry inline `<script>`. Responses also set `X-Content-Type-Options: nosniff` so the browser cannot sniff a non-image payload into an executable type. To narrow further (e.g. PNG/JPEG only), set:
 
 ```bash
 PROFILE_IMAGE_ALLOWED_MIME_TYPES=image/png,image/jpeg
@@ -622,7 +618,7 @@ Open WebUI renders LLM-generated and user-uploaded HTML inside `srcdoc` iframes 
 IFRAME_CSP=default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'
 ```
 
-The example above lets inline scripts run inside the sandbox (needed for most artifacts) but blocks all `fetch`/`XMLHttpRequest`/`WebSocket` traffic, useful when you do not want a model to be able to exfiltrate session data through a generated artifact. Tighten or relax as appropriate; an overly strict policy will break legitimate artifacts.
+The example above lets inline scripts run inside the sandbox (needed for most artifacts) but blocks all `fetch`/`XMLHttpRequest`/`WebSocket` traffic, useful when you do not want a model to be able to exfiltrate session data through a generated artifact. Tighten or relax as appropriate. An overly strict policy will break legitimate artifacts.
 
 ### File upload limits
 
@@ -663,7 +659,7 @@ ENABLE_FUNCTIONS=false
 ENABLE_TOOL_SERVERS=false
 ```
 
-This is stronger than [Safe Mode](#safe-mode). Safe Mode deactivates all Functions but leaves the feature in place; `ENABLE_PLUGINS=false` hides the workspace **Tools** and admin **Functions** pages and stops Tools, Functions, OpenAPI and MCP tool servers, Open Terminal machines, Tether machines and Tether tool servers from loading or running. [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools), [`ENABLE_FUNCTIONS`](/reference/env-configuration#enable_functions) and [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) switch off one of those parts each. All four need a restart.
+This is stronger than [Safe Mode](#safe-mode). Safe Mode deactivates all Functions but leaves the feature in place. `ENABLE_PLUGINS=false` hides the workspace **Tools** and admin **Functions** pages and stops Tools, Functions, OpenAPI and MCP tool servers, Open Terminal machines, Tether machines and Tether tool servers from loading or running. [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools), [`ENABLE_FUNCTIONS`](/reference/env-configuration#enable_functions) and [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) switch off one of those parts each. All four need a restart.
 
 ### Code execution
 
@@ -679,7 +675,7 @@ ENABLE_CODE_INTERPRETER=true
 CODE_INTERPRETER_ENGINE=pyodide
 ```
 
-`pyodide` (browser/WebAssembly) and `jupyter` (server) are **legacy** code-execution engines. **If you do not need in-chat code execution, disable both features** by setting `ENABLE_CODE_EXECUTION=false` and `ENABLE_CODE_INTERPRETER=false`. If you do need it, isolate it: prefer **[Open Terminal](/features/open-terminal)**, which runs code in a separate Docker container, with **[Terminals](/enterprise)** for per-user isolation in multi-tenant deployments. Do not treat the browser-based `pyodide` engine as a security boundary, and never expose the `jupyter` engine without securing the Jupyter instance, which has direct server-side access.
+`pyodide` (browser/WebAssembly) and `jupyter` (server) are **legacy** code-execution engines. **If you do not need in-chat code execution, disable both features** by setting `ENABLE_CODE_EXECUTION=false` and `ENABLE_CODE_INTERPRETER=false`. If you do need it, isolate it. Prefer **[Open Terminal](/features/open-terminal)**, which runs code in a separate Docker container, with **[Terminals](/features/open-terminal/terminals/)** for per-user isolation in multi-tenant deployments. Do not treat the browser-based `pyodide` engine as a security boundary, and never expose the `jupyter` engine without securing the Jupyter instance, which has direct server-side access.
 
 ### Safe Mode
 
@@ -787,7 +783,7 @@ SCIM_TOKEN=your-bearer-token
 SCIM_AUTH_PROVIDER=oidc
 ```
 
-The SCIM token is a static bearer token that grants full user management access. Treat it with the same care as admin credentials, rotate it periodically, and only transmit it over HTTPS.
+The SCIM token is a static bearer token that grants full user management access. Treat it with the same care as admin credentials, rotate it periodically and only transmit it over HTTPS.
 
 ---
 
@@ -801,7 +797,7 @@ For Docker deployments, pull the latest image and recreate the container:
 docker pull ghcr.io/open-webui/open-webui:main
 ```
 
-For multi-replica deployments, update every instance at the same time: stop all replicas, let one instance run the migrations, then bring the rest back on the new version. See [Updates and migrations](/troubleshooting/multi-replica#updates-and-migrations).
+For multi-replica deployments, update every instance at the same time. Stop all replicas, let one instance run the migrations, then bring the rest back on the new version. See [Updates and migrations](/troubleshooting/multi-replica#updates-and-migrations).
 
 ---
 
@@ -842,50 +838,50 @@ For organizations where security is a priority, the following practices define t
 
 ### Network and Transport
 
-1. **Place Open WebUI behind a VPN, reverse proxy, or zero-trust access layer with rate limiting and IP allowlisting.** Open WebUI is built for private, trusted networks. Do not expose it directly to the public internet without an additional access control layer in front of it. Configure your proxy to throttle connection rates, limit repeated authentication attempts, restrict access to known IP ranges, and use tools like fail2ban to block abusive sources. Restrict `FORWARDED_ALLOW_IPS` to your proxy's IP to prevent header spoofing. [Details](#network-placement)
+1. **Place Open WebUI behind a VPN, reverse proxy, or zero-trust access layer with rate limiting and IP allowlisting.** Open WebUI is built for private, trusted networks. Do not expose it directly to the public internet without an additional access control layer in front of it. Configure your proxy to throttle connection rates, limit repeated authentication attempts, restrict access to known IP ranges and use tools like fail2ban to block abusive sources. Restrict `FORWARDED_ALLOW_IPS` to your proxy's IP to prevent header spoofing. [Details](#network-placement)
 
-2. **Serve all traffic over HTTPS and enable all security headers.** Use a reverse proxy that terminates TLS. Configure session cookies with `Secure=true` and `SameSite=strict`. Never serve Open WebUI over plain HTTP in production. Enable HSTS, Content Security Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, and Permissions-Policy. Do not leave CORS set to `*`; restrict it to only the exact domains that need access. [Details](#https-and-tls)
+2. **Serve all traffic over HTTPS and enable all security headers.** Use a reverse proxy that terminates TLS. Configure session cookies with `Secure=true` and `SameSite=strict`. Never serve Open WebUI over plain HTTP in production. Enable HSTS, Content Security Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy and Permissions-Policy. Do not leave CORS set to `*`. Restrict it to only the exact domains that need access. [Details](#https-and-tls)
 
 ### Authentication and Access Control
 
 3. **Keep registration disabled.** Open WebUI automatically disables signup after the first user registers. The default role for any new account is `pending`, which requires explicit admin approval before the account can access any functionality. Do not re-enable open registration on instances that are accessible beyond a trusted network. [Details](#registration)
 
-4. **Use SSO with your identity provider and disable local authentication.** Integrate with your organization's OAuth/OIDC or LDAP provider. Restrict access to specific email domains and IdP groups, map IdP roles to Open WebUI roles, and disable the local login form and password authentication entirely. Limit concurrent sessions per user, enable backchannel logout with Redis so sessions are revoked immediately when users are deprovisioned, and do not enable OAuth account merging unless your provider guarantees email verification. [Details](#oauth-and-sso)
+4. **Use SSO with your identity provider and disable local authentication.** Integrate with your organization's OAuth/OIDC or LDAP provider. Restrict access to specific email domains and IdP groups, map IdP roles to Open WebUI roles and disable the local login form and password authentication entirely. Limit concurrent sessions per user, enable backchannel logout with Redis so sessions are revoked immediately when users are deprovisioned, and do not enable OAuth account merging unless your provider guarantees email verification. [Details](#oauth-and-sso)
 
 5. **Enforce password complexity and shorten session lifetime.** If local accounts are used, enable password validation and two-factor sign-in. Reduce the default JWT expiration from 4 weeks to a shorter duration appropriate for your environment (e.g., 8 to 24 hours). Do not disable token expiration in production. [Details](#password-validation)
 
-6. **Review user accounts and permissions periodically.** Remove inactive accounts, audit group memberships, and verify that workspace permissions remain appropriate. Use SCIM provisioning to automate account lifecycle management through your identity provider. [Details](#access-control)
+6. **Review user accounts and permissions periodically.** Remove inactive accounts, audit group memberships and verify that workspace permissions remain appropriate. Use SCIM provisioning to automate account lifecycle management through your identity provider. [Details](#access-control)
 
 ### Tools, Functions, and Extensions
 
-7. **Keep Tool and Function creation restricted to administrators and review all code before importing.** By default, only administrators can create, import, and manage Tools and Functions. Do not grant workspace permissions to untrusted users. Treat third-party Tools with the same scrutiny as any code running on your infrastructure. Never import Tools without reviewing their source code first. [Details](#tools-functions-and-pipelines)
+7. **Keep Tool and Function creation restricted to administrators and review all code before importing.** By default, only administrators can create, import and manage Tools and Functions. Do not grant workspace permissions to untrusted users. Treat third-party Tools with the same scrutiny as any code running on your infrastructure. Never import Tools without reviewing their source code first. [Details](#tools-functions-and-pipelines)
 
 8. **Disable automatic dependency installation and disable code execution if not needed.** Set `ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS=false` to prevent Tools from pulling in arbitrary packages at runtime. If your deployment does not require in-chat code execution, disable it entirely (`ENABLE_CODE_EXECUTION=false`, `ENABLE_CODE_INTERPRETER=false`). If it is needed, isolate it with **Open Terminal** (container-isolated) for code execution, and avoid the legacy `pyodide` and `jupyter` engines, and never expose a `jupyter` engine without securing the Jupyter instance. [Details](#dependency-installation)
 
 ### Data Protection
 
-9. **Restrict data sharing, file uploads, and API key access.** Set maximum file sizes, file count limits, and restrict allowed file extensions. Disable community sharing (`ENABLE_COMMUNITY_SHARING=false`) and admin bulk export (`ENABLE_ADMIN_EXPORT=false`) if not operationally needed. Keep API key creation restricted to administrators and enable endpoint restrictions to limit which routes each key can access. [Details](#data-sharing-and-export)
+9. **Restrict data sharing, file uploads and API key access.** Set maximum file sizes, file count limits and restrict allowed file extensions. Disable community sharing (`ENABLE_COMMUNITY_SHARING=false`) and admin bulk export (`ENABLE_ADMIN_EXPORT=false`) if not operationally needed. Keep API key creation restricted to administrators and enable endpoint restrictions to limit which routes each key can access. [Details](#data-sharing-and-export)
 
-10. **Encrypt data at rest and maintain regular backups.** For SQLite, use an encrypted filesystem. For PostgreSQL, use disk-level or Transparent Data Encryption. Maintain regular backups, store them in a separate security domain, and periodically test your restore procedure. [Details](#sqlcipher)
+10. **Encrypt data at rest and maintain regular backups.** For SQLite, use an encrypted filesystem. For PostgreSQL, use disk-level or Transparent Data Encryption. Maintain regular backups, store them in a separate security domain and periodically test your restore procedure. [Details](#sqlcipher)
 
 ### Outbound Network Controls
 
-11. **Keep SSRF protections, outbound TLS verification, and network restrictions enabled.** Do not enable local web fetch. The default configuration blocks access to private IP ranges and cloud provider metadata endpoints; extend the blocklist to include internal domains specific to your environment. Do not disable certificate verification for outbound connections. For air-gapped environments, enable offline mode so Open WebUI stops making its own outbound calls, and isolate the instance at the network level to close the connections it does not control. [Details](#ssrf-prevention)
+11. **Keep SSRF protections, outbound TLS verification and network restrictions enabled.** Do not enable local web fetch. The default configuration blocks access to private IP ranges and cloud provider metadata endpoints. Extend the blocklist to include internal domains specific to your environment. Do not disable certificate verification for outbound connections. For air-gapped environments, enable offline mode so Open WebUI stops making its own outbound calls, and isolate the instance at the network level to close the connections you configure. [Details](#ssrf-prevention)
 
 ### Supply Chain and Change Management
 
 12. **Use official container images, or build from source.** Pull images from `ghcr.io/open-webui/open-webui` or `openwebui/open-webui` on Docker Hub. For full supply chain control, build directly from [source](https://github.com/open-webui/open-webui) using the provided Dockerfile. Do not use unofficial or third-party images. [Details](#container-hardening)
 
-13. **Pin to a specific release version and validate updates before deploying.** Use a tagged release rather than `:main` or `:latest`. Review changelogs before upgrading. Validate new versions in a staging environment before rolling them out to production, and maintain the ability to roll back. Do not auto-update production deployments. [Details](#keeping-open-webui-updated)
+13. **Pin to a specific release version and validate updates before deploying.** Do not use `:main` or `:latest`. Review changelogs before upgrading. Validate new versions in a staging environment before rolling them out to production, and maintain the ability to roll back. Do not auto-update production deployments. [Details](#keeping-open-webui-updated)
 
 ### Container and Infrastructure
 
-14. **Run as non-root with minimal capabilities on a segmented network.** Use a non-root UID/GID, read-only filesystem mounts where possible, drop all unnecessary Linux capabilities, and set `--security-opt=no-new-privileges`. Apply restrictive permissions (e.g., `0700`) to the data directory. Use PostgreSQL with strong credentials on a separate network segment, not accessible from the public internet. [Details](#non-root-execution)
+14. **Run as non-root with minimal capabilities on a segmented network.** Use a non-root UID/GID, read-only filesystem mounts where possible, drop all unnecessary Linux capabilities and set `--security-opt=no-new-privileges`. Apply restrictive permissions (e.g., `0700`) to the data directory. Use PostgreSQL with strong credentials on a separate network segment, not accessible from the public internet. [Details](#non-root-execution)
 
 ### Observability and Incident Response
 
 15. **Enable audit logging at METADATA level or higher and forward to your SIEM.** Always audit authentication endpoints. Configure retention and forward logs to your organization's log aggregation infrastructure. Use JSON log format and enable OpenTelemetry for distributed tracing if supported. [Details](#audit-logging)
 
-16. **Monitor for anomalies.** Track CPU, memory, network, and disk usage. Integrate with your alerting infrastructure to detect unexpected compute usage, outbound network activity, or storage consumption early. [Details](#observability)
+16. **Monitor for anomalies.** Track CPU, memory, network and disk usage. Integrate with your alerting infrastructure to detect unexpected compute usage, outbound network activity or storage consumption early. [Details](#observability)
 
-17. **Maintain an incident response plan.** Define procedures for compromised accounts, unauthorized access, and unexpected resource consumption. Know how to disable user accounts, sign users out of all devices, reset a user's two-factor sign-in, rotate the secret key and review audit logs.
+17. **Maintain an incident response plan.** Define procedures for compromised accounts, unauthorized access and unexpected resource consumption. Know how to disable user accounts, sign users out of all devices, reset a user's two-factor sign-in, rotate the secret key and review audit logs.

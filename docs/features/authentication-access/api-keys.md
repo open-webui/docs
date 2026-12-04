@@ -5,9 +5,9 @@ title: "API Keys"
 
 # API Keys
 
-**Programmatic access to Open WebUI, for scripts, bots, and integrations.**
+**Programmatic access to Open WebUI, for scripts, bots and integrations.**
 
-An API key is a personal access token that lets external code call the same endpoints the web UI uses. Anything you can do in a browser - chat completions, model listing, file uploads, RAG queries - your scripts can do with a single `Authorization: Bearer` header, except the few account-security endpoints listed under [Endpoints that need a signed-in session](#endpoints-that-need-a-signed-in-session). The key acts as the user who created it, so there is no separate permission model to learn.
+An API key is a personal access token that lets external code call the same endpoints the web UI uses. Anything you can do in a browser, such as chat completions, model listing, file uploads and RAG queries, your scripts can do with a single `Authorization: Bearer` header, except the few account-security endpoints listed under [Endpoints that need a signed-in session](#endpoints-that-need-a-signed-in-session). The key acts as the user who created it, so there is no separate permission model to learn.
 
 Each account has exactly **one** API key. Creating a key when you already have one replaces it, and the previous key stops working immediately.
 
@@ -17,26 +17,15 @@ Each account has exactly **one** API key. Creating a key when you already have o
 
 ### Automation without a browser
 
-Scripts, CI/CD pipelines, monitoring bots, and third-party tools all need programmatic access. An API key gives them a stable credential that does not expire with a browser session.
+Scripts, CI/CD pipelines, monitoring bots and third-party tools all need programmatic access. An API key gives them a stable credential that does not expire with a browser session.
 
 ### Same permissions, different interface
 
-An API key acts as you. It inherits your role and group permissions, and those permissions are re-checked on every single request rather than frozen at the moment the key was created.
+An API key acts as you. It inherits your role and group permissions, and those permissions are checked again on every request, so a change takes effect at once.
 
 ### Revocable and auditable
 
-A key can be replaced or removed outright. Creating a new key overwrites the old one, and deleting a key leaves the account with none, so a leaked credential can be retired in one step either way and the change takes effect instantly. There is no password reset and no session invalidation involved. Admins can also kill every key at once by turning the global **API Keys** toggle off, or kill a non-admin user's key by removing their feature permission (an admin's key ignores that permission) or [deleting it for them](#managing-a-users-key-admin). Key creation and deletion are recorded as authentication events. Keys are stored in plain text in the database, and neither a password change nor signing out affects them. With [audit logging](/getting-started/advanced-topics/hardening#audit-logging) on, requests made with a key appear in the audit log under the key's owner, whether the key arrives as a Bearer token or in the `x-api-key` header (renamed with [`CUSTOM_API_KEY_HEADER`](/reference/env-configuration#custom_api_key_header)).
-
----
-
-## Key Features
-
-| | |
-| :--- | :--- |
-| **Bearer token auth** | Standard `Authorization: Bearer` header, works with any HTTP client or SDK |
-| **Scoped to user** | Key inherits the creating user's role and group permissions |
-| **Endpoint restrictions** | Optionally limit which API routes API keys can access |
-| **Permission-gated** | Requires a global admin toggle plus a per-group feature permission for non-admins |
+A key can be replaced or removed outright. Creating a new key overwrites the old one, and deleting a key leaves the account with none, so a leaked credential can be retired in one step either way and the change takes effect instantly. Admins can also kill every key at once by turning the global **API Keys** toggle off, or kill a non-admin user's key by removing their feature permission (an admin's key ignores that permission) or [deleting it for them](#managing-a-users-key-admin). Key creation and deletion are recorded as authentication events. Keys are stored in plain text in the database and stay valid through a password change or a sign-out. With [audit logging](/getting-started/advanced-topics/hardening#audit-logging) on, requests made with a key appear in the audit log under the key's owner, whether the key arrives as a Bearer token or in the `x-api-key` header (renamed with [`CUSTOM_API_KEY_HEADER`](/reference/env-configuration#custom_api_key_header)).
 
 ---
 
@@ -97,7 +86,7 @@ Admins see their current **JWT Token** in the same block. That is the browser se
 :::
 
 :::warning
-Treat your API key like a password. Store it in a secrets manager, never commit it to version control, and never share it in public channels. If it is compromised, create a new key immediately, which overwrites the compromised one.
+Treat your API key like a password. Store it in a secrets manager, never commit it to version control and never share it in public channels. If it is compromised, create a new key immediately, which overwrites the compromised one.
 :::
 
 ### Managing a User's Key (Admin)
@@ -108,7 +97,7 @@ Admins can replace or remove any user's key. Open the user in **Admin Panel > Us
 - **Delete** removes the key and works even while API keys are turned off.
 - Only the [primary administrator](/features/authentication-access/rbac/roles#the-primary-administrator) can change the primary administrator's key.
 
-Scripts can do the same with an administrator's API key: `POST /api/v1/users/{user_id}/api_key/rotate` returns the new key, and `DELETE /api/v1/users/{user_id}/api_key` removes it.
+Scripts can do the same with an administrator's API key through the users API.
 
 ---
 
@@ -133,7 +122,7 @@ print(response.json())
 
 Keys are issued in the form `sk-` followed by 32 hex characters.
 
-For the full endpoint reference - chat completions, Ollama proxy, RAG, file management, and more - see [API Endpoints](/reference/api-endpoints).
+For the full endpoint reference (chat completions, Ollama proxy, RAG, file management and more), see [API Endpoints](/reference/api-endpoints).
 
 ### Behind a reverse proxy that consumes `Authorization`?
 
@@ -157,7 +146,7 @@ CUSTOM_API_KEY_HEADER=X-OpenWebUI-Key
 
 ### Dedicated service accounts
 
-Because an account only ever holds one key, give every integration its own **non-admin user** (e.g., `monitoring-bot`, `ci-pipeline`) and create the key from that account. One key per account is what lets you rotate or revoke a single integration without breaking the others, and a leaked key only exposes that user's permissions rather than admin access.
+Because an account only ever holds one key, give every integration its own **non-admin user** (e.g., `monitoring-bot`, `ci-pipeline`) and create the key from that account. One key per account is what lets you rotate or revoke a single integration without breaking the others, and a leaked key exposes only that user's permissions.
 
 ### Endpoint restrictions
 
@@ -167,7 +156,7 @@ Enable **API Key Endpoint Restrictions** and list only the routes your integrati
 
 Rotate long-lived integrations on a schedule by choosing **Create new key** from the integration's account, which replaces the old key in place. Roll one account at a time and update the consumer straight away, because the previous key is rejected the moment the new one is issued.
 
-Retiring an integration for good is a **Delete** rather than a rotation, since that ends the account's access instead of handing it a fresh credential.
+Retire an integration for good with **Delete**, which ends the account's access. A rotation only gives the account a fresh credential.
 
 ---
 
@@ -201,30 +190,16 @@ Retiring an integration for good is a **Delete** rather than a rotation, since t
 
 ### One key per account
 
-An account holds a single unnamed key. There is no way to run two keys side by side for the same user, and creating a key always overwrites the existing one. Use a separate account per integration.
+Use a separate account per integration, since an account holds a single unnamed key.
 
 ### No per-key permissions
 
-A key inherits the full permissions of the user who created it. You cannot restrict a key to a subset of its owner's permissions, and endpoint restrictions apply instance-wide rather than per key.
+A key has the full permissions of the user who created it. Endpoint restrictions apply to the whole instance.
 
 ### Endpoints that need a signed-in session
 
-These routes accept only the token of a browser sign-in. An API key gets `403` with `A human session is required.`, whatever the owner's role or permissions:
-
-| Route | What it does |
-|-------|--------------|
-| `GET /api/v1/auths/` | Returns the signed-in user with its token and sets the `token` cookie |
-| `GET /api/v1/auths/mfa/status` | Two-factor status |
-| `POST /api/v1/auths/mfa/replace` | Starts replacing a two-factor method |
-| `POST /api/v1/auths/mfa/recovery/codes` | Creates new recovery codes |
-| `GET /api/v1/auths/sessions` | Lists your persistent sessions for native clients |
-| `POST /api/v1/auths/sessions` | Creates a persistent session for a native client |
-| `GET /api/v1/auths/sessions/{session_id}/request` | Reads a pending sign-in request from a native client |
-| `POST /api/v1/auths/sessions/{session_id}/authorize` | Approves that sign-in request |
-| `DELETE /api/v1/auths/sessions/{session_id}` | Revokes a persistent session |
-
-To read the key owner's own account with an API key, call `GET /api/v1/users/user/status`. It returns the user record, including `id`, `name`, `email` and `role`, and answers `403` when user status is turned off with [`ENABLE_USER_STATUS`](/reference/env-configuration#enable_user_status). `GET /api/v1/users/permissions` returns the owner's permissions.
+Some account-security routes accept only a browser sign-in. An API key gets `403` with `A human session is required.`, whatever the owner's role or permissions. Point an agent at the backend to read the current routes.
 
 ### No automatic expiration
 
-API keys do not expire. Rotating a key is a manual action, and there is no scheduled or time-based expiry to fall back on.
+A key stays valid until you rotate it or delete it. Rotating is a manual action.

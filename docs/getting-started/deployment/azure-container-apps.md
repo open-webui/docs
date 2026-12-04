@@ -2,7 +2,7 @@
 slug: /deployment/azure-container-apps
 sidebar_position: 3
 title: "Azure Container Apps"
-description: "Deploy Open WebUI on Azure Container Apps with PostgreSQL, Redis, Blob Storage, and managed secrets."
+description: "Deploy Open WebUI on Azure Container Apps with PostgreSQL, Redis, Blob Storage and managed secrets."
 ---
 
 # Open WebUI on Azure Container Apps
@@ -16,15 +16,15 @@ See the existing [Container Service guide](/enterprise/deployment/container-serv
 | Component | Prepare before creating the app |
 | :--- | :--- |
 | Image | Mirror the versioned standard image (`ghcr.io/open-webui/open-webui:v0.13.0`) into Azure Container Registry and retain an immutable digest. The slim image has no Azure Blob client. |
-| Container Apps environment | An environment with the VNet connectivity, DNS, egress, and private endpoint access your backing services require. |
-| Database | Azure Database for PostgreSQL Flexible Server, an application database/role, and the `vector` extension enabled by an administrator. |
-| Redis | A compatible Redis endpoint, such as [Azure Managed Redis](https://learn.microsoft.com/en-us/azure/redis/overview). Verify its clustering mode, authentication, and TLS settings. |
+| Container Apps environment | An environment with the VNet connectivity, DNS, egress and private endpoint access your backing services require. |
+| Database | Azure Database for PostgreSQL Flexible Server, an application database/role and the `vector` extension enabled by an administrator. |
+| Redis | A compatible Redis endpoint, such as [Azure Managed Redis](https://learn.microsoft.com/en-us/azure/redis/overview). Verify its clustering mode, authentication and TLS settings. |
 | Files | A Blob Storage account and a private container for application uploads. |
 | Secrets | Key Vault and an identity allowed to read the application secrets. |
 | Models and extraction | Reachable chat/embedding APIs and a private Tika service. |
 | Browser access | An approved HTTPS hostname and access path to the app. |
 
-If the chosen endpoint uses Redis Cluster, set `REDIS_CLUSTER=true` (WebSockets follow it unless `WEBSOCKET_REDIS_CLUSTER` is set). Follow [Redis configuration](/reference/env-configuration#redis_url) for your chosen endpoint. Container Apps' local filesystem is temporary; do not use it for SQLite or durable file storage.
+If the chosen endpoint uses Redis Cluster, set `REDIS_CLUSTER=true` (WebSockets follow it unless `WEBSOCKET_REDIS_CLUSTER` is set). Follow [Redis configuration](/reference/env-configuration#redis_url) for your chosen endpoint. Container Apps' local filesystem is temporary. Do not use it for SQLite or durable file storage.
 
 ## 2. Configure Credentials and Environment Values
 
@@ -40,7 +40,7 @@ In Key Vault, store the credentials below. Use Container Apps secret references 
 | `WEBUI_ADMIN_EMAIL` and `WEBUI_ADMIN_PASSWORD` | Initial administrator credentials for an empty database. Keep the password in the secret store. |
 | `LICENSE_KEY` | Optional issued Enterprise license key. |
 
-Also store `AZURE_STORAGE_KEY` as a secret if you use an account key. Leave it unset and Open WebUI authenticates to Blob Storage with `DefaultAzureCredential`, so the Container App's managed identity works when it holds a Blob data role on the storage account; managed identity access to Key Vault alone does not grant that.
+Also store `AZURE_STORAGE_KEY` as a secret if you use an account key. Leave it unset and Open WebUI authenticates to Blob Storage with `DefaultAzureCredential`, so the Container App's managed identity works when it holds a Blob data role on the storage account. Key Vault access is a separate permission.
 
 Map each secret to its environment variable in the app configuration. Replace the non-secret values below:
 
@@ -67,7 +67,7 @@ AZURE_STORAGE_CONTAINER_NAME=openwebui
 
 ## 3. Run a Manual Migration Job
 
-Create a **Container Apps Job** in the same environment before creating the serving application. Give it access to the same image, network, identity, and database secrets.
+Create a **Container Apps Job** in the same environment before creating the serving application. Give it access to the same image, network, identity and database secrets.
 
 | Job setting | Value |
 | :--- | :--- |
@@ -75,7 +75,7 @@ Create a **Container Apps Job** in the same environment before creating the serv
 | Parallelism | `1` |
 | Replica completion count | `1` |
 | Replica retry limit | `0` |
-| Replica timeout | Start with 1800 seconds; assess longer migrations before running. |
+| Replica timeout | Start with 1800 seconds. Assess longer migrations before running. |
 | CPU / memory | Start with 1 vCPU / 2 GiB. |
 
 Use the same pinned application image as the service. Set `ENABLE_DB_MIGRATIONS=true` and override the container command as follows:
@@ -85,15 +85,15 @@ Use the same pinned application image as the service. Set `ENABLE_DB_MIGRATIONS=
 | Executable / entry point | `python` |
 | Arguments, as two separate values | `-c` and `import open_webui.config` |
 
-Importing this module runs the schema migrations when that flag is true and exits with an error if they fail. It is an internal entry point, not a stable migration CLI, so recheck it against the [migration code](https://github.com/open-webui/open-webui/blob/v0.13.0/backend/open_webui/config.py) when you change versions. It initializes the schema; normal application startup subsequently initializes runtime settings and the administrator account.
+Importing this module runs the schema migrations when that flag is true and exits with an error if they fail. It is an internal entry point that can change, so recheck it against the [migration code](https://github.com/open-webui/open-webui/blob/v0.13.0/backend/open_webui/config.py) when you change versions. It initializes the schema. Normal application startup subsequently initializes runtime settings and the administrator account.
 
-The migration container needs the same database connection, signing key, network access, and image-pull permissions. Run exactly one execution at a time, with automatic retries disabled, while all application instances using that database are stopped. Continue only when it exits successfully and the logs show no migration error.
+The migration container needs the same database connection, signing key, network access and image-pull permissions. Run exactly one execution at a time, with automatic retries disabled, while all application instances using that database are stopped. Continue only when it exits successfully and the logs show no migration error.
 
 Start one execution and wait for its status to become **Succeeded**, checking the execution logs. Do not configure an HTTP health probe on this job. See [Azure Container Apps jobs](https://learn.microsoft.com/en-us/azure/container-apps/jobs).
 
 ## 4. Create the Serving Container App
 
-Create `openwebui` in the same environment, using the pinned image and the environment/secret mappings from step 2. Keep the image's normal command; the serving app uses `ENABLE_DB_MIGRATIONS=false`.
+Create `openwebui` in the same environment, using the pinned image and the environment/secret mappings from step 2. Keep the image's normal command. The serving app uses `ENABLE_DB_MIGRATIONS=false`.
 
 | App setting | Starting value |
 | :--- | :--- |
@@ -101,13 +101,13 @@ Create `openwebui` in the same environment, using the pinned image and the envir
 | Revision mode | Single revision. |
 | Scale | Minimum `1`, maximum `1` until verification passes. |
 | Ingress | HTTP, target port `8080`, transport `auto`, HTTPS only. Choose exposure consistent with the environment's access policy. |
-| Startup probe | HTTP `/health` on `8080`; allow for measured startup time. |
+| Startup probe | HTTP `/health` on `8080`. Allow for measured startup time. |
 | Readiness probe | HTTP `/ready` on `8080`. It answers once startup has finished and the database and Redis respond. |
 | Liveness probe | HTTP `/health` on `8080`. |
 
-Configure probes explicitly rather than relying on generic defaults. A starting startup-probe budget is 60 failures at 10-second intervals; use a 5-second probe timeout. Tune it after measuring startup and external-service latency.
+Configure probes explicitly. A starting startup-probe budget is 60 failures at 10-second intervals. Use a 5-second probe timeout. Tune it after measuring startup and external-service latency.
 
-Container Apps ingress supports WebSockets, while ordinary HTTP requests have a 240-second timeout. Test long streams and document processing through the actual ingress. See [ingress behavior](https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview). Sticky sessions are needed only when WebSockets are turned off (`ENABLE_WEBSOCKET_SUPPORT=false`); see [session affinity requirements](https://learn.microsoft.com/en-us/azure/container-apps/sticky-sessions).
+Container Apps ingress supports WebSockets, while ordinary HTTP requests have a 240-second timeout. Test long streams and document processing through the actual ingress. See [ingress behavior](https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview). Sticky sessions are needed only when WebSockets are turned off (`ENABLE_WEBSOCKET_SUPPORT=false`). See [session affinity requirements](https://learn.microsoft.com/en-us/azure/container-apps/sticky-sessions).
 
 Verify the app and follow logs with:
 
@@ -117,39 +117,39 @@ az containerapp show --name openwebui --resource-group RESOURCE_GROUP \
 az containerapp logs show --name openwebui --resource-group RESOURCE_GROUP --follow
 ```
 
-Open your approved HTTPS hostname and sign in with the initial administrator credentials. After verification, increase the maximum replica count. Keep a minimum of one for this baseline and budget database connections for the maximum. Minimum replicas improve availability but do not make background work durable through restarts.
+Open your approved HTTPS hostname and sign in with the initial administrator credentials. After verification, increase the maximum replica count. Keep a minimum of one for this baseline and budget database connections for the maximum. Minimum replicas improve availability.
 
 ## Verify Before Adding Users
 
 - Sign in with the initial administrator account and verify that open sign-up is disabled (creating the administrator from `WEBUI_ADMIN_EMAIL` and `WEBUI_ADMIN_PASSWORD` turns it off). Configure your [identity provider](/features/authentication-access/auth/sso) before enabling wider access.
 - Select a model and stream a response. Reopen the saved conversation.
 - Upload a small document containing a distinctive fact. Confirm indexing completes and a question about that fact retrieves the source.
-- Replace an application instance and confirm the same account, conversation, and uploaded file remain available.
+- Replace an application instance and confirm the same account, conversation and uploaded file remain available.
 - With multiple instances, test repeated requests and WebSocket reconnection through the real ingress, checking for login loops and inconsistent state.
 
-The initial administrator environment variables only create an account when the database has no users; changing them later does not reset its password. Rotate the initial password in the application after setup. Many application settings persist after first launch; review [configuration persistence](/reference/env-configuration#important-note-on-configvar-environment-variables) before expecting an environment change to replace a saved setting.
+The initial administrator environment variables only create an account when the database has no users. Changing them later leaves the existing account and password in place. Rotate the initial password in the application after setup. Many application settings persist after first launch; review [configuration persistence](/reference/env-configuration#important-note-on-configvar-environment-variables) before expecting an environment change to replace a saved setting.
 
-For enterprise deployments, verify license status separately from service health. See [licensing and branding](./kubernetes#enterprise-licensing-and-branding) for the application settings and license network requirements; inject the key through this platform's secret mechanism rather than Kubernetes Secrets.
+For enterprise deployments, verify license status separately from service health. See [licensing and branding](./kubernetes#enterprise-licensing-and-branding) for the application settings and license network requirements. Inject the key through this platform's secret mechanism.
 
 ## Updates and Recovery
 
-Single-revision mode is not a database migration lock: Azure normally keeps the old revision serving until the replacement is ready. See [revision behavior](https://learn.microsoft.com/en-us/azure/container-apps/revisions). Do not enable startup migrations in an ordinary application revision update.
+In single-revision mode, Azure normally keeps the old revision serving until the replacement is ready. See [revision behavior](https://learn.microsoft.com/en-us/azure/container-apps/revisions). Do not enable startup migrations in an ordinary application revision update.
 
-1. Save the app configuration and active revision list. Block new traffic and pause release automation. Use [revision management](https://learn.microsoft.com/en-us/azure/container-apps/revisions-manage) to deactivate **all** application revisions, including revisions reachable by labels, and verify their replicas have terminated. If necessary, switch to multiple-revision mode to manage deactivation explicitly; use single-revision mode again after bringing up the new version.
+1. Save the app configuration and active revision list. Block new traffic and pause release automation. Use [revision management](https://learn.microsoft.com/en-us/azure/container-apps/revisions-manage) to deactivate **all** application revisions, including revisions reachable by labels, and verify their replicas have terminated. If necessary, switch to multiple-revision mode to manage deactivation explicitly. Use single-revision mode again after bringing up the new version.
 2. Take coordinated PostgreSQL and Blob Storage backups and retain the signing key.
 3. Update the migration job to the new image and run one manual execution. Require **Succeeded** and clean migration logs.
-4. Deploy a new serving revision using the same image with migrations disabled. Verify existing data, streaming, and uploads before restoring traffic and normal scaling.
+4. Deploy a new serving revision using the same image with migrations disabled. Verify existing data, streaming and uploads before restoring traffic and normal scaling.
 
-Do not reactivate an incompatible old revision after schema migration. Image rollback does not reverse database changes; restore compatible database and storage state when necessary. See [backup and restore](/getting-started/updating#backup--restore).
+Do not reactivate an incompatible old revision after schema migration. Image rollback leaves database changes in place. Restore compatible database and storage state when necessary. See [backup and restore](/getting-started/updating#backup--restore).
 
 ## Troubleshooting and Removal
 
 | Symptom | Check |
 | :--- | :--- |
-| Image or secret cannot be loaded | Registry pull permissions, managed identity, Key Vault permissions, and private DNS/egress. |
-| Revision fails readiness | Port `8080`, application logs, PostgreSQL TLS/login, vector extension, and probe budget. |
-| Redis connections fail | TLS, authentication, network reachability, and standalone versus cluster mode. |
-| Uploads fail | Blob endpoint/container, storage key or the managed identity's Blob data role, account network rules, and Tika/embedding endpoints. |
-| Streams or requests time out | Ingress request limits, affinity settings, and client reconnection behavior. |
+| Image or secret cannot be loaded | Registry pull permissions, managed identity, Key Vault permissions and private DNS/egress. |
+| Revision fails readiness | Port `8080`, application logs, PostgreSQL TLS/login, vector extension and probe budget. |
+| Redis connections fail | TLS, authentication, network reachability and standalone versus cluster mode. |
+| Uploads fail | Blob endpoint/container, storage key or the managed identity's Blob data role, account network rules and Tika/embedding endpoints. |
+| Streams or requests time out | Ingress request limits, affinity settings and client reconnection behavior. |
 
-Deleting the app or migration job does not delete separately provisioned PostgreSQL, Blob Storage, or Key Vault resources. Keep backups and credentials until your retention policy allows removal.
+Deleting the app or migration job leaves separately provisioned PostgreSQL, Blob Storage and Key Vault resources in place. Keep backups and credentials until your retention policy allows removal.

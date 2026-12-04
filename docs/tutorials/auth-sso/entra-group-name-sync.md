@@ -7,13 +7,13 @@ title: "Entra ID Group Name Sync"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/contributing).
 
 :::
 
-By default, when you configure Microsoft Entra ID OAuth and automatic group creation with Open WebUI, security groups are synced using their **Group IDs (GUIDs)** rather than human-readable group names. This is a Microsoft limitation where the ID token doesn't include group display names by default.
+By default, when you configure Microsoft Entra ID OAuth and automatic group creation with Open WebUI, security groups are synced using their **Group IDs (GUIDs)**, which are hard to read. This is a Microsoft limitation where the ID token doesn't include group display names by default.
 
-This tutorial explains how to configure Microsoft Entra ID to return group **names** instead of IDs, enabling a much better user experience when working with groups in Open WebUI.
+This tutorial explains how to configure Microsoft Entra ID to return group **names**, which makes groups much easier to work with in Open WebUI.
 
 ## Prerequisites
 
@@ -34,7 +34,7 @@ To get human-readable group names in Open WebUI, you need to:
 
 :::info Key Requirement
 
-The `cloud_displayname` property in the manifest **only works** when `groupMembershipClaims` is set to `ApplicationGroup`. If you include other options (like `SecurityGroup` or `All`), the token will revert to using Group IDs instead of names.
+The `cloud_displayname` property in the manifest **only works** when `groupMembershipClaims` is set to `ApplicationGroup`. If you include other options (like `SecurityGroup` or `All`), the token contains Group IDs.
 
 :::
 
@@ -52,7 +52,7 @@ The `cloud_displayname` property in the manifest **only works** when `groupMembe
 
 ## Step 2: Modify the Application Manifest
 
-This is the critical step that enables group names instead of IDs.
+This is the critical step that makes the token return group names.
 
 1. In your App Registration, go to **Manifest** in the left menu
 2. Locate the `optionalClaims` section
@@ -103,7 +103,7 @@ Your manifest should look like this:
 
 :::warning
 
-If `groupMembershipClaims` includes other values like `SecurityGroup` or `All`, the `cloud_displayname` property will be ignored and the token will contain Group IDs instead of names. See [Microsoft's optional claims documentation](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims) for more details.
+If `groupMembershipClaims` includes other values like `SecurityGroup` or `All`, the `cloud_displayname` property is ignored and the token contains Group IDs. See [Microsoft's optional claims documentation](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims) for more details.
 
 :::
 
@@ -173,7 +173,7 @@ WEBUI_SECRET_KEY=your_secure_secret_key
 | ------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `OAUTH_GROUPS_CLAIM`            | `groups` | The claim in the ID/access token containing the user's group memberships (`OAUTH_GROUP_CLAIM` is still read as a fallback).                                                                        |
 | `ENABLE_OAUTH_GROUP_MANAGEMENT` | `false`  | When `true`, user group memberships are synchronized with OAuth claims upon each login.                                                          |
-| `ENABLE_OAUTH_GROUP_CREATION`   | `false`  | When `true`, enables **Just-in-Time (JIT) group creation** - groups present in OAuth claims but not in Open WebUI will be created automatically. |
+| `ENABLE_OAUTH_GROUP_CREATION`   | `false`  | When `true`, enables **Just-in-Time (JIT) group creation**. Groups present in OAuth claims but not in Open WebUI are created automatically. |
 
 :::warning Strict Group Synchronization
 
@@ -188,13 +188,13 @@ When `ENABLE_OAUTH_GROUP_MANAGEMENT` is set to `true`, a user's group membership
 
 After completing the configuration:
 
-1. **Test the token**: Use [https://jwt.ms](https://jwt.ms) to decode your ID token and verify that the `groups` claim contains display names instead of GUIDs.
-2. **Log in as a test user**: admin and non-admin accounts are synced the same way since v0.8.11.
+1. **Test the token**: Use [https://jwt.ms](https://jwt.ms) to decode your ID token and verify that the `groups` claim contains display names.
+2. **Log in as a test user**: admin and non-admin accounts are synced the same way.
 3. **Check Open WebUI**: Navigate to the Admin Panel and verify that groups appear with readable names.
 
 :::info Admin Users
 
-Admin users' group memberships are synced exactly like other users' since v0.8.11, so an admin account works for testing.
+Admin users' group memberships are synced exactly like other users', so an admin account works for testing.
 
 :::
 
@@ -223,9 +223,9 @@ If you have **both** cloud-native and on-prem AD-synced groups, using `sAMAccoun
 
 ## Additional Resources
 
-- [SSO (OAuth, OIDC, Trusted Header)](/features/authentication-access/auth/sso) - OAuth configuration overview
-- [OAuth Group Management](/features/authentication-access/auth/sso#oauth-group-management) - Group synchronization details
-- [Groups](/features/authentication-access/rbac/groups) - Group management in Open WebUI
-- [SSO Troubleshooting Guide](/troubleshooting/sso) - Common OAuth issues and solutions
-- [Environment Configuration](/reference/env-configuration) - All environment variables
-- [Microsoft Optional Claims Documentation](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims) - Microsoft's official documentation
+- [SSO (OAuth, OIDC, Trusted Header)](/features/authentication-access/auth/sso) for the OAuth configuration overview
+- [OAuth Group Management](/features/authentication-access/auth/sso#oauth-group-management) for group synchronization details
+- [Groups](/features/authentication-access/rbac/groups) for group management in Open WebUI
+- [SSO Troubleshooting Guide](/troubleshooting/sso) for common OAuth issues and solutions
+- [Environment Configuration](/reference/env-configuration) for all environment variables
+- [Microsoft Optional Claims Documentation](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims) for Microsoft's official documentation

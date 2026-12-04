@@ -4,7 +4,7 @@ title: "SSO (OAuth, OIDC, Trusted Header)"
 description: "Connect Open WebUI to an identity provider using OAuth, OpenID Connect, or trusted-header authentication, with links to provider setup guides."
 ---
 
-Open WebUI supports provider sign-in through OAuth and OpenID Connect (OIDC), or trusted-header authentication behind an authentication proxy. Choose the approach used by your organization, then configure account creation, roles, and group access for your users.
+Open WebUI supports provider sign-in through OAuth and OpenID Connect (OIDC), or trusted-header authentication behind an authentication proxy. Choose the approach used by your organization, then configure account creation, roles and group access for your users.
 
 ## Choose your setup
 
@@ -13,8 +13,7 @@ Open WebUI supports provider sign-in through OAuth and OpenID Connect (OIDC), or
 - **Authentication handled by a proxy:** use [Trusted Header](#trusted-header) and ensure only the trusted proxy can reach Open WebUI.
 
 :::danger Only One OIDC Provider Supported
-Right now, you can only configure **one** OpenID Connect (OIDC) provider at a time via `OPENID_PROVIDER_URL`.
-You cannot have Microsoft **and** Google as OIDC providers simultaneously.
+Open WebUI accepts one OpenID Connect (OIDC) provider at a time, set with `OPENID_PROVIDER_URL`.
 
 *However, there is a community workaround for using both! See our [Dual OAuth Tutorial](/tutorials/auth-sso/dual-oauth-configuration) for more details.*
 :::
@@ -22,7 +21,6 @@ You cannot have Microsoft **and** Google as OIDC providers simultaneously.
 :::info
 
 For more information about all environment variables, check out the [environment variable docs page](https://docs.openwebui.com/reference/env-configuration/).
-It is highly recommended to check the environment variable page, to get more details about how to set the variable and what values are expected.
 
 :::
 
@@ -38,19 +36,19 @@ Check out our [troubleshooting guide](https://docs.openwebui.com/troubleshooting
 | Environment Variable                  | Default   | Description                                                                                                                             |
 |---------------------------------------|-----------|-----------------------------------------------------------------------------------------------------------------------------------------|
 | `WEBUI_URL`                           | *(none)*           | **Required.** Your public WebUI address, e.g., `http://localhost:8080`. |
-| `ENABLE_OAUTH_PERSISTENT_CONFIG`      | `false`            | Load OAuth settings from the database (when persistent config is on). Default `false` keeps environment variables authoritative for OAuth and shows the OAuth section of the Admin Panel read-only; set `true` to manage OAuth in the Admin Panel. |
+| `ENABLE_OAUTH_PERSISTENT_CONFIG`      | `false`            | Load OAuth settings from the database (when persistent config is on). Default `false` keeps environment variables authoritative for OAuth and shows the OAuth section of the Admin Panel read-only. Set `true` to manage OAuth in the Admin Panel. |
 | `ENABLE_OAUTH`                        | `true`             | Master switch for provider sign-in. Set `false` to turn SSO off while keeping the client ID, secret and endpoints configured. Also a toggle in **Settings > Authentication** (admin section), next to the LDAP one. |
 | `ENABLE_OAUTH_SIGNUP`                 | `false`            | Allows account creation upon OAuth login (separate from `ENABLE_SIGNUP`). |
-| `OAUTH_AUTO_REDIRECT`                 | `false`            | Send unauthenticated users at `/auth` straight to the provider login, skipping the "Continue with SSO" screen. Requires exactly one provider, `ENABLE_LOGIN_FORM=false` and no LDAP; visit `/auth?form=true` for the local login form. |
-| `OAUTH_MERGE_ACCOUNTS_BY_EMAIL`       | `false`            | Merge OAuth logins based on matching email (caution: can be insecure if provider doesn't verify emails). **Merge Accounts by Email** in the Admin Panel. It links the sign-in to any account with that email, local and admin accounts included, and Open WebUI does not check whether the provider verified the address. |
+| `OAUTH_AUTO_REDIRECT`                 | `false`            | Send unauthenticated users at `/auth` straight to the provider login, skipping the "Continue with SSO" screen. Requires exactly one provider, `ENABLE_LOGIN_FORM=false` and no LDAP. Visit `/auth?form=true` for the local login form. |
+| `OAUTH_MERGE_ACCOUNTS_BY_EMAIL`       | `false`            | Merge OAuth logins based on matching email (caution: can be insecure if provider doesn't verify emails). **Merge Accounts by Email** in the Admin Panel. It links the sign-in to any account with that email, local and admin accounts included, based only on the email the provider sends. |
 | `OAUTH_UPDATE_PICTURE_ON_LOGIN`       | `false`             | Update user profile pictures from OAuth provider with each login. |
-| `OAUTH_PICTURE_CLAIM`                 | `picture`          | Field in the claim containing the profile picture. Set to empty string to disable picture updates (users receive default icon). A picture the provider serves compressed is not stored, so a new user gets the default icon and an existing user keeps their current picture.|
-| `ENABLE_PROFILE_IMAGE_URL_FORWARDING` | `true`             | Does not affect SSO avatars: the OAuth flow downloads the IdP picture and stores it as a `data:` URI (or `/user.png`), so no IdP URL lands in `profile_image_url`. It governs URLs users set themselves. When `true`, the backend issues a `302` redirect from `/api/v1/users/{id}/profile/image` to an external URL stored in `profile_image_url`. Each browser then loads the avatar directly from that origin, leaking client IP, User-Agent, and Referer headers. Set to `false` to suppress the redirect; the IdP-supplied URL is still stored, but Open WebUI serves the bundled default image instead. **Recommendation:** disable unless your IdP returns avatars as `data:` URIs (which Open WebUI persists locally and is unaffected) or you accept the leak in exchange for showing IdP-hosted avatars. See [`ENABLE_PROFILE_IMAGE_URL_FORWARDING`](/reference/env-configuration#enable_profile_image_url_forwarding) for full semantics. |
+| `OAUTH_PICTURE_CLAIM`                 | `picture`          | Field in the claim containing the profile picture. Set to empty string to disable picture updates (users receive default icon). A picture the provider serves compressed, or with a MIME type Open WebUI does not accept, is not stored, so a new user gets the default icon and an existing user keeps their current picture.|
+| `ENABLE_PROFILE_IMAGE_URL_FORWARDING` | `true`             | Governs avatar URLs that users set themselves. When `true`, each browser loads the avatar directly from that external URL, which exposes its IP address and headers to that site. Set `false` to serve the default image instead. SSO avatars are stored locally and follow neither setting. See [`ENABLE_PROFILE_IMAGE_URL_FORWARDING`](/reference/env-configuration#enable_profile_image_url_forwarding) for full semantics. |
 | `WEBUI_AUTH_SIGNOUT_REDIRECT_URL`     | *empty*            | Redirect users to this URL after signout. E.g., `https://your-company.com/logout-success`                                      |
 | `WEBUI_SECRET_KEY`                    | *empty*            | MUST be set, especially in clustered environments. Otherwise session issues and weird OAuth issues will occur                 |
 | `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY`  | `WEBUI_SECRET_KEY` | A secret key for encrypting OAuth tokens stored on the server. Must be shared across all instances in a cluster. |
 | `OAUTH_CLIENT_INFO_ENCRYPTION_KEY`    | `WEBUI_SECRET_KEY` | A secret key for encrypting OAuth client information stored on the server, used for OAuth 2.1 authentication for MCP servers. |
-| `ENABLE_OAUTH_ID_TOKEN_COOKIE`        | `true`             | For backward compatibility. Controls if the legacy `oauth_id_token` cookie is set. Recommended to set to `false`. The cookie is set on OAuth sign-ins that skip the MFA step; with MFA on, an integration that depends on it needs [`MFA_ALLOW_OAUTH_BYPASS=true`](/reference/env-configuration#mfa_allow_oauth_bypass). |
+| `ENABLE_OAUTH_ID_TOKEN_COOKIE`        | `true`             | For backward compatibility. Controls if the legacy `oauth_id_token` cookie is set. Recommended to set to `false`. The cookie is set on OAuth sign-ins that skip the MFA step. With MFA on, an integration that depends on it needs [`MFA_ALLOW_OAUTH_BYPASS=true`](/reference/env-configuration#mfa_allow_oauth_bypass). |
 | `ENABLE_OAUTH_TOKEN_EXCHANGE`         | `false`            | Enables the token exchange endpoint for external apps to exchange OAuth tokens for Open WebUI JWTs. Pair it with `OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS`. |
 | `OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS` | *empty*        | Comma-separated OAuth client IDs whose tokens the exchange endpoint accepts. Empty performs no client check, accepting any token the provider validates. |
 | `ENABLE_OAUTH_BACKCHANNEL_LOGOUT`     | `false`            | Enables OIDC Back-Channel Logout endpoint (`POST /oauth/backchannel-logout`) for IdP-initiated logout. Requires Redis for JWT revocation. |
@@ -78,28 +76,28 @@ Check out our [troubleshooting guide](https://docs.openwebui.com/troubleshooting
 
 Set `ENABLE_OAUTH_PERSISTENT_CONFIG=true` to make the section editable and have saved values persist in the database. Changes to the provider connection settings (such as the provider URL, client ID and secret, redirect URI and scopes) take effect once every Open WebUI instance has been restarted. To keep the environment authoritative, leave it at `false` and change your environment variables instead, then restart.
 
-`ENABLE_PERSISTENT_CONFIG` is the one in charge. When it is `false`, nothing is saved to the database whatever `ENABLE_OAUTH_PERSISTENT_CONFIG` says, so the OAuth variable then only decides whether the section can be typed into, not whether the values survive a restart. Both must be `true` to manage OAuth from the Admin Panel.
+`ENABLE_PERSISTENT_CONFIG` is the one in charge. When it is `false`, nothing is saved to the database whatever `ENABLE_OAUTH_PERSISTENT_CONFIG` says, so the OAuth variable then only decides whether the section can be edited. Saved values persist only when `ENABLE_PERSISTENT_CONFIG` is `true`. Both must be `true` to manage OAuth from the Admin Panel.
 
 ### Server-Side OAuth Session Management
 
-To solve issues related to large tokens (e.g., with AD FS group claims exceeding cookie size limits) and to enable automatic token refreshing, Open WebUI now supports a robust server-side session management system.
+Open WebUI stores OAuth sessions on the server. This avoids cookie size limits with large tokens (e.g., AD FS group claims) and enables automatic token refreshing.
 
 **How It Works:**
 
-1. **Server-Side Storage:** Instead of storing large `access_token` and `id_token` values in browser cookies, the entire token payload is now encrypted and stored securely in the Open WebUI database in a new `oauth_session` table.
+1. **Server-Side Storage:** Instead of storing large `access_token` and `id_token` values in browser cookies, the entire token payload is encrypted and stored in the `oauth_session` table of the Open WebUI database.
 2. **Secure Session Cookie:** The user's browser is sent a single, small, and secure `httponly` cookie named `oauth_session_id`. This cookie acts as an opaque identifier, containing no sensitive information itself.
-3. **Multi-Device Support:** Multiple concurrent sessions are supported per user per provider. Logging in from a second device (e.g., mobile) does **not** invalidate the first device's session. To prevent unbounded session growth, a configurable limit (`OAUTH_MAX_SESSIONS_PER_USER`, default: 10) removes the oldest sessions, by last sign-in or token refresh, when exceeded. Signing out removes the stored session of that browser, unless it is the person's only one for that provider.
+3. **Multi-Device Support:** Multiple concurrent sessions are supported per user per provider. Each device keeps its own session when you log in from a second device (e.g., mobile). To prevent unbounded session growth, a configurable limit (`OAUTH_MAX_SESSIONS_PER_USER`, default: 10) removes the oldest sessions, by last sign-in or token refresh, when exceeded. Signing out removes the stored session of that browser, unless it is the person's only one for that provider.
 4. **Automatic Refresh:** When a token is required by a downstream service (like a tool or an OpenAI-compatible endpoint), the backend uses the `oauth_session_id` to retrieve the tokens. If the tokens are expired or close to expiring, the system automatically uses the stored `refresh_token` to fetch new ones from the provider before forwarding them. This ensures services always receive a valid token and prevents silent failures. When several requests hit an expiring token at once, it is refreshed only once: with Redis configured, a per-session lock covers every worker and replica, and without Redis the lock covers one process. This keeps sessions working with providers that rotate refresh tokens, which reject the second refresh.
 5. **Clean Token Access:** This architecture provides a clean and reliable way for internal tools and other services to access user tokens without fragile cookie-scraping.
 
-**When a provider does not say when the token expires:** most return `expires_in` or `expires_at`, and Open WebUI trusts whichever it gets. If neither is present, what happens next depends on whether the response included a refresh token. With one, the token is assumed to last an hour and is refreshed on that basis, and a warning is logged. Without one there is nothing to refresh with, so inventing a short expiry would only end the session for no reason; the token is treated as non-expiring instead and the session survives. This is why a provider that issues long-lived tokens and no refresh token no longer drops its users after an hour.
+**When a provider does not say when the token expires:** most return `expires_in` or `expires_at`, and Open WebUI trusts whichever it gets. If neither is present, what happens next depends on whether the response included a refresh token. With one, the token is assumed to last an hour and is refreshed on that basis, and a warning is logged. Without one there is nothing to refresh with, so the token is treated as non-expiring and the session survives.
 
 **What stays stored after signing out:** the last stored session for a provider is kept on sign-out because requests that carry no `oauth_session_id` cookie still use it. Automations and API-key calls are such requests: Open WebUI picks the person's most recently updated stored session, skipping MCP tool server sessions, and refreshes it when needed. So after the person signs out, connections and tool servers set to **OAuth** authentication, and tools or functions that read the user's OAuth token, still receive that person's provider token when an automation or API key acts for them. Changing the password and **Sign out all devices** leave stored OAuth sessions in place.
 
 To remove stored sessions completely:
 
 - The person can call `DELETE /api/v1/auths/oauth/sessions/{provider}`, where `{provider}` is the provider name (`google`, `microsoft`, `github`, `oidc` or `feishu`). This removes all of their stored sessions for that provider. The **Disconnect OAuth** button next to a connected MCP tool server calls the same endpoint for that server only.
-- An admin can list a user's stored sessions with `GET /api/v1/users/{user_id}/oauth/sessions`. No endpoint lets an admin delete another user's sessions. [OIDC Back-Channel Logout](#oidc-back-channel-logout) deletes all of them when the provider sends a logout token.
+- An admin can list a user's stored sessions with `GET /api/v1/users/{user_id}/oauth/sessions`. An admin can only list a user's sessions. Deleting them is done by the user or by OIDC Back-Channel Logout. [OIDC Back-Channel Logout](#oidc-back-channel-logout) deletes all of them when the provider sends a logout token.
 - Revoking the user's refresh token at the provider ends the stored session the next time Open WebUI needs a new token: the refresh fails and the session is deleted. Until then, the stored access token is still sent until it is within five minutes of expiring. A network error or timeout during the refresh keeps the session.
 
 This system is enabled by default but can be fine-tuned with the environment variables detailed above.
@@ -116,7 +114,7 @@ To enable this feature, set `ENABLE_OAUTH_TOKEN_EXCHANGE=true` and list the OAut
 
 :::danger
 
-A successful exchange issues a session as the user the token identifies, with that user's role. Because a provider's userinfo endpoint cannot reveal which OAuth client a token was issued to, the endpoint must be told which clients you trust. With `OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS` unset the issuing client is not checked at all, so a token from any application your users authorise is accepted; with it set, any holder of a token from a listed client can obtain a session as the corresponding user. `OAUTH_ALLOWED_DOMAINS` is still enforced here, but it does not help, because an impersonated user is a legitimate member of an allowed domain.
+A successful exchange issues a session as the user the token identifies, with that user's role. Because a provider's userinfo endpoint cannot reveal which OAuth client a token was issued to, the endpoint must be told which clients you trust. With `OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS` unset, the issuing client is not checked, so a token from any application your users authorise is accepted. With it set, any holder of a token from a listed client can obtain a session as the corresponding user. `OAUTH_ALLOWED_DOMAINS` still applies, but an impersonated user is a member of an allowed domain, so it cannot stop this.
 
 Resolving the issuing client requires RFC 7662 token introspection, which Google, Microsoft Entra ID, GitHub and Feishu do not implement, so the restriction cannot be applied on those providers.
 
@@ -195,7 +193,7 @@ Without `offline_access`, you may see repeated log warnings after users have bee
 
 ```
 WARNING | No refresh token available for session xxx
-WARNING | Token refresh failed for user xxx, deleting session
+WARNING | Token refresh failed for user xxx, provider microsoft, deleting session xxx
 ```
 
 Basic chat functionality (which uses Open WebUI's JWT) is **not** affected, but the following features **will** fail:
@@ -222,7 +220,7 @@ If you use Entra ID **app roles** to control who gets `admin` vs `user` access i
 
 ### GitHub
 
-To configure a GitHub OAuth Client, please refer to [GitHub's documentation](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) on how to create a OAuth App or GitHub App for a **web application**.
+To configure a GitHub OAuth Client, please refer to [GitHub's documentation](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) on how to create an OAuth App or GitHub App for a **web application**.
 The allowed redirect URI should include `<open-webui>/oauth/github/callback`.
 
 The following environment variables are required:
@@ -261,16 +259,11 @@ The following environment variables are used:
 
 Some providers add a vendor-specific parameter of their own to the header of the ID token they issue. Open WebUI ignores parameters it does not recognize there, so sign-in through such a provider completes normally, and the token's signature and signing algorithm are still verified as before.
 
-Earlier versions rejected the whole token instead, so the login ended at the callback with `The email or password provided is incorrect` in the browser and `Unsupported {'app_id'} in header` in the server log. If you see that pair, update Open WebUI.
-
 :::
 
-:::tip Community Workaround: Multi-Provider OAuth
-If you need to support both Microsoft and Google simultaneously, check out our **[Dual OAuth Configuration Tutorial](/tutorials/auth-sso/dual-oauth-configuration)**. 
-:::
 ### OAuth Role Management
 
-Any OAuth provider that can be configured to return roles in the ID token or the userinfo response can be used to manage roles in Open WebUI. Open WebUI reads the ID token claims merged with the userinfo response. On the [token exchange endpoint](/reference/env-configuration#enable_oauth_token_exchange), once the provider's userinfo endpoint has accepted the presented access token, Open WebUI decodes that token without verifying its signature and reads the roles claim from it when userinfo lacks one. If `OAUTH_ALLOWED_ROLES` restricts roles (no `*`) and neither source has a readable roles claim, the exchange is refused with `403`.
+Any OAuth provider that can be configured to return roles in the ID token or the userinfo response can be used to manage roles in Open WebUI. Open WebUI reads the ID token claims merged with the userinfo response. On the [token exchange endpoint](/reference/env-configuration#enable_oauth_token_exchange), the provider's userinfo endpoint has to accept the access token first. Open WebUI then decodes the token without checking its signature and reads the roles claim from it when userinfo has none. If `OAUTH_ALLOWED_ROLES` restricts roles (no `*`) and neither source has a readable roles claim, the exchange is refused with `403`.
 To use this feature set `ENABLE_OAUTH_ROLE_MANAGEMENT` to `true`.
 You can configure the following environment variables to match the roles returned by the OAuth provider:
 
@@ -294,7 +287,7 @@ To enable this synchronization, set `ENABLE_OAUTH_GROUP_MANAGEMENT` to `true`.
 
 You can configure the following environment variables:
 
-1. `OAUTH_GROUP_CLAIM`: The claim in the ID token or userinfo response containing the user's group memberships. Defaults to `groups`, so it only needs setting when your provider uses another name. Can also be nested, for example `user.memberOf`. `OAUTH_GROUPS_CLAIM` is the current name and is read first.
+1. `OAUTH_GROUPS_CLAIM`: The claim in the ID token or userinfo response containing the user's group memberships. Defaults to `groups`, so it only needs setting when your provider uses another name. Can also be nested, for example `user.memberOf`.
 1. `ENABLE_OAUTH_GROUP_CREATION` (**Auto-Create Groups** in the Admin Panel): If `true` (and `ENABLE_OAUTH_GROUP_MANAGEMENT` is also `true`), Open WebUI will perform **Just-in-Time (JIT) group creation**. This means it will automatically create groups during OAuth login if they are present in the user's OAuth claims but do not yet exist in the system. Defaults to `false`. If `false`, only memberships in *existing* Open WebUI groups will be managed.
 1. `OAUTH_GROUP_DEFAULT_SHARE`: Controls the default sharing permission for groups created via JIT group creation. Defaults to `true` (share with anyone). Set to `members` to restrict sharing to group members only, or `false` to disable sharing entirely. Only applies when `ENABLE_OAUTH_GROUP_CREATION` is enabled.
 
@@ -306,14 +299,14 @@ When `ENABLE_OAUTH_GROUP_MANAGEMENT` is set to `true`, a user's group membership
 *   Users will be **added** to Open WebUI groups that match their OAuth claims.
 *   Users will be **removed** from any Open WebUI groups (including those manually created or assigned within Open WebUI) if those groups are **not** present in their OAuth claims for that login session. Removal and addition only happen when the claim is present and non-empty. An absent or empty groups claim leaves memberships untouched, and groups matching [`OAUTH_BLOCKED_GROUPS`](/reference/env-configuration#oauth_blocked_groups) are never created, added or removed.
 
-Ensure all necessary groups are correctly configured in your OAuth provider and included in the group claim (`OAUTH_GROUP_CLAIM`).
+Ensure all necessary groups are correctly configured in your OAuth provider and included in the group claim (`OAUTH_GROUPS_CLAIM`).
 
 :::
 
 :::warning
 
 Admin Users
-Admin users' group memberships are updated by OAuth group management like everyone else's. There is no role exemption.
+Admin users' group memberships are updated by OAuth group management like everyone else's. Admin users follow the same group sync as everyone else.
 
 :::
 
@@ -327,7 +320,7 @@ If a user's groups change in the OAuth provider, they will need to log out of Op
 
 #### What OAuth Group Sync Changes
 
-With **Group Mapping** (`ENABLE_OAUTH_GROUP_MANAGEMENT`) on, the sync runs at every sign-in through the provider, for new and existing accounts, and at every [token exchange](#oauth-token-exchange-for-external-applications). It compares the names in the **Group Claim** (`OAUTH_GROUP_CLAIM`) with Open WebUI group names. A claim sent as one string is split on [`OAUTH_GROUPS_SEPARATOR`](/reference/env-configuration#oauth_groups_separator) (default `;`).
+With **Group Mapping** (`ENABLE_OAUTH_GROUP_MANAGEMENT`) on, the sync runs at every sign-in through the provider, for new and existing accounts, and at every [token exchange](#oauth-token-exchange-for-external-applications). It compares the names in the **Group Claim** (`OAUTH_GROUPS_CLAIM`) with Open WebUI group names. A claim sent as one string is split on [`OAUTH_GROUPS_SEPARATOR`](/reference/env-configuration#oauth_groups_separator) (default `;`).
 
 When the claim lists at least one group:
 
@@ -335,7 +328,7 @@ When the claim lists at least one group:
 - The **Default Group** set for new users is removed the same way. A new user leaves it at their first sign-in, unless its name is in the claim or matches **Blocked Groups**.
 - With **Auto-Create Groups** (`ENABLE_OAUTH_GROUP_CREATION`) on, a group in the claim that has no Open WebUI group of the same name is created with the default user permissions and the description `Group '<name>' created automatically via OAuth.`, then the user is added to it. With it off, those claim entries are skipped.
 
-**Blocked Groups** (`OAUTH_BLOCKED_GROUPS`) does not block sign-in, although its Admin Panel description reads "Provider groups blocked from signing in." A group whose name matches an entry is skipped by the sync: it is never created, and users are never added to it or removed from it. In the Admin Panel, enter a comma-separated list. Each entry matches exactly, as a shell-style wildcard (`*`, `?`) or as a regular expression. To keep a group that admins manage by hand, add its name to **Blocked Groups**.
+**Blocked Groups** (`OAUTH_BLOCKED_GROUPS`) only applies to the group sync. A group whose name matches an entry is skipped by the sync: it is never created, and users are never added to it or removed from it. In the Admin Panel, enter a comma-separated list. Each entry matches exactly, as a shell-style wildcard (`*`, `?`) or as a regular expression. To keep a group that admins manage by hand, add its name to **Blocked Groups**.
 
 ## Trusted Header
 
@@ -358,8 +351,6 @@ For example, setting `WEBUI_AUTH_TRUSTED_EMAIL_HEADER=X-User-Email` and passing 
 Optionally, you can also define the `WEBUI_AUTH_TRUSTED_NAME_HEADER` to determine the name of any user being created using trusted headers. This has no effect if the user already exists.
 If `WEBUI_AUTH_TRUSTED_NAME_HEADER` is not set, the email address is used as user name.
 
-The account created on a person's first request is protected by the unique email constraint, so several requests arriving together for someone who has never signed in before all resolve to the same account: the request that loses the race re-reads the account by email instead of failing. Previously each of those requests could create its own, leaving duplicate users for the same person, which is a realistic way for a first visit to begin when a page loads several resources at once.
-
 #### Group Management
 
 You can use the `WEBUI_AUTH_TRUSTED_GROUPS_HEADER` environment variable to synchronize user groups in Open WebUI. Set this variable to the name of the HTTP header that will contain a comma-separated list of group names for the authenticated user.
@@ -369,7 +360,7 @@ When a request is authenticated via `WEBUI_AUTH_TRUSTED_EMAIL_HEADER`, and the t
 - The header value must be a comma-separated list of group names (e.g., `X-User-Groups: admins,editors,users`).
 - If the header is not present or empty, the user's group memberships will not be updated.
 - User will be unassigned from groups not present in the header.
-- Group creation via trusted header is not automatic; only existing groups in Open WebUI will be assigned.
+- The header assigns only groups that already exist in Open WebUI.
 
 #### Role Management
 
@@ -455,7 +446,7 @@ volumes:
 :::warning
 
 If you run Tailscale in the same network context as Open WebUI, then by default users will be able to directly reach out to Open WebUI without going through the Serve proxy.
-You will need use Tailscale's ACLs to restrict access to only port 443.
+You will need to use Tailscale's ACLs to restrict access to only port 443.
 
 :::
 
@@ -514,7 +505,7 @@ services:
       OAUTH2_PROXY_UPSTREAMS: http://open-webui:8080/
       OAUTH2_PROXY_PROVIDER: google
       OAUTH2_PROXY_CLIENT_ID: REPLACEME_OAUTH_CLIENT_ID
-      OAUTH2_PROXY_CLIENT_SECRET: REPLACEME_OAUTH_CLIENT_ID
+      OAUTH2_PROXY_CLIENT_SECRET: REPLACEME_OAUTH_CLIENT_SECRET
       OAUTH2_PROXY_EMAIL_DOMAINS: REPLACEME_ALLOWED_EMAIL_DOMAINS
       OAUTH2_PROXY_REDIRECT_URL: REPLACEME_OAUTH_CALLBACK_URL
       OAUTH2_PROXY_COOKIE_SECRET: REPLACEME_COOKIE_SECRET
