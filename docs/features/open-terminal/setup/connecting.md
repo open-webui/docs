@@ -36,7 +36,7 @@ Scroll down until you see the **Machines** section with the **Open Terminal** co
 ![The Machines section under Integrations with an Open Terminal connection](/images/open-terminal-connected.png)
 
 :::warning Don't confuse it with "Tools"
-Add Open Terminal in the **Machines** section, not in the **Tools** section under **External Tool Servers**. Only the **Machines** section gives you the built-in file browser and terminal sidebar.
+Add Open Terminal in the **Machines** section, not under **Connectors** in the **Tools** section. Only the **Machines** section gives you the built-in file browser and terminal sidebar.
 :::
 
 ### 4. Click + and fill in the details
@@ -188,7 +188,7 @@ When a terminal is selected in the chat, Open WebUI reads `AGENTS.md` from the h
 
 In a chat that belongs to a folder and runs on the folder's machine, Open WebUI also reads `AGENTS.md` from the folder's working directory, or `CLAUDE.md` when that directory has no `AGENTS.md`. The home file comes first and the folder file follows it.
 
-A file larger than 32 KiB is skipped, and so is a read that takes longer than 5 seconds. The limit covers both files together, so a folder file that takes the total over 32 KiB is skipped. A machine an admin configured is read by the Open WebUI server. A machine a user added in the Tether app is read through Tether, so the Tether app has to stay connected.
+A file larger than 32 KiB is skipped. Loading both files has 5 seconds in total, and if it takes longer, neither file is added for that message. The 32 KiB limit covers both files together, so a folder file that takes the total over 32 KiB is skipped. A machine an admin configured is read by the Open WebUI server. A machine a user added in the Tether app is read through Tether, so the Tether app has to stay connected.
 
 ---
 

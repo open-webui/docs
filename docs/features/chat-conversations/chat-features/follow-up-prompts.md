@@ -7,7 +7,7 @@ title: "Follow-Up Prompts"
 
 Open WebUI can automatically suggest follow-up messages after each model response. These suggestions appear as clickable chips below the response, helping you explore topics further without typing new prompts.
 
-With the built-in prompt, each suggestion is written as a message you might send next, a question or a request, and the strongest one comes first. Admins can replace it with **Follow Up Generation Prompt** in **Settings > Tasks** (admin section) or with [`FOLLOW_UP_GENERATION_PROMPT_TEMPLATE`](/reference/env-configuration#follow_up_generation_prompt_template).
+With the built-in prompt, each suggestion is written as a message you might send next, a question or a request, and the strongest one comes first. Admins can replace it with **Follow Up Generation Prompt** in **Settings > System Model** (admin section) or with [`FOLLOW_UP_GENERATION_PROMPT_TEMPLATE`](/reference/env-configuration#follow_up_generation_prompt_template).
 
 With the built-in prompt, the task model sees the first user message of the chat plus the last four messages of the current branch, the last being the reply the suggestions are for. Each of these messages that is longer than 1,000 characters is cut to 1,000 characters, keeping its start and its end joined by `...`. A custom **Follow Up Generation Prompt** receives the whole branch uncut, and the `{{MESSAGES}}` variable in your template decides what the model sees. For example, `{{MESSAGES:END:6|middletruncate:1000}}` passes the last six messages and shortens each to 1,000 characters.
 
@@ -24,7 +24,7 @@ Automatically generates follow-up suggestions after each response. These suggest
 - **On**: Follow-up prompts are generated after each model response
 - **Off**: No follow-up suggestions are generated
 
-This switch shows only while the admin has **Follow Up Generation** on in **Settings > Tasks** (admin section). Your saved choice is kept while it is hidden and applies again when the admin turns generation back on. The two settings below stay visible either way, because they also apply to follow-ups already saved in your chats.
+This switch shows only while the admin has **Follow Up Generation** on in **Settings > System Model** (admin section). Your saved choice is kept while it is hidden and applies again when the admin turns generation back on. The two settings below stay visible either way, because they also apply to follow-ups already saved in your chats.
 
 ### Keep Follow-Up Prompts in Chat
 

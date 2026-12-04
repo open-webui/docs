@@ -303,7 +303,7 @@ Assistant responses can be handled in two ways depending on your implementation 
 
 #### Option A: Stream Processing
 
-Streaming over HTTP happens only when the request has no `session_id` or no `chat_id`. With both present, as in Step 2, the completion runs as a background task. The response body is `{"status": true, "task_ids": [...], "chat_id": "..."}`, returned at once. The output goes out as Socket.IO `events` to the `user:<id>` room, which holds every socket signed in as that user. To stream over HTTP, omit `session_id`. To track a background task, poll `GET /api/tasks/chat/{chat_id}` or the chat itself (Option B). The message types on that channel are listed in [Real-time events](#real-time-events).
+Streaming over HTTP happens only when the request has no `session_id` or no `chat_id`. With both present, as in Step 2, the completion runs as a background task. The response body is `{"status": true, "run_ids": [...], "chat_id": "..."}`, returned at once. The output goes out as Socket.IO `events` to the `user:<id>` room, which holds every socket signed in as that user. To stream over HTTP, omit `session_id`. To track a background run, poll `GET /api/v1/chats/{chat_id}/runs` until `run_ids` is empty, or poll the chat itself (Option B). The message types on that channel are listed in [Real-time events](#real-time-events).
 
 #### Option B: Polling Approach
 
@@ -481,7 +481,7 @@ Every message on `events` has the form `{"data": {"type": "<type>", "data": {...
 ### Other channels
 
 - `events:channel` carries channel messages to the `channel:<id>` room in the form `{"channel_id", "message_id", "data": {"type", "data"}}`. Types include `message`, `message:update`, `message:reply`, `message:delete`, `message:reaction:add`, `message:reaction:remove` and `typing`. `channel:created` and `channel:mute` go to `user:<id>`.
-- `automation:result` goes to `user:<id>` when an automation run finishes, with `automation_id`, `name`, `chat_id` and `status`.
+- `automation:result` goes to `user:<id>` when an automation run finishes, with `automation_id`, `name` and `status`, plus `chat_id` when the run created or continued a chat.
 - Collaborative note editing uses `ydoc:document:*` and `ydoc:awareness:update`, which carry Yjs updates for the editor.
 
 ## Response Processing
@@ -883,7 +883,7 @@ This cleaning process handles:
 
 **ChatCompletionsRequest - Optional Fields:**
 
-- `session_id`: Session identifier (caller-generated). Together with `chat_id` it runs the completion as a background task that returns `task_ids`; omit it to stream over HTTP.
+- `session_id`: Session identifier (caller-generated). Together with `chat_id` it runs the completion as a background task that returns `run_ids`; omit it to stream over HTTP.
 - `stream`: Enable streaming (defaults to false)
 - `background_tasks`: Control automatic tasks
 - `features`: Enable/disable features

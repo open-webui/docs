@@ -131,7 +131,7 @@ class Pipe:
 ### Explanation
 
 - **`pipes` Function**:
-  - Returns a list of dictionaries. `pipes` may also be a plain list attribute, or an async function.
+  - Returns a list of dictionaries. `pipes` may also be a plain list attribute. When it is a method, it must be `async def`.
   - Each dictionary represents a model with unique `id` and `name` keys. The model id becomes `<function id>.<id>`, and Open WebUI recovers the function id by splitting on the first dot, so sub ids may contain dots themselves. A `name` attribute on the class is prepended to every sub-model name.
   - These models will show up individually in the Open WebUI model selector.
   - If `pipes()` raises, the function contributes no models. If an entry lacks `id` or `name`, the entries before it still appear and the entries after it are skipped.
@@ -361,7 +361,7 @@ class Pipe:
 ### Important Notes
 
 - **Function Signatures**: Refer to the latest Open WebUI codebase or documentation for the most accurate function signatures and parameters.
-- **Do not call the chat route**: `open_webui.main` also exports `generate_chat_completion` and `generate_chat_completions`, but these are the `/api/chat/completions` route itself. When the form data carries a `session_id` and a `chat_id`, the route starts a separate background chat task and returns `{"status": true, "task_ids": [...], "chat_id": ...}`.
+- **Do not call the chat route**: `open_webui.main` also exports `generate_chat_completion` and `generate_chat_completions`, but these are the `/api/chat/completions` route itself. When the form data carries a `session_id` and a `chat_id`, the route starts a separate background chat task and returns `{"status": true, "run_ids": [...], "chat_id": ...}`.
 - **Best Practices**: Always handle exceptions and errors gracefully to ensure a smooth user experience.
 
 ---

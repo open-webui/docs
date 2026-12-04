@@ -68,7 +68,7 @@ Use variables like `{{USER_NAME}}` and `{{CURRENT_DATE}}` so the system prompt a
 
 ## Creating a Model
 
-Click **Create** in the **Workspace** header while the **Models** tab is selected, or click an existing model's name to open it in the editor. The arrow next to the name opens the model in a new chat.
+In **Workspace > Models**, click the **+** button (**Create**) at the right of the search row, or click an existing model's name to open it in the editor. The arrow next to the name opens the model in a new chat.
 
 ### Editor layout
 
@@ -347,7 +347,7 @@ Each model's ellipsis (**...**) menu starts with one of two actions, and both as
 - **Reset**, on base models a connection still offers, puts the settings saved for that model back to their defaults. The model stays in the list.
 - **Delete**, on workspace models and unavailable base models, removes the model and its saved settings from the list.
 
-Filter the admin model list by status and use the **Actions** menu to enable, disable, show or hide every model in the current view at once. Useful when external providers expose hundreds of models. Drag-to-reorder works in a filtered view too. The model you move lands next to the visible model you dropped it by, and every model the filter hides keeps its place.
+Filter the admin model list by status and use the **Actions** menu (the ellipsis button next to the filter button) to enable, disable, show or hide every model in the current view at once. Useful when external providers expose hundreds of models. Drag-to-reorder works in a filtered view too. The model you move lands next to the visible model you dropped it by, and every model the filter hides keeps its place.
 
 **Hide All** hides every model in the current view, workspace models included, and hides them for everyone, admins too. The **Selected** and **Pinned** settings stay in place. Hidden models are skipped when a new chat picks its model, so if every model is hidden, a new chat opens with no model selected.
 
@@ -373,7 +373,7 @@ The **Model Defaults** panel at the top of the same page is a different feature.
 ### Setting a selected or pinned model
 
 1. Go to **Settings > Models** (admin section).
-2. Find the model with **Search Models**, or narrow the list with the view filter.
+2. Find the model with **Search Models**, or narrow the list with the filter button's **View** list.
 3. Click the ellipsis (**...**) at the end of the model's row.
 4. Choose **Set as Selected Model** or **Set as Pinned Model**.
 
@@ -389,7 +389,7 @@ Hold **Shift** while the model list is open to show inline quick-action icons on
 
 ### Reviewing what is configured
 
-Open the view filter (the dropdown next to **Actions**, which starts on **Available**) and pick **Selected** or **Pinned** to list only the models configured as such. **Router Models** lists the [router models](/features/administration/router-models) an admin has set up.
+Open the filter button next to the search box, point to **View** (it starts on **Available**) and pick **Selected** or **Pinned** to list only the models configured as such. **Router Models** lists the [router models](/features/administration/router-models) an admin has set up.
 
 ![The view filter with the Selected and Pinned options](/images/features/models/model-view-filter.png)
 

@@ -22,8 +22,8 @@ Task lists make that loop visible to the user and reduce failures caused by skip
 
 The model uses two built-in tools to manage the list:
 
-- `create_tasks`: called once at the start of multi-step work to lay out the full checklist.
-- `update_task`: called after finishing each step, to mark a single task by id as `pending`, `in_progress`, `completed`, or `cancelled`.
+- `create_todos`: called once at the start of multi-step work to lay out the full checklist.
+- `update_todo`: called after finishing each step, to mark a single to-do by id as `pending`, `in_progress`, `completed`, or `cancelled`.
 
 Because the list is stored on the chat itself, both tools need a saved chat. In a [temporary chat](/features/chat-conversations/chat-features/url-params#8-temporary-chat-sessions) or a [channel](/features/channels) there is no chat record to write to, so the model plans in plain text.
 
@@ -46,7 +46,7 @@ Task Management is controlled per model in Builtin Tools:
 
 1. Go to **Settings > Models > Edit** (admin section) (or **Workspace > Models** for your own model)
 2. Ensure **Features > Builtin Tools** is enabled
-3. Under builtin categories, keep **Task Management** enabled
+3. Under builtin categories, keep **To-dos** enabled
 
 See [Built-in System Tools](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) for tool details.
 

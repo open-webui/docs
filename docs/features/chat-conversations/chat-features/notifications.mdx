@@ -58,7 +58,7 @@ Five events can be subscribed to:
 | `chat.response_failed` | A chat response ends in an error, including when the model provider returns an error status or cannot be reached. The notification carries the error text and a link to the chat. |
 | `channel.message_posted` | A person or a bot account posts a message in a channel you belong to, group channels and direct messages included. You belong to a standard channel once you have opened or posted in it. |
 | `calendar.alert_triggered` | A calendar event alert triggers. |
-| `automation.run_failed` | One of your [automations](/features/chat-conversations/chat-features/automations) fails, on a schedule or when run by hand. The notification carries the automation name and the error. |
+| `automation.run_failed` | One of your [automations](/features/chat-conversations/chat-features/automations) fails, on a schedule or when run by hand. The notification carries the automation name and the error. A code action that keeps failing on its schedule or webhook notifies once, on the first failure, and again only after a run has succeeded. A failure you start with **Run now** always notifies. |
 
 ### Delivery: away or always
 

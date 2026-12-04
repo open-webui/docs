@@ -65,7 +65,7 @@ Many features follow a **two-layer pattern**:
 
 | Layer | Setting Location | Effect |
 |-------|-----------------|--------|
-| Admin enables it | Settings > Tasks (admin section) | Makes autocomplete **available** on the instance |
+| Admin enables it | Settings > System Model (admin section) | Makes autocomplete **available** on the instance |
 | User enables it | Settings > Preferences | Turns autocomplete **on for you personally** |
 
 :::important Key Rule

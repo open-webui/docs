@@ -342,7 +342,7 @@ is also being used and set to `True`. **Never disable this if OAUTH/SSO is not b
 | `model_editor.tools.image_generation` | Image Generation | **Image Generation** under **Builtin Tools** in the model editor |
 | `model_editor.tools.video_generation` | Video Generation | **Video Generation** under **Builtin Tools** in the model editor |
 | `model_editor.tools.code_interpreter` | Code Interpreter | **Code Interpreter** under **Builtin Tools** in the model editor |
-| `model_editor.tools.tasks` | Task Management | **Task Management** under **Builtin Tools** in the model editor |
+| `model_editor.tools.todos` | To-dos | **To-dos** under **Builtin Tools** in the model editor |
 | `model_editor.tools.automations` | Automations | **Automations** under **Builtin Tools** in the model editor |
 | `model_editor.tools.calendar` | Calendar | **Calendar** under **Builtin Tools** in the model editor |
 | `model_editor.tools.subagents` | Sub-agents | **Sub-agents** under **Builtin Tools** in the model editor |
@@ -440,6 +440,13 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 - Description: Enables or disables the Calendar feature. When enabled, users can create calendars, manage events, and share calendars with other users or groups via access grants. Active automations show on a "Scheduled Tasks" calendar. Requires the `features.calendar` user permission.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
+#### `ENABLE_TEAMS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables [Teams](/features/authentication-access/rbac/groups#teams), sets of people that users create and run themselves so they can share items with them. Adds a **Teams** section to the sidebar. Non-admins also need [`USER_PERMISSIONS_FEATURES_TEAMS`](#user_permissions_features_teams) to create a team. Can also be set with **Teams** in **Settings > Features** (admin section).
+- Persistence: This environment variable is a `ConfigVar` variable.
+
 #### `ENABLE_CHANNELS`
 
 - Type: `bool`
@@ -524,6 +531,20 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 - Default: empty, which means no limit
 - Description: The most characters of a tool result that reach the model, see [Tools](/features/extensibility/plugin/tools). Must be a positive integer, or Open WebUI stops at startup.
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `tools.output_max_chars`. It can be configured in **Settings > Features > Tool Output Limit** (admin section). Leave the field empty for no limit.
+
+#### `ENABLE_TOOL_SANDBOX`
+
+- Type: `bool`
+- Default: `False`
+- Description: Runs workspace Tools in a sandbox instead of the Open WebUI server process. Functions are not affected. A sandboxed tool can import only standard modules such as `json`, `re`, `math` and `datetime`, and reaches the network only through `http_request`. A tool with a `requirements:` line, or one that imports another package, fails to load and is switched off. See [The Tool Sandbox](/features/extensibility/plugin/tools/development#the-tool-sandbox).
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `tools.sandbox.enable`. It can be configured in **Settings > Features > Tool Sandbox** (admin section).
+
+#### `TOOL_SANDBOX_ENGINE`
+
+- Type: `str`
+- Default: `monty`
+- Description: The engine sandboxed tools run in when [`ENABLE_TOOL_SANDBOX`](#enable_tool_sandbox) is on. `monty` is the only engine. Any other value stops Open WebUI at startup.
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `tools.sandbox.engine`. It can be configured in **Settings > Features > Sandbox Engine** (admin section), which shows once **Tool Sandbox** is on.
 
 #### `VISUALIZATION_PROMPT_TEMPLATE`
 
@@ -730,7 +751,7 @@ Read anything in this cluster as a rule for *what the admin sees and does in the
 
 - Type: `bool`
 - Default: `True`
-- Description: Controls whether admins can open other users' chats inside Open WebUI. It hides chats in the product only. See [Chat Data Privacy](/security/chat-data-privacy-and-encryption#admin-users). When enabled, an admin can read any user's chat, which opens read-only. Through the API the admin can also edit or delete its messages, delete the chat, change its share settings and clone it. Replying, regenerating, stopping replies and approving tool calls stay with the owner and anyone the chat is shared with through [Allow replies](/features/chat-conversations/chat-features/chatshare#allowing-replies). When disabled, the admin panel hides other users' chats, the **Sessions** view and the **Chats** tab of a model in [Analytics](/features/administration/analytics) are hidden and their endpoints return `403`, and the chat endpoints give an admin only what a share gives them. The admin-only `GET /api/tasks` and `POST /api/tasks/stop/{task_id}` endpoints still list and stop any running task, whatever this setting says. If you disable this, consider also disabling `ENABLE_ADMIN_EXPORT` (especially on SQLite), since exports include user chats.
+- Description: Controls whether admins can open other users' chats inside Open WebUI. It hides chats in the product only. See [Chat Data Privacy](/security/chat-data-privacy-and-encryption#admin-users). When enabled, an admin can read any user's chat, which opens read-only. Through the API the admin can also edit or delete its messages, delete the chat, change its share settings and clone it. Replying, regenerating, stopping replies and approving tool calls stay with the owner and anyone the chat is shared with through [Allow replies](/features/chat-conversations/chat-features/chatshare#allowing-replies). When disabled, the admin panel hides other users' chats, the **Sessions** view and the **Chats** tab of a model in [Analytics](/features/administration/analytics) are hidden and their endpoints return `403`, and the chat endpoints give an admin only what a share gives them. The admin-only `GET /api/v1/runs` and `POST /api/v1/runs/{run_id}/cancel` endpoints still list and stop any running reply, whatever this setting says. If you disable this, consider also disabling `ENABLE_ADMIN_EXPORT` (especially on SQLite), since exports include user chats.
 
   **Internal chats** are the ones Open WebUI creates on a user's behalf: [sub-agent](/features/chat-conversations/chat-features/subagents) chats, [timer](/features/chat-conversations/chat-features/timers) chats and note-attached chats. They follow this setting like every other chat. They are **left out of the chat listing surfaces**, meaning chat lists, search, counts, exports and the admin chat list. Apart from the **Sessions** view in Analytics, which lists them with every other chat, an admin reaches one only by id.
 
@@ -857,7 +878,7 @@ On weak hardware (Raspberry Pi, tiny VPS, containers capped at about 250m CPU or
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables the joke Doge language in the language list. Set to `False` to hide it from users.
+- Description: Enables or disables the easter eggs: the joke Doge language in the language list, and a short animation when the logo in **Settings > About** is clicked five times quickly. Set to `False` to turn both off.
 
 #### `ADMIN_EMAIL`
 
@@ -1494,7 +1515,7 @@ Open WebUI reuses a single long-lived AIOHTTP client session for outbound HTTP t
   - If `K8S_FLAG` is set: `http://ollama-service.open-webui.svc.cluster.local:11434`
   - If `USE_OLLAMA_DOCKER=True`: `http://localhost:11434`
   - Else `http://host.docker.internal:11434`
-- Description: Configures the Ollama backend URL.
+- Description: Configures the Ollama backend URL. When neither this variable nor `OLLAMA_BASE_URLS` is set and `ENABLE_OLLAMA_API` is on, Open WebUI checks port 11434 at startup and switches to port 12434 if only that port answers.
 
 #### `OLLAMA_BASE_URLS`
 
@@ -1592,26 +1613,43 @@ Do not use provider management/master keys unless your deployment explicitly req
 
 ### Tasks
 
+#### `SYSTEM_MODEL`
+
+- Type: `str`
+- Description: The model for background tasks such as title and web search query generation when the chat model comes from a connection typed **Local**, such as Ollama. Also set as **Local System Model** in **Settings > System Model** (admin section).
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `system_model.default`.
+
+#### `SYSTEM_MODEL_EXTERNAL`
+
+- Type: `str`
+- Description: The model for background tasks such as title and web search query generation for every other chat model, such as OpenAI-compatible endpoints. Also set as **External System Model** in **Settings > System Model** (admin section).
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `system_model.external`.
+
+#### `SYSTEM_MODEL_PARAMS`
+
+- Type: `dict` (JSON object)
+- Default: `{}`
+- Description: The new name of [`TASK_MODEL_PARAMS`](#task_model_params), described below. Also set as **System Model Parameters** in **Settings > System Model** (admin section).
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `system_model.params`.
+
 #### `TASK_MODEL`
 
 - Type: `str`
-- Description: The default model to use for tasks such as title and web search query generation
-when using Ollama models.
+- Description: Old name of [`SYSTEM_MODEL`](#system_model). Read only when `SYSTEM_MODEL` is not set.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `TASK_MODEL_EXTERNAL`
 
 - Type: `str`
-- Description: The default model to use for tasks such as title and web search query generation
-when using OpenAI-compatible endpoints.
+- Description: Old name of [`SYSTEM_MODEL_EXTERNAL`](#system_model_external). Read only when `SYSTEM_MODEL_EXTERNAL` is not set.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `TASK_MODEL_PARAMS`
 
 - Type: `dict` (JSON object)
 - Default: `{}`
-- Description: The generation parameters sent with background task requests, taking the same keys as a model's advanced parameters. Left empty, title generation stops at the task model's `max_tokens` (1000 if it has none) and the other tasks send no parameters. Setting anything here drops the title limit, so include `max_tokens` yourself if you still want one. Context compaction summaries have no output limit unless `max_tokens` is set here. Can also be set in **Settings > Tasks** (admin section), under **Model**. See [Task Models](/features/administration/task-models).
-- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `task.model.params`.
+- Description: The generation parameters sent with background task requests, taking the same keys as a model's advanced parameters. Left empty, title generation stops at the task model's `max_tokens` (1000 if it has none) and the other tasks send no parameters. Setting anything here drops the title limit, so include `max_tokens` yourself if you still want one. Context compaction summaries have no output limit unless `max_tokens` is set here. Can also be set in **Settings > System Model** (admin section), under **Model**. See [Task Models](/features/administration/task-models).
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `system_model.params`. Old name of [`SYSTEM_MODEL_PARAMS`](#system_model_params), read only when `SYSTEM_MODEL_PARAMS` is not set.
 
 :::info
 
@@ -1782,6 +1820,13 @@ Several parameters have no effect on background requests wherever you set them: 
 - Description: Instructions the Decisions API follows when it rates a tool's relevance. The search query and tool definition are added automatically. Can also be set in **Settings > Features** (admin section) (**Prompt**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.decisions.prompt`.
 
+#### `TOOL_SEARCH_STRUCTURED_OUTPUTS_MODEL`
+
+- Type: `str`
+- Default: Empty string
+- Description: ID of the connected model that scores tools when [`TOOL_SEARCH_ENGINE`](#tool_search_engine) is `structured_outputs`. That engine cannot be saved without it. The relevance threshold and prompt come from [`TOOL_SEARCH_DECISIONS_THRESHOLD`](#tool_search_decisions_threshold) and [`TOOL_SEARCH_DECISIONS_PROMPT`](#tool_search_decisions_prompt). Can also be set in **Settings > Features** (admin section) (**Model**).
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.structured_outputs.model`.
+
 #### `TOOL_SEARCH_DEFER_THRESHOLD`
 
 - Type: `int`
@@ -1904,7 +1949,7 @@ With the built-in template, the chat history it receives is the first user messa
 #### `TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`
 
 - Type: `str`
-- Description: System prompt for the tool-selection request that [Legacy Mode](/features/extensibility/plugin/tools#how-legacy-mode-picks-tools) sends to the task model before each reply. Not used in Native Mode. `{{TOOLS}}` is replaced with the JSON list of the chat's tool definitions, and no other placeholder is filled. The reply must contain a JSON object with a `tool_calls` array of `{"name": ..., "parameters": {...}}` entries. Can also be set in **Settings > Tasks** (admin section) (**Tools Function Calling Prompt**, under **Prompts**).
+- Description: System prompt for the tool-selection request that [Legacy Mode](/features/extensibility/plugin/tools#how-legacy-mode-picks-tools) sends to the task model before each reply. Not used in Native Mode. `{{TOOLS}}` is replaced with the JSON list of the chat's tool definitions, and no other placeholder is filled. The reply must contain a JSON object with a `tool_calls` array of `{"name": ..., "parameters": {...}}` entries. Can also be set in **Settings > System Model** (admin section) (**Tools Function Calling Prompt**, under **Prompts**).
 - Default: Empty string, which falls back to the built-in template shown below.
 
 `DEFAULT_TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`:
@@ -2533,7 +2578,7 @@ The variables below have no toggle in the interface, so once the instance has st
 
 - Type: `int`
 - Default: `2000`
-- Description: Maximum number of characters of `context`-type memories injected into the prompt. Anything beyond this budget is cut off.
+- Description: Maximum number of characters of `context`-type memories injected into the prompt. In a folder's chat, the folder's memories count against this budget too. Anything beyond this budget is cut off.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `MEMORIES_USER_CHAR_LIMIT`
@@ -4986,7 +5031,7 @@ You **MUST** provide the full URL, including the endpoint path (e.g., `https://a
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables retrieval query generation. Also set as **Retrieval Query Generation** in **Settings > Tasks** (admin section). When on, the task model writes the search queries for attached files and knowledge bases from the conversation, so the same question can retrieve different sources between runs. When off, the last user message is used as the query as written. See [The Same Question Retrieves Different Sources Each Time](/troubleshooting/rag#19-the-same-question-retrieves-different-sources-each-time).
+- Description: Enables or disables retrieval query generation. Also set as **Retrieval Query Generation** in **Settings > System Model** (admin section). When on, the task model writes the search queries for attached files and knowledge bases from the conversation, so the same question can retrieve different sources between runs. When off, the last user message is used as the query as written. See [The Same Question Retrieves Different Sources Each Time](/troubleshooting/rag#19-the-same-question-retrieves-different-sources-each-time).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_QUERIES_CACHE`
@@ -5114,7 +5159,7 @@ Older name of [`RAG_FULL_TEXT_THRESHOLD`](#rag_full_text_threshold).
 
 - Type: `bool`
 - Default: `False`
-- Description: Deprecated alias of [`ENABLE_LOCAL_WEB_FETCH`](#enable_local_web_fetch), still honored when the new name is unset. Controls whether outbound fetches can access URLs that resolve to addresses that are not globally routable, such as private, loopback and link-local addresses. The same SSRF gate also covers other caller-influenced fetch surfaces, including user and automation **webhooks**, retrieval, remote image loading, OAuth profile-picture fetches and skill [**Import from URL**](/features/workspace/skills#importing-from-a-url).
+- Description: Deprecated alias of [`ENABLE_LOCAL_WEB_FETCH`](#enable_local_web_fetch), still honored when the new name is unset. Controls whether outbound fetches can access URLs that resolve to addresses that are not globally routable, such as private, loopback and link-local addresses. The same SSRF gate also covers other caller-influenced fetch surfaces, including user and automation **webhooks**, admin event webhooks, retrieval, remote image loading, OAuth profile-picture fetches and skill [**Import from URL**](/features/workspace/skills#importing-from-a-url).
 - Persistence: Set via environment variable; applied at startup (not a `ConfigVar`).
 
 When disabled (default), Open WebUI blocks web fetch requests to URLs that resolve to any address that is not globally routable, and logs `Blocked non-global address:`. This includes the shared address range `100.64.0.0/10`, which Tailscale uses, as well as:
@@ -6187,8 +6232,8 @@ Note: If none of the specified languages are available and `en` was not in your 
 
 - Type: `bool`
 - Default: `True`
-- Description: Master switch for the voice-mode system prompt. When `True`, voice-mode chats prepend either the custom `VOICE_MODE_PROMPT_TEMPLATE` (if set) or `DEFAULT_VOICE_MODE_PROMPT_TEMPLATE`. When `False`, no voice-specific system prompt is injected. The model uses only the regular system prompt and chat history. Configurable in **Settings > Tasks > Voice Mode Prompt** (admin section) (toggle).
-- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `task.voice.prompt.enable`.
+- Description: Master switch for the voice-mode system prompt. When `True`, voice-mode chats prepend either the custom `VOICE_MODE_PROMPT_TEMPLATE` (if set) or `DEFAULT_VOICE_MODE_PROMPT_TEMPLATE`. When `False`, no voice-specific system prompt is injected. The model uses only the regular system prompt and chat history. Configurable in **Settings > System Model > Voice Mode Prompt** (admin section) (toggle).
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `system_model.voice.prompt.enable`.
 
 #### `VOICE_MODE_PROMPT_TEMPLATE`
 - Type: `str`
@@ -7608,6 +7653,13 @@ See [Sub-agents](/features/chat-conversations/chat-features/subagents#enable-sub
 - Description: Gives non-admin users access to the whole [Channels](/features/channels) feature, Channel automations a user created run only while they hold this permission. Admins always have access. Messages sent to a channel's incoming webhook URL are accepted whenever [`ENABLE_CHANNELS`](#enable_channels) is on, since that URL carries its own token.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
+#### `USER_PERMISSIONS_FEATURES_TEAMS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Lets non-admin users create teams. Without it, users can still join public teams and be added to teams by others. Takes effect only with [`ENABLE_TEAMS`](#enable_teams) on. Admins always have it. Also configurable per-group as **Create Teams** in the group's permissions.
+- Persistence: This environment variable is a `ConfigVar` variable.
+
 #### `USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`
 
 - Type: `bool`
@@ -7833,6 +7885,13 @@ These settings control whether users can share workspace items **publicly**. All
 - Type: `bool`
 - Default: `True`
 - Description: The group counterpart of the variable above: controls whether non-admin users can share resources with **groups**. Also configurable per-group in **Admin Panel > Users > Groups > Permissions > Access Grants > Allow Sharing With Groups**.
+- Persistence: This environment variable is a `ConfigVar` variable.
+
+#### `USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_TEAMS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Controls whether non-admin users can share resources with **teams**. Takes effect only with [`ENABLE_TEAMS`](#enable_teams) on. Also configurable per-group as **Allow Sharing With Teams** under **Access Grants** in the group's permissions, which shows while Teams is enabled.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 ### Import / Export

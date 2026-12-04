@@ -105,7 +105,7 @@ The following table lists the available URL parameters, their function, and exam
 ### 11. **Settings Deep Link**
 
 - **Description**: The `settings` parameter opens the settings dialog on a given tab and then removes itself from the URL.
-- **How to Set**: Use a user tab id (`general` for Preferences, `notifications`, `shortcuts`, `personalization`, `audio`, `data_controls`, `usage`, `archived_chats`, `account` for Profile, `about`) or an admin tab as `admin:<tab>` (`general`, `authentication`, `features`, `tasks`, `interface`, `connections`, `models`, `subagents`, `integrations`, `documents`, `web`, `audio`, `images`, `code-execution`, `pipelines`, `analytics`, `db`). Apps are a section of `admin:integrations`, and video settings are a section of `admin:images`. A tab id that does not exist opens the **Preferences** tab.
+- **How to Set**: Use a user tab id (`general` for Preferences, `notifications`, `shortcuts`, `personalization`, `audio`, `data_controls`, `usage`, `archived_chats`, `account` for Profile, `about`) or an admin tab as `admin:<tab>` (`general`, `authentication`, `features`, `system-model`, `interface`, `connections`, `models`, `subagents`, `integrations`, `documents`, `web`, `audio`, `images`, `code-execution`, `pipelines`, `analytics`, `db`). Apps are a section of `admin:integrations`, and video settings are a section of `admin:images`. A tab id that does not exist opens the **Preferences** tab.
 - **Example**: `/?settings=admin:documents`
 - **Behavior**: The dialog opens on that tab. A non-admin who follows an `admin:` link gets the Preferences tab instead.
 

@@ -32,6 +32,8 @@ You can configure the admin webhook in two ways:
 3.  Scroll to **Events** > **Webhooks** and click **+**. Give the webhook a name and URL, choose **Send events for** and **Events**, then save. Existing entries have **Configure** and **Delete**.
 4.  Click **"Save"**.
 
+Open WebUI checks the URL when you save it. It must use `http` or `https`, and a URL that resolves to a private, loopback or container address is refused unless [`ENABLE_LOCAL_WEB_FETCH`](/reference/env-configuration#enable_local_web_fetch) is on. A refused URL is not saved and shows **The URL you provided is invalid. Please double-check and try again.**
+
 **Send events for** sets the audience. **All users and system events** sends everything that matches the event filter. **System events only** sends only events tied to no user, such as startup and shutdown. **Specific users or groups** sends events in which one of the chosen users or group members is involved, for example a failed run of an automation they own.
 
 #### Option 2: Through Environment Variables
@@ -50,7 +52,7 @@ When a matching event fires, Open WebUI sends a `POST` request to the configured
   "id": "8b1f...",
   "event": "auth.signed_up",
   "resource": "auth",
-  "operation": "signup",
+  "operation": "signed_up",
   "created_at": 1758150000,
   "source": "api",
   "actor": {"type": "user", "id": "...", "name": "Tim", "email": "tim@example.com", "role": "pending"},

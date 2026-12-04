@@ -16,7 +16,7 @@ Toolkits are defined in a single Python file, with a top level docstring with me
 :::warning Tools and functions must use `async def`
 Every public method of the `Tools` class is a tool, and each one must be defined with `async def`. The same applies to the function hooks `pipe`, `pipes`, `inlet`, `request`, `outlet`, `stream`, `action` and `event`. `__init__`, the `Valves` classes and helpers whose names start with an underscore are not checked and can stay plain `def`.
 
-Saving a tool or function that still has a plain `def` method fails with the error `Methods must be defined with async def`, followed by the names of the offending methods. A tool or function that fails to load is switched off, and that includes an existing one with a plain `def` method. Switch it back on after updating its code.
+Open WebUI rewrites a plain `def` tool method or function hook as `async def` when you save it and when it loads, so the saved code shows `async def` afterward. It leaves a method alone when it has a decorator or when your own code calls it as `self.<name>`, and it leaves the whole file alone when the rewrite would break it, for example a generator that uses `yield from`. In those cases saving fails with the error `Methods must be defined with async def`, followed by the names of the methods to change. A tool or function that fails to load is switched off. Switch it back on after updating its code.
 
 A blocking call inside an `async def` method still runs on Open WebUI's event loop. While it runs, that worker serves no other request, so the chats of every user on it stall. A tool that calls Open WebUI's own HTTP API with `requests` can end up waiting on the worker it blocks, and the call hangs until the request times out.
 
@@ -115,7 +115,7 @@ Below is a list of optional arguments your tools can depend on:
 - `__metadata__`: Dictionary with chat metadata
 - `__messages__`: List of previous messages
 - `__files__`: Attached files (an empty list when the message has none)
-- `__model__`: A dictionary with model information. For workspace tools this is the task model when one is configured under **Settings > Tasks** (admin section), and the chat model otherwise. Read `__metadata__["model"]` for the model the user is chatting with.
+- `__model__`: A dictionary with model information. For workspace tools this is the task model when one is configured under **Settings > System Model** (admin section), and the chat model otherwise. Read `__metadata__["model"]` for the model the user is chatting with.
 - `__id__`: The tool's own id
 - `__chat_id__` and `__message_id__`: The current chat and message ids
 - `__request__`: The FastAPI request
@@ -1295,6 +1295,12 @@ from typing import Optional, Callable, Awaitable
 
 Tools and Actions can return HTML content that renders as interactive iframes directly in the chat. For full documentation, examples, security considerations, and CORS configuration, see the dedicated **[Rich UI Embedding](/features/extensibility/plugin/development/rich-ui)** guide.
 
+
+## The Tool Sandbox
+
+An administrator can turn on **Tool Sandbox** in the **Tools** section of **Settings > Features** (admin section) ([`ENABLE_TOOL_SANDBOX`](/reference/env-configuration#enable_tool_sandbox)). Workspace tools then run in a separate worker process instead of the Open WebUI server process. Functions are not affected.
+
+A sandboxed tool can import only standard modules such as `json`, `re`, `math` and `datetime`, and it has no files. It reaches the network only through `http_request(method, url, params=None, headers=None, json=None, data=None)`, which applies the same address checks as web fetch. It cannot use a `requirements:` line, since nothing is installed. A tool that does not fit fails to load and is switched off, and it stays off after the sandbox is turned off until you switch it back on.
 
 ## External packages
 

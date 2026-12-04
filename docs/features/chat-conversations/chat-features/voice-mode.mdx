@@ -82,7 +82,7 @@ Two options in **Settings > Preferences**, under **Voice**, apply only to Voice 
 
 While Voice Mode is on, Open WebUI adds voice instructions to the start of the system prompt. The built-in instructions tell the model it is in a live voice call and ask for short, warm, conversational answers that are easy to follow by ear.
 
-Admins can turn this off, or replace the instructions with their own, under **Settings > Tasks > Voice Mode Prompt** (admin section). The same settings are available as [`ENABLE_VOICE_MODE_PROMPT`](/reference/env-configuration#enable_voice_mode_prompt) and [`VOICE_MODE_PROMPT_TEMPLATE`](/reference/env-configuration#voice_mode_prompt_template). An empty template uses the built-in instructions.
+Admins can turn this off, or replace the instructions with their own, under **Settings > System Model > Voice Mode Prompt** (admin section). The same settings are available as [`ENABLE_VOICE_MODE_PROMPT`](/reference/env-configuration#enable_voice_mode_prompt) and [`VOICE_MODE_PROMPT_TEMPLATE`](/reference/env-configuration#voice_mode_prompt_template). An empty template uses the built-in instructions.
 
 The Voice Mode Prompt applies in both call modes. In a Realtime call, the chat model gets it with every message while the call is connected, including messages you type during the call, and the voice model speaks the answer.
 

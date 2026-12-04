@@ -91,8 +91,9 @@ A sharing change that asks for an audience the user may not add is refused with 
 | **Calendars Public Sharing** | *(Requires Features > Calendar)* Ability to make a calendar readable or writable by every user with Calendar. Without it, owners can still share with specific users or groups. |
 | **Allow Sharing With Users** | Ability to share with **specific users** ([`USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_USERS`](/reference/env-configuration#user_permissions_access_grants_allow_users)). |
 | **Allow Sharing With Groups** | Ability to share with **groups** ([`USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_GROUPS`](/reference/env-configuration#user_permissions_access_grants_allow_groups)). |
+| **Allow Sharing With Teams** | Ability to share with **teams** ([`USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_TEAMS`](/reference/env-configuration#user_permissions_access_grants_allow_teams)). Shows while [Teams](/features/authentication-access/rbac/groups#teams) is enabled. |
 
-Every toggle in the panel's **Sharing Permissions** section is off unless you turn it on, and a public toggle is only drawn once the parent permission named in its row is on. The two **Allow Sharing With ...** rows sit in a separate **Access Grants** section and are on by default. With **Allow Sharing With Groups** off, the **Add Access** picker lists no groups. With **Allow Sharing With Users** off, it lists no users.
+Every toggle in the panel's **Sharing Permissions** section is off unless you turn it on, and a public toggle is only drawn once the parent permission named in its row is on. The **Allow Sharing With ...** rows sit in a separate **Access Grants** section and are on by default. With **Allow Sharing With Groups** off, the **Add Access** picker lists no groups. With **Allow Sharing With Teams** off, it lists no teams. With **Allow Sharing With Users** off, it lists no users.
 
 ### 3. Chat Permissions
 Controls the features available to the user inside the chat interface.
@@ -134,6 +135,7 @@ Controls access to broad platform capabilities.
 | **Channels** | Access to the "Channels" feature ([`USER_PERMISSIONS_FEATURES_CHANNELS`](/reference/env-configuration#user_permissions_features_channels)), including live channel messages and channel automations. |
 | **Encrypted Channels** | Ability to use [encrypted chats](/features/channels/encrypted-chats) in direct messages and private group channels ([`USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`](/reference/env-configuration#user_permissions_features_encrypted_channels)). Also needs **Channels**. Off by default. |
 | **Folders** | Ability to use folders for organizing chats. |
+| **Create Teams** | Ability to create [teams](/features/authentication-access/rbac/groups#teams) ([`USER_PERMISSIONS_FEATURES_TEAMS`](/reference/env-configuration#user_permissions_features_teams)). Off by default. Shows while Teams is enabled. Joining a team or being added to one does not need it. |
 | **Web Search** | Ability to use Web Search integration. |
 | **Image Generation** | Ability to use Image Generation tools. With Model IDs set on an AUTOMATIC1111 connection, this also allows switching the server's loaded model for everyone. See the note below. |
 | **Video Generation** | Ability to use [video generation](/features/chat-conversations/image-generation-and-editing/video-generation) ([`USER_PERMISSIONS_FEATURES_VIDEO_GENERATION`](/reference/env-configuration#user_permissions_features_video_generation)). Off by default. Admins always have it. The switch shows while video generation is enabled. |

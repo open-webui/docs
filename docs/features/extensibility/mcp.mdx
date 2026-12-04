@@ -16,8 +16,8 @@ You **MUST** set the `WEBUI_SECRET_KEY` environment variable in your Docker setu
 ## Quick start
 
 1. Open **Settings > Integrations** (admin section).
-2. Under **External Tool Servers**, click **+ Add Connection**. The Integrations page holds several sections, so make sure it is that one.
-3. Set **Type** to **MCP (Streamable HTTP)**.
+2. In the **Tools** section, click **+** next to **Connectors** and choose **MCP**. The Integrations page holds several sections, so make sure it is that one.
+3. Check that **Type** shows **MCP** **Streamable HTTP**.
 4. Enter your **Server URL** and **Auth** details (OAuth 2.1, if required).
 5. **Save**. If prompted, restart Open WebUI.
 
@@ -27,7 +27,7 @@ You can now call tools exposed by your MCP server from Open WebUI.
 
 Open WebUI connects to servers on the stateless `2026-07-28` protocol revision and on older revisions. It follows a redirect only when it stays on the same origin.
 
-The **External Tool Servers** section is greyed out when [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) is set to `False`.
+The **Connectors** list in the **Tools** section is greyed out when [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) is set to `False`.
 
 :::warning Common Mistake: Wrong Connection Type
 If you are adding an MCP server, make sure **Type** is set to **MCP (Streamable HTTP)**. The **OpenAPI** type is for OpenAPI servers only.
@@ -145,8 +145,8 @@ For an instance at `https://ai.example.com` and a connection whose **Connection 
 :::
 
 1. Open **Settings > Integrations** (admin section).
-2. Under **External Tool Servers**, click **+ Add Connection**. The Integrations page holds several sections, so make sure it is that one.
-3. Set **Type** to **MCP (Streamable HTTP)**.
+2. In the **Tools** section, click **+** next to **Connectors** and choose **MCP**. The Integrations page holds several sections, so make sure it is that one.
+3. Check that **Type** shows **MCP** **Streamable HTTP**.
 4. Enter your MCP server **URL**.
 5. In **Auth**, select **OAuth 2.1 (Static)**.
 6. Enter **Client ID** and **Client Secret**.

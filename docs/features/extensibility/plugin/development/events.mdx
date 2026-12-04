@@ -937,7 +937,7 @@ When you send a chat request, Open WebUI creates a background `asyncio` task tha
 :::info No Execution Timeout
 Pipe, tool and action execution runs until it finishes. Your code can run for minutes or hours. Open WebUI stops a running task only in these cases:
 - The function itself returning or raising an exception
-- Manual cancellation. The stop button in the UI calls `POST /api/tasks/chat/{chat_id}/stop`; the per-task `POST /api/tasks/stop/{task_id}` is admin-only and is the fallback when there is no chat id
+- Manual cancellation. The stop button in the UI calls `POST /api/v1/chats/{chat_id}/runs/cancel`. The admin-only `POST /api/v1/runs/{run_id}/cancel` is the fallback when there is no chat id
 - The Open WebUI server process restarting
 :::
 

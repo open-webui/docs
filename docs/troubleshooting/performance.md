@@ -29,7 +29,7 @@ If Open WebUI feels slow or unresponsive, especially during chat generation or h
 
 By default, Open WebUI automates background tasks like title generation, tagging, and autocomplete. These run in the background and can slow down your main chat model if they share the same resources.
 
-![Task model settings in Settings > Tasks (admin section)](/images/admin/admin-interface.png)
+![Task model settings in Settings > System Model (admin section)](/images/admin/admin-interface.png)
 
 **Recommendation**: Use a **very fast, small, and cheap NON-REASONING model** for these tasks. Avoid a large reasoning model. It spends seconds thinking and charges you for those thinking tokens before producing a three word chat title. Every major provider offers a small tier that suits this far better than its flagship.
 
@@ -37,7 +37,7 @@ By default, Open WebUI automates background tasks like title generation, tagging
 *   **External/Cloud**: `gpt-5.6-luna`, `gemini-3.5-flash-lite`, `claude-haiku-4-5-20251001` (OpenAI, Google and Anthropic directly, or the same models through OpenRouter).
 *   **Local**: `qwen3.5:2b`, `gemma4:e2b`, `llama3.2:3b`.
 
-**Configuration:** the two model pickers, the parameters those background requests are sent with, and the switches for turning individual tasks off are all in **Settings > Tasks** (admin section). See [Task Models](/features/administration/task-models) for the walkthrough.
+**Configuration:** the two model pickers, the parameters those background requests are sent with, and the switches for turning individual tasks off are all in **Settings > System Model** (admin section). See [Task Models](/features/administration/task-models) for the walkthrough.
 
 ### 2. Caching & Latency Optimization
 
@@ -453,7 +453,7 @@ If deploying on memory-constrained devices (Raspberry Pi, small VPS), use these 
 If your models, embeddings, document extraction and speech run as external services, use the slim image: `ghcr.io/open-webui/open-webui:slim` (also `:main-slim`, or `:<version>-slim` to pin a release). It is the standard image built with `USE_SLIM=true`, which:
 
 - installs a reduced Python dependency set: no PyTorch, SentenceTransformers, Transformers or faster-whisper, no vector database client besides pgvector, no Playwright, no local PDF and Office parsers and no Azure or Google Cloud storage SDKs
-- skips the pandoc, ffmpeg, git and compiler system packages
+- skips the ffmpeg, git and compiler system packages
 - bakes in no models (the standard image ships the embedding model, the auxiliary embedding model, Whisper `base` and the tiktoken encoding)
 - ships the code interpreter's Pyodide runtime without its Python packages
 
@@ -511,11 +511,11 @@ If resource usage is critical, disable automated features that constantly trigge
 **Recommendation order (Highest Impact first):**
 
 1.  **Autocomplete**: `ENABLE_AUTOCOMPLETE_GENERATION=False` (the default; keep it off, it triggers on every keystroke)
-    *   Admin: `Settings > Tasks` (admin section), **Autocomplete Generation**
+    *   Admin: `Settings > System Model` (admin section), **Autocomplete Generation**
 2.  **Follow-up Questions**: `ENABLE_FOLLOW_UP_GENERATION=False`
-    *   Admin: `Settings > Tasks` (admin section), **Follow Up Generation**
+    *   Admin: `Settings > System Model` (admin section), **Follow Up Generation**
 3.  **Title Generation**: `ENABLE_TITLE_GENERATION=False`
-    *   Admin: `Settings > Tasks` (admin section), **Title Generation**
+    *   Admin: `Settings > System Model` (admin section), **Title Generation**
 4.  **Tag Generation**: `ENABLE_TAGS_GENERATION=False`
 
 ### 4. Swap ChromaDB for Milvus Lite (Small Deployments)
@@ -698,9 +698,9 @@ For detailed information on all available variables, see the [Environment Config
 
 | Variable | Description & Link |
 | :--- | :--- |
-| `TASK_MODEL` | [Local Task Model](/reference/env-configuration#task_model) |
-| `TASK_MODEL_EXTERNAL` | [External Task Model](/reference/env-configuration#task_model_external) |
-| `TASK_MODEL_PARAMS` | [Task Model Parameters](/reference/env-configuration#task_model_params) |
+| `TASK_MODEL` | [Local System Model](/reference/env-configuration#task_model) |
+| `TASK_MODEL_EXTERNAL` | [External System Model](/reference/env-configuration#task_model_external) |
+| `TASK_MODEL_PARAMS` | [System Model Parameters](/reference/env-configuration#task_model_params) |
 | `ENABLE_BASE_MODELS_CACHE` | [Cache Model List](/reference/env-configuration#enable_base_models_cache) |
 | `MODELS_CACHE_TTL` | [Model Cache TTL](/reference/env-configuration#models_cache_ttl) |
 | `ENABLE_QUERIES_CACHE` | [Queries Cache](/reference/env-configuration#enable_queries_cache) |

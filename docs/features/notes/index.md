@@ -108,7 +108,7 @@ The chat sits at the bottom center of the note on every screen size. Collapsed, 
 
 It is the same component as a normal chat, so you get the model picker, tool and skill selection, file attachments, web search and the rest of the chat input. Ask the AI to summarize, extract data, critique or rewrite specific sections.
 
-**Voice mode** works in normal chats only. Use a normal chat for a hands-free voice conversation. Dictation still works, from the microphone button in the chat input.
+**Voice mode** and forking work in normal chats only. Use a normal chat for a hands-free voice conversation. A note's chat does not offer the `/fork` command or the **Fork chat** action. Dictation still works, from the microphone button in the chat input.
 
 **Insert a response into the note.** With write access on the note, every assistant response carries an **Insert into note** button that drops that response into the note at the cursor. Only users with write access see the button. Insertion creates a note version first, so **Undo/Redo** (top right) reverts it.
 
@@ -248,7 +248,7 @@ Turn it off and Markdown characters stay as characters, a pasted URL stays plain
 * Navigate to `/notes/new` to create a note titled with today's date
 * Add [query parameters](/features/chat-conversations/chat-features/url-params#12-new-note): `/notes/new?title=My%20Title&content=Initial%20text`
 * Create from the [search window](/features/chat-conversations/chat-features/history-search#searching-your-history) (`Cmd+K` / `Ctrl+K`). Open its **Actions** menu (`Cmd+K` / `Ctrl+K` again) and select **Create a new note**, which uses the search text as the note's content
-* Import `.md` files by dragging them onto the Notes list
+* Import `.md` and `.txt` files by dragging one or more of them onto the Notes list. Each file becomes a note named after it, and any other file type is skipped with an error
 
 The first three open a **Create a new note** dialog showing the title and content, and the note is created once you confirm.
 

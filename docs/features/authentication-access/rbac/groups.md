@@ -83,12 +83,14 @@ Inheritance applies everywhere Open WebUI checks group membership: resource acce
 
 ### Direct and Inherited Members
 
-The member count in the group list counts **direct members**, the people added to that group itself. A **Direct** / **Inherited** dropdown in the group editor's **Users** tab switches between two member tables:
+The member count in the group list counts **direct members**, the people added to that group itself. The group editor's **Users** tab lists every user, with the group's direct members ticked and shown first. Tick or clear the box beside a person to add or remove them. The **Filter** button narrows the list by **Role**, orders it under **Sort**, and has two choices under **Members**:
 
-*   **Direct**: the people added to this group. Add and remove them here.
+*   **Members**: the people in this group, including those who belong through a subgroup.
 *   **Inherited**: the people in its subgroups, who share this group's access. The **Inherited via** column names the subgroup each person comes through, with a link to it, and the table is searchable and paged at 30 people. Manage these people in the subgroup they were added to.
 
 ![The Users tab of the Engineering group set to Inherited, listing a member with the Inherited via path Staff / Engineering / Platform](/images/features/auth/group-inherited-members.webp)
+
+To add many people at once, open the **⋯** menu in the **Users** tab and choose **Import CSV**. The file needs a header row and then one `Name,Email` row per person. Open WebUI matches each row to an existing account by email and adds that person to the group. Rows that match no account, or that do not have exactly two columns, are reported by row number and skipped. **Download CSV Template** saves an empty template with the header row.
 
 ### Inherited Permissions
 
@@ -101,6 +103,10 @@ Deleting a group moves its subgroups up one level, into the deleted group's pare
 ### When Changes Take Effect
 
 Changing a group's members, permissions, parent or default models, or deleting it, takes effect at once for every affected user, including the members of its subgroups. Their open browser tabs reconnect and reload their permissions, default models, model list, tools, tool servers, skills and channels, so nobody needs to reload the page.
+
+## Teams
+
+Teams are sets of people that users create and run themselves, so they can share items with each other. Groups stay admin-managed and are the only place permissions live, so a team grants no features. An admin turns Teams on with **Teams** in **Settings > Features** (admin section) or [`ENABLE_TEAMS`](/reference/env-configuration#enable_teams), and non-admins need **Create Teams** to start one. Joining a team or being added to one needs no permission. The sidebar's **Teams** section has a **+** menu to create a team or join a public one. A new team is private, so people join it only when invited. Owners can open **Settings Management**, **Pin Management** and **Member Management** to every member. A team's **Overview** lists what is shared with it. Admins see every team in the **Teams** tab of the admin settings.
 
 ## Default Models per Group
 
@@ -171,7 +177,7 @@ A grant gives a group or a user one of two levels of access to a resource.
 
 When access grants span many groups and resources, it's easy to lose track of who can see what. Open WebUI ships an admin-only **Preview Access** view that resolves every access grant for a specific user or group and lists the result in one place, no need to crawl through individual resource pages.
 
-**For a user**: In **Admin Panel > Users**, hover over a non-admin user row and click the eye-style **Preview Access** button. The modal shows every model, knowledge base, and tool the user can read, aggregated across all of their group memberships (including groups inherited through parent groups) and any direct user grants, **plus the resources they own themselves**, which they can always read without a grant existing for them. Models that have been deactivated are left out, since nobody reaches them.
+**For a user**: In **Settings > Users** (admin section), open the **More** (⋯) menu on a non-admin user's row and choose **Preview Access**. The modal shows every model, knowledge base, and tool the user can read, aggregated across all of their group memberships (including groups inherited through parent groups) and any direct user grants, **plus the resources they own themselves**, which they can always read without a grant existing for them. Models that have been deactivated are left out, since nobody reaches them.
 
 **For a group**: In **Admin Panel > Users > Groups**, open the group editor and use its **Preview** tab. The output is the same shape (models, knowledge, tools), scoped to the grants given to that group and to its parent groups.
 

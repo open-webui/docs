@@ -23,7 +23,7 @@ To select several files, drag a selection box from an empty spot in the list. On
 
 ### Sorting
 
-Use the toolbar above the file list to sort by **Name**, **Size**, **Date Modified** or **Date Added**, ascending or descending. Folders always group ahead of files, so the sort order only reorders entries within each group. Sorting by date shows that date on each row next to the size, making it easier to find the latest output the AI just dropped into a working directory. Sorting by **Date Added** needs a terminal that reports when files were created.
+Use the toolbar above the file list to sort by **Name**, **Size**, **Date Modified** or **Date Added**, ascending or descending. Folders always group ahead of files, so the sort order only reorders entries within each group. Sorting by date shows that date on each row next to the size, making it easier to find the latest output the AI just dropped into a working directory. Sorting by **Date Added** needs a terminal that reports when files were created. Your browser remembers the sort and its direction.
 
 ### Grid and list view
 
