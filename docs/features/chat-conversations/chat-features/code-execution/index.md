@@ -3,34 +3,32 @@ sidebar_position: 1
 title: "Code Execution"
 ---
 
-Open WebUI offers powerful code execution capabilities directly within your chat interface, enabling you to transform ideas into actionable results without leaving the platform.
+Open WebUI runs code inside the chat, with several backends to choose from.
 
 ## Key Features
 
-- **Code Interpreter Capability**: Enable models to autonomously write and execute Python code as part of their responses. In Native (Agentic) Mode, the only supported tool-calling mode, this runs via the `execute_code` tool. The older XML-based mechanism is itself the legacy approach and is unsupported, so new deployments should stay on Native Mode.
+- **Code Interpreter Capability**: Enable models to autonomously write and execute Python code as part of their responses. In Native mode (the default), this runs through the `execute_code` tool. Legacy mode, the older prompt-injection approach, is unsupported.
 
-- **Python Code Execution**: Run Python in your browser via Pyodide or on a server via Jupyter, with no setup, for self-contained tasks. Both are **legacy** engines: for real Python workloads (any package, full performance, shell access) use **Open Terminal**.
+- **Python Code Execution**: Run Python in your browser via Pyodide or on a server via Jupyter, with no setup, for self-contained tasks. Both are **legacy** engines. For real Python workloads (any package, full performance, shell access) use **Open Terminal**.
 
 - **MermaidJS Rendering**: Create and visualize flowcharts, diagrams, and other visual representations with MermaidJS syntax that automatically renders in your chat.
 
 - **Interactive Artifacts**: Generate and interact with rich content like HTML websites, SVG graphics, and JavaScript visualizations directly within your conversations.
 
-- **Open Terminal**: Connect a remote shell execution API as a tool for full OS-level access: run any command, install packages, and manage files inside an isolated Docker container.
-
-These execution capabilities bridge the gap between conversation and implementation, allowing you to explore ideas, analyze data, and create visual content seamlessly while chatting with AI models.
+- **Open Terminal**: Connect a remote shell execution API as a tool for full OS-level access. Models can run any command, install packages and manage files inside an isolated Docker container.
 
 ## Choosing a Code Execution Backend
 
-Open WebUI supports multiple code execution backends, each suited to different use cases. The right choice depends on what you need: lightweight browser-based execution, a full Python environment, or unrestricted shell access.
+Open WebUI supports multiple code execution backends, each suited to different use cases. The right choice depends on what you need. Options range from lightweight browser-based execution to a full Python environment and unrestricted shell access.
 
 :::tip Recommended: Open Terminal
-**[Open Terminal](#open-terminal)** is the recommended backend for real code execution: full native Python, any package, any language, and shell access, isolated in a Docker container. **Pyodide** and **Jupyter** are **legacy** engines for zero-setup, in-chat use.
+**[Open Terminal](#open-terminal)** is the recommended backend for real code execution. It gives full native Python, any package, any language and shell access, isolated in a Docker container. **Pyodide** and **Jupyter** are **legacy** engines for zero-setup, in-chat use.
 :::
 
 ### Pyodide (Legacy)
 
 :::caution Legacy Engine
-Pyodide is a **legacy** code-execution engine. It is the built-in, zero-setup default for the in-chat Code Interpreter and a safe browser sandbox. For anything beyond basic analysis use **[Open Terminal](#open-terminal)**, which gives full native Python, any package, and shell access. Pyodide may be deprecated in a future release.
+Pyodide is a **legacy** code-execution engine. It is the built-in, zero-setup default for the in-chat Code Interpreter and a safe browser sandbox. For anything beyond basic analysis use **[Open Terminal](#open-terminal)**, which gives full native Python, any package and shell access.
 :::
 
 Pyodide runs Python in the browser via WebAssembly. It is sandboxed and safe for multi-user environments, but comes with some constraints:
@@ -58,7 +56,7 @@ The Code Interpreter toggle and the Open Terminal toggle cannot be active at the
 ### Jupyter (Legacy)
 
 :::caution Legacy Engine
-Jupyter is a **legacy** code execution engine, as is Pyodide. **Open Terminal** is the recommended backend when you need server-side execution. Jupyter support may be deprecated in a future release.
+Jupyter is a **legacy** code execution engine, as is Pyodide. **Open Terminal** is the recommended backend when you need server-side execution.
 :::
 
 Jupyter provides a full Python environment and can handle virtually any task: file creation, package installation, and complex library usage. However, it has significant drawbacks in shared deployments:
@@ -68,7 +66,7 @@ Jupyter provides a full Python environment and can handle virtually any task: fi
 - **Not designed for multi-tenant use**: Jupyter was built for single-user workflows.
 
 :::warning
-If you are running a multi-user or organizational deployment, **Jupyter is not recommended** as the code execution backend. Open WebUI's Jupyter integration connects to a single shared instance with no per-user isolation. Jupyter is best suited for **single-user, development, or trusted-user setups** only.
+If you are running a multi-user or organizational deployment, use **Open Terminal** as the code execution backend. Open WebUI's Jupyter integration connects to a single shared instance with no per-user isolation. Jupyter suits **single-user, development or trusted-user setups** only.
 :::
 
 ### Open Terminal

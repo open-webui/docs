@@ -7,7 +7,7 @@ title: "HTTPS using Cloudflare Tunnel"
 
 **Expose Open WebUI to the internet securely. No open ports, no certificates, no reverse proxy.**
 
-Cloudflare Tunnel (`cloudflared`) creates an outbound-only connection from your machine to Cloudflare's edge network. Traffic flows through Cloudflare's infrastructure with automatic TLS, DDoS protection, and access controls, all without exposing a single port on your server.
+Cloudflare Tunnel (`cloudflared`) creates an outbound-only connection from your machine to Cloudflare's edge network. Traffic flows through Cloudflare's infrastructure with automatic TLS, DDoS protection and access controls, all without exposing a single port on your server.
 
 :::tip When to use Cloudflare Tunnel
 This is the recommended approach when you want **production-grade public access** without managing TLS certificates or firewall rules. It works on any network, including behind NAT or restrictive firewalls.
@@ -57,7 +57,7 @@ Open `https://chat.your-domain.com`. HTTPS is handled entirely by Cloudflare.
 
 ## Option B: CLI setup
 
-For automation, infrastructure-as-code, or headless servers.
+For automation, infrastructure-as-code or headless servers.
 
 ### 1. Install cloudflared
 
@@ -189,7 +189,7 @@ volumes:
   open-webui:
 ```
 
-Get your tunnel token from the [Cloudflare dashboard](https://dash.cloudflare.com/) → Go to [**Networking → Tunnels**] → Select your tunnel → Select **Add a replica** → Copy the install command. The token starts with `eyJ...`.
+Get your tunnel token from the [Cloudflare dashboard](https://dash.cloudflare.com/). Open **Networking → Tunnels**, select your tunnel, choose **Add a replica** and copy the install command. The token starts with `eyJ...`.
 
 :::tip
 No `ports` needed on the `open-webui` service. `cloudflared` connects to it via Docker's internal network. To use this, change the service URL in your tunnel config to `http://open-webui:8080`.
@@ -219,4 +219,3 @@ Users see a Cloudflare login page before reaching Open WebUI.
 | Add DNS | `cloudflared tunnel route dns open-webui chat.your-domain.com` |
 | Install as service | `sudo cloudflared service install` |
 | Dashboard | [https://dash.cloudflare.com/?to=/:account/one/networks/connectors](https://dash.cloudflare.com/?to=/:account/one/networks/connectors) |
-| Set CORS origin | `CORS_ALLOW_ORIGIN=https://chat.your-domain.com` |

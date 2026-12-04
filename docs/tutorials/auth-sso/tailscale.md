@@ -10,7 +10,7 @@ title: "Tailscale"
 [Tailscale](https://tailscale.com) creates a WireGuard-based mesh VPN (a "tailnet") between your devices. Every device gets a stable hostname like `my-server.tail1234.ts.net`, and Tailscale can provision trusted HTTPS certificates automatically. Your Open WebUI instance stays completely private, accessible only to devices on your tailnet.
 
 :::tip When to use Tailscale
-Tailscale is ideal when you want **private, authenticated access** across devices without exposing Open WebUI to the public internet. Perfect for personal setups, small teams, or accessing a home server from your phone or laptop on the go.
+Tailscale is ideal when you want **private, authenticated access** across devices without exposing Open WebUI to the public internet. Perfect for personal setups, small teams or accessing a home server from your phone or laptop on the go.
 :::
 
 ---

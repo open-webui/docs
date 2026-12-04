@@ -5,9 +5,9 @@ title: "Rich UI Embedding"
 
 # Rich UI Element Embedding
 
-Tools and Actions both support rich UI element embedding, allowing them to return HTML content and interactive iframes that display directly within chat conversations. This feature enables sophisticated visual interfaces, interactive widgets, charts, dashboards, and other rich web content, regardless of whether the function was triggered by the model (Tool) or by the user (Action).
+Tools and Actions both support rich UI element embedding, allowing them to return HTML content and interactive iframes that display directly within chat conversations. This feature enables sophisticated visual interfaces, interactive widgets, charts, dashboards and other rich web content, regardless of whether the function was triggered by the model (Tool) or by the user (Action).
 
-When a function returns an `HTMLResponse` with the appropriate headers, the content will be embedded as an interactive iframe in the chat interface rather than displayed as plain text.
+When a function returns an `HTMLResponse` with the appropriate headers, the content appears as an interactive iframe in the chat interface.
 
 ## Tool Usage
 
@@ -50,7 +50,7 @@ async def render_checklist(self, items: list[str]) -> HTMLResponse:
 
 By default, when a tool returns an `HTMLResponse`, the LLM receives a generic message: `"<tool_name>: Embedded UI result is active and visible to the user."` This gives the model no information about *what* was actually generated.
 
-To provide the LLM with actionable context about the embed, return a **tuple** of `(HTMLResponse, context)` where the second element is a `str`, `dict`, or `list`:
+To provide the LLM with actionable context about the embed, return a **tuple** of `(HTMLResponse, context)` where the second element is a `str`, `dict` or `list`:
 
 ```python
 from fastapi.responses import HTMLResponse
@@ -64,7 +64,7 @@ async def render_feedback_form(self, prompt: str) -> tuple:
     html_content = "<html>...</html>"
     headers = {"Content-Disposition": "inline"}
 
-    # The LLM receives this context instead of the generic message
+    # The LLM receives this context in place of the generic message
     result_context = {
         "status": "success",
         "form_type": "feedback",
@@ -83,7 +83,7 @@ The context can be:
 If the second element is missing or not one of these types, the generic fallback message is used.
 
 :::tip When to use this
-This is particularly useful when your tool generates dynamic content and the LLM needs to reference what was generated in follow-up conversation. For example, telling the LLM which parameters were used, what data is being displayed, or what actions the user can take next.
+This is particularly useful when your tool generates dynamic content and the LLM needs to reference what was generated in follow-up conversation. For example, telling the LLM which parameters were used, what data is being displayed or what actions the user can take next.
 :::
 
 ## Action Usage
@@ -112,11 +112,11 @@ async def action(self, body, __event_emitter__=None):
 
 When a **Tool** is called through Open WebUI's built-in tool calling layer (either native or legacy), the middleware automatically detects `HTMLResponse` results, extracts the HTML into embeds, and emits the `"embeds"` event. No extra work is needed.
 
-However, when a **Pipe function** makes direct API calls to an external provider (e.g., Azure OpenAI, Anthropic), it bypasses the middleware entirely. The pipe manages the tool call cycle itself: sending tool definitions to the provider, receiving `tool_calls` in the response, executing the tool, and feeding the result back. In this scenario, the middleware never sees the `HTMLResponse`, so **the pipe must emit the embed manually**.
+However, when a **Pipe function** makes direct API calls to an external provider (e.g., Azure OpenAI, Anthropic), it bypasses the middleware entirely. The pipe manages the tool call cycle itself: sending tool definitions to the provider, receiving `tool_calls` in the response, executing the tool and feeding the result back. In this scenario, the middleware never sees the `HTMLResponse`, so **the pipe must emit the embed manually**.
 
 ### The Pattern
 
-In your pipe's tool execution logic, detect when a tool returns an `HTMLResponse`, extract the HTML body, emit it via the event emitter, and return a text summary to the LLM:
+In your pipe's tool execution logic, detect when a tool returns an `HTMLResponse`, extract the HTML body, emit it via the event emitter and return a text summary to the LLM:
 
 ```python
 from fastapi.responses import HTMLResponse
@@ -153,14 +153,7 @@ async def execute_tool(self, tool_call, tools, __event_emitter__):
 
 ### Why This Is Needed
 
-Open WebUI's middleware processes tool results in `process_tool_result()`, which handles `HTMLResponse` detection, embed extraction, and event emission automatically. But that function is only called when the **middleware** orchestrates the tool call cycle. When a Pipe function handles tool calls itself (because it makes direct HTTP requests to an LLM provider), it must replicate the relevant parts of that logic.
-
-### Key Steps
-
-1. **Detect `HTMLResponse`**: Check if the tool's return value is an `HTMLResponse` with `Content-Disposition: inline`
-2. **Extract HTML**: Decode the response body
-3. **Emit `"embeds"` event**: Send the HTML via `__event_emitter__` so the frontend renders it as a Rich UI card
-4. **Return text to the LLM**: The model should receive a text summary (not raw HTML) so it can continue the conversation naturally
+Open WebUI's middleware processes tool results in `process_tool_result()`, which handles `HTMLResponse` detection, embed extraction and event emission automatically. But that function is only called when the **middleware** orchestrates the tool call cycle. When a Pipe function handles tool calls itself (because it makes direct HTTP requests to an LLM provider), it must replicate the relevant parts of that logic.
 
 ### Tuple Context Support
 
@@ -170,7 +163,7 @@ Just like with standard Tools, you can return a `(HTMLResponse, context)` tuple 
 if isinstance(result, tuple) and len(result) == 2 and isinstance(result[0], HTMLResponse):
     html_response, result_context = result
     # ... emit html_response.body as embed ...
-    # ... return result_context to the LLM instead of the generic message ...
+    # ... return result_context to the LLM in place of the generic message ...
 ```
 
 :::tip Community Reference
@@ -222,7 +215,7 @@ This is the most important flag to be aware of. It is **off by default** for sec
 
 **When off (default):**
 - The iframe is fully isolated from the parent page
-- It **cannot** read cookies, localStorage, or DOM of the parent
+- It **cannot** read cookies, localStorage or DOM of the parent
 - The parent **cannot** read the iframe's content height (so you must use the postMessage pattern above)
 - This is the safest option and recommended for most use cases
 
@@ -236,25 +229,12 @@ Users can toggle this setting in **Settings > Preferences > iframe Sandbox Allow
 
 :::caution Practical Impact of Sandbox Settings
 When `allowSameOrigin` is **off** (default), the Rich UI iframe is heavily sandboxed. This means:
-- **JavaScript in the embed cannot interact with Open WebUI itself**: the iframe has no access to the parent page's DOM, cookies, localStorage, or any Open WebUI APIs
+- **JavaScript in the embed cannot interact with Open WebUI itself**: the iframe has no access to the parent page's DOM, cookies, localStorage or any Open WebUI APIs
 - **Cross-frame communication** is limited to `postMessage` only. However, [prompt submission](#prompt-submission) works cross-origin with a user confirmation dialog
 
 If your Rich UI embed needs to interact with Open WebUI's frontend, or execute JavaScript that impacts the parent page, **enabling same-origin iframe access is required**. Enable it in **Settings > Preferences > iframe Sandbox Allow Same Origin**.
 
 As an alternative for ephemeral interactions that need full page access, consider using the [`execute` event](/features/extensibility/plugin/development/events#execute-works-with-both-__event_call__-and-__event_emitter__) instead, which runs unsandboxed in the main page context.
-:::
-
-:::tip Community Showcase: Streaming Rich UI with same-origin
-If you want to see how far Rich UI can go when same-origin is enabled, take a look at the community **[Inline Visualizer v2](https://github.com/Classic298/open-webui-plugins)** tool (see the [Show-and-tell discussion](https://github.com/open-webui/open-webui/discussions/23901)).
-
-It demonstrates patterns that aren't in the basic docs:
-
-- **Live streaming HTML/SVG.** The tool returns an empty wrapper; the model then emits markup inline between plain-text `@@@VIZ-START / @@@VIZ-END` markers in its normal response. A same-origin observer inside the iframe tails the parent chat's DOM, extracts the growing block, and reconciles new nodes into the iframe as tokens arrive, so dashboards and diagrams paint live, token-by-token, instead of popping in at the end of the stream.
-- **Bidirectional bridges.** `sendPrompt(text)` turns any clickable node into a follow-up user message. `saveState(k, v)` / `loadState(k, fallback)` proxies parent `localStorage` scoped per-message so sliders and toggles survive reloads. `copyText`, `toast(msg, kind)`, and `openLink` round it out.
-- **A shipped design system.** Theme-aware CSS variables, a 9-ramp color palette, SVG utility classes, auto light/dark adaptation, and 230 localized strings across 46 languages, all delivered from a single tool with no core changes.
-- **Incremental DOM reconciliation.** A safe-cut HTML parser flushes the longest valid prefix on every tick; the reconciler only appends new nodes so existing elements never re-mount and animations never re-trigger during the stream.
-
-This is a useful reference when you're trying to decide whether a generative-UI / streaming-UI feature needs a core change or can live purely in plugin-land. (Spoiler: almost always the latter.)
 :::
 
 ## Rendering Position
@@ -289,18 +269,18 @@ The iframe can ask the parent for a data payload after it loads:
 The parent responds with `{ type: 'payload', requestId: ..., payload: ... }`.
 
 :::info Where the payload comes from
-There is no separate "set the payload" call. The payload is whatever the parent component had configured when it instantiated the iframe, and today only one path actually configures one:
+The parent component sets the payload when it creates the iframe, and today only one path sets one:
 
 - **Citation-opened embeds in the Preview tab**: when the user clicks a citation badge whose source has an embed URL, the Preview tab opens and exposes **the full citation/source object** (the same dict you sent in your `source` / `citation` event via `__event_emitter__`) as the payload. To set it, emit a [`source` event](./events.mdx#source-or-citation-and-code-execution) whose `data` includes whatever you want the iframe to be able to fetch. The iframe then asks for it via the postMessage above and receives the citation object back.
 - **Inline tool-call embeds** (from a tool method returning `HTMLResponse` or `(HTMLResponse, context)`): the parent does not configure a payload on this path, so a payload request returns `{ type: 'payload', requestId: ..., payload: null }`. Use [Tool Args Injection](#tool-args-injection-tools-only) (subject to `allowSameOrigin`) to pass data into a tool-call embed instead.
 - **`__event_emitter__({"type": "embeds", ...})` and Action embeds**: also configured without a payload; the response is `null`.
 
-In short: payload-request is the side-panel-citation channel, not a generic iframe-data channel. Pick the right rendering path for the data flow you need.
+A payload request only serves citation embeds in the Preview tab. Pick the rendering path that fits the data flow you need.
 :::
 
 ### Tool Args Injection (Tools Only)
 
-When a **Tool** method returns a Rich UI embed inline at the tool-call display (i.e. you return an `HTMLResponse`, or a `(HTMLResponse, context)` tuple, from the tool method itself), the arguments the model passed are exposed on the iframe as `window.args`, **as a JSON string**, not a parsed object. Parse it before use:
+When a **Tool** method returns a Rich UI embed inline at the tool-call display (i.e. you return an `HTMLResponse`, or a `(HTMLResponse, context)` tuple, from the tool method itself), the arguments the model passed are exposed on the iframe as `window.args`, **as a JSON string**. Parse it before use:
 
 ```html
 <script>
@@ -317,13 +297,13 @@ When a **Tool** method returns a Rich UI embed inline at the tool-call display (
 ```
 
 :::warning Requires `allowSameOrigin`, otherwise `window.args` is silently `undefined`
-The args are injected from the parent page via `iframe.contentWindow.args = ...`, which the browser blocks under same-origin policy unless the iframe sandbox carries `allow-same-origin`. That is gated by the per-user **Settings > Preferences > iframe Sandbox Allow Same Origin** toggle, which is **off by default**. If `window.args` comes back undefined and you have not changed this setting, that is the cause. Turn it on and reload. See [allowSameOrigin](#allowsameorigin) above for the security trade-off.
+The parent page sets `window.args` on the iframe, and the browser blocks that unless the iframe sandbox carries `allow-same-origin`. That is gated by the per-user **Settings > Preferences > iframe Sandbox Allow Same Origin** toggle, which is **off by default**. If `window.args` comes back undefined and you have not changed this setting, that is the cause. Turn it on and reload. See [allowSameOrigin](#allowsameorigin) above for the security trade-off.
 :::
 
 :::note Where `window.args` is set, and where it is not
 - **Tool method returning `HTMLResponse` or `(HTMLResponse, context)` tuple**: rendered inline at the "View Result from..." tool call indicator. `window.args` is injected (subject to the `allowSameOrigin` requirement above).
-- **`__event_emitter__({"type": "embeds", "data": {"embeds": [...]}})`**: rendered above the message, which does not wire `args` at all. `window.args` will always be undefined here, regardless of sandbox settings. This is by design: the embeds-event path has no tool call attached, so there are no args to inject.
-- **Action embeds**: triggered by the user, not the model, so there are no model-supplied args to inject.
+- **`__event_emitter__({"type": "embeds", "data": {"embeds": [...]}})`**: rendered above the message, with no tool call attached. Only tool-call embeds receive `window.args`.
+- **Action embeds**: triggered by the user, so there are no model-supplied args to inject.
 
 If you need to pass dynamic data into an embed rendered via either of the unsupported paths, use the [Payload Requests](#payload-requests) pattern above instead.
 :::
@@ -332,7 +312,7 @@ If you need to pass dynamic data into an embed rendered via either of the unsupp
 
 When `allowSameOrigin` is enabled, the iframe component auto-detects usage of certain libraries in your HTML and injects them automatically, with no CDN `<script>` tags needed:
 
-- **Alpine.js**: Detected when any `x-data`, `x-init`, `x-show`, `x-bind`, `x-on`, `x-text`, `x-html`, `x-model`, `x-modelable`, `x-for`, `x-if`, `x-effect`, `x-ignore`, `x-transition`, `x-cloak`, `x-ref`, `x-teleport`, or `x-id` directives are found
+- **Alpine.js**: Detected when any `x-data`, `x-init`, `x-show`, `x-bind`, `x-on`, `x-text`, `x-html`, `x-model`, `x-modelable`, `x-for`, `x-if`, `x-effect`, `x-ignore`, `x-transition`, `x-cloak`, `x-ref`, `x-teleport` or `x-id` directives are found
 - **Chart.js**: Detected when `new Chart(` or `Chart.` appears in the HTML
 
 This means you can write Alpine or Chart.js code directly in your HTML and it will just work when same-origin is enabled, without importing scripts.
@@ -399,16 +379,16 @@ Rich UI embeds and the [`execute` event](/features/extensibility/plugin/developm
 | **Forms** | Requires `allowForms` setting enabled | Always works (no sandbox) |
 | **Best for** | Persistent visual content, dashboards, charts | Transient interactions, side effects, downloads, DOM manipulation |
 
-Use Rich UI embeds for persistent visual content you want to stay in the conversation. Use `execute` for transient interactions like custom dialogs, triggering downloads, or reading page state.
+Use Rich UI embeds for persistent visual content you want to stay in the conversation. Use `execute` for transient interactions like custom dialogs, triggering downloads or reading page state.
 
 ## Use Cases
 
 Rich UI embedding is perfect for:
 
 - **Interactive dashboards**: Real-time data visualization and controls
-- **Charts and graphs**: Interactive plotting with libraries like Plotly, D3.js, or Chart.js
+- **Charts and graphs**: Interactive plotting with libraries like Plotly, D3.js or Chart.js
 - **Form interfaces**: Complex input forms with validation and dynamic behavior
-- **Media players**: Video, audio, or interactive media content
+- **Media players**: Video, audio or interactive media content
 - **Download triggers**: Especially useful for iOS PWA where native download links are blocked
 - **Custom widgets**: Specialized UI components for specific tool functionality
 - **External integrations**: Embedding content from external services or APIs
@@ -439,7 +419,7 @@ class Action:
     def __init__(self):
         self.valves = self.Valves()
 
-    async def action(self, body: dict, __user__=None, __event_emitter__=None) -> None:
+    async def action(self, body: dict, __user__=None, __event_emitter__=None):
         from fastapi.responses import HTMLResponse
 
         html = """
@@ -552,5 +532,3 @@ async def create_dashboard():
         headers={"Content-Disposition": "inline"}
     )
 ```
-
-The embedded content automatically inherits responsive design and integrates seamlessly with the chat interface, providing a native-feeling experience for users interacting with your tools.

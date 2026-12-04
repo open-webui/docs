@@ -166,7 +166,7 @@ Now we'll run a script that uses Docker to fetch the certificate.
 
 When using NGINX with Open WebUI, proper caching is crucial for performance while ensuring authentication remains secure. The configuration below includes:
 
-- **Cached**: Static assets (CSS, JS, fonts, images) for better performance
+- **Cached**: Static assets (CSS, fonts, images) for better performance
 - **Not Cached**: Authentication endpoints, API calls, SSO/OAuth callbacks, and session data
 - **Result**: Faster page loads without breaking login functionality
 
@@ -213,6 +213,20 @@ With the certificate saved in your `ssl` directory, you can now update the Nginx
         ssl_ciphers 'TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:ECDHE-RSA-AES128-GCM-SHA256';
         ssl_prefer_server_ciphers off;
 
+        # Profile and model images - cached for performance
+        location ~ ^/api/v1/(users/[^/]+/profile/image|models/model/profile/image)$ {
+            proxy_pass http://open-webui:8080;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+
+            # Cache images for 1 day
+            expires 1d;
+            add_header Cache-Control "public, max-age=86400";
+        }
+
         location ~* ^/(auth|api|oauth|admin|signin|signup|signout|login|logout|sso)/ {
             proxy_pass http://open-webui:8080;
             proxy_http_version 1.1;
@@ -232,20 +246,6 @@ With the certificate saved in your `ssl` directory, you can now update the Nginx
             add_header Cache-Control "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0" always;
             add_header Pragma "no-cache" always;
             expires -1;
-        }
-
-        # Profile and model images - cached for performance
-        location ~ ^/api/v1/(users/[^/]+/profile/image|models/model/profile/image)$ {
-            proxy_pass http://open-webui:8080;
-            proxy_http_version 1.1;
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-
-            # Cache images for 1 day
-            expires 1d;
-            add_header Cache-Control "public, max-age=86400";
         }
 
         location ~* \.(css|jpg|jpeg|png|gif|ico|svg|woff|woff2|ttf|eot)$ {
@@ -316,5 +316,5 @@ Let's Encrypt certificates expire every 90 days. You should set up a `cron` job 
 2.  Add the following line to run a renewal check every day at 3:30 AM. It will only renew if the certificate is close to expiring.
 
     ```cron
-    30 3 * * * /usr/bin/docker run --rm -v "<absolute_path>/ssl/certbot/conf:/etc/letsencrypt" -v "<absolute_path>/ssl/certbot/www:/var/www/certbot" certbot/certbot renew --quiet --webroot --webroot-path=/var/www/certbot --deploy-hook "/usr/bin/docker compose -f <absolute_path>/docker-compose.yml restart nginx"
+    30 3 * * * /usr/bin/docker run --rm -v "<absolute_path>/ssl/certbot/conf:/etc/letsencrypt" -v "<absolute_path>/ssl/certbot/www:/var/www/certbot" certbot/certbot renew --quiet --webroot --webroot-path=/var/www/certbot && /usr/bin/docker compose -f "<absolute_path>/docker-compose.yml" exec -T nginx nginx -s reload
     ```

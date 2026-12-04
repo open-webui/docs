@@ -25,13 +25,13 @@ Apps are experimental. The **Apps** section in **Settings > Integrations** (admi
 
 The app now appears in the member list with an **App** badge. To take it out again, use the remove button next to it in the same list.
 
-Only the channel's creator and admins can add and remove apps. To add an app you also need access to it, and the app must be enabled. You only see apps you are allowed to use. Apps join standard and group channels; direct messages stay between people.
+Only the channel's creator and admins can add and remove apps. To add an app you also need access to it, and the app must be enabled. You only see apps you are allowed to use. Apps join standard and group channels.
 
 An app granted **Read messages and history in joined channels** receives every message posted in the channel and can read its history. Ask an admin which scopes an app has before adding it to a channel with sensitive content.
 
 ### Mention an app
 
-Type `@` in a channel where the app is a member and pick it from the **Apps** group in the suggestion list. You can also type `@` and the app's full name; see [Tagging people and linking channels](/features/channels#tagging-people-and-linking-channels). Send your message and the app receives it. One message reaches at most the first 10 apps it mentions. The app confirms that it received the message, then posts its answer in the channel when it is ready.
+Type `@` in a channel where the app is a member and pick it from the **Apps** group in the suggestion list. You can also type `@` and the app's full name. See [Tagging people and linking channels](/features/channels#tagging-people-and-linking-channels). Send your message and the app receives it. One message reaches at most the first 10 apps it mentions. The app confirms that it received the message, then posts its answer in the channel when it is ready.
 
 ### Private and channel replies
 
@@ -69,16 +69,16 @@ For an app on your own network, on the Docker host or on plain HTTP, set up [Pri
 1. Go to **Settings > Integrations** (admin section), scroll to **Apps** and click **Add app** (the plus button).
 2. Enter the **App URL** and **API Key**, then click **Continue**. Open WebUI loads the app's details from that URL.
 3. Review the scopes the app requests. Switch off any you do not want to grant, then click **Continue**.
-4. Check the **Name**, the **App handle** and **Access**. The handle is a short unique ID shown next to the name in the **Apps** list. It takes lowercase letters, digits and hyphens, starts with a letter and has at most 40 characters. The handle and the App URL are fixed once the app is saved; to move an app to a new address, install it again under a new handle.
+4. Check the **Name**, the **App handle** and **Access**. The handle is a short unique ID shown next to the name in the **Apps** list. It takes lowercase letters, digits and hyphens, starts with a letter and has at most 40 characters. The handle and the App URL are fixed once the app is saved. To move an app to a new address, install it again under a new handle.
 5. Click **Connect**.
 
 If **Connect** fails, the app is still saved, disabled, with its handle. Fix the cause and click **Connect** again.
 
-If the app does not publish its details, fill in **App URL** and **API Key**, then click **Enter details manually**. Enter the **Name** and the app's Ed25519 **Public key**. Click **Requested scopes**, switch on the scopes the app requests and click **Continue**. Then click **Review** next to **Scopes** and switch on the ones you grant. Set **App handle** to exactly the app's ID (`manifest_id` in oix): for a manually entered app Open WebUI uses the handle as that ID, and the connection fails if the two differ. This needs an app ID that is also a valid handle. An app with any other ID has to publish its details.
+If the app does not publish its details, fill in **App URL** and **API Key**, then click **Enter details manually**. Enter the **Name** and the app's Ed25519 **Public key**. Click **Requested scopes**, switch on the scopes the app requests and click **Continue**. Then click **Review** next to **Scopes** and switch on the ones you grant. Set **App handle** to exactly the app's ID (`manifest_id` in oix). For a manually entered app Open WebUI uses the handle as that ID, and the connection fails if the two differ. This needs an app ID that is also a valid handle. An app with any other ID has to publish its details.
 
 The App URL cannot contain credentials, a query (`?`) or a fragment (`#`), and it must answer directly without a redirect. Open WebUI connects to apps directly and ignores `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY`, so the Open WebUI server needs a direct network path to every app.
 
-The API key and the app's connection credential are stored encrypted with a key derived from [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key). Keep that value stable and the same on every Open WebUI instance; if it changes, follow [Apps stop connecting after WEBUI_SECRET_KEY changed](#apps-stop-connecting-after-webui_secret_key-changed).
+The API key and the app's connection credential are stored encrypted with a key derived from [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key). Keep that value stable and the same on every Open WebUI instance. If it changes, follow [Apps stop connecting after WEBUI_SECRET_KEY changed](#apps-stop-connecting-after-webui_secret_key-changed).
 
 ### Private and plain HTTP app servers
 
@@ -88,7 +88,7 @@ By default every app URL must use HTTPS, and every address its hostname resolves
 APP_ALLOWED_PRIVATE_ORIGINS=http://127.0.0.1:8000
 ```
 
-The match is exact on scheme, host and port. A listed `http://` origin may use plain HTTP; a listed origin of either scheme may resolve to private, loopback or reserved addresses. Write every entry with its scheme, for example `http://host.docker.internal:8000`. An entry without a scheme, or with credentials or a fragment, breaks every app, public ones included: loading app details fails with `Invalid app URL` and installed apps stay on **Connecting**.
+The match is exact on scheme, host and port. A listed `http://` origin may use plain HTTP. A listed origin of either scheme may resolve to private, loopback or reserved addresses. Write every entry with its scheme, for example `http://host.docker.internal:8000`. An entry without a scheme, or with credentials or a fragment, breaks every app, public ones included. Loading app details fails with `Invalid app URL` and installed apps stay on **Connecting**.
 
 Inside Docker, `127.0.0.1` is the Open WebUI container itself. For an app running on the Docker host, use `http://host.docker.internal:8000` as the origin (on Linux, start the container with `--add-host=host.docker.internal:host-gateway`). For an app in another container on the same Docker network, use its service or container name, for example `http://hello-app:8000`. For an app on another machine in your network, use its LAN address, for example `http://192.168.1.50:8000`. The App URL then starts with exactly that origin, for example `http://192.168.1.50:8000/events`.
 
@@ -98,7 +98,7 @@ App connections always verify the app's certificate. For an app on your network 
 
 Scopes limit what an app can do. You pick which scopes to grant when you install the app, and you can change the selection later in **Configure** with **Edit** next to **Scopes**. Both lists offer only the scopes the app requests.
 
-The requested scopes come from the app's details. For an app whose details you entered by hand, change them in **Configure**: click **Edit details manually**, then **Requested scopes**. Switching off a requested scope also removes it from the granted ones.
+The requested scopes come from the app's details. For an app whose details you entered by hand, change them in **Configure**. Click **Edit details manually**, then **Requested scopes**. Switching off a requested scope also removes it from the granted ones.
 
 | Scope | Shown as | What it allows |
 |-------|----------|----------------|
@@ -107,7 +107,7 @@ The requested scopes come from the app's details. For an app whose details you e
 | `channels:messages:write` | Send messages and edit own messages in joined channels | Post channel messages and edit the app's own messages |
 | `channels:read` | Read joined channel details | List the channels the app was added to, with name, type and whether they are private |
 
-Receiving mentions needs `channels:mentions:read` or `channels:messages:read`. Answering them needs `channels:messages:write` as well, because the answer is a channel message. Button clicks reach the app with any scopes. Channel replies and button updates need `channels:messages:write`; private replies to a button click need no further scope. Every scope applies only to channels the app was added to.
+Receiving mentions needs `channels:mentions:read` or `channels:messages:read`. Answering them needs `channels:messages:write` as well, because the answer is a channel message. Button clicks reach the app with any scopes. Channel replies and button updates need `channels:messages:write`. Private replies to a button click need no further scope. Every scope applies only to channels the app was added to.
 
 ### Access
 
@@ -118,7 +118,7 @@ Receiving mentions needs `channels:mentions:read` or `channels:messages:read`. A
 
 ### Connection status
 
-Open WebUI keeps a live connection to each enabled app and reconnects on its own, waiting up to 30 seconds between attempts. Every Open WebUI worker opens its own connection; see [Scaling Open WebUI](/getting-started/advanced-topics/scaling) for workers and Redis. The **Apps** section shows the state of each enabled app and refreshes every few seconds:
+Open WebUI keeps a live connection to each enabled app and reconnects on its own, waiting up to 30 seconds between attempts. Every Open WebUI worker opens its own connection. See [Scaling Open WebUI](/getting-started/advanced-topics/scaling) for workers and Redis. The **Apps** section shows the state of each enabled app and refreshes every few seconds:
 
 | Status | Meaning |
 |--------|---------|
@@ -126,7 +126,7 @@ Open WebUI keeps a live connection to each enabled app and reconnects on its own
 | **Connecting** | Open WebUI is trying to reach the app and will keep retrying. |
 | **Disconnected** | No connection is open. |
 
-When an app stays on **Connecting** or **Disconnected**, turn its switch off and on again, then click **Connect** in the dialog that opens. The dialog shows why the connection fails; [Troubleshooting](#troubleshooting) explains each message.
+When an app stays on **Connecting** or **Disconnected**, turn its switch off and on again, then click **Connect** in the dialog that opens. The dialog shows why the connection fails. [Troubleshooting](#troubleshooting) explains each message.
 
 ### Update, disable and uninstall
 
@@ -135,7 +135,7 @@ When an app stays on **Connecting** or **Disconnected**, turn its switch off and
 - The switch disables an enabled app at once. Turning it back on opens the settings, where **Connect** connects it again.
 - **Uninstall**, at the bottom of the **Configure** dialog, removes the API key, the connection credential and the app's channel memberships. Messages the app already posted stay in the channels. The app stays in the list as **Uninstalled**, with its handle, scopes and access. To use it again, turn its switch on, enter the API key, click **Connect** and add it to its channels again.
 
-Rolling the database back past the Apps migration (`c92da83b017f`) is refused while any message posted by an app exists; see [Downgrade (Rollback)](/troubleshooting/manual-database-migration#downgrade-rollback).
+Rolling the database back past the Apps migration (`c92da83b017f`) is refused while any message posted by an app exists. See [Downgrade (Rollback)](/troubleshooting/manual-database-migration#downgrade-rollback).
 
 ---
 
@@ -195,7 +195,7 @@ After a mention, these messages appear in a reply from the app that starts with 
 
 ### Apps stop connecting after WEBUI_SECRET_KEY changed
 
-Open WebUI encrypts each app's API key and connection credential with a key derived from `WEBUI_SECRET_KEY`. After that value changes, Open WebUI can no longer read them: every app stays on **Connecting**, and entering the API key again in **Configure** fails too. To recover, for each app:
+Open WebUI encrypts each app's API key and connection credential with a key derived from `WEBUI_SECRET_KEY`. After that value changes, Open WebUI can no longer read them. Every app stays on **Connecting**, and entering the API key again in **Configure** fails too. To recover, for each app:
 
 1. Open **Configure** and click **Uninstall**. This clears the old credentials.
 2. Turn the app's switch on, enter its API key and click **Connect**.

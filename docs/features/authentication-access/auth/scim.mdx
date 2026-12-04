@@ -5,7 +5,7 @@ title: "SCIM 2.0"
 
 # SCIM 2.0 Support
 
-Open WebUI supports SCIM 2.0 (System for Cross-domain Identity Management) for automated user and group provisioning from identity providers like Okta, Azure AD, and Google Workspace.
+Open WebUI supports SCIM 2.0 (System for Cross-domain Identity Management) for automated user and group provisioning from identity providers like Okta, Azure AD and Google Workspace.
 
 ## Overview
 
@@ -17,7 +17,7 @@ SCIM is an open standard that allows for the automation of user provisioning. Wh
 
 ## Configuration
 
-SCIM is configured entirely through environment variables. There is no UI configuration for SCIM settings.
+SCIM is configured through environment variables.
 
 ### Environment Variables
 
@@ -76,7 +76,7 @@ Open WebUI's SCIM implementation supports the following operations:
 - **Create User** (`POST /Users`): Create a new user account
 - **Get User** (`GET /Users/{id}`): Retrieve user information
 - **Update User** (`PUT /Users/{id}`, `PATCH /Users/{id}`): Update user attributes
-- **Delete User** (`DELETE /Users/{id}`): Delete the user account with its chats and its sign-in record. For an admin account that SCIM can see, the request answers `403` (`The requested action has been restricted as a security measure.`) and the account stays, so a sync that prunes users cannot remove your admins. A locally created admin answers `404`, as described below. Remove admins under **Admin Panel > Users**.
+- **Delete User** (`DELETE /Users/{id}`): Delete the user account with its chats and its sign-in record. An admin account that SCIM can see answers `403` (`The requested action has been restricted as a security measure.`), so a sync that prunes users leaves your admins in place. A locally created admin answers `404`, as described below. Remove admins under **Admin Panel > Users**.
 - **List Users** (`GET /Users`): List externally provisioned users, with filtering support
 
 #### PATCH operations
@@ -88,7 +88,7 @@ The paths Open WebUI acts on are `userName`, `displayName`, `name.formatted`, `e
 A request that asks for something outside that surface is answered with a SCIM error and changes nothing, since every operation is validated before anything is written: `invalidValue` for a value of the wrong type, `invalidPath` for an attribute that is not listed above, `mutability` for removing anything other than `externalId`, and `noTarget` for a `remove` with no path.
 
 :::info Only externally provisioned accounts are visible over SCIM
-Every user operation is scoped to accounts that arrived through an identity provider, meaning those created by SCIM itself or by an OAuth or OIDC sign-in. An account created locally, such as the first administrator or anyone added by hand, is not returned by a listing and is not addressable by id, so a read, update or delete against it answers `404`.
+Every user operation is scoped to accounts that arrived through an identity provider, meaning those created by SCIM itself or by an OAuth or OIDC sign-in. A read, update or delete against a locally created account, such as the first administrator or anyone added by hand, answers `404`. Such an account does not appear in a listing.
 
 This keeps the identity provider's view limited to the accounts it owns. A local account that later signs in through the provider becomes visible at that point, since the sign-in records the provider on the account.
 :::
@@ -96,7 +96,7 @@ This keeps the identity provider's view limited to the accounts it owns. A local
 
 :::info Deprovisioning ends live sessions
 
-The `active` flag maps onto Open WebUI roles: `active: false` sets the role to `pending`, `active: true` sets it back to `user`. Because that is a role change, Open WebUI ends the account's live WebSocket connections as soon as the SCIM update lands, and a `pending` account is then refused on both the API and the WebSocket handshake. Deleting a user through SCIM ends their live connections the same way. An admin account keeps its role whatever `active` says, so a sync cannot demote it. See [When a Role Change Takes Effect](/features/authentication-access/rbac/roles#when-a-role-change-takes-effect).
+The `active` flag maps onto Open WebUI roles. `active: false` sets the role to `pending`, and `active: true` sets it back to `user`. Because that is a role change, Open WebUI ends the account's live WebSocket connections as soon as the SCIM update lands, and a `pending` account is then refused on both the API and the WebSocket handshake. Deleting a user through SCIM ends their live connections the same way. An admin account keeps its role whatever `active` says, so a sync cannot demote it. See [When a Role Change Takes Effect](/features/authentication-access/rbac/roles#when-a-role-change-takes-effect).
 
 :::
 
@@ -126,25 +126,13 @@ Groups created through SCIM start at the top level. A parent group set in the ad
 
 ## Filtering Support
 
-The SCIM API supports filtering for both users and groups:
+Users can be filtered with `userName eq` and `externalId eq`, and groups with `displayName eq`. Any other filter returns the unfiltered list.
 
 ```
 GET /api/v1/scim/v2/Users?filter=userName eq "user@example.com"
 GET /api/v1/scim/v2/Users?filter=externalId eq "abc-123"
 GET /api/v1/scim/v2/Groups?filter=displayName eq "Engineering"
 ```
-
-Supported filter operators:
-- `eq`: Equals
-- `ne`: Not equals
-- `co`: Contains
-- `sw`: Starts with
-- `ew`: Ends with
-- `pr`: Present (has value)
-- `gt`: Greater than
-- `ge`: Greater than or equal
-- `lt`: Less than
-- `le`: Less than or equal
 
 ## externalId and Account Linking
 
@@ -231,13 +219,7 @@ curl -X POST \
 1. **Use HTTPS**: Always use HTTPS in production to protect the bearer token
 2. **Secure Token Storage**: Store the SCIM token securely and rotate it periodically
 3. **IP Allowlisting**: Consider restricting SCIM API access to your identity provider's IP addresses
-4. **Audit Logging**: SCIM operations are logged for security auditing
-
-## Limitations
-
-- Custom schema extensions are not currently supported
-- Bulk operations are not implemented
-- ETags for resource versioning are not supported
+4. **Audit Logging**: With audit logging on (`AUDIT_LOG_LEVEL`, off by default), SCIM requests are written to the audit log
 
 ## Integration with SSO
 
