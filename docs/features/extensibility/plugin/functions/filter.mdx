@@ -1224,6 +1224,12 @@ async def stream(self, event: dict) -> dict:
 **Before:** `"Hi [redacted]"`
 **After:** `"Hi"`
 
+:::note A match can be split across chunks
+`stream()` is called once per event and sees only the text in that event. Open WebUI does not join the text of consecutive events before calling it, and the provider decides where one chunk ends and the next begins. A word or marker can therefore arrive in two pieces, for example `" [redac"` in one delta and `"ted]"` in the next. Neither piece contains the marker, so the `replace()` above changes nothing and the reader sees the marker whole.
+
+If a match must be caught wherever the chunks fall, keep the end of the text in per-reply state (see [Correlating one stream](#correlating-one-stream-which-message-is-this) for a safe key), hold back the trailing characters that could still be the start of a match, and release them once the next chunk rules a match out or the reply ends. `outlet()` receives the complete message, but it runs after the chunks have been delivered.
+:::
+
 ##### Streamed Events on Responses API Connections
 
 The events above are **Chat Completions** chunks, which is what you get from everything except a connection whose **API Type** is set to `Responses`. Those forward the provider's own event stream unchanged, so `stream()` receives typed Responses API events instead. The stream opens with bookkeeping events that carry no text, so trimmed to the ones that do:
