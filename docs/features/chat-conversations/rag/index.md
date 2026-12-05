@@ -29,7 +29,7 @@ For instance, when a user asks a question related to a specific document or web 
 
 To use a local document in RAG, add it to a knowledge base in **Workspace > Knowledge** or upload it in a chat. In a chat, type `#` before your query and select the document from the suggestion box that appears above the message input.
 
-Click a source under an answer that comes from an uploaded file to open the file beside the chat, at the cited page when it is known.
+Click a citation in an answer, or a source under it, that comes from an uploaded file to open the file beside the chat. A citation opens the file at the cited page when it is known. A source in the list under the answer stands for the source as a whole, so it opens at the start of the file.
 
 Rest the pointer on a citation marker in an answer to see a card with the source's title, its address or page number and the start of the cited passage. When a marker cites several sources, the left and right arrow keys move between them.
 
@@ -80,7 +80,7 @@ Once created, the external source appears in **Workspace > Knowledge** like any 
 
 With [Retrieval Query Generation](/reference/env-configuration#enable_retrieval_query_generation) on, all generated queries run at the same time. Their results are merged by rank (the top result of each query, then the second of each, and so on), duplicates are dropped and the list is cut to the result count.
 
-To improve the order, turn on **Rerank results** under **Advanced** on the connection. Each query's results are then rescored with the reranking model from the **Documents** settings, results below the relevance threshold are dropped, and the merged list is sorted by that score.
+To improve the order, turn on **Rerank results** under **Advanced** on the connection. Each query's results are then rescored with the reranking model from the **Documents** settings, results below the relevance threshold are dropped, and the merged list is sorted by that score. Each query keeps at most **Top K Reranker** results.
 
 In the sources under an answer, each result is listed by its title. For Qdrant, Milvus and pgvector, when a result's `source` field holds a web address, clicking its title or the **Content** link in the citation opens that page; otherwise the title is plain text.
 

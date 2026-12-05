@@ -49,7 +49,7 @@ Share prompts with specific users or groups. Public prompts appear in everyone's
 
 ## Creating a Prompt
 
-Navigate to **Workspace > Prompts** and click **Create** in the Workspace header.
+Navigate to **Workspace > Prompts** and click the **+** button (**Create**) at the right of the search row.
 
 | Field | Description |
 | :--- | :--- |
@@ -209,11 +209,11 @@ Switching to another version or leaving the editor while you have unsaved change
 
 ## Import and Export
 
-**Export JSON** in the Workspace header of **Workspace > Prompts** saves every prompt you can read to one JSON file. **Export** in a prompt's **⋯** menu saves only that prompt. Both need the [**Export Prompts**](/features/authentication-access/rbac/permissions) permission, and **Import JSON** needs **Import Prompts**. Admins always see all three.
+**Export JSON**, in the menu beside the **+** button in **Workspace > Prompts**, saves every prompt you can read to one JSON file. **Export** in a prompt's **⋯** menu saves only that prompt. Both need the [**Export Prompts**](/features/authentication-access/rbac/permissions) permission, and **Import JSON** needs **Import Prompts**. Admins always see all three.
 
 The export file holds each prompt's command, name, content and tags, along with its other settings and access grants.
 
-**Import JSON** reads only the `command`, `name`, `content` and `tags` of each prompt in the file and ignores everything else. An imported prompt is enabled and is private to you. Add the sharing again after the import.
+**Import JSON** reads only the `command`, `name`, `content` and `tags` of each prompt in the file and ignores everything else. An imported prompt is enabled and is private to you. Add the sharing again after the import. A file that is not valid JSON shows **Invalid JSON file** and imports nothing.
 
 A prompt whose command already exists on the instance, for any user, is skipped with `Uh-oh! This command is already registered. Please choose another command string.`, and the rest of the file is still imported.
 

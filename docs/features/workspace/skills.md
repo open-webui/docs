@@ -125,7 +125,7 @@ A machine an admin configures receives the user's identity from the Open WebUI s
 
 ## Creating a Skill
 
-Navigate to **Workspace > Skills** and click **Create** in the Workspace header.
+Navigate to **Workspace > Skills** and click the **+** button (**Create**) at the right of the search row.
 
 | Field | Description |
 | :--- | :--- |

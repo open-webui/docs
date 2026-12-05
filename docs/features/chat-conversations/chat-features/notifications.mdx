@@ -19,6 +19,7 @@ The bell button at the top of the sidebar opens your inbox and shows a badge wit
 - Mentions and replies in channels.
 - Replies in which a model mentioned you through the `search_users` [built-in tool](/features/extensibility/plugin/tools#tool-reference). These open the chat at that reply.
 - Failed runs of your automations, which open the run.
+- [Tasks](./conversation-organization.md#tasks) someone else assigned to you, which open the task.
 - Your calendar alerts.
 
 From a muted channel only mentions arrive. An entry only shows while you can still open the item it points to.
@@ -58,7 +59,7 @@ Five events can be subscribed to:
 | `chat.response_failed` | A chat response ends in an error, including when the model provider returns an error status or cannot be reached. The notification carries the error text and a link to the chat. |
 | `channel.message_posted` | A person or a bot account posts a message in a channel you belong to, group channels and direct messages included. You belong to a standard channel once you have opened or posted in it. |
 | `calendar.alert_triggered` | A calendar event alert triggers. |
-| `automation.run_failed` | One of your [automations](/features/chat-conversations/chat-features/automations) fails, on a schedule or when run by hand. The notification carries the automation name and the error. |
+| `automation.run_failed` | One of your [automations](/features/chat-conversations/chat-features/automations) fails, on a schedule or when run by hand. The notification carries the automation name and the error. A code action that keeps failing on its schedule or webhook notifies once, on the first failure, and again only after a run has succeeded. A failure you start with **Run now** always notifies. |
 
 ### Delivery: away or always
 

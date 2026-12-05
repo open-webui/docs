@@ -81,6 +81,8 @@ If your computer is missing, check that Tether and Open Terminal are running and
 
 For missing models or tools, enable their connections in Tether and confirm the services are reachable from that computer. MCP requires matching relay support and external tools enabled in Open WebUI.
 
+A tool on your computer can return at most 16 MiB. A larger result, such as a big image, fails with `Response too large to buffer`, and the model gets that error instead.
+
 </details>
 
 [GitHub](https://github.com/open-webui/tether) · [Client protocol reference](/reference/tether-client-protocol) · [Report an issue](https://github.com/open-webui/tether/issues)

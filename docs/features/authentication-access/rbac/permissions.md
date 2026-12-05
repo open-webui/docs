@@ -134,7 +134,7 @@ Controls access to broad platform capabilities.
 | **Notes** | Access to the "Notes" feature, including **Attach Notes** in the chat input. |
 | **Channels** | Access to the "Channels" feature ([`USER_PERMISSIONS_FEATURES_CHANNELS`](/reference/env-configuration#user_permissions_features_channels)), including live channel messages and channel automations. |
 | **Encrypted Channels** | Ability to use [encrypted chats](/features/channels/encrypted-chats) in direct messages and private group channels ([`USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`](/reference/env-configuration#user_permissions_features_encrypted_channels)). Also needs **Channels**. Off by default. |
-| **Create Teams** | *(Requires Teams to be enabled)* Ability to create [teams](/features/teams) ([`USER_PERMISSIONS_FEATURES_TEAMS`](/reference/env-configuration#user_permissions_features_teams)). Off by default. |
+| **Create Teams** | *(Requires Teams to be enabled)* Ability to create [teams](/features/teams) ([`USER_PERMISSIONS_FEATURES_TEAMS`](/reference/env-configuration#user_permissions_features_teams)). Off by default. Joining a team or being added to one does not need it. |
 | **Folders** | Ability to use folders for organizing chats. |
 | **Web Search** | Ability to use Web Search integration. |
 | **Image Generation** | Ability to use Image Generation tools. With Model IDs set on an AUTOMATIC1111 connection, this also allows switching the server's loaded model for everyone. See the note below. |

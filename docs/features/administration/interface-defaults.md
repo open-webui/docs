@@ -95,7 +95,7 @@ Every option on the **Settings > Preferences** page, in the order it appears the
 | `showUpdateToast` | Toast Notifications for New Updates | `true` |
 | `showChangelog` | Show "What's New" Modal on Login | `true` |
 
-`textScale` is the **UI Scale** slider and `highContrastMode` is **Accessibility Mode**. With Accessibility Mode on, phones allow pinch zoom up to 5x. With it off, zoom stays locked, so phones do not zoom into small text fields on their own.
+`textScale` is the **UI Scale** slider and `highContrastMode` is **Accessibility Mode**. Accessibility Mode raises the contrast of off switches, empty checkboxes, slider tracks and the outline on your own channel reactions, and underlines the Admin Panel tab you are on. Tooltips also stay open while the pointer is on them, so you can move onto one to read it. With Accessibility Mode on, phones allow pinch zoom up to 5x. With it off, zoom stays locked, so phones do not zoom into small text fields on their own.
 
 With **Copy Formatted Text** enabled, the assistant response's **Copy** action tries to put both HTML and plain text on the clipboard. The app you paste into chooses the format, so a plain-text editor still pastes plain text. If the browser's rich clipboard write fails, Open WebUI tries to copy plain text instead.
 
@@ -140,6 +140,8 @@ With **Copy Formatted Text** enabled, the assistant response's **Copy** action t
 | `webSearch` | Web Search in Chat | `null` (shown as **Default**), or `"always"` |
 
 `title.auto` is nested, so in the environment variable it is written `{"title": {"auto": false}}`.
+
+With **Collapse Intermediate Steps** on, a finished reply that used tools folds its thinking and tool calls into one row above the final answer. The row reads **Worked for** and the time the reply took. A reply still waiting on a tool approval is not folded.
 
 ### Input
 
