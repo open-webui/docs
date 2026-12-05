@@ -72,6 +72,10 @@ Leaving it on the default uses `predict`, so a Gemini model such as `gemini-3-pr
 
 :::
 
+### Grounding with Google Search
+
+A **Gemini** connection sends Gemini only the prompt, plus the input images when editing. Open WebUI does not add the Google Search tool to the request, so [Grounding with Google Search](https://ai.google.dev/gemini-api/docs/google-search) is not available for images generated or edited through this connection, even with a model that supports it.
+
 ### LiteLLM Proxy with Gemini Endpoints
 
 A LiteLLM proxy that serves Gemini or Imagen models is added as an **OpenAI compatible** connection. See [LiteLLM Proxy](/features/chat-conversations/image-generation-and-editing/openai#litellm-proxy-with-openai-endpoints).
