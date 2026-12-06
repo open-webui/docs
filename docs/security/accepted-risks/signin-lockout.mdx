@@ -29,7 +29,7 @@ This follows two OWASP recommendations. The [Authentication Cheat Sheet](https:/
 
 During an attack, the account holder cannot sign in with a password from a browser without a device cookie for the account. That means a new device, or a browser whose cookies were cleared.
 
-Closing this gap would weaken the limit. Any extra attempts given to browsers without a device cookie also go to the attacker, whose browser has none either. A limit per IP address does not help, because an attacker can spread guesses over many addresses, and Open WebUI only sees the real client address behind a correctly configured reverse proxy.
+Fixing this would make guessing easier. The attacker's browser has no device cookie either, so extra attempts for such browsers would go to the attacker too. A separate limit per IP address would not work. An attacker can spread guesses over many addresses, and Open WebUI only sees the real address when it runs behind a correctly set up reverse proxy.
 
 ## Recommendations
 
