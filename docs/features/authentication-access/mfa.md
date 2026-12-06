@@ -113,7 +113,7 @@ While MFA is on, Open WebUI limits how fast sign-ins can be tried:
 
 | Limit | Applies to |
 |---|---|
-| 10 per account per 15 minutes | Password and LDAP sign-ins. Successful ones count too. Password sign-ins from a browser that signed in to the account before are exempt, see [Sign-in lockout](/security/accepted-risks/signin-lockout). |
+| 10 per account per 15 minutes | Password and LDAP sign-ins. Successful ones count too. Browsers with a device cookie for the account share a separate limit of the same size, see [Sign-in lockout](/security/accepted-risks/signin-lockout). |
 | 10 per account per 15 minutes | Authenticator and recovery codes entered for the account. |
 | 5 per sign-in | Codes entered in one sign-in. After that, the user starts again from the password. |
 | 100 per IP address per 15 minutes | Requests that change something on the authentication API: sign-ins, sign-ups, MFA steps, password changes and the other account actions under `/api/v1/auths`. |
