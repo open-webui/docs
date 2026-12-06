@@ -7,31 +7,33 @@ title: "Sign-In Lockout Through Wrong Passwords (CWE-645)"
 |  |  |
 | :--- | :--- |
 | **Class** | CWE-645, Overly Restrictive Account Lockout Mechanism |
-| **Status** | Limited to browsers that never signed in to the account; residual accepted |
+| **Status** | Limited to browsers that never signed in to the account, residual accepted |
 
 ---
 
 ## Summary
 
-Password sign-in allows 15 attempts per account in 3 minutes. The count belongs to the account, so the limit holds no matter how many machines or addresses an attacker uses. The cost of that design is that anyone who knows an account's email address can use up the attempts with wrong passwords. As long as they keep going, the account holder's own sign-in is refused as well. Sessions that are already open keep working, so this only affects new password sign-ins.
+Password sign-in allows 15 attempts per account every 3 minutes. The limit belongs to the account, so an attacker gains nothing by spreading guesses over many machines or addresses. The downside is that anyone who knows an account's email address can use up those attempts with wrong passwords. While they keep going, the account holder cannot sign in with a password either. Sessions that are already signed in keep working.
 
 ## What we mitigated
 
-A browser that completes a password sign-in keeps a signed cookie for that account for a year. Sign-in attempts that carry it count against that browser's own limit of 15 attempts per 3 minutes, separate from the account's count. The account holder can therefore keep signing in from every browser they used before, while someone else is guessing. An attacker cannot get the cookie without signing in to the account, which takes the password. Changing the password, signing out all sessions of the account or changing its MFA setup makes every earlier cookie worthless. Every browser without it still shares the account's limit, so an attacker still gets 15 guesses per 3 minutes against an account.
+When a browser signs in or signs up with a password, Open WebUI gives it a device cookie for that account. The cookie lasts a year and stays after sign-out. Sign-in attempts from a browser with a device cookie get their own limit of 15 attempts every 3 minutes, separate from the account's limit. So while someone else is guessing, the account holder can still sign in from every browser they used before.
 
-The extra per-account password limit that applies while [MFA](/features/authentication-access/mfa#attempt-limits) is on works the same way. Browsers with the cookie only count against their own limit.
+Getting a device cookie takes a successful sign-in, which takes the password. Changing the password, signing out all sessions or changing the account's MFA setup makes every earlier device cookie worthless.
 
-This follows two OWASP recommendations. The [Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#account-lockout) ties the failed sign-in count to the account itself, so spreading guesses across addresses does not help an attacker. [Slow Down Online Guessing Attacks with Device Cookies](https://owasp.org/www-community/Slow_Down_Online_Guessing_Attacks_with_Device_Cookies) describes the cookie scheme above, which keeps known browsers out of that lockout.
+While [MFA](/features/authentication-access/mfa#attempt-limits) is on, password sign-in also has a per-account limit of 10 attempts every 15 minutes. Browsers with a device cookie skip it and only count against their own limit.
+
+This follows two OWASP recommendations. The [Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#account-lockout) counts failed sign-ins per account, so spreading guesses over many addresses does not help an attacker. [Slow Down Online Guessing Attacks with Device Cookies](https://owasp.org/www-community/Slow_Down_Online_Guessing_Attacks_with_Device_Cookies) describes the device cookie scheme used here.
 
 ## What remains, and why we accept it
 
-While an attack is running, the account holder cannot sign in with a password from a browser that never signed in to the account before. That includes a new device and a browser whose cookies were cleared.
+During an attack, the account holder cannot sign in with a password from a browser without a device cookie for the account. That means a new device, or a browser whose cookies were cleared.
 
-With sign-in as it is today, closing this gap would weaken the guess limit. Any allowance given to unknown browsers is also available to the attacker, who is an unknown browser too. Counting per client address lets an attacker spread guesses over many addresses, and the address is only trustworthy behind a correctly configured reverse proxy. Two features would close the gap without weakening the limit, and Open WebUI has neither of them. One is a forgotten-password flow that lets the user sign in while the account is locked, as the Authentication Cheat Sheet suggests. The other is a CAPTCHA service in front of sign-in, which stops automated guessing without locking anyone out.
+Closing this gap would weaken the limit. Any extra attempts given to browsers without a device cookie also go to the attacker, whose browser has none either. A limit per IP address does not help, because an attacker can spread guesses over many addresses, and Open WebUI only sees the real client address behind a correctly configured reverse proxy. Two features would close the gap without weakening the limit, and Open WebUI has neither. One is a password reset that works while the account is locked, as the Authentication Cheat Sheet suggests. The other is a CAPTCHA in front of sign-in, which stops automated guessing without locking anyone out.
 
 ## Recommendations
 
-For instances reachable from the internet, and for organisations in general, we recommend signing in through [SSO with OAuth or OIDC](/features/authentication-access/auth/sso). SSO sign-ins do not count against this limit, and your identity provider brings its own lockout, MFA and account recovery. Once SSO works, you can [turn off password sign-in](/getting-started/advanced-topics/hardening#sso-only-environments).
+For instances reachable from the internet, and for organisations in general, we recommend [SSO with OAuth or OIDC](/features/authentication-access/auth/sso). SSO sign-ins do not count against this limit, and your identity provider brings its own lockout, MFA and account recovery. Once SSO works, you can [turn off password sign-in](/getting-started/advanced-topics/hardening#sso-only-environments).
 
 ## References
 
