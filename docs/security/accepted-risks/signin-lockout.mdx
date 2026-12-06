@@ -13,7 +13,7 @@ title: "Sign-In Lockout Through Wrong Passwords (CWE-645)"
 
 ## Summary
 
-Password sign-in allows 15 attempts per account every 3 minutes. The limit belongs to the account, so an attacker gains nothing by spreading guesses over many machines or addresses. The downside is that anyone who knows an account's email address can use up those attempts with wrong passwords. While they keep going, the account holder cannot sign in with a password either. Sessions that are already signed in keep working.
+Password sign-in allows 15 attempts per account every 3 minutes. Every attempt on the account counts, no matter which machine or address it comes from. The downside is that anyone who knows an account's email address can use up those attempts with wrong passwords. While they keep going, the account holder cannot sign in with a password either. Sessions that are already signed in keep working.
 
 ## What we mitigated
 
