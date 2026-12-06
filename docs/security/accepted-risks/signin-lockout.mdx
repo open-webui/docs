@@ -1,0 +1,41 @@
+---
+title: "Sign-In Lockout Through Wrong Passwords (CWE-645)"
+---
+
+# Sign-In Lockout Through Wrong Passwords
+
+|  |  |
+| :--- | :--- |
+| **Class** | CWE-645, Overly Restrictive Account Lockout Mechanism |
+| **Status** | Limited to browsers that never signed in to the account; residual accepted |
+
+---
+
+## Summary
+
+Password sign-in allows 15 attempts per account in 3 minutes. The count belongs to the account, so the limit holds no matter how many machines or addresses an attacker uses. The cost of that design is that anyone who knows an account's email address can use up the attempts with wrong passwords. As long as they keep going, the account holder's own sign-in is refused as well. Sessions that are already open keep working, so this only affects new password sign-ins.
+
+## What we mitigated
+
+A browser that completes a sign-in keeps a signed cookie for that account for a year. Sign-in attempts that carry it count against that browser's own limit of 15 attempts per 3 minutes, separate from the account's count. The account holder can therefore keep signing in from every browser they used before, while someone else is guessing. An attacker cannot get the cookie without signing in to the account, which takes the password. Every browser without it still shares the account's limit, so an attacker still gets 15 guesses per 3 minutes against an account.
+
+The extra per-account password limit that applies while [MFA](/features/authentication-access/mfa#attempt-limits) is on works the same way. Browsers with the cookie only count against their own limit.
+
+This follows two OWASP recommendations. The [Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#account-lockout) ties the failed sign-in count to the account itself, so spreading guesses across addresses does not help an attacker. [Slow Down Online Guessing Attacks with Device Cookies](https://owasp.org/www-community/Slow_Down_Online_Guessing_Attacks_with_Device_Cookies) describes the cookie scheme above, which keeps known browsers out of that lockout.
+
+## What remains, and why we accept it
+
+While an attack is running, the account holder cannot sign in with a password from a browser that never signed in to the account before. That includes a new device and a browser whose cookies were cleared.
+
+Closing this gap would weaken the guess limit. Any allowance given to unknown browsers is also available to the attacker, who is an unknown browser too. Counting per client address lets an attacker spread guesses over many addresses, and the address is only trustworthy behind a correctly configured reverse proxy. The Authentication Cheat Sheet suggests letting a forgotten-password flow sign the user in while the account is locked. Open WebUI has no forgotten-password flow.
+
+## Recommendations
+
+For instances reachable from the internet, and for organisations in general, we recommend signing in through [SSO with OAuth or OIDC](/features/authentication-access/auth/sso). SSO sign-ins do not count against this limit, and your identity provider brings its own lockout, MFA and account recovery. Once SSO works, you can [turn off password sign-in](/getting-started/advanced-topics/hardening#sso-only-environments).
+
+## References
+
+- [CWE-645: Overly Restrictive Account Lockout Mechanism](https://cwe.mitre.org/data/definitions/645.html)
+- [OWASP Authentication Cheat Sheet, Account Lockout](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#account-lockout)
+- [OWASP: Slow Down Online Guessing Attacks with Device Cookies](https://owasp.org/www-community/Slow_Down_Online_Guessing_Attacks_with_Device_Cookies)
+- [Open WebUI Security Policy](../security-policy.mdx)
