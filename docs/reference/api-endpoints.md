@@ -85,6 +85,8 @@ curl -X POST -H "Authorization: Bearer YOUR_API_KEY" \
 
 This gives reproducible, version-controlled model definitions. For additive updates that never delete existing models, use `/import`. Run the sync step on deploy, in CI or at container startup to load your models automatically.
 
+**Functions work the same way.** `GET /api/v1/functions/export` returns every function as a JSON array, with its Valves when you add `?include_valves=true`. `POST /api/v1/functions/sync` takes `{"functions": [ ... ]}` and makes the instance match that list exactly: it creates and updates the functions you send and **deletes** any function that is not in the list, together with its version history. Both are admin only. `created_at` and `updated_at` are optional in the sync payload. A new function gets the current time, an existing one keeps its creation time, and `updated_at` is always set to the time of the sync.
+
 ### Chat Completions
 
 - **Endpoint**: `POST /api/chat/completions`
@@ -117,7 +119,7 @@ A reply can involve several model calls, one per round of tool use. `input_token
 
 :::
 
-**The parameters in your request are kept.** A workspace model carries its own advanced parameters, and an administrator can set instance-wide ones under **Model Defaults** in **Settings > Models** (admin section). Both only fill in what your request left out, so `temperature`, `max_tokens`, `top_p`, `seed`, `stop`, `reasoning_effort`, `response_format`, `logit_bias` and, for Ollama models, the `options` object all keep the values you sent. For an Ollama model, `max_tokens` reaches Ollama as `num_predict`. Leave one out and the model's saved value applies. The exception is **Stream Chat Response**, which decides whether the reply streams whatever `stream` your request carries. The [Anthropic Messages API](#anthropic-messages-api) below runs through this endpoint, so the same holds there and an SDK's `max_tokens` reaches the provider intact.
+**The parameters in your request are kept.** A workspace model carries its own advanced parameters, and an administrator can set instance-wide ones under **Model Defaults** in **Settings > Models** (admin section). Both only fill in what your request left out, so `temperature`, `max_tokens`, `top_p`, `seed`, `stop`, `reasoning_effort`, `response_format`, `logit_bias` and, for Ollama models, the `options` object all keep the values you sent. For an Ollama model, `max_tokens` or `max_completion_tokens` reaches Ollama as `num_predict`, and `max_completion_tokens` wins when you send both. An Ollama model does not receive `reasoning_effort` or `logit_bias`. Leave one out and the model's saved value applies. The exception is **Stream Chat Response**, which decides whether the reply streams whatever `stream` your request carries. The [Anthropic Messages API](#anthropic-messages-api) below runs through this endpoint, so the same holds there and an SDK's `max_tokens` reaches the provider intact.
 
 **Model controls.** A model with [Model controls](/features/workspace/models#model-controls) applies each control's default option to API requests as well, and those parameters also only fill in what your request left out. To pick another option, send the control and option IDs under `params.model_controls`, keyed by model ID. `GET /api/models` lists a model's controls under `info.params.model_controls`, with each control's ID, label, default and the IDs and labels of its options:
 

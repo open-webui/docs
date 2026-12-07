@@ -9,6 +9,12 @@ To-dos give agentic models a structured way to plan and track multi-step work in
 
 To-dos belong to one chat. Work that outlives a chat, with an assignee and a due date, lives in [folder Tasks](./conversation-organization.md#tasks).
 
+:::info
+
+This page covers the to-do list a model keeps inside one chat. To track work across chats and people, see [Tasks](./conversation-organization.md#tasks), which live in folders and are turned on with `ENABLE_TASKS`.
+
+:::
+
 ## Why This Matters for Agentic AI
 
 For simple Q&A, a single response is enough. For agentic workflows such as research, debugging, migrations or investigations, models need a reliable execution loop. They break down the work, execute the steps, update progress and adapt the plan. A visible checklist lets you follow that loop and reduces failures caused by skipped or forgotten steps.
@@ -23,6 +29,8 @@ The model uses two built-in tools to manage the list.
 The list is stored on the chat itself, so both tools need a saved chat. In a [temporary chat](/features/chat-conversations/chat-features/url-params#8-temporary-chat-sessions) or a [channel](/features/channels) there is no chat record to write to, so the model plans in plain text.
 
 The chat shows how many to-dos are completed out of the total, and status changes appear in real time.
+
+To-dos are stored on the chat, separate from a folder's [Tasks](./conversation-organization.md#tasks).
 
 ## Enabling It
 

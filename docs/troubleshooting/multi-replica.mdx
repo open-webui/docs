@@ -127,10 +127,10 @@ Use object storage or a shared filesystem on every replica, as described in [Ste
 **Symptoms:**
 - Logs show this sequence within the same second:
   ```
-  save_docs_to_vector_db:1619 - adding to collection file-id
   INFO:     Waiting for child process [pid]
   INFO:     Child process [pid] died
   ```
+  With [`GLOBAL_LOG_LEVEL`](/reference/env-configuration#global_log_level) set to `DEBUG`, an `adding to collection file-id` line from `save_docs_to_vector_db` comes just before them.
 - Workers die instantly during RAG document ingestion (not a timeout).
 
 **Cause:**

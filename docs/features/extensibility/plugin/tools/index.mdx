@@ -102,6 +102,7 @@ Every save that changes a tool's name, description, translations or code is kept
 - **Open a version** by picking it. The editor shows its name, description, translations and code read-only.
 - **Compare to current** shows what differs between that version and Production. It shows the changed fields side by side, then the code as a diff. A change that touches only line endings is reported as **Only line endings changed**. Code longer than 5000 lines in either version cannot be compared (`Diff is limited to 5000 lines per version`).
 - **Set as Production** makes the opened version the one chats use. Its code is loaded and checked the same way as a save. If the editor holds unsaved changes, you are asked to confirm first, since they are discarded.
+- **Leaving the editor** with unsaved changes, including text typed into **Describe this change**, asks **Discard unsaved changes?** first. The function editor does the same.
 - **Delete** in a version's **⋯** menu removes it. The Production version cannot be deleted. Versions saved on top of a deleted one are relinked to its parent, so the chain stays complete.
 
 A version holds the name, description, translations and code. Valves and access settings belong to the tool itself and keep their current values when you change versions. Setting a version as Production is refused when:
@@ -293,6 +294,7 @@ The loop stops in these cases:
 
 - The model repeats a call (same tool and same arguments) that failed twice in a row. The repeat returns an error and the model is asked to answer with the results it has.
 - The reply is cut off, for example by the token limit or a content filter. Its tool calls do not run.
+- The model provider sends an error partway through the reply. The error stays in the chat, the reply's tool calls do not run and no further request is sent.
 - The iteration limit ([`CHAT_RESPONSE_MAX_TOOL_CALL_ITERATIONS`](/reference/env-configuration#chat_response_max_tool_call_iterations)) is reached. The model writes a final answer without tools.
 
 Earlier tool calls in the chat history whose arguments cannot be read are sent to Ollama with empty arguments.
@@ -463,7 +465,7 @@ These are the **Builtin Tools** (the capability name shown in the Model Editor).
 | `search_memories` | Searches the user's personal memory/personalization bank. |
 | `list_memory_paths` | Lists the paths memories are filed under. |
 | `read_memory_path` | Reads the memories stored under one path. |
-| `list_memories` | Lists all stored memories for the user. |
+| `list_memories` | Lists the memories the chat can use: the user's account memories, plus the folder's memories in a folder's chat. |
 | `update_memory` | Applies a batch of `add`, `replace`, `move` or `remove` operations. |
 | `add_memory` | Stores a new fact in the user's personalization memory. |
 | `replace_memory_content` | Updates an existing memory record by its unique ID. |
@@ -830,6 +832,7 @@ Builtin tools that correspond to an RBAC feature permission are also gated by th
 | Channels | `features.channels` |
 | Automations | `features.automations` |
 | Calendar | `features.calendar` |
+| Tasks | `features.folders` |
 | Sub-agents (also gates `timer`) | `features.subagents` |
 
 This ensures that RBAC permissions are respected end-to-end. Disabling a feature for a user stops the model from calling those tools on their behalf.

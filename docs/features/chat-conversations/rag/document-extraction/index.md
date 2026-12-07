@@ -42,11 +42,13 @@ With the default **Content Extraction Engine**, **PDF Loader Mode** in **Setting
 
 Pick **Single** when sentences or tables often continue onto the next page and you can do without page numbers in citations. The mode applies when a file is extracted. Files already in a knowledge base change only after **Reindex Vectors** in the same settings page, which extracts them again.
 
-## Dependencies for ODT, MSG, and PowerPoint
+## Office and ebook formats
 
-The default **Content Extraction Engine** reads `.epub`, `.odt`, `.msg` (Outlook messages) and `.pptx` files with loaders that ship with Open WebUI, so these formats need no extra install or system package. The slim image has none of these loaders and needs an external extractor. Message attachments are skipped.
+The default **Content Extraction Engine** reads `.epub`, `.odt`, `.msg` (Outlook messages), `.docx` and `.pptx` files with loaders that ship with Open WebUI, so these formats need no extra install or system package. The slim image has none of these loaders and needs an external extractor. Message attachments are skipped.
 
 Legacy `.ppt` files need an external extractor. Without one the upload fails with `Save the .ppt file as .pptx, or configure a document extractor that supports .ppt.`, so save the file as `.pptx` or configure an external extractor that supports `.ppt`.
+
+Legacy `.doc` files also need an external extractor. Without one the upload fails with `Save the .doc file as .docx, or configure a document extractor that supports .doc.`, so save the file as `.docx` or configure an external extractor that supports `.doc`.
 
 **Allowed File Extensions** controls which uploads are accepted for processing. For RAG indexing, the selected extractor must also be able to read the file. Preview support depends on the file viewer.
 

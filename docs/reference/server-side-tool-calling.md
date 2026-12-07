@@ -161,7 +161,7 @@ Field by field:
 | `chat_id` + `id` | Required. Without both, no tools are executed server-side at all. |
 | `user_message` | The user message this run answers, as stored in A1. The backend sets the assistant message's `parentId` from its `id`; without it the assistant message is saved with no parent. |
 | `session_id` | **The built-in tools switch.** Any non-empty string works. Without it, built-in tools are not offered to the model. It also makes the request asynchronous so you get `run_ids` right away. |
-| `features` | Turns on the four togglable built-in groups: `web_search`, `code_interpreter`, `image_generation`, `memory`. The other built-ins (knowledge, files, notes, channels, calendar, automations, chats, time, tasks, sub-agents) need no flag and are offered whenever their global setting, your permission and the model's category allow it. |
+| `features` | Turns on the four togglable built-in groups: `web_search`, `code_interpreter`, `image_generation`, `memory`. The other built-ins (knowledge, files, notes, channels, calendar, automations, chats, time, to-dos, tasks, sub-agents) need no flag and are offered whenever their global setting, your permission and the model's category allow it. To-dos also require a saved chat. |
 | `tool_ids` | Workspace tools and MCP servers. Optional. |
 | `machine_id` | The ID of a machine. Optional, and independent of `session_id`. A machine with `scope` `chat` additionally requires that `chat_id` be a saved chat, which Path A already satisfies. |
 | `background_tasks` | Turn title, tag and follow-up generation off unless you want the extra model calls. |

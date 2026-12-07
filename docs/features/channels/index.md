@@ -102,7 +102,7 @@ Mentioning a model in a channel runs through the same chat-completion pipeline a
 | **User tools and MCP tools** | Whatever the model is configured to call, it can call |
 | **Filters** | Inlet/outlet/stream filters apply just like in chats |
 | **Knowledge (RAG)** | Knowledge bases attached to the model are queried and injected |
-| **Attached documents** | Images **and** non-image files (PDF, DOCX, etc.) uploaded in the thread are forwarded into the model's context |
+| **Attached documents** | Images **and** non-image files (PDF, DOCX, etc.) uploaded in the thread are forwarded into the model's context except files the person who posted them can no longer access |
 | **Structured replies** | The reply is rendered from the model's full output, so reasoning blocks, tool calls, generated images and code results appear in the channel as they do in a chat |
 
 In other words, a channel-summoned model is a fully-equipped agent.
@@ -113,7 +113,7 @@ Use `@username` to notify teammates. The suggestion list puts the channel's own 
 
 You can also type a mention out in full without picking from the list. When you paste or send, `@name` becomes a real mention if it matches the name of exactly one person, model or app, or a model's ID such as `@gpt-5.6`. `#name` becomes a channel link if it matches exactly one channel. Two matches with the same name need a pick from the list. Mentions pasted from another message keep pointing at the same person.
 
-Point at someone's profile picture next to their messages or in the channel's member list, or at an `@mention` of them, to open their profile card. It shows their name, online state, status, bio, groups, local time and when they were last active. Local time follows the time zone of the browser they last used Open WebUI in. Click the picture, the name above a message or the `@mention` to open their full profile, with their banner and a **Message** button. Every signed-in user can open any other user's card and profile, and the same details, plus email address and role, are available to them through the API. Add your own banner in **Settings > Profile** with **Add banner**, as a PNG, JPEG, WebP or GIF image of up to 5 MiB.
+Point at someone's profile picture next to their messages or in the channel's member list, or at an `@mention` of them, to open their profile card. It shows their name, online state, status, bio, groups, local time and when they were last active. Local time follows the time zone of the browser they last used Open WebUI in. Click the picture, the name above a message or the `@mention` to open their full profile, with their banner and a **Message** button. Every signed-in user can open any other user's card and profile, and the same details, plus email address and role, are available to them through the API. Add your own banner in **Settings > Profile** with **Add banner**, as a PNG, JPEG, WebP or GIF image of up to 5 MiB and 25 megapixels.
 
 ### Message interactions
 

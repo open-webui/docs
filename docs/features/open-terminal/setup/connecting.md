@@ -46,7 +46,7 @@ Add Open Terminal in the **Machines** section, not in the **Tools** section unde
 | **URL** | `http://localhost:8000` (or `http://open-terminal:8000` if using Docker Compose) |
 | **API Key** | The password you chose during installation |
 | **Auth** | Leave as `Bearer` (the default). [Auth](#auth) covers why the other options break the interactive terminal |
-| **Chat Uploads** | Starts on `Filesystem` for a new connection. [Chat Uploads](#chat-uploads) covers what each option does |
+| **Chat Uploads** | Under **Advanced**, starts on `Filesystem` for a new connection. [Chat Uploads](#chat-uploads) covers what each option does |
 | **Working Directory Context** | Under **Advanced**, on by default. [Working Directory Context](#working-directory-context) covers when to turn it off |
 | **User Shell Tools** | Under **Advanced**. Leave as `Automatic`. [User Shell Tools](#user-shell-tools) covers what `Always Include` changes |
 | **Forward cookies** | Under **Advanced**, off by default. Only turn it on for a machine that authenticates by cookie, since every cookie the browser holds for your Open WebUI domain travels with the request |
@@ -61,7 +61,7 @@ Click **Save**. The connection appears under **Open Terminal** with its toggle s
 
 ### 6. (Optional) Restrict access to specific groups
 
-Expand **Access** at the bottom of the form and pick the users or groups who may use the machine.
+Click **Access** at the top of the form and pick the users or groups who may use the machine.
 
 ![The access control panel listing user groups with checkboxes](/images/open-terminal-access-grants.png)
 
@@ -188,7 +188,7 @@ When a terminal is selected in the chat, Open WebUI reads `AGENTS.md` from the h
 
 In a chat that belongs to a folder and runs on the folder's machine, Open WebUI also reads `AGENTS.md` from the folder's working directory, or `CLAUDE.md` when that directory has no `AGENTS.md`. The home file comes first and the folder file follows it.
 
-A file larger than 32 KiB is skipped, and so is a read that takes longer than 5 seconds. The limit covers both files together, so a folder file that takes the total over 32 KiB is skipped. A machine an admin configured is read by the Open WebUI server. A machine a user added in the Tether app is read through Tether, so the Tether app has to stay connected.
+A file larger than 32 KiB is skipped. Loading both files has 5 seconds in total, and if it takes longer, neither file is added for that message. The 32 KiB limit covers both files together, so a folder file that takes the total over 32 KiB is skipped. A machine an admin configured is read by the Open WebUI server. A machine a user added in the Tether app is read through Tether, so the Tether app has to stay connected.
 
 ---
 

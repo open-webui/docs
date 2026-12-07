@@ -345,6 +345,8 @@ Downgrading past the [Apps](/features/channels/apps) migration (`c92da83b017f`) 
 
 Downgrading past the migration that adds sign-in records for users who have none (`0bd252b206fb`) keeps the records it added, since those accounts may have gained a password or two-factor sign-in after the upgrade.
 
+Downgrading past the migration that gives [automations](/features/chat-conversations/chat-features/automations) triggers and actions (`68fed817af47`) deletes every automation with a code action, together with its run history, because the older format cannot hold code. A prompt automation keeps its first schedule and its webhook. The saved state of code actions and the output of past runs are removed.
+
 ```bash title="Terminal - Downgrade Migrations"
 # Downgrade one version
 alembic downgrade -1

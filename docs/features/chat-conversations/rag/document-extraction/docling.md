@@ -86,7 +86,8 @@ When using `UVICORN_WORKERS` greater than 1 with the default `LocalOrchestrator`
 3. Set **Content Extraction Engine** to **Docling**
 4. Set **Docling Server URL** to `http://host.docker.internal:5001` (Docker) or `http://localhost:5001` (native). The default is `http://docling:5001`.
 5. Optionally set **API Key** (`DOCLING_API_KEY`), which is sent to docling-serve as the `X-Api-Key` header
-6. Save the changes
+6. Optionally change **API Timeout** (`DOCLING_API_TIMEOUT`), the number of seconds Open WebUI waits for a conversion. The default is `300`, and `0` removes the limit.
+7. Save the changes
 
 ### Step 3: Configure Picture Description (Optional)
 
@@ -186,7 +187,7 @@ Configure via `DOCLING_PARAMS` JSON in **Settings > Documents** (admin section) 
 
 ## Troubleshooting
 
-Open WebUI sends each file to docling-serve as a background job and waits for the result. Any proxy in front of docling-serve must pass those requests through.
+Open WebUI sends each file to docling-serve as a background job and waits for the result for up to **API Timeout** seconds (300 by default). Any proxy in front of docling-serve must pass those requests through.
 
 ### "Task result not found. Please wait for a completion status."
 
@@ -225,6 +226,12 @@ Open WebUI sends each file to docling-serve as a background job and waits for th
 **Cause**: Docling marks only page changes in its Markdown output, so a blank page leaves no page break. Page numbers counted from those breaks make every citation after a blank page show an earlier page number. Open WebUI takes the page numbers from the JSON output Docling returns alongside the Markdown.
 
 **Solution**: Run **Reindex Vectors** in **Settings > Documents** (admin section), which extracts every stored file again. Page numbers are set when Docling extracts a file.
+
+### "Error calling Docling: conversion timed out after 300 seconds"
+
+**Cause**: Docling took longer than **API Timeout** to convert the file, or docling-serve or a proxy in front of it stopped answering.
+
+**Solution**: Check that docling-serve is running and reachable. For large or OCR-heavy files, raise **API Timeout** in **Settings > Documents** (admin section) or set `DOCLING_API_TIMEOUT`. `0` removes the limit.
 
 ### "Error calling Docling" with no specific details
 

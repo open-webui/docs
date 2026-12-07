@@ -565,7 +565,7 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 
 - Type: `bool`
 - Default: `False`
-- Description: Runs workspace tools in a sandbox, outside the server process. A sandboxed tool can import only part of the standard library, such as `json`, `re`, `math` and `datetime`, and a tool that needs other packages stops working. A tool that lists requirements in its frontmatter is rejected. See [Tools](/features/extensibility/plugin/tools).
+- Description: Runs workspace tools in a sandbox, outside the server process. A sandboxed tool can import only part of the standard library, such as `json`, `re`, `math` and `datetime`, and a tool that needs other packages stops working. A tool that lists requirements in its frontmatter is rejected. Network requests use `http_request`. See [Tools](/features/extensibility/plugin/tools).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `tools.sandbox.enable`. It can be configured in **Settings > Features > Tool Sandbox** (admin section).
 
 #### `TOOL_SANDBOX_ENGINE`
@@ -916,7 +916,7 @@ On weak hardware (Raspberry Pi, tiny VPS, containers capped at about 250m CPU or
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables the joke Doge language in the language list. Set to `False` to hide it from users.
+- Description: Enables or disables the easter eggs: the joke Doge language in the language list, and a short animation when the logo in **Settings > About** is clicked five times quickly. Set to `False` to turn both off.
 
 #### `ADMIN_EMAIL`
 
@@ -1553,7 +1553,7 @@ Open WebUI reuses a single long-lived AIOHTTP client session for outbound HTTP t
   - If `K8S_FLAG` is set: `http://ollama-service.open-webui.svc.cluster.local:11434`
   - If `USE_OLLAMA_DOCKER=True`: `http://localhost:11434`
   - Else `http://host.docker.internal:11434`
-- Description: Configures the Ollama backend URL.
+- Description: Configures the Ollama backend URL. When neither this variable nor `OLLAMA_BASE_URLS` is set and `ENABLE_OLLAMA_API` is on, Open WebUI checks port 11434 at startup and switches to port 12434 if only that port answers.
 
 #### `OLLAMA_BASE_URLS`
 
@@ -1655,15 +1655,15 @@ Do not use provider management/master keys unless your deployment explicitly req
 
 - Type: `str`
 - Description: The default model to use for tasks such as title and web search query generation
-when using Ollama models.
-- Persistence: This environment variable is a `ConfigVar` variable.
+when the chat model comes from a connection typed **Local**, such as Ollama. Also set as **Local System Model** in **Settings > System Model** (admin section). If `SYSTEM_MODEL` is unset or empty, Open WebUI reads the old `TASK_MODEL` variable.
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `system_model.default`.
 
 #### `SYSTEM_MODEL_EXTERNAL`
 
 - Type: `str`
 - Description: The default model to use for tasks such as title and web search query generation
-when using OpenAI-compatible endpoints.
-- Persistence: This environment variable is a `ConfigVar` variable.
+when the chat model comes from any other connection, including OpenAI-compatible endpoints. Also set as **External System Model** in **Settings > System Model** (admin section). If `SYSTEM_MODEL_EXTERNAL` is unset or empty, Open WebUI reads the old `TASK_MODEL_EXTERNAL` variable.
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `system_model.external`.
 
 #### `SYSTEM_MODEL_PARAMS`
 
@@ -1674,7 +1674,7 @@ when using OpenAI-compatible endpoints.
 
 :::info
 
-Read from the environment as a JSON string at startup, for example `{"max_tokens":4000,"temperature":0.3}`. If parsing fails, Open WebUI logs the error and falls back to `{}`.
+If `SYSTEM_MODEL_PARAMS` is unset or empty, Open WebUI reads the old `TASK_MODEL_PARAMS` variable. Read from the environment as a JSON string at startup, for example `{"max_tokens":4000,"temperature":0.3}`. If parsing fails, Open WebUI logs the error and falls back to `{}`.
 
 Several parameters have no effect on background requests wherever you set them: **Stream Chat Response**, **Stream Delta Chunk Size**, **Function Calling**, **Reasoning Tags** and **Context Compaction Threshold**. Emoji generation ignores the setting entirely.
 
@@ -1824,7 +1824,7 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `str`
 - Default: Empty string
-- Description: ID of the connected model used when [`TOOL_SEARCH_ENGINE`](#tool_search_engine) is `structured_outputs`. It rates each tool's relevance in a structured response through its existing connection. It cannot be a router model. Can also be set in **Settings > Features** (admin section) (**Model**).
+- Description: ID of the connected model used when [`TOOL_SEARCH_ENGINE`](#tool_search_engine) is `structured_outputs`. It rates each tool's relevance in a structured response through its existing connection. It cannot be a router model. Structured Outputs search cannot be saved without it. The relevance threshold and prompt come from [`TOOL_SEARCH_DECISIONS_THRESHOLD`](#tool_search_decisions_threshold) and [`TOOL_SEARCH_DECISIONS_PROMPT`](#tool_search_decisions_prompt). Can also be set in **Settings > Features** (admin section) (**Model**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.structured_outputs.model`.
 
 #### `TOOL_SEARCH_DECISIONS_THRESHOLD`
@@ -2592,7 +2592,7 @@ The variables below have no toggle in the interface, so once the instance has st
 
 - Type: `int`
 - Default: `2000`
-- Description: Maximum number of characters of `context`-type memories injected into the prompt. Anything beyond this budget is cut off.
+- Description: Maximum number of characters of `context`-type memories injected into the prompt. In a folder's chat, the folder's memories count against this budget too. Anything beyond this budget is cut off.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `MEMORIES_USER_CHAR_LIMIT`
@@ -4275,7 +4275,7 @@ Open WebUI's connections report the library name `GlidePySync(open-webui)` in `C
 
 - Type: `int` (seconds)
 - Default: `300`
-- Description: The longest time in seconds to wait for Docling to convert a file. `0` or an empty value waits without a limit. Can also be set in **Settings > Documents** (admin section) (**API Timeout** under Docling).
+- Description: Sets the time in seconds to wait for a Docling conversion job and for each request that uploads the file, checks the job or fetches the result. A conversion that runs longer fails with `Error calling Docling: conversion timed out after <seconds> seconds`. `0` or an empty value waits without a limit. Can also be set in **Settings > Documents** (admin section) (**API Timeout** under Docling).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `DOCLING_PARAMS`
@@ -5176,7 +5176,7 @@ Older name of [`RAG_FULL_TEXT_THRESHOLD`](#rag_full_text_threshold).
 
 - Type: `bool`
 - Default: `False`
-- Description: Deprecated alias of [`ENABLE_LOCAL_WEB_FETCH`](#enable_local_web_fetch), still honored when the new name is unset. Controls whether outbound fetches can access URLs that resolve to addresses that are not globally routable, such as private, loopback and link-local addresses. The same SSRF gate also covers other caller-influenced fetch surfaces, including user and automation **webhooks**, retrieval, remote image loading, OAuth profile-picture fetches and skill [**Import from URL**](/features/workspace/skills#importing-from-a-url).
+- Description: Deprecated alias of [`ENABLE_LOCAL_WEB_FETCH`](#enable_local_web_fetch), still honored when the new name is unset. Controls whether outbound fetches can access URLs that resolve to addresses that are not globally routable, such as private, loopback and link-local addresses. The same SSRF gate also covers other caller-influenced fetch surfaces, including user and automation **webhooks**, admin event webhooks, retrieval, remote image loading, OAuth profile-picture fetches and skill [**Import from URL**](/features/workspace/skills#importing-from-a-url).
 - Persistence: Set via environment variable; applied at startup (not a `ConfigVar`).
 
 When disabled (default), Open WebUI blocks web fetch requests to URLs that resolve to any address that is not globally routable, and logs `Blocked non-global address:`. This includes the shared address range `100.64.0.0/10`, which Tailscale uses, as well as:
@@ -7674,7 +7674,7 @@ See [Sub-agents](/features/chat-conversations/chat-features/subagents#enable-sub
 
 - Type: `bool`
 - Default: `False`
-- Description: Lets non-admin users create [teams](#enable_teams). Anyone can join a public team without it, and admins always have access. Also configurable per group in **Settings > Groups > Permissions > Features > Create Teams**, which appears once [`ENABLE_TEAMS`](#enable_teams) is on.
+- Description: Lets non-admin users create [teams](#enable_teams). Anyone can join a public team or be added to a team without it, and admins always have access. Also configurable per group in **Settings > Groups > Permissions > Features > Create Teams**, which appears once [`ENABLE_TEAMS`](#enable_teams) is on.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`

@@ -1099,6 +1099,10 @@ async def stream(self, event: dict) -> dict:
 If a match must be caught wherever the chunks fall, keep the end of the text in per-reply state (see [Correlating one stream](#correlating-one-stream-which-message-is-this) for a safe key), hold back the trailing characters that could still be the start of a match, and release them once the next chunk rules a match out or the reply ends. `outlet()` receives the complete message, but it runs after the chunks have been delivered.
 :::
 
+##### Correlating one stream {#correlating-one-stream-which-message-is-this}
+
+A filter can receive `__metadata__` in `stream()`. When `chat_id` and `message_id` are available, use them together as a key for per-reply state so concurrent chats do not share the same buffer. Remove the state when the stream ends so it does not grow without bound.
+
 ##### Streamed Events on Responses API Connections
 
 The events above are **Chat Completions** chunks, which is what you get from everything except a connection whose **API Type** is set to `Responses`. Those forward the provider's own event stream unchanged, so `stream()` receives typed Responses API events instead. The stream opens with bookkeeping events that carry no text, so the example trims them to the ones that do:

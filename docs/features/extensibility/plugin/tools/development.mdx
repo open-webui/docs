@@ -49,6 +49,8 @@ licence: MIT
 When you create a **new** tool (also applies to functions and skills), the editor reads the frontmatter as you paste or type code and auto-fills the **Name**, **ID**, and **Description** fields from `title` and `description` if you haven't already filled them in. It never overwrites a value you've entered, and it does not re-derive fields when editing an existing item, so you do not need to retype metadata that the source already declares.
 :::
 
+Click the image beside the tool name to upload a PNG, JPEG, WebP or GIF. The image appears beside the tool in the chat tools menu.
+
 ### Tools Class
 
 Tools have to be defined as methods within a class called `Tools`, with optional subclasses called `Valves` and `UserValves`, for example:
@@ -1300,7 +1302,7 @@ Tools and Actions can return HTML content that renders as interactive iframes di
 
 ## Writing tools for the Tool Sandbox
 
-When an administrator turns on the [Tool Sandbox](/features/extensibility/plugin/tools#tool-sandbox), every Workspace Tool runs in a separate worker, outside the server process. The tool source is read and never executed on the server, so it has to stay inside what the worker supports.
+When an administrator turns on the [Tool Sandbox](/features/extensibility/plugin/tools#tool-sandbox), every Workspace Tool runs in a separate worker, outside the server process. Functions are not affected. The tool source is read and never executed on the server, so it has to stay inside what the worker supports.
 
 - **Imports.** Only part of the standard library can be imported, such as `json`, `re`, `math`, `datetime` and `asyncio`. Modules like `urllib`, `uuid` and `statistics` are missing. Packages like `requests` or `aiohttp` stop working, and `requirements:` in the docstring is rejected when the tool is saved.
 - **Network.** Call `await http_request(method, url, params=None, headers=None, json=None, data=None)` for any web request. It returns the `status`, the `headers`, the body as `text` and the parsed `json` (or `None`). It follows the same rules as web fetch, including [`WEB_FETCH_FILTER_LIST`](/reference/env-configuration#web_fetch_filter_list) and [`ENABLE_LOCAL_WEB_FETCH`](/reference/env-configuration#enable_local_web_fetch), and a response larger than the **Max Upload Size** in **Settings > Documents** is refused.
@@ -1308,7 +1310,7 @@ When an administrator turns on the [Tool Sandbox](/features/extensibility/plugin
 - **Special arguments.** `__user__`, `__metadata__` and the other JSON-friendly arguments arrive as plain data. `__event_emitter__` and `__event_call__` work as usual. `__request__` is not passed in.
 - **Output.** `print` goes to the server log.
 
-A tool that fails these rules fails when it is saved or loaded, and the error says what to change.
+A tool that fails these rules fails when it is saved or loaded, and the error says what to change. A tool switched off after a load failure stays off until you switch it back on, even after the sandbox is disabled.
 
 ## External packages
 
