@@ -31,7 +31,7 @@ This feature uses a language model to automatically generate more detailed and c
 
 The **Image Prompt Generation** toggle is in the **Legacy** section of **Settings > Images & Videos** (admin section).
 
-To customize the prompt template used for generation, go to **Settings > Tasks** (admin section), in the **Prompts** section.
+To customize the prompt template used for generation, go to **Settings > System Model** (admin section), in the **Prompts** section.
 
 ## Create Image (Image Generation)
 

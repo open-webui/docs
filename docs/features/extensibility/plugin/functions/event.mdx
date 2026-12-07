@@ -18,7 +18,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 />
 
 :::warning Define `event` with `async def`
-The `event` method must be `async def`. See [Tools and functions must use `async def`](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit).
+Write the `event` method with `async def`. A plain `def` is converted when the function is saved or loaded, with a few exceptions. See [Write tools and functions with `async def`](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit).
 :::
 
 :::danger Critical Security Warning
@@ -229,7 +229,7 @@ Registering routes and calling admin endpoints from a function is powerful and e
 
 ## Configuration with Valves
 
-Like other functions, Event functions support [Valves](/features/extensibility/plugin/development/valves) for admin-configurable settings. Event functions use `Valves` only, because `event()` runs without a user. Put your endpoints, allowlists, schedules, API keys and toggles in `Valves` so admins set the behavior from **Admin Panel > Functions**.
+Like other functions, Event functions support [Valves](/features/extensibility/plugin/development/valves) for admin-configurable settings. Event functions use `Valves` only, because `event()` runs without a user. Put your endpoints, allowlists, schedules, API keys and toggles in `Valves` so admins set the behavior from **Settings > Functions**.
 
 The `function.valves_updated` event also fires when an admin saves new values for its `Valves`, so a function can **react to its own configuration changing** and apply it live.
 
@@ -273,7 +273,7 @@ Register a periodic background task on `system.startup.completed` (see [Spawn a 
 
 ### Compliance and audit
 
-- **Event-driven alerting.** Fan out a loud multi-sink alert (channel + email + SIEM) on a high-signal event. The flagship case raises an alarm when someone becomes **admin**. `user.role_updated` fires however the role was set, and the event's `source` names the route: `api` for the admin panel, `scim` for a directory sync, `oauth` for an identity provider login that maps roles, `trusted_header` for the trusted role header. Same pattern for `config.*` changes.
+- **Event-driven alerting.** Fan out a loud multi-sink alert (channel + email + SIEM) on a high-signal event. The flagship case raises an alarm when someone becomes **admin**. `user.role_updated` fires however the role was set, and the event's `source` names the route: `api` for Settings, `scim` for a directory sync, `oauth` for an identity provider login that maps roles, `trusted_header` for the trusted role header. Same pattern for `config.*` changes.
 - **Immutable audit sink.** Ship every event to an append-only store or SIEM. Tamper-evident audit logging, for free.
 - **Content flagging.** Scan `message.created` for secrets and PII and flag it. (To block in-band, use a [Filter](./filter.mdx).)
 - **Access recertification.** Periodically ask resource owners to re-approve who can access their stuff. Automated access reviews.

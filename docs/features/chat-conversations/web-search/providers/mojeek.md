@@ -26,7 +26,7 @@ Having issues with web search? Check out the [Web Search Troubleshooting Guide](
 ### Setup
 
 1. Please visit [Mojeek Search API page](https://www.mojeek.com/services/search/web-search-api/) to obtain an `API key`
-2. With `API key`, open `Open WebUI Admin panel` and click `Settings` tab, and then click `Web Search`
+2. With `API key`, open **Settings** and click **Web Search**
 3. Turn on `Web Search` and set `Web Search Engine` to `mojeek`
 4. Fill `Mojeek Search API Key` with the `API key`
 5. Click `Save`

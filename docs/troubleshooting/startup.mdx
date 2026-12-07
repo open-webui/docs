@@ -212,8 +212,8 @@ Open WebUI does not start, or its interface does not load, after you added or up
 ### Fix
 
 1. Restart Open WebUI with [`SAFE_MODE=true`](/reference/env-configuration#safe_mode). At startup it turns off every Function in the database, so none of them load.
-2. Open **Admin Panel > Functions** and delete or fix the Function that caused the problem.
+2. Open **Settings > Functions** and delete or fix the Function that caused the problem.
 3. Remove `SAFE_MODE` and restart. While it is set, every restart turns all Functions off again.
-4. Turn each Function you still need back on in **Admin Panel > Functions**.
+4. Turn each Function you still need back on in **Settings > Functions**.
 
 See [Safe Mode](/getting-started/advanced-topics/hardening#safe-mode).

@@ -40,7 +40,7 @@ Any change to these three switches signs every user out of every device, you inc
 
 Only an administrator's sign-in session can change these switches. Requests made with an API key are refused.
 
-The same switches exist as environment variables: [`ENABLE_MFA`](/reference/env-configuration#enable_mfa), [`MFA_ALLOW_OAUTH_BYPASS`](/reference/env-configuration#mfa_allow_oauth_bypass) and [`MFA_ALLOW_TRUSTED_HEADER_BYPASS`](/reference/env-configuration#mfa_allow_trusted_header_bypass). They set the starting value on the first start. After that, the value saved in the admin panel wins.
+The same switches exist as environment variables: [`ENABLE_MFA`](/reference/env-configuration#enable_mfa), [`MFA_ALLOW_OAUTH_BYPASS`](/reference/env-configuration#mfa_allow_oauth_bypass) and [`MFA_ALLOW_TRUSTED_HEADER_BYPASS`](/reference/env-configuration#mfa_allow_trusted_header_bypass). They set the starting value on the first start. After that, the value saved in Settings wins.
 
 ---
 

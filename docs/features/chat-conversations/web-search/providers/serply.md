@@ -37,7 +37,7 @@ WEB_SEARCH_ENGINE=serply
 SERPLY_API_KEY=your-api-key
 ```
 
-Restart Open WebUI after changing the environment. Previously saved admin settings can take precedence over these startup values. If the selected engine or key has not changed, update it in the Admin Panel. See the [web search configuration reference](/reference/env-configuration#web-search) for persistence behavior and additional options.
+Restart Open WebUI after changing the environment. Previously saved admin settings can take precedence over these startup values. If the selected engine or key has not changed, update it in **Settings**. See the [web search configuration reference](/reference/env-configuration#web-search) for persistence behavior and additional options.
 
 ## Verify
 

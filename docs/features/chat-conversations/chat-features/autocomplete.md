@@ -5,11 +5,11 @@ title: "Autocomplete"
 
 # Autocomplete
 
-Open WebUI offers an **AI-powered Autocomplete** feature that suggests text completions in real-time as you type your prompt. It acts like a "Copilot" for your chat input, helping you craft prompts faster using your configured task model.
+Open WebUI offers an **AI-powered Autocomplete** feature that suggests text completions in real-time as you type your prompt. It acts like a "Copilot" for your chat input, helping you craft prompts faster using your configured system model.
 
 ## How It Works
 
-When enabled, Open WebUI monitors your input in the chat box. When you pause typing, it sends your current text to a lightweight **Task Model**. This model predicts the likely next words or sentences, which appear as "ghost text" overlaying your input.
+When enabled, Open WebUI monitors your input in the chat box. When you pause typing, it sends your current text to a lightweight **System Model**. This model predicts the likely next words or sentences, which appear as "ghost text" overlaying your input.
 
 - **Accept Suggestion**: Press `Tab` to accept the suggestion.
 - **Accept on a Touch Screen**: Swipe right across the chat input by more than 50 pixels. Only a swipe that moves farther sideways than up or down counts.
@@ -18,7 +18,7 @@ When enabled, Open WebUI monitors your input in the chat box. When you pause typ
 :::info
 **Performance Recommendation**
 
-Autocomplete functionality relies heavily on the response speed of your **Task Model**. We recommend using a small, fast, **non-reasoning** model to ensure suggestions appear instantly.
+Autocomplete functionality relies heavily on the response speed of your **System Model**. We recommend using a small, fast, **non-reasoning** model to ensure suggestions appear instantly.
 
 **Recommended Models:**
 - **Qwen 3.5** (`qwen3.5:0.8b` or `qwen3.5:2b`)
@@ -34,8 +34,8 @@ The Autocomplete feature has two layers. **Global** availability is set by an ad
 
 ### 1. Configuring Autocomplete (Global)
 
-**Admin Panel Settings:**
-Go to **Settings > Tasks** (admin section) and toggle **Autocomplete Generation** under **Input**.
+**Admin settings:**
+Go to **Settings > System Model** (admin section) and toggle **Autocomplete Generation** under **Input**.
 
 ### 2. User Configuration (Personal)
 
@@ -54,9 +54,9 @@ If the Admin has disabled Autocomplete globally, the **Prompt Autocompletion** s
 
 ### Why aren't suggestions appearing?
 1. **Check Settings**: Ensure it is enabled in **both** Admin and User settings.
-2. **Task Model**: Go to **Settings > Tasks** (admin section) and check which **Task Model** is selected. When none is set, the chat's current model generates the suggestions, so a chat with no model selected gets no suggestions.
-3. **Latency**: If your Task Model is large or running on slow hardware, predictions might arrive too late to be useful. Switch to a smaller model.
-4. **Reasoning Models**: Ensure you are **not** using a "Reasoning" model (like o1 or o3), as their internal thought process creates excessive latency that breaks real-time autocomplete. If you are stuck with one, you can turn its `reasoning_effort` down under **Task Model Parameters** in **Settings > Tasks** (admin section). That setting is shared by every background task, so read [Task Models](/features/administration/task-models#task-model-parameters) first.
+2. **System Model**: Go to **Settings > System Model** (admin section) and check which **System Model** is selected. When none is set, the chat's current model generates the suggestions, so a chat with no model selected gets no suggestions.
+3. **Latency**: If your System Model is large or running on slow hardware, predictions might arrive too late to be useful. Switch to a smaller model.
+4. **Reasoning Models**: Ensure you are **not** using a "Reasoning" model (like o1 or o3), as their internal thought process creates excessive latency that breaks real-time autocomplete. If you are stuck with one, you can turn its `reasoning_effort` down under **System Model Parameters** in **Settings > System Model** (admin section). That setting is shared by every background task, so read [System Model](/features/administration/task-models#system-model-parameters) first.
 
 ### Performance Impact
 Autocomplete sends a request to your LLM essentially every time you pause typing (debounced).

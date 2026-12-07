@@ -37,7 +37,7 @@ WEB_SEARCH_ENGINE=serper
 SERPER_API_KEY=your-api-key
 ```
 
-Restart Open WebUI after changing the environment. Previously saved admin settings can take precedence over these startup values. If the selected engine or key has not changed, update it in the Admin Panel. See the [web search configuration reference](/reference/env-configuration#web-search) for persistence behavior and additional options.
+Restart Open WebUI after changing the environment. Saved admin settings can take precedence over these startup values. If the selected engine or key has not changed, update it in **Settings > Web Search** (admin section). See the [web search configuration reference](/reference/env-configuration#web-search) for persistence behavior and additional options.
 
 ## Verify
 

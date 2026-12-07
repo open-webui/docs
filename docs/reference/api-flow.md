@@ -303,7 +303,7 @@ Assistant responses can be handled in two ways depending on your implementation 
 
 #### Option A: Stream Processing
 
-Streaming over HTTP happens only when the request has no `session_id` or no `chat_id`. With both present, as in Step 2, the completion runs as a background task. The response body is `{"status": true, "task_ids": [...], "chat_id": "..."}`, returned at once. The output goes out as Socket.IO `events` to the `user:<id>` room, which holds every socket signed in as that user. To stream over HTTP, omit `session_id`. To track a background task, poll `GET /api/tasks/chat/{chat_id}` or the chat itself (Option B). The message types on that channel are listed in [Real-time events](#real-time-events).
+Streaming over HTTP happens only when the request has no `session_id` or no `chat_id`. With both present, as in Step 2, the completion runs as a background run. The response body is `{"status": true, "run_ids": [...], "chat_id": "..."}`, returned at once. The output goes out as Socket.IO `events` to the `user:<id>` room, which holds every socket signed in as that user. To stream over HTTP, omit `session_id`. To track a background run, poll the chat itself (Option B). The message types on that channel are listed in [Real-time events](#real-time-events).
 
 #### Option B: Polling Approach
 
@@ -883,7 +883,7 @@ This cleaning process handles:
 
 **ChatCompletionsRequest - Optional Fields:**
 
-- `session_id`: Session identifier (caller-generated). Together with `chat_id` it runs the completion as a background task that returns `task_ids`; omit it to stream over HTTP.
+- `session_id`: Session identifier (caller-generated). Together with `chat_id` it runs the completion as a background run that returns `run_ids`; omit it to stream over HTTP.
 - `stream`: Enable streaming (defaults to false)
 - `background_tasks`: Control automatic tasks
 - `features`: Enable/disable features

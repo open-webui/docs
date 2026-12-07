@@ -157,35 +157,21 @@ If you are only changing chunk settings and not the embedding model, a re-index 
 
 Changing the embedding model **requires a re-index** of all knowledge base documents. Embeddings from different models exist in different vector spaces and are not compatible with each other. Without re-indexing, retrieval against old embeddings will produce poor or nonsensical results.
 
-After changing the embedding model, click the **Reindex** button in **Settings** > **Documents** (admin section) to re-embed all knowledge base documents with the new model.
+After changing the embedding model, click **Reindex** next to **Reindex Vectors** in **Settings** > **Documents** (admin section) to re-embed all stored vectors with the new model.
 
 ### What Does Re-Indexing Do?
 
-The re-index process performs the following steps for each knowledge base:
-
-1. **Deletes** the existing vector collection for the knowledge base.
-2. **Re-extracts** every file from its original upload using the current content extraction engine and its settings.
-3. **Re-chunks** every file using the current chunk size, overlap and text splitter settings.
-4. **Re-embeds** all chunks using the currently configured embedding model.
-5. **Rebuilds** the per-file collection of every file in the knowledge base as well, so attaching one of those files to a chat on its own retrieves the same content as searching the knowledge base it belongs to.
-
-This means a single re-index applies content extraction, chunking and embedding model changes simultaneously.
+**Reindex Vectors** starts one background job that rebuilds every stored vector with the current embedding model. It covers user memories, the knowledge base search index, every file in a knowledge base and every indexed file that is not in a knowledge base, such as chat uploads. A single re-index applies content extraction, chunking and embedding model changes together.
 
 :::note Re-indexing parses the file again
-Every file goes through the content extraction engine again, so allow for the extraction time on top of the embedding. Text edited in the knowledge base file viewer is replaced by the fresh extraction. Audio, image and video files keep their stored text, and so does a file whose original is missing or fails to extract.
-:::
-
-:::warning Re-indexing covers knowledge base files only
-The re-index operation only processes files that belong to **knowledge bases**. Files that were uploaded directly into a chat (without being added to a knowledge base) have their own per-file vector collections that are not touched by re-indexing.
-
-If you change the embedding model, those standalone chat file embeddings will still use the old model and retrieval quality for those files will degrade. The only way to update them is to re-upload the files.
+Files with a stored original go through the content extraction engine again, so allow for the extraction time on top of the embedding. Text edited in the knowledge base file viewer is replaced by the fresh extraction. Audio, image and video files keep their stored text, and so does a file whose original is missing or fails to extract.
 :::
 
 ### Monitoring re-index progress
 
-At info log level, the server log shows a file counter and, after the first file, an estimated time remaining. The admin action then rebuilds the knowledge search index and memory vectors before showing success.
+While the job runs, the description under **Reindex Vectors** shows the current stage and a file count, and the button turns into **Stop**. A toast reports when the job finishes, stops or fails. Only one re-index runs at a time. Search results can be incomplete until it finishes, and after **Stop** the remaining vectors stay unrebuilt until you run it again.
 
-Check the server log even if the UI reports success. The knowledge-file phase can continue after individual errors and return success. Look for the error lines and the `Failed to process ... files` summary to find files that need attention.
+Check the server log even if the toast reports success. The job continues after individual errors, and the log lines show which files need attention.
 
 ### Danger Zone Reset Buttons
 
@@ -196,7 +182,7 @@ The **Danger Zone** at the bottom of **Settings** > **Documents** (admin section
 | **Reset Upload Directory** | Every file record, every stored file (the upload directory, or the S3, GCS or Azure storage in use) and the vector storage | Knowledge bases, now without files or vectors, and memories, without their vectors |
 | **Reset Vector Storage/Knowledge** | The vector storage and every knowledge base | Uploaded files and memories, without their vectors |
 
-With the default Chroma vector database, resetting the vector storage removes every collection, including knowledge bases, single files, cached web search results and user memories. Memories keep their text, so **Reindex Knowledge and Memory Vectors** in the same section rebuilds their vectors with the current embedding model.
+With the default Chroma vector database, resetting the vector storage removes every collection, including knowledge bases, single files, cached web search results and user memories. Memories keep their text, so **Reindex Vectors** in the same section rebuilds their vectors with the current embedding model.
 
 ## Citations in RAG Feature
 

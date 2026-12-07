@@ -110,7 +110,7 @@ It is the same component as a normal chat, so you get the model picker, tool and
 
 **Voice mode** works in normal chats only. Use a normal chat for a hands-free voice conversation. Dictation still works, from the microphone button in the chat input.
 
-**Insert a response into the note.** With write access on the note, every assistant response carries an **Insert into note** button that drops that response into the note at the cursor. Only users with write access see the button. Insertion creates a note version first, so **Undo/Redo** (top right) reverts it.
+**Insert a response into the note.** With write access on the note, every assistant response carries an **Insert into note** button that drops that response into the note at the cursor. Only users with write access see the button. **Undo/Redo** (top right) reverts it.
 
 **Several conversations per note.** The title at the top left of the expanded conversation is a dropdown listing every chat attached to this note. Use it to switch between them, start a new one or delete one. A new conversation is only stored once you send its first message, so opening one and walking away leaves nothing behind. Deleting the last remaining chat leaves a new, empty conversation in its place.
 
@@ -224,12 +224,12 @@ Pages you open with read access count toward the 20 as well. A page you can edit
 
 Live editing on one page holds at most 16 MiB of edit history. Past that, your edits still save to the note, but other people with the page open stop receiving them as you type. The server log shows `is invalid or over the size limit. Rejecting update.` To start over, have everyone close the page. The history is cleared when the last person leaves, and the page reopens from the saved note.
 
-Administrators can control sharing via environment variables or the Admin Panel:
+Administrators can control sharing via environment variables or Settings:
 
 * [`USER_PERMISSIONS_NOTES_ALLOW_SHARING`](/reference/env-configuration#user_permissions_notes_allow_sharing) shows the **Access** button and menu entry, and the access list in the **Access Control** panel (default `False`)
 * [`USER_PERMISSIONS_NOTES_ALLOW_PUBLIC_SHARING`](/reference/env-configuration#user_permissions_notes_allow_public_sharing) for public links (default `False`)
 
-These can also be configured in **Admin Panel > Users > Groups**, as **Notes Sharing** and **Notes Public Sharing**. Both start off, and the public toggle is only shown once **Notes Sharing** is on. Admins can share notes publicly regardless. See [Permissions](/features/authentication-access/rbac/permissions#2-sharing-permissions).
+These can also be configured in **Settings > Groups**, as **Notes Sharing** and **Notes Public Sharing**. Both start off, and the public toggle is only shown once **Notes Sharing** is on. Admins can share notes publicly regardless. See [Permissions](/features/authentication-access/rbac/permissions#2-sharing-permissions).
 
 ### Attachments
 
@@ -316,4 +316,4 @@ For example, to change `red blue` to `green navy`, send these two operations in 
 
 Ask for partial edits explicitly (add a section, change these lines) so the model reaches for these operations.
 
-Notes keep no server-side history. **Undo/Redo** only walks the versions the editor recorded, which happens when you insert a chat response into the note or step through versions, so a tool edit on a note without such versions cannot be undone there. The previous text is still in the chat. The model reads the note with `view_note` before editing, and that tool result stays in the chat message. Expand the tool call in that message to copy the old content back. If the model edits a page you have open, or someone deletes it, a banner also offers your previous text as a download.
+**Undo/Redo** covers your own edits and insertions in the editor. The previous text is still in the chat. The model reads the note with `view_note` before editing, and that tool result stays in the chat message. Expand the tool call in that message to copy the old content back. If the model edits a page you have open, or someone deletes it, a banner also offers your previous text as a download.

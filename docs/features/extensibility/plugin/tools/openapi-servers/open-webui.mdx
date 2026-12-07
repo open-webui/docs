@@ -50,11 +50,11 @@ Next, connect your running tool server to Open WebUI. There are two ways to regi
 Admins add shared tool servers that are available to all or selected users across the deployment:
 
 1. Open **Settings > Integrations** (admin section) and go to the **Tools** section.
-2. Click the plus button to add a new tool server.
+2. Click the plus button next to **Connectors** and choose **OpenAPI**.
 3. Enter the URL where your OpenAPI tool server is running (for example `http://localhost:8000`).
 4. Click **Save**.
 
-![Settings > Integrations with an external tool server added](/images/openapi-servers/open-webui/settings.png)
+![Settings > Integrations with a connector added](/images/openapi-servers/open-webui/settings.png)
 
 Requests to these servers are sent by the Open WebUI backend, so the backend must be able to reach the URL. `localhost` means the backend server. If the backend runs in Docker, `localhost` inside the container does not reach your host machine, so use `host.docker.internal` or the machine's actual IP instead. If the tool server runs in another container on the same Docker network, use its service name and the port it listens on inside its container, for example `http://time-server:8000`. See Docker's [Networking in Compose](https://docs.docker.com/compose/how-tos/networking/). Only expose endpoints that are safe to be used by multiple users.
 
@@ -78,7 +78,7 @@ This means:
 - When connecting a tool in Open WebUI, you must enter the full route to that specific tool. Do NOT enter just the root URL (http://localhost:8000).
 - Add each tool individually under **Settings > Integrations** (admin section) using their respective subpath URLs.
 
-![Two external tool servers listed under Settings > Integrations](/images/openapi-servers/open-webui/mcpo-config-tools.png)
+![Two connectors listed under Settings > Integrations](/images/openapi-servers/open-webui/mcpo-config-tools.png)
 
 Good:
 

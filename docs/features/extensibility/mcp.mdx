@@ -16,18 +16,19 @@ You **MUST** set the `WEBUI_SECRET_KEY` environment variable in your Docker setu
 ## Quick start
 
 1. Open **Settings > Integrations** (admin section).
-2. Under **External Tool Servers**, click **+ Add Connection**. The Integrations page holds several sections, so make sure it is that one.
-3. Set **Type** to **MCP (Streamable HTTP)**.
-4. Enter your **Server URL** and **Auth** details (OAuth 2.1, if required).
-5. **Save**. If prompted, restart Open WebUI.
+2. Under **Connectors**, click the **+** button and choose **MCP**. The Integrations page holds several sections, so make sure it is that one.
+3. Enter your **Server URL** and **Auth** details (OAuth 2.1, if required). **Type** is already **MCP (Streamable HTTP)**.
+4. **Save**. If prompted, restart Open WebUI.
 
 ![Settings > Integrations with an external tool server under Tools and a machine under Machines](/images/admin/admin-integrations.png)
 
 You can now call tools exposed by your MCP server from Open WebUI.
 
+To connect a well-known MCP server without looking up its URL, click **+** and choose **Search connectors**. It lists MCP servers from the Open WebUI connector catalog. Picking one opens **Add Connection** with its details filled in, and Open WebUI checks which sign-in method the server uses. **Search connectors** is hidden in [offline mode](/reference/env-configuration#offline_mode).
+
 Open WebUI connects to servers on the stateless `2026-07-28` protocol revision and on older revisions. It follows a redirect only when it stays on the same origin.
 
-The **External Tool Servers** section is greyed out when [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) is set to `False`.
+The **Connectors** section is greyed out when [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) is set to `False`.
 
 :::warning Common Mistake: Wrong Connection Type
 If you are adding an MCP server, make sure **Type** is set to **MCP (Streamable HTTP)**. The **OpenAPI** type is for OpenAPI servers only.
@@ -78,7 +79,7 @@ Browser-based, multi-user deployments increase the surface area (CORS/CSRF, per-
 *   **Bearer**: Use this **only** if your MCP server requires a specific API token. You **must** populate the "Key" field.
 *   **Session**: Sends the user's own Open WebUI session token as a bearer token. For servers that authenticate against Open WebUI itself.
 *   **OAuth**: Sends the access token from the user's Open WebUI SSO sign-in as a bearer token. Works only when users sign in to Open WebUI through that same OAuth provider and their token carries the scopes the MCP server needs.
-*   **OAuth 2.1**: Uses Dynamic Client Registration (DCR). Best when your MCP server supports registering OAuth clients automatically.
+*   **OAuth 2.1**: Uses Dynamic Client Registration (DCR). Best when your MCP server supports registering OAuth clients automatically. When a server refuses the registration, the connection switches to **OAuth 2.1 (Static)** and asks for your own client ID and secret.
 *   **OAuth 2.1 (Static)**: Uses a pre-created client ID/client secret. Best when your provider does not support DCR, or when your security team requires manually managed credentials.
 
 With **None**, **Bearer**, **Session** or **OAuth**, **Verify Connection** connects with that auth and lists the server's tools. Some servers list their tools to anyone and ask for credentials only when a tool runs. On those servers the check passes even with a wrong credential, so call a read-only tool in a chat to confirm it works.
@@ -139,14 +140,14 @@ The OAuth client at your identity provider must allow this redirect URI:
 <WebUI URL>/oauth/clients/mcp:<Connection ID>/callback
 ```
 
-For an instance at `https://ai.example.com` and a connection whose **Connection ID** is `notion`, that is `https://ai.example.com/oauth/clients/mcp:notion/callback`. `<WebUI URL>` is the **WebUI URL** field in **Admin Panel > Settings > General** ([`WEBUI_URL`](/reference/env-configuration#webui_url)). Set it to the public address users reach Open WebUI at before you click **Register Client**. When it is empty, Open WebUI uses the address of the request that registered the client.
+For an instance at `https://ai.example.com` and a connection whose **Connection ID** is `notion`, that is `https://ai.example.com/oauth/clients/mcp:notion/callback`. `<WebUI URL>` is the **WebUI URL** field in **Settings > General** ([`WEBUI_URL`](/reference/env-configuration#webui_url)). Set it to the public address users reach Open WebUI at before you click **Register Client**. When it is empty, Open WebUI uses the address of the request that registered the client.
 
 **Register Client** builds the redirect URI from the **WebUI URL** and **Connection ID** it sees at that moment, and the saved connection keeps it. After you change **WebUI URL** or the **Connection ID**, click **Register Client** again, click **Save**, and update the redirect URI at your identity provider. **OAuth 2.1** sends the same redirect URI during dynamic client registration, so you do not enter it anywhere.
 :::
 
 1. Open **Settings > Integrations** (admin section).
-2. Under **External Tool Servers**, click **+ Add Connection**. The Integrations page holds several sections, so make sure it is that one.
-3. Set **Type** to **MCP (Streamable HTTP)**.
+2. Under **Connectors**, click the **+** button and choose **MCP**. The Integrations page holds several sections, so make sure it is that one.
+3. Check that **Type** is **MCP (Streamable HTTP)**.
 4. Enter your MCP server **URL**.
 5. In **Auth**, select **OAuth 2.1 (Static)**.
 6. Enter **Client ID** and **Client Secret**.
@@ -297,10 +298,10 @@ To send fewer tools:
 - **List only the tools you need** in each server's [Function Name Filter List](#function-name-filter-list).
 - **Enable fewer MCP servers** in the chat, or turn off the [Builtin Tools categories](/features/extensibility/plugin/tools#granular-builtin-tool-categories-per-model) the model does not need.
 
-### Infinite loading screen after adding External Tool
+### Infinite loading screen after adding a Connector
 
 **Symptom**: 
-After adding an External Tool connection, the frontend gets stuck on a loading spinner. The browser console shows an error like `Cannot convert undefined or null to object at Object.entries`.
+After adding a connector, the frontend gets stuck on a loading spinner. The browser console shows an error like `Cannot convert undefined or null to object at Object.entries`.
 
 **Cause**: 
 You likely configured an **MCP server** using the **OpenAPI** connection type, or entered MCP-style JSON (containing `mcpServers`) into an OpenAPI connection.

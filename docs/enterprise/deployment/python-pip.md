@@ -50,7 +50,7 @@ python3.12 -m venv /opt/open-webui/venv
 /opt/open-webui/venv/bin/pip install "open-webui[postgres]"
 ```
 
-The `all` extra also adds the optional vector store clients, Playwright and Unstructured. Install it only if you use one of them.
+The `all` extra also adds the optional vector store clients and Playwright. Install it only if you use one of them.
 
 Create a systemd unit to manage the process:
 

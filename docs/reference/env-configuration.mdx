@@ -31,7 +31,7 @@ To disable this behavior and force Open WebUI to always use your environment var
 
 **CRITICAL WARNING:** When `ENABLE_PERSISTENT_CONFIG` is `False`, you may still be able to edit settings in the Admin UI. However, these changes are **NOT saved**.
 
-The OAuth settings are the exception. They are shown read-only in the Admin Panel whenever [`ENABLE_OAUTH_PERSISTENT_CONFIG`](#enable_oauth_persistent_config) is `False`, which is its default, so there is nothing to edit and nothing to lose.
+The OAuth settings are the exception. They are shown read-only in Settings whenever [`ENABLE_OAUTH_PERSISTENT_CONFIG`](#enable_oauth_persistent_config) is `False`, which is its default, so there is nothing to edit and nothing to lose.
 
 :::
 
@@ -43,7 +43,7 @@ If you change an environment variable (like `ENABLE_SIGNUP=True`) but don't see 
 Set `ENABLE_PERSISTENT_CONFIG=False` in your environment. This forces Open WebUI to read your variables directly. Note that UI-based settings changes will not persist across restarts in this mode.
 
 #### Option 2: Update via Admin UI (Recommended)
-The simplest and safest way to change `ConfigVar` settings is directly through the **Admin Panel** within Open WebUI. Even if an environment variable is set, changes made in the UI will take precedence and be saved to the database.
+The simplest and safest way to change `ConfigVar` settings is directly in **Settings** within Open WebUI. Even if an environment variable is set, changes made in the UI will take precedence and be saved to the database.
 
 #### Option 3: Manual Database Update (Last Resort / Lock-out Recovery)
 If you are locked out or cannot access the UI, you can manually update the SQLite database via Docker. The image has no `sqlite3` command, so this uses the SQLite shell built into Python:
@@ -101,7 +101,7 @@ This variable has to be set before you start using OAuth/SSO for authentication.
 Since this is a persistent config environment variable, you can only change it through one of the following options:
 
  - Temporarily disabling persistent config using `ENABLE_PERSISTENT_CONFIG`
- - Changing `WEBUI_URL` in the admin panel > settings and changing "WebUI URL".
+ - Changing `WEBUI_URL` in **Settings > General** and changing "WebUI URL".
 
 Failure to set WEBUI_URL before using OAuth/SSO will result in failure to log in.
 
@@ -145,7 +145,7 @@ This variable is designed for automated/containerized deployments where manual a
 - No users exist in the database (fresh installation)
 - Both `WEBUI_ADMIN_EMAIL` and `WEBUI_ADMIN_PASSWORD` are configured
 
-After the admin account is created, sign-up is automatically disabled for security. You can re-enable it later via the Admin Panel if needed.
+After the admin account is created, sign-up is automatically disabled for security. You can re-enable it later in Settings if needed.
 
 :::
 
@@ -342,7 +342,8 @@ is also being used and set to `True`. **Never disable this if OAUTH/SSO is not b
 | `model_editor.tools.image_generation` | Image Generation | **Image Generation** under **Builtin Tools** in the model editor |
 | `model_editor.tools.video_generation` | Video Generation | **Video Generation** under **Builtin Tools** in the model editor |
 | `model_editor.tools.code_interpreter` | Code Interpreter | **Code Interpreter** under **Builtin Tools** in the model editor |
-| `model_editor.tools.tasks` | Task Management | **Task Management** under **Builtin Tools** in the model editor |
+| `model_editor.tools.todos` | To-dos | **To-dos** under **Builtin Tools** in the model editor |
+| `model_editor.tools.tasks` | Tasks | **Tasks** under **Builtin Tools** in the model editor |
 | `model_editor.tools.automations` | Automations | **Automations** under **Builtin Tools** in the model editor |
 | `model_editor.tools.calendar` | Calendar | **Calendar** under **Builtin Tools** in the model editor |
 | `model_editor.tools.subagents` | Sub-agents | **Sub-agents** under **Builtin Tools** in the model editor |
@@ -440,11 +441,39 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 - Description: Enables or disables the Calendar feature. When enabled, users can create calendars, manage events, and share calendars with other users or groups via access grants. Active automations show on a "Scheduled Tasks" calendar. Requires the `features.calendar` user permission.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
+#### `ENABLE_CALENDAR_CALDAV`
+
+- Type: `bool`
+- Default: `True`
+- Description: Allows users to connect calendars from a CalDAV server such as iCloud, Fastmail or Nextcloud. Changes sync both ways. Needs [`ENABLE_CALENDAR`](#enable_calendar) on as well. The server stores the CalDAV password encrypted with a key derived from [`WEBUI_SECRET_KEY`](#webui_secret_key), so changing that key means users enter the password again. Can also be set in **Settings > Features** (admin section) (**CalDAV Calendars**), which appears once Calendar is enabled.
+- Persistence: This environment variable is a `ConfigVar` variable.
+
+#### `ENABLE_CALENDAR_SUBSCRIPTIONS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Allows users to subscribe to a calendar from an iCal link. The server fetches the link in the background and the subscribed calendar is read-only. Needs [`ENABLE_CALENDAR`](#enable_calendar) on as well. Can also be set in **Settings > Features** (admin section) (**Calendar Subscriptions**), which appears once Calendar is enabled.
+- Persistence: This environment variable is a `ConfigVar` variable.
+
+#### `ENABLE_CALENDAR_PUBLISHING`
+
+- Type: `bool`
+- Default: `True`
+- Description: Allows users to publish a calendar as an iCal link. Anyone who has the link can read the calendar's events without signing in. A published link stops working while this or [`ENABLE_CALENDAR`](#enable_calendar) is off, or when the owner lacks the Calendar permission. Needs [`ENABLE_CALENDAR`](#enable_calendar) on as well. Can also be set in **Settings > Features** (admin section) (**Calendar Publishing**), which appears once Calendar is enabled.
+- Persistence: This environment variable is a `ConfigVar` variable.
+
 #### `ENABLE_CHANNELS`
 
 - Type: `bool`
 - Default: `False`
 - Description: Enables or disables channel support. While it is off, the **Compress Images in Channels** setting in **Settings > Preferences** is hidden.
+- Persistence: This environment variable is a `ConfigVar` variable.
+
+#### `ENABLE_TEAMS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables Teams, shared spaces where people work together and share items with each other. Adds the **Teams** section to the sidebar and a **Teams** tab to **Settings** (admin section). Non-admins also need the [`USER_PERMISSIONS_FEATURES_TEAMS`](#user_permissions_features_teams) permission to create teams. While it is off, the teams API answers every request with an error. Can also be set in **Settings > Features** (admin section) (**Teams**).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_ENCRYPTED_CHANNELS`
@@ -481,6 +510,13 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 - Type: `bool`
 - Default: `True`
 - Description: Enables or disables the folders feature, allowing users to organize their chats into folders in the sidebar.
+- Persistence: This environment variable is a `ConfigVar` variable.
+
+#### `ENABLE_TASKS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Enables or disables folder tasks, numbered work items with a status, priority, assignee and due date that live in a folder. Needs [`ENABLE_FOLDERS`](#enable_folders) on as well. Can also be set in **Settings > Features** (admin section) (**Tasks**).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `FOLDER_MAX_FILE_COUNT`
@@ -521,9 +557,24 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 #### `TOOL_OUTPUT_MAX_CHARS`
 
 - Type: `int`
-- Default: empty, which means no limit
-- Description: The most characters of a tool result that reach the model, see [Tools](/features/extensibility/plugin/tools). Must be a positive integer, or Open WebUI stops at startup.
-- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `tools.output_max_chars`. It can be configured in **Settings > Features > Tool Output Limit** (admin section). Leave the field empty for no limit.
+- Default: `100000`
+- Description: The most characters of a tool result that reach the model, see [Tools](/features/extensibility/plugin/tools). `0` means no limit. A negative value makes Open WebUI stop at startup.
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `tools.output_max_chars`. It can be configured in **Settings > Features > Tool Output Limit** (admin section). Leave the field empty for no limit. The field accepts only positive numbers.
+
+#### `ENABLE_TOOL_SANDBOX`
+
+- Type: `bool`
+- Default: `False`
+- Description: Runs workspace tools in a sandbox, outside the server process. A sandboxed tool can import only part of the standard library, such as `json`, `re`, `math` and `datetime`, and a tool that needs other packages stops working. A tool that lists requirements in its frontmatter is rejected. See [Tools](/features/extensibility/plugin/tools).
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `tools.sandbox.enable`. It can be configured in **Settings > Features > Tool Sandbox** (admin section).
+
+#### `TOOL_SANDBOX_ENGINE`
+
+- Type: `str`
+- Options: `monty` (default)
+- Default: `monty`
+- Description: The engine that runs sandboxed tools. Monty is the only engine. Any other value makes Open WebUI stop at startup, so tools never silently run outside the sandbox. Takes effect only with [`ENABLE_TOOL_SANDBOX`](#enable_tool_sandbox) on.
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `tools.sandbox.engine`. It can be configured in **Settings > Features > Sandbox Engine** (admin section).
 
 #### `VISUALIZATION_PROMPT_TEMPLATE`
 
@@ -608,7 +659,7 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 
 :::warning `SUBAGENTS_MAX_CONCURRENT` needs a restart to change
 
-Changing it in the Admin Panel or the environment has **no effect until Open WebUI restarts**. `SUBAGENTS_MAX_ASYNC` is not affected and applies immediately.
+Changing it in Settings or the environment has **no effect until Open WebUI restarts**. `SUBAGENTS_MAX_ASYNC` is not affected and applies immediately.
 
 :::
 
@@ -640,6 +691,14 @@ Changing it in the Admin Panel or the environment has **no effect until Open Web
 - Description: System prompt given to sub-agents. It is appended to the parent model's system prompt, so the sub-agent keeps the parent's instructions and adds these. Leave empty to use the built-in default.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
+#### `SUBAGENTS_MODEL_IDS`
+
+- Type: `str` (comma-separated list of model IDs)
+- Default: Empty string (sub-agents run on the current model)
+- Example: `gpt-4o,llama3.1:8b`
+- Description: The default models sub-agents can run on. A model that sets its own list in the model editor uses that list instead. Users must have access to the listed models. Can also be set in **Settings > Sub-agents** (admin section) (**Models**).
+- Persistence: This environment variable is a `ConfigVar` variable.
+
 #### `SCHEDULER_POLL_INTERVAL`
 
 - Type: `int` (seconds)
@@ -656,7 +715,7 @@ Changing it in the Admin Panel or the environment has **no effect until Open Web
 
 - Type: `int` (minutes)
 - Default: `10`
-- Description: Default lookahead window in minutes for calendar event alerts. Events starting within this window from the current time will trigger toast and webhook notifications. Individual events can override this via the **Reminder** setting in the event editor (`meta.alert_minutes`).
+- Description: How many minutes before an event its alert fires when the event has no **Reminder** of its own. Events with a **Reminder** in the event editor use that instead. Subscribed iCal calendars also refresh every this many minutes, unless the feed sets its own interval.
 
 #### `ENABLE_NOTES`
 
@@ -701,7 +760,7 @@ Changing it in the Admin Panel or the environment has **no effect until Open Web
 
 :::note Admin posture toggles vs. security boundaries
 
-The `ENABLE_ADMIN_*` and `BYPASS_ADMIN_ACCESS_CONTROL` toggles in this section control what the admin sees and does **through Open WebUI's admin product surfaces** (admin panel pages, the chat model selector, workspace lists, the export action). They do **not** establish a security boundary against the admin themselves.
+The `ENABLE_ADMIN_*` and `BYPASS_ADMIN_ACCESS_CONTROL` toggles in this section control what the admin sees and does **through Open WebUI's admin product surfaces** (admin Settings pages, the chat model selector, workspace lists, the export action). They do **not** establish a security boundary against the admin themselves.
 
 Open WebUI is single-tenant by architecture and the `admin` role is root-equivalent on the deployment by deliberate design. Admins inherently retain unconstrained access to all data via direct database access, environment-variable inspection, server access, admin-only **Functions** (which execute arbitrary Python at module-import inside the application process), and **Tools** with the `workspace.tools` permission (which the admin can grant to themselves and which run `exec()` on the server).
 
@@ -724,13 +783,13 @@ Read anything in this cluster as a rule for *what the admin sees and does in the
 
 - Type: `bool`
 - Default: `True`
-- Description: Controls whether the admin-panel **export** action is available (data, chats and database export). When disabled, the export endpoints reject requests. Database exports work only for SQLite databases. The database download copies the live `webui.db` file without its `-wal` file, so use the [backups guide](/tutorials/maintenance/backups) for a complete backup. Admins can still dump the database directly through deployment access. This toggle controls the in-product export surface. See the admin-posture-toggles note above. Requires a restart to take effect.
+- Description: Controls whether the **export** action in **Settings** is available (data, chats and database export). When disabled, the export endpoints reject requests. Database exports work only for SQLite databases. The database download copies the live `webui.db` file without its `-wal` file, so use the [backups guide](/tutorials/maintenance/backups) for a complete backup. Admins can still dump the database directly through deployment access. This toggle controls the in-product export surface. See the admin-posture-toggles note above. Requires a restart to take effect.
 
 #### `ENABLE_ADMIN_CHAT_ACCESS`
 
 - Type: `bool`
 - Default: `True`
-- Description: Controls whether admins can open other users' chats inside Open WebUI. It hides chats in the product only. See [Chat Data Privacy](/security/chat-data-privacy-and-encryption#admin-users). When enabled, an admin can read any user's chat, which opens read-only. Through the API the admin can also edit or delete its messages, delete the chat, change its share settings and clone it. Replying, regenerating, stopping replies and approving tool calls stay with the owner and anyone the chat is shared with through [Allow replies](/features/chat-conversations/chat-features/chatshare#allowing-replies). When disabled, the admin panel hides other users' chats, the **Sessions** view and the **Chats** tab of a model in [Analytics](/features/administration/analytics) are hidden and their endpoints return `403`, and the chat endpoints give an admin only what a share gives them. The admin-only `GET /api/tasks` and `POST /api/tasks/stop/{task_id}` endpoints still list and stop any running task, whatever this setting says. If you disable this, consider also disabling `ENABLE_ADMIN_EXPORT` (especially on SQLite), since exports include user chats.
+- Description: Controls whether admins can open other users' chats inside Open WebUI. It hides chats in the product only. See [Chat Data Privacy](/security/chat-data-privacy-and-encryption#admin-users). When enabled, an admin can read any user's chat, which opens read-only. Through the API the admin can also edit or delete its messages, delete the chat, change its share settings and clone it. Replying, regenerating, stopping replies and approving tool calls stay with the owner and anyone the chat is shared with through [Allow replies](/features/chat-conversations/chat-features/chatshare#allowing-replies). When disabled, the admin settings hide other users' chats, the **Sessions** view and the **Chats** tab of a model in [Analytics](/features/administration/analytics) are hidden and their endpoints return `403`, and the chat endpoints give an admin only what a share gives them. The admin-only run endpoints still list and cancel any running reply, whatever this setting says. If you disable this, consider also disabling `ENABLE_ADMIN_EXPORT` (especially on SQLite), since exports include user chats.
 
   **Internal chats** are the ones Open WebUI creates on a user's behalf: [sub-agent](/features/chat-conversations/chat-features/subagents) chats, [timer](/features/chat-conversations/chat-features/timers) chats and note-attached chats. They follow this setting like every other chat. They are **left out of the chat listing surfaces**, meaning chat lists, search, counts, exports and the admin chat list. Apart from the **Sessions** view in Analytics, which lists them with every other chat, an admin reaches one only by id.
 
@@ -740,7 +799,7 @@ Read anything in this cluster as a rule for *what the admin sees and does in the
 
 - Type: `bool`
 - Default: `True`
-- Description: Controls whether the admin-panel **Analytics** tab is visible and the analytics API router is mounted. When set to `False`, the tab is hidden and the corresponding endpoints are not registered. Collection continues while it is off, and admins can still query that data in the database. This toggle controls only the in-product tab. Requires a restart to take effect.
+- Description: Controls whether the **Analytics** tab in **Settings** is visible and the analytics API router is mounted. When set to `False`, the tab is hidden and the corresponding endpoints are not registered. Collection continues while it is off, and admins can still query that data in the database. This toggle controls only the in-product tab. Requires a restart to take effect.
 
 #### `TZ`
 
@@ -1180,7 +1239,7 @@ If a reverse proxy, load balancer, ingress, or CDN (Nginx, Caddy, Traefik, Cloud
 [{"title": ["Title part 1", "Title part 2"], "content": "prompt"}]
 ```
 
-  Per-language versions of these suggestions are set in the admin panel, under **Settings > Models > Model Defaults** (admin section). See [Translations](/features/workspace/models#translations).
+  Per-language versions of these suggestions are set in Settings, under **Settings > Models > Model Defaults** (admin section). See [Translations](/features/workspace/models#translations).
 
 - Persistence: This environment variable is a `ConfigVar` variable.
 
@@ -1232,7 +1291,7 @@ Unset, a provider that stops sending data mid-stream holds the connection until 
 
 :::warning Database Persistence
 
-Connection URLs configured via the Admin Settings UI are **persisted in the database** and take precedence over environment variables. If you save an unreachable URL and the UI becomes unresponsive, you may need to use one of these recovery options:
+Connection URLs configured via the Settings UI are **persisted in the database** and take precedence over environment variables. If you save an unreachable URL and the UI becomes unresponsive, you may need to use one of these recovery options:
 
 - `RESET_CONFIG_ON_START=true`: Clears saved database settings on startup. See [reset order](#reset_config_on_start) if your data directory has a legacy `config.json`
 - `ENABLE_PERSISTENT_CONFIG=false`: Always use environment variables (UI changes won't persist)
@@ -1592,26 +1651,26 @@ Do not use provider management/master keys unless your deployment explicitly req
 
 ### Tasks
 
-#### `TASK_MODEL`
+#### `SYSTEM_MODEL`
 
 - Type: `str`
 - Description: The default model to use for tasks such as title and web search query generation
 when using Ollama models.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
-#### `TASK_MODEL_EXTERNAL`
+#### `SYSTEM_MODEL_EXTERNAL`
 
 - Type: `str`
 - Description: The default model to use for tasks such as title and web search query generation
 when using OpenAI-compatible endpoints.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
-#### `TASK_MODEL_PARAMS`
+#### `SYSTEM_MODEL_PARAMS`
 
 - Type: `dict` (JSON object)
 - Default: `{}`
-- Description: The generation parameters sent with background task requests, taking the same keys as a model's advanced parameters. Left empty, title generation stops at the task model's `max_tokens` (1000 if it has none) and the other tasks send no parameters. Setting anything here drops the title limit, so include `max_tokens` yourself if you still want one. Context compaction summaries have no output limit unless `max_tokens` is set here. Can also be set in **Settings > Tasks** (admin section), under **Model**. See [Task Models](/features/administration/task-models).
-- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `task.model.params`.
+- Description: The generation parameters sent with background task requests, taking the same keys as a model's advanced parameters. Left empty, title generation stops at the system model's `max_tokens` (1000 if it has none) and the other tasks send no parameters. Setting anything here drops the title limit, so include `max_tokens` yourself if you still want one. Context compaction summaries have no output limit unless `max_tokens` is set here. Can also be set in **Settings > System Model** (admin section), under **Model**. See [System Models](/features/administration/task-models).
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `system_model.params`.
 
 :::info
 
@@ -1904,7 +1963,7 @@ With the built-in template, the chat history it receives is the first user messa
 #### `TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`
 
 - Type: `str`
-- Description: System prompt for the tool-selection request that [Legacy Mode](/features/extensibility/plugin/tools#how-legacy-mode-picks-tools) sends to the task model before each reply. Not used in Native Mode. `{{TOOLS}}` is replaced with the JSON list of the chat's tool definitions, and no other placeholder is filled. The reply must contain a JSON object with a `tool_calls` array of `{"name": ..., "parameters": {...}}` entries. Can also be set in **Settings > Tasks** (admin section) (**Tools Function Calling Prompt**, under **Prompts**).
+- Description: System prompt for the tool-selection request that [Legacy Mode](/features/extensibility/plugin/tools#how-legacy-mode-picks-tools) sends to the system model before each reply. Not used in Native Mode. `{{TOOLS}}` is replaced with the JSON list of the chat's tool definitions, and no other placeholder is filled. The reply must contain a JSON object with a `tool_calls` array of `{"name": ..., "parameters": {...}}` entries. Can also be set in **Settings > System Model** (admin section) (**Tools Function Calling Prompt**, under **Prompts**).
 - Default: Empty string, which falls back to the built-in template shown below.
 
 `DEFAULT_TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`:
@@ -2366,7 +2425,7 @@ JSON format: { "tags": ["tag1", "tag2", "tag3"] }
 
 For API Key creation (and the API keys themselves) to work:
 1. Enable API keys globally using this setting (`ENABLE_API_KEYS`)
-2. For non-admin users, grant the "API Keys" permission via Default Permissions or User Groups
+2. For non-admin users, grant the "API Keys" permission via the **Everyone** row in **Settings > Groups** or a user group
 
 **Note:** Administrators can generate API keys whenever `ENABLE_API_KEYS` is enabled, even without `features.api_keys`.
 
@@ -2488,7 +2547,7 @@ For maximum performance, enable both: `ENABLE_BASE_MODELS_CACHE=True` with `MODE
 - Description: Sets how long a sign-in token stays valid, as a number followed by a unit: `ms`, `s`, `m`, `h`, `d` or `w`, for example `4w` or `12h`. Use `-1` for no expiration. A number without a unit, such as `30`, is not valid, and **Settings > Authentication** (admin section) does not save it.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
-To check or change the active lifetime, open **Settings > Authentication** in the admin panel and look for **JWT Expiration**. With persistent configuration enabled, a stored value takes precedence over the environment value. Saving a new lifetime applies to newly issued sign-in tokens. Existing tokens keep their original expiration, so sign out and back in to test the new lifetime.
+To check or change the active lifetime, open **Settings > Authentication** and look for **JWT Expiration**. With persistent configuration enabled, a stored value takes precedence over the environment value. Saving a new lifetime applies to newly issued sign-in tokens. Existing tokens keep their original expiration, so sign out and back in to test the new lifetime.
 
 :::warning
 
@@ -2953,7 +3012,7 @@ Encryption derives its key from [`WEBUI_SECRET_KEY`](#webui_secret_key). A key o
 
 - Type: `bool`
 - Default: `True`
-- Description: When enabled, the application makes automatic update checks and notifies you about version updates. Only release builds check, meaning the official images built from `main` or a release tag and the pip package. A Docker image gets its channel from the `BUILD_CHANNEL` build argument (`main`, `dev` or `unknown`, default `unknown`), so build your own release images with `--build-arg BUILD_CHANNEL=main` to keep update checks. If the check cannot reach GitHub within one second, **Settings > General** (admin section) and **Settings > About** show **Could not check for updates** and the server logs `Version update check failed` as a warning.
+- Description: When enabled, the application makes automatic update checks and notifies you about version updates. Only release builds check, meaning the official images built from `main` or a release tag and the pip package. A Docker image gets its channel from the `BUILD_CHANNEL` build argument (`main`, `dev` or `unknown`, default `unknown`), so build your own release images with `--build-arg BUILD_CHANNEL=main` to keep update checks. If the check cannot reach `update.openwebui.com` within one second, **Settings > General** (admin section) and **Settings > About** show **Could not check for updates** and the server logs `Version update check failed` as a warning.
 
 :::info
 
@@ -3376,7 +3435,7 @@ Open WebUI checks a file's content hash against the collection before storing it
 
 :::tip Turn it on for new Milvus deployments
 
-Set this to `true` before the first start of a new Milvus deployment. Standard mode creates a collection per file, knowledge base, user's memories and web search, so a busy instance slows down and hits Milvus's collection limit (65,536 by default). Switching later needs a reindex, and files outside knowledge bases lose their vectors.
+Set this to `true` before the first start of a new Milvus deployment. Standard mode creates a collection per file, knowledge base, user's memories and web search, so a busy instance slows down and hits Milvus's collection limit (65,536 by default). Switching later needs a reindex.
 
 :::
 
@@ -3398,18 +3457,16 @@ Set this to `true` before the first start of a new Milvus deployment. Standard m
 - Existing collections (pattern: `open_webui_{collection_name}`) remain in Milvus but **become inaccessible** to Open WebUI
 - New data is written to the 5 shared multitenancy collections
 - Application treats knowledge bases as empty until reindexed
-- Memories and files that are not in a knowledge base appear missing until you reindex; files outside knowledge bases stay missing after it
+- Memories, knowledge bases and files appear missing until you reindex
 
 **Clean migration path from normal Milvus to multitenancy milvus:**
 - Before enabling multitenancy, export any critical knowledge content from the UI if possible
 - Set `ENABLE_MILVUS_MULTITENANCY_MODE=true` and restart Open WebUI
-- Navigate to `Settings > Documents` (admin section) and click **Reindex** next to **Reindex Knowledge and Memory Vectors**
+- Navigate to `Settings > Documents` (admin section) and click **Reindex** next to **Reindex Vectors**
 
-**This rebuilds knowledge base vectors and user memory vectors into the new multitenancy collections, together with the per-file vectors of every file inside those knowledge bases**
-**This operation migrates knowledge bases, the per-file vectors of the files in them, and user memories. Web search history and files outside a knowledge base need to be added again.**
+**This rebuilds the vectors of memories, knowledge bases, knowledge files and indexed files outside knowledge bases, such as chat uploads, into the new multitenancy collections.**
 
 **Verify knowledge bases and memories are accessible and functional**
-- Re-upload files that live outside any knowledge base if file-based retrieval for them is critical (file metadata remains but their vectors are not migrated)
 
 **Cleaning up legacy collections:**
 After successful migration (from milvus to multitenancy milvus), legacy collections still consume resources. Remove them manually:
@@ -3425,7 +3482,6 @@ The **Reset Vector Storage/Knowledge** action in **Settings > Documents** (admin
 **Critical Considerations**
 
 **Before enabling multitenancy on an existing installation:**
-- Data loss risk: the vectors of files that are not in a knowledge base are NOT migrated. Reindexing migrates knowledge bases along with the per-file vectors of the files they contain, and user memories.
 - Collection naming dependency: Multitenancy relies on Open WebUI's internal collection naming conventions (user-memory-, file-, web-search-, hash patterns). **If Open WebUI changes these conventions in future updates, multitenancy routing may break, causing data corruption or incorrect data retrieval across isolated resources.**
 - No automatic rollback: Disabling multitenancy after data is written will not restore access to the shared collections. Data would need manual extraction and re-import.
 
@@ -3433,7 +3489,6 @@ For fresh installations, no migration concerns exist
 
 **For existing installations with valuable data:**
 - Do not migrate to multitenancy mode if you do not want to handle migration and risk data loss
-- Understand that files outside knowledge bases require re-upload
 - Test migration on a backup/staging environment first
 - Consider if RAM savings justify the migration effort for your use case
 
@@ -3837,21 +3892,21 @@ If set to `True`, and `QDRANT_URI` points to a self-hosted server with TLS enabl
 
 :::info
 
-This will disconnect all Qdrant collections created in the previous pattern, which is non-multitenancy. Go to `Admin Settings` > `Documents` > `Reindex Knowledge and Memory Vectors` to migrate existing knowledge bases and memories.
+This will disconnect all Qdrant collections created in the previous pattern, which is non-multitenancy. Go to `Settings` > `Documents` > `Reindex Vectors` to migrate your existing vectors.
 
 The Qdrant collections created in the previous pattern will still consume resources.
 
 To migrate knowledge to multitenancy:
 - Remove all collections with the `open-webui_knowledge` prefix (or `open-webui` prefix to remove all collections related to Open WebUI) using the native Qdrant client
-- Go to `Admin Settings` > `Documents` > `Reindex Knowledge and Memory Vectors` to migrate existing knowledge bases and memories
+- Go to `Settings` > `Documents` > `Reindex Vectors` to migrate your existing vectors
 
-`Reindex Knowledge and Memory Vectors` migrates knowledge bases, the per-file vectors of the files inside them and user memories. Files that were never added to a knowledge base and cached web search results stay in the old collections.
+`Reindex Vectors` rebuilds memories, knowledge bases, knowledge files and indexed files outside knowledge bases, such as chat uploads.
 
 :::
 
 :::danger
 
-If you decide to use the multitenancy pattern as your default and you don't need to migrate old knowledge, go to `Admin Settings` > `Documents` to reset vector and knowledge, which will delete all collections with the `open-webui` prefix and all stored knowledge.
+If you decide to use the multitenancy pattern as your default and you don't need to migrate old knowledge, go to `Settings` > `Documents` to reset vector and knowledge, which will delete all collections with the `open-webui` prefix and all stored knowledge.
 
 :::
 
@@ -4216,6 +4271,13 @@ Open WebUI's connections report the library name `GlidePySync(open-webui)` in `C
 - Description: Sets the API key for authenticating with the Docling server. Required when the Docling server has authentication enabled.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
+#### `DOCLING_API_TIMEOUT`
+
+- Type: `int` (seconds)
+- Default: `300`
+- Description: The longest time in seconds to wait for Docling to convert a file. `0` or an empty value waits without a limit. Can also be set in **Settings > Documents** (admin section) (**API Timeout** under Docling).
+- Persistence: This environment variable is a `ConfigVar` variable.
+
 #### `DOCLING_PARAMS`
 
 - Type: `str` (JSON)
@@ -4456,7 +4518,7 @@ Of the files it does receive, images are dispatched with `fileType=1` and PDFs w
 
 - Type: `str`
 - Default: `sentence-transformers/all-MiniLM-L6-v2`
-- Description: Sets a model for embeddings. Locally, a Sentence-Transformer model is used. Also set as **Embedding Model** in **Settings > Documents** (admin section). With the default (SentenceTransformers) engine, the download icon next to the field (**Update embedding model**) applies the embedding settings right away, without **Save**: it unloads the old model, loads the new one (downloading it from Hugging Face when [`RAG_EMBEDDING_MODEL_AUTO_UPDATE`](#rag_embedding_model_auto_update) is on) and stores the name. **Save** runs the same step. If the model fails to load, the name is still stored and the server log shows `Error loading SentenceTransformer`. Uploads then fail with `No embedding model is loaded. Set RAG_EMBEDDING_MODEL to a valid SentenceTransformer model name, or configure an external RAG_EMBEDDING_ENGINE (ollama, openai, azure_openai).` Neither step touches existing vectors: run **Reindex Knowledge and Memory Vectors** afterward so stored documents are embedded with the new model.
+- Description: Sets a model for embeddings. Locally, a Sentence-Transformer model is used. Also set as **Embedding Model** in **Settings > Documents** (admin section). With the default (SentenceTransformers) engine, the download icon next to the field (**Update embedding model**) applies the embedding settings right away, without **Save**: it unloads the old model, loads the new one (downloading it from Hugging Face when [`RAG_EMBEDDING_MODEL_AUTO_UPDATE`](#rag_embedding_model_auto_update) is on) and stores the name. **Save** runs the same step. If the model fails to load, the name is still stored and the server log shows `Error loading SentenceTransformer`. Uploads then fail with `No embedding model is loaded. Set RAG_EMBEDDING_MODEL to a valid SentenceTransformer model name, or configure an external RAG_EMBEDDING_ENGINE (ollama, openai, azure_openai).` Neither step touches existing vectors: run **Reindex Vectors** afterward so stored documents are embedded with the new model.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `SENTENCE_TRANSFORMERS_BACKEND`
@@ -4635,7 +4697,7 @@ If the sources don't contain the answer, say so, then answer from your own knowl
 
 - Type: `str`
 - Default: `(empty)`
-- Description: When `RAG_TEXT_SPLITTER=token_transformers`, selects a HuggingFace transformers tokenizer (by model id, e.g. `bert-base-uncased`) to measure token length for chunking, instead of the default Tiktoken encoder. Also set as **Tokenizer Model** in **Settings > Documents** (admin section), shown when **Text Splitter** is **Token (Transformers)**. A name without a `/` that is not a local path gets the `sentence-transformers/` prefix. Left empty, Open WebUI uses the tokenizer of the loaded local embedding model, which exists only with the default (SentenceTransformers) embedding engine; with Ollama, OpenAI or Azure OpenAI embeddings an empty value makes processing fail with `Tokenizer model required for Token (Transformers) text splitter`, and the admin panel requires the field. The tokenizer is downloaded and cached (honoring `SENTENCE_TRANSFORMERS_HOME` / `HF_HUB_CACHE`) only while [`RAG_EMBEDDING_MODEL_AUTO_UPDATE`](#rag_embedding_model_auto_update) is on; otherwise it must already be in the cache. Use it to match chunk boundaries to your embedding model's own tokenizer.
+- Description: When `RAG_TEXT_SPLITTER=token_transformers`, selects a HuggingFace transformers tokenizer (by model id, e.g. `bert-base-uncased`) to measure token length for chunking, instead of the default Tiktoken encoder. Also set as **Tokenizer Model** in **Settings > Documents** (admin section), shown when **Text Splitter** is **Token (Transformers)**. A name without a `/` that is not a local path gets the `sentence-transformers/` prefix. Left empty, Open WebUI uses the tokenizer of the loaded local embedding model, which exists only with the default (SentenceTransformers) embedding engine; with Ollama, OpenAI or Azure OpenAI embeddings an empty value makes processing fail with `Tokenizer model required for Token (Transformers) text splitter`, and the admin settings require the field. The tokenizer is downloaded and cached (honoring `SENTENCE_TRANSFORMERS_HOME` / `HF_HUB_CACHE`) only while [`RAG_EMBEDDING_MODEL_AUTO_UPDATE`](#rag_embedding_model_auto_update) is on; otherwise it must already be in the cache. Use it to match chunk boundaries to your embedding model's own tokenizer.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER`
@@ -4679,7 +4741,7 @@ If the sources don't contain the answer, say so, then answer from your own knowl
   - `page`: Creates one document per page (default).
   - `single`: Combines all pages into one document for better chunking across page boundaries.
 - Default: `page`
-- Description: Controls how PDFs are loaded and split into documents when using the **default content extraction engine** (PyPDFLoader). This setting has no effect when using external content extraction engines like Tika, Docling, Document Intelligence, MinerU or Mistral OCR, as those engines have their own document handling logic. Also set as **PDF Loader Mode** in **Settings > Documents** (admin section), shown only with the default engine. In `page` mode the text splitter works on each page separately, so no chunk spans a page break, and each chunk keeps its page number. The citation shows `(page N)` and its link opens the PDF at that page. In `single` mode pages are joined into one text, chunks can run across page breaks, and chunks carry no page number, so citations show neither. The mode is applied when a file is extracted; existing knowledge files change only after **Reindex Knowledge and Memory Vectors**, which extracts them again.
+- Description: Controls how PDFs are loaded and split into documents when using the **default content extraction engine** (PyPDFLoader). This setting has no effect when using external content extraction engines like Tika, Docling, Document Intelligence, MinerU or Mistral OCR, as those engines have their own document handling logic. Also set as **PDF Loader Mode** in **Settings > Documents** (admin section), shown only with the default engine. In `page` mode the text splitter works on each page separately, so no chunk spans a page break, and each chunk keeps its page number. The citation shows `(page N)` and its link opens the PDF at that page. In `single` mode pages are joined into one text, chunks can run across page breaks, and chunks carry no page number, so citations show neither. The mode is applied when a file is extracted; existing knowledge files change only after **Reindex Vectors**, which extracts them again.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_RAG_CSV_SUMMARY`
@@ -4822,7 +4884,7 @@ If you are embedding externally via API, ensure your rate limits are high enough
 
 :::tip
 
-If you are hitting rate limits from your embedding provider (e.g., 429 errors), set this to a value that keeps you within your API tier's rate limit (e.g., `5` or `10`). This is especially helpful when uploading large documents that generate many embedding batches. This limit and [`RAG_EMBEDDING_BATCH_SIZE`](#rag_embedding_batch_size) also apply when memories are reindexed. Reindexing starts from **Reindex Knowledge and Memory Vectors** in **Settings > Documents** (admin section), through the API or automatically when a memory is saved after a switch to an embedding model with a different vector size.
+If you are hitting rate limits from your embedding provider (e.g., 429 errors), set this to a value that keeps you within your API tier's rate limit (e.g., `5` or `10`). This is especially helpful when uploading large documents that generate many embedding batches. This limit and [`RAG_EMBEDDING_BATCH_SIZE`](#rag_embedding_batch_size) also apply when memories are reindexed. Reindexing starts from **Reindex Vectors** in **Settings > Documents** (admin section), through the API or automatically when a memory is saved after a switch to an embedding model with a different vector size.
 
 :::
 
@@ -4986,7 +5048,7 @@ You **MUST** provide the full URL, including the endpoint path (e.g., `https://a
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables retrieval query generation. Also set as **Retrieval Query Generation** in **Settings > Tasks** (admin section). When on, the task model writes the search queries for attached files and knowledge bases from the conversation, so the same question can retrieve different sources between runs. When off, the last user message is used as the query as written. See [The Same Question Retrieves Different Sources Each Time](/troubleshooting/rag#19-the-same-question-retrieves-different-sources-each-time).
+- Description: Enables or disables retrieval query generation. Also set as **Retrieval Query Generation** in **Settings > System Model** (admin section). When on, the system model writes the search queries for attached files and knowledge bases from the conversation, so the same question can retrieve different sources between runs. When off, the last user message is used as the query as written. See [The Same Question Retrieves Different Sources Each Time](/troubleshooting/rag#19-the-same-question-retrieves-different-sources-each-time).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_QUERIES_CACHE`
@@ -6187,8 +6249,8 @@ Note: If none of the specified languages are available and `en` was not in your 
 
 - Type: `bool`
 - Default: `True`
-- Description: Master switch for the voice-mode system prompt. When `True`, voice-mode chats prepend either the custom `VOICE_MODE_PROMPT_TEMPLATE` (if set) or `DEFAULT_VOICE_MODE_PROMPT_TEMPLATE`. When `False`, no voice-specific system prompt is injected. The model uses only the regular system prompt and chat history. Configurable in **Settings > Tasks > Voice Mode Prompt** (admin section) (toggle).
-- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `task.voice.prompt.enable`.
+- Description: Master switch for the voice-mode system prompt. When `True`, voice-mode chats prepend either the custom `VOICE_MODE_PROMPT_TEMPLATE` (if set) or `DEFAULT_VOICE_MODE_PROMPT_TEMPLATE`. When `False`, no voice-specific system prompt is injected. The model uses only the regular system prompt and chat history. Configurable in **Settings > System Model > Voice Mode Prompt** (admin section) (toggle).
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `system_model.voice.prompt.enable`.
 
 #### `VOICE_MODE_PROMPT_TEMPLATE`
 - Type: `str`
@@ -6503,15 +6565,15 @@ Set up as an AUTOMATIC1111 image connection, see [AUTOMATIC1111](/features/chat-
 
 :::info
 
-By default (`False`), OAuth settings come from your environment variables on every restart, even if you changed them in the Admin Panel and even when `ENABLE_PERSISTENT_CONFIG` is `True`. This keeps environment variables authoritative for OAuth, which suits GitOps or immutable infrastructure where configuration lives in external files (e.g. Docker Compose, Kubernetes ConfigMaps).
+By default (`False`), OAuth settings come from your environment variables on every restart, even if you changed them in Settings and even when `ENABLE_PERSISTENT_CONFIG` is `True`. This keeps environment variables authoritative for OAuth, which suits GitOps or immutable infrastructure where configuration lives in external files (e.g. Docker Compose, Kubernetes ConfigMaps).
 
-Set this variable to `True` to persist OAuth settings in the database and manage them through the Admin Panel after initial setup, the same way other persistent settings behave.
+Set this variable to `True` to persist OAuth settings in the database and manage them in Settings after initial setup, the same way other persistent settings behave.
 
 :::
 
-:::info Read-only Admin Panel while this is `False`
+:::info Read-only Settings while this is `False`
 
-The environment is authoritative, so the **OAuth / OIDC** section of **Settings > Authentication** (admin section) is shown read-only: values stay visible, no control accepts input, and saving the page leaves them untouched. Change them in the environment and restart, or set this to `True` to manage them in the Admin Panel.
+The environment is authoritative, so the **OAuth / OIDC** section of **Settings > Authentication** (admin section) is shown read-only. Values stay visible, no control accepts input, and saving the page leaves them untouched. Change them in the environment and restart, or set this to `True` to manage them in Settings.
 
 [`ENABLE_PERSISTENT_CONFIG`](#enable_persistent_config) is the one in charge. While it is `False` nothing is saved whatever this variable says, so both have to be `True` for an edit to last.
 
@@ -7416,7 +7478,7 @@ If you set both `OAUTH_AUDIENCE` and `OAUTH_AUTHORIZE_PARAMS` containing an `aud
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables user permission to export chats. When disabled, non-admins cannot download a conversation as a file, and the export options are hidden from them. Also configurable per-group in **Admin Panel > Users > Groups > Permissions > Chat Permissions > Allow Chat Export**.
+- Description: Enables or disables user permission to export chats. When disabled, non-admins cannot download a conversation as a file, and the export options are hidden from them. Also configurable per-group in **Settings > Groups > Permissions > Chat Permissions > Allow Chat Export**.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_CHAT_IMPORT`
@@ -7608,6 +7670,13 @@ See [Sub-agents](/features/chat-conversations/chat-features/subagents#enable-sub
 - Description: Gives non-admin users access to the whole [Channels](/features/channels) feature, Channel automations a user created run only while they hold this permission. Admins always have access. Messages sent to a channel's incoming webhook URL are accepted whenever [`ENABLE_CHANNELS`](#enable_channels) is on, since that URL carries its own token.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
+#### `USER_PERMISSIONS_FEATURES_TEAMS`
+
+- Type: `bool`
+- Default: `False`
+- Description: Lets non-admin users create [teams](#enable_teams). Anyone can join a public team without it, and admins always have access. Also configurable per group in **Settings > Groups > Permissions > Features > Create Teams**, which appears once [`ENABLE_TEAMS`](#enable_teams) is on.
+- Persistence: This environment variable is a `ConfigVar` variable.
+
 #### `USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`
 
 - Type: `bool`
@@ -7692,7 +7761,7 @@ For API Key creation (and the API keys themselves):
 
 ### Sharing (Private)
 
-These settings decide whether non-admins can share an item type at all. With a setting off, the **Access** button is hidden and the server refuses sharing changes for that type. Which audiences a user may add is set by [`USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_USERS`](#user_permissions_access_grants_allow_users), [`USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_GROUPS`](#user_permissions_access_grants_allow_groups) and the public sharing settings below.
+These settings decide whether non-admins can share an item type at all. With a setting off, the **Access** button is hidden and the server refuses sharing changes for that type. Which audiences a user may add is set by [`USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_USERS`](#user_permissions_access_grants_allow_users), [`USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_GROUPS`](#user_permissions_access_grants_allow_groups), [`USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_TEAMS`](#user_permissions_access_grants_allow_teams) and the public sharing settings below.
 
 A sharing change the user may not make is refused with `403`. Admins are exempt, except that folders can never be public and only chat share links can be open to people without an account. See [Sharing Permissions](/features/authentication-access/rbac/permissions#2-sharing-permissions).
 
@@ -7816,7 +7885,7 @@ These settings control whether users can share workspace items **publicly**. All
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables or disables **public sharing** of calendars. Public means every user with the Calendar feature. Configurable per-group in **Admin Panel > Users > Groups > Permissions > Calendars Public Sharing**.
+- Description: Enables or disables **public sharing** of calendars. Public means every user with the Calendar feature. Configurable per-group in **Settings > Groups > Permissions > Calendars Public Sharing**.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 ### Access Grants
@@ -7825,17 +7894,24 @@ These settings control whether users can share workspace items **publicly**. All
 
 - Type: `bool`
 - Default: `True`
-- Description: Controls whether non-admin users can share resources (knowledge bases, models, prompts, notes, skills, tools, folders, channels, calendars and chat share links) with **specific individual users**. Also configurable per-group in **Admin Panel > Users > Groups > Permissions > Access Grants > Allow Sharing With Users**.
+- Description: Controls whether non-admin users can share resources (knowledge bases, models, prompts, notes, skills, tools, folders, channels, calendars and chat share links) with **specific individual users**. Also configurable per-group in **Settings > Groups > Permissions > Access Grants > Allow Sharing With Users**.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_GROUPS`
 
 - Type: `bool`
 - Default: `True`
-- Description: The group counterpart of the variable above: controls whether non-admin users can share resources with **groups**. Also configurable per-group in **Admin Panel > Users > Groups > Permissions > Access Grants > Allow Sharing With Groups**.
+- Description: The group counterpart of the variable above: controls whether non-admin users can share resources with **groups**. Also configurable per-group in **Settings > Groups > Permissions > Access Grants > Allow Sharing With Groups**.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 ### Import / Export
+
+#### `USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_TEAMS`
+
+- Type: `bool`
+- Default: `True`
+- Description: The team counterpart of the variables above: controls whether non-admin users can share resources with **teams**. Machines and terminals cannot be shared with teams. Also configurable per group in **Settings > Groups > Permissions > Access Grants > Allow Sharing With Teams**, which appears once [`ENABLE_TEAMS`](#enable_teams) is on.
+- Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_WORKSPACE_MODELS_IMPORT`
 

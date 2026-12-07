@@ -11,7 +11,7 @@ To let Open WebUI install Open Terminal on a server or laptop for you, see [SSH 
 
 ---
 
-## Recommended: Admin settings
+## Recommended: Settings
 
 Recommended for all deployments, including single-user. An admin connection keeps the API key server-side.
 
@@ -36,7 +36,7 @@ Scroll down until you see the **Machines** section with the **Open Terminal** co
 ![The Machines section under Integrations with an Open Terminal connection](/images/open-terminal-connected.png)
 
 :::warning Don't confuse it with "Tools"
-Add Open Terminal in the **Machines** section, not in the **Tools** section under **External Tool Servers**. Only the **Machines** section gives you the built-in file browser and terminal sidebar.
+Add Open Terminal in the **Machines** section, not in the **Tools** section under **Connectors**. Only the **Machines** section gives you the built-in file browser and terminal sidebar.
 :::
 
 ### 4. Click + and fill in the details
@@ -71,7 +71,7 @@ A connection to a [Terminals orchestrator](/features/open-terminal/terminals/) h
 
 ### 7. Select a machine in chat
 
-In the chat input area, click the cloud icon. Your machines appear under **Machines**. Select one to activate it for the conversation.
+In the chat input area, click the cloud icon. Your machines appear under **Machines**. Select one to activate it for the conversation. As an admin without a machine, you see **This machine** and **Another machine** here, which open the form to add one.
 
 ![The machine menu in the chat input listing Open Terminal](/images/open-terminal-chat-dropdown.png)
 

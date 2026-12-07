@@ -20,7 +20,7 @@ Separately from that, admins can override Open WebUI's own interface wording, th
 | **Models** | Name, description, prompt suggestions, model control and option names | Workspace > Models, in the model editor. See [Models](/features/workspace/models#translations) |
 | **Tools** | Name, description, valve labels | Workspace > Tools, in the tool editor |
 | **Skills** | Name, description | Workspace > Skills, in the skill editor |
-| **Functions** | Name, description, valve labels, per-action labels | Admin Panel > Functions, in the function editor |
+| **Functions** | Name, description, valve labels, per-action labels | Settings > Functions, in the function editor |
 | **Banners** | Content, not the title | Settings > Interface (admin section), next to the Banners heading |
 | **Router models** | Name, description | Settings > Models (admin section), in the router model dialog |
 | **Default prompt suggestions** | The suggestions themselves | Settings > Models > Model Defaults (admin section) |

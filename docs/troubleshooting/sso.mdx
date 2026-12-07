@@ -141,7 +141,7 @@ OPENID_PROVIDER_URL=https://your-authentik-domain/application/o/your-app-name/.w
 1. **`ENABLE_PERSISTENT_CONFIG`** (defaults to **`true`**): Controls whether *all* settings (including OAuth) are loaded from the database once they've been saved to the DB.
 2. **`ENABLE_OAUTH_PERSISTENT_CONFIG`** (defaults to **`false`**): An *additional* gate specifically for OAuth settings. When set to `false`, OAuth settings with a config path starting with `oauth.` are **not** loaded from the database, even if `ENABLE_PERSISTENT_CONFIG` is `true`.
 
-By default, OAuth env vars **will** take priority over database values because `ENABLE_OAUTH_PERSISTENT_CONFIG` defaults to `false`. However, if you previously configured OAuth through the Admin Panel, those DB values may have been saved, and they will be loaded if `ENABLE_OAUTH_PERSISTENT_CONFIG` is later set to `true`.
+By default, OAuth env vars **will** take priority over database values because `ENABLE_OAUTH_PERSISTENT_CONFIG` defaults to `false`. However, OAuth values saved in Settings stay in the database, and they load if `ENABLE_OAUTH_PERSISTENT_CONFIG` is later set to `true`.
 
 #### Symptoms:
 - Changes to environment variables don't take effect after restart
@@ -151,11 +151,11 @@ By default, OAuth env vars **will** take priority over database values because `
 **Solutions:**
 1. **For Development/Testing:** Ensure `ENABLE_OAUTH_PERSISTENT_CONFIG=false` (this is already the default) to always read from environment variables
 2. **For Production:** Either:
-   - Set `ENABLE_OAUTH_PERSISTENT_CONFIG=true` and configure OAuth in the Admin Panel, or
+   - Set `ENABLE_OAUTH_PERSISTENT_CONFIG=true` and configure OAuth in Settings, or
    - Keep `ENABLE_OAUTH_PERSISTENT_CONFIG=false` (default) so that env vars always take priority for OAuth settings
 3. **Fresh Start:** Delete the database volume and restart with correct configuration
 
-While it is `false` the OAuth section of the Admin Panel is read-only, so an edit cannot look like it worked and then vanish on the next restart. See [`ENABLE_OAUTH_PERSISTENT_CONFIG`](../reference/env-configuration.mdx#enable_oauth_persistent_config).
+While it is `false` the OAuth section of Settings is read-only, so an edit cannot look like it worked and then vanish on the next restart. See [`ENABLE_OAUTH_PERSISTENT_CONFIG`](../reference/env-configuration.mdx#enable_oauth_persistent_config).
 
 **Example for Docker Compose:**
 ```yaml
@@ -304,7 +304,7 @@ Session cookies may not be properly maintained across the OAuth redirect flow.
 ```bash
 
 # Ensure cookies are set for the correct domain
-WEBUI_URL=https://your-exact-domain.com  # Must match exactly - check if you have a different value set in the admin panel
+WEBUI_URL=https://your-exact-domain.com  # Must match exactly - check if you have a different value set in Settings
 ```
 
 2. **Session Configuration:**
@@ -432,7 +432,7 @@ You do not have permission to access this resource. Please contact your administ
 A new SSO account gets the **Default User Role** from the **User Access** section of **Settings > Authentication** (admin section), set by [`DEFAULT_USER_ROLE`](../reference/env-configuration.mdx#default_user_role). Its default is `pending`, so the account waits on the **Account Activation Pending** screen until an admin changes its role. With two-factor sign-in on, the sign-in page shows `Your account is awaiting administrator approval.` instead. The first account created on an empty instance becomes `admin`.
 
 **Solution:** Use one of these:
-- Change the account's role to `user` under **Admin Panel > Users**.
+- Change the account's role to `user` under **Settings > Users**.
 - Set **Default User Role** to `user`, so new accounts can use Open WebUI right away. This also applies to new accounts from the sign-up form and from LDAP.
 - Turn on **Role Mapping** ([`ENABLE_OAUTH_ROLE_MANAGEMENT`](../reference/env-configuration.mdx#enable_oauth_role_management)), so the provider's roles decide between `user` and `admin`. See [OAuth Role Management](/features/authentication-access/auth/sso#oauth-role-management).
 
@@ -447,9 +447,9 @@ At the callback, Open WebUI looks for an account already linked to that provider
 The same error also appears when **Role Mapping** is on and the provider's roles match neither **Allowed Roles** nor **Admin Roles**. See [`OAUTH_ALLOWED_ROLES`](../reference/env-configuration.mdx#oauth_allowed_roles).
 
 **Solution:**
-- To let SSO create accounts, set `ENABLE_OAUTH_SIGNUP=true` (**OAuth Signup** in the Admin Panel).
-- To let people who already have a local account sign in through SSO, set `OAUTH_MERGE_ACCOUNTS_BY_EMAIL=true` (**Merge Accounts by Email**). It links the sign-in to any account with that email, admin accounts included, and Open WebUI does not check whether the provider verified the address. Turn it on only for providers that verify email addresses.
-- While [`ENABLE_OAUTH_PERSISTENT_CONFIG`](../reference/env-configuration.mdx#enable_oauth_persistent_config) is `false` (the default), these two toggles are read-only in the Admin Panel. Set the environment variables and restart.
+- To let SSO create accounts, set `ENABLE_OAUTH_SIGNUP=true` (**OAuth Signup** in Settings > Authentication).
+- To let people who already have a local account sign in through SSO, set `OAUTH_MERGE_ACCOUNTS_BY_EMAIL=true` (**Merge Accounts by Email**). It links the sign-in to any account with that email, admin accounts included, and matches on the email alone. Turn it on only for providers that verify email addresses.
+- While [`ENABLE_OAUTH_PERSISTENT_CONFIG`](../reference/env-configuration.mdx#enable_oauth_persistent_config) is `false` (the default), these two toggles are read-only in Settings. Set the environment variables and restart.
 
 #### The provider sends no `roles` claim
 
@@ -534,10 +534,10 @@ If using a reverse proxy, test OAuth directly against Open WebUI:
 
 | Problem | Fix |
 |-------------------------------|------------------------------------------------------------|
-| WebUI URL missing or wrong | Set correct WebUI URL in admin panel                        |
+| WebUI URL missing or wrong | Set correct WebUI URL in Settings                        |
 | Env var typo or missing    | Double-check against official docs; avoid non-existent vars like `OIDC_CONFIG` |
 | Missing OPENID_PROVIDER_URL | Always required for OIDC; set to provider's `.well-known/openid-configuration` |
-| Persistent config conflicts | Set `ENABLE_OAUTH_PERSISTENT_CONFIG=false` for env vars, or `true` to use the admin panel (it is read-only while `false`) |
+| Persistent config conflicts | Set `ENABLE_OAUTH_PERSISTENT_CONFIG=false` for env vars, or `true` to manage it in Settings (it is read-only while `false`) |
 | Provider misconfigured     | Confirm app registration, URIs & client IDs/secrets         |
 | Proxy caching interfering  | Exclude OAuth endpoints from all server-side caches         |
 | Cookie configuration issues | Check reverse proxy cookie settings and env vars          |

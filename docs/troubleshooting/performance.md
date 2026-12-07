@@ -13,7 +13,7 @@ This guide provides a comprehensive overview of strategies to optimize Open WebU
 
 2.  **Maximum Quality for Single User (e.g., Desktop)**:
     *   *Goal*: Best possible experience with high speed and quality.
-    *   *Strategy*: Leverage external APIs (OpenAI/Anthropic) for embeddings and task models to offload compute from your local machine.
+    *   *Strategy*: Leverage external APIs (OpenAI/Anthropic) for embeddings and system models to offload compute from your local machine.
 
 3.  **High Scale for Many Users (e.g., Enterprise/Production)**:
     *   *Goal*: Stability and concurrency.
@@ -25,11 +25,11 @@ This guide provides a comprehensive overview of strategies to optimize Open WebU
 
 If Open WebUI feels slow or unresponsive, especially during chat generation or high concurrency, specialized optimizations can significantly improve the user experience.
 
-### 1. Dedicated Task Models
+### 1. Dedicated System Models
 
 By default, Open WebUI automates background tasks like title generation, tagging, and autocomplete. These run in the background and can slow down your main chat model if they share the same resources.
 
-![Task model settings in Settings > Tasks (admin section)](/images/admin/admin-interface.png)
+![System model settings in Settings > System Model (admin section)](/images/admin/admin-interface.png)
 
 **Recommendation**: Use a **very fast, small, and cheap NON-REASONING model** for these tasks. Avoid a large reasoning model. It spends seconds thinking and charges you for those thinking tokens before producing a three word chat title. Every major provider offers a small tier that suits this far better than its flagship.
 
@@ -37,7 +37,7 @@ By default, Open WebUI automates background tasks like title generation, tagging
 *   **External/Cloud**: `gpt-5.6-luna`, `gemini-3.5-flash-lite`, `claude-haiku-4-5-20251001` (OpenAI, Google and Anthropic directly, or the same models through OpenRouter).
 *   **Local**: `qwen3.5:2b`, `gemma4:e2b`, `llama3.2:3b`.
 
-**Configuration:** the two model pickers, the parameters those background requests are sent with, and the switches for turning individual tasks off are all in **Settings > Tasks** (admin section). See [Task Models](/features/administration/task-models) for the walkthrough.
+**Configuration:** the two model pickers, the parameters those background requests are sent with, and the switches for turning individual tasks off are all in **Settings > System Model** (admin section). See [System Models](/features/administration/task-models) for the walkthrough.
 
 ### 2. Caching & Latency Optimization
 
@@ -50,7 +50,7 @@ Drastically reduces startup time and API calls to external providers.
 If you are using **OpenRouter** or any provider with hundreds/thousands of models, enabling model caching is **highly recommended**. Without caching, initial page loads can take **10-15+ seconds** as the application queries all available models. Enabling the cache reduces this to near-instant.
 :::
 
-- **Admin Panel**: `Settings > Models > Advanced > Cache Base Model List` (admin section)
+- **Settings**: `Settings > Models > Advanced > Cache Base Model List` (admin section)
 - **Env Var**: `ENABLE_BASE_MODELS_CACHE=True`
   *   *Note*: Caches the base model list, in Redis when Redis is configured (shared by all replicas), otherwise in each replica's memory. It refreshes when you click **Save** in Connections settings or use the refresh button next to the toggle in **Settings > Models > Advanced**. Without Redis it also refreshes on restart.
   *   *Stale model selector*: while the cache is on, the model selector shows the cached list. Models added to or removed from a provider do not appear or disappear, and the **Loaded** label on llama.cpp and LM Studio models keeps the state it had when the list was cached, so a model the provider loaded or unloaded by itself shows its old state. Loading, unloading, downloading or deleting a model from Open WebUI refreshes the list. Otherwise click **Refresh** next to **Cache Base Model List**.
@@ -453,7 +453,7 @@ If deploying on memory-constrained devices (Raspberry Pi, small VPS), use these 
 If your models, embeddings, document extraction and speech run as external services, use the slim image: `ghcr.io/open-webui/open-webui:slim` (also `:main-slim`, or `:<version>-slim` to pin a release). It is the standard image built with `USE_SLIM=true`, which:
 
 - installs a reduced Python dependency set: no PyTorch, SentenceTransformers, Transformers or faster-whisper, no vector database client besides pgvector, no Playwright, no local PDF and Office parsers and no Azure or Google Cloud storage SDKs
-- skips the pandoc, ffmpeg, git and compiler system packages
+- skips the ffmpeg, git and compiler system packages
 - bakes in no models (the standard image ships the embedding model, the auxiliary embedding model, Whisper `base` and the tiktoken encoding)
 - ships the code interpreter's Pyodide runtime without its Python packages
 
@@ -482,7 +482,7 @@ On the standard image, Open WebUI can run models for RAG and speech inside its o
     *   **Option B (Best Performance)**: Use an **External API** (OpenAI/Cloud).
 
 -   **Configuration**:
-    *   **Admin Panel**: `Settings > Documents > Embedding Model Engine` (admin section)
+    *   **Settings**: `Settings > Documents > Embedding Model Engine` (admin section)
     *   **Env Var**: `RAG_EMBEDDING_ENGINE=openai` (to offload completely)
 
 #### Speech-to-Text (STT)
@@ -490,7 +490,7 @@ The default engine is local Whisper, which loads into the Open WebUI process on 
 
 -   **Recommendation**: Use **Web API** (browser-based). It uses the user's device, costing no server RAM.
 -   **Configuration**:
-    *   **Admin Panel**: `Settings > Audio > Speech-to-Text Engine` (admin section)
+    *   **Settings**: `Settings > Audio > Speech-to-Text Engine` (admin section)
     *   **Env Var**: `AUDIO_STT_ENGINE=web`
 
 -   **Bypass Audio Preprocessing (offload to the STT provider)**: If you use an external STT engine (OpenAI, Deepgram, Azure, Mistral) that already accepts raw audio and handles format conversion on its side, set `BYPASS_PYDUB_PREPROCESSING=true`. This skips Open WebUI's pydub-based MP3 conversion, compression and chunk splitting, removing a CPU-heavy step on every upload and reducing latency on large files. Only enable it when you are confident the provider handles unprocessed audio correctly.
@@ -511,11 +511,11 @@ If resource usage is critical, disable automated features that constantly trigge
 **Recommendation order (Highest Impact first):**
 
 1.  **Autocomplete**: `ENABLE_AUTOCOMPLETE_GENERATION=False` (the default; keep it off, it triggers on every keystroke)
-    *   Admin: `Settings > Tasks` (admin section), **Autocomplete Generation**
+    *   Admin: `Settings > System Model` (admin section), **Autocomplete Generation**
 2.  **Follow-up Questions**: `ENABLE_FOLLOW_UP_GENERATION=False`
-    *   Admin: `Settings > Tasks` (admin section), **Follow Up Generation**
+    *   Admin: `Settings > System Model` (admin section), **Follow Up Generation**
 3.  **Title Generation**: `ENABLE_TITLE_GENERATION=False`
-    *   Admin: `Settings > Tasks` (admin section), **Title Generation**
+    *   Admin: `Settings > System Model` (admin section), **Title Generation**
 4.  **Tag Generation**: `ENABLE_TAGS_GENERATION=False`
 
 ### 4. Swap ChromaDB for Milvus Lite (Small Deployments)
@@ -621,7 +621,7 @@ ls /proc/$PID/task | wc -l
 
 1.  **Embeddings**: Default (SentenceTransformers). *Runs on CPU, lightweight.*
 2.  **Audio**: `AUDIO_STT_ENGINE=web`. *Zero server load.*
-3.  **Task Model**: Disable, or use a tiny model (`qwen3.5:0.8b`).
+3.  **System Model**: Disable, or use a tiny model (`qwen3.5:0.8b`).
 4.  **Scaling**: Keep default `THREAD_POOL_SIZE` (40).
 5.  **Disable**: Follow-ups, local reranking and local text-to-speech. Keep Autocomplete off (the default).
 6.  **Database**: SQLite is fine, but cap its memory: `DATABASE_POOL_SIZE=8`, `DATABASE_SQLITE_PRAGMA_CACHE_SIZE=-2000`, `DATABASE_SQLITE_PRAGMA_MMAP_SIZE=0`. The unset SQLite pool default is large (512); see [SQLite Memory Footprint on Constrained Containers](#5-sqlite-memory-footprint-on-constrained-containers).
@@ -630,7 +630,7 @@ ls /proc/$PID/task | wc -l
 *Target: Max Quality & Speed, Local + External APIs.*
 
 1.  **Embeddings**: `RAG_EMBEDDING_ENGINE=openai` (or `ollama` with `nomic-embed-text` on a fast server).
-2.  **Task Model**: `gpt-5.6-luna` or `gemini-3.5-flash-lite`.
+2.  **System Model**: `gpt-5.6-luna` or `gemini-3.5-flash-lite`.
 3.  **Caching**: `MODELS_CACHE_TTL=300`.
 4.  **Vector DB**: PGVector (recommended) or ChromaDB (either is fine unless dealing with massive data).
 
@@ -645,7 +645,7 @@ ls /proc/$PID/task | wc -l
 6.  **Streaming**: `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE=7` (Reduce CPU and network load).
 7.  **Image**: `:slim` when the vector DB is PGVector. Everything in this profile runs as an external service, so the local model stack in the standard image goes unused. See [The Slim Image](#the-slim-image).
 8.  **Vector DB**: **Milvus**, **Qdrant** or **PGVector**. **Do not use ChromaDB's default local mode**: its SQLite backend will crash under multi-replica access.
-9.  **Task Model**: External/Hosted (Offload compute).
+9.  **System Model**: External/Hosted (Offload compute).
 10. **Caching**: `ENABLE_BASE_MODELS_CACHE=True`, `MODELS_CACHE_TTL=300`, `ENABLE_QUERIES_CACHE=True`.
 11. **Redis**: Single instance with `timeout 1800` and high `maxclients` (10000+). See [Redis Tuning](#redis-tuning) below.
 12. **Compression**: `ENABLE_COMPRESSION_MIDDLEWARE=False` **if** your load balancer / ingress / CDN compresses responses (enable it there instead). Saves ~3–4% CPU on every worker. See [HTTP Response Compression](#http-response-compression).
@@ -698,9 +698,9 @@ For detailed information on all available variables, see the [Environment Config
 
 | Variable | Description & Link |
 | :--- | :--- |
-| `TASK_MODEL` | [Local Task Model](/reference/env-configuration#task_model) |
-| `TASK_MODEL_EXTERNAL` | [External Task Model](/reference/env-configuration#task_model_external) |
-| `TASK_MODEL_PARAMS` | [Task Model Parameters](/reference/env-configuration#task_model_params) |
+| `SYSTEM_MODEL` | [Local System Model](/reference/env-configuration#system_model) |
+| `SYSTEM_MODEL_EXTERNAL` | [External System Model](/reference/env-configuration#system_model_external) |
+| `SYSTEM_MODEL_PARAMS` | [System Model Parameters](/reference/env-configuration#system_model_params) |
 | `ENABLE_BASE_MODELS_CACHE` | [Cache Model List](/reference/env-configuration#enable_base_models_cache) |
 | `MODELS_CACHE_TTL` | [Model Cache TTL](/reference/env-configuration#models_cache_ttl) |
 | `ENABLE_QUERIES_CACHE` | [Queries Cache](/reference/env-configuration#enable_queries_cache) |

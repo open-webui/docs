@@ -25,7 +25,7 @@ Before you begin, ensure that:
 
 ### Step 1: Set the WEBUI_URL Environment Variable (Firefox only)
 
-The Chrome setup below works without `WEBUI_URL`, because the browser opens `<your-open-webui-url>/?q=%s` itself. Firefox's one-click option reads Open WebUI's `/opensearch.xml`, which builds its search URL from `WEBUI_URL` (the **WebUI URL** field in **Admin Panel > Settings > General**), so set it to the address you use to reach Open WebUI.
+The Chrome setup below works without `WEBUI_URL`, because the browser opens `<your-open-webui-url>/?q=%s` itself. Firefox's one-click option reads Open WebUI's `/opensearch.xml`, which builds its search URL from `WEBUI_URL` (the **WebUI URL** field in **Settings > General**), so set it to the address you use to reach Open WebUI.
 
 #### Using Docker Environment Variables
 

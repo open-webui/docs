@@ -25,7 +25,7 @@ This webhook is designed for administrators to monitor new user registration on 
 
 You can configure the admin webhook in two ways:
 
-#### Option 1: Through the Admin Panel
+#### Option 1: Through Settings
 
 1.  Log in as an administrator.
 2.  Navigate to **Settings > General** (admin section).
@@ -81,7 +81,7 @@ User webhooks are disabled by default. Administrators can enable this feature fo
 
 This can be done in two ways:
 
-1.  **Directly in the Admin Panel:**
+1.  **Directly in Settings:**
     - Go to **Settings > Features > Notifications** (admin section).
     - Toggle the switch for **"User Webhooks"**.
 

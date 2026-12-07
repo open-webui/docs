@@ -19,8 +19,8 @@ For text-to-speech, see the companion guide [Using Mistral for Text-to-Speech](/
 ## Quick Setup (UI)
 
 1. Click your **profile icon** (bottom-left corner)
-2. Select **Admin Panel**
-3. Click **Settings** → **Audio** tab
+2. Select **Settings**
+3. In the sidebar, choose **Audio** under **Capabilities**.
 4. Configure the following:
 
 | Setting | Value |

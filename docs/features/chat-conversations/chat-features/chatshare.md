@@ -7,9 +7,9 @@ title: "Chat Sharing"
 
 To enable community sharing, follow these steps:
 
-1. Navigate to the **Admin Panel** page as an **Admin**.
-2. Click on the **Settings** tab.
-3. Toggle on **Community Sharing** in the **Features** settings tab.
+1. Open **Settings** as an **Admin**.
+2. Open the **Features** tab.
+3. Toggle on **Community Sharing**.
 
 :::note
 
@@ -121,13 +121,13 @@ To view a shared chat:
 2. Click on the shared link provided to you.
 3. The chat will be displayed in a read-only format. With [Allow replies](#allowing-replies), you are taken to the chat itself and can write into it.
 
-A chat that belongs to someone else is shown under its author: each message carries the name and profile picture of the person who sent it. This holds wherever you opened it, whether through the share link, from a [folder shared with you](/features/chat-conversations/chat-features/conversation-organization#sharing-folders) or as an admin from **Admin Panel > Users**.
+A chat that belongs to someone else is shown under its author. Each message carries the name and profile picture of the person who sent it. This holds wherever you opened it, whether through the share link, from a [folder shared with you](/features/chat-conversations/chat-features/conversation-organization#sharing-folders) or as an admin from **Settings > Users**.
 
 Anyone other than the owner gets the conversation only: the owner's advanced parameters, selected tools, tool servers and filters, chat variables and per-message settings stay with the owner.
 
 #### Cloning or Forking a Shared Chat
 
-You can copy a chat that belongs to someone else into your own chats whenever you can read it: through a share link, a share granted to you, a [folder shared with you](/features/chat-conversations/chat-features/conversation-organization#sharing-folders) or, for admins, **Admin Panel > Users**. There are two ways:
+You can copy a chat that belongs to someone else into your own chats whenever you can read it: through a share link, a share granted to you, a [folder shared with you](/features/chat-conversations/chat-features/conversation-organization#sharing-folders) or, for admins, **Settings > Users**. There are two ways:
 
 - **Clone Chat**, the button at the bottom of the chat, copies the conversation into your own chats, outside any folder. It shows when the chat is read-only for you. In a chat with replies allowed, use **Fork chat**.
 - **Fork chat**, the action under each finished reply, copies the conversation from the start up to that reply into a new chat titled `<original title> (fork)`.

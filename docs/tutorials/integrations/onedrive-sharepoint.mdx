@@ -101,7 +101,7 @@ ONEDRIVE_SHAREPOINT_URL="https://your-tenant-name.sharepoint.com"
 
 :::info
 
-After setting these variables and restarting Open WebUI, check the OneDrive toggle in the admin panel. See the Final Step section below.
+After setting these variables and restarting Open WebUI, check the OneDrive toggle in Settings. See the Final Step section below.
 
 :::
 
@@ -138,9 +138,9 @@ ONEDRIVE_CLIENT_ID_PERSONAL="zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz"
 
 ---
 
-## Final Step: Enable OneDrive Integration in Admin Settings
+## Final Step: Enable OneDrive Integration in Settings
 
-After setting your environment variables and restarting your Open WebUI instance, check that the feature is enabled in the admin panel. On a fresh database `ENABLE_ONEDRIVE_INTEGRATION=true` seeds the toggle on. On a database that already holds the setting from an earlier start, the stored value wins over the environment variable, and the toggle must be switched on here.
+After setting your environment variables and restarting your Open WebUI instance, check that the feature is enabled in Settings. On a fresh database `ENABLE_ONEDRIVE_INTEGRATION=true` seeds the toggle on. On a database that already holds the setting from an earlier start, the stored value wins over the environment variable, and the toggle must be switched on here.
 
 1. Navigate to **Settings → Documents** (admin section).
 2. Toggle on the **"OneDrive"** switch.

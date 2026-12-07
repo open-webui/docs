@@ -482,7 +482,7 @@ someone@example.com (x2). Merge or remove the duplicate users and rerun migratio
           (SELECT count(*) FROM note WHERE user_id = '<id>') AS notes;
    ```
 
-3. Either reassign that content to the surviving account by updating `user_id`, or accept its loss, then delete the duplicate through the **Admin Panel > Users** list, which removes the matching `auth` row along with it.
+3. Either reassign that content to the surviving account by updating `user_id`, or accept its loss, then delete the duplicate through the **Settings > Users** list, which removes the matching `auth` row along with it.
 
 4. Rerun the upgrade.
 

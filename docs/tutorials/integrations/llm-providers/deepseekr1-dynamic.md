@@ -142,7 +142,7 @@ Be sure to **keep this terminal session running**, as it serves the model for al
 ## Step 5: Connect Llama.cpp to Open WebUI
 
 1. Go to **Settings > Connections** (admin section) in Open WebUI.
-2. Click **+** and choose **OpenAI-Compatible**.
+2. Click **+** and choose **OpenAI-Compatible (Chat Completions)**.
 3. Add the following details for the new connection:
    - URL: `http://127.0.0.1:10000/v1` (or `http://host.docker.internal:10000/v1` when running Open WebUI in docker)
    - API Key: `none`

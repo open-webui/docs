@@ -11,7 +11,7 @@ Open WebUI provides powerful folder-based organization that turns simple chat co
 
 Folders are enabled by default. Administrators can control this feature via:
 
-- **Admin Panel**: The folders feature is controlled globally alongside other features.
+- **Settings**: The folders feature is controlled globally alongside other features.
 - **Environment Variable**: [`ENABLE_FOLDERS`](/reference/env-configuration#enable_folders). Set to `True` (default) to enable or `False` to disable.
 
 ## Core Features
@@ -93,9 +93,9 @@ The check is the same in all three places a chat is given a folder. Those places
 
 ## The Folder Page
 
-Click a folder in the sidebar and its page shows every chat in it, laid out like a small project tracker. It suits folders that collect more than a handful of conversations, such as a research project, a queue of requests or a weekly report, where you want to see what is finished, what is waiting and what needs your attention. In a folder shared with you the page works the same way, and what you can change depends on your access.
+Click a folder in the sidebar and its page opens on **Overview**, a summary of the project and its recent activity. Next to it the tab row has **Chats**, **Notes**, **Automations**, **Knowledge** and, when [Tasks](#tasks) are on, **Tasks**. With write access you edit the **Summary** (one line) and the **Description** straight on the Overview. It suits folders that collect more than a handful of conversations, such as a research project, a queue of requests or a weekly report, where you want to see what is finished, what is waiting and what needs your attention. In a folder shared with you the page works the same way, and what you can change depends on your access.
 
-A folder with a [machine](#default-machine-and-working-directory) you can use also has a **Files** section in the switch at the top of the page, which browses the folder's working directory, and the page opens on it. The page reopens on the section and directory you left it on. The sidebar shows the machine's name next to such a folder.
+A folder with a [machine](#default-machine-and-working-directory) you can use also has a **Files** tab, which browses the folder's working directory. The page reopens on the tab and directory you left it on. The sidebar shows the machine's name next to such a folder.
 
 ### List and Board
 
@@ -130,16 +130,28 @@ Tags label chats by topic and feed the grouping, board and filter options above.
 
 ### Notes
 
-A folder can hold [notes](/features/notes) next to its chats, such as a project brief or meeting notes. Pick **Notes** in the switch at the top of the folder page to list the folder's notes, whoever wrote them. Add a note in either of these ways.
+A folder can hold [notes](/features/notes) next to its chats, such as a project brief or meeting notes. Open the **Notes** tab on the folder page to list the folder's notes, whoever wrote them. Add a note in either of these ways.
 
-- Click **+** in the folder page header, to the right of the switch, or pick **New Note** in the folder's **⋯** menu in the sidebar.
+- Click **+** in the folder page header, or pick **New Note** in the folder's **⋯** menu in the sidebar.
 - Drag a note from the Notes list onto the folder in the sidebar, or pick the folder under **Move** in the note's **⋯** menu. **Move > No folder** takes it out again.
 
 Adding notes needs write access to the folder. Deleting the folder with **Delete all contents inside this folder** ticked also deletes the owner's notes in it, and notes other people put there move out of the folder and stay theirs.
 
 ### Automations
 
-The page header has a **Chats**, **Notes**, **Automations** and **Knowledge** switch. **Notes** shows for users who have the Notes feature. **Automations** is there for users who have the [Automations](/features/chat-conversations/chat-features/automations) feature. It lists the folder's automations and has a **New automation** button. See [Folders](/features/chat-conversations/chat-features/automations#folders) on the Automations page for who can do what.
+The **Automations** tab is there for users who have the [Automations](/features/chat-conversations/chat-features/automations) feature. It lists the folder's automations and has a **New automation** button. See [Folders](/features/chat-conversations/chat-features/automations#folders) on the Automations page for who can do what.
+
+### Tasks
+
+Tasks track work that belongs to a project and outlives a single chat, such as bugs to fix, requests to answer or steps of a launch. Statuses come from the folder's own statuses, or a default workflow while the folder has none. A model's per-chat checklist is called [To-dos](./task-management.mdx).
+
+An admin turns Tasks on with **Tasks** in **Settings > Features** (`ENABLE_TASKS`, off by default). They also need folders enabled and the Folders permission. Once on, folders get a **Tasks** tab with the same list and board views as chats, where you can group by status, priority, assignee or folder. The **Tasks** page in the user menu collects the tasks of every folder you can open and can be pinned to the sidebar. The folder Overview lists its recent open tasks.
+
+Open a task to edit it, see its history and comments, and start a chat for it. The chat is created inside the task's folder, and the task lists the chats started for it.
+
+A task is open to everyone who has access to its folder, and edit access lets you change it. An assignee must be able to edit the folder and is removed from the task if they lose that access. Only the task's creator, the folder's owner and admins can delete it, and deleting a folder deletes its tasks. A person assigned to a task gets a notification in their inbox.
+
+With the **Tasks** category of the model's [builtin tools](/features/workspace/models#editor-layout) on, a model can search, read, create and update tasks in folders you can open, for example to log follow-up work from a chat.
 
 ### Renaming from the Tab
 
@@ -216,7 +228,7 @@ Attach **knowledge bases, notes and files** in the folder's **Knowledge** field 
 
 Share a folder, and the chats inside it, with specific users or groups so a team can work from the same set of conversations.
 
-Sharing a folder needs the **Folders Sharing** permission, which is off by default. An administrator turns it on under **Admin Panel > Users > Groups** or with [`USER_PERMISSIONS_FOLDERS_ALLOW_SHARING`](/reference/env-configuration#user_permissions_folders_allow_sharing).
+Sharing a folder needs the **Folders Sharing** permission, which is off by default. An administrator turns it on under **Settings > Groups** or with [`USER_PERMISSIONS_FOLDERS_ALLOW_SHARING`](/reference/env-configuration#user_permissions_folders_allow_sharing).
 
 1. Open the **three-dot menu** (⋯) of the folder, either in the sidebar or on the folder page, and select **Share**. This opens the folder's **Access** dialog. The entry shows for admins and for the folder's owner when the owner has the **Folders Sharing** permission. The **Access** button at the top of the **Edit Folder** dialog opens the same dialog.
 2. Add the users or groups to share with. Each one starts on **Write**. Switch it to **Read** in their row of the **Access List** where needed:
@@ -280,7 +292,7 @@ In addition to folders, **tags** provide a flexible labeling system for conversa
 - **Adding Tags**: Apply keyword labels to conversations based on content or purpose.
 - **Searching by Tags**: Type `tag:<name>` in the search window to list your chats with that tag, or `tag:none` for chats without tags. See [Filtering results](/features/chat-conversations/chat-features/history-search#filtering-results).
 - **Flexible Organization**: Tags can be added or removed at any time and don't affect folder structure.
-- **Automatic Tags**: A task model can tag your chats for you. Turn this off for yourself with **Chat Tags Auto-Generation** in **Settings > Preferences**. The switch shows only while the admin has **Tags Generation** on.
+- **Automatic Tags**: A system model can tag your chats for you. Turn this off for yourself with **Chat Tags Auto-Generation** in **Settings > Preferences**. The switch shows only while the admin has **Tags Generation** on.
 
 :::tip **Tagging by Topic**
 

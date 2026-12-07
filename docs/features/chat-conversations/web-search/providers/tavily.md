@@ -49,8 +49,7 @@ Ensure you have:
 ### 2. Configure Open WebUI
 
 1. Log in to Open WebUI with an admin account.
-2. Open the **Admin Panel** and go to **Settings**.
-3. Go to the **Web Search** tab under **Capabilities**.
+2. Open **Settings** and go to the **Web Search** tab under **Capabilities**.
 4. Enable **Web Search** by toggling it **On**.
 5. Select **tavily** from the **Web Search Engine** dropdown.
 6. Paste your Tavily API key into the **Tavily API Key** field.

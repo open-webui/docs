@@ -48,7 +48,7 @@ This is enforced server-side in addition to the MIME-type check (`AUDIO_STT_SUPP
 
 ## User-Level Settings
 
-In addition to the instance settings in the admin panel, there are a couple of user-level settings.
+In addition to the instance settings in the admin section of **Settings**, there are a couple of user-level settings.
 
 - **Speech-to-Text Engine:** Determines the engine used for speech recognition (Default or Web API).
 

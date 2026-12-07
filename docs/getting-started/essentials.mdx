@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: "Essentials for Open WebUI"
-description: "Configure tools, task models, document retrieval, web search, and other everyday workflows after your first Open WebUI installation."
+description: "Configure tools, system models, document retrieval, web search, and other everyday workflows after your first Open WebUI installation."
 ---
 
 # Essentials for Open WebUI
@@ -12,7 +12,7 @@ Work through in order, or jump to the section you need:
 
 1. [**Plugins**](#plugins)
 2. [**Tool Calling**](#tool-calling-native-vs-legacy)
-3. [**Task models**](#task-models)
+3. [**System models**](#system-models)
 4. [**Context management**](#context-management)
 5. [**Basic RAG**](#basic-rag)
 6. [**Web Search**](#web-search)
@@ -35,10 +35,10 @@ There are two plugin families, **Tools** and **Functions**.
 
 | Source | What it does | Examples |
 | :--- | :--- | :--- |
-| **Built-in** | System tools that ship with Open WebUI. Enable in the admin panel, no install needed. | Web Search, Code Interpreter, Image Generation, Memory, Notes, Knowledge retrieval |
+| **Built-in** | System tools that ship with Open WebUI. Enable in Settings (admin section), no install needed. | Web Search, Code Interpreter, Image Generation, Memory, Notes, Knowledge retrieval |
 | **Custom** | | |
 | &nbsp;&nbsp;↳ Tool | Code you write yourself or install from the [community site](https://openwebui.com/). Manage in **Workspace > Tools**. | Langfuse / OpenLit observability, Home Assistant, arXiv / PubMed lookups, Wolfram Alpha, Jira / Linear, SQL queries |
-| &nbsp;&nbsp;↳ Tool server | External services connected via **MCP** or **OpenAPI**. Configure instance servers in **Settings > Integrations** (admin section). | Your own microservices, third-party APIs, existing MCP servers |
+| &nbsp;&nbsp;↳ Tool server | External services connected via **MCP** or **OpenAPI**. Configure instance servers under **Connectors** in **Settings > Integrations** (admin section). | Your own microservices, third-party APIs, existing MCP servers |
 
 **Functions** run at the platform level and modify how Open WebUI itself behaves. There are three types:
 
@@ -50,12 +50,12 @@ There are two plugin families, **Tools** and **Functions**.
 
 ### Installing plugins
 
-Both Tools and Functions are browsed and installed from the [**Open WebUI Community site**](https://openwebui.com/home?feed=all&type=tool), a one-click catalog of thousands of community-built plugins. Pick one, click "Get", paste it into the admin panel, enable it, and configure its **valves** (the plugin's settings). You can also write your own from scratch in the admin panel.
+Both Tools and Functions are browsed and installed from the [**Open WebUI Community site**](https://openwebui.com/home?feed=all&type=tool), a one-click catalog of thousands of community-built plugins. Pick one, click "Get", paste it into Open WebUI, enable it and configure its **valves** (the plugin's settings). You can also write your own from scratch under **Workspace > Tools** or **Settings > Functions**.
 
 New to the catalog? The [**Community Plugins**](/features/extensibility/community) guide is the beginner's map. It shows how to find a plugin by what you want to do, and how to import it safely. Keep one rule in mind. A plugin being featured or popular is **not** a security or quality review, and plugins run real code on your server, so read the source before you import.
 
 :::note Before you build, browse
-Whenever you think "it would be nice if Open WebUI did X," it almost certainly already does via a plugin. There are thousands of plugins already written, and the one you need is usually already there. Even if nothing matches exactly, the closest hit is usually only about 20 lines off from what you want and you can fork it from the admin panel.
+Whenever you think "it would be nice if Open WebUI did X," it almost certainly already does via a plugin. There are thousands of plugins already written, and the one you need is usually already there. Even if nothing matches exactly, the closest hit is usually only about 20 lines off from what you want and you can clone it from its menu in **Settings > Functions**.
 :::
 
 Reference reading:
@@ -104,34 +104,34 @@ More detail: [Prompt Caching (KV Cache) Optimization](/features/chat-conversatio
 
 ---
 
-## Task models
+## System models
 
 :::info Good to know
-By default, background tasks (titles, tags, follow-ups) use your main chat model. Autocomplete is off until an admin enables it and **Prompt Autocompletion** is turned on in Settings > Preferences (by each user, or for everyone through the admin's Default Interface Settings). Setting a dedicated task model is the easiest way to improve speed and reduce unnecessary API costs.
+By default, background tasks (titles, tags, follow-ups) use your main chat model. Autocomplete is off until an admin enables it and **Prompt Autocompletion** is turned on in Settings > Preferences (by each user, or for everyone through the admin's Default Interface Settings). Setting a dedicated system model is the easiest way to improve speed and reduce unnecessary API costs.
 :::
 
-Every time Open WebUI needs a short piece of "thinking" for a UI feature (writing a chat **title** for the sidebar, generating **tags**, suggesting **follow-up messages**, powering the **autocomplete** in the prompt box) it calls a **Task Model**. By default that task model is whatever main model you are currently chatting with, which means:
+Every time Open WebUI needs a short piece of "thinking" for a UI feature (writing a chat **title** for the sidebar, generating **tags**, suggesting **follow-up messages**, powering the **autocomplete** in the prompt box) it calls a **System Model**. By default that system model is whatever main model you are currently chatting with, which means:
 
 - Your expensive flagship model gets invoked every time you open a new chat just to write "Groceries list."
 - On a slow local model, every keystroke feels laggy because autocomplete is waiting on a 30B-parameter model.
 - A reasoning model (o1, r1, Claude with extended thinking) spends five seconds *thinking* before producing a three-word title.
 
-These run in the background, so they are easy to overlook. A dedicated task model is a small change that makes a noticeable difference.
+These run in the background, so they are easy to overlook. A dedicated system model is a small change that makes a noticeable difference.
 
-**Fix:** In **Settings > Tasks** (admin section), set a dedicated Task Model. There are two fields, because the right choice depends on what your main chat model is:
+**Fix:** In **Settings > System Model** (admin section), set a dedicated System Model. There are two fields, because the right choice depends on what your main chat model is:
 
-:::tip Recommended task models
-- **External Task Model**: Set to a fast, cheap, *non-reasoning* cloud model like `gpt-5.6-luna`, `gemini-3.5-flash-lite` or `deepseek-v4-flash`.
-- **Local Task Model**: Set to a small local model like `qwen3.5:2b` or `qwen3.5:0.8b`. Title and tag generation needs very little capability, don't spend a 27B model on it.
+:::tip Recommended system models
+- **External System Model**: Set to a fast, cheap, *non-reasoning* cloud model like `gpt-5.6-luna`, `gemini-3.5-flash-lite` or `deepseek-v4-flash`.
+- **Local System Model**: Set to a small local model like `qwen3.5:2b` or `qwen3.5:0.8b`. Title and tag generation needs very little capability, don't spend a 27B model on it.
 
 Your main chat stays the same. The background chores stop slowing it down.
 :::
 
-Under the two pickers, **Task Model Parameters** sets what those background requests are allowed to spend. Most people never touch it, so leave it until something looks wrong. See [Task Models](/features/administration/task-models#task-model-parameters).
+Under the two pickers, **System Model Parameters** sets what those background requests are allowed to spend. Most people never touch it, so leave it until something looks wrong. See [System Models](/features/administration/task-models#system-model-parameters).
 
-While you are in the Tasks settings, you can also disable these chores entirely if you are on a low-spec machine or simply do not want them. Each one has both an **admin toggle** in the same page and an **environment variable**:
+While you are in the System Model settings, you can also disable these chores entirely if you are on a low-spec machine or simply do not want them. Each one has both an **admin toggle** in the same page and an **environment variable**:
 
-| Chore | Admin toggle (Settings > Tasks) | Env var |
+| Chore | Admin toggle (Settings > System Model) | Env var |
 | :--- | :--- | :--- |
 | Autocomplete *(fires on every keystroke)* | **Autocomplete Generation** | `ENABLE_AUTOCOMPLETE_GENERATION=False` |
 | Follow-up suggestions | **Follow Up Generation** | `ENABLE_FOLLOW_UP_GENERATION=False` |
@@ -139,10 +139,10 @@ While you are in the Tasks settings, you can also disable these chores entirely 
 | Tag generation | **Tags Generation** | `ENABLE_TAGS_GENERATION=False` |
 
 :::tip Performance on weak hardware
-Autocomplete is off by default. Once enabled, it is the single biggest "make it snappy" toggle on weak hardware. It fires on every keystroke, so a slow task model turns the whole prompt box into molasses. Disable it first if the UI feels sluggish.
+Autocomplete is off by default. Once enabled, it is the single biggest "make it snappy" toggle on weak hardware. It fires on every keystroke, so a slow system model turns the whole prompt box into molasses. Disable it first if the UI feels sluggish.
 :::
 
-More detail: [Task Models](/features/administration/task-models) and [Performance & RAM: Dedicated Task Models](/troubleshooting/performance#1-dedicated-task-models).
+More detail: [System Models](/features/administration/task-models) and [Performance & RAM: Dedicated System Models](/troubleshooting/performance#1-dedicated-system-models).
 
 ---
 
@@ -274,7 +274,7 @@ More detail:
 You do not need all of the above at once. A reasonable order for a new install:
 
 1. Pick a good default model, have a few conversations, get a feel for the UI.
-2. Set a Task Model and decide which background chores you actually want enabled. This is the single biggest "feels better" change you can make, and it directly addresses hidden per-chat costs.
+2. Set a System Model and decide which background chores you actually want enabled. This is the single biggest "feels better" change you can make, and it directly addresses hidden per-chat costs.
 3. Enable the built-in tools you want (web search, image generation, code execution, memory) and install one or two community Tools that match your work.
 4. Install a context filter the first time you see "prompt is too long."
 5. Set up a Knowledge base when you want to ask questions across multiple documents.

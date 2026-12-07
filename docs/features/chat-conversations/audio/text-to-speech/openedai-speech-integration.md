@@ -157,7 +157,7 @@ Open the Open WebUI settings and navigate to the **Text-to-Speech** section unde
 
 ## Step 7: Choose a voice
 
-Under `TTS Voice` within the same audio settings menu in the admin panel, you can set the `TTS Model` to use from the following choices below that `openedai-speech` supports. The voices of these models are optimized for the English language.
+Under `TTS Voice` within the same audio settings menu in the admin section of **Settings**, you can set the `TTS Model` to use from the following choices below that `openedai-speech` supports. The voices of these models are optimized for the English language.
 
 - `tts-1` or `tts-1-hd`: `alloy`, `echo`, `echo-alt`, `fable`, `onyx`, `nova` and `shimmer` (`tts-1-hd` is configurable; uses OpenAI samples by default)
 

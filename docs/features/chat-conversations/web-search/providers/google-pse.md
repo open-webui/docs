@@ -37,12 +37,12 @@ Having issues with web search? Check out the [Web Search Troubleshooting Guide](
 2. Go to [control panel](https://programmablesearchengine.google.com/controlpanel/all) and click `Add` button
 3. Enter a search engine name, set the other properties to suit your needs, verify you're not a robot and click `Create` button.
 4. Generate `API key` and get the `Search engine ID`. (Available after the engine is created)
-5. With `API key` and `Search engine ID`, open `Open WebUI Admin panel` and click `Settings` tab, and then click `Web Search`
+5. With `API key` and `Search engine ID`, open **Settings** and click **Web Search**
 6. Enable `Web Search` and Set `Web Search Engine` to `google_pse`
 7. Fill `Google PSE API Key` with the `API key` and `Google PSE Engine Id` (# 4)
 8. Click `Save`
 
-![Open WebUI Admin panel](/images/tutorial_google_pse1.png)
+![Open WebUI Web Search settings](/images/tutorial_google_pse1.png)
 
 #### Note
 

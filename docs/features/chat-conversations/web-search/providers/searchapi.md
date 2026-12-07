@@ -29,13 +29,13 @@ Having issues with web search? Check out the [Web Search Troubleshooting Guide](
 
 1. Go to [SearchApi](https://searchapi.io), and log on or create a new account.
 2. Go to `Dashboard` and copy the API key.
-3. Open the `Admin Panel` from the user menu, click the `Settings` tab and then click `Web Search`.
+3. Open **Settings** from the user menu and click **Web Search**.
 4. Enable `Web Search` and set `Web Search Engine` to `searchapi`.
 5. Fill `SearchApi API Key` with the `API key` that you copied in step 2 from [SearchApi](https://www.searchapi.io/) dashboard.
 6. [Optional] Enter the `SearchApi Engine` name you want to query. Example, `google`, `bing`, `baidu`, `google_news`, `bing_news`, `google_videos`, `google_scholar` and `google_patents`. By default, it is set to `google`.
 7. Click `Save`.
 
-![Open WebUI Admin panel](/images/tutorial_searchapi_search.png)
+![Open WebUI Web Search settings](/images/tutorial_searchapi_search.png)
 
 #### Note
 
