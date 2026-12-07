@@ -13,7 +13,7 @@ title: "Sign-In Lockout Through Wrong Passwords (CWE-645)"
 
 ## Summary
 
-Password sign-in allows 15 attempts per account every 3 minutes. Every attempt on the account counts, no matter which machine or address it comes from. The downside is that anyone who knows an account's email address can use up those attempts with wrong passwords. While they keep going, the account holder cannot sign in with a password either. Sessions that are already signed in keep working.
+Password sign-in allows 15 attempts per account every 3 minutes. Attempts from browsers without a valid device cookie for the account count toward the same limit, regardless of address. The downside is that anyone who knows an account's email address can use up those attempts with wrong passwords. While they keep going, the account holder cannot sign in from a browser without a valid device cookie. Sessions that are already signed in keep working.
 
 ## What we mitigated
 
@@ -21,7 +21,7 @@ When a browser signs in or signs up with a password, Open WebUI gives it a devic
 
 Getting a device cookie takes a successful sign-in, which takes the password. Changing the password, signing out all sessions or changing the account's MFA setup makes every earlier device cookie worthless.
 
-While [MFA](/features/authentication-access/mfa#attempt-limits) is on, password sign-in also allows only 10 attempts per account every 15 minutes. Browsers with a device cookie share a separate limit of 10 attempts, which wrong passwords from other browsers cannot use up.
+While [MFA](/features/authentication-access/mfa#attempt-limits) is on, password sign-in also allows only 10 attempts per account every 15 minutes. Each valid device cookie has its own limit of 10 attempts, which wrong passwords from other browsers cannot use up.
 
 This follows two OWASP recommendations. The [Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#account-lockout) recommends counting failed sign-ins per account, so spreading guesses over many addresses does not help an attacker. [Slow Down Online Guessing Attacks with Device Cookies](https://owasp.org/www-community/Slow_Down_Online_Guessing_Attacks_with_Device_Cookies) describes the device cookie scheme used here.
 

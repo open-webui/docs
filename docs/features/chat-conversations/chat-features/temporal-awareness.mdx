@@ -26,12 +26,11 @@ These variables can be manually used in [**Prompts**](/features/workspace/prompt
 When using a model with **Native Function Calling** enabled (see the [**Central Tool Calling Guide**](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native)), models gain granular control over time calculations and queries.
 
 ### Available Time Tools:
-- **`get_current_timestamp`**: The model can retrieve the exact current Unix timestamp (UTC) and ISO date string.
-- **`calculate_timestamp`**: subtracts a number of days, weeks, months or years from now (for example "the date 3 days ago"). It works backwards from now only. For a future date such as "next Friday", the model works it out from `get_current_timestamp`, which also returns the user's local time and timezone when the profile has one.
+- **`get_current_timestamp`**: Returns the current Unix timestamp and ISO date, and can also subtract days, weeks, months or years from now (for example, "the date 3 days ago"). When the user profile has a valid timezone, it also returns the local time and timezone.
 
 ### Why use native tool calling for Time?
 While static variables tell the model "when it is now," native tools allow the model to **reason about time**. 
 
 If you ask *"Find the notes I wrote last Tuesday,"* a model without tools might guess the date incorrectly. A tool-equipped model will:
-1.  **Calculate** the exact date of "last Tuesday" using `calculate_timestamp`.
+1.  **Calculate** the exact date of "last Tuesday" using `get_current_timestamp`.
 2.  **Search** your notes using that specific date as a filter via `search_notes`.

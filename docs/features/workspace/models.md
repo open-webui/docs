@@ -136,7 +136,7 @@ Bind resources in the picker rows:
 | :--- | :--- |
 | **Knowledge** | Attach knowledge bases, notes or files, which also [limits the model's knowledge search to them](/features/workspace/knowledge#scoped-access-keeps-things-organized). **Upload Files** in the picker adds files straight from your computer. Click an attached item and use its **Full text** switch to choose between relevant passages and the whole file. See [Retrieval Modes](/features/workspace/knowledge#retrieval-modes) |
 | **Tools** | Force-enable specific tools (e.g., Calculator for a Math Bot) |
-| **Skills** | Bind [Skills](/features/workspace/skills). Every new chat with the model starts with them selected. See [Model-attached skills](/features/workspace/skills#model-attached-skills) |
+| **Skills** | Bind [Skills](/features/workspace/skills). Every new chat with the model starts with them selected. The row is hidden under the [load-on-demand conditions](/features/workspace/skills#model-attached-skills) |
 | **Filters** | Attach pipeline filters (e.g., PII redaction). Each attached [toggleable filter](/features/extensibility/plugin/functions/filter#toggleable-filters-making-filters-user-controllable-selftoggle) has a **Start enabled in new chats** switch in the picker, which sets the model's default filters. The row appears once the instance has at least one filter function |
 | **Actions** | Attach action scripts (e.g., "Add to Memories"). The row appears once the instance has at least one action function |
 
@@ -311,7 +311,7 @@ Administrators can set baseline capabilities and parameters that apply to all mo
 - **Default Model Params** (`DEFAULT_MODEL_PARAMS`): Baseline inference parameters (temperature, top_p, max_tokens, function_calling). Per-model values take precedence when explicitly set. This value is loaded from the environment as JSON. Invalid JSON is ignored and falls back to `{}`.
 - **Tools**: tools that start enabled in new chats for every model without a tool list of its own. A model with its own tool list keeps it. The new model form starts with these tools selected.
 - **Default machine**: the machine new chats start with for every model that has no machine of its own.
-- **Prompt suggestions**: the starter chips shown when a model has none of its own. A user with activity sees the [Activity feed](/features/chat-conversations/chat-features#core-chat-features) in that place, so these mainly reach new users. The globe selector translates them per language, the same way a model's own suggestions are translated. See [Translations](#translations).
+- **Prompt suggestions**: the starter chips shown when a model has none of its own. A user with activity sees the [Activity feed](/features/chat-conversations/chat-features#core-chat-features) in that place when the selected model has no prompt suggestions, so these mainly reach new users. The globe selector translates them per language, the same way a model's own suggestions are translated. See [Translations](#translations).
 
 These apply to chat completions only. Background task requests, such as titles, tags, follow-ups, search queries, autocomplete and context compaction summaries, set their parameters in [System Model](/features/administration/task-models).
 

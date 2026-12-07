@@ -136,22 +136,20 @@ With [native function calling](/features/extensibility/plugin/tools#tool-calling
 | Tool | Knowledge attached | Nothing attached | Description |
 |------|:-----------:|:--------------:|-------------|
 | `list_knowledge` | Yes | No | List the attached KBs (with file counts), single files and notes; pass `knowledge_id` (with `skip`/`count`, max 200) to page one KB's files |
-| `list_knowledge_bases` | No | Yes | Browse available knowledge bases with file counts |
-| `search_knowledge_bases` | No | Yes | Find knowledge bases by name or description |
+| `search_knowledge_bases` | No | Yes | Find knowledge bases by name or description, or list them with an empty query |
 | `query_knowledge_bases` | No | Yes | Search KB names/descriptions by semantic similarity |
 | `search_knowledge_files` | Yes (attached only) | Yes (all) | Search files by filename |
 | `query_knowledge_files` | Yes (attached only) | Yes (all) | Search file contents using the RAG pipeline; an attached note comes back as its full text |
 | `grep_knowledge_files` | Yes (attached only) | Yes (all) | Exact text / regex search across knowledge files (returns matching lines with line numbers; auto-detects regex like `error|warn`) |
-| `view_file` | When a KB or file is attached | No | Read file content with pagination (`offset`/`max_chars`) or by line range (`start_line`/`end_line`, optional `line_numbers`) |
-| `view_knowledge_file` | When a KB or file is attached | Yes | Read file content from any accessible KB |
+| `view_file` | When a KB or file is attached | Yes | Read file content with pagination (`offset`/`max_chars`) or by line range (`start_line`/`end_line`, optional `line_numbers`) |
 | `display_file` | When a KB or file is attached | Yes | Show a file to the user inline in the chat, optionally at a page or slide |
 | `view_note` | When a note is attached | No | Read a note |
 
 The model is told what is attached. A hidden `list_attached_knowledge` tool result after your message carries an `<attached_knowledge>` list of the model's and folder's items with their IDs, and each message lists the items attached to it. The model uses the IDs to page one knowledge base's file listing or to limit a filename search to a single knowledge base. Content search with `query_knowledge_files` covers all attached knowledge in one ranked pass and returns the highest scoring chunks across it, so chunks from different knowledge bases compete for the same result slots.
 
-`list_knowledge` and `list_knowledge_bases` are mutually exclusive. With knowledge attached the model lists what is attached. With nothing attached it discovers every knowledge base the user can read.
+With knowledge attached, `list_knowledge` lists what is attached. With nothing attached, `search_knowledge_bases` with an empty query lists knowledge bases the user can read.
 
-**Note tools.** The **Notes** tool category is separate from the knowledge tools. Whenever Notes is enabled for the user and the model's **Notes** category is on, the model gets `search_notes`, `view_note`, `write_note` and `replace_note_content` in every chat, attached knowledge or not, and these reach every note the user can read. That is why `view_note` shows up in a chat with nothing attached. See [Agentic note management](/features/notes#agentic-note-management).
+**Note tools.** The **Notes** tool category is separate from the knowledge tools. Whenever Notes is enabled for the user and the model's **Notes** category is on, the model gets `search_notes`, `view_note` and `manage_note` in every chat, attached knowledge or not. The read tools reach notes the user can read; updating a note also requires write access. That is why `view_note` shows up in a chat with nothing attached. See [Agentic note management](/features/notes#agentic-note-management).
 
 #### When to prefer `grep_knowledge_files` over `query_knowledge_files`
 
@@ -185,7 +183,7 @@ When [`ENABLE_KB_EXEC=True`](/reference/env-configuration#enable_kb_exec) is set
 - `list_knowledge`: replaced by `ls`
 - `search_knowledge_files`: replaced by `find "<glob>"`
 - `grep_knowledge_files`: replaced by `grep "<pattern>"`
-- `view_file` and `view_knowledge_file`: replaced by `cat`, `head`, `tail`, `sed -n '<a>,<b>p'`
+- `view_file`: replaced by `cat`, `head`, `tail`, `sed -n '<a>,<b>p'`
 
 **Tools that stay injected alongside `kb_exec`**, because they do something `kb_exec` can't:
 

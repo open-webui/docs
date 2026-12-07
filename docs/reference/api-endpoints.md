@@ -601,6 +601,9 @@ To use external data in RAG responses, you first need to upload the files. The c
 - **Query Parameters**:
   - `process` (boolean, default: `true`): Whether to extract content and compute embeddings
   - `process_in_background` (boolean, default: `true`): Whether to process asynchronously
+
+With `process=true`, set `process_in_background=false` to wait for processing. The response includes the final `data.status` and, on failure, `data.error`. Check these before adding the file to a knowledge base. A true top-level `status` alone does not mean processing succeeded.
+
 - **Curl Example**:
 
   ```bash

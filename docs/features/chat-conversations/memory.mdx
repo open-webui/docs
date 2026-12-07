@@ -76,10 +76,7 @@ Autonomous memory management needs a model that can decide which facts are worth
 
 The model manages memory through these tools:
 
--   **`add_memory`**: Save a new fact, preference or instruction, tagged as `user` or `context`, optionally under a `path`.
 -   **`update_memory`**: Apply a batch of changes (add / replace / move / remove) in a single call.
--   **`replace_memory_content`**: Update or correct a specific existing memory using its `id`.
--   **`delete_memory`**: Remove a memory that is no longer relevant or correct, using its `id`.
 -   **`search_memories`**: Search or browse the memory bank by content, path, type or exact `id`. Results include a unique `id` per snippet (default returns 5).
 -   **`list_memories`**: Retrieve the memories the chat can use, including content and timestamps. In a [folder's](#folder-memory) chat that includes the folder's memories.
 -   **`list_memory_paths`**: List the saved memory paths (groups), so the model can find where related memories already live before writing.
@@ -98,10 +95,10 @@ Folder memories are your own, also in a folder shared with you. **Settings > Per
 
 ## Benefits of the Memory System
 
--   **Proactive Learning**: A model can save a preference without being asked. For example, it can say: *"I'll remember that you prefer dark mode for your UI projects"* and call `add_memory` behind the scenes.
+-   **Proactive Learning**: A model can save a preference without being asked. For example, it can say: *"I'll remember that you prefer dark mode for your UI projects"* and call `update_memory` with an `add` operation behind the scenes.
 -   **Contextual Retrieval**: If a conversation drifts into a topic mentioned months ago, the model can "search its brain" using `search_memories` to find those past details.
--   **Dynamic Correction**: If the model remembers something incorrectly, it can use `replace_memory_content` to fix the fact without creating a duplicate.
--   **Cleanup**: The model can use `delete_memory` to remove outdated or irrelevant facts, keeping your memory bank clean.
+-   **Dynamic Correction**: If the model remembers something incorrectly, it can use `update_memory` with a `replace` operation to fix the fact without creating a duplicate.
+-   **Cleanup**: The model can use `update_memory` with a `remove` operation to remove outdated or irrelevant facts, keeping your memory bank clean.
 -   **Full Visibility**: Using `list_memories`, the model can review everything it knows about you and identify gaps or contradictions.
 -   **User Control**: Even though models can add memories, users retain full control. Every memory added by a model can be reviewed and deleted in the Personalization settings.
 
@@ -114,7 +111,7 @@ Folder memories are your own, also in a folder shared with you. **Settings > Per
 [Automations](/features/chat-conversations/chat-features/automations) get the memory tools under the same conditions, whenever memory is on for the user who owns them. That follows the user's **Memory** switch in **Settings > Personalization**. If the user never set it, the default interface settings decide, and without those the instance-wide **Memories** setting.
 
 :::warning Blank replies from memory operations
-Memory runs as a native tool call, so it only works on a connection whose streaming output follows the OpenAI schema. On an endpoint that omits the `index` field on streamed tool calls, notably Google's OpenAI compatibility layer, the call is dropped and the turn returns an empty assistant message with nothing in the logs. Because the model decides on its own when to call `list_memories` or `add_memory`, this shows up as occasional blank replies. See [Blank Replies When the Model Uses a Tool](/troubleshooting/connection-error#blank-replies-when-the-model-uses-a-tool).
+Memory runs as a native tool call, so it only works on a connection whose streaming output follows the OpenAI schema. On an endpoint that omits the `index` field on streamed tool calls, notably Google's OpenAI compatibility layer, the call is dropped and the turn returns an empty assistant message with nothing in the logs. Because the model decides on its own when to call `list_memories` or `update_memory`, this shows up as occasional blank replies. See [Blank Replies When the Model Uses a Tool](/troubleshooting/connection-error#blank-replies-when-the-model-uses-a-tool).
 :::
 
 :::info Central Tool Documentation

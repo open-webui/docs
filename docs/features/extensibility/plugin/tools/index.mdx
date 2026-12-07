@@ -424,7 +424,7 @@ An administrator turns it on in **Settings > Features** (admin section), in the 
 
 In the chat, the call shows as **Running program** and then **Ran program**. Expand it to see the program and its output.
 
-The program runs in the same sandbox as [code actions](/features/chat-conversations/chat-features/automations#code-actions), with no packages, files or network. All data comes through tools. Use `execute_code` for analysis that needs packages. A program can call the chat's tools, except `ask_user` and `run_program`. When a program calls a tool that needs [approval](#tool-approval), that call returns an error and the model calls the tool directly.
+The program runs in the same sandbox as [code actions](/features/chat-conversations/chat-features/automations#code-actions), with no packages, files or network. All data comes through tools. Use `execute_code` for analysis that needs packages. A program can call the chat's tools, except `ask_user` and `run_program`. With [Ask for approval](#tool-approval), approving a program also approves the tools it calls. With Auto, nested tool calls can be reviewed separately. A call that needs approval may return an error, and the model can call the tool directly.
 
 ### Built-in System Tools (Native/Agentic Mode)
 
@@ -437,14 +437,12 @@ These are the **Builtin Tools** (the capability name shown in the Model Editor).
 | `fetch_url` | Visits a URL and extracts text content via the Web Loader. |
 | **Knowledge Base** | *Requires per-model "Knowledge Base" category enabled (default: on). Which tools are injected depends on whether knowledge is attached to the model, its folder or the chat. See the note below.* |
 | `list_knowledge` | List attached knowledge (KBs, files, notes). Start here when attachments exist. |
-| `list_knowledge_bases` | List accessible knowledge bases with file counts. |
 | `query_knowledge_bases` | Semantic search over KB names/descriptions to find the right KB. |
-| `search_knowledge_bases` | Text search over KB names/descriptions. |
+| `search_knowledge_bases` | Search KB names and descriptions, or list accessible KBs with an empty query. |
 | `query_knowledge_files` | Search file contents via the RAG retrieval pipeline (hybrid + rerank when enabled). Main tool for finding answers in docs. |
 | `search_knowledge_files` | Search files by filename. |
 | `grep_knowledge_files` | Exact text / regex search across knowledge file content. Returns matching lines with line numbers. Complements `query_knowledge_files` (semantic) when you need literal matches. |
 | `view_file` | Read a user-accessible file by ID with character pagination (`offset`, `max_chars`) or line range (`start_line`, `end_line`, always numbered, capped by [`VIEW_FILE_MAX_CHARS`](/reference/env-configuration#view_file_max_chars)); `line_numbers` numbers character pages. |
-| `view_knowledge_file` | Read a knowledge-base file by ID with character pagination (`offset`, `max_chars`) or line range (`start_line`, `end_line`, always numbered, capped by [`VIEW_FILE_MAX_CHARS`](/reference/env-configuration#view_file_max_chars)); `line_numbers` numbers character pages. |
 | `display_file` | Show a knowledge-base file to the user inline in the chat, optionally opened at a page or slide. |
 | `kb_exec` *(opt-in)* | Filesystem-style command interface for knowledge bases (`ls`, `tree`, `cat`, `head`, `tail`, `sed`, `grep`, `find`, `wc`, `stat`, with pipe support). Directory-aware: `ls docs/`, `tree`, `grep "x" docs/`, and path-based file refs (`docs/api/auth.md`). Replaces the discovery/read tools above when [`ENABLE_KB_EXEC`](/reference/env-configuration#enable_kb_exec) is set. |
 | **Files** | *Requires per-model "Files" category enabled, the model's **File Upload** capability on with **Preload files** off, the user's `chat.file_upload` permission, and at least one file attached to the current chat. Covers files the user attached to the conversation, not knowledge bases. Turning **Preload files** off also keeps the prompt prefix cacheable. See [prompt caching](/features/chat-conversations/prompt-caching).* |
@@ -453,9 +451,8 @@ These are the **Builtin Tools** (the capability name shown in the Model Editor).
 | `grep_chat_files` | Exact text / regex search across the attached files, returning matching lines with file IDs and line numbers, or just per-file counts. Capped at 50 matches by default, the same [`KNOWLEDGE_GREP_MAX_MATCHES`](/reference/env-configuration#knowledge_grep_max_matches) limit the knowledge greps use. |
 | `view_file` | Read one of the attached files by ID, with character pagination or a line range. Same tool, and the same [`VIEW_FILE_DEFAULT_MAX_CHARS`](/reference/env-configuration#view_file_default_max_chars) / [`VIEW_FILE_MAX_CHARS`](/reference/env-configuration#view_file_max_chars) sizing, as when it reads a knowledge file. |
 | `display_file` | Show one of the attached files to the user inline in the chat. |
-| **Image Gen** | *Requires image generation enabled (per-tool) AND per-chat "Image Generation" toggle enabled.* |
-| `generate_image` | Generates a new image based on a prompt. Requires `ENABLE_IMAGE_GENERATION`. |
-| `edit_image` | Edits existing images based on a prompt and image URLs. Requires `ENABLE_IMAGE_EDIT`. |
+| **Image Gen** | *Requires image generation or editing enabled, the per-model "Image Generation" category and capability enabled, the user permission, and the per-chat "Image Generation" toggle enabled.* |
+| `generate_image` | Generates an image from a prompt or edits source images. Generation requires `ENABLE_IMAGE_GENERATION`; editing requires `ENABLE_IMAGE_EDIT`. |
 | `generate_video` | Generates a video from a prompt, optionally starting from an image. Requires `ENABLE_VIDEO_GENERATION`. |
 | **Code Interpreter** | *Requires `ENABLE_CODE_INTERPRETER` enabled (default: on) AND per-chat "Code Interpreter" toggle enabled.* |
 | `execute_code` | Executes code in a sandboxed environment and returns the output. |
@@ -467,14 +464,10 @@ These are the **Builtin Tools** (the capability name shown in the Model Editor).
 | `read_memory_path` | Reads the memories stored under one path. |
 | `list_memories` | Lists the memories the chat can use: the user's account memories, plus the folder's memories in a folder's chat. |
 | `update_memory` | Applies a batch of `add`, `replace`, `move` or `remove` operations. |
-| `add_memory` | Stores a new fact in the user's personalization memory. |
-| `replace_memory_content` | Updates an existing memory record by its unique ID. |
-| `delete_memory` | Deletes a memory by its ID. |
 | **Notes** | *Requires `ENABLE_NOTES` AND per-model "Notes" category enabled (default: on) AND the user's `features.notes` permission. Inside a note-attached chat the per-model category check is skipped. See the note below.* |
 | `search_notes` | Search the user's notes by title and content. |
 | `view_note` | Read one page of a note, or the whole note with its list of pages. |
-| `write_note` | Create a new private note for the user. |
-| `replace_note_content` | Update one page of an existing note, replacing its whole content or editing part of it by exact text or by character range. |
+| `manage_note` | Create a private note or update one page, replacing its content or editing part of it by exact text or character range. |
 | **Chat History** | *Requires per-model "Chat History" category enabled (default: on).* |
 | `search_chats` | Text search across chat titles and message content, skipping the chat the model is currently in. A multi-word query matches chats containing all of the words in any order, with exact phrase matches ranked first. Returns matching chat IDs and snippets. |
 | `view_chat` | Reads and returns the message history of a specific chat by ID. With [`VIEW_CHAT_MAX_CHARS`](/reference/env-configuration#view_chat_max_chars) set, it keeps the newest messages up to that many characters and says the result was cut. |
@@ -483,28 +476,19 @@ These are the **Builtin Tools** (the capability name shown in the Model Editor).
 | **Channels** | *Requires `ENABLE_CHANNELS` AND per-model "Channels" category enabled (default: on).* |
 | `search_channels` | Find public or accessible channels by name/description. |
 | `search_channel_messages` | Search for specific messages inside accessible channels. |
-| `view_channel_message` | View a specific message or its details in a channel. |
-| `view_channel_thread` | View a full message thread/replies in a channel. |
+| `view_channel_message` | View a channel message. A thread's first message includes its replies in chronological order. |
 | **To-dos** | *Requires per-model "To-dos" category enabled (default: on) AND a saved chat, since the checklist is stored on the chat. Not available in a [temporary chat](/features/chat-conversations/chat-features/url-params).* |
-| `create_todos` | Create a structured to-do checklist for the current chat. Called once at the start of multi-step work to define all steps. |
-| `update_todo` | Update the status of a single to-do by id (`pending`, `in_progress`, `completed`, `cancelled`). Called after finishing each step. |
+| `write_todos` | Create or update the chat's checklist. Each call replaces the whole list, including item statuses. |
 | **Tasks** | *Requires [`ENABLE_TASKS`](/reference/env-configuration#enable_tasks) AND folders enabled AND the user's Folders permission AND per-model "Tasks" category enabled (default: on).* |
 | `search_tasks` | Search the [folder tasks](/features/chat-conversations/chat-features/conversation-organization) the user can open by title or number such as `#12`, filtered by folder, status, assignee (`me`) or tag. |
-| `get_task` | Read one task with its description. Without a number it reads the task the chat was started from. |
-| `create_task` | Create a task in a folder with a title and optional description, status, priority, assignee, due date and tags. |
-| `update_task` | Change a task's title, description, status, priority, assignee, due date or tags. |
+| `manage_task` | View, create or update a task. Without a number, view or update uses the task the chat was started from. |
 | **Automations** | *Requires per-model "Automations" category enabled (default: on) AND `ENABLE_AUTOMATIONS` enabled AND user has `features.automations` permission (admins always pass).* |
-| `create_automation` | Create an [automation](/features/chat-conversations/chat-features/automations) from a name, an action (a prompt or a Python code action) and optional RRULE schedules, optionally filed into a folder. Uses the current chat model and machine. A code action runs once right away as a preview, and nothing is saved if that first run fails. |
-| `update_automation` | Update an existing automation's name, action, schedules or folder, or set when it runs next. A webhook set in the editor is kept. Inside a run of an automation it updates that automation. |
+| `manage_automation` | Create, update, pause, resume or delete an [automation](/features/chat-conversations/chat-features/automations). A new code action runs once as a preview, and nothing is saved if that run fails. Deletion removes its run history. |
 | `list_automations` | List the user's automations with action type, status, schedules and next runs. |
-| `toggle_automation` | Pause or resume an automation. |
-| `delete_automation` | Delete an automation and all its run history. |
 | **Calendar** | *Requires per-model "Calendar" category enabled (default: on) AND `ENABLE_CALENDAR` enabled AND user has `features.calendar` permission (admins always pass).* |
 | `list_calendars` | List the calendars the user can see, including shared ones, and whether events can be added to each. |
 | `search_calendar_events` | Search calendar events by text and/or date range across all accessible calendars. A repeating event is listed once per occurrence in the range. |
-| `create_calendar_event` | Create a new event on the user's default or specified calendar, optionally repeating. |
-| `update_calendar_event` | Update an existing event's title, time, description, location, repeat rule, or cancel it. On a repeating event the change applies to the whole series. |
-| `delete_calendar_event` | Delete a calendar event permanently. |
+| `manage_calendar_event` | Create, update or delete an event or reminder. A change to a repeating event applies to the whole series. Deletion is permanent. |
 | **Skills** | *Requires built-in tools to be active for the chat AND per-model "Skills" category enabled (default: on). The model gets a list of every skill the user can read and loads one on demand. Selected skills load before it answers. See [Skills](/features/workspace/skills#skill-tools).* |
 | `view_skill` | Load a skill's `SKILL.md` and the list of its supporting files by skill id. Resolving a skill follows normal ownership/access-grant checks. |
 | `read_skill_file` | Read one file of a skill by path, paging through long text. |
@@ -513,9 +497,10 @@ These are the **Builtin Tools** (the capability name shown in the Model Editor).
 | `create_skill` | Create a private workspace skill from `SKILL.md` text and optional text files. |
 | **Tool Creation** | *Requires [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools) AND per-model "Tool Creation" category enabled (default: on) AND the user's **Tools Access** permission (admins always pass).* |
 | `create_tool` | Create a private Python workspace tool from chat. Saving runs the module on the server, like any [workspace tool](#2-workspace-tools-custom-plugins), unless the [Tool Sandbox](#tool-sandbox) is on. |
+| **Models** | *Requires the per-model "Models" category and the user's Models Access permission.* |
+| `manage_model` | View, create or update a workspace model. Viewing or updating a model requires write access. |
 | **Time Tools** | *Requires per-model "Time & Calculation" category enabled (default: on).* |
-| `get_current_timestamp` | Get the current UTC Unix timestamp and ISO date. |
-| `calculate_timestamp` | Calculate relative timestamps (e.g., "3 days ago"). |
+| `get_current_timestamp` | Get the current UTC timestamp and ISO date, optionally adjusted by days, weeks, months or years. |
 | **Ask User** | *Requires per-model "Ask User" category enabled (default: on). In a saved chat the pending question is stored on the assistant message. In a [temporary chat](/features/chat-conversations/chat-features/url-params#8-temporary-chat-sessions) it opens as a live dialog. Not available in channels, which have no browser tab to ask in.* |
 | `ask_user` | Pause the reply and put a question card above the message box, then continue once the user answers. It must be the only tool call in that turn, and only one `ask_user` per turn. Anything else comes back to the model as an error. The pending question survives a page reload. |
 | **Sub-agents** | *Requires [`ENABLE_SUBAGENTS`](/reference/env-configuration#enable_subagents) enabled (default: off) AND per-model "Sub-agents" category enabled (default: on) AND the user holding the `features.subagents` permission (admins always pass). Sub-agents themselves get neither `delegate_task` nor `timer`, and temporary chats get none of the category's tools. This category gates `timer` as well. There is no separate Timers category.* |
@@ -540,7 +525,7 @@ The model then works the file the way it works a knowledge base. It calls `list_
 
 #### Images in Tool Results
 
-A tool can return images as well as text, `generate_image` and `edit_image` do, and so can a custom tool. How that reaches the model depends on the provider:
+A tool can return images as well as text, `generate_image` does, and so can a custom tool. How that reaches the model depends on the provider:
 
 - On the **Responses API**, the image rides along inside the tool result, where it belongs.
 - On **Chat Completions**, a tool message may only carry text. The image is therefore split off. The tool result is delivered as plain text, and the images that came with it follow in a short user message that hands them to the model for analysis.
@@ -554,20 +539,18 @@ Use this quick matrix to check each tool.
 | Tool | Knowledge attached | Nothing attached |
 |------|------------------------------|---------------------------------|
 | `list_knowledge` | Yes | No |
-| `list_knowledge_bases` | No | Yes |
 | `search_knowledge_bases` | No | Yes |
 | `query_knowledge_bases` | No | Yes |
 | `search_knowledge_files` | Yes (attached only) | Yes (all accessible KBs) |
 | `query_knowledge_files` | Yes (attached only) | Yes (all accessible KBs) |
 | `grep_knowledge_files` | Yes (attached only) | Yes (all accessible KBs) |
-| `view_file` | When a knowledge base or file is attached | No |
-| `view_knowledge_file` | When a knowledge base or file is attached | Yes |
+| `view_file` | When a knowledge base or file is attached | Yes |
 | `display_file` | When a knowledge base or file is attached | Yes |
 | `view_note` | When a note is attached | No |
 
 `view_note` also comes with the separate **Notes** category, in every chat whatever is attached.
 
-Quick rule: `list_knowledge` and `list_knowledge_bases` are mutually exclusive.
+With knowledge attached, use `list_knowledge` to list it. Without attached knowledge, use `search_knowledge_bases` with an empty query to list accessible knowledge bases.
 
 "Attached knowledge" comes from three sources, which are pooled, de-duplicated and treated the same by the matrix above:
 
@@ -592,19 +575,16 @@ When [`ENABLE_KB_EXEC`](/reference/env-configuration#enable_kb_exec) is set, Ope
 | `fetch_url` | `url` (required) | Plain text content, untruncated unless the admin sets `WEB_FETCH_MAX_CONTENT_LENGTH` |
 | **Knowledge Base** | | |
 | `list_knowledge` | `knowledge_id` (optional, pages into one base's files), `skip` (default: 0), `count` (default: 50, capped at 200) | `{knowledge_bases: [{id, name, description, file_count, files: [{id, filename}]}], files: [{id, filename, updated_at}], notes: [{id, title}]}`, and with `knowledge_id` set the base also carries `files_skip`, `files_count`, `files_total` and `has_more` |
-| `list_knowledge_bases` | `count` (default: 10), `skip` (default: 0) | Array of `{id, name, description, file_count}` |
 | `query_knowledge_bases` | `query` (required), `count` (default: 5) | Array of `{id, name, description}` by similarity |
-| `search_knowledge_bases` | `query` (required), `count` (default: 5), `skip` (default: 0) | Array of `{id, name, description, file_count}` |
+| `search_knowledge_bases` | `query` (default: empty, which lists accessible KBs), `count` (default: 5), `skip` (default: 0) | Array of `{id, name, description, file_count}` |
 | `query_knowledge_files` | `query` (required), `knowledge_ids` (optional, picks the bases to search when the model has no attached knowledge; with attached knowledge the search covers that attached set), `count` (default: 5) | Array of chunks like `{content, source, file_id, distance?}`; note hits include `{note_id, type: "note"}` |
 | `search_knowledge_files` | `query` (required), `knowledge_id` (optional), `count` (default: 5), `skip` (default: 0) | Array of `{id, filename, knowledge_id, knowledge_name}` |
 | `grep_knowledge_files` | `pattern` (required; regex auto-detected), `file_id` (optional, single-file mode), `case_insensitive` (default: false), `count_only` (default: false) | Matching lines with file IDs, filenames, and 1-indexed line numbers (capped at 50 matches by default, see [`KNOWLEDGE_GREP_MAX_MATCHES`](/reference/env-configuration#knowledge_grep_max_matches)) |
-| `view_file` | `file_id` (required), `offset` (default: 0), `max_chars` (default: 10000, cap: 100000; both configurable), `line_numbers` (default: false), `start_line` / `end_line` (optional; line-based addressing overrides `offset`/`max_chars`) | `{id, filename, content, updated_at, created_at}`, includes `truncated`, `total_chars`, `next_offset` when paginated, or `total_lines`, `showing_lines`, `next_start_line` in line mode |
-| `view_knowledge_file` | Same parameters as `view_file` | `{id, filename, content, updated_at, created_at, knowledge_id, knowledge_name}`, with the same pagination and line-mode fields as `view_file` |
+| `view_file` | `file_id` (required), `offset` (default: 0), `max_chars` (default: 10000, cap: 100000; both configurable), `line_numbers` (default: false), `start_line` / `end_line` (optional; line-based addressing overrides `offset`/`max_chars`) | `{id, filename, content, updated_at, created_at}`, includes `knowledge_id` and `knowledge_name` when an accessible knowledge base containing the file is found, `truncated`, `total_chars`, `next_offset` when paginated, or `total_lines`, `showing_lines`, `next_start_line` in line mode |
 | `display_file` | `path` (required; a `file_id` or `/api/v1/files/<file_id>/content`), `page` (optional; 1-based page or slide for PDF, DOCX and PPTX previews) | `{type, source, exists, displayed, path, name, content_type}`; the file is shown inline in the chat |
 | `kb_exec` | `command` (required), a filesystem-style command: `ls` (root) / `ls <dir>/` / `ls -a` (flat with paths), sorted by path unless `-t` (newest), `-S` (largest) or `-r` (reverse) is given, `tree` / `tree <dir>/`, `cat -n <file>`, `head -N <file>`, `tail -N <file>`, `sed -n '<a>,<b>p' <file>`, `grep [-i\|-l\|-c] "<pattern>" [<dir>/\|<file>\|*.ext]`, `find [<dir>/] "<glob>"`, `wc <file>`, `stat <file>`; supports pipes (`grep "auth" \| head -5`); files referenced by path (`docs/api/auth.md`), filename, or file ID | Plain text command output (matches/listing/tree/file content as appropriate) |
 | **Image Gen** | | |
-| `generate_image` | `prompt` (required), `size` (optional, `WIDTHxHEIGHT` such as `1536x1024`; omit for the configured default) | `{status, message, images}`, auto-displayed. With a terminal selected, each image also carries `machine_path` |
-| `edit_image` | `prompt` (required), `image_urls` (required; image URLs or [absolute file paths in the selected terminal](/features/chat-conversations/image-generation-and-editing/usage#image-editing-inpainting)), `size` (optional, `WIDTHxHEIGHT` such as `1536x1024`; omit for the configured default) | `{status, message, images}`, auto-displayed. With a terminal selected, each image also carries `machine_path` |
+| `generate_image` | `prompt` (required), `size` (optional, `WIDTHxHEIGHT` such as `1536x1024`; omit for the configured default), `image_urls` (source image URLs or [absolute file paths in the selected terminal](/features/chat-conversations/image-generation-and-editing/usage#image-editing-inpainting)). `image_urls` is available when image editing is enabled and required when generation is disabled. | `{status, message, images}`, auto-displayed. With a terminal selected, each image also carries `machine_path` |
 | **Code Interpreter** | | |
 | `execute_code` | `code` (required) | `{status, stdout, stderr, result}` |
 | **Programmatic Tool Calling** | | |
@@ -614,15 +594,11 @@ When [`ENABLE_KB_EXEC`](/reference/env-configuration#enable_kb_exec) is set, Ope
 | `list_memory_paths` | `query` (default: `""`), `count` (default: 100), `type` (default: `all`) | The paths memories are filed under |
 | `read_memory_path` | `path` (required), `count` (default: 50), `type` (default: `all`), `include_children` (default: `true`) | The memories stored under that path |
 | `update_memory` | `operations` (required, a list of `add`, `replace`, `move` or `remove` entries) | Per-operation results |
-| `add_memory` | `content` (required), `type` (default: `user`), `path` | `{status: "success", id, type, path}` |
-| `replace_memory_content` | `memory_id` (required), `content` (required), `type`, `path` | `{status: "success", id, type, path, content}` |
-| `delete_memory` | `memory_id` (required) | `{status: "success", message}` |
 | `list_memories` | None | Array of `{id, type, path, content, created_at, updated_at}` |
 | **Notes** | | |
 | `search_notes` | `query` (required), `count` (default: 5), `start_timestamp`, `end_timestamp` | Array of `{id, title, snippet, page_id, page_title, url, updated_at}`, where the snippet and link come from the best matching page |
 | `view_note` | `note_id` (required), `page_id` (optional; omit it to read the whole note) | `{id, title, content, page_id, page_title, pages: [{id, title, parent_id}], updated_at, created_at}`. Without `page_id`, `content` holds every page under its own heading |
-| `write_note` | `title` (required), `content` (required; markdown text. A JSON object or array is stored as a fenced `json` code block) | `{status: "success", id}` |
-| `replace_note_content` | `note_id` (required), `page_id` (required on notes with several pages), `content` (optional; the new markdown for the whole page. A JSON object or array is stored as a fenced `json` code block), `operations` (optional; each `{"action": "replace", "content": ...}`, `{"action": "replace_text", "find", "content", "occurrence", "replace_all"}` or `{"action": "replace_text", "start", "end", "content", "expected"}`. `find` is literal and case sensitive. With several matches, `occurrence` picks one (0-indexed) and `replace_all: true` replaces all of them; with neither set, nothing changes and the error lists every match. `replace_range` is a deprecated alias of the `start`/`end` form), `title` (optional) | `{status: "success", id, page_id, title, updated_at, applied_operation_count, applied_ranges}`. Errors carry a machine-readable `code` (`not_found`, `write_access_denied`, `read_required` (the page was not read with `view_note` earlier in the same reply), `page_conflict` (no `page_id` on a note with several pages, the page is gone or it changed since it was read), `text_not_found`, `ambiguous_match`, `invalid_find`, `invalid_occurrence`, `invalid_range`, `range_out_of_bounds`, `expected_mismatch`, `overlapping_operations`, `content_required`, …). An `ambiguous_match` error carries `matches`, each with `start`, `end` and `context` (the match with up to 50 characters on either side) |
+| `manage_note` | `method` (required: `create` or `update`), `note_id` (required on update), `page_id` (required on notes with several pages), `content` (required with `title` to create a private note; optional on update and holds the new markdown for the whole page), `operations` (optional; each `{"action": "replace", "content": ...}`, `{"action": "replace_text", "find", "content", "occurrence", "replace_all"}` or `{"action": "replace_text", "start", "end", "content", "expected"}`. `find` is literal and case sensitive. With several matches, `occurrence` picks one (0-indexed) and `replace_all: true` replaces all of them; with neither set, nothing changes and the error lists every match. `replace_range` is a deprecated alias of the `start`/`end` form), `title` (required on create; optional on update) | On create: `{status: "success", id, title, created_at}`. On update: `{status: "success", id, page_id, title, updated_at, applied_operation_count, applied_ranges}`. Errors carry a machine-readable `code` (`not_found`, `write_access_denied`, `read_required` (the page was not read with `view_note` earlier in the same reply), `page_conflict` (no `page_id` on a note with several pages, the page is gone or it changed since it was read), `text_not_found`, `ambiguous_match`, `invalid_find`, `invalid_occurrence`, `invalid_range`, `range_out_of_bounds`, `expected_mismatch`, `overlapping_operations`, `content_required`, …). An `ambiguous_match` error carries `matches`, each with `start`, `end` and `context` (the match with up to 50 characters on either side) |
 | **Chat History** | | |
 | `search_chats` | `query` (required; an exact phrase or a set of keywords), `count` (default: 5), `start_timestamp`, `end_timestamp` | Array of `{id, title, snippet, updated_at}`. `snippet` is `Title match: <title>` when the query was found in the title but not in any message |
 | `view_chat` | `chat_id` (required) | `{id, title, messages: [{role, content}], updated_at, created_at}`. A result cut by [`VIEW_CHAT_MAX_CHARS`](/reference/env-configuration#view_chat_max_chars) adds `truncated: true`, `total_messages` and `returned_messages` |
@@ -631,28 +607,19 @@ When [`ENABLE_KB_EXEC`](/reference/env-configuration#enable_kb_exec) is set, Ope
 | **Channels** | | |
 | `search_channels` | `query` (required), `count` (default: 5) | Array of `{id, name, description, type}` |
 | `search_channel_messages` | `query` (required), `count` (default: 10), `start_timestamp`, `end_timestamp` | Array of `{channel_id, channel_name, message_id, content_snippet, is_thread_reply, parent_id, created_at}` |
-| `view_channel_message` | `message_id` (required) | `{id, content, user_name, created_at, reply_count}` |
-| `view_channel_thread` | `parent_message_id` (required) | `{channel_id, channel_name, thread_id, message_count, messages: [...]}` |
+| `view_channel_message` | `message_id` (required) | `{id, channel_id, channel_name, content, user_id, is_thread_reply, parent_id, reply_count, created_at, updated_at}`, plus `user_name` when available and `replies` in chronological order when the message has replies |
 | **To-dos** | | |
-| `create_todos` | `todos` (required): list of `{content (required), status (default: pending), id (optional, auto-generated)}` | `{todos: [...], summary: {total, pending, in_progress, completed, cancelled}}` |
-| `update_todo` | `id` (required), `status` (default: `completed`; one of `pending`, `in_progress`, `completed`, `cancelled`) | `{todos: [...], summary: {total, pending, in_progress, completed, cancelled}}` |
+| `write_todos` | `todos` (required): the complete list of items, each with `content`, optional `id` and `status` (`pending`, `in_progress`, `completed` or `cancelled`; default `pending`) | `{todos: [...], summary: {total, pending, in_progress, completed, cancelled}}`. Each call replaces the previous list. |
 | **Tasks** | | |
 | `search_tasks` | `query` (optional; words in the title or a number like `#12`), `folder` (optional name; empty searches the chat's folder, or every folder outside one), `status` (optional; `backlog`, `todo`, `in_progress`, `waiting`, `done` or `canceled`), `assignee` (optional; `me`), `tag` (optional), `count` (default: 10, at most 50) | Array of `{number, folder, title, status, priority, assignee, due_date, tags, url}` |
-| `get_task` | `number` (optional; empty means the task this chat was started from), `folder` (optional) | The task summary plus `description` |
-| `create_task` | `title` (required), `folder` (optional; empty means the chat's folder), `description`, `status`, `priority` (`urgent`, `high`, `medium` or `low`), `assignee` (a name, an email or `me`), `due_date` (`YYYY-MM-DD`), `tags` (comma separated) | The task summary |
-| `update_task` | `number` (optional; empty means the task this chat was started from), `folder`, `title`, `description`, `status`, `priority`, `assignee`, `due_date`, `tags` (all optional, only provided fields change, an empty value clears priority, assignee, due date or tags) | The task summary |
+| `manage_task` | `method` (required: `view`, `create` or `update`), `number` (optional for view or update; empty means the task this chat was started from), `folder` (optional name; empty means the chat's folder), `task` (fields for create or update: `title`, `description`, `status`, `priority` (`urgent`, `high`, `medium` or `low`), `assignee` (name, email or `me`), `due_date` (`YYYY-MM-DD`) and comma-separated `tags`). Create needs a title and a writable folder. Updates change only provided fields; an empty value clears priority, assignee, due date or tags. | The task summary; view adds `description` |
 | **Automations** | | |
-| `create_automation` | `name` (required), `action` (required, a prompt `{type: "prompt", prompt, new_chat}` or a code `{type: "code", code, args, new_chat}`), `triggers` (optional, a list of `{rrule}` schedules, none means manual runs only), `folder_id` (optional, files the generated chats into one of the user's folders), `expires_at` (optional, when it stops running, such as `8h` or an RFC 3339 time with a timezone) | `{status, id, name, folder_id, triggers, action, is_active, next_runs}` plus `preview` for code |
-| `update_automation` | `automation_id` (defaults to the automation of the current run), `name`, `action`, `triggers`, `folder_id`, `next_run_at`, `expires_at` (all optional, and only provided fields change, an empty `expires_at` removes the expiry). A blank `folder_id` keeps the current folder, `folder_id: null` clears it, and `triggers: []` removes the schedules | `{status, id, name, folder_id, triggers, action, is_active, next_run_at, expires_at, next_runs}` |
+| `manage_automation` | `method` (required: `create`, `update` or `delete`), `id` (required for delete and for update outside an automation run), `automation` (fields for create or update: `name`, `action`, `triggers`, `folder_id`, `expires_at`, `next_run_at`, `is_active`). Create requires `name` and `action`: a prompt `{type: "prompt", prompt, new_chat}` or code `{type: "code", code, args, new_chat}`. `triggers` holds `{rrule}` schedules in the user's local time; omit it on create for manual runs. `folder_id` files generated chats in one of the user's folders. `expires_at` accepts a duration such as `8h` or an RFC 3339 time with a timezone. On update, `is_active` pauses or resumes; a blank `folder_id` keeps the folder, `null` clears it, an empty `expires_at` removes expiry, and `triggers: []` removes schedules while keeping a webhook. | The automation and its next runs; a new code action also returns its preview. Delete returns a status and message. |
 | `list_automations` | `status` (optional, `"active"` or `"paused"`, omit for all), `folder_id` (optional, one of the user's own folders, and an empty string or omitting it lists across all folders), `count` (default: 10) | `{automations: [{id, name, folder_id, action_type, snippet, model_id, target, schedules, webhook, is_active, last_run_at, next_runs}], total}` |
-| `toggle_automation` | `automation_id` (required) | `{status, id, name, is_active}` |
-| `delete_automation` | `automation_id` (required) | `{status, message}` |
 | **Calendar** | | |
 | `list_calendars` | None | `{calendars: [{id, name, color, is_default, writable}]}` |
 | `search_calendar_events` | `query` (optional), `start` (optional datetime string, e.g. `"2026-04-20 00:00"`), `end` (optional datetime string), `count` (default: 10) | `{events: [{id, calendar_id, title, description, start, end, rrule, all_day, location, color, is_cancelled}], total}` |
-| `create_calendar_event` | `title` (required), `start` (required datetime string), `end` (optional), `description` (optional), `calendar_id` (optional; uses default calendar), `all_day` (default: false), `location` (optional), `rrule` (optional repeat rule such as `FREQ=WEEKLY;BYDAY=MO,WE`) | `{status, id, calendar_id, title, start, end, ...}` |
-| `update_calendar_event` | `event_id` (required), `title`, `description`, `start`, `end`, `all_day`, `location`, `is_cancelled`, `rrule` (all optional, and only provided fields change, an empty `rrule` stops the repeat) | `{status, id, title, start, end, ...}` |
-| `delete_calendar_event` | `event_id` (required) | `{status, message}` |
+| `manage_calendar_event` | `method` (required: `create`, `update` or `delete`), `id` (required for update or delete), `event` (fields for create or update: `title`, `start`, `end`, `description`, `calendar_id`, `all_day`, `location`, `reminder_minutes`, `rrule`, `is_cancelled`). Create needs `title` and a `start` datetime; `calendar_id` applies to creation and defaults to the user's default calendar. On creation, `all_day` defaults to false, and a timed event without `end` lasts one hour. On creation, `reminder_minutes` defaults to 10, `0` notifies at the event time and `-1` disables the notification. Use an RFC 5545 `rrule` such as `FREQ=WEEKLY;BYDAY=MO,WE`; an empty value stops a repeat. | Event details, or a status and message on deletion |
 | **Skills** | | |
 | `view_skill` | `id` (required) | `{id, name, content, next_offset, files: [{path, size, encoding}]}`, plus `notice` when the file list was shortened. `content` holds the whole `SKILL.md` up to the **Skill Read Limit** (20,000 characters by default). A longer one returns its first **Skill Preview Length** characters (5,000 by default), with `next_offset` set to where `read_skill_file` continues. A terminal skill returns `{name, description, directory, content, next_offset, resources}` with the same preview rules |
 | `read_skill_file` | `id` (required), `path` (required), `offset` (default: 0), `max_chars` (default: 10000, at most the **Skill Read Limit**, 20000 by default) | `{path, content, next_offset}`; for a binary file `{path, size, encoding, url}` with a link into the skill editor. A terminal skill supports `path: "SKILL.md"` only |
@@ -663,9 +630,10 @@ When [`ENABLE_KB_EXEC`](/reference/env-configuration#enable_kb_exec) is set, Ope
 | `render_visualization` | `title` (required; 1 to 160 characters), `html` (required; an HTML, SVG, CSS and JavaScript fragment of at most 256 KiB), `libraries` (optional; `["chartjs"]` to get Chart.js) | `{status: "accepted"}`, or `{error}` when an argument is invalid |
 | **Tool Creation** | | |
 | `create_tool` | `id` (required; lowercase Python identifier), `name` (required), `description` (required), `content` (required; the complete Python source with a `Tools` class) | `{id, url}`, or `{error}` |
+| **Models** | | |
+| `manage_model` | `method` (`view`, `create` or `update`), `id` (omit on view or update to use the current model), `model` (fields to create or update), `commit_message` (optional on update) | View returns the model fields; create and update return its ID and editor URL. Create also returns a chat URL. |
 | **Time Tools** | | |
-| `get_current_timestamp` | None | `{current_timestamp, current_iso}` |
-| `calculate_timestamp` | `days_ago`, `weeks_ago`, `months_ago`, `years_ago` (all default: 0) | `{current_timestamp, current_iso, calculated_timestamp, calculated_iso}` |
+| `get_current_timestamp` | `days_ago`, `weeks_ago`, `months_ago`, `years_ago` (all default: 0) | `{current_timestamp, current_iso, calculated_timestamp, calculated_iso}`; with a valid profile timezone, also `user_local_iso`, `calculated_local_iso` and `user_timezone` |
 | **Ask User** | | |
 | `ask_user` | `questions` (required, 1-3 objects of `{id, header, question, options}` where `options` is 2-3 `{label, description}` pairs and an optional per-question `allow_other`), `allow_other` (default: `true`), `timeout_ms` (default: `120000`, clamped to 60000-240000) | `{status: "answered", answers}` keyed by question id, or `{status: "cancelled", answers: {}}` when the card times out. Dismissing the card returns a rejection error instead |
 | **Sub-agents** | | |
@@ -678,17 +646,19 @@ When [`ENABLE_KB_EXEC`](/reference/env-configuration#enable_kb_exec) is set, Ope
 | `search_tools` | `query` (required; keywords or an exact tool name), `count` (default: `5`, at most `20`) | `{"tools": [...]}` with the full definitions, `{"tools": [], "message": ...}` when nothing matches, or `{"error": ...}` when the search engine fails |
 | `call_tool` | `calls` (required; an array of `{tool_name, params}`, with `tool_name` the exact name and `params` the tool's arguments as a JSON-encoded object string, `"{}"` for none) | `{"results": [{tool_name, status, output}]}` with each tool's own result in order, or an `Error: ...` string when the call is malformed. A tool that is not available gets an `Error: ...` in its entry |
 
-In `view_file` and `view_knowledge_file` line mode, `end_line` without `start_line` reads from line 1, and `start_line` without `end_line` returns 100 lines. A line range stops at the last whole line that fits [`VIEW_FILE_MAX_CHARS`](/reference/env-configuration#view_file_max_chars), counting the line-number prefixes. The response then has `truncated: true` and `next_start_line` to continue from. Character paging with `line_numbers` on returns every character exactly once: following `next_offset` page after page reads the whole file with no gaps.
+`manage_model` can create a private model with an ID, name and system prompt, and can update the fields supplied, including tools, skills and knowledge. Lists replace the previous lists. Viewing or updating a model requires write access. If a model changes after it was viewed, the model must view it again before updating it.
+
+In `view_file` line mode, `end_line` without `start_line` reads from line 1, and `start_line` without `end_line` returns 100 lines. A line range stops at the last whole line that fits [`VIEW_FILE_MAX_CHARS`](/reference/env-configuration#view_file_max_chars), counting the line-number prefixes. If the first line exceeds the limit, its text is clipped. Use character paging to read the rest of that line. A truncated response has `truncated: true`; when more lines remain, `next_start_line` gives the next line. Character paging with `line_numbers` on returns every character exactly once: following `next_offset` page after page reads the whole file with no gaps.
 
 :::warning Builtin tools behave differently inside a note-attached chat
 
 The chat opened from a note is an internal chat of type `note`, and builtin tools are gated differently there. Two separate overrides apply:
 
-**The note tools ignore the model's Notes category.** `search_notes`, `view_note`, `write_note` and `replace_note_content` load even when the model's **Notes** category is off. The `notes.enable` config and the user's `features.notes` permission still apply.
+**The note tools ignore the model's Notes category.** `search_notes`, `view_note` and `manage_note` load even when the model's **Notes** category is off. The `notes.enable` config and the user's `features.notes` permission still apply.
 
 **The whole builtin-tool surface is force-enabled.** A note chat activates builtin tools even when the request would not normally qualify: without a UI session, with `function_calling` set to legacy, and **even when the model's `builtin_tools` capability is switched off**. So a model an administrator deliberately configured without builtin tools still receives them (memory, web search, code interpreter, image generation and the rest, subject to each category's own gate) inside a note chat. In a note chat the model gets builtin tools whatever its `builtin_tools` capability says.
 
-Separately, `view_note` and `replace_note_content` **short-circuit access control for admins**. An admin reads or rewrites any note without the owner or grant check other users are subject to. This matches how admins are treated elsewhere, where they are root-equivalent.
+Separately, `view_note` and `manage_note` **short-circuit access control for admins**. An admin reads or rewrites any note without the owner or grant check other users are subject to. This matches how admins are treated elsewhere, where they are root-equivalent.
 
 Note attachments are also injected. Every file on the page the user has open is added as retrieval context on **every** message in that chat.
 
@@ -718,10 +688,10 @@ Attached knowledge follows the access of the user who chats with the model. When
 **With attached knowledge:**
 1. First call `list_knowledge` to discover attached KBs, files, and notes
 2. Use `query_knowledge_files` to search file contents (auto-scoped to attachments)
-3. Use `view_file` or `view_knowledge_file` to read specific files. For large files, use `offset` and `max_chars`
+3. Use `view_file` to read specific files. For large files, use `offset` and `max_chars`
 
 **Without attached knowledge:**
-1. First call `list_knowledge_bases` to discover what knowledge is available
+1. First call `search_knowledge_bases` with an empty query to discover what knowledge is available
 2. Then use `query_knowledge_files` to search file contents within relevant KBs
 3. If still empty, the files may not be embedded yet, or you may have **Always Use Full Text enabled** which bypasses the vector store
 
@@ -736,7 +706,7 @@ The native `query_knowledge_files` tool uses **hybrid search + reranking** when 
 **Important:** When using Native Function Calling, attached knowledge is **not automatically injected** into the conversation. The model must actively call knowledge tools to search and retrieve information.
 
 **If your model isn't using attached knowledge:**
-1. **Add instructions to your system prompt** telling the model to discover and query knowledge bases. Example: *"When users ask questions, first use list_knowledge to see what knowledge is available, then use query_knowledge_files to search the relevant knowledge base before answering. If no knowledge is attached to this model, use list_knowledge_bases first to discover available KBs."*
+1. **Add instructions to your system prompt** telling the model to discover and query knowledge bases. Example: *"When users ask questions, first use list_knowledge to see what knowledge is available, then use query_knowledge_files to search the relevant knowledge base before answering. If no knowledge is attached to this model, use search_knowledge_bases with an empty query first to discover available KBs."*
 2. **Or disable Native Function Calling** for that model to restore automatic RAG injection.
 3. **Or attach a small document in the chat with its Full text switch on** (click the attachment) while the model's **Preload files** capability is on, which injects its full content. Knowledge attached to the model or a folder is never injected in native mode.
 
@@ -774,24 +744,25 @@ When the **Builtin Tools** capability is enabled, you can further control which 
 
 | Category | Tools Included | Description |
 |----------|----------------|-------------|
-| **Time & Calculation** | `get_current_timestamp`, `calculate_timestamp` | Get current time and perform date/time calculations |
+| **Time & Calculation** | `get_current_timestamp` | Get current time and perform date/time calculations |
 | **Ask User** | `ask_user` | Pause a response to ask the user a clarifying question |
-| **Memory** | `search_memories`, `list_memory_paths`, `read_memory_path`, `list_memories`, `update_memory`, `add_memory`, `replace_memory_content`, `delete_memory` | Search and manage user memories |
+| **Memory** | `search_memories`, `list_memory_paths`, `read_memory_path`, `list_memories`, `update_memory` | Search and manage user memories |
 | **Chat History** | `search_chats`, `view_chat` | Search and view user chat history |
 | **Users** | `search_users` | Search the user directory to resolve @mentions |
-| **Notes** | `search_notes`, `view_note`, `write_note`, `replace_note_content` | Search, view, and manage user notes |
+| **Notes** | `search_notes`, `view_note`, `manage_note` | Search, view, and manage user notes |
 | **Knowledge Base** | Knowledge base and file search tools, plus `kb_exec` when [`ENABLE_KB_EXEC`](/reference/env-configuration#enable_kb_exec) is set | Browse and query knowledge bases |
 | **Web Search** | `search_web`, `fetch_url` | Search the web and fetch URL content |
-| **Image Generation** | `generate_image`, `edit_image` | Generate and edit images |
+| **Image Generation** | `generate_image` | Generate and edit images |
 | **Code Interpreter** | `execute_code` | Execute code in a sandboxed environment |
-| **Channels** | `search_channels`, `search_channel_messages`, `view_channel_message`, `view_channel_thread` | Search channels and channel messages |
-| **To-dos** | `create_todos`, `update_todo` | Create a structured to-do list and update individual to-do statuses in the active chat |
-| **Tasks** | `search_tasks`, `get_task`, `create_task`, `update_task` | Find, read, create and update [folder tasks](/features/chat-conversations/chat-features/conversation-organization). Needs [`ENABLE_TASKS`](/reference/env-configuration#enable_tasks) |
-| **Automations** | `create_automation`, `update_automation`, `list_automations`, `toggle_automation`, `delete_automation` | Create and manage [automations](/features/chat-conversations/chat-features/automations) from chat |
-| **Calendar** | `list_calendars`, `search_calendar_events`, `create_calendar_event`, `update_calendar_event`, `delete_calendar_event` | List calendars, search, create, update, and delete calendar events |
+| **Channels** | `search_channels`, `search_channel_messages`, `view_channel_message` | Search channels and channel messages |
+| **To-dos** | `write_todos` | Create and update a structured to-do list in the active chat |
+| **Tasks** | `search_tasks`, `manage_task` | Find, read, create and update [folder tasks](/features/chat-conversations/chat-features/conversation-organization). Needs [`ENABLE_TASKS`](/reference/env-configuration#enable_tasks) |
+| **Automations** | `manage_automation`, `list_automations` | Create and manage [automations](/features/chat-conversations/chat-features/automations) from chat |
+| **Calendar** | `list_calendars`, `search_calendar_events`, `manage_calendar_event` | List calendars, search, create, update, and delete calendar events |
 | **Skills** | `view_skill`, `read_skill_file`, `grep_skill_files`, `update_skill_files`, `create_skill` | Find, read, search, edit and create skills |
 | **Visualizations** | `render_visualization` | Draw interactive charts, diagrams and calculators in the chat. Off by default |
 | **Tool Creation** | `create_tool` | Create Python workspace tools from chat. Needs [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools) and, for non-admins, the **Tools Access** permission |
+| **Models** | `manage_model` | View, create and update workspace models. Requires the Models Access permission |
 
 All categories are **enabled by default** except **Visualizations**, which is off. Disabling a category prevents those specific tools from being injected, while keeping other categories active.
 
@@ -875,10 +846,10 @@ In an interleaved workflow, the model follows a cycle:
 1.  **Reason**: Analyze the user's intent and identify information gaps.
 2.  **Act**: Call a tool (e.g., `query_knowledge_files` for internal docs or `search_web` and `fetch_url` for web research).
 3.  **Think**: Read the tool's output and update its internal understanding.
-4.  **Iterate**: If the answer isn't clear, call another tool (e.g., `view_knowledge_file` to read a specific document or `fetch_url` to read a specific page) or refine the search.
+4.  **Iterate**: If the answer isn't clear, call another tool (e.g., `view_file` to read a specific document or `fetch_url` to read a specific page) or refine the search.
 5.  **Finalize**: Only after completing this "Deep Research" cycle does the model provide a final, grounded answer.
 
-For long-running workflows, combine interleaved tool use with `create_todos` (to lay out the plan upfront) and `update_todo` (to mark each step done as work progresses) so the model can plan explicitly, track progress and keep users aligned on next actions.
+For long-running workflows, combine interleaved tool use with `write_todos` to lay out the plan and update its progress. Each call sends the full checklist, so the model can keep users aligned on the next actions.
 
 ---
 

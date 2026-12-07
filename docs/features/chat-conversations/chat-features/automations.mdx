@@ -273,7 +273,7 @@ With a capable model whose **Function Calling** is set to **Native**, automation
 
 ### Available tools
 
-Five tools cover the lifecycle: `create_automation`, `update_automation`, `list_automations`, `toggle_automation` and `delete_automation`. Creating one uses the current chat model and machine, and a code action runs once right away as a preview, so nothing is saved if that first run fails. Inside a run of an automation, `update_automation` updates that automation. The [Builtin Tools reference](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) lists every tool with its parameters.
+Two tools cover the lifecycle: `manage_automation` creates, updates, pauses, resumes or deletes an automation, and `list_automations` lists them. Creating one uses the current chat model. A code action also uses the current machine when available and runs once right away as a preview, so nothing is saved if that first run fails. Inside a run of an automation, `manage_automation` can update that automation. The [Builtin Tools reference](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) lists every tool with its parameters.
 
 A code action created from a chat may call the tools that are available in that chat. See [Code actions](#code-actions) for what the program can do.
 
@@ -289,6 +289,6 @@ For chat-based automation tools to be available:
 
 The folder argument these tools accept is a folder ID, checked against the folders you own. A folder that is not yours, or no longer exists, comes back as an error and is not applied.
 
-- On `update_automation`, omitting the argument or passing a blank string keeps the automation's current folder. Passing `null` clears it. The automation keeps its current model, and its machine when it has one.
+- On a `manage_automation` update, omitting `folder_id` or passing a blank string keeps the automation's current folder. Passing `null` clears it. The automation keeps its current model, and its machine when it has one.
 - On `list_automations`, omitting the argument or passing a blank string lists across all folders.
 

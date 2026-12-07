@@ -205,9 +205,7 @@ With [**native function calling**](/features/extensibility/plugin/tools#tool-cal
 |------|-------------|
 | `list_calendars` | List the calendars you can see, including shared ones, and whether events can be added to each |
 | `search_calendar_events` | Search events by text and/or date range across all accessible calendars |
-| `create_calendar_event` | Create a new event, optionally repeating (`rrule`), on the default or specified calendar |
-| `update_calendar_event` | Update an event's title, time, repeat rule, description, location, or cancel it. A change to a repeating event applies to the whole series |
-| `delete_calendar_event` | Delete an event permanently |
+| `manage_calendar_event` | Create, update or delete an event or reminder. Changes to a repeating event apply to the whole series, and deletion is permanent |
 
 > **You:** Schedule a team standup every weekday at 9am starting next Monday.
 >

@@ -100,7 +100,7 @@ The note's chat is docked at the bottom of the note, and its input is always the
 
 ### Enhance
 
-Rewriting happens in the chat, there is no separate **Enhance** button. Select the passage you want reworked, then either say what you want in the chat input or expand the chat and use the **Rewrite the selected text.** suggestion. The model rewrites the note in place through `replace_note_content`, and the change appears in the editor as it happens. Leave nothing selected to talk about the whole note.
+Rewriting happens in the chat, there is no separate **Enhance** button. Select the passage you want reworked, then either say what you want in the chat input or expand the chat and use the **Rewrite the selected text.** suggestion. The model rewrites the note in place through `manage_note`, and the change appears in the editor as it happens. Leave nothing selected to talk about the whole note.
 
 ### Docked Chat
 
@@ -120,7 +120,7 @@ It is the same component as a normal chat, so you get the model picker, tool and
 
 :::info How the model actually sees the note
 
-The model reaches the note through tools. The chat carries a system prompt with the note's id, each message names the page you have open, and the model reads the page with `view_note` and edits it with `replace_note_content`. Edits land in the editor as the model makes them, without a reload.
+The model reaches the note through tools. The chat carries a system prompt with the note's id, each message names the page you have open, and the model reads the page with `view_note` and edits it with `manage_note`. Edits land in the editor as the model makes them, without a reload.
 
 Two consequences. A model that cannot call tools will not see the note content at all. And builtin tools behave differently in this chat than anywhere else: the note tools are injected even for models whose **Notes** category is off (Notes must still be enabled and the user needs the Notes permission), and the whole builtin-tool surface is force-enabled even for models an administrator configured without it. See [Builtin tools in a note-attached chat](/features/extensibility/plugin/tools#tool-reference).
 
@@ -162,8 +162,7 @@ With [**native function calling**](/features/extensibility/plugin/tools#tool-cal
 |------|-------------|
 | `search_notes` | Search your notes by title and content |
 | `view_note` | Read one page, or the whole note with its list of pages |
-| `write_note` | Create a new note |
-| `replace_note_content` | Update one page of a note, either replacing it whole or editing part of it in place |
+| `manage_note` | Create a private note or update one page by replacing its content or editing part of it in place |
 
 > **You:** Search my "Project X" notes and find the database schema.
 >
@@ -296,7 +295,7 @@ A note reaches the model as its full text. A very large note attached to a model
 
 ### Write access
 
-When manually attached, notes are **read-only**. In **Native Mode** with the `replace_note_content` tool enabled, models can modify your notes. Review changes and use **Undo/Redo** if needed.
+When manually attached, notes are **read-only**. In **Native Mode** with the `manage_note` tool enabled, models can modify your notes. Review changes and use **Undo/Redo** if needed.
 
 The tool edits one page. The model must read the page with `view_note` first, and an edit to a page that changed since that read is refused.
 
