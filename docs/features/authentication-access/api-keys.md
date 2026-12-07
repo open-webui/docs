@@ -25,7 +25,7 @@ An API key acts as you. It inherits your role and group permissions, and those p
 
 ### Revocable and auditable
 
-A key can be replaced or removed outright. Creating a new key overwrites the old one, and deleting a key leaves the account with none, so a leaked credential can be retired in one step either way and the change takes effect instantly. Admins can also kill every key at once by turning the global **API Keys** toggle off, or kill a non-admin user's key by removing their feature permission (an admin's key ignores that permission) or [deleting it for them](#managing-a-users-key-admin). Key creation and deletion are recorded as authentication events. Keys are stored in plain text in the database and stay valid through a password change or a sign-out. With [audit logging](/getting-started/advanced-topics/hardening#audit-logging) on, requests made with a key appear in the audit log under the key's owner, whether the key arrives as a Bearer token or in the `x-api-key` header (renamed with [`CUSTOM_API_KEY_HEADER`](/reference/env-configuration#custom_api_key_header)).
+A key can be replaced or removed outright. Creating a new key overwrites the old one, and deleting a key leaves the account with none, so a leaked credential can be retired in one step either way and the change takes effect instantly. Admins can also kill every key at once by turning the global **API Keys** toggle off, or kill a non-admin user's key by removing their feature permission (an admin's key ignores that permission) or [deleting it for them](#managing-a-users-key-admin). Key creation and deletion are recorded as authentication events. Open WebUI stores a SHA-256 hash and a partial hint for each key. Keys stay valid through a password change or a sign-out. With [audit logging](/getting-started/advanced-topics/hardening#audit-logging) on, requests made with a key appear in the audit log under the key's owner, whether the key arrives as a Bearer token or in the `x-api-key` header (renamed with [`CUSTOM_API_KEY_HEADER`](/reference/env-configuration#custom_api_key_header)).
 
 ---
 
@@ -78,6 +78,8 @@ Create a dedicated "API Users" or "Monitoring" group and add only the accounts t
 3. Scroll to the **API keys** section and click **Show** next to **Secrets**
 4. Click **Create new secret key**
 5. Copy the key with the copy button next to the field
+
+Store the key when you create it. When you reopen the settings, Open WebUI shows only a partial hint. If you lose the key, create a new one.
 
 Once a key exists, the menu beside it holds **Create new key**, which replaces it, and **Delete**, which removes it after a confirmation. Deleting leaves the account with no key until you create another, and anything still presenting the old one is refused from that moment.
 

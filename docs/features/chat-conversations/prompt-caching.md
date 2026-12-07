@@ -56,7 +56,7 @@ The attachment metadata block is intentionally **metadata only** (no file conten
 :::
 
 :::info Native function calling keeps citations, memories, skills and knowledge lists out of the cached prefix
-When the **Citations** capability is on and a tool returns sources (`query_chat_files`, `query_knowledge_files`, `view_file`, `view_knowledge_file`, `fetch_url`), the source markers are appended to that tool result and saved with it, so later requests replay the same text. Recalled memories, the skills list and the attached knowledge list arrive as hidden tool results (`recall_memories`, `list_available_skills`, `list_attached_knowledge`) after the user's message. A recall leaves out memories the chat already received, and a list is added again only when it changed. A list or recall with nothing in it is skipped, and so is a reply that is continued, because its saved output already holds them.
+When the **Citations** capability is on and a tool returns sources (`query_chat_files`, `query_knowledge_files`, `view_file`, `fetch_url`), the source markers are appended to that tool result and saved with it, so later requests replay the same text. Recalled memories, the skills list and the attached knowledge list arrive as hidden tool results (`recall_memories`, `list_available_skills`, `list_attached_knowledge`) after the user's message. A recall leaves out memories the chat already received, and a list is added again only when it changed. A list or recall with nothing in it is skipped, and so is a reply that is continued, because its saved output already holds them.
 
 This applies to chats in the web UI with Native function calling and the model's **Builtin Tools** capability on. The skills list also needs the **Skills** category and the attached knowledge list the **Knowledge Base** category. With Legacy function calling, in API requests without a web UI session and with Builtin Tools off, memories are appended to your message on every turn and there is no skills or knowledge list.
 
@@ -139,7 +139,7 @@ Enable **Builtin Tools** on the model and leave the categories you need switched
 | Resource | Tools | Category |
 |---|---|---|
 | Files attached to the chat | `list_chat_files`, `query_chat_files`, `grep_chat_files`, `view_file`, `display_file` | **Files** |
-| Knowledge bases, including the knowledge of the folder the chat is in | `query_knowledge_files`, `search_knowledge_files`, `grep_knowledge_files`, `view_knowledge_file`, `display_file`, plus the discovery tools when no knowledge is attached | **Knowledge Base** |
+| Knowledge bases, including the knowledge of the folder the chat is in | `query_knowledge_files`, `search_knowledge_files`, `grep_knowledge_files`, `view_file`, `display_file`, plus the discovery tools when no knowledge is attached | **Knowledge Base** |
 | Notes | `search_notes`, `view_note` | **Notes** |
 | The user's chats | `search_chats`, `view_chat` | **Chat History** |
 

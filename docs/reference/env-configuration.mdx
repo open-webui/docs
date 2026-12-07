@@ -1306,6 +1306,13 @@ See the [Model List Loading Issues](/troubleshooting/connection-error#model-list
 - Default: `10`
 - Description: Alternative name for [`AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST`](#aiohttp_client_timeout_model_list), used only when that variable is unset.
 
+#### `AIOHTTP_CLIENT_TIMEOUT_EMBEDDING`
+
+- Type: `int`
+- Default: Inherits `AIOHTTP_CLIENT_TIMEOUT` when unset or invalid.
+- Description: Total timeout in seconds for remote embedding HTTP requests.
+- Persistence: Read at startup.
+
 #### `AIOHTTP_CLIENT_TIMEOUT_TOOL_SERVER`
 
 - Type: `int`
@@ -3139,6 +3146,8 @@ Each variable below adds one HTTP security header to every response Open WebUI s
 
 #### `RAG_EMBEDDING_MODEL_TRUST_REMOTE_CODE`
 
+You can also set `EMBEDDING_MODEL_TRUST_REMOTE_CODE`. When it is unset, Open WebUI falls back to `RAG_EMBEDDING_MODEL_TRUST_REMOTE_CODE`.
+
 - Type: `bool`
 - Default: `True`
 - Description: Determines whether to allow custom models defined on the Hub in their own modeling files.
@@ -3146,17 +3155,23 @@ Each variable below adds one HTTP security header to every response Open WebUI s
 
 #### `RAG_RERANKING_MODEL_TRUST_REMOTE_CODE`
 
+You can also set `RERANKING_MODEL_TRUST_REMOTE_CODE`. When it is unset, Open WebUI falls back to `RAG_RERANKING_MODEL_TRUST_REMOTE_CODE`.
+
 - Type: `bool`
 - Default: `True`
 - Description: Determines whether to allow custom reranking models defined on the Hub in their own modeling files.
 
 #### `RAG_EMBEDDING_MODEL_AUTO_UPDATE`
 
+You can also set `EMBEDDING_MODEL_AUTO_UPDATE`. When it is unset, Open WebUI falls back to `RAG_EMBEDDING_MODEL_AUTO_UPDATE`.
+
 - Type: `bool`
 - Default: `True`
 - Description: Toggles automatic update of the Sentence-Transformer model. While `True`, every start with the **Default (SentenceTransformers)** embedding engine contacts Hugging Face to check [`RAG_EMBEDDING_MODEL`](#rag_embedding_model) and download missing files, even when a copy is cached, and the server does not accept connections until that finishes. With Hugging Face slow or blocked, startup looks frozen, see [Startup & Docker Failures](/troubleshooting/startup#startup-stops-after-the-banner-while-hugging-face-is-slow-or-blocked). Set to `False`, Open WebUI loads the cached copy without contacting Hugging Face. A model that is not cached yet is still loaded from Hugging Face by name. Forced to `False` when [`OFFLINE_MODE`](#offline_mode) is `True`.
 
 #### `RAG_RERANKING_MODEL_AUTO_UPDATE`
+
+You can also set `RERANKING_MODEL_AUTO_UPDATE`. When it is unset, Open WebUI falls back to `RAG_RERANKING_MODEL_AUTO_UPDATE`.
 
 - Type: `bool`
 - Default: `True`
@@ -4451,6 +4466,8 @@ Open WebUI posts to the `/marker` endpoint, which Datalab's API reference now ma
 
 #### `RAG_METADATA_MAX_VALUE_CHARS`
 
+You can also set `VECTOR_METADATA_MAX_VALUE_CHARS`. When it is unset, Open WebUI falls back to `RAG_METADATA_MAX_VALUE_CHARS`.
+
 - Type: `int`
 - Default: unset, in which case the limit follows `RAG_FILE_MAX_SIZE`, or no limit at all if that is unset too
 - Description: Drops a metadata field from what is stored alongside a document chunk when the field is a list or an object whose text runs longer than this many characters. Extraction can attach large structures to a document, and those travel into the vector store with every chunk, where they cost memory and space without helping retrieval.
@@ -4505,6 +4522,8 @@ Of the files it does receive, images are dispatched with `fileType=1` and PDFs w
 
 #### `RAG_EMBEDDING_ENGINE`
 
+`EMBEDDING_ENGINE` is the current name. `RAG_EMBEDDING_ENGINE` is supported as a fallback when `EMBEDDING_ENGINE` is unset.
+
 - Type: `str`
 - Options:
   - Leave empty for `Default (SentenceTransformers)`: Uses SentenceTransformers for embeddings.
@@ -4515,6 +4534,8 @@ Of the files it does receive, images are dispatched with `fileType=1` and PDFs w
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `RAG_EMBEDDING_MODEL`
+
+You can also set `EMBEDDING_MODEL`. When it is unset, Open WebUI falls back to `RAG_EMBEDDING_MODEL`.
 
 - Type: `str`
 - Default: `sentence-transformers/all-MiniLM-L6-v2`
@@ -4535,12 +4556,16 @@ Of the files it does receive, images are dispatched with `fileType=1` and PDFs w
 
 #### `RAG_TOP_K`
 
+`RETRIEVAL_TOP_K` is the current name. `RAG_TOP_K` is supported as a fallback when `RETRIEVAL_TOP_K` is unset.
+
 - Type: `int`
 - Default: `10`
 - Description: Sets the default number of chunks retrieved per search query from each attached knowledge base or file. With hybrid search off, these chunks go to the model. With [hybrid search](#enable_rag_hybrid_search) on, they are the candidates the reranker scores, and [`RAG_TOP_K_RERANKER`](#rag_top_k_reranker) sets how many of them reach the model. Either way, one knowledge base or file passes at most this many chunks to the model.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `RAG_TOP_K_RERANKER`
+
+`RERANKING_TOP_K` is the current name. `RAG_TOP_K_RERANKER` is supported as a fallback when `RERANKING_TOP_K` is unset.
 
 - Type: `int`
 - Default: `10`
@@ -4549,12 +4574,16 @@ Of the files it does receive, images are dispatched with `fileType=1` and PDFs w
 
 #### `RAG_RELEVANCE_THRESHOLD`
 
+You can also set `RETRIEVAL_RELEVANCE_THRESHOLD`. When it is unset, Open WebUI falls back to `RAG_RELEVANCE_THRESHOLD`.
+
 - Type: `float`
 - Default: `0.0`
 - Description: Sets the relevance threshold to consider for documents when used with reranking. Only chunks scoring at or above this value are kept. `0` means no threshold. Negative values are valid for rerankers that return raw scores outside the 0 to 1 range. A value above `0` also filters [Context memories](/features/chat-conversations/memory#1-manual-management-settings) by their vector similarity score, without a reranker and even while hybrid search is off, so a value tuned for reranker scores can stop them from reaching the model.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_RAG_HYBRID_SEARCH`
+
+You can also set `ENABLE_HYBRID_SEARCH`. When it is unset, Open WebUI falls back to `ENABLE_RAG_HYBRID_SEARCH`.
 
 - Type: `bool`
 - Default: `False`
@@ -4567,7 +4596,7 @@ Of the files it does receive, images are dispatched with `fileType=1` and PDFs w
 - Default: `False`
 - Description: When enabled, adds a `kb_exec` tool that lets the model interact with knowledge bases through shell-style commands (`ls`, `tree`, `cat`, `head`, `tail`, `sed`, `grep`, `find`, `wc`, `stat`) with pipe support (e.g. `grep "auth" | head -5`). Directory-aware: `ls docs/` lists a subdirectory, `tree` renders a recursive view, `grep "text" docs/` scopes the search, and files can be referenced by path (`docs/api/auth.md`), filename, or file ID.
 
-  Turning this on **replaces** the file-oriented per-purpose tools (`list_knowledge`, `search_knowledge_files`, `grep_knowledge_files`, `view_file`, `view_knowledge_file`): they would overlap with the equivalent `kb_exec` commands. Tools that do something `kb_exec` can't are **kept** alongside it:
+  Turning this on **replaces** the file-oriented per-purpose tools (`list_knowledge`, `search_knowledge_files`, `grep_knowledge_files`, `view_file`): they would overlap with the equivalent `kb_exec` commands. Tools that do something `kb_exec` can't are **kept** alongside it:
   - `query_knowledge_files` (semantic / RAG search), always
   - `view_note`, when notes are attached to the model
   - `query_knowledge_bases` and `search_knowledge_bases`, when no knowledge is attached, so the model can still discover KBs by name/description
@@ -4599,17 +4628,19 @@ Of the files it does receive, images are dispatched with `fileType=1` and PDFs w
 
 - Type: `int`
 - Default: `100000`
-- Description: The hard ceiling, in characters, on what one `view_file` or `view_knowledge_file` call returns. A model asking for more than this is silently held to the ceiling. The response still carries pagination metadata, so it can continue from `next_offset` (or `next_start_line` for a line range). `view_file` reads knowledge files and files attached to a chat alike, so this bounds both.
+- Description: The hard ceiling, in characters, on what one `view_file` call returns. A model asking for more than this is silently held to the ceiling. The response still carries pagination metadata, so it can continue from `next_offset` (or `next_start_line` for a line range). `view_file` reads knowledge files and files attached to a chat alike, so this bounds both.
 - Persistence: Set via environment variable; applied at startup (not a `ConfigVar`).
 
 #### `VIEW_FILE_DEFAULT_MAX_CHARS`
 
 - Type: `int`
 - Default: `10000`
-- Description: How much `view_file` and `view_knowledge_file` return when the model does not ask for a size, bounded by [`VIEW_FILE_MAX_CHARS`](#view_file_max_chars), and applying to chat attachments as well as knowledge files. Raising it means fewer round trips through a long document at the cost of a larger first read.
+- Description: How much `view_file` returns when the model does not ask for a size, bounded by [`VIEW_FILE_MAX_CHARS`](#view_file_max_chars), and applying to chat attachments as well as knowledge files. Raising it means fewer round trips through a long document at the cost of a larger first read.
 - Persistence: Set via environment variable; applied at startup (not a `ConfigVar`).
 
 #### `RAG_HYBRID_BM25_WEIGHT`
+
+`HYBRID_SEARCH_BM25_WEIGHT` is the current name. `RAG_HYBRID_BM25_WEIGHT` is supported as a fallback when `HYBRID_SEARCH_BM25_WEIGHT` is unset.
 
 - Type: `float`
 - Default: `0.5`
@@ -4617,6 +4648,8 @@ Of the files it does receive, images are dispatched with `fileType=1` and PDFs w
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_RAG_HYBRID_SEARCH_ENRICHED_TEXTS`
+
+You can also set `ENABLE_HYBRID_SEARCH_ENRICHED_TEXTS`. When it is unset, Open WebUI falls back to `ENABLE_RAG_HYBRID_SEARCH_ENRICHED_TEXTS`.
 
 - Type: `bool`
 - Default: `False`
@@ -4630,6 +4663,8 @@ Enabling this feature increases the text volume indexed by BM25, which may impac
 :::
 
 #### `RAG_TEMPLATE`
+
+You can also set `RETRIEVAL_PROMPT_TEMPLATE`. When it is unset, Open WebUI falls back to `RAG_TEMPLATE`.
 
 - Type: `str`
 - Default: The built-in template shown below.
@@ -4684,6 +4719,8 @@ If the sources don't contain the answer, say so, then answer from your own knowl
 
 #### `RAG_TEXT_SPLITTER`
 
+You can also set `TEXT_SPLITTER`. When it is unset, Open WebUI falls back to `RAG_TEXT_SPLITTER`.
+
 - Type: `str`
 - Options:
   - `character`
@@ -4694,6 +4731,8 @@ If the sources don't contain the answer, say so, then answer from your own knowl
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `RAG_TOKENIZER_MODEL`
+
+You can also set `TOKENIZER_MODEL`. When it is unset, Open WebUI falls back to `RAG_TOKENIZER_MODEL`.
 
 - Type: `str`
 - Default: `(empty)`
@@ -4746,6 +4785,8 @@ If the sources don't contain the answer, say so, then answer from your own knowl
 
 #### `ENABLE_RAG_CSV_SUMMARY`
 
+`ENABLE_CSV_SUMMARY` is the current name. `ENABLE_RAG_CSV_SUMMARY` is supported as a fallback when `ENABLE_CSV_SUMMARY` is unset.
+
 - Type: `bool`
 - Default: `False`
 - Description: Puts one line in front of every parsed `.csv` file naming its row count, its data row count and its column names, so a question about the size of the table is not answered from whichever rows happened to be retrieved. No summary is added when `CONTENT_EXTRACTION_ENGINE` is `external`, `tika` or `docling`, which parse `.csv` files themselves. Only files parsed after you turn it on get one, so re-index to add it to the CSVs already in a knowledge base. See the [RAG guide](/features/chat-conversations/rag#csv-table-summary).
@@ -4753,12 +4794,16 @@ If the sources don't contain the answer, say so, then answer from your own knowl
 
 #### `RAG_FILE_MAX_SIZE`
 
+You can also set `FILE_MAX_SIZE`. When it is unset, Open WebUI falls back to `RAG_FILE_MAX_SIZE`.
+
 - Type: `int`
 - Default: unset (no limit)
 - Description: Sets the maximum size of a file in megabytes that can be uploaded for document ingestion. The limit applies to documents Open WebUI fetches itself as well, so a page or file retrieved from a URL is rejected once it exceeds the same size. Office and EPUB documents are checked a second time against their contents, since those formats are archives. A file whose contents unpack to far more than the file itself is refused before extraction, which stops a small upload from consuming the whole machine's memory. This value doubles as the default ceiling on extracted metadata, so leaving it unset removes that protection as well. See [`RAG_METADATA_MAX_VALUE_CHARS`](#rag_metadata_max_value_chars).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `RAG_FILE_MAX_COUNT`
+
+You can also set `FILE_MAX_COUNT`. When it is unset, Open WebUI falls back to `RAG_FILE_MAX_COUNT`.
 
 - Type: `int`
 - Default: unset (no limit)
@@ -4787,6 +4832,8 @@ If the sources don't contain the answer, say so, then answer from your own knowl
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `RAG_FILE_CONTENT_SEARCH_MAX_CHARS`
+
+You can also set `FILE_CONTENT_SEARCH_MAX_CHARS`. When it is unset, Open WebUI falls back to `RAG_FILE_CONTENT_SEARCH_MAX_CHARS`.
 
 - Type: `int`
 - Default: `67108864` (64 MiB)
@@ -4817,6 +4864,8 @@ The same limits apply to images added in channels and in notes. Images are only 
 
 #### `RAG_ALLOWED_FILE_EXTENSIONS`
 
+You can also set `ALLOWED_FILE_EXTENSIONS`. When it is unset, Open WebUI falls back to `RAG_ALLOWED_FILE_EXTENSIONS`.
+
 - Type: `str` (comma-separated)
 - Default: Empty (all supported file types are allowed)
 - Description: Specifies which file extensions are permitted for upload. Use lower-case extensions without a leading dot, for example `pdf,docx,txt`. Also set in **Settings** > **Documents** > **Allowed File Extensions** (admin section).
@@ -4835,6 +4884,8 @@ When configuring `RAG_FILE_MAX_SIZE` and `RAG_FILE_MAX_COUNT`, ensure that the v
 
 #### `RAG_EMBEDDING_BATCH_SIZE`
 
+You can also set `EMBEDDING_BATCH_SIZE`. When it is empty or unset, Open WebUI falls back to `RAG_EMBEDDING_BATCH_SIZE`, then `RAG_EMBEDDING_OPENAI_BATCH_SIZE`.
+
 - Type: `int`
 - Default: `1`
 - Description: Controls how many text chunks are embedded in a single API request when using external embedding providers (Ollama, OpenAI or Azure OpenAI). Higher values (20 to 100 or more, up to 16000 but not recommended) may process documents faster by sending less, but larger API requests. Some external APIs do not support batching or sending more than 1 chunk per request. In such cases you must leave this at `1`. With the default SentenceTransformers engine, the value is the batch size passed to the local model, so the default of `1` embeds one chunk at a time and makes large uploads slow; raise it if memory allows. Also set as **Embedding Batch Size** in **Settings > Documents** (admin section).
@@ -4848,6 +4899,8 @@ Only increase this variable's value if it does. Otherwise you might run into une
 :::
 
 #### `RAG_EMBEDDING_BUFFER_SIZE`
+
+You can also set `EMBEDDING_BUFFER_SIZE`. When it is unset, Open WebUI falls back to `RAG_EMBEDDING_BUFFER_SIZE`.
 
 - Type: `int`
 - Default: `1000`
@@ -4877,6 +4930,8 @@ If you are embedding externally via API, ensure your rate limits are high enough
 
 #### `RAG_EMBEDDING_CONCURRENT_REQUESTS`
 
+You can also set `EMBEDDING_CONCURRENT_REQUESTS`. When it is unset, Open WebUI falls back to `RAG_EMBEDDING_CONCURRENT_REQUESTS`.
+
 - Type: `int`
 - Default: `0`
 - Description: Limits the number of concurrent embedding API requests when async embedding is enabled. Uses an asyncio semaphore to throttle parallel requests. Set to `0` for unlimited concurrency (default behavior), or set to a positive integer to cap simultaneous requests. Useful for respecting rate limits on external embedding APIs or reducing load on local embedding servers. Also set as **Embedding Concurrent Requests** in **Settings > Documents** (admin section). The cap counts requests per document being embedded, not across the server: two documents processed at the same time can each send that many requests.
@@ -4888,13 +4943,24 @@ If you are hitting rate limits from your embedding provider (e.g., 429 errors), 
 
 :::
 
+#### `EMBEDDING_MAX_RETRIES`
+
+- Type: `int`
+- Default: `2`
+- Description: Maximum retries for remote embedding requests after certain HTTP errors, connection errors or timeouts. A negative or invalid value falls back to `2`.
+- Persistence: Read at startup.
+
 #### `RAG_EMBEDDING_TIMEOUT`
+
+You can also set `EMBEDDING_TIMEOUT`. When it is unset, Open WebUI falls back to `RAG_EMBEDDING_TIMEOUT`.
 
 - Type: `int` (seconds)
 - Default: `None` (no timeout)
 - Description: Sets an optional timeout in seconds for embedding operations during document upload. When set, embedding requests that exceed this duration will be aborted with a timeout error. When unset (default), embedding operations run without a time limit. This setting is primarily relevant for deployments using the default **SentenceTransformers** embedding engine, where embeddings run locally and can take longer on slower hardware. External embedding engines (Ollama, OpenAI, Azure OpenAI) use their own timeouts.
 
 #### `RAG_EMBEDDING_CONTENT_PREFIX`
+
+You can also set `EMBEDDING_CONTENT_PREFIX`. When it is unset, Open WebUI falls back to `RAG_EMBEDDING_CONTENT_PREFIX`.
 
 - Type: `str`
 - Default: `None`
@@ -4903,12 +4969,16 @@ If you are hitting rate limits from your embedding provider (e.g., 429 errors), 
 
 #### `RAG_EMBEDDING_QUERY_PREFIX`
 
+You can also set `EMBEDDING_QUERY_PREFIX`. When it is unset, Open WebUI falls back to `RAG_EMBEDDING_QUERY_PREFIX`.
+
 - Type: `str`
 - Default: `None`
 - Description: Sets the prefix string prepended to user queries before generating embeddings for retrieval. This is the counterpart to `RAG_EMBEDDING_CONTENT_PREFIX`. For nomic-embed-text, set this to `search_query: `. Only needed if your embedding model's documentation specifies a query prefix. Also configurable as **Query Prefix** in **Settings > Documents** (admin section), under **Advanced** in the embedding settings. Include any trailing space the model expects.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `RAG_EMBEDDING_PREFIX_FIELD_NAME`
+
+You can also set `EMBEDDING_PREFIX_FIELD_NAME`. When it is unset, Open WebUI falls back to `RAG_EMBEDDING_PREFIX_FIELD_NAME`.
 
 - Type: `str`
 - Default: `None`
@@ -4918,12 +4988,16 @@ If you are hitting rate limits from your embedding provider (e.g., 429 errors), 
 
 #### `RAG_OPENAI_API_BASE_URL`
 
+You can also set `EMBEDDING_OPENAI_API_BASE_URL`. When it is unset, Open WebUI falls back to `RAG_OPENAI_API_BASE_URL`.
+
 - Type: `str`
 - Default: `${OPENAI_API_BASE_URL}`
 - Description: Sets the OpenAI base API URL to use for RAG embeddings.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `RAG_OPENAI_API_KEY`
+
+You can also set `EMBEDDING_OPENAI_API_KEY`. When it is unset, Open WebUI falls back to `RAG_OPENAI_API_KEY`.
 
 - Type: `str`
 - Default: `${OPENAI_API_KEY}`
@@ -4941,6 +5015,8 @@ If you are hitting rate limits from your embedding provider (e.g., 429 errors), 
 
 #### `RAG_AZURE_OPENAI_BASE_URL`
 
+You can also set `EMBEDDING_AZURE_OPENAI_BASE_URL`. When it is unset, Open WebUI falls back to `RAG_AZURE_OPENAI_BASE_URL`.
+
 - Type: `str`
 - Default: `None`
 - Description: Sets the base URL for Azure OpenAI Services when using Azure OpenAI for RAG embeddings. Should be in the format `https://{your-resource-name}.openai.azure.com`.
@@ -4948,12 +5024,16 @@ If you are hitting rate limits from your embedding provider (e.g., 429 errors), 
 
 #### `RAG_AZURE_OPENAI_API_KEY`
 
+You can also set `EMBEDDING_AZURE_OPENAI_API_KEY`. When it is unset, Open WebUI falls back to `RAG_AZURE_OPENAI_API_KEY`.
+
 - Type: `str`
 - Default: `None`
 - Description: Sets the API key for Azure OpenAI Services when using Azure OpenAI for RAG embeddings.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `RAG_AZURE_OPENAI_API_VERSION`
+
+You can also set `EMBEDDING_AZURE_OPENAI_API_VERSION`. When it is unset, Open WebUI falls back to `RAG_AZURE_OPENAI_API_VERSION`.
 
 - Type: `str`
 - Default: `None`
@@ -4964,11 +5044,15 @@ If you are hitting rate limits from your embedding provider (e.g., 429 errors), 
 
 #### `RAG_OLLAMA_BASE_URL`
 
+You can also set `EMBEDDING_OLLAMA_BASE_URL`. When it is unset, Open WebUI falls back to `RAG_OLLAMA_BASE_URL`.
+
 - Type: `str`
 - Description: Sets the base URL for Ollama API used in RAG models.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `RAG_OLLAMA_API_KEY`
+
+You can also set `EMBEDDING_OLLAMA_API_KEY`. When it is unset, Open WebUI falls back to `RAG_OLLAMA_API_KEY`.
 
 - Type: `str`
 - Description: Sets the API key for Ollama API used in RAG models.
@@ -4979,18 +5063,22 @@ If you are hitting rate limits from your embedding provider (e.g., 429 errors), 
 #### `RAG_RERANKING_ENGINE`
 
 - Type: `str`
-- Options: `external`, or empty for local Sentence-Transformer CrossEncoder
+- Options: `external`, `decisions`, or empty for local reranking
 - Default: Empty string (local reranking)
-- Description: Specifies the reranking engine to use. Set to `external` to use an external reranker API (requires `RAG_EXTERNAL_RERANKER_URL`). Leave empty to use a local Sentence-Transformer CrossEncoder model.
+- Description: Selects the reranking engine. Set to `external` for an external reranker API or `decisions` for a Decisions API. Both use the configured reranker URL, API key, model and timeout. Leave empty to use a local model. `RERANKING_ENGINE` is the current name; `RAG_RERANKING_ENGINE` remains supported as a fallback.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `RAG_RERANKING_MODEL`
 
+You can also set `RERANKING_MODEL`. When it is unset, Open WebUI falls back to `RAG_RERANKING_MODEL`.
+
 - Type: `str`
-- Description: Sets a model for reranking results. Locally, the model is loaded as a Sentence-Transformer CrossEncoder, with one exception. `jinaai/jina-colbert-v2` is loaded as a ColBERT model, and that takes precedence over `RAG_RERANKING_ENGINE`, so it runs locally even when the engine is set to `external`. For the local engine, use a Hugging Face model ID such as `BAAI/bge-reranker-v2-m3` or a local path; an Ollama model tag cannot be loaded. If the model fails to load when the settings are saved, Open WebUI logs `Error loading reranking model:` and turns hybrid search off. With the `external` engine, the value is sent as `model` in the rerank request.
+- Description: Sets a model for reranking results. For local reranking, the model is loaded as a Sentence-Transformer CrossEncoder, except `jinaai/jina-colbert-v2`, which is loaded as a ColBERT model. For the local engine, use a Hugging Face model ID such as `BAAI/bge-reranker-v2-m3` or a local path; an Ollama model tag cannot be loaded. If the model fails to load when the settings are saved, Open WebUI logs `Error loading reranking model:` and turns hybrid search off. With the `external` or `decisions` engine, the value is sent as `model` in the request.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `RAG_RERANKING_BATCH_SIZE`
+
+You can also set `RERANKING_BATCH_SIZE`. When it is unset, Open WebUI falls back to `RAG_RERANKING_BATCH_SIZE`.
 
 - Type: `int`
 - Default: `32`
@@ -5017,12 +5105,16 @@ If you are hitting rate limits from your embedding provider (e.g., 429 errors), 
 
 #### `RAG_EXTERNAL_RERANKER_TIMEOUT`
 
+You can also set `EXTERNAL_RERANKER_TIMEOUT`. When it is unset, Open WebUI falls back to `RAG_EXTERNAL_RERANKER_TIMEOUT`.
+
 - Type: `str`
 - Default: Empty string
 - Description: Sets the timeout in seconds for external reranker API requests during RAG document retrieval. Leave empty to use default timeout behavior.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `RAG_EXTERNAL_RERANKER_URL`
+
+You can also set `EXTERNAL_RERANKER_URL`. When it is unset, Open WebUI falls back to `RAG_EXTERNAL_RERANKER_URL`.
 
 - Type: `str`
 - Default: Empty string
@@ -5031,11 +5123,13 @@ If you are hitting rate limits from your embedding provider (e.g., 429 errors), 
 
 :::warning
 
-You **MUST** provide the full URL, including the endpoint path (e.g., `https://api.yourprovider.com/v1/rerank`). Open WebUI sends requests to the URL exactly as you enter it.
+For the `external` engine, provide the full URL, including the endpoint path (for example, `https://api.yourprovider.com/v1/rerank`). Open WebUI sends requests to that URL. For the `decisions` engine, provide the base URL instead. Open WebUI appends `/decisions`.
 
 :::
 
 #### `RAG_EXTERNAL_RERANKER_API_KEY`
+
+You can also set `EXTERNAL_RERANKER_API_KEY`. When it is unset, Open WebUI falls back to `RAG_EXTERNAL_RERANKER_API_KEY`.
 
 - Type: `str`
 - Default: Empty string
@@ -5128,6 +5222,8 @@ Strictly return in JSON format:
 
 #### `RAG_FULL_CONTEXT`
 
+You can also set `RETRIEVAL_FULL_CONTEXT`. When it is unset, Open WebUI falls back to `RAG_FULL_CONTEXT`.
+
 - Type: `bool`
 - Default: `False`
 - Description: Always includes the complete text of documents. Shown as **Always Use Full Text** in **Settings** > **Documents** (admin section).
@@ -5135,12 +5231,16 @@ Strictly return in JSON format:
 
 #### `RAG_FULL_TEXT_THRESHOLD`
 
+You can also set `FULL_TEXT_THRESHOLD`. When it is unset, Open WebUI falls back to `RAG_FULL_TEXT_THRESHOLD`.
+
 - Type: `int`
 - Default: `50000`
 - Description: Sets the size up to which the complete extracted text of an uploaded file or text attachment is included in the prompt, in characters or, with [`RAG_FULL_TEXT_THRESHOLD_TYPE`](#rag_full_text_threshold_type) set to `token`, in tokens. Larger ones use retrieval. `0` always uses retrieval. Also available as **Full Text Threshold (Characters)** or **Full Text Threshold (Tokens)** in **Settings** > **Documents** (admin section). The older names `RAG_FULL_TEXT_CHAR_THRESHOLD`, `RAG_RETRIEVAL_CHAR_THRESHOLD` and `RAG_FULL_CONTEXT_CHAR_THRESHOLD` are also read.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `RAG_FULL_TEXT_THRESHOLD_TYPE`
+
+You can also set `FULL_TEXT_THRESHOLD_TYPE`. When it is unset, Open WebUI falls back to `RAG_FULL_TEXT_THRESHOLD_TYPE`.
 
 - Type: `str`
 - Default: Empty string (`""`), which measures in characters
@@ -5154,11 +5254,15 @@ Older name of [`RAG_FULL_TEXT_THRESHOLD`](#rag_full_text_threshold).
 
 #### `RAG_SYSTEM_CONTEXT`
 
+You can also set `RETRIEVAL_SYSTEM_CONTEXT`. When it is unset, Open WebUI falls back to `RAG_SYSTEM_CONTEXT`.
+
 - Type: `bool`
 - Default: `False`
 - Description: When enabled, injects RAG context into the **system message**. For models that support **KV prefix caching** or **Prompt Caching** (local engines like Ollama, llama.cpp or vLLM, and cloud providers like OpenAI and Vertex AI), this keeps the context at a stable position at the start of the conversation, so the cache can persist across turns. When disabled (default), context is injected into the user message, which shifts position each turn and invalidates the cache.
 
 #### `RAG_SOURCE_METADATA_KEYS`
+
+You can also set `RETRIEVAL_SOURCE_METADATA_KEYS`. When it is unset, Open WebUI falls back to `RAG_SOURCE_METADATA_KEYS`.
 
 - Type: `str` (comma-separated)
 - Default: Empty string (`""`)
@@ -8652,6 +8756,13 @@ This option has no effect if `REDIS_SENTINEL_HOSTS` is defined.
 Redis Cluster mode is fully compatible with OpenTelemetry instrumentation. When `ENABLE_OTEL` is enabled, Redis operations are properly traced regardless of whether you're using a single Redis instance or Redis Cluster mode.
 
 :::
+
+#### `REDIS_CLUSTER_DYNAMIC_STARTUP_NODES`
+
+- Type: `bool`
+- Default: `False`
+- Description: Sets the Redis Cluster client's dynamic startup nodes option. Only used in cluster mode.
+- Persistence: Read at startup.
 
 #### `REDIS_KEY_PREFIX`
 

@@ -21,12 +21,9 @@ For simple Q&A, a single response is enough. For agentic workflows such as resea
 
 ## How It Works
 
-The model uses two built-in tools to manage the list.
+The model uses `write_todos` to create and update the checklist. Each call sends the whole list and replaces the previous one. Each item has a status: `pending`, `in_progress`, `completed` or `cancelled`.
 
-- `create_todos`: called once at the start of multi-step work to lay out the full checklist (`todos`).
-- `update_todo`: called after finishing each step, to mark a single to-do by id as `pending`, `in_progress`, `completed` or `cancelled`.
-
-The list is stored on the chat itself, so both tools need a saved chat. In a [temporary chat](/features/chat-conversations/chat-features/url-params#8-temporary-chat-sessions) or a [channel](/features/channels) there is no chat record to write to, so the model plans in plain text.
+The list is stored on the chat itself, so the tool needs a saved chat. In a [temporary chat](/features/chat-conversations/chat-features/url-params#8-temporary-chat-sessions) or a [channel](/features/channels) there is no chat record to write to, so the model plans in plain text.
 
 The chat shows how many to-dos are completed out of the total, and status changes appear in real time.
 

@@ -81,11 +81,12 @@ Browser-based, multi-user deployments increase the surface area (CORS/CSRF, per-
 *   **OAuth**: Sends the access token from the user's Open WebUI SSO sign-in as a bearer token. Works only when users sign in to Open WebUI through that same OAuth provider and their token carries the scopes the MCP server needs.
 *   **OAuth 2.1**: Uses Dynamic Client Registration (DCR). Best when your MCP server supports registering OAuth clients automatically. When a server refuses the registration, the connection switches to **OAuth 2.1 (Static)** and asks for your own client ID and secret.
 *   **OAuth 2.1 (Static)**: Uses a pre-created client ID/client secret. Best when your provider does not support DCR, or when your security team requires manually managed credentials.
+*   **OAuth 2.1 (CIMD)**: Uses a Client ID Metadata Document when the authorization server supports it. Open WebUI serves the document for the authorization server to fetch, so this mode does not need dynamic client registration or a client secret. Set **WebUI URL** to the public HTTPS address of Open WebUI, and make it reachable by the authorization server.
 
 With **None**, **Bearer**, **Session** or **OAuth**, **Verify Connection** connects with that auth and lists the server's tools. Some servers list their tools to anyone and ask for credentials only when a tool runs. On those servers the check passes even with a wrong credential, so call a read-only tool in a chat to confirm it works.
 
 :::info OAuth Resource Parameter
-With **OAuth 2.1** or **OAuth 2.1 (Static)**, an **OAuth Resource Parameter** setting appears. It controls whether Open WebUI sends the OAuth `resource` parameter ([RFC 8707 resource indicators](https://datatracker.ietf.org/doc/html/rfc8707)) on the authorization and token requests:
+With **OAuth 2.1**, **OAuth 2.1 (Static)** or **OAuth 2.1 (CIMD)**, an **OAuth Resource Parameter** setting appears. It controls whether Open WebUI sends the OAuth `resource` parameter ([RFC 8707 resource indicators](https://datatracker.ietf.org/doc/html/rfc8707)) on the authorization and token requests:
 
 - **Automatic** (default): Open WebUI decides based on what the server advertises.
 - **Include**: always send the `resource` parameter. Use this if your provider requires it.
@@ -95,7 +96,7 @@ Leave it on **Automatic** unless OAuth fails and the provider's error or documen
 :::
 
 :::info OAuth Scopes
-With **OAuth 2.1** or **OAuth 2.1 (Static)**, the **OAuth Scopes** field sets which scopes Open WebUI requests from the server's authorization server. Leave it empty to request the scopes the server advertises in its OAuth metadata. Enter scopes to override them, for example to request a narrower set than the server advertises, or when the server's metadata does not list usable scopes.
+With **OAuth 2.1** or **OAuth 2.1 (Static)**, the **OAuth Scopes** field sets which scopes Open WebUI requests from the server's authorization server. Leave it empty to request the scopes the server advertises in its OAuth metadata. Enter scopes to override them, for example to request a narrower set than the server advertises, or when the server's metadata does not list usable scopes. With **OAuth 2.1 (CIMD)**, the same field overrides the scopes advertised in the protected resource metadata.
 :::
 
 :::info Servers without OAuth discovery documents
@@ -105,16 +106,17 @@ When the protected resource metadata names an authorization server and no discov
 :::
 
 :::info Check OAuth Discovery
-On an MCP connection using **OAuth 2.1** or **OAuth 2.1 (Static)**, the verify button beside the URL reads **Check OAuth Discovery**, and a green result reports "OAuth discovery successful". It reads the server's protected resource metadata, then fetches the OAuth discovery document and parses it. A passing check confirms that the authorization server was found. To test tool calls, run a read-only tool in a chat.
+On an MCP connection using **OAuth 2.1**, **OAuth 2.1 (Static)** or **OAuth 2.1 (CIMD)**, the verify button beside the URL reads **Check OAuth Discovery**, and a green result reports "OAuth discovery successful". It reads the server's protected resource metadata, then fetches the OAuth discovery document and parses it. A passing check confirms that the authorization server was found. To test tool calls, run a read-only tool in a chat.
 
-The check succeeds only when a discovery document is found. A server that publishes none fails it, and **Register Client** still works for that server through the default endpoints described above.
+The check succeeds only when a discovery document is found. A server that publishes none fails it. **Register Client** can still use the default endpoints described above with **OAuth 2.1** or **OAuth 2.1 (Static)**. CIMD needs a server that advertises support for it.
 
 With **OAuth 2.1 (Static)**, the check runs against the **OAuth Server URL** when one is set, and against the MCP **URL** when it is left empty.
 :::
 
-:::tip Choosing Between OAuth 2.1 and OAuth 2.1 (Static)
+:::tip Choosing an OAuth 2.1 Mode
 
-- Start with **OAuth 2.1** if your server supports DCR.
+- Use **OAuth 2.1 (CIMD)** if the authorization server supports Client ID Metadata Documents and can reach your public HTTPS WebUI URL.
+- Use **OAuth 2.1** if your server supports DCR.
 - Use **OAuth 2.1 (Static)** when you already have credentials from your IdP and want Open WebUI to use those directly.
 
 :::
@@ -168,7 +170,7 @@ Reopening the connection and clicking **Authorize OAuth** does the same thing fo
 
 :::info
 
-`Register Client` is required for both `oauth_2.1` and `oauth_2.1_static`. With static auth, Open WebUI uses your provided credentials and server metadata discovery (no dynamic client registration).
+**Register Client** is required for **OAuth 2.1**, **OAuth 2.1 (Static)** and **OAuth 2.1 (CIMD)**. With static auth, Open WebUI uses your provided credentials and server metadata discovery without dynamic client registration. With CIMD, it prepares the client metadata document instead. Click **Save** after registering.
 
 :::
 
@@ -258,7 +260,7 @@ A tool's `_meta.ui.visibility` decides who can use it. A tool without `model` is
 ### "Failed to connect to MCP server"
 
 **Symptom**: 
-The chat shows "Failed to connect to MCP server" when using a tool, even if the verify button in settings reported success. On a connection using either OAuth 2.1 mode that button reads **Check OAuth Discovery**, and it confirms only that the authorization server's discovery document was found and could be parsed.
+The chat shows "Failed to connect to MCP server" when using a tool, even if the verify button in settings reported success. On a connection using an OAuth 2.1 mode that button reads **Check OAuth Discovery**, and it confirms only that the authorization server's discovery document was found and could be parsed.
 
 The server log records each failure at error level as `Failed to connect to MCP server '<id>'`, followed by the cause, so check it first. A server that becomes unreachable during a chat fails only that tool call. The model gets the connection error as the tool result and finishes its reply.
 

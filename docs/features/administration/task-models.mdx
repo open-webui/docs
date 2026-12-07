@@ -26,8 +26,10 @@ The **Model** section holds two pickers. Open WebUI picks between them based on 
 
 Both default to **Current Model**, which means background work runs on the chat's own model. If you name a model that is no longer in Open WebUI's model list, background work falls back to the chat's model.
 
+For a specific task, choose **Title Generation Model**, **Follow Up Generation Model**, **Tags Generation Model**, **Query Generation Model** or **Autocomplete Generation Model** in its section. **Query Generation Model** applies to both retrieval and web search queries. A task's selected model takes precedence over the system model. **Default** uses the system model, or the chat model when no system model is set. If the selected task model is unavailable or is an agent, Open WebUI falls back to the system model.
+
 :::warning Users need read access to the system model
-That fallback covers only a missing model. A system model that exists but that a user cannot read is still picked for that user's chats, and each background request then fails the access check with `Model not found`. Admins skip that check, so the setup works when an admin tests it and fails only for accounts with the **User** role. For those users:
+These fallbacks do not cover a model that a user cannot read. A system model that exists but that a user cannot read is still picked for that user's chats, and each background request then fails the access check with `Model not found`. Admins skip that check, so the setup works when an admin tests it and fails only for accounts with the **User** role. For those users:
 
 - A new chat is named after its first message, in full.
 - Tags and follow-up suggestions never appear.
@@ -39,9 +41,9 @@ The server log shows `reason=model_read_denied` for a system model the user cann
 
 ### Agent chats
 
-A chat with an [agent model](/features/open-terminal/agents) from Open Terminal cannot run background work on that agent. Chat titles and autocomplete use the **External System Model** instead, or the **Local System Model** when the external one is **Current Model**, unavailable or itself an agent. The connection type does not matter here.
+A chat with an [agent model](/features/open-terminal/agents) from Open Terminal cannot run background work on that agent. Chat titles and autocomplete use their task-specific model when it is available and is not an agent. Otherwise they use the **External System Model**, or the **Local System Model** when the external one is **Current Model**, unavailable or itself an agent. The connection type does not matter here.
 
-When neither picker names an available model that is not an agent, an agent chat is titled with the first 50 characters of its first message, and autocomplete offers nothing. Agent chats never get tags or follow-up suggestions, whatever the system model.
+When neither the task-specific picker nor either system model picker names an available model that is not an agent, an agent chat is titled with the first 50 characters of its first message, and autocomplete offers nothing. Agent chats never get tags or follow-up suggestions, whatever the system model.
 
 :::tip What to pick
 Small, fast and **non-reasoning**. A reasoning model spends seconds thinking before producing a three-word title, and you pay for those thinking tokens.

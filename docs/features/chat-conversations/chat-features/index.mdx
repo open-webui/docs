@@ -31,7 +31,7 @@ This page gives an overview of the key chat capabilities. Most features below li
 
 - **[Folders & Projects](./conversation-organization.md)**: Transform folders into powerful project workspaces with [a default model](./conversation-organization.md#default-model), custom system prompts and attached knowledge bases. Each folder has a [page](./conversation-organization.md#the-folder-page) with an overview, its chats as a list or a board with statuses, tags and filters. It can also hold optional [Tasks](./conversation-organization.md#tasks).
 
-- **Activity**: The home screen lists what happened since you last looked, so you can pick up where you left off.
+- **Activity**: The home screen can show recent activity, with new items marked, so you can pick up where you left off. Open **More** to filter by type with **Show** or by who acted with **From**. Under **Sort by**, **Last activity** groups activity by item. A model's own prompt suggestions take its place.
 
 - **[URL Parameters](./url-params.md)**: Configure chat sessions through URL parameters, enabling quick setup of models, tools, and other features.
 
@@ -47,7 +47,7 @@ This page gives an overview of the key chat capabilities. Most features below li
 
 - **Reference Chats**: Attach another conversation to the current one, so the model can work from what was said there. Pick it from **+ > Attachments > Reference Chats**, which lists your own chats, or drag a chat out of the sidebar and drop it on the message input, which also works for a chat that is not yours. The conversation goes in whole, as plain text, with no chunking and no vector search. Any chat you are allowed to read can be attached, including one [shared with you](./chatshare.md#using-a-shared-chat-as-context) and one sitting in a [folder shared with you](./conversation-organization.md#sharing-folders).
 
-- **Fork a Chat**: Branch a conversation into an independent copy from any assistant response. The **Fork chat** action on a message copies the history from the start of the conversation up to that point into a new chat titled `<original title> (fork)`, so you can take a different direction without touching the original. A fork of your own chat keeps its folder, pin, tags and chat variables. Shared and read-only chats can be forked too; see [Cloning or Forking a Shared Chat](/features/chat-conversations/chat-features/chatshare#cloning-or-forking-a-shared-chat). Forking requires the [Chat Import](/features/authentication-access/rbac/permissions#3-chat-permissions) permission (`chat.import`, allowed by default; admins always pass). Without it the **Fork chat** action is not shown on a message at all. Forking is also unavailable while a response is still streaming, and in a temporary chat, which is never stored.
+- **Fork a Chat**: Branch a conversation into an independent copy from any assistant response. The **Fork chat** action on a message copies the history from the start of the conversation up to that point into a new chat titled `<original title> (fork)`, so you can take a different direction without touching the original. A fork of your own chat keeps its folder, pin, tags and chat variables. Shared and read-only chats can be forked too; see [Cloning or Forking a Shared Chat](/features/chat-conversations/chat-features/chatshare#cloning-or-forking-a-shared-chat). Forking requires the [Chat Import](/features/authentication-access/rbac/permissions#3-chat-permissions) permission (`chat.import`, allowed by default; admins always pass). Without it the **Fork chat** action is not shown on a message at all. Forking is also unavailable while a response is still streaming, and in a temporary chat until it is saved.
 
 - **Regenerate a Response**: In a single-model chat, **Regenerate** creates another reply to the same prompt. Use the arrows under the reply to switch between versions. When you send your next message, the chat continues from the branch you are viewing. Only messages along that branch are included from the conversation history.
 
@@ -64,7 +64,7 @@ This page gives an overview of the key chat capabilities. Most features below li
 
 - **Hide a Sidebar Section**: Open the three-dot menu (⋯) on a section's header, such as **Notes** or **Channels**, and choose **Hide from sidebar**. To bring a section back, open **Sidebar** in any section's three-dot menu or in the user menu and select it again. Hidden sections are saved to your account.
 
-- **Swipe the Sidebar**: On a phone or tablet, drag right with one finger to pull the sidebar in and left to push it away. Every chat row carries an always-visible three-dot menu (⋯) so its actions are reachable without a hover. On a phone, swipe left across the conversation to open the side panel, and right to close it.
+- **Swipe the Sidebar**: On a phone or tablet, drag right with one finger to pull the sidebar in and left to push it away. Every chat row carries an always-visible three-dot menu (⋯) so its actions are reachable without a hover. On a phone, swipe left across the conversation to open the side panel, and right to close it. These directions reverse when the layout is right to left.
 
 - **[Visualizations](./visualizations.md)**: Models draw interactive charts, diagrams and calculators inline in the chat.
 

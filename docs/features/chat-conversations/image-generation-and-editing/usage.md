@@ -48,7 +48,7 @@ With **Native Function Calling** (see the [**Central Tool Calling Guide**](/feat
 - **Natural Language**: You can simply ask the model: *"Generate an image of a cybernetic forest."*
 - **Model Dependent**: A model that does not call tools reliably will simply never call `generate_image`, so try a stronger model before suspecting your engine configuration.
 - **Display**: The generated image is displayed directly in the chat interface.
-- **Editing**: The `edit_image` tool (e.g., *"Make the sky in this image red"*) is handed over as well, but only when **Image Edit** is enabled in the admin settings.
+- **Editing**: When **Image Edit** is enabled in the admin settings, the model can pass source images to `generate_image` (e.g., *"Make the sky in this image red"*).
 
 This approach allows the model to "reason" about the prompt before generating, or even generate multiple images as part of a complex request.
 
@@ -82,7 +82,7 @@ You can edit an image by providing the image and a text prompt directly in the c
 2. **Enter a prompt** describing the change you want to make (e.g., "Change the background to a sunset" or "Add a hat").
 3. The model will generate a new version of the image based on your prompt.
 
-With an [Open Terminal](/features/open-terminal) that an administrator added, or a [Tether](/ecosystem/tether) terminal, selected in the chat, the model can also edit any image stored in that terminal, whatever [Chat Uploads](/features/open-terminal/setup/connecting#chat-uploads) is set to. It passes their absolute paths to `edit_image`, and Open WebUI reads them from that terminal with your access to it, in the same workspace the chat uses. Each image must be a PNG, JPEG, WebP or GIF of at most 25 megapixels and 50 MB.
+With an [Open Terminal](/features/open-terminal) that an administrator added, or a [Tether](/ecosystem/tether) terminal, selected in the chat, the model can also edit any image stored in that terminal, whatever [Chat Uploads](/features/open-terminal/setup/connecting#chat-uploads) is set to. It passes their absolute paths to `generate_image`, and Open WebUI reads them from that terminal with your access to it, in the same workspace the chat uses. Each image must be a PNG, JPEG, WebP or GIF of at most 25 megapixels and 50 MB.
 
 ## Image Compositing (Multi-Image Fusion)
 

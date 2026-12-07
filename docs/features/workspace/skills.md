@@ -78,7 +78,7 @@ The **+** menu > **Skills** turns skills on for the current chat. The list is gr
 
 ### Model-attached skills
 
-A new chat with a single model starts with the model's skills selected.
+A new chat with a single model starts with the model's skills selected. When **Load selected skills on demand** is on, the model has **Builtin Tools** and the **Skills** category enabled, and its function calling is not **Legacy**, the model editor hides the **Skills** row. In that case, the model can load available skills on demand instead.
 
 With the [skill tools](#skill-tools), every active skill you can read is listed by name and description in a hidden `list_available_skills` result after your message. The model loads one with `view_skill` when it needs it, so many skills cost little context. Selected skills are loaded the same way, as a hidden `view_skill` result, once per chat. A skill you switch off in the chat stays in the list.
 
@@ -88,7 +88,7 @@ A `SKILL.md` longer than the [read limit](#read-limits) arrives as a preview, an
 
 ### Loading selected skills on demand
 
-**Load selected skills on demand** in **Settings > Features** (admin section) ([`ENABLE_SKILL_LAZY_LOADING`](/reference/env-configuration#enable_skill_lazy_loading), off by default) stops selected and model skills from loading before the model answers, so they load when the model asks for them. A skill mentioned with `$` in the chat still loads with the message. The setting needs the skill tools.
+**Load selected skills on demand** in **Settings > Features** (admin section) ([`ENABLE_SKILL_LAZY_LOADING`](/reference/env-configuration#enable_skill_lazy_loading), off by default) stops selected and model skills from loading before the model answers, so they load when the model asks for them. A skill mentioned with `$` in the chat still loads with the message. The setting needs the skill tools. When every selected model has **Builtin Tools** and the **Skills** category enabled and function calling is not **Legacy**, the chat's **Skills** picker is hidden.
 
 ### Skill tools
 
@@ -240,7 +240,7 @@ This is the standard Open WebUI itself follows when it writes a skill through `/
 ## Binding Skills to a Model
 
 1. Go to **Workspace > Models**.
-2. Edit a model and open the **Skills** row.
+2. Edit a model and open the **Skills** row. The row is hidden under the [load-on-demand conditions](#model-attached-skills).
 3. Pick the skills you want this model to always have access to.
 4. Click **Save & Update**.
 
