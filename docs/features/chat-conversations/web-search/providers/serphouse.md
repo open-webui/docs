@@ -5,7 +5,7 @@ title: "SERPHouse"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](https://docs.openwebui.com/contributing).
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -17,7 +17,7 @@ For a comprehensive list of all environment variables related to Web Search, ple
 
 :::tip Troubleshooting
 
-Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts, and empty content.
+Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts and empty content.
 
 :::
 
@@ -43,7 +43,7 @@ Having issues with web search? Check out the [Web Search Troubleshooting Guide](
 1. Log in to Open WebUI with an admin account.
 2. Open **Settings → Web Search** (admin section).
 3. Enable **Web Search** by toggling it **On**.
-4. Select **serphouse** from the **Web Search Engine** dropdown.
+4. Select **SERPHouse** from the **Web Search Engine** dropdown.
 5. Paste your SERPHouse API key into the **SERPHouse API Key** field.
 6. (Optional) Set the **SERPHouse Domain** (the Google domain to query, e.g. `google.com`, `google.co.uk`).
 7. Save your settings.
@@ -52,7 +52,7 @@ Having issues with web search? Check out the [Web Search Troubleshooting Guide](
 
 1. Start a chat session in Open WebUI.
 2. Click the **plus (+)** button in the prompt field to enable web search.
-3. Enter a query (e.g., `+latest AI news`) and confirm SERPHouse returns real-time results.
+3. Enter a query (e.g., `latest AI news`) and confirm SERPHouse returns real-time results.
 
 ## Configuration Reference
 

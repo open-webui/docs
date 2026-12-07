@@ -16,11 +16,11 @@ When multiple people on your team need access to a machine through Open WebUI, y
 | **Included in** | Open Terminal (free) | [Terminals](https://github.com/open-webui/terminals) (enterprise) |
 
 :::danger Required for multi-user Open WebUI deployments
-If your Open WebUI instance has **more than one user account** and the same machine is shared across users, you **must** use one of the two options below. A single Open Terminal container without `OPEN_TERMINAL_MULTI_USER=true` (or without per-user containers via Terminals) places every user inside the same shell, the same filesystem, and the same network namespace, which means any user can read, modify, or replace any other user's files, run commands as the shared user, and bind shared ports. This is not a supported configuration for multi-user Open WebUI.
+If your Open WebUI instance has **more than one user account** and the same machine is shared across users, you **must** use one of the two options below. A single Open Terminal container without `OPEN_TERMINAL_MULTI_USER=true` (or without per-user containers via Terminals) places every user inside the same shell, the same filesystem, and the same network namespace, which means any user can read, modify, or replace any other user's files, run commands as the shared user, and bind shared ports. Multi-user Open WebUI needs one of the two options below.
 
-**Option 1 separates workspaces. It is not a security boundary between users.** Everyone still shares one kernel, one process list, one network namespace and one set of system resources, and provisioning the per-user accounts requires elevated privileges inside that container, so a user who sets out to reach root inside it will get there. Run it where every user on the instance is trusted at the same level.
+**Option 1 separates workspaces for users who trust each other.** Everyone still shares one kernel, one process list, one network namespace and one set of system resources, and provisioning the per-user accounts requires elevated privileges inside that container, so a user who sets out to reach root inside it will get there. Run it where every user on the instance is trusted at the same level.
 
-For deployments with **untrusted users** (open signup, public-facing portals, users who are not trusted with each other's data), use **Option 2 (per-user containers via Terminals)** on its Kubernetes backend with a NetworkPolicy, which is the setup that puts a real boundary between users. Layering `MACHINE_PROXY_HEADERS` on top of Option 1 restricts what a proxied response can do in the user's browser, and it changes nothing about the shared container itself.
+For deployments with **untrusted users** (open signup, public-facing portals, users who are not trusted with each other's data), use **Option 2 (per-user containers via Terminals)** on its Kubernetes backend with a NetworkPolicy, which is the setup that puts a real boundary between users. Layering `MACHINE_PROXY_HEADERS` on top of Option 1 restricts what a proxied response can do in the user's browser, and it only affects the browser side of each proxied response.
 :::
 
 ---
@@ -44,7 +44,7 @@ docker run -d --name open-terminal -p 8000:8000 \
 When someone uses a machine through Open WebUI, Open Terminal automatically:
 
 1. Creates a personal account for that user (based on their Open WebUI user ID)
-2. Sets up a private home folder at `/home/{user-id}`
+2. Sets up a private home folder under `/home`, named after the first eight letters and digits of the user ID
 3. Runs all their commands under their own account
 4. Keeps each user's files under their own folder
 
@@ -70,10 +70,10 @@ Keep `/home` on local storage, such as the Docker volume in the example above. I
 | Process list and command lines | | Yes |
 | System state and root inside the container | | Yes |
 
-:::warning Good for small trusted teams, not production
+:::warning Good for small trusted teams
 This mode gives everyone their own workspace, and they all run inside the same container. Resource pressure (memory, CPU) is shared. The network namespace is shared, so a port one user binds (e.g. `python -m http.server 8080`) is reachable from any other user's shell on that container. The port listing and the port proxy are scoped to the user who owns the port, so the port stays out of other users' file navigators, and reaching it takes a direct request from a shell. The process list is shared, so users can watch each other's running commands. Root inside the container is reachable from any account, because provisioning the accounts needs those privileges in the first place.
 
-Treat every user on one instance as equally trusted, and use **Option 2 (per-user containers)** below, on its Kubernetes backend, when users have to be protected from each other. Layering the [`MACHINE_PROXY_HEADERS`](/reference/env-configuration#machine_proxy_headers) configuration on top locks proxied responses into a sandbox CSP in the browser, which is worth doing and does not change what happens inside the container.
+Treat every user on one instance as equally trusted, and use **Option 2 (per-user containers)** below, on its Kubernetes backend, when users have to be protected from each other. Layering the [`MACHINE_PROXY_HEADERS`](/reference/env-configuration#machine_proxy_headers) configuration on top locks proxied responses into a sandbox CSP in the browser, which is worth doing. It only affects the browser side of proxied responses.
 :::
 
 ```mermaid

@@ -23,8 +23,8 @@ A router model checks its rules in this order, and the first rule that applies d
 
 | Rule | How it matches |
 | :--- | :--- |
-| **Patterns** | Regular expressions (not case-sensitive) checked against the conversation. The first pattern that matches wins, and no **Decisions API** call is made. |
-| **Conditions** | Plain-language conditions such as "the user asks about programming". One **Decisions API** call scores all of them, and the most likely condition wins if it reaches the **Threshold**. |
+| **Patterns** | Regular expressions (not case-sensitive) checked against the conversation. The first pattern that matches wins, without a scoring call. |
+| **Conditions** | Plain-language conditions such as "the user asks about programming". One scoring call scores all of them, and the most likely condition wins if it reaches the **Threshold**. |
 | **Default** | Used when no pattern or condition applies. |
 
 Patterns are checked before conditions, each in list order.
@@ -40,9 +40,14 @@ Add one or more default models and pick a **Strategy**.
 
 ### Decisions API
 
-Conditions need a service that scores them. Under **Decisions API**, set the **API Base URL**, **API Key**, **Model** and **Threshold** (a probability from 0 to 1, default 0.5). The service is the same kind used by [Tool Search](/features/extensibility/plugin/tools#tool-search). It is called at most once per request and only when no pattern matches. If the call fails, the router model falls back to its default models.
+Conditions need something that scores them. Under **Condition Scoring**, pick **Decisions API** or **Structured Outputs** and set the threshold (a probability from 0 to 1, default 0.5).
 
-The box below the **Threshold** has the placeholder "Leave empty to use the default prompt, or enter a custom prompt". Its text sets the input sent to the service, and the conditions are sent alongside it as separate questions, so the prompt does not need to repeat them. It accepts the [message and prompt modifiers](/features/workspace/prompts#message-and-prompt-modifiers) such as `{{MESSAGES:END:6|middletruncate:2000}}` and `{{prompt}}`. The default includes the recent chat history. A custom prompt without `{{MESSAGES}}` sends no chat history.
+- **Decisions API** calls a Decisions API service, the same kind [Tool Search](/features/extensibility/plugin/tools#search-engines) can use. Set its **API Base URL**, **API Key** and **Model**.
+- **Structured Outputs** asks one of your connected models instead, which suits providers that have no Decisions API. Pick one of your connected models from the list. Its connection must support structured (JSON schema) responses.
+
+Scoring runs at most once per request and only when no pattern matches. If it fails, the router model falls back to its default models.
+
+The box below the **Threshold** has the placeholder "Leave empty to use the default prompt, or enter a custom prompt". Its text sets the input sent to the scoring engine, and the conditions are sent alongside it as separate questions, so the prompt does not need to repeat them. It accepts the [message and prompt modifiers](/features/workspace/prompts#message-and-prompt-modifiers) such as `{{MESSAGES:END:6|middletruncate:2000}}` and `{{prompt}}`. The default includes the recent chat history. A custom prompt without `{{MESSAGES}}` sends no chat history.
 
 In a saved chat, the patterns and conditions see the current branch of the conversation up to the new message.
 

@@ -7,7 +7,7 @@ title: "Browser Search Engine"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -21,11 +21,11 @@ Before you begin, ensure that:
 
 - You have Chrome or another supported browser installed.
 - Your Open WebUI instance is reachable from the browser at a stable URL.
-- If you will use Firefox's one-click option, the `WEBUI_URL` environment variable is set to that URL, either using Docker environment variables or in the `.env` file as specified in the [Getting Started](https://docs.openwebui.com/reference/env-configuration) guide.
+- If you will use Firefox's one-click option, the `WEBUI_URL` environment variable is set to that URL, either using Docker environment variables or in the `.env` file as specified in the [environment variable reference](https://docs.openwebui.com/reference/env-configuration).
 
 ### Step 1: Set the WEBUI_URL Environment Variable (Firefox only)
 
-The Chrome setup below does not need `WEBUI_URL`: the browser opens `<your-open-webui-url>/?q=%s` itself. Firefox's one-click option reads Open WebUI's `/opensearch.xml`, which builds its search URL from `WEBUI_URL` (the **WebUI URL** field in **Admin Panel > Settings > General**), so set it to the address you use to reach Open WebUI.
+The Chrome setup below works without `WEBUI_URL`, because the browser opens `<your-open-webui-url>/?q=%s` itself. Firefox's one-click option reads Open WebUI's `/opensearch.xml`, which builds its search URL from `WEBUI_URL` (the **WebUI URL** field in **Settings > General**), so set it to the address you use to reach Open WebUI.
 
 #### Using Docker Environment Variables
 
@@ -107,6 +107,5 @@ This opens Open WebUI with your query in the message input. Press Enter to send 
 If you encounter any issues, check the following:
 
 - Ensure the URL in your browser's search engine settings points to a running Open WebUI instance.
-- For Firefox's one-click option, ensure `WEBUI_URL` is set to the address you use to reach Open WebUI.
 - Double-check that the search engine URL format is correctly entered in your browser settings.
 - Confirm your internet connection is active and that the Open WebUI service is running smoothly.

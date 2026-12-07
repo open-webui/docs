@@ -8,7 +8,7 @@ title: "OpenAI TTS Integration"
 This guide covers how to use OpenAI's official Text-to-Speech API with Open WebUI. This is the simplest setup if you already have an OpenAI API key.
 
 :::tip Looking for STT?
-See the companion guide: [Using OpenAI for Speech-to-Text](/features/chat-conversations/audio/speech-to-text/openai-stt-integration)
+The companion guide covers [Using OpenAI for Speech-to-Text](/features/chat-conversations/audio/speech-to-text/openai-stt-integration).
 :::
 
 ## Requirements
@@ -19,8 +19,8 @@ See the companion guide: [Using OpenAI for Speech-to-Text](/features/chat-conver
 ## Quick Setup (UI)
 
 1. Click your **profile icon** (bottom-left corner)
-2. Select **Admin Panel**
-3. Click **Settings** → **Audio** tab
+2. Select **Settings**
+3. In the sidebar, choose **Audio** under **Capabilities**.
 4. Configure the following:
 
 | Setting | Value |
@@ -41,7 +41,7 @@ See the companion guide: [Using OpenAI for Speech-to-Text](/features/chat-conver
 | `tts-1-hd` | Higher quality audio | Pre-recorded content, premium audio quality |
 
 :::caution OpenAI is retiring these models
-OpenAI is removing `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts` from its API on 2027-01-06. Its recommended replacement, `gpt-realtime-2.1-mini`, is not supported on the `/audio/speech` endpoint that the `OpenAI` engine calls, so changing the **TTS Model** is not enough. To keep using OpenAI for speech, switch to the [OpenAI Realtime engine](#using-the-openai-realtime-engine). See [OpenAI's deprecations page](https://developers.openai.com/api/docs/deprecations#2026-10-01-text-to-speech-models) for details.
+OpenAI is removing `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts` from its API on 2027-01-06. Its recommended replacement, `gpt-realtime-2.1-mini`, is available only through the realtime endpoint. To keep using OpenAI for speech, switch to the [OpenAI Realtime engine](#using-the-openai-realtime-engine). See [OpenAI's deprecations page](https://developers.openai.com/api/docs/deprecations#2026-10-01-text-to-speech-models) for details.
 :::
 
 ## Available Voices
@@ -131,7 +131,7 @@ The **OpenAI Realtime** Text-to-Speech engine produces speech with OpenAI's real
 | **TTS Voice** | `alloy`, `ash`, `ballad`, `coral`, `echo`, `sage`, `shimmer`, `verse`, `marin` (default) or `cedar` |
 | **Prompt Template** | Instructions for the model. Leave it empty to use the built-in prompt, which tells the model to read the text aloud word for word, in its original language, without answering, summarizing or adding commentary |
 
-The **Prompt Template** field takes the place of **Additional Parameters** for this engine. The same [voice priority](#voice-priority) applies as above: a model's **TTS Voice**, then the user's own voice, then the admin default. Each finished clip is cached, so the same text with the same model, voice and prompt plays from the cache the next time.
+The **Prompt Template** field takes the place of **Additional Parameters** for this engine. The same [voice priority](#voice-priority) applies as above. A model's **TTS Voice** comes first, then the user's own voice, then the admin default. Each finished clip is cached, so the same text with the same model, voice and prompt plays from the cache the next time.
 
 The API Base URL must start with `http://` or `https://` and contain no query string, user name or password. With environment variables:
 
@@ -153,19 +153,19 @@ See [`REALTIME_TTS_PROMPT_TEMPLATE`](/reference/env-configuration#realtime_tts_p
 
 ## Using OpenRouter as a Text-to-Speech Provider
 
-Open WebUI's `OpenAI` TTS engine is compatible with any service that implements the OpenAI Audio API, including [OpenRouter](https://openrouter.ai). This section explains how to configure OpenRouter as your TTS provider and how to avoid a common `400 Bad Request` error.
+Open WebUI's `OpenAI` TTS engine is compatible with any service that implements the OpenAI Audio API, including [OpenRouter](https://openrouter.ai). This section explains how to configure OpenRouter as your TTS provider and which output format to select.
 
 ### Why the 400 Error Happens
 
-OpenRouter's [`/audio/speech` endpoint](https://openrouter.ai/docs/guides/overview/multimodal/tts) defaults `response_format` to `pcm` when the field is omitted. Open WebUI does not send `response_format` in its request payload, so OpenRouter returns raw PCM audio, which Open WebUI cannot play back, resulting in a `400 Bad Request`.
+OpenRouter's [`/audio/speech` endpoint](https://openrouter.ai/docs/guides/overview/multimodal/tts) defaults `response_format` to `pcm` when the field is omitted. Open WebUI does not send `response_format` in its request payload, so OpenRouter returns raw PCM audio.
 
-The fix is to explicitly request MP3 by adding `{"response_format": "mp3"}` to the **OpenAI Params** field (extra parameters) in the TTS settings.
+The fix is to explicitly request MP3 by adding `{"response_format": "mp3"}` to the **Additional Parameters** field in the **Text-to-Speech** section of the admin **Audio** settings.
 
 ### Quick Setup (UI)
 
 1. Click your **profile icon** (bottom-left corner)
-2. Select **Admin Panel**
-3. Click **Settings** → **Audio** tab → **Text-to-Speech Settings**
+2. Select **Settings**
+3. In the sidebar, choose **Audio** under **Capabilities**, then **Text-to-Speech**.
 4. Configure the following:
 
 | Setting | Value |
@@ -175,11 +175,11 @@ The fix is to explicitly request MP3 by adding `{"response_format": "mp3"}` to t
 | **API Key** | Your OpenRouter API key (`sk-or-...`) |
 | **TTS Model** | Any OpenRouter TTS model, e.g. `openai/tts-1` |
 | **TTS Voice** | Choose from available voices |
-| **OpenAI Params** | `{"response_format": "mp3"}` |
+| **Additional Parameters** | `{"response_format": "mp3"}` |
 
 :::important
 
-The **OpenAI Params** field must contain `{"response_format": "mp3"}`. Without it, OpenRouter defaults to `pcm`, and speech requests fail with a `400 Bad Request` error.
+The **Additional Parameters** field must contain `{"response_format": "mp3"}`. Without it, OpenRouter defaults to `pcm`.
 :::
 
 5. Click **Save**
@@ -204,7 +204,7 @@ services:
 
 :::info
 
-OpenRouter supports `mp3` and `pcm` output formats. Always select `mp3` in Open WebUI, PCM output is intended for real-time streaming pipelines and cannot be played back by Open WebUI.
+OpenRouter supports `mp3` and `pcm` output formats. Select `mp3` in Open WebUI. PCM output is meant for real-time streaming pipelines.
 :::
 
 ## Testing TTS
@@ -227,7 +227,7 @@ When reading long responses, Open WebUI can split text into chunks before sendin
 **Punctuation** mode is recommended for most use cases. It provides the best balance of streaming performance (audio starts quickly) and natural speech pacing.
 :::
 
-Each chunk is cleaned before it goes to the engine. Open WebUI drops code blocks, table rows, emoji, reasoning and tool-call details, and footnote markers such as `[^1]`. It removes Markdown syntax such as `**`, `_`, `#`, list markers and `>` but keeps the words they mark. A link is reduced to its text, without the URL. Citation markers such as `[1]` are not removed, so the engine receives them and the number can be read out. Two markers in a row, such as `[1][2]`, are treated as a link and become `1`.
+Each chunk is cleaned before it goes to the engine. Open WebUI drops code blocks, table rows, emoji, reasoning and tool-call details, and footnote markers such as `[^1]`. It removes Markdown syntax such as `**`, `_`, `#`, list markers and `>` but keeps the words they mark. A link is reduced to its text, without the URL. Citation markers such as `[1]` are not removed, so the engine receives them and the number can be read out.
 
 This cleanup and splitting apply to every engine except one case: when the admin **Text-to-Speech Engine** is **Web API** and your own engine is not **Kokoro.js (Browser)**, **Read Aloud** hands the whole response to the browser's voice unchanged. Voice calls clean and split the text with every engine.
 
@@ -249,7 +249,7 @@ This cleanup and splitting apply to every engine except one case: when the admin
 
 OpenAI has rate limits on the Audio API. If you're hitting limits:
 - Consider caching common phrases
-- Use `tts-1` instead of `tts-1-hd` (uses fewer tokens)
+- Use `tts-1`, which costs less than `tts-1-hd`
 
 For more troubleshooting, see the [Audio Troubleshooting Guide](/troubleshooting/audio).
 

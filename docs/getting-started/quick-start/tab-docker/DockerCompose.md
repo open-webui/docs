@@ -36,7 +36,7 @@ The sections below extend the `docker-compose.yml` above.
 
 ### Running the pre-release image
 
-`:dev` is Open WebUI's pre-release channel, and in practice a nightly build: every change lands on the `dev` branch before it lands anywhere else, and the next release is `dev` as it stands on release day. Running it on a second instance shows you that release early, and anything you report gets fixed before it ships rather than after.
+`:dev` is Open WebUI's pre-release channel. In practice it is a nightly build. Every change lands on the `dev` branch before it lands anywhere else, and the next release is `dev` as it stands on release day. Running it on a second instance shows you that release early, and problems you find can be reported before it ships.
 
 Change the tag and, importantly, give it a **separate volume and a separate port**:
 
@@ -61,7 +61,7 @@ volumes:
 Dev builds may include database migrations that a release image cannot read back, so a shared volume can leave you unable to go back to `:main`. Keep `open-webui-dev` as its own volume, as above.
 :::
 
-Add this as a second service alongside your normal one and both run at the same time, on ports 3000 and 3001. Report anything that looks wrong on [GitHub](https://github.com/open-webui/open-webui/issues). A pre-release is only as well tested as the number of people who choose to install it, so this is the single most useful thing an operator can contribute.
+Add this as a second service alongside your normal one and both run at the same time, on ports 3000 and 3001. Report anything that looks wrong on [GitHub](https://github.com/open-webui/open-webui/issues).
 
 ### GPU support with Compose
 
@@ -81,13 +81,13 @@ deploy:
           capabilities: [gpu]
 ```
 
-This setup ensures that your application can leverage GPU resources when available. The `:cuda` image moves Open WebUI's own local models (embedding, reranking, and Whisper speech-to-text) to the GPU; Ollama's models use a GPU only if the Ollama container has one. The `driver: nvidia` reservation needs the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) on the host, the same as `--gpus all` in [GPU support](#gpu-support-nvidia). If no GPU is visible, the image falls back to the CPU and logs `CUDA unavailable (USE_CUDA_DOCKER=true), falling back to CPU`. For the pre-release channel the tag is `:dev-cuda`.
+The `:cuda` image moves Open WebUI's own local models (embedding, reranking, and Whisper speech-to-text) to the GPU. Ollama's models use a GPU only if the Ollama container has one. The `driver: nvidia` reservation needs the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) on the host, the same as `--gpus all` in [GPU support](#gpu-support-nvidia). If no GPU is visible, the image falls back to the CPU and logs `CUDA unavailable (USE_CUDA_DOCKER=true), falling back to CPU`. For the pre-release channel the tag is `:dev-cuda`.
 
 ### Helper Scripts
 
 A set of helper scripts is included with the codebase to streamline common Docker workflows:
 
-- `docker-compose-launcher.sh`: Interactive Compose launcher with GPU auto-detection, configurable WebUI/API ports, a host data mount for Ollama's models, and optional Playwright support. It runs the repository's own `docker-compose.yaml`, not the file above, which starts Ollama in a second container next to Open WebUI. That Ollama publishes no port on your machine; `--enable-api` adds `docker-compose.api.yaml` and publishes it on port `11435`. `--build` builds the image from your checkout instead of pulling it. Run `./docker-compose-launcher.sh --help` for the full list of flags. Use `--drop` to tear down the project. Put options with square brackets in quotes, as in `./docker-compose-launcher.sh '--enable-gpu[count=1]'`, since zsh (the default shell on macOS) otherwise stops with `no matches found`.
+- `docker-compose-launcher.sh`: Interactive Compose launcher with GPU auto-detection, configurable WebUI/API ports, a host data mount for Ollama's models, and optional Playwright support. It runs the repository's own `docker-compose.yaml`, which starts Ollama in a second container next to Open WebUI. That Ollama publishes no port on your machine. `--enable-api` adds `docker-compose.api.yaml` and publishes it on port `11435`. `--build` builds the image from your checkout. Run `./docker-compose-launcher.sh --help` for the full list of flags. Use `--drop` to tear down the project. Put options with square brackets in quotes, as in `./docker-compose-launcher.sh '--enable-gpu[count=1]'`, since zsh (the default shell on macOS) otherwise stops with `no matches found`.
 - `docker-cleanup.sh`: Stops the Compose project and **deletes all volumes** with `docker compose down -v`, including your chats and the Ollama volume with every downloaded model. Prompts for confirmation before destroying data.
 - `docker-run.sh`: Builds the Open WebUI image and runs a single container, exposing it on `OPEN_WEBUI_PORT` (default `3000`). It sets no `WEBUI_SECRET_KEY`, so add one to its `docker run` line before using the container for anything beyond a quick test.
 - `docker-ollama.sh`: Pulls and runs the official Ollama container with optional GPU passthrough, exposing it on `OLLAMA_PORT` (default `11434`).

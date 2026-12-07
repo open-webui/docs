@@ -7,7 +7,7 @@ title: "S3 Storage"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -24,17 +24,13 @@ In order to follow this tutorial, you must have the following:
 
 ## What is Amazon S3
 
-Direct from AWS' website:
-
-"Amazon S3 is an object storage service that offers industry-leading scalability, data availability, security, and performance. Store and protect any amount of data for a range of use cases, such as data lakes, websites, cloud-native applications, backups, archive, machine learning, and analytics. Amazon S3 is designed for 99.999999999% (11 9's) of durability, and stores data for millions of customers all around the world."
-
-To learn more about S3, visit: [Amazon S3's Official Page](https://aws.amazon.com/s3/)
+Amazon S3 is AWS's object storage service. To learn more, visit [Amazon S3's Official Page](https://aws.amazon.com/s3/).
 
 # How to Set-Up
 
 ## 1. S3 environment variables
 
-In order to configure this option, gather the following environment variables (only `S3_BUCKET_NAME` is strictly required; see Step 2):
+In order to configure this option, gather the following environment variables (only `S3_BUCKET_NAME` is strictly required, see Step 2):
 
 | **Open-WebUI Environment Variable** | **Example Value**                           |
 |-------------------------------------|---------------------------------------------|
@@ -56,7 +52,7 @@ See all the `Cloud Storage` configuration options in the [Open-WebUI Cloud Stora
 
 ## 2. Run Open-WebUI
 
-Before we launch our instance of Open-WebUI, there is one final environment variable called `STORAGE_PROVIDER` we need to set. This variable tells Open-WebUI which provider you want to use. By default, `STORAGE_PROVIDER` is `local`; an empty or unknown value stops startup with "Unsupported storage provider". With `s3`, every upload is first written to `/app/backend/data/uploads` and then copied to the bucket, and each read downloads the object back there, so the local data volume is still needed.
+Before we launch our instance of Open-WebUI, there is one final environment variable called `STORAGE_PROVIDER` we need to set. This variable tells Open-WebUI which provider you want to use. By default, `STORAGE_PROVIDER` is `local`. An empty or unknown value stops startup with "Unsupported storage provider". With `s3`, every upload is first written to `/app/backend/data/uploads` and then copied to the bucket, and each read downloads the object back there, so the local data volume is still needed.
 
 | **Storage Provider** | **Type** | **Description**                                                                                 | **Default** |
 |----------------------|----------|-------------------------------------------------------------------------------------------------|-------------|
@@ -65,7 +61,7 @@ Before we launch our instance of Open-WebUI, there is one final environment vari
 | `gcs`                | str      | Uses GCS client library and related environment variables mentioned in Google Cloud Storage     | No          |
 | `azure`              | str      | Uses the Azure Blob Storage client with `AZURE_STORAGE_ENDPOINT` and `AZURE_STORAGE_CONTAINER_NAME`, plus `AZURE_STORAGE_KEY` or, without it, the default Azure credential | No          |
 
-To use Amazon S3, we need to set `STORAGE_PROVIDER` to `s3` (lowercase; the value is matched exactly) along with the environment variables we gathered in Step 1. Only `S3_BUCKET_NAME` is strictly required, with `S3_REGION_NAME` normally needed too: without `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` the default AWS credential chain (an IAM role, for example) is used, and `S3_ENDPOINT_URL` is only needed for S3-compatible services. `S3_KEY_PREFIX`, `S3_ADDRESSING_STYLE` (`path` for MinIO-style endpoints), `S3_USE_ACCELERATE_ENDPOINT` and `S3_ENABLE_TAGGING` are also available.
+To use Amazon S3, we need to set `STORAGE_PROVIDER` to `s3` (lowercase, matched exactly) along with the environment variables we gathered in Step 1. Only `S3_BUCKET_NAME` is strictly required, and `S3_REGION_NAME` is normally needed too. Without `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`, the default AWS credential chain (an IAM role, for example) is used, and `S3_ENDPOINT_URL` is only needed for S3-compatible services. `S3_KEY_PREFIX`, `S3_ADDRESSING_STYLE` (`path` for MinIO-style endpoints), `S3_USE_ACCELERATE_ENDPOINT` and `S3_ENABLE_TAGGING` are also available.
 
 Here, I'm also setting the `ENV` to "dev", which will allow us to see the Open-WebUI Swagger docs so we can further test and confirm the S3 storage set-up is working as expected.
 
@@ -94,10 +90,10 @@ And confirm that we're getting a response from the selected LLM.
 
 ![Get a response in Open-WebUI](/images/tutorials/amazon-s3/amazon-s3-oui-response.png)
 
-Great! Looks like everything is worked as expected in Open-WebUI. Now let's verify that the text file was indeed uploaded and stored in the specified S3 bucket. Using the AWS Management Console, we can see that there is now a file in the S3 bucket. In addition to the name of the file we uploaded (`hello.txt`) you can see the object's name was prefixed with a unique ID (`<file-id>_hello.txt`, under `S3_KEY_PREFIX` if set). This is how Open-WebUI tracks all the files uploaded.
+Great! Looks like everything works as expected in Open-WebUI. Now let's verify that the text file was indeed uploaded and stored in the specified S3 bucket. Using the AWS Management Console, we can see that there is now a file in the S3 bucket. In addition to the name of the file we uploaded (`hello.txt`) you can see the object's name was prefixed with a unique ID (`<file-id>_hello.txt`, under `S3_KEY_PREFIX` if set). This is how Open-WebUI tracks all the files uploaded.
 
 ![Get a response in Open-WebUI](/images/tutorials/amazon-s3/amazon-s3-object-in-bucket.png)
 
-Using Open-WebUI's swagger docs, we can get all the information related to this file using the `/api/v1/files/{id}` endpoint and passing in the unique ID (4405fabb-603e-4919-972b-2b39d6ad7f5b).
+Using Open-WebUI's swagger docs, look up the file by its unique ID (4405fabb-603e-4919-972b-2b39d6ad7f5b) to see its details.
 
 ![Inspect the file by ID](/images/tutorials/amazon-s3/amazon-s3-get-file-by-id.png)

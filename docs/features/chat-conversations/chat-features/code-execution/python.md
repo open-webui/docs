@@ -17,7 +17,7 @@ Open WebUI provides two ways to execute Python code:
 Both methods support visual outputs like matplotlib charts that can be displayed inline in your chat. When using the Pyodide engine, a **persistent virtual filesystem** at `/mnt/uploads/` is available. Files survive across code executions (and across page reloads with [`ENABLE_PYODIDE_FILE_PERSISTENCE`](/reference/env-configuration#enable_pyodide_file_persistence)), and message attachments with a server file ID can be mounted there for your code to access.
 
 :::caution Pyodide and Jupyter are legacy engines
-The in-browser **Pyodide** engine and the **Jupyter** engine are **legacy**. They remain for zero-setup, in-chat Python, but for real workloads, full package support, and shell access use **[Open Terminal](/features/chat-conversations/chat-features/code-execution#open-terminal)** instead. Pyodide may be deprecated in a future release.
+The in-browser **Pyodide** engine and the **Jupyter** engine are **legacy**. They remain for zero-setup, in-chat Python, but for real workloads, full package support and shell access use **[Open Terminal](/features/chat-conversations/chat-features/code-execution#open-terminal)** instead.
 :::
 
 ## Code Interpreter Capability
@@ -37,9 +37,9 @@ The Code Interpreter is a model capability that enables LLMs to write and execut
 3. Under **Features**, enable **Code Interpreter**
 4. Save changes
 
-**Global Configuration (Admin Panel):**
+**Global Configuration (Settings):**
 
-These settings can be configured at **Settings > Code Execution** (admin section, under **Legacy**):
+These settings can be configured at **Settings > Code Execution** (admin section, under **Code Interpreter**):
 - Enable/disable code interpreter
 - Select engine: **pyodide** or **jupyter (Legacy)** (for full Python and shell access, use [Open Terminal](/features/open-terminal) instead)
 - Configure Jupyter connection settings
@@ -52,17 +52,17 @@ These settings can be configured at **Settings > Code Execution** (admin section
 | `ENABLE_CODE_INTERPRETER` | `true` | Enable/disable code interpreter globally |
 | `CODE_INTERPRETER_ENGINE` | `pyodide` | Engine to use: `pyodide` (browser, legacy) or `jupyter` (server, legacy). For full Python and shell access, use [Open Terminal](/features/open-terminal) instead. |
 | `CODE_INTERPRETER_PROMPT_TEMPLATE` | (built-in) | Custom prompt template for code interpreter |
-| `CODE_INTERPRETER_BLOCKED_MODULES` | `""` | Comma-separated module names to refuse importing. Empty by default. Blocks only direct top-level imports and is an opt-in convenience filter, not a security boundary; see the [reference](/reference/env-configuration#code_interpreter_blocked_modules). |
+| `CODE_INTERPRETER_BLOCKED_MODULES` | `""` | Comma-separated module names to refuse importing. Empty by default. Blocks only direct top-level imports and is an opt-in convenience filter. The [reference](/reference/env-configuration#code_interpreter_blocked_modules) explains its limits. |
 
 For Jupyter configuration, see the [Jupyter Notebook Integration](/tutorials/integrations/dev-tools/jupyter) tutorial. On the Jupyter engine, [`ENABLE_ORJSON`](/reference/env-configuration#enable_orjson) (on by default) gets the output of a run into the chat faster, which is most noticeable when the code prints a lot or generates images.
 
 :::note Filesystem Prompt Injection
-When the Pyodide engine is selected, Open WebUI automatically appends a filesystem-awareness prompt to the code interpreter instructions. This tells the model about `/mnt/uploads/` and how to discover user-uploaded files. When using Jupyter, this filesystem prompt is not appended (since Jupyter has its own filesystem). You do not need to include filesystem instructions in your custom `CODE_INTERPRETER_PROMPT_TEMPLATE`. They are added automatically.
+When the Pyodide engine is selected, Open WebUI automatically appends a filesystem-awareness prompt to the code interpreter instructions. This tells the model about `/mnt/uploads/` and how to discover user-uploaded files. With Jupyter, Open WebUI adds no filesystem prompt, because Jupyter has its own filesystem. You do not need to include filesystem instructions in your custom `CODE_INTERPRETER_PROMPT_TEMPLATE`. They are added automatically.
 :::
 
 ### Jupyter connection settings
 
-**Settings > Code Execution** (admin section) has two separate sections. **Code Execution**, switched by **Enable Code Execution**, drives the **Run** button on code blocks. **Code Interpreter**, switched by **Enable Code Interpreter**, drives the code a model runs on its own. Each section has its own engine, **Jupyter URL**, **Jupyter Auth**, credential and **Code Execution Timeout**, so setting up Jupyter in one does not configure the other. The Jupyter fields appear once a section is switched on and its engine is set to **jupyter (Legacy)**.
+**Settings > Code Execution** (admin section) has two separate sections. **Code Execution**, switched by **Enable Code Execution**, drives the **Run** button on code blocks. **Code Interpreter**, switched by **Enable Code Interpreter**, drives the code a model runs on its own. Each section has its own engine, **Jupyter URL**, **Jupyter Auth**, credential and **Code Execution Timeout**, so setting up Jupyter in one applies to that section alone. The Jupyter fields appear once a section is switched on and its engine is set to **jupyter (Legacy)**.
 
 **Jupyter Auth** offers **None**, **Token** and **Password**, and the field below it changes to match:
 
@@ -72,7 +72,7 @@ When the Pyodide engine is selected, Open WebUI automatically appends a filesyst
 | **Token** | **Jupyter Token** | The token as a `token` query parameter on the kernel API calls and on the kernel WebSocket URL |
 | **Password** | **Jupyter Password** | A `GET login` to read the `_xsrf` cookie, then a `POST login` form with the password. The kernel API calls and the WebSocket then carry the session cookies and an `X-XSRFToken` header |
 
-Only the credential for the selected mode is sent. A token saved earlier stays unused while **Password** is selected. Each run starts a new Jupyter kernel and deletes it when the run ends, so variables and imports do not carry over from one run to the next.
+Only the credential for the selected mode is sent. A token saved earlier stays unused while **Password** is selected. Each run starts a new Jupyter kernel and deletes it when the run ends, so variables and imports last only for that run.
 
 ### Native Function Calling (Native Mode)
 
@@ -80,7 +80,7 @@ When using **Native function calling mode** with a current model (at minimum GPT
 
 - **No XML tags required**: The model calls `execute_code(code)` directly
 - **Same image handling**: Base64 image URLs in output are replaced with file URLs; model embeds via markdown
-- **Tags are not executed here**: the tag format is only taught and only acted on in Legacy mode. A model in Native mode that writes a code interpreter tag block of its own accord has it shown as text rather than run, since the code it wants executed is supposed to come through the tool call.
+- **Tags run only in Legacy mode.** The tag format is taught and acted on only there. In Native mode, a code interpreter tag block that the model writes on its own is shown as text, because the code is supposed to come through the tool call.
 
 **Requirements:**
 1. `ENABLE_CODE_INTERPRETER` must be enabled globally
@@ -126,7 +126,7 @@ plt.close()
 :::info Understanding the Flow
 The model's code should print the base64 data URL. Open WebUI intercepts this and converts it to a permanent file URL. The model should then use this **resulting URL** in markdown like `![Chart](/api/v1/files/abc123/content)`. It should NOT paste the raw base64 string into its response text.
 
-If you see raw base64 text appearing in chat responses, the model is incorrectly echoing the base64 instead of using the converted URL from the code output.
+If you see raw base64 text appearing in chat responses, the model is echoing the base64 when it should use the converted URL from the code output.
 :::
 
 ### Example Prompt
@@ -153,7 +153,7 @@ Open WebUI includes a browser-based Python environment using [Pyodide](https://p
 
 The Pyodide worker is **persistent**: it is created once and reused across code executions. This means variables, imported modules, and files written to the virtual filesystem are retained between executions within the same session.
 
-The **Run** button is controlled by [`ENABLE_CODE_EXECUTION`](/reference/env-configuration#enable_code_execution) alone and is available to every user. The **Code Interpreter** group permission and model capability do not affect it. With the default Pyodide engine the code runs in the user's own browser; with [`CODE_EXECUTION_ENGINE`](/reference/env-configuration#code_execution_engine) set to `jupyter` it runs on the Jupyter server instead.
+The **Run** button is controlled by [`ENABLE_CODE_EXECUTION`](/reference/env-configuration#enable_code_execution) alone and is available to every user. With the default Pyodide engine the code runs in the user's own browser. With [`CODE_EXECUTION_ENGINE`](/reference/env-configuration#code_execution_engine) set to `jupyter` it runs on the Jupyter server instead.
 
 ### Running Code Manually
 
@@ -223,7 +223,7 @@ Ask the model to save its output under `/mnt/uploads/`, then download it from th
 :::
 
 :::note Jupyter Engine
-The persistent filesystem prompt and `/mnt/uploads/` integration are **Pyodide-only**. When using the Jupyter engine, files are managed through Jupyter's own filesystem. The file browser panel is not available for Jupyter.
+The persistent filesystem prompt and `/mnt/uploads/` integration are **Pyodide-only**. When using the Jupyter engine, files are managed through Jupyter's own filesystem. The **Files** tab is Pyodide-only.
 :::
 
 ## Example: Creating a Chart
@@ -281,7 +281,7 @@ If Pyodide-based code execution causes Microsoft Edge to crash with a `STATUS_AC
    - Chrome and Firefox do not have this issue
 
 3. **Use Jupyter backend:**
-   - Switch `CODE_INTERPRETER_ENGINE` to `jupyter` to avoid browser-based execution entirely
+   - Set `CODE_EXECUTION_ENGINE` to `jupyter` for the **Run** button and `CODE_INTERPRETER_ENGINE` to `jupyter` for the model's code interpreter, so neither runs in the browser
 
 :::note
 This is a known compatibility issue between Edge's enhanced security mode and WebAssembly. The same crash occurs on the official [Pyodide console](https://pyodide.org/en/stable/console.html) when this setting is enabled.

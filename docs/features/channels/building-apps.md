@@ -5,7 +5,7 @@ title: "Building Apps"
 
 # Building Apps
 
-An app is a server that Open WebUI connects to. Admins install it; admins and the channel's creator add it to channels, as described in [Apps](/features/channels/apps).
+An app is a server that Open WebUI connects to. Admins install it. Admins and the channel's creator add it to channels, as described in [Apps](/features/channels/apps).
 
 ## Quick start with oix
 
@@ -14,8 +14,6 @@ The quickest way to build an app is [oix](https://github.com/open-webui/oix#read
 ```bash
 python -m pip install oix
 ```
-
-Embeds and link buttons need oix 0.7.0 or newer. Mentions need oix 0.8.0 or newer.
 
 ```python
 from oix import App
@@ -37,7 +35,7 @@ if __name__ == "__main__":
     app.run()
 ```
 
-Save it as `app.py`. The app reads its API key from `API_KEY` and its private key from the file named in `APP_PRIVATE_KEY_FILE`; the oix README has a script that writes both to `.env` once. Start the app with `. ./.env && python app.py`. It listens on port `8000` at `/events`. Put it behind HTTPS with WebSocket upgrades enabled, and its App URL is for example `https://hello.example.com/events`. [Install it](/features/channels/apps#install-an-app) with that URL and the API key, add it to a channel and send `hello`.
+Save it as `app.py`. The app reads its API key from `API_KEY` and its private key from the file named in `APP_PRIVATE_KEY_FILE`. The oix README has a script that writes both to `.env` once. Start the app with `. ./.env && python app.py`. It listens on port `8000` at `/events`. Put it behind HTTPS with WebSocket upgrades enabled, and its App URL is for example `https://hello.example.com/events`. [Install it](/features/channels/apps#install-an-app) with that URL and the API key, add it to a channel and send `hello`.
 
 To test against a local Open WebUI, follow the oix [local development](https://github.com/open-webui/oix#local-development) steps together with [Private and plain HTTP app servers](/features/channels/apps#private-and-plain-http-app-servers).
 
@@ -47,7 +45,7 @@ An app in another language implements the protocol below directly.
 
 1. An optional **manifest** at the App URL.
 2. A **Socket.IO server** under the App URL's path, with the `/apps` namespace.
-3. An **Ed25519 key pair**, for example `openssl genpkey -algorithm ED25519 > app-private-key.pem`, with the public key from `openssl pkey -in app-private-key.pem -pubout`. The public key goes in the manifest; the private key signs the connection proof.
+3. An **Ed25519 key pair**, for example `openssl genpkey -algorithm ED25519 > app-private-key.pem`, with the public key from `openssl pkey -in app-private-key.pem -pubout`. The public key goes in the manifest. The private key signs the connection proof.
 4. An **API key**: a random secret you create, for example with `openssl rand -hex 32`, and give to the admin. Open WebUI sends it as `Authorization: Bearer <API key>` on the manifest request and on the Socket.IO handshake. Reject requests without it.
 
 ## Manifest
@@ -86,7 +84,7 @@ For an App URL of `https://app.example.com/events`, Open WebUI connects as a Soc
    { "app_id": "<id Open WebUI assigned>", "challenge": "<random UUID>", "connection_token": null }
    ```
 
-   `connection_token` is `null` when Open WebUI holds no token: on the first connect, after the admin enters a new API key, after the app's public key changes and after an uninstall. Otherwise it is the token the app returned at the last **Connect** an admin clicked.
+   `connection_token` is `null` when Open WebUI holds no token. That happens on the first connect, after the admin enters a new API key, after the app's public key changes and after an uninstall. Otherwise it is the token the app returned at the last **Connect** an admin clicked.
 
 2. The app acknowledges with:
 
@@ -112,7 +110,7 @@ For an App URL of `https://app.example.com/events`, Open WebUI connects as a Soc
 
 3. Open WebUI emits `app:ready` with `{}`. The app must acknowledge with exactly `{"status": 200, "data": {"received": true}}`.
 
-The connection is then live. Open WebUI authenticates itself with the API key; the app authenticates itself with the signed proof. Each Open WebUI worker opens its own connection, so the app must accept several connections for the same installation.
+The connection is then live. Open WebUI authenticates itself with the API key. The app authenticates itself with the signed proof. Each Open WebUI worker opens its own connection, so the app must accept several connections for the same installation.
 
 The whole connection must complete within 20 seconds, and each acknowledgement within 10. Until Open WebUI has verified the proof, every `app:request` fails with `App connection is not ready`. From then until the app acknowledges `app:ready`, only `ping` works.
 
@@ -136,8 +134,8 @@ Open WebUI emits `app:event` and waits for the acknowledgement. Every event carr
 }
 ```
 
-- `channel.mention`: a user mentioned the app. `data.text` is the raw message, where the mention appears as `<@A:<app_id>|<name>>`. `data.parent_id` is the thread root when the mention was posted in a thread. Requires `channels:mentions:read` or `channels:messages:read`. Acknowledge within **10 seconds** with exactly `{"status": 200, "data": {"received": true}}`. This only confirms delivery. Post the answer afterwards with the `create_message` operation, which needs `channels:messages:write`; pass `data.message_id` as `reply_to_id` and `data.parent_id` as `parent_id` to reply to the mention in the same place.
-- `channel.action`: a user clicked a button. `data` holds `message_id`, `etag`, `parent_id`, `action_id` and the button's `context`; `source` holds the message's `id` and `updated_at`. Answer within **3 seconds** with a [reply](#replying-to-interactions).
+- `channel.mention`: a user mentioned the app. `data.text` is the raw message, where the mention appears as `<@A:<app_id>|<name>>`. `data.parent_id` is the thread root when the mention was posted in a thread. Requires `channels:mentions:read` or `channels:messages:read`. Acknowledge within **10 seconds** with exactly `{"status": 200, "data": {"received": true}}`. This only confirms delivery. Post the answer afterwards with the `create_message` operation, which needs `channels:messages:write`. Pass `data.message_id` as `reply_to_id` and `data.parent_id` as `parent_id` to reply to the mention in the same place.
+- `channel.action`: a user clicked a button. `data` holds `message_id`, `etag`, `parent_id`, `action_id` and the button's `context`. `source` holds the message's `id` and `updated_at`. Answer within **3 seconds** with a [reply](#replying-to-interactions).
 
 **Message events** go to apps with `channels:messages:read`, for every message in the channels they joined, including the app's own messages: `channel.message.created`, `channel.message.updated` and `channel.message.deleted`. Acknowledge with a 2xx `status` within 10 seconds.
 
@@ -157,7 +155,7 @@ Open WebUI emits `app:event` and waits for the acknowledgement. Every event carr
 }
 ```
 
-`author.type` is `user`, `model`, `webhook` or `app`. `model` and `webhook` follow the label stored on the message. Only Open WebUI sets it: `webhook` for a message posted through a channel webhook, `model` for a model's reply. A label sent with a request to post or edit a message is ignored. The text of a `model` message can still be edited by the member whose mention triggered it and by admins, and the text of a `webhook` message by the account that created the webhook. For a model's reply, `channel.message.updated` is sent only once the reply is complete. Deleted-message events carry only `id`, `channel_id`, `parent_id`, `author` and `updated_at`. Message events are best effort: each is sent once, and events that fail or occur while the app is disconnected are dropped.
+`author.type` is `user`, `model`, `webhook` or `app`. `model` and `webhook` follow the label stored on the message. Only Open WebUI sets it. `webhook` marks a message posted through a channel webhook, and `model` marks a model's reply. A label sent with a request to post or edit a message is ignored. The text of a `model` message can still be edited by the member whose mention triggered it and by admins, and the text of a `webhook` message by the account that created the webhook. For a model's reply, `channel.message.updated` is sent only once the reply is complete. Deleted-message events carry only `id`, `channel_id`, `parent_id`, `author` and `updated_at`. Message events are best effort. Each is sent once, and events that fail or occur while the app is disconnected are dropped.
 
 A mention reaches an app with `channels:messages:read` twice: as `channel.mention` and as `channel.message.created`. Answer it in one of the two handlers.
 
@@ -191,15 +189,15 @@ Acknowledge a button click (`channel.action`) with `{"status": 200, "data": <rep
 | `filename` | For `download`: letters, digits, `_`, `.` and `-`, ending in `.md`. Default `report.md`. |
 
 - `message` with `visibility` `channel` posts a channel message and needs `channels:messages:write`.
-- `update` replaces the content, buttons and cards of the message whose button was clicked. It needs `channels:messages:write`. Set `visibility` to `channel`: with the default `private`, buttons are refused and the user also gets a private copy of the content.
+- `update` replaces the content, buttons and cards of the message whose button was clicked. It needs `channels:messages:write`. Set `visibility` to `channel`. With the default `private`, buttons are refused and the user also gets a private copy of the content.
 - `download` gives the user the `content` as a Markdown file.
 - `error` shows the `content` to the user, or `The app could not complete this operation.` when `content` is empty.
-- Send `download` with `visibility` `private`, the default; with `channel` it is shown nowhere. An `error` is shown only to the user who clicked, with either visibility.
+- Send `download` with `visibility` `private`, the default. With `channel` it is shown nowhere. An `error` is shown only to the user who clicked, with either visibility.
 - `ack` shows nothing. Send it as `{"type": "ack"}`.
 
 Unknown fields make the reply invalid.
 
-To refuse a mention or a button click, acknowledge with an error `status` and an `error` string, for example `{"status": 403, "error": "Only the on-call team can run this."}`. Open WebUI shows up to 2,000 characters of that string; without it, a message for the status code. After a mention, Open WebUI posts the message in the channel under the app's name, as a reply that starts with `App error:`, so everyone in the channel sees it. If the app cannot post there, only the user who mentioned it sees the message. After a button click, only the user who clicked sees it. [Troubleshooting](/features/channels/apps#troubleshooting) lists the messages admins and users see.
+To refuse a mention or a button click, acknowledge with an error `status` and an `error` string, for example `{"status": 403, "error": "Only the on-call team can run this."}`. Open WebUI shows up to 2,000 characters of that string. Without it, it shows a message for the status code. After a mention, Open WebUI posts the message in the channel under the app's name, as a reply that starts with `App error:`, so everyone in the channel sees it. If the app cannot post there, only the user who mentioned it sees the message. After a button click, only the user who clicked sees it. [Troubleshooting](/features/channels/apps#troubleshooting) lists the messages admins and users see.
 
 ## Calling Open WebUI
 
@@ -233,13 +231,5 @@ A mention only needs its delivery receipt, so the app does the work afterwards a
 |-------|-------|
 | Socket.IO packet | 16 MiB, JSON text only. Binary packets are rejected. |
 | Event sent to the app | 1 MiB |
-| Reply to an event | 256 KiB |
-| Manifest response | 256 KiB, within 10 seconds |
-| Message content | 32,000 characters, up to 30 buttons and 10 cards with 6,000 characters of card text |
-| Connection and handshake | 20 seconds in total, 10 seconds per acknowledgement |
-| Mention receipt time | 10 seconds |
-| Button click answer time | 3 seconds |
-| Message event answer time | 10 seconds |
-| `app:request` processing | 10 seconds |
-| `execution_token` lifetime | 24 hours |
-| `event_token` lifetime | 5 minutes |
+
+The size and time limits for manifests, replies, messages, acknowledgements and tokens are given in the sections above.

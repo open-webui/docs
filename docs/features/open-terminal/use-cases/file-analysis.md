@@ -1,12 +1,12 @@
 ---
 sidebar_position: 2
 title: "Analyze Documents & Data"
-description: "Use Open Terminal to read documents, analyze spreadsheets, extract information from files, and return results in Open WebUI."
+description: "Use Open Terminal to read documents, analyze spreadsheets, extract information from files and return results in Open WebUI."
 ---
 
 # Analyze Your Documents and Data
 
-Got a pile of spreadsheets, PDFs, Word documents, or emails you need to make sense of? Drop them into the file browser and let the AI read them for you. Open Terminal can open and understand all of these formats, no special setup needed.
+Got a pile of spreadsheets, PDFs, Word documents or emails you need to make sense of? Drop them into the file browser and let the AI read them for you. Open Terminal can open and understand all of these formats, no special setup needed.
 
 ## What file types can it read?
 
@@ -47,7 +47,7 @@ The AI opens every file in the folder (even if they're a mix of PDFs and Word do
 > **You:** *(upload several .eml files)* <br/>
 > Read through these emails and find any mentions of deadlines or due dates.
 
-The AI reads the email files (including sender, date, subject, and body) and pulls out the relevant information.
+The AI reads the email files (including sender, date, subject and body) and pulls out the relevant information.
 
 ![AI reading files and extracting specific information](/images/open-terminal-ai-file-listing.png)
 
@@ -58,7 +58,7 @@ The AI reads the email files (including sender, date, subject, and body) and pul
 > **You:** *(drop a sales_data.xlsx into the file browser)* <br/>
 > Break down the sales by region and make a pie chart.
 
-The AI reads the spreadsheet, processes the data, creates a chart, and saves it as an image you can preview and download.
+The AI reads the spreadsheet, processes the data, creates a chart and saves it as an image you can preview and download.
 
 ![AI analyzing sales data and summarizing by product](/images/open-terminal-ai-csv-analysis.png)
 
@@ -73,14 +73,14 @@ The AI searches across every file (PDFs, Word docs, spreadsheets, whatever's the
 ![AI searching across files for specific content](/images/open-terminal-ai-file-listing.png)
 
 :::tip No indexing required
-Unlike traditional search or RAG systems, the AI reads files live every time you ask. That means it sees the current version on disk: no re-indexing, no sync delays, no database to manage.
+Unlike traditional search or RAG systems, the AI reads files live every time you ask. That means it sees the current version on disk. There is no re-indexing, no sync delay and no database to manage.
 :::
 
 ---
 
 ## Working with large files
 
-If a document is very long, the AI is smart about reading it in sections rather than all at once. You can also ask it to focus on specific parts:
+If a document is very long, the AI reads it in sections. You can also ask it to focus on specific parts:
 
 > "Read just the executive summary section of this report"
 
@@ -88,6 +88,6 @@ If a document is very long, the AI is smart about reading it in sections rather 
 
 ## More things to try
 
-- **[Run code from chat →](./code-execution.md)**: the AI writes, runs, and debugs code
+- **[Run code from chat →](./code-execution.md)**: the AI writes, runs and debugs code
 - **[Build & preview websites →](./web-development.md)**: create and iterate on web pages
-- **[Explore the file browser →](../file-browser.md)**: upload, preview, download, and edit files
+- **[Explore the file browser →](../file-browser.md)**: upload, preview, download and edit files

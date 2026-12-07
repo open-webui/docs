@@ -19,19 +19,19 @@ Visualizations are off by default. Turn them on per model in the model editor, u
 
 ## Change the Instructions
 
-The instructions the model receives for the tool decide when and how it draws. Admins can rewrite them in the **Visualization Prompt** field, the last field of the **Tools** section in **Settings > Interface** (admin section), or with [`VISUALIZATION_PROMPT_TEMPLATE`](/reference/env-configuration#visualization_prompt_template). An empty value uses the default. The field is on the admin **Interface** tab only. The personal **Interface** tab does not have it.
+The instructions the model receives for the tool decide when and how it draws. Admins can rewrite them in the **Visualization Prompt** field, a field of the **Tools** section in **Settings > Features** (admin section), or with [`VISUALIZATION_PROMPT_TEMPLATE`](/reference/env-configuration#visualization_prompt_template). An empty value uses the default.
 
 ## If Nothing Renders
 
-- Check that **Visualizations** is on for the model you are chatting with. It is off by default, and each model has its own switch.
+- Check that **Visualizations** is on for the model you are chatting with.
 - Check that the model uses native function calling and has the **Builtin Tools** capability.
-- The feature draws only when the model calls `render_visualization`. SVG or HTML that the model writes as plain text in its reply is not a visualization.
+- The feature draws only when the model calls `render_visualization`. SVG or HTML the model writes as plain text in its reply stays text.
 
 ## Isolation and Security
 
 A visualization renders in an isolated frame. Two controls decide what it can do:
 
 - [`IFRAME_CSP`](/reference/env-configuration#iframe_csp) applies to the frame like any other `srcdoc` iframe.
-- Scripts run only while **iframe Sandbox Allow Scripts** is on in **Settings > Interface**. See [What a preview is allowed to do](/features/chat-conversations/chat-features/code-execution/artifacts#what-a-preview-is-allowed-to-do).
+- Scripts run only while **iframe Sandbox Allow Scripts** is on in **Settings > Preferences**. See [What a preview is allowed to do](/features/chat-conversations/chat-features/code-execution/artifacts#what-a-preview-is-allowed-to-do).
 
 When a visualization wants to send a message to the chat, the user must confirm it first.

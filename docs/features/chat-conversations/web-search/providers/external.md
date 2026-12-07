@@ -5,7 +5,7 @@ title: "External"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -31,15 +31,15 @@ This option allows you to connect Open WebUI to your own self-hosted web search 
 
 ### Open WebUI Setup
 
-1. Navigate to the Open WebUI `Admin Panel`.
-2. Go to the `Settings` tab and then select `Web Search`.
+1. Open **Settings** in Open WebUI.
+2. Select **Web Search**.
 3. Toggle `Web Search` to the on position.
 4. Set `Web Search Engine` from the dropdown menu to `external`.
 5. Fill **External Web Search URL** (`EXTERNAL_WEB_SEARCH_URL`) with the full URL of your custom search API endpoint (e.g., `http://localhost:8000/search` or `https://my-search-api.example.com/api/search`).
 6. Fill **External Web Search API Key** (`EXTERNAL_WEB_SEARCH_API_KEY`) with the secret API key required to authenticate with your custom search endpoint. Leave blank if your endpoint doesn't require authentication (not recommended for public endpoints).
 7. Click `Save`.
 
-![Open WebUI Admin panel showing External Search config](/images/tutorial_external_search.png)
+![Open WebUI Web Search settings showing External Search config](/images/tutorial_external_search.png)
 
 ### API Specification
 

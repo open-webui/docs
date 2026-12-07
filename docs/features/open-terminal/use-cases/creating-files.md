@@ -5,9 +5,9 @@ title: "Create Documents & Files"
 
 # Create Documents and Files
 
-Reading files is half of it. Open Terminal can also **write** them: a Word document, a PDF, a slide deck, a chart, a script. The AI builds the file with ordinary Python libraries that are already in the image, saves it into your workspace, and can put it straight into the chat with a download button on it.
+Reading files is half of it. Open Terminal can also **write** them, such as a Word document, a PDF, a slide deck, a chart or a script. The AI builds the file with ordinary Python libraries that are already in the image, saves it into your workspace, and can put it straight into the chat with a download button on it.
 
-Nothing has to be set up for this. No plugin, no export service, no copy and paste out of a code block.
+Nothing has to be set up for this. It works with the default image and needs no extra service.
 
 ## What it can produce
 
@@ -19,7 +19,7 @@ Nothing has to be set up for this. No plugin, no export service, no copy and pas
 | **Graphics** | SVG, PNG charts, resized and converted images |
 | **Code** | Python, shell scripts, config files, anything else text based |
 
-The default image ships `python-docx`, `python-pptx`, `fpdf`, `openpyxl`, `Pillow` and `matplotlib`, which covers all of the above. Anything missing can be installed on the spot.
+The default image ships `python-docx`, `python-pptx`, `weasyprint`, `pypdf`, `openpyxl` and `matplotlib`, which covers all of the above. Anything missing can be installed on the spot.
 
 ---
 
@@ -45,7 +45,7 @@ Long documents open at whichever page you ask for. See [Files shown in the chat 
 
 ## "Turn it into a deck"
 
-> **You:** Build a three slide deck covering the readings: a title slide, the per site totals, and the sites needing attention.
+> **You:** Build a three slide deck covering the readings: a title slide, the per site totals and the sites needing attention.
 
 The deck arrives with its slide rail and page controls, so you can page through it without leaving the conversation.
 
@@ -57,7 +57,7 @@ The deck arrives with its slide rail and page controls, so you can page through 
 
 > **You:** Draw the per site output as a bar chart in a plain SVG file, no external assets.
 
-Vector output is written as text, so the AI can edit it afterwards the way it edits any other file. Ask for a different colour or an extra label and it rewrites the shapes rather than regenerating a picture.
+Vector output is written as text, so the AI can edit it afterwards the way it edits any other file. Ask for a different colour or an extra label and it rewrites the affected shapes.
 
 ![The AI generating an SVG chart and displaying it in the chat](/images/open-terminal-create-svg.png)
 
@@ -67,7 +67,7 @@ Vector output is written as text, so the AI can edit it afterwards the way it ed
 
 > **You:** Write me a script that rebuilds the survey report from the raw CSV so I can rerun it next quarter.
 
-Code comes back as a file in your workspace rather than a block you have to copy out of the chat, so it is ready to run and ready to edit.
+Code comes back as a file in your workspace, so it is ready to run and ready to edit.
 
 ![The AI writing a Python script into the workspace](/images/open-terminal-create-python.png)
 

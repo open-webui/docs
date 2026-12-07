@@ -60,14 +60,14 @@ The following table lists the available URL parameters, their function, and exam
 - **How to Set**: Provide a comma-separated list of tool IDs as the parameter’s value.
 - **Example**: `/?tools=tool1,tool2` or `/?tool-ids=tool1,tool2`
 - **Behavior**: Each tool ID is matched and activated within the session for user interaction.
-- **Note**: The value must be the ID Open WebUI uses internally, which is not always the name you see in the **+** menu. A workspace tool uses its plain ID, for example `/?tools=my_workspace_tool`. A tool server connection carries a prefix in front of the ID set on the connection. Use `server:mcp:<server-id>` for an MCP connection and `server:<server-id>` for an OpenAPI connection, for example `/?tool-ids=server:mcp:my_mcp_server`. An OpenAPI connection with no ID set uses its position in the connections list, starting at `0`. An ID that matches nothing is not activated. The tools list endpoint returns the exact IDs, see [Using Open WebUI tools, including MCP, from the API](/reference/api-endpoints#using-open-webui-tools-including-mcp-from-the-api).
+- **Note**: The value must be the ID Open WebUI uses internally, which is not always the name you see in the **+** menu. A workspace tool uses its plain ID, for example `/?tools=my_workspace_tool`. A tool server connection carries a prefix in front of the ID set on the connection. Use `server:mcp:<server-id>` for an MCP connection and `server:<server-id>` for an OpenAPI connection, for example `/?tool-ids=server:mcp:my_mcp_server`. An OpenAPI connection with no ID set uses its position in the connections list, starting at `0`. Only an ID that matches an available tool activates. The tools list endpoint returns the exact IDs, see [Using Open WebUI tools, including MCP, from the API](/reference/api-endpoints#using-open-webui-tools-including-mcp-from-the-api).
 
 ### 6. **Call Overlay**
 
 - **Description**: The `call` parameter starts [Voice Mode](/features/chat-conversations/chat-features/voice-mode), the call overlay in the chat interface. `voice` is an alias and works the same way.
 - **How to Set**: Set the parameter to `true` to start the call overlay.
 - **Example**: `/?call=true` or `/?voice=true`
-- **Behavior**: An **Open link** dialog asks whether to start a voice call using the microphone. Once the user confirms, the call overlay opens, allowing features such as live transcription and video input. Canceling leaves the microphone off. When the link also carries `youtube` or `load-url`, the same dialog lists those URLs, and confirming does both. The call applies the same checks as the **Voice mode** button: the user needs the [**Allow Call**](/features/authentication-access/rbac/permissions#3-chat-permissions) permission and only one model may be selected. In Standard call mode the speech-to-text engine must also be something other than **Web API**.
+- **Behavior**: An **Open link** dialog asks whether to start a voice call using the microphone. Once the user confirms, the call overlay opens, allowing features such as live transcription and video input. Canceling leaves the microphone off. When the link also carries `youtube` or `load-url`, the same dialog lists those URLs, and confirming does both. The call applies the same checks as the **Voice mode** button. The user needs the [**Allow Call**](/features/authentication-access/rbac/permissions#3-chat-permissions) permission and only one model may be selected. In Standard call mode the speech-to-text engine must also be something other than **Web API**.
 
 ### 7. **Initial Query Prompt**
 
@@ -84,8 +84,8 @@ The following table lists the available URL parameters, their function, and exam
 - **Behavior**: This initiates a disposable chat session without saving history or applying advanced configurations.
   - **Note**: A temporary chat picks its running reply back up after a reconnect.
   - See [Document attachments in temporary chats](/features/chat-conversations/rag/document-extraction#document-attachments-in-temporary-chats) for what the browser extracts and what goes to the backend.
-  - **Note**: A temporary chat lives under a per-session ID with no stored chat record, so nothing the run produces (messages, generated images, status updates, titles or tags) is written to the database. Features that need a saved chat, such as [task lists](/features/chat-conversations/chat-features/task-management), [terminals with an instance per chat](/features/open-terminal/terminals/orchestration/creating-terminals#machine-scope), [sub-agents](/features/chat-conversations/chat-features/subagents), [timers](/features/chat-conversations/chat-features/timers) and forking, are unavailable there. A temporary chat shows no **Fork chat** action under replies and no `/fork` in the `/` menu, and typing `/fork` by hand answers **No chat to fork**. Chats in [channels](/features/channels) are treated the same way, and the [ask user tool](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) is unavailable in channels as well.
-  - **Note**: In a temporary chat, a question from the [ask user tool](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode), or a tool call waiting under [**Ask for approval**](/features/extensibility/plugin/tools#tool-approval), appears as a dialog in the open browser tab. Nobody answering within about two minutes, leaving the chat or the tab losing its connection counts as a denial. In a saved chat, a reload or dropped connection is not final: the question is sent again if you open that chat within 60 seconds and before its time to answer runs out. The temporary chat must be the one open in that tab; otherwise the request is cancelled at once.
+  - **Note**: A temporary chat lives under a per-session ID with no stored chat record, so nothing the run produces (messages, generated images, status updates, titles or tags) is written to the database. Features that need a saved chat, such as [to-dos](/features/chat-conversations/chat-features/task-management), [terminals with an instance per chat](/features/open-terminal/terminals/orchestration/creating-terminals#machine-scope), [sub-agents](/features/chat-conversations/chat-features/subagents), [timers](/features/chat-conversations/chat-features/timers) and forking, are unavailable there. A temporary chat shows no **Fork chat** action under replies and no `/fork` in the `/` menu, and typing `/fork` by hand answers **No chat to fork**. Chats in [channels](/features/channels) are treated the same way, and the [ask user tool](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) is unavailable in channels as well.
+  - **Note**: In a temporary chat, a question from the [ask user tool](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode), or a tool call waiting under [**Ask for approval**](/features/extensibility/plugin/tools#tool-approval), appears as a dialog in the open browser tab. Nobody answering within about two minutes, leaving the chat or the tab losing its connection counts as a denial. In a saved chat, a reload or dropped connection is not final. The question is sent again if you open that chat within 60 seconds and before its time to answer runs out. The temporary chat must be the one open in that tab. Otherwise the request is cancelled at once.
   - **Note**: The list of unavailable features above is complete. Any feature or tool not listed there works in a temporary chat exactly as it does in a normal one. That includes tools that store or send data of their own, memory, notes and web search for example. Disable a tool on the model if you do not want a temporary chat to use it.
 
 ### 9. **Code Interpreter**
@@ -105,29 +105,17 @@ The following table lists the available URL parameters, their function, and exam
 ### 11. **Settings Deep Link**
 
 - **Description**: The `settings` parameter opens the settings dialog on a given tab and then removes itself from the URL.
-- **How to Set**: Use a user tab id (`general`, `interface`, `notifications`, `shortcuts`, `personalization`, `audio`, `data_controls`, `usage`, `archived_chats`, `account`, `about`) or an admin tab as `admin:<tab>` (`general`, `authentication`, `interface`, `connections`, `models`, `subagents`, `integrations`, `documents`, `web`, `audio`, `images`, `code-execution`, `pipelines`, `analytics`, `db`). Apps are a section of `admin:integrations`, and video settings are a section of `admin:images`. A tab id that does not exist opens the **General** tab.
+- **How to Set**: Use a user tab id (`general` for Preferences, `notifications`, `shortcuts`, `personalization`, `audio`, `data_controls`, `usage`, `archived_chats`, `account` for Profile, `about`) or an admin tab as `admin:<tab>` (`general`, `authentication`, `users`, `groups`, `teams`, `functions`, `features`, `system-model`, `interface`, `connections`, `models`, `subagents`, `integrations`, `documents`, `web`, `audio`, `images`, `code-execution`, `pipelines`, `analytics`, `db`). Apps are a section of `admin:integrations`, and video settings are a section of `admin:images`. A tab id that does not exist opens the **Preferences** tab.
 - **Example**: `/?settings=admin:documents`
-- **Behavior**: The dialog opens on that tab. A non-admin who follows an `admin:` link gets the General tab instead.
+- **Direct addresses**: Each tab also has its own address, such as `/settings/keyboard` or `/settings/admin/documents`, which opens the app with that tab on top.
+- **Behavior**: The dialog opens on that tab. A non-admin who follows an `admin:` link gets the Preferences tab instead.
 
 ### 12. **New Note**
 
 - **Description**: On the [Notes pages](/features/notes#quick-creation), `title` and `content` prefill a new note.
-- **How to Set**: Open `/notes/new` (or `/notes`) with either parameter.
+- **How to Set**: Open `/notes/new` with either parameter.
 - **Example**: `/notes/new?title=Meeting&content=Agenda%3A`
 - **Behavior**: A **Create a new note** dialog shows the title and body and asks before creating anything. Once the user confirms, the note is created and opens in the editor. The title defaults to today's date when only `content` is given. Canceling on `/notes/new` returns to the notes list.
-
-<!-- markdownlint-disable-next-line MD033 -->
-<details>
-<!-- markdownlint-disable-next-line MD033 -->
-<summary>Example Use Case</summary>
-
-:::tip
-
-**Temporary Chat Session**
-Suppose a user wants to initiate a quick chat session without saving the history. They can do so by setting `temporary-chat=true` in the URL. This provides a disposable chat environment ideal for one-time interactions.
-
-:::
-</details>
 
 ## Using Multiple Parameters Together
 

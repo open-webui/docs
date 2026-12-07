@@ -5,15 +5,20 @@ title: "Automations"
 
 # Automations
 
-Automations let you schedule prompts to run automatically at recurring times. By default each run creates a chat and executes through the normal chat completion pipeline, so model defaults, tools, filters, and other pipeline behavior still apply.
+Automations do a task for you in the background. Every automation has **triggers** that decide when it runs and an **action** that decides what it does. Use one for a daily summary, a weekly report, a check that runs every few minutes or a job another service starts through a [webhook](#webhooks).
 
-Runs use [memory](/features/chat-conversations/memory) the same way your chats do. When memory is on for you, a run gets the memory tools and, with **Memory System Context** on, your stored memories in its context, under the same model, permission and admin settings as a chat. Whether memory is on follows your **Memory** switch in **Settings > Personalization**; if you never set it, the [default interface settings](/features/administration/interface-defaults) decide, and without those, whether Memories is enabled for the instance.
+- **Triggers** are one or more [schedules](#scheduling) and one optional [webhook](#webhooks). An automation with no trigger runs only when you click **Run now**.
+- **Prompt action.** Each run sends your instructions to a model. By default each run creates a chat and executes through the normal chat completion pipeline, so model defaults, tools, filters and other pipeline behavior still apply.
+- **Code action.** Each run executes a short [Python program](#code-actions) without a model. The program reads or checks something and sends a prompt to the model only when there is something to act on.
 
-Automations can be enabled or disabled globally by an administrator via the [`ENABLE_AUTOMATIONS`](/reference/env-configuration#enable_automations) environment variable or the **Settings > General** (admin section) toggle. When disabled, the automation worker stops processing, API endpoints return `403`, and the sidebar entry is hidden.
+Runs use [memory](/features/chat-conversations/memory) the same way your chats do. When memory is on for you, a run gets the memory tools and, with **Memory System Context** on, your stored memories in its context, under the same model, permission and admin settings as a chat. Whether memory is on follows your **Memory** switch in **Settings > Personalization**. If you never set it, the [default interface settings](/features/administration/interface-defaults) decide. Without those, the instance setting for Memories decides.
+
+Automations can be enabled or disabled globally by an administrator via the [`ENABLE_AUTOMATIONS`](/reference/env-configuration#enable_automations) environment variable or the **Settings > Features** (admin section) toggle. When disabled, the automation worker stops processing, API endpoints return `403`, and the sidebar entry is hidden.
 
 ## What You Can Automate
 
-- Run a prompt on a schedule (hourly, daily, weekly, monthly, custom RRULE)
+- Run a prompt on one or more [schedules](#scheduling), such as every few hours, every weekday morning or once on a set date
+- Run a [code action](#code-actions) that watches something and only calls the model when it finds news
 - Start a run from another service with a [webhook](#webhooks) URL, optionally passing it text
 - [Share](#sharing) an automation with users and groups so they can follow its runs
 - Trigger a run manually with **Run now**
@@ -31,21 +36,17 @@ Automations are permission-gated for non-admin users.
 
 Every run uses the creator's account, so the creator decides what an automation does. Admins can open every automation. Other people reach an automation through [sharing](#sharing) or a shared [folder](#folders), and an automation that is not shared with them stays hidden. The **Features > Automations** permission decides whether someone may have automations at all.
 
-An administrator cannot pause or delete another user's automation from the interface. To stop a user's automations, set their role to **Pending** or remove their **Features > Automations** permission. Each run then ends as failed with `Owner no longer permitted to run automations`, and the schedule keeps advancing, so runs resume once the role or permission is back.
+To stop a user's automations, set their role to **Pending** or remove their **Features > Automations** permission. Each run then ends as failed with `Owner no longer permitted to run automations`, and the schedule keeps advancing, so runs resume once the role or permission is back.
 
 See [RBAC Permissions](/features/authentication-access/rbac/permissions#4-features-permissions) for the permission category.
 
 To grant user access:
 
-1. Open **Admin Panel > Users > Groups**
-2. Edit **Default permissions** or a specific group
+1. Open **Settings > Groups**
+2. Edit the **Everyone** row (the default permissions) or a specific group
 3. Enable **Features > Automations**
 
 You can also set this default via [`USER_PERMISSIONS_FEATURES_AUTOMATIONS`](/reference/env-configuration#user_permissions_features_automations).
-
-:::tip Quick Access
-Hold **Shift** in the User Menu to reveal pin/unpin buttons. Pinning Automations adds a shortcut icon to the sidebar rail for one-click access.
-:::
 
 ## Admin Limits
 
@@ -64,26 +65,27 @@ Administrators can set global limits on automation usage for non-admin users. Th
 ## Create an Automation
 
 1. Open **User Menu > Automations**
-2. Click **New Automation**
-3. Set:
-   - **Title**
-   - **Instructions** (prompt)
-   - **Model**
-   - **Schedule**, or **None** for an automation that runs only when you click **Run now** or call its [webhook](#webhooks)
-4. (Optional) Choose a **Folder** for the chats the automation creates. The picker lists your own folders; to post into a shared folder, create the automation from that folder's page instead (see [Folders](#folders))
-5. Click **Create**
+2. Click **+** (**New automation**)
+3. Enter a name at the top, then set:
+   - **Triggers**, one or more. A new automation starts with one daily schedule. Click **Add trigger** for more, or the **x** on a trigger to remove it. With no trigger the automation runs only when you click **Run now**. See [Scheduling](#scheduling) and [Webhooks](#webhooks).
+   - **Expires** (optional), a date and time after which the triggers stop starting runs
+   - **Action**, **Prompt** with your instructions or **Code** for a [code action](#code-actions)
+   - **Model**, **Destination** and **Machine** under **Properties**. **Destination** is **New chat**, a **Folder** or a **Channel**. The folder picker lists your own folders. To post into a shared folder, create the automation from that folder's page instead (see [Folders](#folders)).
+4. Click **Create**
 
-After creation, Open WebUI opens the dedicated automation editor page at `/automations/{id}`.
+After you create an automation from the Automations list, Open WebUI opens its editor page.
 
 ### Model settings used by a run
 
-For a model backed by an Ollama or OpenAI-compatible connection, runs use the model's **System Prompt** and **Advanced Params**. In **Instructions**, enter the task you want the model to perform. The automation editor has no **Model controls** picker. Runs use the model's [default options](/features/workspace/models#model-controls), including when you choose **Run now**.
+For a model backed by an Ollama or OpenAI-compatible connection, runs use the model's **System Prompt** and **Advanced Params**. In **Prompt**, enter the task you want the model to perform. The automation editor has no **Model controls** picker. Runs use the model's [default options](/features/workspace/models#model-controls), including when you choose **Run now**.
 
-A model's **Default Features** can turn on Web Search, Image Generation, or Video Generation for a run when the matching capability and instance setting are both enabled. The **Code Interpreter** switch in **Default Features** only applies to interactive chats.
+When [**Tool Permissions**](/features/extensibility/plugin/tools#tool-approval) is on, a run uses the mode of the chat it continues. Without such a chat, it uses the mode you last picked in any chat. If you never picked one, it uses **Auto** or **Full access**. Nobody is there to answer during a run, so a tool call that waits for approval is refused and the run fails. To let runs use such tools, pick **Full access** in a chat, which also makes it your mode for runs.
+
+A model's **Default Features** can turn on Web Search, Image Generation or Video Generation for a run when the matching capability and instance setting are both enabled. The **Code Interpreter** switch in **Default Features** only applies to interactive chats.
 
 ### Chat titles
 
-When a run creates a chat, its initial title is the automation's saved **Title**. Prompt variables such as `{{CURRENT_DATE}}` expand in **Instructions**. In **Title**, they appear as literal text.
+When a run creates a chat, its initial title is the automation's name. Prompt variables such as `{{CURRENT_DATE}}` expand in the **Prompt**. In the name, they appear as literal text.
 
 ### Giving a Run a Machine
 
@@ -91,7 +93,7 @@ The automation editor has a **Machine** list and, once one is picked, a **Workin
 
 A run that posts into a folder on a shared machine uses the folder's [machine and working directory](/features/chat-conversations/chat-features/conversation-organization#default-machine-and-working-directory), whatever is picked here.
 
-Without a machine in the editor, a run uses the machine configured on its model. Set that in **Workspace > Models**: edit the model and pick the machine from the **Default machine** field. The list appears when at least one machine is available to you and the model's **Terminal** capability is on, which it is by default.
+Without a machine in the editor, a run uses the machine configured on its model. Set that in **Workspace > Models**. Edit the model and pick the machine from the **Default machine** field. The list appears when at least one machine is available to you and the model's **Machine** capability is on, which it is by default.
 
 :::info Terminal limits in automations
 Machines, including the limits for channel automations, are described in [Creating Machines](/features/open-terminal/terminals/orchestration/creating-terminals#machine-scope).
@@ -101,15 +103,66 @@ Machines, including the limits for channel automations, are described in [Creati
 
 With a machine picked, the **Model** list also offers the agents that machine reports, named `<agent>/<model>`. Changing the machine or folder reloads the list, and **Create** and **Save** wait for it. An agent automation needs a machine before you can save it. Its results always go to a chat. Before each run Open WebUI checks that the machine and the agent are still available and the run fails if either is gone.
 
+## Code Actions
+
+A code action is a short Python program that runs on every trigger without a model. It suits jobs that mostly find nothing to report, such as watching a mailbox, a status page or a log every few minutes. A prompt action would ask the model every time. A code action asks it only when the program decides to, so quiet runs cost no tokens.
+
+To set one up, click **+** (**New automation**), set **Action** to **Code**, pick a **Model** (it answers the prompts the program sends), add a trigger and write the program. In an existing automation, set **Action** to **Code** in the **Action** section.
+
+Here are the values the program has ready to use.
+
+| Name | Holds |
+|------|-------|
+| `state` | What the previous run returned as `state`. `None` on the first run. |
+| `args` | Fixed JSON stored with the automation, set when a chat creates it. |
+| `now` | The current time in your account's timezone, or the server's time when the account has none. |
+| `trigger` | `{"type": "schedule"}`, `{"type": "webhook"}` or `{"type": "manual"}`. |
+| `event` | The query parameters and JSON body of a [webhook](#webhooks) call. `None` for other triggers. |
+
+It calls a tool with `await call_tool("namespace.name", {arguments})`. The namespace is the tool's ID or the MCP server's ID. `machine` stands for the tools of the automation's machine and `builtin` for `fetch_url`. The path has to be written out as text, for example `call_tool("mail.search_emails", {...})`. At the end the program returns nothing to stay quiet, or a result with any of these keys.
+
+| Key | Effect |
+|-----|--------|
+| `prompt` | Sends this text to the model and destination of the automation, as a prompt action would. |
+| `state` | Saved and handed to the next run as `state`. Leaving it out keeps the saved one. |
+| `next_run_at` | Moves the next run, once, to a time such as `20m`, `in 2 hours` or an RFC 3339 time. |
+| `done` | `true` turns the automation off. |
+
+For example, a program that tells the model about new mail from one sender and otherwise stays quiet:
+
+```python
+found = await call_tool("mail.search_emails", {"query": "from:billing@example.com"})
+seen = (state or {}).get("seen", [])
+new = [m for m in found if m["id"] not in seen]
+result = {"state": {"seen": [m["id"] for m in found]}}
+if new:
+    result["prompt"] = "New mail from billing: " + new[0]["subject"]
+return result
+```
+
+- **Tools.** Saving approves the tools the program calls. You can approve any tool you can use yourself, and the **Tools** row lists them. A run can call only the approved tools. Tools run with your account.
+- **Sandbox.** The program runs in a restricted Python interpreter that supports only part of the standard library (for example `json`, `re` and `datetime`) and no generators (`yield`). Modules that reach the network or disk, such as `smtplib`, and installed packages are not available, so anything outside goes through `call_tool`. To use any library, write it into a tool in **Workspace > Tools**, which runs as normal Python on the server, and call that tool from the program. Saving refuses Python syntax errors and `yield`. Other unsupported code fails on its first run, and a code action created from a chat gets a preview run first.
+- **Time limit.** A run may compute for [`AUTOMATION_CODE_TIMEOUT`](/reference/env-configuration#automation_code_timeout) seconds, not counting the time spent waiting on tools. A scheduled run also stops before its next run is due.
+- **Sharing.** Only the creator changes the code, as for every other action setting.
+
+With a machine picked, the program can use the machine's tools as `machine.<tool name>`.
+
 ## Edit and Manage
 
 From the Automations list, click an automation to open its dedicated editor page.
 
-The page is the editor. Name and instructions sit at the top, followed by a **Properties** list with **Status**, **Schedule**, **Model**, **Destination**, **Machine** and **Next run**. Click any value to change it in place. A **Save** button appears in the header as soon as something differs from the saved automation. The **Status** switch pauses or resumes the automation straight away without **Save**.
+The page is the editor and has two tabs, **Overview** and **Run history**. **Overview** groups the settings into sections. Click any value to change it in place.
+
+- **Triggers** holds the schedules and the webhook as one list, plus **Expires**. Set **Expires** to a date and time after which its schedules and webhook no longer start runs, for example to watch something only until the end of a project. **Run now** still runs it. To run it again, clear **Expires** or move it later and click **Save**. If **Status** shows **Paused**, switch it back on.
+- **Action** switches between **Prompt** and **Code** and holds the instructions or the program.
+- **Properties** holds **Status**, **Model**, **Destination** and **Machine**.
+- **Runtime** holds the next and last run, and for a code action the **Tools** the program may call and the **State** it keeps between runs.
+
+A **Save** button appears in the header as soon as something differs from the saved automation. The **Status** switch pauses or resumes the automation straight away without **Save**.
 
 The header also has **Run now**, **Copy link** and a **More** menu with **Duplicate** and **Delete**. **Duplicate** opens the new-automation form pre-filled with the same settings and "(Copy)" added to the name. Nothing is saved until you click **Create**.
 
-Below the properties, **Activity** lists the runs, newest first, each marked **Ran** or **Failed** with its time. Click a run to open its chat. **Show more** at the end of the list loads earlier runs, and the **Sort** button switches between **Newest first** and **Oldest first**. The list ends with an **Automation created** entry that shows when the automation was made. With **Oldest first**, that entry comes first.
+**Run history** lists the runs, newest first, each marked **Ran**, **Checked** or **Failed** with its time. **Ran** is a run that sent a prompt to the model, and clicking it opens its chat. **Checked** is a [code run](#code-actions) that sent no prompt, and clicking it shows what the code printed and returned.
 
 The **Destination** menu has a **Start each run in new chat** switch (**Start each run in new thread** for a channel), on by default. Switch it off and every run continues one ongoing chat or channel thread, so each run sees the earlier runs.
 
@@ -117,56 +170,51 @@ For a channel, **Reply in thread** (on by default) decides where the model answe
 
 ### Filter and switch several at once
 
-In the Automations list header, **Filter** narrows the list by **Status** (**All**, **Active** or **Paused**) and by **Owner** (**All**, **Mine** or **Shared with me**). **Enable All** and **Disable All** in the **More** menu switch every automation that matches the current search and filters. Shared automations you can only read are left as they are.
-
-### Quick delete
-
-Hold **Shift** while the Automations list is open and each automation's menu button and on/off switch turn into a delete button. Clicking it deletes that automation straight away, without asking. Release **Shift** and the menu and switch come back. Deleting from the menu still asks you to confirm. While a button or link you reached with `Tab` has focus, holding **Shift** does not turn the menu buttons and switches into delete buttons, so `Shift+Tab` moves back through the list as usual.
+In the Automations list header, **Filter** narrows the list by status or owner. **Enable All** and **Disable All** in the **More** menu switch the automations that match the current search and filters and that you can change.
 
 ## Export and Import
 
 The **More** menu in the Automations list header holds **Import JSON** and **Export JSON**, which move automations between instances or accounts.
 
-**Export JSON** downloads your automations and the ones shared directly with you as `automations-export-<timestamp>.json`, regardless of the search box or the status filter. It follows the **Owner** filter, so pick **Mine** first to export only your own. Each entry keeps its name, schedule and other settings, folder assignment and enabled state. IDs, timestamps and run history are not written to the file, so an export is a copy of your definitions, not a backup of past runs.
+**Export JSON** downloads your automations and the ones shared directly with you as `automations-export-<timestamp>.json`, regardless of the search box or the status filter. It follows the **Owner** filter, so pick **Mine** first to export only your own. Each entry keeps its name, schedule and other settings, folder assignment and enabled state. IDs, timestamps and run history are not written to the file, so an export holds your definitions only, without past runs.
 
 **Import JSON** accepts a `.json` file holding either a bare array of automations or an object with an `automations` key. Anything else is rejected as invalid JSON format.
 
 What import does and does not do:
 
 - Every entry becomes a **new** automation. Nothing is matched against what you already have, so importing the same file twice leaves you with duplicates.
-- Entries are **created active** unless the file sets `is_active` to `false`. Importing can therefore start scheduled runs on the target instance right away; disable them first if that is not what you want.
+- Entries are **created active** unless the file sets `is_active` to `false`. Importing can therefore start scheduled runs on the target instance right away. Disable them first if that is not what you want.
 - A folder is kept only if a folder with that ID exists in your own account. Otherwise it is dropped and the automation is imported without one.
-- Each entry goes through the normal create path, so schedule validation and the [admin limits](#admin-limits) still apply. The first entry that is rejected, an invalid `RRULE` or a hit against [`AUTOMATION_MAX_COUNT`](/reference/env-configuration#automation_max_count) for example, aborts the rest of the import; entries created before it stay.
+- Each entry goes through the normal create path, so schedule validation and the [admin limits](#admin-limits) still apply. The first entry that is rejected, an invalid `RRULE` or a hit against [`AUTOMATION_MAX_COUNT`](/reference/env-configuration#automation_max_count) for example, aborts the rest of the import. Entries created before it stay.
 
 ## Folders
 
-An automation can post its chats into a folder, so a recurring report or digest lands next to the other work on that topic and the folder's unread badge shows how many runs you have not read yet. Set it with **Destination** in the editor: **New chat** keeps the chats loose, **Folder** lists your own folders and **Channel** posts into a channel instead (see [Channels](#channels)).
+An automation can post its chats into a folder, so a recurring report or digest lands next to the other work on that topic and the folder's unread badge shows how many runs you have not read yet. Set it with **Destination** in the editor. **New chat** keeps the chats loose, **Folder** lists your own folders and **Channel** posts into a channel (see [Channels](#channels)).
 
 A folder's own page works as a home for its automations. Pick **Automations** in the switch in its header (visible to users who have the Automations permission) to open it. The **Automations** section lists the folder's automations with the schedule, the date of the last run (or **Paused** or **Not run yet**) and an on/off switch, and its **New automation** button creates one that starts in this folder. Chats an automation made carry a small clock mark in the folder's list and board.
 
-- An automation can post into any folder its creator can edit, shared folders included. Create it from the shared folder's page; the **Destination** picker lists only your own folders.
+- An automation can post into any folder its creator can edit, shared folders included. Create it from the shared folder's page. The **Destination** picker lists only your own folders.
 - Everyone with access to the folder sees the automation in the list and can read its runs, read-only access included. Anyone who can edit the folder can also run it, pause it and change its name and schedule. The creator keeps control of everything else and of deleting it.
 - Runs keep landing in the folder for as long as the creator can still edit it. When the creator loses that access, the next run clears the folder and creates its chat outside any folder, and the automation keeps running.
-- The folder is a filing destination: the folder's system prompt and attached knowledge apply to the chat as they do to any other chat there.
-- Clearing the folder is a normal edit. Future chats go back to the ungrouped list; chats already created stay where they are.
+- The folder is a filing destination. The folder's system prompt and attached knowledge apply to the chat as they do to any other chat there.
+- Clearing the folder is a normal edit. Future chats go back to the ungrouped list. Chats already created stay where they are.
 - Deleting a folder does not delete the automations pointed at it. They lose the folder and keep running.
-- Imported automations keep their folder only if a folder with that ID exists in your account; otherwise they are imported without one.
 
 ## Webhooks
 
-A webhook gives an automation a URL. Calling it starts a run, so a CI job, a monitoring alert or a Git host can trigger an automation without waiting for a schedule. An automation can have a schedule, a webhook or both, and one with neither runs only with **Run now**.
+A webhook gives an automation a URL. Calling it starts a run, so a CI job, a monitoring alert or a Git host can trigger an automation without waiting for a schedule. An automation can have schedules, one webhook or both, and one with neither runs only with **Run now**.
 
-To add one, open the automation, set **Webhook** to on and **Save**. The URL appears once saved. **Regenerate** creates a new URL and the old one stops working. Use it when a URL has leaked. Only the creator sees the URL and can regenerate it.
+To add one, open the automation, click **Add trigger**, change its kind to **Webhook** and **Save**. The URL appears once saved. An automation has at most one webhook, and the kind is offered only when an administrator allows webhooks. **Regenerate** creates a new URL and the old one stops working. Use it when a URL has leaked. **Remove trigger** (the **x**) turns the webhook off. Only the creator sees the URL and can regenerate it.
 
-- **Text for the run.** Put `{{name}}` placeholders in the instructions, for example `Summarize this alert: {{message}}`. A query parameter of the URL or a field of a JSON body with that name fills the placeholder. A `variables` object in the body works too, and bodies from services such as GitHub or Gitea are read as they are. Placeholders can carry defaults and types like in any [prompt](/features/workspace/prompts); a missing required value, a wrong type or a body that is not a JSON object is answered with `400` and no run starts.
+- **Text for the run.** A [code action](#code-actions) reads the same values as its `event`. For a prompt action, put `{{name}}` placeholders in the instructions, for example `Summarize this alert: {{message}}`. A query parameter of the URL or a field of a JSON body with that name fills the placeholder. A `variables` object in the body works too, and bodies from services such as GitHub or Gitea are read as they are. Placeholders can carry defaults and types like in any [prompt](/features/workspace/prompts). A missing required value, a wrong type or a body that is not a JSON object is answered with `400` and no run starts.
 - **Allow GET.** `POST` works by default. Switch **Allow GET** on to also accept `GET`, for services that can only open a link. With it off, a `GET` call is answered with `405`.
-- **Limits.** Bodies over 64 KB are answered with `413`. An automation takes 30 calls per minute, and further calls get `429`. A paused automation answers `409`. A successful call answers `202`.
+- **Limits.** Bodies over 64 KB are answered with `413`. An automation takes 30 calls per minute, and further calls get `429`. A paused or expired automation answers `409`. A successful call answers `202`.
 
 :::warning Anyone with the URL can start the automation
 The URL is the credential, so share it only with the service that needs it. The call needs no sign-in, and whoever holds the URL starts a run under the creator's account and decides what text goes into the prompt. Only create webhooks for automations whose instructions are safe to run with untrusted text.
 :::
 
-Admins control webhooks with **Automation Webhooks** in **Admin Settings > General**, or [`ENABLE_AUTOMATION_WEBHOOKS`](/reference/env-configuration#enable_automation_webhooks) (on by default). With it off, existing URLs stop working. Creating a webhook needs admin rights or the **Features > Automations** permission, and a webhook stops working when its creator loses that permission.
+Admins control webhooks with **Automation Webhooks** in **Settings > Features** (admin section), or [`ENABLE_AUTOMATION_WEBHOOKS`](/reference/env-configuration#enable_automation_webhooks) (on by default). With it off, existing URLs stop working. Creating a webhook needs admin rights or the **Features > Automations** permission, and a webhook stops working when its creator loses that permission.
 
 ## Sharing
 
@@ -174,49 +222,43 @@ An automation can be shared with specific users and groups, so a team follows a 
 
 - **Read** lets people open the automation, see its schedule and read the chats its runs created. To list the automations shared directly with you, open **Filter** in the Automations list header and pick **Shared with me** under **Owner**.
 - **Write** adds running it, pausing it and changing its name and schedule.
-- Only the creator changes the instructions, model, destination and webhook, because runs always use the creator's account. The creator and admins can share and delete.
+- Only the creator changes the action, model, destination and webhook, because runs always use the creator's account. The creator and admins can share and delete.
 
 Automations that sit in a shared folder follow the folder's access (see [Folders](#folders)).
 
 ## Channels
 
-With **Destination** set to **Channel**, a run posts into a [channel](/features/channels) instead of creating a chat. The list shows your channels without direct messages.
+With **Destination** set to **Channel**, each run posts into a [channel](/features/channels). The list shows your channels without direct messages.
 
 - Saving needs write access to a standard channel or membership in a group channel. Users who are not admins also need the **Channels** permission.
 - Each run posts the instructions into the channel as a message from you. The model's reply goes into a thread under that message, or into the channel as its own message when **Reply in thread** is off. With **Start each run in new thread** off, the instructions and the reply are both posted into the automation's one ongoing thread.
-- With **Start each run in new thread** on, the model receives only the instructions. With it off, the model also receives the earlier messages of that thread, including replies other people posted there. It never receives messages from the rest of the channel.
-- Clicking a run in **Activity** opens the channel.
+- With **Start each run in new thread** on, the model receives only the instructions. With it off, the model also receives the earlier messages of that thread, including replies other people posted there. It receives only the messages of that thread.
+- Clicking a run in **Run history** opens the channel.
 - Agent automations need a chat destination. Saving one with **Channel** is refused with `Agent automations require a chat destination.`, or with `This machine requires a chat destination.` when the machine comes from a template. That second message also refuses a template machine limited to chats.
 - A run fails with `Channel not found` when channels are turned off for the instance, and with `Owner no longer permitted to use channels` when its creator has lost the **Channels** permission.
 
 ## Scheduling
 
-Supported schedule modes:
+An automation can have several triggers, for example one schedule for weekdays and one for the weekend. It runs whenever any of them is due. Click **Add trigger**, then click the kind at the start of the trigger to change it.
 
-- **Once**
-- **Hourly**
-- **Daily**
-- **Weekly**
-- **Monthly**
-- **Custom** (`RRULE`)
+- **Schedule** repeats. It reads as a sentence, for example *Starting 2026-01-05 every 1 day on weekdays at 09:00*. Pick the start date, the interval and the unit (hours, days, weeks or months), then the days (all days, weekdays, weekends or single days) and the time. Hours repeat from midnight of the start date and have no time field. Months take a day of the month.
+- **Once** runs on one date and time.
+- **Custom** takes an `RRULE` for anything the other kinds cannot express.
 
-**Daily**, **Weekly** and **Monthly** are scheduled for the minute you pick in your account's stored timezone. Open WebUI reads the timezone from your browser when you sign in or reload the signed-in app. If the server has no valid timezone for the account, it uses its own local timezone.
+Schedules and **Once** run in your account's stored timezone. Open WebUI reads the timezone from your browser when you sign in or reload the signed-in app. If the server has no valid timezone for the account, it uses its own local timezone.
 
 If the schedule looks wrong, check your device's timezone and reload Open WebUI to sync it. Make an edit to the automation and click **Save** to recalculate its next run with the updated timezone.
 
-Custom schedules accept standard RRULE syntax. Invalid or exhausted rules are rejected.
+Custom schedules accept standard RRULE syntax. Invalid or exhausted rules are rejected, and so is an empty **Custom** trigger.
 
-To run twice a day, choose **Schedule > Custom** and enter `RRULE:FREQ=DAILY;BYHOUR=8,16;BYMINUTE=0` for 08:00 and 16:00 in your schedule timezone.
-
-In Open WebUI 0.13.4, reopening this schedule can show **Daily** with only the first time. Saving an edit to another field while leaving **Schedule** untouched keeps the stored rule. If you change the time in **Daily**, saving replaces the rule with a single daily time. To change the times in a multi-time rule, select **Custom** and re-enter the complete rule before clicking **Save**.
+To run twice a day, add a **Custom** trigger and enter `RRULE:FREQ=DAILY;BYHOUR=8,16;BYMINUTE=0` for 08:00 and 16:00 in your schedule timezone. A saved rule with several times, an end date or a count other than 1 reopens as **Custom**.
 
 A few rules about how a custom rule is read:
 
-- **Sub-daily rules snap to the clock.** A `SECONDLY`, `MINUTELY` or `HOURLY` rule with no `DTSTART` is anchored to the clock, so every 5 minutes means `:00`, `:05`, `:10` rather than five minutes after you happened to save it.
-- **A `DTSTART` is honored where it is still meaningful.** Give the rule a start time and the schedule counts from there, keeping any phase you intended. If that start lies so far in the past that following it literally would mean walking through more than 100,000 occurrences to reach now, the rule falls back to clock alignment instead of stalling.
-- **`INTERVAL` must be a positive whole number.** Zero or a negative value is rejected rather than quietly treated as one.
-- **One rule per schedule.** Multiple `RRULE` lines are rejected, and `EXRULE` is not supported at all; build the exclusion into the rule itself.
-- Property names are read case-insensitively, so `freq=daily` behaves like `FREQ=DAILY`.
+- **Sub-daily rules snap to the clock.** A `SECONDLY`, `MINUTELY` or `HOURLY` rule with no `DTSTART` is anchored to the clock, so every 5 minutes means `:00`, `:05`, `:10`.
+- **A `DTSTART` is honored where it is still meaningful.** Give the rule a start time and the schedule counts from there, keeping any phase you intended.
+- **`INTERVAL` must be a positive whole number.** Zero or a negative value is rejected.
+- **One rule per schedule.** Multiple `RRULE` lines are rejected, and `EXRULE` is not supported at all. Build the exclusion into the rule itself.
 
 ## Notes
 
@@ -227,31 +269,26 @@ A few rules about how a custom rule is read:
 
 ## Managing Automations from Chat
 
-When using **Native Function Calling Mode** with a capable model, automations can also be created and managed directly from within a chat conversation using builtin tools. This allows you to say things like *"Schedule a daily summary report at 9am"* and the model will create the automation for you.
+With a capable model whose **Function Calling** is set to **Native**, automations can also be created and managed directly from within a chat conversation using builtin tools. This allows you to say things like *"Schedule a daily summary report at 9am"* or *"Check my inbox every 15 minutes and tell me when the landlord writes"* and the model will create the automation for you. A request like the first suits a prompt action, and one like the second a code action.
 
 ### Available tools
 
-| Tool | What it does |
-|------|-------------|
-| `create_automation` | Create a new scheduled automation with a name, prompt, and RRULE schedule, and optionally a folder for its chats. Uses the current chat model. |
-| `update_automation` | Update an existing automation's name, prompt, schedule, model, or folder |
-| `list_automations` | List your scheduled automations with status, folder, schedule, and next runs |
-| `toggle_automation` | Pause or resume a scheduled automation |
-| `delete_automation` | Delete a scheduled automation and all its run history |
+Five tools cover the lifecycle: `create_automation`, `update_automation`, `list_automations`, `toggle_automation` and `delete_automation`. Creating one uses the current chat model and machine, and a code action runs once right away as a preview, so nothing is saved if that first run fails. Inside a run of an automation, `update_automation` updates that automation. The [Builtin Tools reference](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) lists every tool with its parameters.
+
+A code action created from a chat may call the tools that are available in that chat. See [Code actions](#code-actions) for what the program can do.
 
 ### Requirements
 
 For chat-based automation tools to be available:
 
-1. **Native Function Calling** must be enabled for the model
+1. **Function Calling** must be set to **Native** for the model
 2. **Builtin Tools** capability must be enabled for the model
 3. **Automations** category must be enabled in the model's Builtin Tools settings (enabled by default)
 4. **`ENABLE_AUTOMATIONS`** must be enabled globally (enabled by default)
 5. The user must have the **Features > Automations** permission (admins always pass)
 
-The folder argument these tools accept is a folder ID, and it is checked against the folders you own: a folder that is not yours, or no longer exists, comes back as an error instead of being applied.
+The folder argument these tools accept is a folder ID, checked against the folders you own. A folder that is not yours, or no longer exists, comes back as an error and is not applied.
 
-- On `update_automation`, omitting the argument or passing a blank string keeps the automation's current folder. Passing `null` clears it. The same applies to `model_id`: a blank value is ignored rather than wiping the automation's model.
+- On `update_automation`, omitting the argument or passing a blank string keeps the automation's current folder. Passing `null` clears it. The automation keeps its current model, and its machine when it has one.
 - On `list_automations`, omitting the argument or passing a blank string lists across all folders.
 
-See the [Builtin Tools reference](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) for full details on all builtin tools.

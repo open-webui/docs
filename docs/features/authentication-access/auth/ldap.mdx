@@ -5,7 +5,7 @@ title: "LDAP Authentication"
 
 # OpenLDAP Integration
 
-This guide provides a comprehensive walkthrough for setting up OpenLDAP authentication with Open WebUI. It covers creating a test OpenLDAP server using Docker, seeding it with sample users, configuring Open WebUI to connect to it, and troubleshooting common issues.
+This guide provides a comprehensive walkthrough for setting up OpenLDAP authentication with Open WebUI. It covers creating a test OpenLDAP server using Docker, seeding it with sample users, configuring Open WebUI to connect to it and troubleshooting common issues.
 
 ## 1. Setting Up OpenLDAP with Docker
 
@@ -44,7 +44,7 @@ networks:
 - The `osixia/openldap` image automatically creates a basic organization structure with just `LDAP_DOMAIN` and `LDAP_ADMIN_PASSWORD`.
 - The `osixia/phpldapadmin` image provides a web interface for managing your LDAP directory, accessible at `https://localhost:6443`.
 
-Run `docker compose up -d` to start the containers. Confirm that the LDAP server has started by checking the logs: `docker logs openldap`. You should see a "started slapd" message.
+Run `docker compose up -d` to start the containers. Confirm that the LDAP server has started by checking the logs with `docker logs openldap`. You should see a "started slapd" message.
 
 ## 2. Seeding a Sample User (LDIF)
 
@@ -106,7 +106,7 @@ Set the following environment variables for your Open WebUI instance.
 
 :::info
 
-Open WebUI reads these environment variables only on the first startup. Subsequent changes must be made in the Admin settings panel of the UI unless you have `ENABLE_PERSISTENT_CONFIG=false`.
+Open WebUI reads these environment variables only on the first startup. Subsequent changes must be made in **Settings** in the UI unless you have `ENABLE_PERSISTENT_CONFIG=false`.
 
 :::
 
@@ -152,9 +152,9 @@ Open WebUI needs an email address for every account. A user whose mail attribute
 Alternatively, you can configure these settings directly in the UI:
 
 1. Log in as an administrator.
-2. Open the **Admin Panel**, go to **Settings** > **Authentication**, and find the **LDAP** section.
+2. Open **Settings** > **Authentication** (admin section) and find the **LDAP** section.
 3. Turn on the **LDAP** switch.
-4. Fill in the fields corresponding to the environment variables above. Each field's label is listed with its variable under [LDAP](/reference/env-configuration#ldap). Do not copy the **Search Filters** placeholder, `(&(objectClass=inetOrgPerson)(uid=%s))`: Open WebUI does not replace `%s`, so that filter finds no user and sign-in fails with `User not found in the LDAP server`.
+4. Fill in the fields corresponding to the environment variables above. Each field's label is listed with its variable under [LDAP](/reference/env-configuration#ldap). Do not copy the **Search Filters** placeholder, `(&(objectClass=inetOrgPerson)(uid=%s))`. Open WebUI does not replace `%s`, so that filter finds no user and sign-in fails with `User not found in the LDAP server`.
 5. Save the settings. They apply to the next login attempt, with no restart.
 
 ## 5. Logging In
@@ -198,10 +198,10 @@ Here are solutions to common errors encountered during LDAP integration.
 ERROR | open_webui.routers.auths:ldap_auth:447 - LDAP authentication error: port must be an integer - {}
 ```
 
-**Cause:** The `LDAP_SERVER_PORT` environment variable is being passed as a string with quotes (e.g., `"389"`).
+**Cause:** The LDAP port reaches the LDAP client as text. It must be a number.
 
 **Solution:**
--   Ensure the `LDAP_SERVER_PORT` value in your `.env` file or export command has no quotes: `LDAP_SERVER_PORT=389`.
+-   Ensure the `LDAP_SERVER_PORT` value in your `.env` file or export command has no quotes, for example `LDAP_SERVER_PORT=389`.
 -   Remove the protocol (`http://`, `ldap://`) from `LDAP_SERVER_HOST`. It should just be the hostname or IP (e.g., `localhost`).
 
 ### `[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred`
@@ -215,14 +215,14 @@ ERROR | LDAP authentication error: ("('socket ssl wrapping error: [SSL: UNEXPECT
 **Solution:**
 -   **If you don't intend to use TLS:** Set `LDAP_USE_TLS="false"` and connect to the standard plaintext port `389`.
 -   **If you intend to use LDAPS:** Ensure your LDAP server is configured for TLS and listening on port `636`. Set `LDAP_SERVER_PORT="636"` and `LDAP_USE_TLS="true"`.
--   **StartTLS is not supported.** `LDAP_USE_TLS` opens an implicit TLS connection only, so `"true"` against a plain listener on port `389` fails. Use LDAPS on `636` or plaintext on `389`.
+-   **Match the port to the TLS setting.** `LDAP_USE_TLS="true"` opens an implicit TLS connection, so it needs LDAPS on `636`. With `LDAP_USE_TLS="false"`, use plaintext on `389`. StartTLS is not available.
 
 ### `Failed to configure TLS for LDAP connection.` {#failed-to-configure-tls}
 
 **Cause:** Open WebUI could not build the TLS settings for the LDAP connection, so sign-in stops before it contacts the LDAP server. A common reason is a **Certificate Path** ([`LDAP_CA_CERT_FILE`](/reference/env-configuration#ldap_ca_cert_file)) that points to a file that does not exist inside the Open WebUI container. The server log then shows `TLS configuration error: invalid CA public key file`.
 
 **Solution:**
--   **If you use a custom CA:** Mount the CA certificate file into the container and set **Certificate Path** to its path inside the container, not its path on the host.
+-   **If you use a custom CA:** Mount the CA certificate file into the container and set **Certificate Path** to the file's path inside the container.
 -   **If you do not need a custom CA:** Clear **Certificate Path** in the **LDAP** section of **Settings > Authentication**.
 
 ### `err=49 text=` (Invalid Credentials)
@@ -241,7 +241,7 @@ openldap | ... conn=1001 op=0 RESULT tag=97 err=49 text=
     ldapwhoami -x -H ldap://localhost:389 \
       -D "uid=jdoe,ou=users,dc=example,dc=org" -w "password123"
     ```
-    If this command fails with `ldap_bind: Invalid credentials (49)`, the problem is with the credentials or the LDAP server's password configuration, not Open WebUI.
+    If this command fails with `ldap_bind: Invalid credentials (49)`, the problem sits in the credentials or in the LDAP server's password settings.
 4. **Reset the Password:** If you don't know the password, reset it using `ldapmodify` or `ldappasswd`. It's often easiest to use a `{PLAIN}` password for initial testing and then switch to a secure hash like `{SSHA}`.
 
     **Example LDIF to change password:**

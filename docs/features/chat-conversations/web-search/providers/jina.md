@@ -5,7 +5,7 @@ title: "Jina"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -17,7 +17,7 @@ For a comprehensive list of all environment variables related to Web Search (inc
 
 :::tip Troubleshooting
 
-Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts, and empty content.
+Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts and empty content.
 
 :::
 
@@ -27,13 +27,11 @@ This guide provides instructions on how to integrate [Jina AI](https://jina.ai/)
 
 ## Overview
 
-Open WebUI sends each query to Jina's Search API and reads the results back as links, titles and snippets. Jina's separate DeepSearch product, an agent that searches and reasons iteratively, is not what this integration calls, so its parameters do not apply here.
+Open WebUI sends each query to Jina's Search API and reads the results back as links, titles and snippets. This integration uses only that API.
 
 ## Pricing and API Key
 
 Jina's Search API requires an API key for use with Open WebUI. Jina offers a free tier for new users, which includes **10 million tokens** to use with any of their models. You can obtain your free API key by creating an account on the Jina AI platform.
-
-- **API Key:** A Jina API key is required. You can get a key by logging into the [Jina API Dashboard](https://jina.ai/api-dashboard).
 
 ## Configuration Steps
 
@@ -68,10 +66,10 @@ Set the following environment variable for your Open WebUI instance:
 **Example Docker `run` command:**
 
 ```bash
-docker run -d \\
-  -p 3000:8080 \\
-  -e JINA_API_KEY="your-jina-api-key-here" \\
-  --name open-webui \\
+docker run -d \
+  -p 3000:8080 \
+  -e JINA_API_KEY="your-jina-api-key-here" \
+  --name open-webui \
   ghcr.io/open-webui/open-webui:main
 ```
 

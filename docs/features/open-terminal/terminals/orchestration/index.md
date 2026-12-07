@@ -7,7 +7,7 @@ title: "Orchestration"
 
 The Terminals orchestrator starts and manages [Open Terminal](/features/open-terminal) instances for your team. Open WebUI stores the connection, users create terminals on it and each terminal starts instances where the agent can run commands and work with files. An instance can belong to a user, a chat or a model, or be shared by everyone, depending on the terminal's instance scope.
 
-Use this when Open Terminal needs to become managed team infrastructure: different users, groups or workflows need different images, tools, limits, storage behavior and security boundaries.
+Use this when Open Terminal needs to become managed team infrastructure. Different users, groups or workflows need different images, tools, limits, storage behavior and security boundaries.
 
 ```mermaid
 flowchart LR

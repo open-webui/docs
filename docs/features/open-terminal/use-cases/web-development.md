@@ -5,7 +5,7 @@ title: "Build & Preview Websites"
 
 # Build and Preview Websites
 
-One of the most impressive things Open Terminal can do: the AI builds a website, starts a server and you **see it live in a Browser tab**, all inside Open WebUI. Then you tell it what to change and reload to see the result.
+Open Terminal can build a website, start a server and show it live in a Browser tab, all inside Open WebUI. Then you tell it what to change and reload to see the result.
 
 ---
 
@@ -25,7 +25,7 @@ One of the most impressive things Open Terminal can do: the AI builds a website,
 
 > **You:** Create a landing page for my photography business. Include a gallery, an about section, and a contact form.
 
-The AI creates the HTML, CSS and JavaScript files, starts a web server and the page shows up in the **Ports** list. It looks professional and polished, not a skeleton wireframe.
+The AI creates the HTML, CSS and JavaScript files, starts a web server and the page shows up in the **Ports** list. It looks polished and finished.
 
 ![File browser showing the created HTML files](/images/open-terminal-ai-web-dev-files.png)
 
@@ -73,15 +73,13 @@ You don't need to do anything special for the server to show up. Behind the scen
 3. When it detects the server is running, it reports the port to Open WebUI
 4. The **Ports** list of the Browser tab shows it, and Open WebUI proxies the traffic through its own connection
 
-This means **you don't need to open extra ports** or change any firewall settings. It just works.
-
 :::tip Multiple servers
 If the AI starts more than one server (say, a frontend on port 3000 and a backend API on port 5000), each one gets its own row in the **Ports** list. Open each in its own Browser tab.
 :::
 
 ## The Browser tab
 
-On terminals that support browser sessions, the **+** menu of the **Tabs** offers **Browser**. Its start page lists the **Ports** the terminal is serving; click one to load it, or type any http or https address.
+On terminals that support browser sessions, the **+** menu of the **Tabs** offers **Browser**. Its start page lists the **Ports** the terminal is serving. Click one to load it, or type any http or https address.
 
 The options menu (**...**) picks how pages load. **Chrome** runs Chrome on the terminal and streams it to the tab as a remote view, with **Mobile view** and a quality setting. **Proxy** loads pages through the terminal. A new Browser tab starts in Chrome when the terminal offers it, and in Proxy otherwise. If Chrome fails, the tab switches to Proxy and shows **Chrome failed. Switched to Proxy.** A live session stops when you or the terminal loses access.
 

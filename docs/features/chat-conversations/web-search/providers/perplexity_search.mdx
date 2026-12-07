@@ -5,19 +5,19 @@ title: "Perplexity Search"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
 :::tip
 
-For a comprehensive list of all environment variables related to Web Search (including concurrency settings, result counts, and more), please refer to the [Environment Configuration documentation](/reference/env-configuration#web-search).
+For a comprehensive list of all environment variables related to Web Search (including concurrency settings, result counts and more), please refer to the [Environment Configuration documentation](/reference/env-configuration#web-search).
 
 :::
 
 :::tip Troubleshooting
 
-Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts, and empty content.
+Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts and empty content.
 
 :::
 
@@ -25,7 +25,7 @@ Having issues with web search? Check out the [Web Search Troubleshooting Guide](
 
 :::info
 
-Perplexity Search API is just a search engine, as opposed to the Perplexity integration, which is using Perplexity's models (in combination with their websearch).
+The Perplexity Search API is a plain search engine. The Perplexity integration uses Perplexity's models together with their web search.
 
 :::
 
@@ -39,13 +39,13 @@ Perplexity Search API is just a search engine, as opposed to the Perplexity inte
 
 ### Using LiteLLM for Search
 
-You can use a [LiteLLM](https://docs.litellm.ai/) proxy instance as your search provider instead of connecting directly to Perplexity. LiteLLM's `/search` endpoint is compatible with the Perplexity Search API style used by Open WebUI.
+You can use a [LiteLLM](https://docs.litellm.ai/) proxy instance as your search provider and route searches through it. LiteLLM's `/search` endpoint is compatible with the Perplexity Search API style used by Open WebUI.
 
 To configure this:
 
 1. Follow the setup steps above, selecting `perplexity_search` as the engine.
-2. Under the **Perplexity Search API URL** field (`PERPLEXITY_SEARCH_API_URL`, default `https://api.perplexity.ai/search`), replace the default with your LiteLLM endpoint. The field holds the full search endpoint, not a base URL.
-3. The URL must follow this specific format: `http://<your-litellm-url>/search/<your-search-provider-name>` - Ensurethe search provider name matches the provider name you configured in your LiteLLM setup.
+2. Under the **Perplexity Search API URL** field (`PERPLEXITY_SEARCH_API_URL`, default `https://api.perplexity.ai/search`), replace the default with your LiteLLM endpoint. The field takes the full search endpoint URL.
+3. The URL must match the format `http://<your-litellm-url>/search/<your-search-provider-name>`. The search provider name must match the provider name you configured in your LiteLLM setup.
 
 **Example:**
 

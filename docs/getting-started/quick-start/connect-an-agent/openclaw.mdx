@@ -7,7 +7,7 @@ title: "OpenClaw"
 
 **Connect the OpenClaw autonomous agent framework to Open WebUI.**
 
-[OpenClaw](https://openclaw.ai) is an open-source, self-hosted autonomous AI agent framework. It gives your AI "hands": the ability to execute shell commands, read and write files, browse the web, and connect to messaging platforms like Telegram, Slack, and WhatsApp.
+[OpenClaw](https://openclaw.ai) is an open-source, self-hosted autonomous AI agent framework. It gives your AI "hands". It can execute shell commands, read and write files, browse the web and connect to messaging platforms like Telegram, Slack and WhatsApp.
 
 OpenClaw provides an **OpenAI-compatible API endpoint**, making Open WebUI a natural choice for a polished chat frontend. There are two distinct ways to integrate:
 
@@ -89,8 +89,8 @@ openclaw gateway status
 ### Step 4: Add the Connection in Open WebUI
 
 1. Open Open WebUI in your browser.
-2. Go to **Settings > Connections** (admin section) and find the **Manage OpenAI API Connections** list.
-3. Click **Add Connection**.
+2. Go to **Settings > Connections** (admin section) and click **+**.
+3. Choose **OpenAI-Compatible (Chat Completions)**.
 4. Enter the following:
 
 | Setting | Value |
@@ -129,7 +129,7 @@ If you have multiple agents configured, they'll each appear as separate "models"
 
 :::warning Community Plugin
 
-The Channels plugin is a **community-contributed integration** and is not maintained by the Open WebUI or OpenClaw teams. Use at your own discretion and refer to the [plugin repository](https://github.com/skyzi000/openclaw-open-webui-channels) for support.
+The Channels plugin is an **independently maintained integration** and is not maintained by the Open WebUI or OpenClaw teams. Use at your own discretion and refer to the [plugin repository](https://github.com/skyzi000/openclaw-open-webui-channels) for support.
 
 :::
 
@@ -138,12 +138,12 @@ Want your OpenClaw agent to participate in **Open WebUI Channels** as a bot user
 ### Step 1: Create a Bot Account in Open WebUI
 
 1. Log into Open WebUI as an **Administrator**.
-2. Go to **Admin Panel > Users**.
+2. Go to **Settings > Users**.
 3. Create a new user account for the bot (e.g., `openclaw-bot@yourdomain.com`).
 4. Add this bot user to the channels you want it to monitor.
 
 :::note
-Make sure **Channels** are enabled in your Open WebUI instance (**Settings > General** (admin section)).
+Make sure **Channels** are enabled in your Open WebUI instance (**Settings > Features** (admin section)).
 :::
 
 ### Step 2: Install the Plugin
@@ -214,7 +214,7 @@ docker run --add-host=host.docker.internal:host-gateway ...
 ### Channels bot not responding
 
 - Verify the bot user has been added to the target channel
-- Check that Channels are enabled in **Settings > General** (admin section)
+- Check that Channels are enabled in **Settings > Features** (admin section)
 - Ensure the bot credentials are correct in the OpenClaw plugin config (`~/.openclaw/openclaw.json`)
 
 ---

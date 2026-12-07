@@ -7,7 +7,7 @@ title: "Okta SSO (OIDC)"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -113,7 +113,7 @@ OAUTH_CLIENT_SECRET="YOUR_OKTA_CLIENT_SECRET"
 # Or for a specific authorization server: https://<your-okta-domain>/oauth2/<auth-server-id>/.well-known/openid-configuration
 OPENID_PROVIDER_URL="YOUR_OKTA_OIDC_DISCOVERY_URL"
 
-# Name displayed on the login button (e.g., "Login with Okta")
+# Name shown on the login button, which reads "Continue with <name>"
 OAUTH_PROVIDER_NAME="Okta"
 
 # Scopes to request (default is usually sufficient)
@@ -196,7 +196,7 @@ ENABLE_LOGIN_FORM="false"
 :::danger
 
 Important Prerequisite
-Setting `ENABLE_LOGIN_FORM="false"` **requires** `ENABLE_OAUTH_SIGNUP="true"` to be set as well. If you disable the login form without enabling OAuth signup, **users (including administrators) will be unable to log in.** Ensure at least one OAuth provider is configured and `ENABLE_OAUTH_SIGNUP` is enabled before disabling the standard login form.
+With `ENABLE_LOGIN_FORM="false"`, people sign in only through an OAuth provider. Without `ENABLE_OAUTH_SIGNUP="true"`, that provider signs in only accounts that already exist, so new users cannot register and an administrator without a matching account cannot log in. Ensure at least one OAuth provider is configured before disabling the standard login form.
 
 :::
 
@@ -204,16 +204,16 @@ Restart your Open WebUI instance after setting these environment variables.
 
 ## Verification
 
-1.  Navigate to your Open WebUI login page. You should see a button labeled "Login with Okta" (or whatever you set for `OAUTH_PROVIDER_NAME`).
+1.  Navigate to your Open WebUI login page. You should see a button labeled "Continue with Okta" (the text after "Continue with" comes from `OAUTH_PROVIDER_NAME`).
 2.  Click the button and authenticate through the Okta login flow.
 3.  Upon successful authentication, you should be redirected back to Open WebUI and logged in.
-4.  If `ENABLE_OAUTH_GROUP_MANAGEMENT` is true, log in as a test user. Their groups within Open WebUI should now strictly reflect their current group memberships in Okta (any memberships in groups *not* in the Okta claim will be removed). If `ENABLE_OAUTH_GROUP_CREATION` is also true, any groups present in the user's Okta claims that did not previously exist in Open WebUI should now have been created automatically. Admin users' groups are synced the same way since v0.8.11.
+4.  If `ENABLE_OAUTH_GROUP_MANAGEMENT` is true, log in as a test user. Their groups within Open WebUI should now strictly reflect their current group memberships in Okta (any memberships in groups *not* in the Okta claim will be removed). If `ENABLE_OAUTH_GROUP_CREATION` is also true, any groups present in the user's Okta claims that did not previously exist in Open WebUI should now have been created automatically.
 5.  Check the Open WebUI server logs for any OIDC or group-related errors if you encounter issues.
 
 ## Troubleshooting
 
 *   **400 Bad Request/Redirect URI Mismatch:** Double-check that the **Sign-in redirect URI** in your Okta application exactly matches `<your-open-webui-url>/oauth/oidc/callback`.
-*   **Groups Not Syncing:** Verify that the `OAUTH_GROUPS_CLAIM` environment variable matches the claim name configured in the Okta ID Token settings. Ensure the user has logged out and back in after group changes - a login flow is required to update OIDC. Admin groups are synced too since v0.8.11.
+*   **Groups Not Syncing:** Verify that the `OAUTH_GROUPS_CLAIM` environment variable matches the claim name configured in the Okta ID Token settings. Ensure the user has logged out and back in after group changes, because a login flow is required to update OIDC.
 *   **Configuration Errors:** Review the Open WebUI server logs for detailed error messages related to OIDC configuration.
 
 *   Refer to the official [Open WebUI SSO Documentation](/features/authentication-access/auth/sso).

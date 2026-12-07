@@ -129,5 +129,5 @@ This gives you a permanent URL you can set once in `WEBUI_URL` and forget.
 | :--- | :--- |
 | **Free-tier URLs rotate** | URL changes on every restart unless you use a custom domain |
 | **Interstitial warning** | Free-tier shows an ngrok splash page on first visit |
-| **Not for production** | ngrok adds latency and is a single point of failure; use a reverse proxy or Cloudflare Tunnel instead |
-| **Rate limits** | Free tier has connection rate limits; paid plans remove them |
+| **Not for production** | ngrok adds latency and is a single point of failure. Production setups use a reverse proxy or Cloudflare Tunnel |
+| **Rate limits** | Free tier has connection rate limits. Paid plans remove them |

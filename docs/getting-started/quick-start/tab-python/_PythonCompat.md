@@ -1,5 +1,5 @@
 :::info Python version compatibility
-Open WebUI supports **Python 3.11 and 3.12**. **Python 3.13 is not supported**: some dependencies have no 3.13-compatible release, so installs on 3.13 fail or break at runtime.
+Open WebUI supports **Python 3.11 and 3.12** only. Some dependencies have no 3.13-compatible release, so installs on 3.13 fail or break at runtime.
 
 - **For production**, run the **Docker image** or use the **latest Python 3.12**, on **Linux**. The Docker image runs Python 3.12 on Debian 13.
 - **On Windows**, a pip, uv or Conda install works for personal use. Use Linux for production.
@@ -12,11 +12,11 @@ python --version
 python -m pip --version
 ```
 
-Installing Python 3.12 separately does not change the interpreter in an existing environment. If the version is wrong, create a new environment with Python 3.12, activate it, and run `python -m pip install open-webui` to install using that interpreter.
+An existing environment keeps its own interpreter. If the version is wrong, create a new environment with Python 3.12, activate it and run `python -m pip install open-webui` to install using that interpreter.
 :::
 
 :::info System packages
-A Python install does not bring ffmpeg, which the standard Docker image includes. Install it with your operating system's package manager and make sure `ffmpeg` is on the `PATH` of the shell that runs `open-webui serve`. Speech-to-text uses it to convert, compress and split audio, and text-to-speech uses it to convert replies from an OpenAI-compatible engine that are not MP3. Without it the server log shows `Couldn't find ffmpeg or avconv` and those steps fail. See [Audio Troubleshooting](/troubleshooting/audio#ffmpeg-missing-on-a-pip-install).
+A pip install needs ffmpeg from your system. The standard Docker image already includes it. Install it with your operating system's package manager and make sure `ffmpeg` is on the `PATH` of the shell that runs `open-webui serve`. Speech-to-text uses it to convert, compress and split audio, and text-to-speech uses it to convert replies from an OpenAI-compatible engine that are not MP3. Without it the server log shows `Couldn't find ffmpeg or avconv` and those steps fail. See [Audio Troubleshooting](/troubleshooting/audio#ffmpeg-missing-on-a-pip-install).
 :::
 
 :::tip No NVIDIA GPU?

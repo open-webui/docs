@@ -19,9 +19,9 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 **Reusable slash commands that turn complex instructions into one-click forms.**
 
-Prompts let you save frequently used instructions as slash commands. Type `/summarize` in any chat and the full prompt fires instantly. Add custom input variables and users get a popup form with dropdowns, date pickers, and text fields before the prompt is sent. No one needs to remember the exact wording or structure.
+Prompts let you save frequently used instructions as slash commands. Type `/summarize` in any chat and the full prompt fires instantly. Add custom input variables and users get a popup form with dropdowns, date pickers and text fields before the prompt is sent. No one needs to remember the exact wording or structure.
 
-Every change is tracked with full version history. Roll back to a previous version, compare changes, and share prompts across your team with access controls.
+Every content change is tracked with full version history. Roll back to a previous version, compare changes and share prompts across your team with access controls.
 
 ---
 
@@ -31,11 +31,11 @@ Every change is tracked with full version history. Roll back to a previous versi
 
 ### Stop retyping the same instructions
 
-Save the prompt once, use it with `/command`. Bug report templates, meeting minutes, code reviews, content briefs: anything you type more than twice should be a prompt.
+Save the prompt once, use it with `/command`. Bug report templates, meeting minutes, code reviews, content briefs and anything else you type more than twice make good prompts.
 
 ### Turn prompts into interactive forms
 
-Add typed input variables (dropdowns, date pickers, number fields, checkboxes) and users get a clean form instead of editing raw text. Non-technical users can run complex prompts without understanding the syntax.
+Add typed input variables (dropdowns, date pickers, number fields, checkboxes) and users get a clean form to fill in. Non-technical users can run complex prompts without understanding the syntax.
 
 ### Version history with rollback
 
@@ -43,21 +43,7 @@ Every content change creates a new version. Browse the history, preview a versio
 
 ### Controlled sharing
 
-Share prompts with specific users or groups. Public prompts appear in everyone's `/` suggestions. Private prompts stay in your own workspace. On prompts you can edit, and with the **Prompts Sharing** permission, **Access** in the **⋯** menu of the **Workspace > Prompts** list opens the [sharing settings](/features/authentication-access/rbac/groups#resource-access-rbac) without opening the editor, and each change there is saved right away. Saving a prompt with write access keeps the sharing it already has, including a **Public** setting you do not have permission to set yourself.
-
----
-
-## Key Features
-
-| | |
-| :--- | :--- |
-| **Slash commands** | Type `/command` to insert the full prompt |
-| **Input variable forms** | Typed fields (text, dropdown, date, number, checkbox, and more) generate a popup form |
-| **Version history** | Full change tracking with commit messages, rollback, and production pinning |
-| **System variables** | `{{CURRENT_DATE}}`, `{{USER_NAME}}`, `{{CLIPBOARD}}` auto-replaced at runtime |
-| **Access control** | Share with specific users, groups, or make public |
-| **Enable/Disable toggle** | Deactivate prompts without deleting them |
-| **Tags** | Organize and filter your prompt library |
+Share prompts with specific users or groups. Public prompts appear in everyone's `/` suggestions. Private prompts stay in your own workspace. With the **Prompts Sharing** permission, **Access** in the **⋯** menu of the **Workspace > Prompts** list opens the [sharing settings](/features/authentication-access/rbac/groups#resource-access-rbac) without opening the editor. Changes there save right away.
 
 ---
 
@@ -76,7 +62,7 @@ Navigate to **Workspace > Prompts** and click **Create** in the Workspace header
 
 **Compare revision**, above the prompt content, opens the content next to an empty **Proposed revision** pane. Paste a revised version there, for example one a model wrote, and click **Compare** to mark the changes, then step through them with the arrows. **Apply to draft** puts the right-hand pane into the editor. Save the prompt afterwards.
 
-Use clear variable names (`{{your_name}}` not `{{var1}}`), add descriptive `placeholder` text, provide `default` values where sensible, and mark only truly essential fields as `:required`. Public prompts appear in every user's `/` suggestions, so be selective about what you make public. Use the enable/disable toggle to shelve prompts you're not actively using.
+Use clear variable names such as `{{your_name}}`, add descriptive `placeholder` text, provide `default` values where sensible and mark only truly essential fields as `:required`. Use the enable/disable toggle to shelve prompts you're not actively using.
 
 ---
 
@@ -97,13 +83,13 @@ Automatically replaced with their value at runtime:
 | `{{USER_NAME}}` | Your display name |
 | `{{USER_EMAIL}}` | Your email address |
 | `{{USER_ROLE}}` | Your role, such as `admin` or `user` |
-| `{{USER_BIO}}` | Bio from Settings > Account > User Profile (unreplaced if not set) |
-| `{{USER_GENDER}}` | Gender from Settings > Account > User Profile (unreplaced if not set) |
-| `{{USER_BIRTH_DATE}}` | Birth date from Settings > Account > User Profile (unreplaced if not set) |
+| `{{USER_BIO}}` | Bio from Settings > Profile (unreplaced if not set) |
+| `{{USER_GENDER}}` | Gender from Settings > Profile (unreplaced if not set) |
+| `{{USER_BIRTH_DATE}}` | Birth date from Settings > Profile (unreplaced if not set) |
 | `{{USER_AGE}}` | Age calculated from birth date (unreplaced if not set) |
 | `{{USER_LANGUAGE}}` | Your selected language |
-| `{{USER_LOCATION}}` | Your location. The browser asks for geolocation permission directly, which needs HTTPS or `localhost`. When the browser blocks the request, you deny it, or no position arrives within 10 seconds, Open WebUI shows `Location access not allowed` and inserts `LOCATION_UNKNOWN`. The Interface toggle only controls the location sent with chat requests |
-| `{{USER_GROUPS}}` | Comma-separated list of the groups the user belongs to, including groups inherited through parent groups (empty if none). Resolved from the database only when the placeholder is present, and only in model system prompts and task templates. In a prompt inserted with `/` it stays literal. |
+| `{{USER_LOCATION}}` | Your location. Needs HTTPS or `localhost`. When no location is available, Open WebUI shows `Location access not allowed` and inserts `LOCATION_UNKNOWN`. The **Allow User Location** toggle in **Settings > Preferences** only controls the location sent with chat requests |
+| `{{USER_GROUPS}}` | Comma-separated list of the groups the user belongs to, including groups inherited through parent groups (empty if none). Filled only in model system prompts and task templates. In a prompt inserted with `/` it stays literal. |
 
 ### Custom input variables
 
@@ -111,7 +97,7 @@ Add variables to your prompt content and users get a popup form when they use th
 
 :::info This syntax only works in prompt content
 
-The syntax on this page applies to the content of a saved prompt. Putting `{{name | text:required}}` into a model's system prompt does nothing: it declares no field, opens no form, and reaches the model as literal text.
+The syntax on this page applies to the content of a saved prompt. In a model's system prompt, `{{name | text:required}}` reaches the model as literal text.
 
 System prompts use [chat variables](/features/chat-conversations/chat-features/chat-params#chat-variables) instead, which are the same field types written with a `chat.variables.` prefix, so the example above becomes `{{chat.variables.name | text:required}}`.
 
@@ -157,7 +143,7 @@ All custom variables are **optional by default**. Add `:required` to make a fiel
 
 ## Message and Prompt Modifiers
 
-These modifiers are especially useful for task model prompts (title generation, tag generation, follow-up suggestions) where conversations contain long messages like pasted documents or code.
+These modifiers are especially useful for system model prompts (title generation, tag generation, follow-up suggestions) where conversations contain long messages like pasted documents or code.
 
 ### Prompt truncation
 
@@ -199,7 +185,7 @@ With 20 messages, `{{MESSAGES:MIDDLETRUNCATE:6}}` keeps messages 1-3 and 18-20, 
 | `\{\{MESSAGES:START:5\|start:200\}\}` | First 5 messages, each capped at 200 characters |
 | `\{\{MESSAGES:MIDDLETRUNCATE:10\|middletruncate:50\}\}` | First 5 + last 5 messages, each capped at 50 characters |
 
-:::warning Selectors count messages, not characters
+:::warning Selectors count messages
 `{{MESSAGES:MIDDLETRUNCATE:500}}` selects **500 messages**. To limit characters per message, use a pipe filter: `\{\{MESSAGES\|middletruncate:500\}\}`. Without pipe filters, a single pasted document can consume the entire context window.
 :::
 
@@ -210,20 +196,14 @@ With 20 messages, `{{MESSAGES:MIDDLETRUNCATE:6}}` keeps messages 1-3 and 18-20, 
 Every save that changes the prompt's content creates a new version. When editing a prompt, the history menu above the prompt content starts on **Live**, the active production version. Open it to list the versions newest first, each with its commit message and author (hover for the date), and **Load more** for older ones.
 
 - **Preview** any version by clicking it. Its content opens read-only.
-- **Compare to current** shows what differs between that version and the live one: the name and tags side by side, then the prompt content as a diff. The layout menu switches between **Split** and **Unified**, and the browser remembers the choice. A change that touches only line endings is reported as **Only line endings changed**. Content longer than 5000 lines in either version cannot be compared (`Diff is limited to 5000 lines per version`).
+- **Compare to current** shows what differs between that version and the live one. It shows the name and tags side by side, then the prompt content as a diff. The layout menu switches between **Split** and **Unified**, and the browser remembers the choice. A change that touches only line endings is reported as **Only line endings changed**. Content longer than 5000 lines in either version cannot be compared (`Diff is limited to 5000 lines per version`).
 - **Edit as new version** makes the previewed content editable. Saving creates a new version from it. The **Set as Production** checkbox beside **Save** starts unticked here, so the live prompt stays as it is until you tick it.
 - **Set as Production** restores that version as the active one.
-- **Delete** in a version's **⋯** menu removes it after you confirm in the **Delete Version** dialog. The live version cannot be deleted. Versions saved on top of a deleted one are relinked to its parent, so the history stays connected.
+- **Delete** in a version's **⋯** menu removes it after you confirm in the **Delete Version** dialog. The live version cannot be deleted.
 
 ![Compare to current in the prompt editor, with an older version on the left and the production version on the right in the Split layout](/images/workspace/prompt-version-compare.webp)
 
-Switching to another version or leaving the editor while you have unsaved changes asks whether to discard them first. Anyone who can view a prompt can open and compare its versions; editing, setting a version live and deleting need write access.
-
-Over the API, `GET /api/v1/prompts/id/{prompt_id}/history/diff?from_id=...&to_id=...` returns both snapshots, the content diff as a list of lines, `name_changed` and `line_endings_only`, which is `true` when the contents differ only in their line endings.
-
-:::note Migration
-Prompts created before the versioning update were automatically migrated with their content preserved as the initial "Live" version. The URL structure changed from command-based to ID-based, so existing bookmarks may need updating. As of v0.5.0, all variables are optional by default.
-:::
+Switching to another version or leaving the editor while you have unsaved changes asks whether to discard them first. Anyone who can view a prompt can open and compare its versions. Editing, setting a version live and deleting need write access.
 
 ---
 
@@ -231,9 +211,9 @@ Prompts created before the versioning update were automatically migrated with th
 
 **Export JSON** in the Workspace header of **Workspace > Prompts** saves every prompt you can read to one JSON file. **Export** in a prompt's **⋯** menu saves only that prompt. Both need the [**Export Prompts**](/features/authentication-access/rbac/permissions) permission, and **Import JSON** needs **Import Prompts**. Admins always see all three.
 
-The export file holds each prompt's command, name, content, tags, `is_active`, `data`, `meta`, owner, timestamps and access grants. It holds no version history.
+The export file holds each prompt's command, name, content and tags, along with its other settings and access grants.
 
-**Import JSON** reads only the `command`, `name` and `content` of each prompt in the file and ignores everything else. An imported prompt has no tags, is enabled and is private to you. Add the tags and sharing again after the import.
+**Import JSON** reads only the `command`, `name`, `content` and `tags` of each prompt in the file and ignores everything else. An imported prompt is enabled and is private to you. Add the sharing again after the import.
 
 A prompt whose command already exists on the instance, for any user, is skipped with `Uh-oh! This command is already registered. Please choose another command string.`, and the rest of the file is still imported.
 
@@ -243,7 +223,7 @@ A prompt whose command already exists on the instance, for any user, is skipped 
 
 ### Bug report generator (`/bug_report`)
 
-A structured form with required summary, priority dropdown, and reproduction steps, plus optional context fields:
+A structured form with required summary, priority dropdown and reproduction steps, plus optional context fields:
 
 ```txt
 Generate a bug report with the following details:
@@ -287,7 +267,7 @@ Date and time pickers, required attendees and agenda, optional decisions and act
 Please format this into a clean and professional meeting summary.
 ```
 
-### Title generation (task model template)
+### Title generation (system model template)
 
 Uses message selectors + pipe filters to keep context small:
 
@@ -308,10 +288,6 @@ Sends only the last 2 messages, each capped at 500 characters.
 
 ### Slash command namespace
 
-Public prompts appear in every user's `/` suggestions. Too many public prompts clutter the menu. Use the enable/disable toggle to keep inactive prompts out of suggestions.
+Too many public prompts clutter the menu. Use the enable/disable toggle to keep inactive prompts out of suggestions.
 
-The names of the [built-in slash commands](/features/chat-conversations/chat-features/) are effectively reserved: `compact`, `status`, `fork` and `model`. A prompt with one of those commands still shows in the menu and still works when picked from it, but a user who types it out and sends it gets the built-in command instead of the prompt. Pick a different command name.
-
-### Optional by default
-
-All custom input variables are optional unless marked `:required`. If your prompt depends on a field, add `:required` explicitly.
+The names of the [built-in slash commands](/features/chat-conversations/chat-features/) are effectively reserved. A prompt with one of those names still shows in the menu and still works when picked from it, but a user who types the name out and sends it runs the built-in command. Pick a different command name.

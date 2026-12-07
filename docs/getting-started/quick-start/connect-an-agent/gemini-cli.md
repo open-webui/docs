@@ -20,6 +20,6 @@ Choose an authentication method available to your account, such as a Gemini API 
 
 ## Select Gemini CLI in Open WebUI
 
-In a new saved chat, select your **Terminal**, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `gemini/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
+In a new saved chat, select your machine, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `gemini/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
 
 Open Terminal runs `gemini --acp`. If you have both Gemini CLI and Google Antigravity installed, each has its own picker prefix. Select `gemini/` for this CLI or follow the [Antigravity guide](./antigravity.md) to use `agy`.

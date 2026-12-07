@@ -17,7 +17,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
   style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
 />
 
-Open WebUI provides a comprehensive set of chat features designed to enhance your interactions with AI models. This page provides an overview of the key chat capabilities, with links to dedicated pages for more detailed information.
+This page gives an overview of the key chat capabilities. Most features below link to a page with the details.
 
 ## Core Chat Features
 
@@ -29,19 +29,21 @@ Open WebUI provides a comprehensive set of chat features designed to enhance you
 
 ![A response with a syntax-highlighted code block](/images/features/chat/chat-code-answer.png)
 
-- **[Folders & Projects](./conversation-organization.md)**: Transform folders into powerful project workspaces with [a default model](./conversation-organization.md#default-model), custom system prompts and attached knowledge bases. Each folder has a [page](./conversation-organization.md#the-folder-page) that shows its chats as a list or a board with statuses, tags and filters.
+- **[Folders & Projects](./conversation-organization.md)**: Transform folders into powerful project workspaces with [a default model](./conversation-organization.md#default-model), custom system prompts and attached knowledge bases. Each folder has a [page](./conversation-organization.md#the-folder-page) with an overview, its chats as a list or a board with statuses, tags and filters. It can also hold optional [Tasks](./conversation-organization.md#tasks).
+
+- **Activity**: The home screen lists what happened since you last looked, so you can pick up where you left off.
 
 - **[URL Parameters](./url-params.md)**: Configure chat sessions through URL parameters, enabling quick setup of models, tools, and other features.
 
 - **[Chat Parameters](./chat-params.md)**: Control system prompts and advanced parameters at different levels (per-chat, per-account or per-model), fill placeholders in a shared system prompt with chat or user variables and pick [model controls](/features/workspace/models#using-model-controls-in-chat).
 
-- **[Autocomplete](./autocomplete.md)**: AI-powered text prediction that helps you write prompts faster using a task model.
+- **[Autocomplete](./autocomplete.md)**: AI-powered text prediction that helps you write prompts faster using a system model.
 
 - **[Chat Sharing](./chatshare.md)**: Share conversations locally or via the Open WebUI Community platform with controllable privacy settings. With [Allow replies](./chatshare.md#allowing-replies), the people you share a chat with can write into the same chat.
 
-- **Response Auto-Scroll**: The view follows a response down the page as it is generated. Turn it off with **Response Auto-Scroll** in **Settings > Interface** to keep the scroll position where you put it, which is useful when you want to read earlier parts of a long answer while the rest is still streaming.
+- **Response Auto-Scroll**: The view follows a response down the page as it is generated. Turn it off with **Response Auto-Scroll** in **Settings > Preferences** to keep the scroll position where you put it, which is useful when you want to read earlier parts of a long answer while the rest is still streaming.
 
-- **Default Upload Mode**: How a file you attach in a chat is handled before you touch anything. **Settings > Interface > File > Default Upload Mode** switches between **Relevant passages**, the default, where the file is chunked and searched by relevance, and **Full text**, where its whole content goes into the conversation. It sets the starting point for each new attachment, and you can change an individual file's **Full text** switch by clicking it after it is attached. See [Retrieval Modes](/features/workspace/knowledge#retrieval-modes) for what the two modes mean.
+- **Default Upload Mode**: How a file you attach in a chat is handled before you touch anything. **Settings > Preferences > File > Default Upload Mode** switches between **Relevant passages**, the default, where the file is chunked and searched by relevance, and **Full text**, where its whole content goes into the conversation. It sets the starting point for each new attachment, and you can change an individual file's **Full text** switch by clicking it after it is attached. See [Retrieval Modes](/features/workspace/knowledge#retrieval-modes) for what the two modes mean.
 
 - **Reference Chats**: Attach another conversation to the current one, so the model can work from what was said there. Pick it from **+ > Attachments > Reference Chats**, which lists your own chats, or drag a chat out of the sidebar and drop it on the message input, which also works for a chat that is not yours. The conversation goes in whole, as plain text, with no chunking and no vector search. Any chat you are allowed to read can be attached, including one [shared with you](./chatshare.md#using-a-shared-chat-as-context) and one sitting in a [folder shared with you](./conversation-organization.md#sharing-folders).
 
@@ -49,15 +51,16 @@ Open WebUI provides a comprehensive set of chat features designed to enhance you
 
 - **Regenerate a Response**: In a single-model chat, **Regenerate** creates another reply to the same prompt. Use the arrows under the reply to switch between versions. When you send your next message, the chat continues from the branch you are viewing. Only messages along that branch are included from the conversation history.
 
-- **Chat Overview**: A map of the whole conversation, opened as a tab beside the chat. Open it with **Overview** in the **+** menu of the [tab bar](#tabs-side-panel), listed as soon as the chat has a message in it. In a split view, each pane's **+** menu opens the overview of the chat shown in that pane. Each message is a card showing who wrote it, you or the model, and the start of its text. Rest the pointer on a card to read the whole message. Regenerated responses and edited prompts that you send again branch off as cards of their own, and the lines along the branch you are viewing are animated. Click a card to switch the chat to that branch. The chat scrolls to the message unless **Scroll On Branch Change** is off in **Settings > Interface**. The controls in the corner zoom in and out, fit the map to the window, switch between a vertical and a horizontal layout, and pin the view so it stops moving to the current message. A message where older messages were summarized by context compaction carries a **Context compacted** tag on the map.
+- **Chat Overview**: A map of the whole conversation, opened as a tab beside the chat from **Overview** in the **+** menu. Each message is a card, and clicking a card switches the chat to that branch. Regenerated responses and edited prompts appear as branches of their own.
 
 - **Favorite Responses**: Mark a response so you can find it again on the Chat Overview map. Rest the pointer on a model's card and click the heart. A favorite keeps a filled red heart on its card. Click the heart again to remove the mark. Clicking the heart also switches the chat to that branch, like clicking the card, and the mark is saved with the chat, except in a temporary chat. An Action plugin can set the same mark with the [`chat:message:favorite`](/features/extensibility/plugin/development/events#chatmessagefavorite) event.
 
-- **Message Times**: The time on a reply is when it finished, so a long answer carries a later time than the prompt above it. Rest the pointer on a time to see the full date.
 
 - **[History & Search](./history-search.mdx)**: Navigate and search your previous conversations, or allow models to search them autonomously via native tools.
 
-- **Sidebar Hover Previews**: Resting the pointer on a chat in the sidebar opens a small preview of its most recent messages, scrolled to the end, so you can identify a conversation without opening it. Its header shows the number of turns. Only one preview is shown at a time, and moving to another row replaces it. Turn it off with **Chat Hover Previews** in **Settings > Interface > Chat** if you want a quieter sidebar, are sharing your screen or are on a connection slow enough that the previews lag. Previews need a pointer, so they do not appear on a touchscreen.
+- **Sidebar Hover Previews**: Resting the pointer on a chat in the sidebar opens a small preview of its most recent messages, scrolled to the end, so you can identify a conversation without opening it. Its header shows the number of turns. Only one preview is shown at a time, and moving to another row replaces it. Turn it off with **Chat Hover Previews** in **Settings > Preferences > Chat** if you want a quieter sidebar, are sharing your screen or are on a connection slow enough that the previews lag. Previews need a pointer, so they do not appear on a touchscreen.
+
+- **Reorder the Sidebar**: Drag a section of the sidebar, such as **Folders** or **Chats**, by its header to move it. The order is saved to your account.
 
 - **Swipe the Sidebar**: On a phone or tablet, drag right with one finger to pull the sidebar in and left to push it away. Every chat row carries an always-visible three-dot menu (⋯) so its actions are reachable without a hover. On a phone, swipe left across the conversation to open the side panel, and right to close it.
 
@@ -71,9 +74,9 @@ Open WebUI provides a comprehensive set of chat features designed to enhance you
 
 - **[Follow-Up Prompts](./follow-up-prompts.md)**: Suggested follow-up messages, requests or questions, after each model response.
 
-- **[Automations](./automations.mdx)**: Schedule prompts to run automatically (hourly/daily/weekly/monthly/custom RRULE) and manage recurring runs, optionally into a [folder](./automations.mdx#folders).
+- **[Automations](./automations.mdx)**: Run prompts or code automatically on schedules or webhooks, optionally into a [folder](./automations.mdx#folders).
 
-- **[Task Management](./task-management.mdx)**: Let agentic models keep a structured task/todo list in chat for multi-step workflows and transparent progress tracking.
+- **[To-dos](./task-management.mdx)**: Let agentic models keep a structured to-do list in a chat for multi-step workflows and transparent progress tracking. For shared project work, use [folder Tasks](./conversation-organization.md#tasks).
 
 - **[Sub-agents](./subagents.mdx)**: Let a model delegate focused work to parallel sub-agents that run with the same tools, and report back.
 
@@ -84,9 +87,9 @@ Open WebUI provides a comprehensive set of chat features designed to enhance you
 - **[Notifications](./notifications.mdx)**: Per-user webhook targets that notify you when a chat finishes or fails, a channel message arrives, or a calendar alert triggers, plus a `notify` tool the model can call.
 
 - **[Keyboard Shortcuts](./keyboard-shortcuts.mdx)**: Rebindable shortcuts for the common actions, managed in **Settings > Keyboard**.
-- **Expand the Message Box**: As soon as your prompt runs onto a second line, a button appears in the top right of the message box. It opens **Input**, a full-height editor that shows the whole prompt at once, with the same rich text and formatting toolbar behaviour you have set for the message box. What you write there goes into the message box as you type, so close the editor with the **✕** in its header, `Esc` or a click outside and the text is sitting in the message box ready to send. A single long line that only wraps does not bring the button out.
+- **Expand the Message Box**: When your prompt runs onto a second line, a button in the top right of the message box opens **Input**, a full-height editor for the whole prompt. Closing the editor keeps your text in the message box.
 
-- **The + Menu**: The **+** button in the message input holds attachments and the per-chat switches: **Tools**, **Skills**, toggleable filters, **Web Search**, **Image** and **Code Interpreter**. **Capture** opens a submenu with **Record**, which records your microphone, **Capture Audio**, which records the audio of a tab, window or screen you share, and **Screenshot** (**Camera** on mobile), which attaches an image for a vision model. A recording is attached to your message as an audio file. The **Tools** list is grouped into **Workspace**, **Tool Servers** and **Your devices**. The **Skills** list is grouped into **Workspace** and the selected terminal, named after it. A group shows when it has entries. When the input bar is too narrow, the terminal controls move into it as well. Turn on **Show Input Selections** in **Settings > Interface**, in the **Input** section, to show what you selected there as chips beside the **+** button. It is off by default, and hiding the chips keeps your selections.
+- **The + Menu**: The **+** button in the message input holds attachments and per-chat switches, such as **Web Search** and **Code Interpreter**. A recording is attached to your message as an audio file.
 
 - **Compare Text**: **Compare text** in the chat input's **+** menu, or the `/compare` command, opens your current prompt next to an empty **Proposed revision** pane. Paste a revised version there, for example one a model wrote, and click **Compare** to see the two side by side with the changes marked. **Use in prompt** puts the right-hand pane into the message box. The same view opens from **Compare revision** in the [skill](/features/workspace/skills#supporting-files) and [prompt](/features/workspace/prompts#creating-a-prompt) editors and on the [model editor's](/features/workspace/models#editor-layout) system prompt, where **Apply to draft** puts the right-hand pane into the editor and you still save it yourself.
 
@@ -104,11 +107,11 @@ Open WebUI provides a comprehensive set of chat features designed to enhance you
   | `$` | Mention and activate skills |
   | `:` | Emoji |
 
-- **Built-in Slash Commands**: these act on the chat or the interface rather than being sent to the model:
+- **Built-in Slash Commands**: these act on the chat or the interface:
 
   | Command | What it does |
   |---|---|
-  | `/compact` | Compacts the conversation now, without waiting for it to cross the threshold. Only offered when [Context Compaction](/troubleshooting/context-window#the-built-in-option-context-compaction) is enabled, and not while a response is generating. A **Context compacted** line marks where older messages were summarized; click it to read the summary. A skipped run says why: the chat is too short, empty or compaction is disabled. |
+  | `/compact` | Compacts the conversation now. Offered when [Context Compaction](/troubleshooting/context-window#the-built-in-option-context-compaction) is enabled. |
   | `/status` | Opens a status panel for the chat showing **Context**, **Queued messages**, **Tasks** currently running, and the **Chat ID**. The **Status** button in the chat's top bar shows the same, plus the chat's [sub-agents and timers](/features/chat-conversations/chat-features/subagents#following-sub-agents). |
   | `/fork` | Copies the conversation up to the current message into a new chat, so you can branch off without disturbing the original. |
   | `/side` | Opens a [side chat](#tabs-side-panel) on the current conversation. `/btw` does the same. Text after the command becomes its first message. |
@@ -121,11 +124,11 @@ Open WebUI provides a comprehensive set of chat features designed to enhance you
 
   `/compact`, `/status`, `/fork` and `/side` only show up once the chat has messages, and all but `/side` are typed on their own with nothing after them. `/model`, `/settings` and `/compare` are offered in an empty chat too, unless an admin has hidden them, and `/model` is the only one of these that takes anything after it.
 
-  `/temporary` is the mirror image: it appears **only before a chat exists**, since the setting cannot change once messages are saved. It is also left out when the **Temporary Chat** permission is withheld, and when an administrator has enforced temporary chat, because in that case there is nothing left to toggle. Turning it on switches you to a new temporary chat and marks the URL with `?temporary-chat=true`.
+  `/temporary` is the mirror image. It appears **only before a chat exists**, since the setting cannot change once messages are saved. It is also left out when the **Temporary Chat** permission is withheld, and when an administrator has enforced temporary chat, because in that case there is nothing left to toggle. Turning it on switches you to a new temporary chat and marks the URL with `?temporary-chat=true`.
 
   `/fork` requires the **Chat Import** permission (`chat.import`, allowed by default; admins always pass). Without it the command is left out of the `/` menu, alongside the **Fork chat** action on a message. Typing `/fork` out by hand and sending it still runs the built-in command, which reports **Access prohibited**. Temporary chats cannot be forked.
 
-  Choosing **Model** from the `/` menu opens the model picker rather than running the command, with the search box focused (on desktop), so you can change model from the keyboard alone. Typing an id matches a model's **id** exactly, never its display name, and an id you do not have reports `Model not found: <id>` and changes nothing. A successful switch replaces the current selection outright, so a multi-model chat drops back to the single model you named.
+  Choosing **Model** from the `/` menu opens the model picker with the search box focused on desktop. Typing a model's **id** switches the chat to that model, and a model you do not have reports `Model not found: <id>`.
 
 - **Link Rendering**: Links in responses, citations and web search results become clickable only for `http`, `https`, `mailto`, `tel` and relative URLs. Any other scheme, `ftp:`, `sms:` and application deep links such as `obsidian://` or `vscode://`, renders as plain text with its label intact, so a model cannot hand you a one-click jump into a local application.
 
@@ -138,19 +141,19 @@ Open WebUI provides a comprehensive set of chat features designed to enhance you
   | `\[` or `\begin{equation}` on its own line, the formula, then `\]` or `\end{equation}` on its own line | Display math |
   | `\[...\]` or `\begin{equation}...\end{equation}` on one line | Inline math |
 
-  The closing delimiter must be followed by a space, a line break, punctuation, a Chinese, Japanese or Korean character, or the end of the message. So `$x$th` and `costs$5$` show as raw text. Prices such as `$5 and $10` stay as text for the same reason: the second `$` is followed by `1`. Two dollar signs that do meet the rule, as in `between $5 and $ 10`, turn the text between them into math. Write `\$` for a dollar sign that must never start math.
+  The closing delimiter must be followed by a space, a line break, punctuation, a Chinese, Japanese or Korean character, or the end of the message. So `$x$th` and `costs$5$` show as raw text. Prices such as `$5 and $10` stay as text for the same reason: the second `$` is followed by `1`. Write `\$` for a dollar sign that must never start math.
 
-  Math inside inline code or a code block is never rendered. Write chemical formulas and units inside dollar signs, as `$\ce{H2O}$` and `$\pu{123 kJ}$`. A bare `\ce{H2O}` or `\pu{123 kJ}` drops the command and renders the letters as plain math. Click rendered math to copy its LaTeX source. There is no separate switch for math: it renders only while **Render Markdown in Assistant Messages**, or **Render Markdown in User Messages** for your own messages, is on in **Settings > Interface**. Turning it off shows the raw text.
+  Math inside inline code or a code block is never rendered. Write chemical formulas and units inside dollar signs, as `$\ce{H2O}$` and `$\pu{123 kJ}$`. A bare `\ce{H2O}` or `\pu{123 kJ}` drops the command and renders the letters as plain math. Click rendered math to copy its LaTeX source. Math renders only while **Render Markdown in Assistant Messages**, or **Render Markdown in User Messages** for your own messages, is on in **Settings > Preferences**. Turning it off shows the raw text.
 
   To get math that renders, you can add a line like this to the model's system prompt: `Write inline math as $...$ with a space or punctuation after the closing $, and display math with $$ on its own line before and after the formula. Never put math in code blocks.`
 
-- **Writing & Content Blocks**: Responses from models that include colon-fence blocks (e.g., `:::writing`, `:::code_execution`, `:::search_results`) are automatically rendered as formatted content in a styled container with a copy button. This is commonly used by newer OpenAI models to distinguish different types of output (prose, code results, search results) from the main response text.
+- **Writing & Content Blocks**: Responses from models that include colon-fence blocks (e.g., `:::writing`, `:::code_execution`, `:::search_results`) are automatically rendered as formatted content in a styled container with a copy button.
 
-  Each block is headed by its type (**Writing**, **Code Execution**), unless the model put attributes in braces on the opening line, as in `:::writing{variant="email" subject="Short question" recipient="mail@example.com"}`. Then `subject` becomes the heading and `recipient` follows it, so a chat holding several drafted emails shows their subjects instead of one identical **Writing** heading after another. A heading too wide for the row is cut short and shown in full when you rest the pointer on it. The recipient is plain text: it is not a link, and there is no send action. Attributes are read only from between the braces, so a `key="value"` written in ordinary prose on that opening line is ignored, as is a brace that is never closed, and a block with no attributes looks exactly as it did before.
+  Each block is headed by its type (**Writing**, **Code Execution**), unless the model put attributes in braces on the opening line, as in `:::writing{variant="email" subject="Short question" recipient="mail@example.com"}`. Then `subject` becomes the heading and `recipient` follows it, so a chat holding several drafted emails shows each subject as its heading. A heading too wide for the row is cut short and shown in full when you rest the pointer on it. The recipient is shown as plain text.
 
-- **Structured Response Editing**: Clicking the edit icon on an assistant response that contains tool calls, reasoning blocks, or code-interpreter output opens a structured editor instead of a plain textarea. Each output item (text, thought, tool call, code block, web/file/computer search) becomes its own collapsible field, and a **JSON** toggle exposes the underlying [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) payload for direct editing. Reasoning/thinking blocks are editable here too. The previous textarea editor reduced them to a non-editable `<details>` placeholder. Plain text-only responses keep the original textarea behavior. Editing rewrites the message's `output` array; Open WebUI re-derives the displayed `content` (including `<details>` blocks for thoughts and tool calls) on save, so the rendered message stays consistent.
+- **Structured Response Editing**: Clicking the edit icon on an assistant response that contains tool calls, reasoning blocks, or code-interpreter output opens a structured editor. Each output item (text, thought, tool call, code block, web/file/computer search) becomes its own collapsible field, and a **JSON** toggle exposes the underlying [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) payload for direct editing. Reasoning and thinking blocks are editable here too. Plain text-only responses open the normal textarea.
 
-- **Editing Code Blocks**: In your own chats, a code block in a response can be edited in place. Click **Save** on the block, or press `Ctrl+S` or `Cmd+S` while editing it, to write the new code into that response and save the chat. **Save** does not create or download a file; use **Copy** to take the code elsewhere. A temporary chat is never stored, so the edit is not kept. In a chat someone else owns, including one opened from a share link, code blocks cannot be edited.
+- **Editing Code Blocks**: In your own chats, a code block in a response can be edited in place. Click **Save** on the block, or press `Ctrl+S` or `Cmd+S` while editing it, to write the new code into that response and save the chat. Use **Copy** to take the code elsewhere. Edits in a temporary chat last only until the chat closes. In a chat someone else owns, including one opened from a share link, the block is read-only.
 
 ## Tabs Side Panel
 
@@ -172,6 +175,6 @@ With a machine selected, the **+** menu adds **Files** for another [file browser
 
 On a large screen the **Split screen** button splits the workspace into panes, or merges them again. You can also drag a tab, a chat from the sidebar or from a folder page, or a note from the Notes page to the edge of a pane to split the view side by side or stacked.
 
-Each saved chat remembers its tabs, the split layout and the selected machine, and restores them when you reopen the chat on any device. The layout is saved per person, so in a shared chat everyone keeps their own. Terminal and Browser tabs reconnect to their session, or show **Session no longer available** with **Start new terminal** or **Reopen browser** once it has ended. New files you never saved, side chats without a message and the **Artifacts**, **Preview** and **Voice** tabs are not restored. If a file has unsaved edits when you sign out, you are asked **Discard unsaved file edits and sign out?** first.
+Each saved chat remembers its tabs and split layout, and restores them when you reopen the chat on any device. Terminal and Browser tabs reconnect to their session, or show **Session no longer available** once it has ended.
 
 Tabs have [keyboard shortcuts](./keyboard-shortcuts.mdx#tab-shortcuts) for opening, closing and switching them.

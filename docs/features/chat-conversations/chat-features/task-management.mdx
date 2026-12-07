@@ -1,64 +1,49 @@
 ---
 sidebar_position: 12
-title: "Task Management"
+title: "To-dos"
 ---
 
-# Task Management
+# To-dos
 
-Task Management gives agentic models a structured way to plan and track multi-step work in a chat. Instead of keeping an implicit plan in free text, the model can maintain a live task list with explicit statuses.
+To-dos give agentic models a structured way to plan and track multi-step work in a chat. The model keeps a live checklist with explicit statuses, so the plan stays visible while it works.
+
+To-dos belong to one chat. Work that outlives a chat, with an assignee and a due date, lives in [folder Tasks](./conversation-organization.md#tasks).
 
 ## Why This Matters for Agentic AI
 
-For simple Q&A, a single response is enough. For true agentic workflows (research, debugging, migrations, investigations), models need a reliable execution loop:
-
-1. break down work,
-2. execute steps,
-3. update progress,
-4. adapt the plan.
-
-Task lists make that loop visible to the user and reduce failures caused by skipped or forgotten steps.
+For simple Q&A, a single response is enough. For agentic workflows such as research, debugging, migrations or investigations, models need a reliable execution loop. They break down the work, execute the steps, update progress and adapt the plan. A visible checklist lets you follow that loop and reduces failures caused by skipped or forgotten steps.
 
 ## How It Works
 
-The model uses two built-in tools to manage the list:
+The model uses two built-in tools to manage the list.
 
-- `create_tasks`: called once at the start of multi-step work to lay out the full checklist.
-- `update_task`: called after finishing each step, to mark a single task by id as `pending`, `in_progress`, `completed`, or `cancelled`.
+- `create_todos`: called once at the start of multi-step work to lay out the full checklist (`todos`).
+- `update_todo`: called after finishing each step, to mark a single to-do by id as `pending`, `in_progress`, `completed` or `cancelled`.
 
-Because the list is stored on the chat itself, both tools need a saved chat. In a [temporary chat](/features/chat-conversations/chat-features/url-params#8-temporary-chat-sessions) or a [channel](/features/channels) there is no chat record to write to, so the tools are not offered to the model at all and it plans in plain text instead.
+The list is stored on the chat itself, so both tools need a saved chat. In a [temporary chat](/features/chat-conversations/chat-features/url-params#8-temporary-chat-sessions) or a [channel](/features/channels) there is no chat record to write to, so the model plans in plain text.
 
-When these tools are used:
-
-- Tasks are stored at the chat level
-- The UI shows progress in-chat (e.g., completed vs total)
-- Status changes are reflected in real time
-
-Supported statuses:
-
-- `pending`
-- `in_progress`
-- `completed`
-- `cancelled`
+The chat shows how many to-dos are completed out of the total, and status changes appear in real time.
 
 ## Enabling It
 
-Task Management is controlled per model in Builtin Tools:
+To-dos are controlled per model in Builtin Tools.
 
-1. Go to **Settings > Models > Edit** (admin section) (or **Workspace > Models** for your own model)
-2. Ensure **Features > Builtin Tools** is enabled
-3. Under builtin categories, keep **Task Management** enabled
+1. Go to **Settings > Models > Edit** (or **Workspace > Models** for your own model).
+2. Ensure **Features > Builtin Tools** is enabled.
+3. Under builtin categories, keep **To-dos** enabled.
 
 See [Built-in System Tools](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) for tool details.
 
 ## Best Practices
 
-- Use task lists for requests that need multiple concrete steps
-- Keep only one task in `in_progress` at a time
-- Mark tasks `completed` immediately after finishing
-- Cancel stale tasks explicitly instead of leaving them pending
+- Use to-dos for requests that need multiple concrete steps.
+- Keep only one to-do `in_progress` at a time.
+- Mark a to-do `completed` right after finishing it.
+- Cancel stale to-dos explicitly so none stay pending.
 
 ## Related Features
 
+- [Folder Tasks](./conversation-organization.md#tasks)
 - [Reasoning & Thinking Models](./reasoning-models.mdx)
 - [Automations](./automations.mdx)
 - [Tool Development / Built-in Tools](/features/extensibility/plugin/tools)

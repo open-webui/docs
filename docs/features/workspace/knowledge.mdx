@@ -19,11 +19,11 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
   style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
 />
 
-Use Knowledge Bases to ask questions across PDFs, documents, and other files in Open WebUI. Upload your files, attach the knowledge base to a model or conversation, and ask a question. Where document content is processed depends on your extraction, embedding, and model providers; see [Chat Data Privacy & Encryption](/security/chat-data-privacy-and-encryption).
+Use Knowledge Bases to ask questions across PDFs, documents and other files in Open WebUI. Upload your files, attach the knowledge base to a model or conversation, and ask a question. Where document content is processed depends on your extraction, embedding and model providers. See [Chat Data Privacy & Encryption](/security/chat-data-privacy-and-encryption).
 
 ## Ask your first document question
 
-Start with a running Open WebUI instance, a connected model, and permission to create knowledge bases and upload files. For focused retrieval, use a model that supports [Native function calling](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native), with **Builtin Tools** and the **Knowledge Base** tool category enabled. Native is the default mode; the model must use its tools to retrieve attached knowledge.
+Start with a running Open WebUI instance, a connected model, and permission to create knowledge bases and upload files. For focused retrieval, use a model that supports [Native function calling](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native), with **Builtin Tools** and the **Knowledge Base** tool category enabled. Native is the default mode. The model must use its tools to retrieve attached knowledge.
 
 1. Click **Workspace > Knowledge**, then **Create**. Give the knowledge base a name and description.
 2. Upload a small text-based PDF or text file. Wait for processing to finish before asking about it.
@@ -61,7 +61,7 @@ Knowledge bases, notes and single files can be attached to a chat, to a [folder]
 
 ### Your documents become searchable by AI
 
-Upload a folder of contracts, technical specs, or research papers. The AI searches them by meaning, not just keywords, and cites where it found the answer.
+Upload a folder of contracts, technical specs or research papers. The AI searches them by meaning and cites where it found the answer.
 
 ### Two retrieval modes for different needs
 
@@ -69,7 +69,7 @@ Retrieve relevant passages (RAG) to let the AI search large document sets effici
 
 ### Autonomous exploration with native function calling
 
-With [native function calling](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native) enabled, models don't just search. They browse your knowledge bases, read files page by page, and synthesize across multiple documents without manual prompting.
+With [native function calling](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native) enabled, models browse your knowledge bases, read files page by page, and synthesize across multiple documents without manual prompting.
 
 ### Scoped access keeps things organized
 
@@ -109,8 +109,6 @@ When attaching files or knowledge bases to a model, click on the attached item a
 
 ![The knowledge base list](/images/workspace/knowledge-list.png)
 
-In the preview that opens, the knowledge base's name opens it in the workspace, and a file or link name opens the file or page. Both open in a new tab.
-
 In a chat, click an attached knowledge base to browse it in a tab beside the conversation. **Search Files** filters its files, and clicking a file opens it in its own tab. While the knowledge base is still attached to the message you are writing, its **Full text** switch is at the top of that tab.
 
 ### Focused Retrieval (default)
@@ -133,7 +131,7 @@ Files and text attachments up to the **Full Text Threshold (Characters)** or **F
 
 With [native function calling](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native) enabled, models interact with your knowledge bases (KB for short) using built-in tools from the **Knowledge Base** tool category. Which tools appear depends on whether knowledge is attached, as described in [scoped access](#scoped-access-keeps-things-organized).
 
-![Files inside a knowledge base, with search and sort](/images/workspace/knowledge-detail.png)
+![Files inside a knowledge base, with a search box and a filter and sort button](/images/workspace/knowledge-detail.png)
 
 | Tool | Knowledge attached | Nothing attached | Description |
 |------|:-----------:|:--------------:|-------------|
@@ -149,9 +147,9 @@ With [native function calling](/features/extensibility/plugin/tools#tool-calling
 | `display_file` | When a KB or file is attached | Yes | Show a file to the user inline in the chat, optionally at a page or slide |
 | `view_note` | When a note is attached | No | Read a note |
 
-The model is told what is attached: a hidden `list_attached_knowledge` tool result after your message carries an `<attached_knowledge>` list of the model's and folder's items with their IDs, and each message lists the items attached to it. The model uses the IDs to page one knowledge base's file listing or to limit a filename search to a single knowledge base. Content search with `query_knowledge_files` covers all attached knowledge in one ranked pass and returns the highest scoring chunks across it, so chunks from different knowledge bases compete for the same result slots.
+The model is told what is attached. A hidden `list_attached_knowledge` tool result after your message carries an `<attached_knowledge>` list of the model's and folder's items with their IDs, and each message lists the items attached to it. The model uses the IDs to page one knowledge base's file listing or to limit a filename search to a single knowledge base. Content search with `query_knowledge_files` covers all attached knowledge in one ranked pass and returns the highest scoring chunks across it, so chunks from different knowledge bases compete for the same result slots.
 
-`list_knowledge` and `list_knowledge_bases` are mutually exclusive: with knowledge attached the model lists what is attached, and with nothing attached it discovers every knowledge base the user can read.
+`list_knowledge` and `list_knowledge_bases` are mutually exclusive. With knowledge attached the model lists what is attached. With nothing attached it discovers every knowledge base the user can read.
 
 **Note tools.** The **Notes** tool category is separate from the knowledge tools. Whenever Notes is enabled for the user and the model's **Notes** category is on, the model gets `search_notes`, `view_note`, `write_note` and `replace_note_content` in every chat, attached knowledge or not, and these reach every note the user can read. That is why `view_note` shows up in a chat with nothing attached. See [Agentic note management](/features/notes#agentic-note-management).
 
@@ -164,10 +162,10 @@ The two search tools complement each other:
 | **How it matches** | Semantic / vector retrieval (with optional BM25 + rerank when [`ENABLE_RAG_HYBRID_SEARCH`](/reference/env-configuration#enable_rag_hybrid_search) is on) | Exact string match, regex auto-detected (e.g. `error\|warn`, `version \d+`) |
 | **Returns** | Relevant chunks of content | Matching lines with file ID, filename, and 1-indexed line number |
 | **Use when** | "What does the documentation say about X?" for paraphrased questions, conceptual lookups | "Find every place we mention `OPENAI_API_KEY`" for literal identifiers, error strings, version numbers |
-| **Result cap** | The tool's own `count` argument, which the model sets (default 5). The admin Top K setting does not apply here | 50 matches ([`KNOWLEDGE_GREP_MAX_MATCHES`](/reference/env-configuration#knowledge_grep_max_matches)) |
+| **Result cap** | The tool's own `count` argument, which the model sets per call (default 5) | 50 matches ([`KNOWLEDGE_GREP_MAX_MATCHES`](/reference/env-configuration#knowledge_grep_max_matches)) |
 | **Flags** | (none) | `case_insensitive`, `count_only`, `file_id` (single-file mode) |
 
-In agentic flows, a typical pattern is: `query_knowledge_files` to locate the relevant document, then `grep_knowledge_files` to pinpoint exact lines, then `view_file` (line-range mode below) to read the surrounding context.
+In agentic flows, a typical pattern is to use `query_knowledge_files` to locate the relevant document, then `grep_knowledge_files` to pinpoint exact lines, then `view_file` (line-range mode below) to read the surrounding context.
 
 #### Reading with `view_file`
 
@@ -237,14 +235,14 @@ Files can be addressed three ways, pick whichever is unambiguous:
 
 `ls`, `find` and `tree` list files by path, so a listing is stable and comparable between calls. Three flags change that: `-t` puts the most recently updated first, `-S` puts the largest first, and `-r` reverses whichever order applies, so `ls -tr` is oldest first. They combine with everything else, for example `ls -a -t` or `find docs/ "*.md" -S`.
 
-Asking "what changed lately" in a knowledge base of a few thousand files is `ls -a -t | head -20` rather than reading the whole listing.
+For "what changed lately" in a knowledge base of a few thousand files, run `ls -a -t | head -20`.
 
 **Behavior notes**
 
 - `kb_exec` respects the same access control as the other knowledge tools: files the user can't read are silently excluded from results.
 - **Output is bounded per call.** One command returns at most 30,000 characters ([`KB_EXEC_MAX_OUTPUT_CHARS`](/reference/env-configuration#kb_exec_max_output_chars)), whatever produced them, and the model is told to narrow the command when it hits the limit. This is a single budget for the whole pipeline, so a `cat` of a large file and a wide `grep` are capped the same way.
-- **A wide `grep` is refused rather than run.** Searching more than 200 files ([`KB_EXEC_MAX_GREP_FILES`](/reference/env-configuration#kb_exec_max_grep_files)) returns a prompt to scope the search to a directory or glob, and `grep` returns at most 50 matching lines ([`KNOWLEDGE_GREP_MAX_MATCHES`](/reference/env-configuration#knowledge_grep_max_matches)), the same cap `grep_knowledge_files` and `grep_chat_files` use.
-- The model still has `query_knowledge_files` for semantic search; reach for it when literal commands won't find a paraphrased concept.
+- **A wide `grep` is refused.** Searching more than 200 files ([`KB_EXEC_MAX_GREP_FILES`](/reference/env-configuration#kb_exec_max_grep_files)) returns a prompt to scope the search to a directory or glob, and `grep` returns at most 50 matching lines ([`KNOWLEDGE_GREP_MAX_MATCHES`](/reference/env-configuration#knowledge_grep_max_matches)), the same cap `grep_knowledge_files` and `grep_chat_files` use.
+- The model still has `query_knowledge_files` for semantic search. Reach for it when literal commands won't find a paraphrased concept.
 - Built on top of the directory model. `kb_exec` is the only tool that fully reflects the directory structure created in the UI.
 
 Autonomous exploration works best with frontier models that can intelligently chain search, browse, and synthesize. Smaller models may struggle with multi-step retrieval. Administrators can disable the **Knowledge Base** tool category per-model in **Settings > Models > Edit > Builtin Tools** (admin section) (or **Workspace > Models** for your own model).
@@ -253,7 +251,7 @@ Autonomous exploration works best with frontier models that can intelligently ch
 
 With `kb_exec` enabled, the model picks between two complementary tools, and the simplest way to make it reach for the right one per knowledge base is a short **system prompt** that names the bases and the tool to favour:
 
-- **Prose and PDFs** suit `query_knowledge_files` (semantic search). It matches on meaning, so it handles paraphrased questions over documents well and does not depend on clean text extraction.
+- **Prose and PDFs** suit `query_knowledge_files` (semantic search). It matches on meaning, so it handles paraphrased questions over documents well, even when the extracted text is imperfect.
 - **Text files, code, configs and logs** suit `kb_exec` (`ls`, `tree`, `grep`, `cat`, read-by-line). The model can walk the tree and pull exact lines, which beats semantic search for literal identifiers, error strings and structure.
 
 A prompt that spells this out per base biases the model correctly while still letting it decide each call:
@@ -322,11 +320,7 @@ Keep the stored uploads for knowledge bases you still use. Indexing stores searc
 
 **Search, filter and sort**
 
-The **Search Files** box above the tree searches the whole knowledge base by file name, and results inside a folder show the folder path next to the name. The filter button next to it offers:
-
-- **Search file content**: also match the indexed text inside files. Very large files are searched up to a character limit ([`RAG_FILE_CONTENT_SEARCH_MAX_CHARS`](/reference/env-configuration#rag_file_content_search_max_chars)).
-- **All**, **Created by you** or **Shared with you**: limit the list by who added the file.
-- **Name**, **Created** or **Updated**, with **Ascending** or **Descending**: the sort order. The default is **Updated**, newest first.
+The **Search Files** box above the tree searches the whole knowledge base by file name, and results inside a folder show the folder path next to the name. The filter button next to it can also match the indexed text inside files with **Search file content**. Very large files are searched up to a character limit ([`RAG_FILE_CONTENT_SEARCH_MAX_CHARS`](/reference/env-configuration#rag_file_content_search_max_chars)).
 
 ### Organizing into directories
 
@@ -334,8 +328,8 @@ Knowledge bases support nested **directories** so larger document sets stay navi
 
 **Creating and navigating**
 
-- **New directory** lives in the **Add Content** menu (the **+** button next to the search box), which also offers **Upload files**, **Upload directory**, **Sync directory**, **Add webpage**, **Add text content** and **Reset** (which removes every file from the knowledge base). Type the name in the new row and press Enter. Name uniqueness is enforced per parent: two siblings can't share a name, but you can reuse names in different parents.
-- Click a directory to expand or collapse it in the tree. The three-dot menu on a directory row adds content straight into that directory: **New folder**, **Upload files**, **Upload directory**, **Add text content** and **Add webpage**.
+- **New directory** lives in the **Add Content** menu (the **+** button next to the search box). Type the name in the new row and press Enter. Name uniqueness is enforced per parent: two siblings can't share a name, but you can reuse names in different parents.
+- Click a directory to expand or collapse it in the tree. The three-dot menu on a directory row adds content straight into that directory.
 - Directories can be **renamed** or **moved to a different parent** without affecting the files inside them.
 
 **Drag-and-drop**
@@ -354,7 +348,7 @@ Deleting a directory opens a dialog titled **Delete directory?** with one checkb
 
 **Effect on retrieval and tools**
 
-- **Retrieval and standard RAG** still span the entire knowledge base. Directories don't shard the vector index; chunks from any subdirectory remain reachable in a single search.
+- **Retrieval and standard RAG** still span the entire knowledge base. Chunks from any subdirectory are reachable in a single search.
 - **Agentic tools** are directory-aware:
   - `kb_exec` (when enabled) treats subdirectories like a filesystem: `ls docs/`, `tree`, `grep "x" docs/`, and path-style refs (`docs/api/auth.md`) all work. See [Filesystem-Style Access (`kb_exec`)](#filesystem-style-access-kb_exec) below.
   - The other knowledge tools (`query_knowledge_files`, `grep_knowledge_files`, `search_knowledge_files`) ignore directory boundaries and return matches from the whole KB.
@@ -365,7 +359,7 @@ Individual files can be renamed in place from the workspace via the file's item 
 
 ### Syncing a local directory
 
-The **Add Content → Sync directory** action mirrors a local folder into the knowledge base **incrementally**: the client hashes each local file (SHA-256), the server compares hashes and paths against what is already stored, and only **new**, **modified**, and **deleted** files are touched. Unmodified files (the typical majority) are left alone: no re-upload, no re-embedding. The local folder's subdirectory structure is mirrored in the KB; missing subdirectories are created, and subdirectories that no longer exist locally are removed.
+The **Add Content → Sync directory** action mirrors a local folder into the knowledge base **incrementally**. The client hashes each local file (SHA-256), and the server compares hashes and paths against what is already stored. Only **new**, **modified** and **deleted** files are touched. Unmodified files (the typical majority) are left alone, with no re-upload and no re-embedding. The local folder's subdirectory structure is mirrored in the KB. Missing subdirectories are created, and subdirectories that no longer exist locally are removed.
 
 :::tip Syncing a lot of files? Use oikb instead
 The in-app **Sync directory** runs in your browser: it enumerates, hashes and uploads every file client-side. That is fine for a modest folder, but on a **large** set (thousands of files or a multi-gigabyte vault) it gets slow and gives little progress feedback, often sitting for a long time before it even reports the file count. For large or frequently-changing libraries we **strongly recommend** the official [**Knowledge Base Sync (oikb)**](/ecosystem/knowledge-base-sync) tool instead: it runs natively with progress bars, parallel uploads and retries, built for exactly this. Point it at the top of your folder and it syncs the entire tree (every subdirectory, recursively) into one Knowledge Base.
@@ -389,7 +383,7 @@ The in-app **Sync directory** action handles a local folder on your machine. To 
 
 ### Exporting
 
-Admins can export an entire knowledge base as a zip file via the item menu (three dots) > **Export**. Files are converted to `.txt` for universal compatibility. Regular users will not see the Export option.
+Admins can export an entire knowledge base as a zip file via the item menu (three dots) > **Export**. Files are converted to `.txt` for universal compatibility. Only admins see the Export option.
 
 ### API access
 
@@ -430,7 +424,7 @@ File processing happens asynchronously. You must poll the status endpoint until 
 
 ### Project documentation
 
-Upload your team's technical specs, architecture docs, and runbooks into a knowledge base. Attach it to a "Project Assistant" model. The AI answers questions grounded in your actual documentation instead of generic training data.
+Upload your team's technical specs, architecture docs, and runbooks into a knowledge base. Attach it to a "Project Assistant" model. The AI answers questions grounded in your actual documentation.
 
 ### Legal and compliance review
 
@@ -450,8 +444,4 @@ Add dozens of papers to a knowledge base. The AI searches across all of them to 
 
 ### Processing delay for API uploads
 
-Files uploaded via API are processed asynchronously. Attempting to use a file before processing completes will fail silently or return empty results. Note that uploading with a `knowledge_id` (above) makes linking server-side and robust to client disconnects, but it does **not** make the content instantly queryable: extraction/embedding still runs in the background, so poll `GET /api/v1/files/{id}/process/status` before relying on retrieval.
-
-### Native function calling changes behavior
-
-Native function calling is the default. It does not auto-inject attached KBs, so the model must call the knowledge tools to retrieve them. See [Knowledge Base troubleshooting](/troubleshooting/rag#13-knowledge-base-attached-to-model-not-working) for details.
+Files uploaded via API are processed asynchronously. Attempting to use a file before processing completes will fail silently or return empty results. Note that uploading with a `knowledge_id` (above) makes linking server-side and robust to client disconnects, but the content becomes queryable only after processing finishes. Extraction and embedding run in the background, so poll `GET /api/v1/files/{id}/process/status` before relying on retrieval.

@@ -5,7 +5,7 @@ title: "SearchApi"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -29,13 +29,13 @@ Having issues with web search? Check out the [Web Search Troubleshooting Guide](
 
 1. Go to [SearchApi](https://searchapi.io), and log on or create a new account.
 2. Go to `Dashboard` and copy the API key.
-3. With `API key`, open `Open WebUI Admin panel` and click `Settings` tab, and then click `Web Search`.
-4. Enable `Web search` and set `Web Search Engine` to `searchapi`.
+3. Open **Settings** from the user menu and click **Web Search**.
+4. Enable `Web Search` and set `Web Search Engine` to `searchapi`.
 5. Fill `SearchApi API Key` with the `API key` that you copied in step 2 from [SearchApi](https://www.searchapi.io/) dashboard.
-6. [Optional] Enter the `SearchApi engine` name you want to query. Example, `google`, `bing`, `baidu`, `google_news`, `bing_news`, `google_videos`, `google_scholar` and `google_patents.` By default, it is set to `google`.
+6. [Optional] Enter the `SearchApi Engine` name you want to query. Example, `google`, `bing`, `baidu`, `google_news`, `bing_news`, `google_videos`, `google_scholar` and `google_patents`. By default, it is set to `google`.
 7. Click `Save`.
 
-![Open WebUI Admin panel](/images/tutorial_searchapi_search.png)
+![Open WebUI Web Search settings](/images/tutorial_searchapi_search.png)
 
 #### Note
 

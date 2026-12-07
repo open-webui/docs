@@ -19,12 +19,12 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 **Schedule, track, and manage events, with AI that can plan for you.**
 
-Calendar is a built-in scheduling feature that gives every user a personal calendar. Create events, set recurring schedules, share calendars with teammates through the API, and let AI models autonomously create and manage events through natural conversation.
+Calendar is a built-in scheduling feature that gives every user a personal calendar. Create events, set recurring schedules, share calendars with teammates, bring in calendars from other apps, and let AI models autonomously create and manage events through natural conversation.
 
 Active [Automations](/features/chat-conversations/chat-features/automations) are automatically surfaced on a dedicated **Scheduled Tasks** calendar, so you get a unified view of both manual events and automated workflows in one place.
 
 :::note
-Calendar is enabled by default but can be disabled by an administrator via the [`ENABLE_CALENDAR`](/reference/env-configuration#enable_calendar) environment variable or the Admin Panel toggle.
+Calendar is enabled by default but can be disabled by an administrator via the [`ENABLE_CALENDAR`](/reference/env-configuration#enable_calendar) environment variable or the toggle in Settings.
 :::
 
 ---
@@ -43,27 +43,15 @@ Active [Automations](/features/chat-conversations/chat-features/automations) app
 
 ### Shared calendars
 
-Calendars can be shared with specific users or groups through the API, as described in [Sharing Calendars](#sharing-calendars). The calendar view has no share control. Team members see the events of a calendar shared with them alongside their own. Attendees and their RSVP status (pending, accepted, declined, tentative) are also set through the API.
+Calendars can be shared with specific users or groups, as described in [Sharing Calendars](#sharing-calendars). Team members see the events of a calendar shared with them alongside their own, and the **Calendars** menu shows the owner's name next to it. Attendees and their RSVP status (pending, accepted, declined, tentative) are set through the API.
+
+### Your other calendars
+
+Subscribe to an iCal link, connect a CalDAV account such as iCloud, Fastmail or Nextcloud, import an `.ics` file, or publish a calendar as an iCal link for other apps. See [Connect Other Calendars](#connect-other-calendars).
 
 ### Multi-calendar organization
 
-Organize events across multiple calendars (e.g., "Personal", "Team Meetings", "On-Call") with color coding. Each user gets **Personal** and **Scheduled Tasks** calendars created automatically on first access.
-
----
-
-## Key Features
-
-| | |
-| :--- | :--- |
-| **Month/Week/Day views** | Full calendar UI with month, week, and day views |
-| **Recurring events** | RRULE-based recurrence (daily, weekly, monthly, custom) |
-| **Agentic management** | Models can search, create, update, and delete events autonomously |
-| **Automation overlay** | Active automations and past runs surface as virtual calendar events |
-| **Calendar sharing** | Share calendars with users or groups through the API |
-| **Location & description** | Attach locations and rich descriptions to events |
-| **Color coding** | Per-calendar and per-event color customization |
-| **RSVP / Attendees** | Invite users to events with pending/accepted/declined/tentative status through the API |
-| **Reminders** | Per-event alerts via toast, browser notification, and webhook |
+Organize events across multiple calendars (e.g., "Personal", "Team Meetings", "On-Call") with color coding. Each user gets a **Personal** calendar created automatically on first access. Users with Automations access also see a **Scheduled Tasks** calendar.
 
 ---
 
@@ -80,7 +68,7 @@ See [RBAC Permissions](/features/authentication-access/rbac/permissions#4-featur
 
 To grant user access:
 
-1. Open **Admin Panel > Users > Groups**
+1. Open **Settings > Groups**
 2. Edit **Default permissions** or a specific group
 3. Enable **Features > Calendar**
 
@@ -92,7 +80,7 @@ You can also set this default via [`USER_PERMISSIONS_FEATURES_CALENDAR`](/refere
 
 ### Access the Calendar
 
-Open **User Menu > Calendar** from the sidebar. On first visit, two default calendars are created automatically:
+Open **User Menu > Calendar** from the sidebar. On first visit, your **Personal** calendar is created automatically. A **Scheduled Tasks** calendar also shows when you have Automations access:
 
 :::tip Quick Access
 Hold **Shift** in the User Menu to reveal pin/unpin buttons. Pinning Calendar adds a shortcut icon to the sidebar rail for one-click access.
@@ -103,13 +91,13 @@ Hold **Shift** in the User Menu to reveal pin/unpin buttons. Pinning Calendar ad
 
 ### Create a Calendar
 
-Click the small **+** button next to the **Calendars** heading in the calendar sidebar to open the **New Calendar** modal. Enter a name and pick a color from the preset palette (blue, red, green, amber, violet, pink, cyan, orange) and click **Create**. The new calendar appears in the sidebar immediately and shows up in the calendar picker when creating or editing events. Each calendar belongs to its creator and can be shared through the API, as described in [Sharing Calendars](#sharing-calendars).
+Open the **Calendars** menu (the filter icon in the top bar) and click **New calendar** to open the **New Calendar** modal. Enter a name and pick a color from the preset palette (blue, red, green, amber, violet, pink, cyan, orange) and click **Create**. The new calendar appears in the **Calendars** menu immediately and shows up in the calendar picker when creating or editing events. Each calendar belongs to its creator and can be shared, as described in [Sharing Calendars](#sharing-calendars).
 
-To rename or recolor your Personal calendar or one you created, hover it in the sidebar and click the pencil (**Edit**), change the name or color and click **Save**.
+To rename or recolor your Personal calendar or one you created, open the **Calendars** menu, pick it under **Edit**, change the name or color and click **Save**.
 
 ### Create an Event
 
-1. Click **New Event** (sidebar or top bar) or click any day/hour cell on the calendar grid
+1. Click the **+** (**Create**) button in the top bar or click an hour in week or day view
 2. Fill in the event details:
    - **Title** (required)
    - **Calendar**: which calendar to add the event to
@@ -119,13 +107,41 @@ To rename or recolor your Personal calendar or one you created, hover it in the 
    - **Description** (optional)
 3. Click **Create**
 
-**New Event** opens the form on today's date, starting at the current time and ending an hour later. Both come from your own clock, so opening the form late in the evening or early in the morning still gives you today rather than tomorrow or yesterday. Opening the form by clicking the grid prefills that slot instead: the hour you clicked in week and day view, 09:00 in month view.
+The **+** button opens the form on today's date, starting at the current time and ending an hour later. Both come from your own clock, so opening the form late in the evening or early in the morning still gives you today. Clicking an hour in week or day view opens the form on that hour instead, for example 09:00 to 10:00. Clicking a day in month view, or a day's header in week view, opens that day in day view.
 
 ### Edit or Delete an Event
 
-Click any event on the calendar to open the event editor. From there you can update details or delete the event. Automation-generated virtual events cannot be edited directly; clicking them navigates to the automation or the run's chat.
+Click any event on the calendar to open the event editor. From there you can update details or delete the event. Automation-generated virtual events cannot be edited directly. Clicking them navigates to the automation or the run's chat.
 
 Clicking one occurrence of a repeating event opens the whole series, dated from its first occurrence. **Save** changes every occurrence, and **Delete** removes the series.
+
+To move a single event, drag it to another day, or in week and day view to another time, in 15-minute steps. Repeating events move through the editor.
+
+---
+
+## Connect Other Calendars
+
+Open the **Calendars** menu to bring in calendars you keep elsewhere. Each option is available only while an administrator has it switched on (see [Configuration](#configuration)).
+
+### Subscribe to an iCal link
+
+Choose **Subscribe to calendar…**, paste the iCal link and click **Subscribe**. The calendar is read-only. Open WebUI fetches the link in the background and uses the refresh interval the feed asks for, or [`CALENDAR_ALERT_LOOKAHEAD_MINUTES`](/reference/env-configuration#calendar_alert_lookahead_minutes) when the feed sets none. Edit the calendar to see where it comes from, when it was last updated or why the last update failed, and to click **Refresh now**. Only the owner sees the link.
+
+### Connect a CalDAV account
+
+Choose **Add CalDAV account…**, enter the server address, your username and your password, then click **Continue** and pick the calendars to add. iCloud and Fastmail need an app password made in your account settings. Changes sync both ways, so events you create or edit here (including through a model) are written to the CalDAV server first. To replace a changed password, edit the calendar and click **Change password**.
+
+Open WebUI stores the password encrypted with a key derived from `WEBUI_SECRET_KEY`. After that key changes, enter the password again for each CalDAV calendar.
+
+### Import an .ics file
+
+Edit a calendar of your own and click **Import .ics** to copy the events of a file into it. Importing the same file again updates those events. Import works on your Personal calendar and on calendars you made with **New calendar**.
+
+### Publish a calendar
+
+Edit a calendar of your own and turn on **Publish calendar** to get a secret iCal link that other calendar apps can subscribe to. Anyone who has the link can read the events without signing in, so share it only with people you trust. Use **Copy** to take the link and **Reset link** to make a new one, which stops the old one working. Turning publishing off ends the link too.
+
+The link also stops working while an administrator has Calendar publishing off, or when the owner no longer has the **Features > Calendar** permission.
 
 ---
 
@@ -139,7 +155,7 @@ Switch between views using the dropdown in the top bar:
 | **Week** | 7-day time grid with hourly slots. Scroll vertically through the day. |
 | **Day** | Single-day time grid with hourly slots for detailed scheduling. |
 
-Use the **arrow buttons** to navigate forward/backward, or click **Today** to jump to the current date. The mini calendar in the sidebar provides quick date navigation.
+Use the **arrow buttons** to navigate forward/backward, or click **Today** to jump to the current date. Click the date in the top bar to open a mini month and jump to another day. The **Calendars** menu shows or hides each calendar.
 
 ---
 
@@ -147,7 +163,7 @@ Use the **arrow buttons** to navigate forward/backward, or click **Today** to ju
 
 Set **Repeat** in the event form to make an event come back: **No Repeat** (the default), **Daily**, **Monday – Friday**, **Weekly**, **Monthly** or **Yearly**. Occurrences are counted from the event's own start, so a weekly event lands on the weekday it starts on and a monthly one on the same day of the month.
 
-Every occurrence sits at the clock time you set, read in your time zone rather than the server's. A 09:00 standup shows at 09:00 whether the server runs on UTC or anywhere else, and it stays at 09:00 after the clocks go forward or back for daylight saving.
+Every occurrence sits at the clock time you set, read in your own time zone. A 09:00 standup shows at 09:00 whether the server runs on UTC or anywhere else, and it stays at 09:00 after the clocks go forward or back for daylight saving.
 
 Your time zone comes from your browser and is stored on your account, so there is nothing to configure. When an account carries no usable time zone, its recurring events fall back to the server's time zone.
 
@@ -155,19 +171,19 @@ Your time zone comes from your browser and is stored on your account, so there i
 
 An event cannot repeat more often than once a day. Saving a rule that comes back every hour, or every fifteen minutes, is refused with **Recurring events cannot repeat more often than daily**. This is checked on the server, so it applies to events created through the API and by a model, as well as ones created in the interface.
 
-Anything faster than daily is a job rather than an appointment, and it belongs in [Automations](/features/chat-conversations/chat-features/automations), which are built to run on that kind of schedule.
+Anything faster than daily belongs in [Automations](/features/chat-conversations/chat-features/automations), which are built to run on that kind of schedule.
 
-Sub-daily events saved before the limit existed keep running as they are. They cannot be saved again until their repeat rule is changed, so editing anything else about such an event means fixing the rule at the same time.
+An existing event with a sub-daily rule cannot be saved again until its repeat rule is changed, so editing anything else about it means fixing the rule at the same time.
 
 ---
 
 ## Automation Integration
 
-The **Scheduled Tasks** calendar bridges the gap between automations and the calendar view. It is a **virtual calendar**, not stored in the database, that is synthesized at API response time whenever the user has access to the Automations feature.
+The **Scheduled Tasks** calendar bridges the gap between automations and the calendar view. It is built from your active automations each time you open it, for users with access to the Automations feature.
 
 ### Future runs
 
-For each active automation with an RRULE schedule, the calendar computes upcoming occurrences and renders them as virtual events in the requested date range, in your own time zone.
+For each schedule of an active automation, the calendar computes upcoming occurrences and renders them as virtual events in the requested date range, in your own time zone.
 
 ### Past runs
 
@@ -175,8 +191,6 @@ Completed automation runs appear as historical events. Each shows the automation
 
 ### How it works
 
-- The virtual calendar uses a constant ID (`__scheduled_tasks__`) and is excluded from the event editor's calendar picker
-- Virtual events have IDs prefixed with `auto_` (future) or `run_` (past)
 - They cannot be edited or deleted from the calendar UI
 - Clicking a future run event navigates to the automation editor
 - Clicking a past run event navigates to the run's chat
@@ -189,9 +203,10 @@ With [**native function calling**](/features/extensibility/plugin/tools#tool-cal
 
 | Tool | What it does |
 |------|-------------|
+| `list_calendars` | List the calendars you can see, including shared ones, and whether events can be added to each |
 | `search_calendar_events` | Search events by text and/or date range across all accessible calendars |
-| `create_calendar_event` | Create a new event on the default or specified calendar |
-| `update_calendar_event` | Update an event's title, time, description, location, or cancel it |
+| `create_calendar_event` | Create a new event, optionally repeating (`rrule`), on the default or specified calendar |
+| `update_calendar_event` | Update an event's title, time, repeat rule, description, location, or cancel it. A change to a repeating event applies to the whole series |
 | `delete_calendar_event` | Delete an event permanently |
 
 > **You:** Schedule a team standup every weekday at 9am starting next Monday.
@@ -222,7 +237,7 @@ Calendars support the same access grant system used by knowledge bases, models, 
 
 ### Share a calendar
 
-The calendar view has no share control. Sharing is set through the API: send the calendar's full list of access grants to `POST /api/v1/calendars/{calendar_id}/access/update`, each grant naming a user or group with `read` or `write` permission.
+Edit a calendar you own, click **Access**, then add users or groups and give each **Read** or **Write** access. Subscribed calendars can only be shared as read-only. CalDAV calendars can be shared with read or write access. Only a calendar you own can be your default for new events.
 
 ### What shared access provides
 
@@ -234,7 +249,7 @@ The calendar view has no share control. Sharing is set through the API: send the
 Only the calendar **owner** (or an admin) can manage access grants and delete the calendar itself.
 
 :::info Sharing is permission-gated
-Users who are not admins can share only as far as their [sharing permissions](/features/authentication-access/rbac/permissions#2-sharing-permissions) allow. **Calendars Public Sharing** opens a calendar to every user with Calendar. Calendars can never be shared with people who are not signed in.
+Users who are not admins can share only as far as their [sharing permissions](/features/authentication-access/rbac/permissions#2-sharing-permissions) allow. **Calendars Public Sharing** opens a calendar to every signed-in user with Calendar.
 :::
 
 ---
@@ -263,9 +278,10 @@ Each event has a **Reminder** setting that controls when an alert fires before t
 | **None** | No alert |
 | **At time of event** | Alert when the event starts |
 | **5 / 10 / 15 / 30 minutes before** | Alert that many minutes ahead |
-| **1 hour before** | Alert 60 minutes ahead |
+| **1 hour / 2 hours before** | Alert 60 or 120 minutes ahead |
+| **1 day / 2 days / 1 week before** | Alert that long ahead |
 
-The default is **10 minutes before**.
+The default is **10 minutes before**. Events that have no reminder set (for example ones imported from an iCal file) alert [`CALENDAR_ALERT_LOOKAHEAD_MINUTES`](/reference/env-configuration#calendar_alert_lookahead_minutes) before they start (default 10).
 
 ### How alerts are delivered
 
@@ -273,9 +289,7 @@ The default is **10 minutes before**.
 2. **Browser notification**: if browser notifications are enabled in user settings, a native OS notification is shown.
 3. **Webhook**: if the user has a webhook URL configured in **Settings > Notifications**, a `calendar_alert` payload is sent.
 
-Alerts are de-duplicated server-side via `meta.alerted_at`, so each event fires at most once per start time, even across restarts and multi-instance deployments. Moving an event to a new start time arms its alert again.
-
-The global alert polling window is configurable via [`CALENDAR_ALERT_LOOKAHEAD_MINUTES`](/reference/env-configuration#calendar_alert_lookahead_minutes) (default: 10 minutes).
+Each event alerts at most once per start time. Moving an event to a new start time arms its alert again.
 
 ---
 
@@ -286,23 +300,21 @@ The global alert polling window is configurable via [`CALENDAR_ALERT_LOOKAHEAD_M
 | [`ENABLE_CALENDAR`](/reference/env-configuration#enable_calendar) | `True` | Enable or disable the Calendar feature globally |
 | [`USER_PERMISSIONS_FEATURES_CALENDAR`](/reference/env-configuration#user_permissions_features_calendar) | `True` | Enable or disable Calendar access for non-admin users by default |
 | [`USER_PERMISSIONS_CALENDAR_ALLOW_PUBLIC_SHARING`](/reference/env-configuration#user_permissions_calendar_allow_public_sharing) | `False` | Allow non-admin owners to attach wildcard read/write access grants to a calendar |
+| [`ENABLE_CALENDAR_SUBSCRIPTIONS`](/reference/env-configuration#enable_calendar_subscriptions) | `True` | Allow subscribing to iCal links |
+| [`ENABLE_CALENDAR_PUBLISHING`](/reference/env-configuration#enable_calendar_publishing) | `True` | Allow publishing a calendar as an iCal link |
+| [`ENABLE_CALENDAR_CALDAV`](/reference/env-configuration#enable_calendar_caldav) | `True` | Allow connecting CalDAV calendars |
 | [`SCHEDULER_POLL_INTERVAL`](/reference/env-configuration#scheduler_poll_interval) | `10` | Seconds between scheduler ticks (shared with automations) |
-| [`CALENDAR_ALERT_LOOKAHEAD_MINUTES`](/reference/env-configuration#calendar_alert_lookahead_minutes) | `10` | Default alert window in minutes for upcoming events |
+| [`CALENDAR_ALERT_LOOKAHEAD_MINUTES`](/reference/env-configuration#calendar_alert_lookahead_minutes) | `10` | Lead time in minutes for events with no reminder set, and the refresh interval in minutes for subscribed and CalDAV calendars whose feed sets none |
 
-Calendar can also be toggled from **Settings > General** (admin section) under the Features section.
+Admins can also switch these from **Settings > Features**: **Calendar**, and below it **Calendar Subscriptions**, **Calendar Publishing** and **CalDAV Calendars** (shown only while Calendar is on).
+
+Links to private network addresses, such as a Nextcloud on your LAN, work only when [`ENABLE_LOCAL_WEB_FETCH`](/reference/env-configuration#enable_local_web_fetch) is on. Each download is capped by **Max Upload Size** in the admin Documents settings.
 
 ---
 
 ## Limitations
 
-### No external calendar sync
-
-Calendar is currently a standalone feature within Open WebUI. It does not sync with Google Calendar, Outlook, or other external calendar services via CalDAV/iCal.
-
 ### Scheduled Tasks calendar is virtual and read-only
 
 The Scheduled Tasks calendar is generated at runtime and is not stored in the database. Its events cannot be edited or deleted from the calendar UI. Manage the underlying automations from the [Automations](/features/chat-conversations/chat-features/automations) page instead.
 
-### Recurring event expansion
-
-Recurring events are expanded server-side at query time. Very complex RRULE patterns or extremely long date ranges may increase response time.

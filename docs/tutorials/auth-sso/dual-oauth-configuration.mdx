@@ -11,10 +11,6 @@ description: Learn how to configure both Microsoft and Google OAuth providers si
 Google, Microsoft, GitHub and Feishu are separate built-in providers, each registered independently of the generic OIDC provider (`OPENID_PROVIDER_URL`). Only the generic OIDC slot is single, so Microsoft and Google can be enabled together without a workaround.
 :::
 
-## Overview
-
-Open WebUI registers Google, Microsoft, GitHub and Feishu as separate built-in providers alongside one generic OIDC provider, so **Microsoft** and **Google** can be enabled at the same time.
-
 ## Prerequisites
 
 - Access to your Open WebUI environment variables (Docker or local).
@@ -23,7 +19,7 @@ Open WebUI registers Google, Microsoft, GitHub and Feishu as separate built-in p
 
 ## Configuration logic
 
-Each built-in provider is registered from its own `*_CLIENT_ID` and `*_CLIENT_SECRET` (Microsoft also needs `MICROSOFT_CLIENT_TENANT_ID`). `OPENID_PROVIDER_URL` registers only the generic OIDC provider (together with `OAUTH_CLIENT_ID` and `OAUTH_CLIENT_SECRET`, or `OAUTH_CODE_CHALLENGE_METHOD` for PKCE); apart from that it is only a sign-out fallback for providers without their own discovery URL.
+Each built-in provider is registered from its own `*_CLIENT_ID` and `*_CLIENT_SECRET` (Microsoft also needs `MICROSOFT_CLIENT_TENANT_ID`). `OPENID_PROVIDER_URL` registers only the generic OIDC provider (together with `OAUTH_CLIENT_ID` and `OAUTH_CLIENT_SECRET`, or `OAUTH_CODE_CHALLENGE_METHOD` for PKCE). Apart from that, it is only a sign-out fallback for providers without their own discovery URL.
 
 ## Environment Variables
 
@@ -58,13 +54,13 @@ GOOGLE_CLIENT_SECRET=your_google_client_secret
 
 ## Why This Works
 
-1.  **Microsoft** is registered as the built-in Microsoft provider from `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` and `MICROSOFT_CLIENT_TENANT_ID`, with its own tenant discovery URL. `OPENID_PROVIDER_URL` registers nothing here, because the generic OIDC provider also needs `OAUTH_CLIENT_ID`.
+1.  **Microsoft** is registered as the built-in Microsoft provider from `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` and `MICROSOFT_CLIENT_TENANT_ID`, with its own tenant discovery URL. `OPENID_PROVIDER_URL` belongs to the generic OIDC provider, which also needs `OAUTH_CLIENT_ID`.
 2.  **Google** is registered as the built-in Google provider whenever `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set, regardless of any other provider.
-3.  **Account Merging**: Since both providers return the user's email, `OAUTH_MERGE_ACCOUNTS_BY_EMAIL=true` ensures the user logs into the same profile whether they click "Sign in with Google" or "Sign in with Microsoft."
+3.  **Account Merging**: Since both providers return the user's email, `OAUTH_MERGE_ACCOUNTS_BY_EMAIL=true` ensures the user logs into the same profile whether they click "Sign in with Google" or "Sign in with Microsoft".
 
 ## Troubleshooting
 
-- **Redirect Mismatch**: Ensure the Redirect URIs in both consoles match `MICROSOFT_REDIRECT_URI` and `GOOGLE_REDIRECT_URI` if set, or otherwise the URL Open WebUI is reached at, since the callback URL is built from the incoming request; `WEBUI_URL` does not set the callback URL, only where the browser lands after sign-in.
+- **Redirect Mismatch**: Ensure the Redirect URIs in both consoles match `MICROSOFT_REDIRECT_URI` and `GOOGLE_REDIRECT_URI` if set, or otherwise the URL Open WebUI is reached at, since the callback URL is built from the incoming request. `WEBUI_URL` sets where the browser lands after sign-in.
 - **Merge Failures**: Double-check that `OAUTH_MERGE_ACCOUNTS_BY_EMAIL` is set to `true`.
-- **Microsoft Logout**: Sign-out discovers the end-session endpoint from the provider the session logged in with, so a Microsoft session logs out without `OPENID_PROVIDER_URL`; `OPENID_END_SESSION_ENDPOINT` overrides it if set.
+- **Microsoft Logout**: Sign-out discovers the end-session endpoint from the provider the session logged in with, so a Microsoft session logs out without `OPENID_PROVIDER_URL`. `OPENID_END_SESSION_ENDPOINT` overrides it if set.
 - **Azure AD Refresh Token Failures (`AADSTS90009`)**: If token refresh fails with the error "Application is requesting a token for itself", set `OAUTH_REFRESH_TOKEN_INCLUDE_SCOPE=true`. Azure AD requires the scope to be explicitly included in refresh token requests. You may also need to set `MICROSOFT_OAUTH_SCOPE` to include `offline_access` and any custom API scopes.

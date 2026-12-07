@@ -5,14 +5,14 @@ title: "Deployment Options"
 
 # Scalable Enterprise Deployment Options
 
-Open WebUI's **stateless, container-first architecture** means the same application runs identically whether you deploy it as a Python process on a VM, a container in a managed service, or a pod in a Kubernetes cluster. The difference between deployment patterns is how you **orchestrate, scale, and operate** the application, not how the application itself behaves.
+Open WebUI's **stateless, container-first architecture** means the same application runs identically whether you deploy it as a Python process on a VM, a container in a managed service or a pod in a Kubernetes cluster. The patterns differ in how you **orchestrate, scale and operate** the application, and the application itself behaves the same way in each.
 
 :::tip Model Inference Is Independent
 How you serve LLM models is separate from how you deploy Open WebUI. You can use **managed APIs** (OpenAI, Anthropic, Azure OpenAI, Google Gemini) or **self-hosted inference** (Ollama, vLLM) with any deployment pattern. See [Integration](/enterprise/integration) for details on connecting models.
 :::
 
 :::info Sovereign AI Planning
-For sovereign AI deployments, start by defining four boundaries before choosing a runtime pattern: the deployment boundary, the model boundary, the identity boundary, and the data boundary. The [Sovereign AI Platform](/enterprise/sovereign-ai) guide maps these decisions to the relevant Open WebUI controls.
+For sovereign AI deployments, start by defining four boundaries before choosing a runtime pattern. They are the deployment boundary, the model boundary, the identity boundary and the data boundary. The [Sovereign AI Platform](/enterprise/sovereign-ai) guide maps these decisions to the relevant Open WebUI controls.
 :::
 
 ---
@@ -70,7 +70,7 @@ ENABLE_DB_MIGRATIONS=false
 :::warning Database Migrations
 Set `ENABLE_DB_MIGRATIONS=false` on **all instances except one**. During updates, scale down to a single instance, allow migrations to complete, then scale back up. Concurrent migrations can corrupt your database.
 
-Rolling updates are not supported across a release that changes the schema, whatever rolling-deployment machinery your platform offers: every instance has to move to the new version at once, and old and new instances must never serve traffic against the same database at the same time. Back the database up before you start. See [Updates and Migrations](/troubleshooting/multi-replica#updates-and-migrations).
+For a release that changes the schema, move every instance to the new version at once. Old and new instances must never serve traffic against the same database at the same time, whatever rolling-deployment machinery your platform offers. Back the database up before you start. See [Updates and Migrations](/troubleshooting/multi-replica#updates-and-migrations).
 :::
 
 For the complete step-by-step scaling walkthrough, see [Scaling Open WebUI](/getting-started/advanced-topics/scaling). For the full environment variable reference, see [Environment Variable Configuration](/reference/env-configuration).
@@ -87,7 +87,7 @@ Deploy `open-webui serve` as a systemd-managed process on virtual machines in a 
 
 ### [Container Service](/enterprise/deployment/container-service)
 
-Run the official Open WebUI container image on a managed platform such as AWS ECS/Fargate, Azure Container Apps, or Google Cloud Run. Best for teams wanting container benefits (immutable images, versioned deployments, no OS management) without Kubernetes complexity.
+Run the official Open WebUI container image on a managed platform such as AWS ECS/Fargate, Azure Container Apps and Google Cloud Run. Best for teams wanting container benefits (immutable images, versioned deployments, no OS management) without Kubernetes complexity.
 
 ### [Kubernetes with Helm](/enterprise/deployment/kubernetes-helm)
 
@@ -117,7 +117,7 @@ Production deployments should include monitoring and observability regardless of
 
 - **`/health`**: Liveness check. Returns HTTP 200 while the process runs.
 - **`/ready`**: Readiness check. Returns 503 until startup has finished and the database and Redis (if configured) answer a ping. Use it for readiness probes and load balancer health checks.
-- **`/api/models`**: Lists the models the caller can use. It still returns 200 when a model backend is unreachable, so it does not prove backend health. Requires an authenticated user token; API keys work only after an admin enables them (`ENABLE_API_KEYS`, off by default).
+- **`/api/models`**: Lists the models the caller can use. It still returns 200 when a model backend is unreachable, so it does not prove backend health. Requires an authenticated user token. API keys work only after an admin enables them (`ENABLE_API_KEYS`, off by default).
 
 ### OpenTelemetry
 
@@ -132,7 +132,7 @@ OTEL_EXPORTER_OTLP_INSECURE=true
 OTEL_SERVICE_NAME=open-webui
 ```
 
-This auto-instruments FastAPI, SQLAlchemy, Redis, and HTTP clients, giving visibility into request latency, database query performance, and cross-service traces. `ENABLE_OTEL` alone exports nothing; each signal has its own switch (`ENABLE_OTEL_LOGS` for logs). The exporter speaks OTLP over gRPC by default, which is why the endpoint uses port 4317. Set `OTEL_EXPORTER_OTLP_INSECURE=true` when the collector's gRPC port has no TLS; Open WebUI passes this flag explicitly, so an `http://` endpoint alone does not disable TLS. To use an HTTP collector instead, set `OTEL_OTLP_SPAN_EXPORTER=http` and give the full signal URL, for example `http://your-collector:4318/v1/traces` (and `OTEL_METRICS_EXPORTER_OTLP_ENDPOINT` and `OTEL_LOGS_EXPORTER_OTLP_ENDPOINT` ending in `/v1/metrics` and `/v1/logs`), because Open WebUI passes the endpoint to the exporter unchanged.
+This auto-instruments FastAPI, SQLAlchemy, Redis, and HTTP clients, giving visibility into request latency, database query performance, and cross-service traces. `ENABLE_OTEL` alone exports nothing. Each signal has its own switch (`ENABLE_OTEL_LOGS` for logs). The exporter speaks OTLP over gRPC by default, which is why the endpoint uses port 4317. Set `OTEL_EXPORTER_OTLP_INSECURE=true` when the collector's gRPC port has no TLS; Open WebUI passes this flag explicitly, so an `http://` endpoint alone does not disable TLS. To use an HTTP collector instead, set `OTEL_OTLP_SPAN_EXPORTER=http` and give the full signal URL, for example `http://your-collector:4318/v1/traces` (and `OTEL_METRICS_EXPORTER_OTLP_ENDPOINT` and `OTEL_LOGS_EXPORTER_OTLP_ENDPOINT` ending in `/v1/metrics` and `/v1/logs`), because Open WebUI passes the endpoint to the exporter unchanged.
 
 ### Structured Logging
 
@@ -150,7 +150,7 @@ For full monitoring setup details, see [Monitoring](/reference/monitoring) and [
 ## Next Steps
 
 - **[Architecture & High Availability](/enterprise/architecture)**: Deeper dive into Open WebUI's stateless design and HA capabilities.
-- **[Security](/enterprise/security)**: Compliance frameworks, SSO/LDAP integration, RBAC, and audit logging.
+- **[Security](/enterprise/security)**: Compliance frameworks, SSO/LDAP integration, RBAC and audit logging.
 - **[Integration](/enterprise/integration)**: Connecting AI models, pipelines, and extending functionality.
 - **[Scaling Open WebUI](/getting-started/advanced-topics/scaling)**: The complete step-by-step technical scaling guide.
 - **[Multi-Replica Troubleshooting](/troubleshooting/multi-replica)**: Solutions for common issues in scaled deployments.

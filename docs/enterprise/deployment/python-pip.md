@@ -8,7 +8,7 @@ title: "Python / Pip on VMs"
 Deploy `open-webui serve` as a systemd-managed process on virtual machines in a cloud auto-scaling group (AWS ASG, Azure VMSS, GCP MIG).
 
 :::info Prerequisites
-Before proceeding, ensure you have configured the [shared infrastructure requirements](/enterprise/deployment#shared-infrastructure-requirements): PostgreSQL, Redis, a vector database, shared storage, and content extraction.
+Before proceeding, ensure you have configured the [shared infrastructure requirements](/enterprise/deployment#shared-infrastructure-requirements): PostgreSQL, Redis, a vector database, shared storage and content extraction.
 :::
 
 ## When to Choose This Pattern
@@ -50,7 +50,7 @@ python3.12 -m venv /opt/open-webui/venv
 /opt/open-webui/venv/bin/pip install "open-webui[postgres]"
 ```
 
-The `all` extra also adds the optional vector store clients, Playwright and Unstructured; install it only if you use one of them.
+The `all` extra also adds the optional vector store clients and Playwright. Install it only if you use one of them.
 
 Create a systemd unit to manage the process:
 
@@ -78,13 +78,13 @@ Place your environment variables in `/etc/open-webui/env` (see [Critical Configu
 - **Horizontal scaling**: Configure your auto-scaling group to add or remove VMs based on CPU utilization or request count.
 - **Health checks**: Point your load balancer health check at `/ready`, which answers once startup has finished and the database and Redis respond. `/health` only shows the process is running.
 - **One process per VM**: Keep `UVICORN_WORKERS=1` and let the auto-scaler manage capacity.
-- **Sticky sessions**: Optional; required only with `ENABLE_WEBSOCKET_SUPPORT=false`. See [Session Affinity](/troubleshooting/multi-replica#session-affinity-sticky-sessions).
+- **Sticky sessions**: Optional. Required only with `ENABLE_WEBSOCKET_SUPPORT=false`. See [Session Affinity](/troubleshooting/multi-replica#session-affinity-sticky-sessions).
 
 ## Key Considerations
 
 | Consideration | Detail |
 | :--- | :--- |
-| **OS patching** | You are responsible for OS updates, security patches, and Python runtime management. |
+| **OS patching** | You are responsible for OS updates, security patches and Python runtime management. |
 | **Python environment** | Use Python 3.11 or 3.12 (3.12 recommended) in a virtual environment. |
 | **Storage** | Use object storage (such as S3) or a shared filesystem (such as NFS) since VMs in an auto-scaling group do not share a local filesystem. |
 | **Tika sidecar** | Run a Tika server on each VM or as a shared service. A shared instance simplifies management. |

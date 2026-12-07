@@ -7,13 +7,9 @@ title: "Redis Websocket Support"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
-
-## Overview
-
-This page sets up Redis for Open WebUI: the Redis server settings it needs, the Open WebUI variables, Sentinel and Cluster, and troubleshooting.
 
 ## When is Redis Required?
 
@@ -57,7 +53,7 @@ Add these settings to your Redis configuration:
 maxclients 10000
 
 # Close idle connections after 30 minutes (1800 seconds)
-# Affects only idle TCP connections to Redis, not sessions
+# Affects only idle TCP connections to Redis
 timeout 1800
 ```
 
@@ -73,7 +69,7 @@ services:
 
 **Why `timeout 1800` is safe:**
 
-The timeout only affects idle Redis TCP connections, not user sessions. When a connection times out:
+The timeout only affects idle Redis TCP connections. When a connection times out:
 - The user's JWT token remains valid
 - Their session is not affected
 - The next request simply opens a new Redis connection (adds ~1-5ms, imperceptible)
@@ -85,7 +81,7 @@ Check current connection count:
 redis-cli INFO clients | grep connected_clients
 ```
 
-With proper `timeout` configuration, this number should fluctuate naturally (rising during active hours, falling during quiet periods) rather than climbing indefinitely.
+With proper `timeout` configuration, this number should fluctuate naturally rising during active hours and falling during quiet periods, without climbing indefinitely.
 
 :::
 
@@ -95,40 +91,40 @@ With proper `timeout` configuration, this number should fluctuate naturally (ris
 
 **Do not give Open WebUI's Redis an `allkeys-*` eviction policy.**
 
-Open WebUI uses Redis as a **stateful store, not a disposable cache**. Its keys fall into two groups:
+Open WebUI uses Redis as a **stateful store**. Its keys fall into two groups:
 
 - **TTL'd security keys**: token-revocation entries (`{prefix}:auth:token:<jti>:revoked`, set to expire exactly when the token would) and distributed locks (set with an expiry).
 - **Persistent operational keys**: the websocket **session** and **usage** pools (Redis hashes with no expiry) and the cached tool server and machine lists.
 
-Under an `allkeys-lru`, `allkeys-lfu`, or `allkeys-random` policy, Redis evicts **any** key when memory fills, including the two groups above. That can:
+Under an `allkeys-lru`, `allkeys-lfu` or `allkeys-random` policy, Redis evicts **any** key when memory fills, including the two groups above. That can:
 
-- **silently un-revoke a signed-out token**: if the revocation key is evicted before its TTL, a token that was invalidated by signing out starts working again (a security regression), and
+- **silently un-revoke a signed-out token**, because the revocation key is evicted before its TTL, so a token that was invalidated by signing out starts working again (a security regression), and
 - **break websockets, session tracking, and configuration** by evicting the persistent pools.
 
-Use **`noeviction`** (the safe default). When memory is exhausted, Redis rejects new writes with an error, which is a loud, recoverable signal, instead of silently discarding auth and session state:
+Use **`noeviction`** (the safe default). When memory is exhausted, Redis rejects new writes with an error. That error is loud and recoverable, and auth and session state stay in place:
 
 ```conf
 maxmemory-policy noeviction
 ```
 
-Open WebUI's Redis working set is small (websocket pools, revocations, locks, tasks, rate limits, model caches, collaborative-note documents and cached tool server and machine lists), so with `maxmemory` left unset Redis simply uses what it needs and never evicts. Only set a `maxmemory` cap if you have a specific reason to, and if you do, alert on usage rather than relying on eviction.
+Open WebUI's Redis working set is small (websocket pools, revocations, locks, tasks, rate limits, model caches, collaborative-note documents and cached tool server and machine lists), so with `maxmemory` left unset Redis simply uses what it needs and never evicts. Only set a `maxmemory` cap if you have a specific reason to, and if you do, set an alert on usage so you can act before memory fills.
 
-If you genuinely must cap memory **with** eviction, the only acceptable policies are `volatile-ttl` or `volatile-lru`: these evict **only** keys that carry a TTL (locks and revocations) and never the persistent pools. Be aware this can still drop a revocation early, so prefer adding RAM over enabling eviction.
+If you genuinely must cap memory **with** eviction, the only acceptable policies are `volatile-ttl` or `volatile-lru`. These evict **only** keys that carry a TTL (locks and revocations) and never the persistent pools. Be aware this can still drop a revocation early, so prefer adding RAM over enabling eviction.
 
 :::
 
 ### Persistence
 
-The example command uses `--save 30 1` (an RDB snapshot after 30 seconds, if at least one key changed). On an **unclean** restart, Redis loses every write since the last snapshot, including token revocations and session state, so a crash can resurrect signed-out tokens and drop active sessions.
+The example command uses `--save 30 1` (an RDB snapshot after 30 seconds, if at least one key changed). On an **unclean** restart, a snapshot alone loses every write since the last snapshot, including token revocations and session state, so a crash can resurrect signed-out tokens and drop active sessions.
 
-For production, also enable the append-only file so the loss is bounded to about a second:
+The example command also enables the append-only file, which bounds the loss to about a second. Keep it enabled in production:
 
 ```conf
 appendonly yes
 appendfsync everysec
 ```
 
-`appendfsync everysec` flushes the AOF to disk once per second, bounding worst-case loss to roughly one second at a small, usually negligible I/O cost for Open WebUI's modest Redis workload. RDB and AOF coexist; keeping both gives fast restarts plus second-level durability. The example `command` in the next section already includes `--appendonly yes` and `--maxmemory-policy noeviction`.
+`appendfsync everysec` flushes the AOF to disk once per second, bounding worst-case loss to roughly one second at a small, usually negligible I/O cost for Open WebUI's modest Redis workload. RDB and AOF coexist. Keeping both gives fast restarts plus second-level durability. The example `command` in the next section already includes `--appendonly yes` and `--maxmemory-policy noeviction`.
 
 ## Setting up Redis
 
@@ -177,9 +173,7 @@ Notes
 
 The `ports` directive is not included in this configuration, as it is not necessary in most cases. The Redis service will still be accessible from within the Docker network by the Open WebUI service. However, if you need to access the Redis instance from outside the Docker network (e.g., for debugging or monitoring purposes), you can add the `ports` directive to expose the Redis port (e.g., `6379:6379`).
 
-The above configuration sets up a Redis container named `redis` and mounts a volume for data persistence. The `healthcheck` directive ensures that the container is restarted if it fails to respond to the `ping` command. The `--save 30 1` command option writes an RDB snapshot 30 seconds after a change if at least 1 key has changed, and `--appendonly yes` adds the append-only log for second-level durability.
-
-**Important:** The `--maxclients 10000 --timeout 1800` flags prevent connection exhaustion, and `--maxmemory-policy noeviction` stops Redis from silently evicting Open WebUI's session and token-revocation keys. See the [Critical: Redis Server Configuration](#critical-redis-server-configuration), [Memory Eviction Policy](#critical-memory-eviction-policy), and [Persistence](#persistence) sections above for details.
+The above configuration sets up a Redis container named `redis` and mounts a volume for data persistence. The `healthcheck` directive marks the container unhealthy when it fails to respond to the `ping` command. The `--save 30 1` command option writes an RDB snapshot 30 seconds after a change if at least 1 key has changed, and `--appendonly yes` adds the append-only log for second-level durability.
 
 :::
 
@@ -253,7 +247,7 @@ The `REDIS_KEY_PREFIX` allows multiple Open WebUI instances to share the same Re
 
 ### Sentinel Failover Configuration
 
-Sentinel is enabled by setting `REDIS_SENTINEL_HOSTS` (comma-separated) and optionally `REDIS_SENTINEL_PORT` (default `26379`); set `WEBSOCKET_SENTINEL_HOSTS` and `WEBSOCKET_SENTINEL_PORT` as well, because the websocket manager does not read the `REDIS_SENTINEL_*` pair. In that mode the hostname part of `REDIS_URL` is the Sentinel master (service) name, and its database and credentials are reused. The master name is case sensitive, so write it exactly as configured in Sentinel (for example `redis://:password@myMaster:6379/0`). The user name and password in the URL are also sent to the Sentinels, so Sentinels protected with the same password work without extra settings.
+Sentinel is enabled by setting `REDIS_SENTINEL_HOSTS` (comma-separated) and optionally `REDIS_SENTINEL_PORT` (default `26379`). Set `WEBSOCKET_SENTINEL_HOSTS` and `WEBSOCKET_SENTINEL_PORT` as well, because the websocket manager reads only these two. In that mode the hostname part of `REDIS_URL` is the Sentinel master (service) name, and its database and credentials are reused. The master name is case sensitive, so write it exactly as configured in Sentinel (for example `redis://:password@myMaster:6379/0`). The user name and password in the URL are also sent to the Sentinels, so Sentinels protected with the same password work without extra settings.
 
 :::danger Critical: Socket Timeout for Sentinel Deployments
 
@@ -262,7 +256,7 @@ Redis Sentinel setups require explicit socket connection timeout configuration t
 **Symptoms of missing timeout configuration:**
 - Application becomes completely unresponsive during failover
 - Application hangs on startup if the first Sentinel host is unreachable  
-- Recovery takes minutes instead of seconds after master failover
+- Recovery takes several minutes after master failover
 
 **Required configuration:**
 ```bash
@@ -277,7 +271,7 @@ This sets a 5-second timeout for socket connection attempts to Redis/Sentinel no
 
 **If using WEBSOCKET_REDIS_OPTIONS**
 
-When you explicitly set `WEBSOCKET_REDIS_OPTIONS`, `REDIS_SOCKET_CONNECT_TIMEOUT` does not automatically apply to websocket connections. You must include the timeout in both places:
+Websocket connections take `REDIS_SOCKET_CONNECT_TIMEOUT` only when `WEBSOCKET_REDIS_OPTIONS` is not set. When you set `WEBSOCKET_REDIS_OPTIONS`, include the timeout in both places:
 ```bash
 REDIS_SOCKET_CONNECT_TIMEOUT=5
 WEBSOCKET_REDIS_OPTIONS='{"socket_connect_timeout": 5}'
@@ -300,8 +294,8 @@ If your Redis server has a `timeout` configured (recommended, see above), pooled
 - **`REDIS_SOCKET_KEEPALIVE`**: Enables TCP `SO_KEEPALIVE` on all Redis client sockets (e.g., `REDIS_SOCKET_KEEPALIVE=True`). When enabled, the OS kernel sends TCP keepalive probes on idle connections, detecting half-closed sockets caused by silent firewall/load balancer resets or network flaps at the TCP level.
 
 These two mechanisms are complementary:
-- `REDIS_HEALTH_CHECK_INTERVAL` works at the **application level**: redis-py PINGs idle connections on checkout, validating the socket and resetting the server's idle timer.
-- `REDIS_SOCKET_KEEPALIVE` works at the **TCP level**: the kernel detects dead peers even when no application-level traffic is flowing.
+- `REDIS_HEALTH_CHECK_INTERVAL` works at the **application level**. redis-py PINGs idle connections on checkout, validating the socket and resetting the server's idle timer.
+- `REDIS_SOCKET_KEEPALIVE` works at the **TCP level**. The kernel detects dead peers even when no application-level traffic is flowing.
 
 :::tip Recommended pairing
 
@@ -347,7 +341,7 @@ Note the `rediss://` scheme (with double 's') which enables TLS, required for El
 
 #### OpenTelemetry Support
 
-Redis Cluster mode is fully compatible with OpenTelemetry instrumentation. When `ENABLE_OTEL` is enabled, Redis operations are properly traced regardless of whether you're using a single Redis instance, Redis Sentinel, or Redis Cluster mode.
+Redis Cluster mode is fully compatible with OpenTelemetry instrumentation. When `ENABLE_OTEL` is enabled, Redis operations are properly traced regardless of whether you're using a single Redis instance, Redis Sentinel or Redis Cluster mode.
 
 ### Complete Example Configuration
 
@@ -452,7 +446,7 @@ You can also verify that Open WebUI is actually writing data to Redis:
 docker exec -it redis redis-cli --scan --pattern "open-webui*"
 ```
 
-If Redis is configured correctly, you should see keys with your configured prefix, such as `open-webui:session_pool` and `open-webui:usage_pool` once someone has the UI open, `open-webui:ratelimit:*` after a password sign-in and `open-webui:auth:token:*:revoked` after a sign-out. If you set `WEBSOCKET_REDIS_URL` to another database, the two pools live there (add `-n <db>` to the command). Persisted configuration is shared through the database, not Redis.
+If Redis is configured correctly, you should see keys with your configured prefix, such as `open-webui:session_pool` and `open-webui:usage_pool` once someone has the UI open, `open-webui:ratelimit:*` after a password sign-in and `open-webui:auth:token:*:revoked` after a sign-out. If you set `WEBSOCKET_REDIS_URL` to another database, the two pools live there (add `-n <db>` to the command). Persisted configuration lives in the database.
 
 The `/ready` endpoint also returns 503 while Redis does not answer, so a readiness probe on it catches a lost Redis connection.
 
@@ -487,7 +481,7 @@ The `/ready` endpoint also returns 503 while Redis does not answer, so a readine
 **Solutions:**
 
 1. Verify `WEBSOCKET_MANAGER="redis"` is set on every instance, and that `ENABLE_WEBSOCKET_SUPPORT` is not set to `false` on only some of them.
-2. Check logs for: `DEBUG:open_webui.socket.main:Using Redis to manage websockets.` (logged at DEBUG level, so it appears only with `GLOBAL_LOG_LEVEL=DEBUG`)
+2. Check the logs for the Redis websocket line shown under Verify Open WebUI Configuration.
 3. Verify Redis is accessible from Open WebUI container
 4. If your Redis user is restricted by ACLs, check the log for `Redis denied publishing` or `Redis denied subscribing`. Either means the user is missing a command or channel permission, and the log line names the permissions and channels to check. With `WEBSOCKET_REDIS_ROOM_CHANNELS` on (the default), the user needs `PUBLISH`, `SUBSCRIBE`, `UNSUBSCRIBE` and `PING`, plus access to the channels `&socketio` and `&socketio#*`. See [Per-Room Redis Channels](../../getting-started/advanced-topics/scaling.md#per-room-redis-channels).
 
@@ -517,10 +511,10 @@ REDIS_KEY_PREFIX="openwebui-dev"
 - Container eventually runs out of memory
 
 :::danger
-Do **not** "fix" this with `--maxmemory-policy allkeys-lru`. Open WebUI's Redis holds token-revocation keys, session pools, and locks, not disposable cache. An `allkeys-*` policy can silently un-revoke a signed-out token and break sessions. See [Memory Eviction Policy](#critical-memory-eviction-policy).
+Do **not** "fix" this with `--maxmemory-policy allkeys-lru`. Open WebUI's Redis holds token-revocation keys, session pools and locks, which must not be evicted. An `allkeys-*` policy can silently un-revoke a signed-out token and break sessions. See [Memory Eviction Policy](#critical-memory-eviction-policy).
 :::
 
-Continuously growing memory usually means key growth, not a missing eviction policy, so investigate the cause rather than masking it with eviction.
+Continuously growing memory usually means key growth. Investigate the cause before you change the eviction policy.
 
 **Solutions:**
 
@@ -534,14 +528,14 @@ Continuously growing memory usually means key growth, not a missing eviction pol
 
 2. Confirm `timeout` is set (idle-connection accumulation also shows up as memory growth), per the [Critical: Redis Server Configuration](#critical-redis-server-configuration) section.
 
-3. If you must cap memory, set a `maxmemory` limit paired with **`noeviction`** so Redis fails writes loudly instead of dropping auth/session state, then alert on `used_memory`:
+3. If you must cap memory, set a `maxmemory` limit paired with **`noeviction`**, so Redis fails writes loudly and keeps auth and session state, then alert on `used_memory`:
 
    ```conf
    maxmemory 512mb
    maxmemory-policy noeviction
    ```
 
-4. Avoid `FLUSHDB`/`FLUSHALL` on a live instance: it wipes active sessions, the revocation list, and locks. Restart the Redis container instead if you need to clear accumulated state during a maintenance window.
+4. Avoid `FLUSHDB`/`FLUSHALL` on a live instance. It wipes active sessions, the revocation list and locks. Restart the Redis container instead if you need to clear accumulated state during a maintenance window.
 
 #### Issue: "max number of clients reached" after days/weeks of operation
 
@@ -590,7 +584,7 @@ Continuously growing memory usually means key growth, not a missing eviction pol
    docker restart redis
    ```
 
-**Prevention:** Always configure `timeout` to a reasonable value (e.g., 1800 seconds). The timeout only affects idle TCP connections, not user sessions. It's safe and recommended. Pair this with `REDIS_HEALTH_CHECK_INTERVAL` on the client side (see below).
+**Prevention:** Always configure `timeout` to a reasonable value (e.g., 1800 seconds). Pair this with `REDIS_HEALTH_CHECK_INTERVAL` on the client side (see below).
 
 #### Issue: "Connection reset by peer" errors on first request after idle period
 
@@ -642,4 +636,4 @@ If you continue to experience issues after following this guide:
 2. Review your complete configuration for typos
 3. Verify all containers can communicate on the Docker network
 4. Collect relevant logs from both Open WebUI and Redis containers
-5. Join the [Open WebUI Discord](https://discord.gg/5rJgQTnV4s) for community support
+5. Join the [Open WebUI Discord](https://discord.gg/5rJgQTnV4s) to ask for help.

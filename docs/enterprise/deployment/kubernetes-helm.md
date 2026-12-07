@@ -8,14 +8,14 @@ title: "Kubernetes with Helm"
 Deploy using the official Open WebUI Helm chart on any Kubernetes distribution (EKS, AKS, GKE, OpenShift, Rancher, self-managed).
 
 :::info Prerequisites
-Before proceeding, ensure you have configured the [shared infrastructure requirements](/enterprise/deployment#shared-infrastructure-requirements): PostgreSQL, Redis, a vector database, shared storage, and content extraction.
+Before proceeding, ensure you have configured the [shared infrastructure requirements](/enterprise/deployment#shared-infrastructure-requirements): PostgreSQL, Redis, a vector database, shared storage and content extraction.
 :::
 
 ## When to Choose This Pattern
 
 - Your organization runs Kubernetes and has platform engineering expertise
 - You need declarative infrastructure-as-code with GitOps workflows
-- You require autoscaling (HPA), declarative updates, and pod disruption budgets
+- You require autoscaling (HPA), declarative updates and pod disruption budgets
 - You are deploying for hundreds to thousands of users in a mission-critical environment
 
 ## Architecture
@@ -62,7 +62,7 @@ helm repo update
 helm install openwebui open-webui/open-webui -f values.yaml
 ```
 
-Your `values.yaml` should override the defaults to point at your shared infrastructure. The chart has dedicated values for many common settings: use these instead of raw environment variables where available:
+Your `values.yaml` should override the defaults to point at your shared infrastructure. Use the chart's dedicated values where they exist, and reserve raw environment variables for the rest:
 
 ```yaml
 # Example values.yaml overrides (refer to chart documentation for full schema)
@@ -140,7 +140,7 @@ extraEnvVars:
 ## Update Procedure
 
 :::danger Critical Update Process
-Never let several replicas run migrations at once, and never let old and new versions serve the same database. Stop all replicas, start one with `ENABLE_DB_MIGRATIONS=true` on the new version, wait until it is ready, then scale back up with migrations off. Helm rollback does not undo migrations. The full procedure with commands is in [Updates and Recovery](/deployment/kubernetes#updates-and-recovery).
+Never let several replicas run migrations at once, and never let old and new versions serve the same database. Stop all replicas, start one with `ENABLE_DB_MIGRATIONS=true` on the new version, wait until it is ready, then scale back up with migrations off. A Helm rollback reverts the chart and image only, so the database keeps its migrated schema. The full procedure with commands is in [Updates and Recovery](/deployment/kubernetes#updates-and-recovery).
 :::
 
 ## Key Considerations
@@ -151,7 +151,7 @@ Never let several replicas run migrations at once, and never let old and new ver
 | **Secrets** | Store credentials in Kubernetes Secrets and reference via `secretKeyRef`. Integrate with external secrets operators (External Secrets, Sealed Secrets) for GitOps workflows. |
 | **Database** | Use a managed PostgreSQL service (RDS, Cloud SQL, Azure DB) for production. In-cluster PostgreSQL operators (CloudNativePG, Zalando) are viable but add operational burden. |
 | **Redis** | A single Redis instance with `timeout 1800` and `maxclients 10000` is sufficient for most deployments. Redis Sentinel or Cluster is only needed if Redis itself must be highly available. |
-| **Networking** | Keep all services in the same availability zone. Target < 2 ms database latency. Audit network policies to ensure pods can reach PostgreSQL, Redis, and storage backends. |
+| **Networking** | Keep all services in the same availability zone. Target < 2 ms database latency. Audit network policies to ensure pods can reach PostgreSQL, Redis and storage backends. |
 
 For the complete Helm setup guide, see [Kubernetes Deployment](/deployment/kubernetes). For troubleshooting multi-replica issues, see [Multi-Replica Troubleshooting](/troubleshooting/multi-replica).
 

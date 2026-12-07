@@ -19,8 +19,8 @@ See the companion guide: [Using OpenAI for Text-to-Speech](/features/chat-conver
 ## Quick Setup (UI)
 
 1. Click your **profile icon** (bottom-left corner)
-2. Select **Admin Panel**
-3. Click **Settings** → **Audio** tab
+2. Select **Settings**
+3. In the sidebar, choose **Audio** under **Capabilities**.
 4. Configure the following:
 
 | Setting | Value |
@@ -37,12 +37,12 @@ See the companion guide: [Using OpenAI for Text-to-Speech](/features/chat-conver
 
 | Model | Description |
 |-------|-------------|
-| `gpt-transcribe` | Current OpenAI transcription model (recommended) — roughly half the word error rate of `whisper-1` |
+| `gpt-transcribe` | Current OpenAI transcription model (recommended), with roughly half the word error rate of `whisper-1` |
 | `gpt-live-transcribe` | Low-latency streaming transcription |
-| `whisper-1` | Legacy Whisper large-v2 model, retiring on 2027-02-26 |
+| `whisper-1` | Legacy Whisper large-v2 model |
 
 :::info
-OpenAI recommends `gpt-transcribe` for new setups. `AUDIO_STT_MODEL` is empty by default, so set the model explicitly. For fully local transcription, use Local Whisper (built into Open WebUI) or another provider such as Deepgram.
+OpenAI recommends `gpt-transcribe` for new setups. `AUDIO_STT_MODEL` is empty by default, so set the model explicitly. For fully local transcription, use Local Whisper (built into Open WebUI).
 :::
 
 :::caution OpenAI is retiring older transcription models
@@ -90,7 +90,7 @@ OpenAI's Whisper API supports: `mp3`, `mp4`, `mpeg`, `mpga`, `m4a`, `wav`, `webm
 
 1. Click the **microphone icon** in the chat input
 2. Speak your message
-3. Click the microphone again or wait for silence detection
+3. Click the microphone again to stop recording
 4. Your speech will be transcribed and appear in the input box
 
 ## OpenAI vs Local Whisper

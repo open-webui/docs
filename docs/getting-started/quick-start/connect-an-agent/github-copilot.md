@@ -20,6 +20,6 @@ Enter `/login` if prompted and authorize a GitHub account with Copilot access. C
 
 ## Select GitHub Copilot in Open WebUI
 
-In a new saved chat, select your **Terminal**, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `copilot/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
+In a new saved chat, select your machine, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `copilot/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
 
 Open Terminal starts `copilot --acp` in the selected workspace. For a first task, ask which files define the repository's CI checks and have Copilot quote the relevant lines. Compare its answer with the workflow files in **Files**.

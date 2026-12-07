@@ -6,9 +6,9 @@ title: "HTTPS using Caddy"
 
 ## HTTPS Using Caddy
 
-Ensuring secure communication between your users and the Open WebUI is paramount. HTTPS (HyperText Transfer Protocol Secure) encrypts the data transmitted, protecting it from eavesdroppers and tampering. By configuring Caddy as a reverse proxy, you can seamlessly add HTTPS to your Open WebUI deployment, enhancing both security and trustworthiness.
+Secure communication between your users and Open WebUI matters most. HTTPS (HyperText Transfer Protocol Secure) encrypts the data transmitted, protecting it from eavesdroppers and tampering. Configuring Caddy as a reverse proxy adds HTTPS to your Open WebUI deployment.
 
-This guide is simple walkthrough to set up a Ubuntu server with Caddy as a reverse proxy for Open WebUI, enabling HTTPS with automatic certificate management.
+This guide is a simple walkthrough to set up a Ubuntu server with Caddy as a reverse proxy for Open WebUI, enabling HTTPS with automatic certificate management.
 
 There's a few steps we'll follow to get everything set up:
 
@@ -51,7 +51,7 @@ cd ~/open-webui
 
 ### Installing OpenWebUI
 
-Create a `docker-compose.yml` file in the `~/open-webui` directory. I've left in a commented section for setting some environment varibles for Qdrant, but you can follow that for any other [environment variables](https://docs.openwebui.com/reference/env-configuration) you might need to set.
+Create a `docker-compose.yml` file in the `~/open-webui` directory. I've left in a commented section for setting some environment variables for Qdrant, but you can follow that for any other [environment variables](https://docs.openwebui.com/reference/env-configuration) you might need to set.
 
 ```yaml
 services:
@@ -78,7 +78,7 @@ Follow the [guide to set up Caddy's on Ubuntu](https://caddyserver.com/docs/inst
 
 ### Configure Caddy
 
-You're going to need to change the `CaddyFile` to use your domain.
+You're going to need to change the `Caddyfile` to use your domain.
 
 To do that, edit the file `/etc/caddy/Caddyfile`.
 
@@ -114,11 +114,11 @@ Open WebUI supports setting security headers directly at the application layer v
 If you manage multiple applications behind a single Caddy instance, or if your deployment does not allow
 direct environment variable access, you can set these headers at the proxy layer instead.
 
-**Choose one layer only.** Setting the same header in both places produces duplicate directives:
-duplicate `Content-Security-Policy` headers are combined by browsers (intersection), which can
+**Choose one layer only.** Setting the same header in both places produces duplicate directives.
+Duplicate `Content-Security-Policy` headers are combined by browsers (intersection), which can
 unexpectedly tighten or break your policy, while duplicate `Strict-Transport-Security` or
 `X-Frame-Options` headers lead to ambiguous, browser-dependent behavior. If you already set any of
-`HSTS`, `XFRAME_OPTIONS`, `XCONTENT_TYPE`, `REFERRER_POLICY`, `PERMISSIONS_POLICY`, or
+`HSTS`, `XFRAME_OPTIONS`, `XCONTENT_TYPE`, `REFERRER_POLICY`, `PERMISSIONS_POLICY` or
 `CONTENT_SECURITY_POLICY` via environment variables, skip this section.
 
 Add the following `header` block inside your existing site block:
@@ -144,14 +144,12 @@ The `-Server` directive removes the `Server` response header that Caddy adds by 
 Caddy handles WebSocket upgrades and SSE connections automatically. No additional configuration
 is required for Open WebUI's streaming responses.
 
-The `Permissions-Policy` example above is a deny-list of common sensitive features, not an exhaustive
-list. If your deployment uses voice input or webcam capture, set the relevant directive to `(self)`
-instead of removing it.
+The `Permissions-Policy` example above is a deny-list of common sensitive features. Add directives
+for any other feature you want to restrict. If your deployment uses voice input or webcam capture, set the relevant directive to `(self)`.
 
 **Content-Security-Policy.** CSP is highly deployment-specific (custom plugins, embedded iframes,
-external model providers, Artifacts/code rendering, voice input), so this section intentionally does
-**not** ship a ready-made proxy-layer CSP. Set CSP via the `CONTENT_SECURITY_POLICY` environment
-variable and use `CONTENT_SECURITY_POLICY_REPORT_ONLY` to derive a working policy before enforcing it.
+external model providers, Artifacts/code rendering, voice input), so set it in the application. Use the
+`CONTENT_SECURITY_POLICY` environment variable and use `CONTENT_SECURITY_POLICY_REPORT_ONLY` to derive a working policy before enforcing it.
 See [Security Headers](/getting-started/advanced-topics/hardening#security-headers).
 
 Verify headers are applied after reloading Caddy:
@@ -174,7 +172,7 @@ docker rm -f open-webui
 
 ### Pulling the latest image
 
-Then you can start the container again:
+Pull the latest image:
 
 ```bash
 docker pull ghcr.io/open-webui/open-webui:main

@@ -4,7 +4,7 @@ title: "ComfyUI"
 ---
 
 :::warning
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 :::
 
 ComfyUI is a powerful and modular node-based GUI for Stable Diffusion. It gives users a high degree of control over the image generation process. Learn more or download it from its [GitHub page](https://github.com/comfyanonymous/ComfyUI).
@@ -27,11 +27,11 @@ A ComfyUI connection holds one workflow for generating images and one for editin
 
 ## Image Prompt Generation
 
-This feature uses a language model to automatically generate more detailed and creative prompts based on your initial input, which can lead to better image results. It only applies to Legacy function calling; in the default Native mode the model writes the prompt itself when it calls the tool.
+This feature uses a language model to automatically generate more detailed and creative prompts based on your initial input, which can lead to better image results. It only applies to Legacy function calling. In the default Native mode, the model writes the prompt itself when it calls the tool.
 
 The **Image Prompt Generation** toggle is in the **Legacy** section of **Settings > Images & Videos** (admin section).
 
-To customize the prompt template used for generation, go to **Settings > Interface** (admin section), in the **Generation** section.
+To customize the prompt template used for generation, go to **Settings > System Model** (admin section), in the **Prompts** section.
 
 ## Create Image (Image Generation)
 
@@ -77,13 +77,13 @@ To customize the prompt template used for generation, go to **Settings > Interfa
     Some workflows, such as ones that use any of the Flux models, need several node IDs for one entry. Separate them with commas (e.g., `1` or `1, 2`).
     :::
 
-8. Leave **Model IDs** empty to use the model set in the workflow, or add model names to offer them. The suggested names come from the last verify: from the node mapped as Model (its first input whose name contains `_name`, such as `ckpt_name` or `unet_name`), or from the CheckpointLoaderSimple checkpoints when no Model node is mapped, so verify again after mapping the nodes. Under **Advanced**, **Image Size** and **Steps** are optional defaults. Without an Image Size, ComfyUI receives 512x512. A mapped Seed node gets a new random seed on every request.
-9. Click **Access**, choose who may use the connection, and click **Save**. Without a grant, only admins can use the connection.
+8. Leave **Model IDs** empty to use the model set in the workflow, or add model names to offer them. The suggested names come from the last verify. They come from the node mapped as Model (its first input whose name contains `_name`, such as `ckpt_name` or `unet_name`), or from the CheckpointLoaderSimple checkpoints when no Model node is mapped. Verify again after mapping the nodes. Under **Advanced**, **Image Size** and **Steps** are optional defaults. Without an Image Size, ComfyUI receives 512x512. A mapped Seed node gets a new random seed on every request.
+9. Click **Access**, choose who may use the connection and click **Save**. Without a grant, only admins can use the connection.
 
 ![Screenshot of an image being generated in the chat using ComfyUI.](/images/image-generation-and-editing/comfyui-create-image-in-chat.png)
 
 :::info
-Messages have no "Generate Image" button. Generation happens from the chat itself: switch **Image** on in the **+** menu of the message input, then ask for the image. See [Usage](/features/chat-conversations/image-generation-and-editing/usage) for the conditions that have to be met and for a community action that adds such a button.
+Generate images from the chat itself. Switch **Image** on in the **+** menu of the message input, then ask for the image. See [Usage](/features/chat-conversations/image-generation-and-editing/usage) for the conditions that have to be met and for a community action that adds such a button.
 :::
 
 ## Edit Image
@@ -110,7 +110,7 @@ Open WebUI also supports image editing through ComfyUI, allowing you to modify e
 
 ### Deeper Dive: Mapping ComfyUI Nodes to Open WebUI
 
-Understanding the node ID mapping is often the biggest hurdle in integrating ComfyUI with an external service like Open WebUI. Integrating ComfyUI via API requires mapping Open WebUI's generic controls (e.g., "Model," "Width," "Prompt") to specific node inputs within your static ComfyUI workflow JSON.
+Integrating ComfyUI via API requires mapping Open WebUI's generic controls (e.g., "Model," "Width," "Prompt") to specific node inputs within your static ComfyUI workflow JSON.
 
 #### Mapping Workflow Nodes to Open WebUI
 
@@ -166,23 +166,6 @@ The Key is the exact parameter name within that node's JSON structure that you n
 },
 ```
 
-#### Default Key Values by Task Type
-
-**Image Generation:**
-- Prompt: `text`
-- Model: `ckpt_name`
-- Width: `width`
-- Height: `height`
-- Steps: `steps`
-- Seed: `seed`
-
-**Image Editing:**
-- Image: `image`
-- Prompt: `prompt`
-- Model: `unet_name`
-- Width: `width`
-- Height: `height`
-
 #### Example: Mapping KSampler Seed
 
 Let's say you want to control the `seed` in your KSampler node, which has an ID of `3`. In the `seed` row of the node mapping:
@@ -218,8 +201,6 @@ If ComfyUI stalls or gives a validation error, consult the log and the JSON stru
 |---------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Value not in list: ckpt_name: 'xyz.safetensors'` | You mapped the correct node ID (e.g., 37), but the value being passed (e.g., `xyz.safetensors`) is not a valid model name for that node type (e.g., accidentally sending a VAE model to a checkpoint loader). | Correct the model name set in Open WebUI for either image generation or editing, ensuring both model names match the type of model the ComfyUI node is expecting. |
 | `Missing input <key>` | Your workflow requires an input (e.g., `cfg` or `sampler_name`), but Open WebUI did not send a value because the field was not mapped. | Either hardcode the value in the workflow JSON, or map the required input key to the correct node ID. |
-
-By meticulously matching the Node ID and the specific Key, you ensure Open WebUI correctly overwrites the default values in your workflow JSON before submitting the prompt to ComfyUI.
 
 ## Example Setup: Qwen Image Generation and Editing
 

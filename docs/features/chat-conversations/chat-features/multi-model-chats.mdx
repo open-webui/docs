@@ -5,7 +5,7 @@ title: "Multi-Model Chats"
 
 # Multi-Model Chats
 
-Open WebUI allows you to interact with **multiple models simultaneously** within a single chat interface. This powerful feature enables you to compare responses, verify facts, and leverage the unique strengths of different LLMs side-by-side.
+Open WebUI allows you to interact with **multiple models simultaneously** within a single chat interface. This powerful feature enables you to compare responses, verify facts and leverage the unique strengths of different LLMs side-by-side.
 
 ## Overview
 
@@ -23,9 +23,9 @@ In a comparison, the default tools and skills of all selected models are combine
 
 ## Continuing the Conversation
 
-Your next message continues from one response only, the one that is selected. Every model in the chat receives that same response as the previous answer. The other responses are not sent to any model, not even to the model that wrote them.
+Your next message continues from one response only, the one that is selected. Every model in the chat receives that same response as the previous answer.
 
-To choose the response the chat continues from, click it. The selected response has a solid border and a filled background, and the others have a dashed border. With **Display Multi-model Responses in Tabs** on in **Settings > Interface**, click the model's tab instead. The selected tab is shown at full strength and the others are dimmed.
+To choose the response the chat continues from, click it, or with **Display Multi-model Responses in Tabs** on in **Settings > Preferences**, click the model's tab.
 
 ## Usage Scenarios
 
@@ -37,7 +37,7 @@ To choose the response the chat continues from, click it. The selected response 
 
 Admins can control access to Multi-Model Chats on a per-role or per-group basis.
 
-*   **Location**: Admin Panel > Users > Groups > **Default permissions** > **Permissions** > **Allow Multiple Models in Chat**. To set a group-specific value, edit the group and open its **Permissions** tab.
+*   **Location**: Settings > Groups > **Everyone** > **Permissions** > **Allow Multiple Models in Chat**. To set a group-specific value, edit the group and open its **Permissions** tab.
 *   **Environment Variable**: `USER_PERMISSIONS_CHAT_MULTIPLE_MODELS` (Default: `True`)
 
 If disabled, users will not see the **Compare** button in the model picker and cannot initiate multi-model sessions. A new chat then starts with a single model, the first of the models it would otherwise open with. Opening an existing multi-model chat also continues it with only its first model. Admins are always exempt.
@@ -68,11 +68,11 @@ The merged answer is stored with the chat, so it is still there when you come ba
 
 ### Configuration
 
-There is nothing to configure, and that is worth knowing before you go looking:
+The merge uses:
 
-*   **Model**: the merge runs on one of the models already in the comparison, the one whose response you are viewing when you press **Merge**. It does not use the Task Model, so the settings under **Settings > Interface** (admin section) have no effect on it.
-*   **Prompt Template**: the merge uses a built-in prompt telling the model how to synthesize the answers. There is no admin field or environment variable for it.
+*   **Model**: the merge runs on one of the models already in the comparison, the one whose response you are viewing when you press **Merge**.
+*   **Prompt Template**: the merge uses a built-in prompt telling the model how to synthesize the answers.
 
 :::info Experimental
-The Merging/MOA feature is an advanced capability. The result is only as good as the model doing the synthesizing, so run the merge from your strongest model's response rather than a small one.
+The Merging/MOA feature is an advanced capability. The result is only as good as the model doing the synthesizing, so run the merge from your strongest model's response.
 :::

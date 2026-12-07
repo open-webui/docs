@@ -9,7 +9,7 @@ description: "Connect local model servers and hosted APIs to Open WebUI, switch 
 
 Connect local model servers and cloud APIs to the same Open WebUI instance. Add a connection for each provider, then choose which model to use for a conversation.
 
-Open WebUI supports multiple connection protocols, including **Ollama**, **OpenAI-compatible APIs**, and **Open Responses**. Any cloud API or local server that speaks one of these protocols works out of the box. Just add a URL and API key, and your models appear in the dropdown.
+Open WebUI supports multiple connection protocols, including **Ollama**, **OpenAI-compatible APIs** and **Open Responses**. Any cloud API or local server that speaks one of these protocols works out of the box. Just add a URL and API key, and your models appear in the dropdown.
 
 ---
 
@@ -36,7 +36,7 @@ flowchart LR
 5. You see the response in the chat interface
 
 :::tip
-Adding a provider is as simple as entering a URL and API key in **Settings → Connections** (admin section). Open WebUI auto-detects available models from most providers.
+Adding a provider is as simple as entering a URL and API key in **Settings > Connections** (admin section). Open WebUI auto-detects available models from most providers.
 :::
 
 ---
@@ -50,29 +50,29 @@ You need a running Open WebUI instance, administrator access, a reachable local 
 3. Start a conversation, select the local model, and send a short test message. Start another conversation with the hosted model and confirm that it also responds.
 4. To send the same prompt to both models, use [Multi-Model Chats](/features/chat-conversations/chat-features/multi-model-chats).
 
-The selected endpoint determines where inference happens. Selecting a cloud model sends the prompt and included context to that provider; comparing models sends the prompt to each selected endpoint. Local inference does not make separately configured cloud tools, extraction, or embedding services local. See [Chat Data Privacy & Encryption](/security/chat-data-privacy-and-encryption) when choosing providers for sensitive content.
+The selected endpoint determines where inference happens. Selecting a cloud model sends the prompt and included context to that provider. Comparing models sends the prompt to each selected endpoint. Separately configured cloud tools, extraction and embedding services keep using their own endpoints, whichever model runs locally. See [Chat Data Privacy & Encryption](/security/chat-data-privacy-and-encryption) when choosing providers for sensitive content.
 
 ## Choose the Right Connection Settings
 
-Most providers work with a URL and an API key. A few need one extra choice in the connection dialog so Open WebUI knows what sits on the other end. Add Ollama servers under **Manage Ollama API Connections** and everything else under **Manage OpenAI API Connections** in **Admin Settings > Connections**, then use the table to see which settings your provider needs.
+Most providers work with a URL and an API key. A few need one extra choice in the connection dialog so Open WebUI knows what sits on the other end. In **Settings > Connections** (admin section), click **+** and choose **Ollama** for Ollama servers and **OpenAI-Compatible (Chat Completions)** for everything else, then use the table to see which settings your provider needs. **Search providers** at the top of the menu lists known providers and fills in the URL and API type for the one you pick. It is hidden in [offline mode](/tutorials/maintenance/offline-mode).
 
 ![Add Connection dialog with a URL and an API key filled in](/images/getting-started/quick-start/connection-dialog.png)
 
 | You connect | Add it under | Settings to change |
 |---|---|---|
-| **Ollama** | Ollama connections | URL only. Open WebUI recognises Ollama on its own. See [Starting with Ollama](/getting-started/quick-start/connect-a-provider/starting-with-ollama). |
-| **OpenAI, Anthropic, Gemini, Mistral, Groq, xAI and other OpenAI-format servers** | OpenAI connections | URL and API key. Leave **Provider** on **Default**. |
-| **OpenRouter and vLLM** | OpenAI connections | URL and API key, then **Advanced > Provider > OpenRouter** or **vLLM**, which sends stored reasoning back to the model. |
-| **DeepSeek (hosted API)** | OpenAI connections | URL and API key, then **Advanced > Provider > llama.cpp**. DeepSeek's thinking mode needs its earlier reasoning sent back with every tool turn, and the llama.cpp setting is the one that sends it. |
-| **Azure OpenAI** | OpenAI connections | **Provider > Azure OpenAI**, an **API Version** and your deployment names under **Model IDs**. Open WebUI also switches to Azure mode on its own for Azure-looking URLs. |
-| **llama.cpp server** | OpenAI connections | **Provider > llama.cpp** to manage models from Open WebUI. See [Starting with llama.cpp](/getting-started/quick-start/connect-a-provider/starting-with-llama-cpp). |
-| **LM Studio** | OpenAI connections | **Provider > LM Studio** to manage models from Open WebUI. |
-| **LiteLLM proxy** | OpenAI connections | **Provider > LiteLLM**, which passes requests that arrive at Open WebUI's own Anthropic Messages endpoint straight on to LiteLLM. |
-| **A provider that offers the Responses API** | OpenAI connections | **API Type > Responses**. See [Open Responses](/getting-started/quick-start/connect-a-provider/starting-with-open-responses). |
+| **Ollama** | Ollama | URL only. Open WebUI recognises Ollama on its own. See [Starting with Ollama](/getting-started/quick-start/connect-a-provider/starting-with-ollama). |
+| **OpenAI, Anthropic, Gemini, Mistral, Groq, xAI and other OpenAI-format servers** | OpenAI-Compatible | URL and API key. Leave **Provider** on **Default**. |
+| **OpenRouter and vLLM** | OpenAI-Compatible | URL and API key, then **Advanced > Provider > OpenRouter** or **vLLM**, which sends stored reasoning back to the model. |
+| **DeepSeek (hosted API)** | OpenAI-Compatible | URL and API key, then **Advanced > Provider > llama.cpp**. DeepSeek's thinking mode needs its earlier reasoning sent back with every tool turn, and the llama.cpp setting is the one that sends it. |
+| **Azure OpenAI** | OpenAI-Compatible | **Advanced > Provider > Azure OpenAI**, an **API Version** and your deployment names under **Model IDs**. Open WebUI also switches to Azure mode on its own for Azure-looking URLs. |
+| **llama.cpp server** | OpenAI-Compatible | **Advanced > Provider > llama.cpp** to manage models from Open WebUI. See [Starting with llama.cpp](/getting-started/quick-start/connect-a-provider/starting-with-llama-cpp). |
+| **LM Studio** | OpenAI-Compatible | **Advanced > Provider > LM Studio** to manage models from Open WebUI. |
+| **LiteLLM proxy** | OpenAI-Compatible | **Advanced > Provider > LiteLLM**. |
+| **A provider that offers the Responses API** | OpenAI-Compatible (Responses) | **API Type > Responses**. See [Open Responses](/getting-started/quick-start/connect-a-provider/starting-with-open-responses). |
 
-The **Provider** setting names the format of the requests Open WebUI sends. The llama.cpp option carries that name because llama.cpp introduced the format, and any server that speaks it can use the option, including DeepSeek's hosted API. **Default** sends plain OpenAI format, which every OpenAI-compatible server accepts. The [Provider Setting](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#the-provider-setting) section lists everything each option switches on, and [How Reasoning Is Sent Back](/features/chat-conversations/chat-features/reasoning-models#how-reasoning-is-sent-back) shows which provider sends reasoning back in which field.
+The **Provider** setting names the format of the requests Open WebUI sends. Any server that speaks the llama.cpp format can use that option, including DeepSeek's hosted API. **Default** sends plain OpenAI format, which every OpenAI-compatible server accepts. The [Provider Setting](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#the-provider-setting) section lists everything each option switches on, and [How Reasoning Is Sent Back](/features/chat-conversations/chat-features/reasoning-models#how-reasoning-is-sent-back) shows which provider sends reasoning back in which field.
 
-To change it, open **Admin Settings > Connections**, click the gear icon next to the connection (or **+** for a new one), expand **Advanced** and pick the option from **Provider**. Save the dialog and the connection list. The dropdown shows on OpenAI connections only.
+To change it, open **Settings > Connections** (admin section), click the gear icon next to the connection (or **+**, then **OpenAI-Compatible (Chat Completions)**, for a new one), expand **Advanced** and pick the option from **Provider**. Save the dialog, then save the connection list. The dropdown shows on OpenAI-Compatible connections only.
 
 ![The Advanced section of a connection with Provider set to llama.cpp](/images/getting-started/quick-start/connection-provider-setting.png)
 
@@ -81,7 +81,7 @@ The other settings in the dialog:
 | Setting | What it does |
 |---|---|
 | **Connection Type** | Labels the connection **Local** or **External**. The model selector uses the label for its Local and External filters. |
-| **Auth** | **Bearer** sends your API key. **None** calls the server without a key. **Session**, **OAuth** and **Entra ID** forward the signed-in user's credentials or an Azure identity. |
+| **Auth** | **Bearer** sends your API key. **None** calls the server without a key. **Session**, **OAuth** and **Entra ID** forward the signed-in user's credentials or an Azure identity. **AWS SigV4** signs each request for Amazon Bedrock with the server's AWS credentials. |
 | **API Type** | **Chat Completions** is the default. **Responses** switches the connection to the Responses API, and is picked for you when you enter an `api.openai.com` URL. |
 | **Forward cookies** | Sends the cookies of the Open WebUI request on to this server. |
 | **Headers** | Extra request headers in JSON format. |

@@ -9,10 +9,10 @@ title: "Pipe Function"
 **Pipe Functions execute arbitrary Python code on your server.** Function creation is restricted to administrators only. Only install from trusted sources and review code before importing. A malicious Function could access your file system, exfiltrate data, or compromise your entire system. For full details, see the [Plugin Security Warning](/features/extensibility/plugin/).
 :::
 
-Welcome to this guide on creating **Pipes** in Open WebUI! Think of Pipes as a way to **adding** a new model to Open WebUI. In this document, we'll break down what a Pipe is, how it works, and how you can create your own to add custom logic and processing to your Open WebUI models. We'll use clear metaphors and go through every detail to ensure you have a comprehensive understanding.
+Pipes add a new model to Open WebUI, with custom logic and processing. This guide shows how a Pipe works and how to build one.
 
-:::warning Use Async Functions for Future Compatibility
-Pipe functions should generally be defined as `async` to ensure compatibility with future Open WebUI versions. The backend is progressively moving toward fully async execution, and synchronous functions may block execution or cause issues in future releases. When in doubt, make your `pipe` function async.
+:::warning Define `pipe` and `pipes` with `async def`
+Write the `pipe` and `pipes` methods with `async def`, because a synchronous method blocks the event loop for every request. A plain `def` is converted when the function is saved or loaded, with a few exceptions. See [Write tools and functions with `async def`](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit).
 :::
 
 ## Introduction to Pipes
@@ -59,13 +59,13 @@ class Pipe:
 
 **Metaphor**: Think of Valves as the knobs on a real-world pipe system that control the flow of water. In your Pipe, Valves allow users to adjust settings that influence how the data flows and is processed.
 
-A second nested class, `UserValves`, holds settings each user sets for themselves. Its values arrive as `__user__["valves"]` when `__user__` is in the `pipe` signature. Admin `Valves` are reloaded from the database on every request, so a change in the admin panel applies to the next message. Users set their `UserValves` from the **Valves** button that the chat input shows while the pipe model is the only selected model. The button is shown to admins and to users with the [**Allow Chat Valves**](/features/authentication-access/rbac/permissions#3-chat-permissions) permission.
+A second nested class, `UserValves`, holds settings each user sets for themselves. Its values arrive as `__user__["valves"]` when `__user__` is in the `pipe` signature. Admin `Valves` are reloaded from the database on every request, so a change in Settings applies to the next message. Users set their `UserValves` from the **Valves** button that the chat input shows while the pipe model is the only selected model. The button is shown to admins and to users with the [**Allow Chat Valves**](/features/authentication-access/rbac/permissions#3-chat-permissions) permission.
 
 ### The `__init__` Method
 
 - **Definition**: The constructor method for the `Pipe` class.
 - **Purpose**: Initializes the Pipe's state and sets up any necessary components.
-- **Best Practice**: Keep it simple; primarily initialize `self.valves` here.
+- **Best Practice**: Keep it simple. Primarily initialize `self.valves` here.
 
 ```python
 def __init__(self):
@@ -77,10 +77,15 @@ def __init__(self):
 - **Definition**: The core function where your custom logic resides.
 - **Parameters**:
   - `body`: A dictionary containing the input data, the chat completion request with `metadata` removed. When the request went through a workspace model built on the pipe, `model` is already rewritten to the pipe's own id and the workspace model's parameters and system prompt are merged in.
-  - Any of `__user__`, `__request__`, `__event_emitter__`, `__event_call__`, `__chat_id__`, `__session_id__`, `__message_id__`, `__task__`, `__task_body__`, `__files__`, `__metadata__`, `__oauth_token__` and `__tools__`, each passed only when it is named in the signature. `__event_emitter__` and `__event_call__` are `None` when the request's metadata lacks a `session_id`, `chat_id` or `message_id` key. A plain call to `/api/chat/completions` has all three keys, so it gets both helpers, and their events show only in a browser that has that chat open. Pipes do not receive `__model__`, `__id__`, `__messages__` or `__features__`. See [Special Arguments](/features/extensibility/plugin/development/reserved-args).
-  - `body["messages"]` can end with a tool message instead of the user's message in web UI chats with Native function calling and the **Builtin Tools** capability on when memories are recalled, knowledge is attached or the user has skills. These are added as hidden tool results after the user's message. See [Prompt Caching](/features/chat-conversations/prompt-caching).
+  - Any of `__user__`, `__request__`, `__event_emitter__`, `__event_call__`, `__chat_id__`, `__session_id__`, `__message_id__`, `__task__`, `__task_body__`, `__files__`, `__metadata__`, `__oauth_token__` and `__tools__`, each passed only when it is named in the signature. `__event_emitter__` and `__event_call__` are `None` when the request carries no `session_id`, `chat_id` and `message_id`, which is the case for plain API calls. See [Special Arguments](/features/extensibility/plugin/development/reserved-args).
+  - `body["messages"]` can end with a hidden tool message, added after the user's message, in web UI chats with Native function calling and the **Builtin Tools** capability on, when memories are recalled, knowledge is attached or the user has skills. See [Prompt Caching](/features/chat-conversations/prompt-caching).
 - **Purpose**: Processes the input data using your custom logic and returns the result.
-- **Return value**: For a streaming request, a `str` becomes one chunk, a sync or async generator is streamed item by item (a `dict` or Pydantic model as JSON, a `str` that already starts with `data:` untouched, any other `str` wrapped as a chat chunk), and Open WebUI appends a `finish_reason: stop` chunk and `data: [DONE]`. A `StreamingResponse` is forwarded as is, and a `dict` is sent as a single line with nothing appended. For a non-streaming request a `dict` or `StreamingResponse` is returned as is, a Pydantic model is dumped, and a `str` or generator is joined into one completion. An exception that escapes `pipe()` is returned as `{"error": {"detail": ...}}` and shown as an error on the message.
+- **Return value**:
+  - For a streaming request, a `str` becomes one chunk.
+  - A sync or async generator streams item by item. A `dict` or Pydantic model is sent as JSON, a `str` that already starts with `data:` is sent unchanged, and any other `str` is wrapped as a chat chunk. Open WebUI then appends a `finish_reason: stop` chunk and `data: [DONE]`.
+  - A `StreamingResponse` is forwarded as is, and a `dict` is sent as a single line with nothing appended.
+  - For a non-streaming request, a `dict` or `StreamingResponse` is returned as is, a Pydantic model is dumped, and a `str` or generator is joined into one completion.
+  - An exception that escapes `pipe()` is returned as `{"error": {"detail": ...}}` and shown as an error on the message.
 
 ```python
 async def pipe(self, body: dict):
@@ -109,7 +114,7 @@ class Pipe:
     def __init__(self):
         self.valves = self.Valves()
 
-    def pipes(self):
+    async def pipes(self):
         return [
             {"id": "model_id_1", "name": "model_1"},
             {"id": "model_id_2", "name": "model_2"},
@@ -129,7 +134,7 @@ class Pipe:
   - Returns a list of dictionaries. `pipes` may also be a plain list attribute, or an async function.
   - Each dictionary represents a model with unique `id` and `name` keys. The model id becomes `<function id>.<id>`, and Open WebUI recovers the function id by splitting on the first dot, so sub ids may contain dots themselves. A `name` attribute on the class is prepended to every sub-model name.
   - These models will show up individually in the Open WebUI model selector.
-  - If `pipes()` raises, the function contributes no models. If an entry lacks `id` or `name`, that entry and every entry after it are dropped, while the entries before it still appear.
+  - If `pipes()` raises, the function contributes no models. If an entry lacks `id` or `name`, the entries before it still appear and the entries after it are skipped.
   - The function id itself must be a valid Python identifier and is stored lowercased.
 
 - **Updated `pipe` Function**:
@@ -234,7 +239,7 @@ class Pipe:
 ```
 
 :::tip Use an async HTTP client
-This example uses [`httpx.AsyncClient`](https://www.python-httpx.org/async/) instead of `requests` because both `pipes()` and `pipe()` run inside Open WebUI's async event loop. Calling the synchronous `requests` library from an `async def` method blocks the loop for the full duration of the HTTP request (and, for streaming, the entire stream), which starves every other concurrent request on the instance. `httpx` is async-native, already a dependency, and a drop-in replacement for the common patterns.
+This example uses [`httpx.AsyncClient`](https://www.python-httpx.org/async/) because both `pipes()` and `pipe()` run inside Open WebUI's async event loop. Calling the synchronous `requests` library from an `async def` method blocks the loop for the full duration of the HTTP request (and, for streaming, the entire stream), which starves every other concurrent request on the instance. `httpx` is async-native, already a dependency, and a drop-in replacement for the common patterns.
 
 If you must use a synchronous third-party library in an async handler, wrap the blocking call with `await anyio.to_thread.run_sync(...)` so it runs on a worker thread instead of the event loop.
 :::
@@ -251,7 +256,7 @@ If you must use a synchronous third-party library in an async handler, wrap the 
   - Default: `"https://api.openai.com/v1"`.
 - **`OPENAI_API_KEY`**:
   - Your OpenAI API key for authentication.
-  - Default: `""` (empty string; must be provided).
+  - Default: `""` (empty string), so you must provide it.
 
 #### The `pipes` Function
 
@@ -351,12 +356,12 @@ class Pipe:
   - **Process**:
     1. **Fetch User Object**: Retrieves the user object using their ID.
     2. **Set Model**: Specifies the model to be used.
-    3. **Generate Completion**: Calls `generate_chat_completion` to process the input and produce an output. It sends the request straight to the target model's connection, so that model's filters, tools and attached knowledge do not run, and it still checks that a `user` role account can access the model unless [`BYPASS_MODEL_ACCESS_CONTROL`](/reference/env-configuration#bypass_model_access_control) is on.
+    3. **Generate Completion**: Calls `generate_chat_completion` to process the input and produce an output. It sends the request straight to the target model's connection, skipping that model's filters, tools and attached knowledge. It still checks that a `user` role account can access the model unless [`BYPASS_MODEL_ACCESS_CONTROL`](/reference/env-configuration#bypass_model_access_control) is on.
 
 ### Important Notes
 
 - **Function Signatures**: Refer to the latest Open WebUI codebase or documentation for the most accurate function signatures and parameters.
-- **Do not call the chat route**: `open_webui.main` also exports `generate_chat_completion` and `generate_chat_completions`, but these are the `/api/chat/completions` route itself. When the form data carries a `session_id` and a `chat_id`, the route starts a separate background chat task and returns `{"status": true, "task_ids": [...], "chat_id": ...}` instead of a completion.
+- **Do not call the chat route**: `open_webui.main` also exports `generate_chat_completion` and `generate_chat_completions`, but these are the `/api/chat/completions` route itself. When the form data carries a `session_id` and a `chat_id`, the route starts a separate background chat run and returns `status`, `run_ids` and `chat_id`.
 - **Best Practices**: Always handle exceptions and errors gracefully to ensure a smooth user experience.
 
 ---
@@ -412,36 +417,3 @@ class Pipe:
 ### Q8: How do I test my Pipe?
 
 **A**: Test your Pipe by running Open WebUI in a development environment and selecting your custom model from the interface. Validate that your Pipe behaves as expected with various inputs and configurations.
-
----
-
-### Q9: Are there any best practices for organizing my Pipe's code?
-
-**A**: Yes, follow these guidelines:
-
-- Keep `Valves` at the top of your `Pipe` class.
-- Initialize variables in the `__init__` method, primarily `self.valves`.
-- Place the `pipe` function after the `__init__` method.
-- Use clear and descriptive variable names.
-- Comment your code for clarity.
-
----
-
-### Q10: Where can I find the latest Open WebUI documentation?
-
-**A**: Visit the official Open WebUI repository or documentation site for the most up-to-date information, including function signatures, examples, and migration guides if any changes occur.
-
----
-
-## Conclusion
-
-By now, you should have a thorough understanding of how to create and use Pipes in Open WebUI. Pipes offer a powerful way to extend and customize the capabilities of Open WebUI to suit your specific needs. Whether you're integrating external APIs, adding new models, or injecting complex logic, Pipes provide the flexibility to make it happen.
-
-Remember to:
-
-- **Use clear and consistent structure** in your Pipe classes.
-- **Leverage Valves** for configurable options.
-- **Handle errors gracefully** to improve the user experience.
-- **Consult the latest documentation** for any updates or changes.
-
-Happy coding, and enjoy extending your Open WebUI with Pipes!

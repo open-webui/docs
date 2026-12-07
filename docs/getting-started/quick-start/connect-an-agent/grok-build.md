@@ -19,6 +19,6 @@ Complete the browser step, then return to the terminal and verify a prompt in `g
 
 ## Select Grok in Open WebUI
 
-In a new saved chat, select your **Terminal**, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `grok/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
+In a new saved chat, select your machine, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `grok/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
 
-Open Terminal starts Grok in its `agent stdio` mode. Ask it to inspect a project file and expand its steps in chat. On versions that support automatic tool review, Grok can handle routine requests and forward escalated actions to Open WebUI. [Tool approval modes](/features/extensibility/plugin/tools#tool-approval)
+Open Terminal starts Grok in its `agent stdio` mode. Ask it to inspect a project file and expand its steps in chat. See [Tool approval modes](/features/extensibility/plugin/tools#tool-approval).

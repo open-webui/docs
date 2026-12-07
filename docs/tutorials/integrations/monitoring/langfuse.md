@@ -33,7 +33,7 @@ Sign up at [Langfuse Cloud](https://cloud.langfuse.com) or use your own [self-ho
 
 ### Step 3: Add the Langfuse filter
 
-1. Go to **Admin Panel > Functions**.
+1. Go to **Settings > Functions**.
 2. Click **Create** (the **+** button) and choose **New Function**.
 3. Paste the code below and click **Save**.
 
@@ -150,14 +150,14 @@ The filter stays on version 3 of the Langfuse Python SDK. Version 4 requires new
 
 ### Step 4: Set the valves and turn the filter on
 
-1. In **Admin Panel > Functions**, click the gear icon (**Valves**) next to the Langfuse filter.
+1. In **Settings > Functions**, click the gear icon (**Valves**) next to the Langfuse filter.
 2. Enter your **Public Key**, **Secret Key** and **Host** (the Langfuse URL) and save.
 3. Turn the filter on with its switch.
 4. Choose where it runs:
    - **All models**: open the filter's **⋮** menu and turn on **Global**.
    - **Selected models**: go to **Workspace > Models**, edit a model and add the Langfuse filter under **Filters**.
 
-The filter connects to Langfuse on its first traced reply. If you later change the **Host** or **Secret Key** but keep the same **Public Key**, restart Open WebUI to apply the change.
+The filter connects to Langfuse on its first traced reply.
 
 :::note
 

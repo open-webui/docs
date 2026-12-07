@@ -31,7 +31,7 @@ Open Terminal has built-in integrations for the 13 agents below. The `:agents` D
 | [Pi](/getting-started/quick-start/connect-an-agent/pi) | `pi` | `pi/` |
 | [Qwen Code](/getting-started/quick-start/connect-an-agent/qwen-code) | `qwen` | `qwen/` |
 
-Open Terminal starts each CLI when needed. Codex uses its app server, Claude Code uses streaming JSON, and Pi uses RPC. The other built-in agents use the **Agent Client Protocol (ACP)**. For another ACP v1 agent, such as **Kiro CLI** or **Factory Droid**, install and configure the CLI, register its launch command in `OPEN_TERMINAL_ACP_AGENTS`, and restart Open Terminal. [Custom ACP agent setup](/features/open-terminal/agents#add-another-acp-agent) · [Agent launch commands](https://github.com/open-webui/open-terminal#coding-agents-in-chat)
+Open Terminal starts each CLI when needed. Codex uses its app server, Claude Code uses streaming JSON and Pi uses RPC. The other built-in agents use the **Agent Client Protocol (ACP)**. For another ACP v1 agent, such as **Kiro CLI** or **Factory Droid**, install and configure the CLI, register its launch command in `OPEN_TERMINAL_ACP_AGENTS`, and restart Open Terminal. [Custom ACP agent setup](/features/open-terminal/agents#add-another-acp-agent) · [Agent launch commands](https://github.com/open-webui/open-terminal#coding-agents-in-chat)
 
 ## Quick Start with Open Terminal
 
@@ -41,7 +41,7 @@ Open Terminal starts each CLI when needed. Codex uses its app server, Claude Cod
 - **On an existing Open Terminal.** Use a shell in that environment and continue to step 2. If you change an existing container to the `:agents` image, keep its home volume. [Update Open Terminal](/features/open-terminal/setup/updating)
 - **In a new Docker workspace.** For Open WebUI running directly on the same host, start the container below. If Open WebUI itself runs in Docker Compose, add the `open-terminal` service to the same Compose network using the `:agents` image. [Docker Compose and bare-metal installation](/features/open-terminal/setup/installation)
 
-Replace `your-secret-key` with a key of your own. The volume keeps the single user's workspace, CLI settings, and file-based credentials when you replace the container. For separate users and credentials, see [team deployment](/features/open-terminal/advanced/multi-user).
+Replace `your-secret-key` with a key of your own. The volume keeps the single user's workspace, CLI settings and file-based credentials when you replace the container. For separate users and credentials, see [team deployment](/features/open-terminal/advanced/multi-user).
 
 ```bash
 docker run -d \
@@ -99,11 +99,11 @@ Continue in the same chat to ask the agent to run the command or edit a file. Yo
 
 ## Use a regular model with terminal tools
 
-To give an existing model shell and file access, select the machine and keep your regular model selected. Open WebUI manages its tool calls and Open Terminal executes them. This route requires a model with native tool calling and the **Terminal** capability. You can skip the agent CLI installation and login. [Model capabilities and bindings](/features/workspace/models#capabilities-and-bindings)
+To give an existing model shell and file access, select the machine and keep your regular model selected. Open WebUI manages its tool calls and Open Terminal executes them. This route requires a model with native tool calling and the **Machine** capability. You can skip the agent CLI installation and login. [Model capabilities and bindings](/features/workspace/models#capabilities-and-bindings)
 
 ## Connect an Existing Agent Gateway
 
-If your agent already runs as a service with an OpenAI-compatible API, add its endpoint under **Settings > Connections > OpenAI** (admin section). The gateway manages its own workspace, tools, and conversation handling.
+If your agent already runs as a service with an OpenAI-compatible API, add its endpoint under **Settings > Connections** (admin section). Click **+** and choose **OpenAI-Compatible (Chat Completions)**. The gateway manages its own workspace, tools, and conversation handling.
 
 - **Hermes Agent** supports both routes. Choose the terminal integration above to use Hermes in a selected project folder, or connect the API of a running Hermes gateway. [Hermes gateway setup](/getting-started/quick-start/connect-an-agent/hermes-agent#connect-the-hermes-gateway)
 - **OpenClaw** exposes a gateway that you can select as a model in chat. [OpenClaw gateway setup](/getting-started/quick-start/connect-an-agent/openclaw)

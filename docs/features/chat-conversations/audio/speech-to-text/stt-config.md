@@ -2,12 +2,12 @@
 sidebar_position: 1
 title: "Configure Speech-to-Text"
 sidebar_label: "Configuration"
-description: "Choose a local, browser, or hosted speech-to-text engine, configure audio settings, and dictate prompts in Open WebUI."
+description: "Choose a local, browser or hosted speech-to-text engine, configure audio settings and dictate prompts in Open WebUI."
 ---
 
-Use speech-to-text to dictate prompts in Open WebUI. Choose local Whisper, your browser's speech recognition, or a hosted transcription provider, then configure the corresponding admin and user settings below.
+Use speech-to-text to dictate prompts in Open WebUI. Choose local Whisper, your browser's speech recognition or a hosted transcription provider, then configure the corresponding admin and user settings below.
 
-![alt text](/images/tutorials/stt/image.png)
+![Speech-to-text and text-to-speech settings in the admin Audio panel](/images/tutorials/stt/image.png)
 
 ![alt text](/images/tutorials/stt/stt-providers.png)
 
@@ -36,34 +36,31 @@ To configure a speech to text provider:
 
 - Navigate to the admin settings
 - Choose Audio
-- Provider an API key and choose a model from the dropdown
+- Provide an API key and choose a model from the dropdown
 
-![alt text](/images/tutorials/stt/stt-config.png)
+![The Speech-to-Text section of the admin Audio settings with the OpenAI engine](/images/tutorials/stt/stt-config.png)
 
 ### Restricting Accepted Audio Extensions
 
 Open WebUI keeps an allowed extensions list that controls which audio file extensions the upload endpoint will accept (default: `mp3,wav,m4a,webm,ogg,flac,mp4,mpga,mpeg`). Uploads with any other extension are rejected with `400 Invalid audio file extension` before transcription runs.
 
-This is enforced server-side in addition to the MIME-type check (`AUDIO_STT_SUPPORTED_CONTENT_TYPES`), so tightening it is a low-cost way to harden the STT endpoint against unexpected file types. The admin **Audio** settings do not show this list. Set it with the `AUDIO_STT_ALLOWED_EXTENSIONS` environment variable, or set that variable to an empty value to skip the extension check entirely.
+This is enforced server-side in addition to the MIME-type check (`AUDIO_STT_SUPPORTED_CONTENT_TYPES`), so tightening it is a low-cost way to harden the STT endpoint against unexpected file types. Set it with the `AUDIO_STT_ALLOWED_EXTENSIONS` environment variable, or set that variable to an empty value to skip the extension check entirely.
 
 ## User-Level Settings
 
-In addition the instance settings provisioned in the admin panel, there are also a couple of user-level settings that can provide additional functionality.
+In addition to the instance settings in the admin section of **Settings**, there are a couple of user-level settings.
 
-- **STT Settings:** Contains settings related to Speech-to-Text functionality.
 - **Speech-to-Text Engine:** Determines the engine used for speech recognition (Default or Web API).
 
 These settings are on the **Audio** tab of your **Settings**. The tab shows for admins and for users who hold at least one of **Allow Speech to Text**, **Allow Text to Speech** or **Allow Call** (see [Permissions](/features/authentication-access/rbac/permissions#3-chat-permissions)).
 
-![alt text](/images/tutorials/stt/user-settings.png)
+![The personal Audio settings with the Speech-to-Text and Text-to-Speech sections](/images/tutorials/stt/user-settings.png)
 
 ## Using STT
 
-Speech to text provides a highly efficient way of "writing" prompts using your voice and it performs robustly from both desktop and mobile devices.
-
 To use STT, simply click on the microphone icon:
 
-![alt text](/images/tutorials/stt/stt-operation.png)
+![The chat composer with the plus menu open and Web Search switched on, with an arrow pointing at the microphone button](/images/tutorials/stt/stt-operation.png)
 
 A live audio waveform will indicate successful voice capture:
 
@@ -73,8 +70,8 @@ A live audio waveform will indicate successful voice capture:
 
 Once your recording has begun you can:
 
-- Click on the tick icon to save the recording (if auto send after completion is enabled it will send for completion; otherwise you can manually send)
-- If you wish to abort the recording (for example, you wish to start a fresh recording) you can click on the 'x' icon to scape the recording interface
+- Click on the tick icon to save the recording (if auto send after completion is enabled it sends the recording for completion, otherwise you can send it manually)
+- If you wish to abort the recording (for example, you wish to start a fresh recording) you can click on the 'x' icon to close the recording interface
 
 ![alt text](/images/tutorials/stt/endstt.png)
 
@@ -87,8 +84,8 @@ Once your recording has begun you can:
 If you see an error like `Error transcribing chunk: Requested int8 compute type, but the target device or backend do not support efficient int8 computation`, this usually means your GPU doesn't support the requested `int8` compute operations.
 
 **Solutions:**
-- **Upgrade to the latest version:** persistent configuration for compute type has been improved in recent updates to resolve known issues with CUDA compatibility.
-- **Switch to the standard Docker image** instead of the `:cuda` image. Older GPUs (Maxwell architecture, ~2014-2016) may not be supported by modern CUDA accelerated libraries.
+- **Upgrade to the latest version.**
+- **Switch to the standard Docker image** if the `:cuda` image does not work on your GPU. Older GPUs (Maxwell architecture, ~2014-2016) may not be supported by modern CUDA accelerated libraries.
 - **Change the compute type** using the `WHISPER_COMPUTE_TYPE` environment variable:
   ```yaml
   environment:

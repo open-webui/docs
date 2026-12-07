@@ -77,7 +77,7 @@ Notes uses a context-aware **floating toolbar** for formatting:
 The top bar shows real-time **word and character counts**. The note's chat input records audio like the [chat input](/features/chat-conversations/chat-features). If you can edit the note, the recording is saved to it as soon as it is uploaded, and its transcription finishes on the server.
 
 :::info Rich Text in Chats
-This editor can also be enabled for standard chats: **Settings > Interface > Rich Text Input for Chat** and **Show Formatting Toolbar**.
+This editor can also be enabled for standard chats: **Settings > Preferences > Rich Text Input for Chat** and **Show Formatting Toolbar**.
 :::
 
 ---
@@ -88,7 +88,7 @@ A note holds pages, and each page can hold subpages. Click the open page's title
 
 * **Add page** adds a top-level page, and the **+** next to a page adds a subpage
 * Drag a page to reorder it or to nest it inside another page
-* Each page's **⋯** menu offers **Add subpage**, **Rename page**, **Move up**, **Move down**, **Move page…** (pick a parent page or **Top level**; its subpages move along), **Copy page link**, **Download page** and **Delete page**
+* Each page's **⋯** menu holds the subpage, move, copy, download and delete actions.
 
 Deleting a page moves its subpages up one level. The first page cannot be moved or deleted. A page link opens the note on that page, and search results and note links open the page that matches.
 
@@ -108,9 +108,9 @@ The chat sits at the bottom center of the note on every screen size. Collapsed, 
 
 It is the same component as a normal chat, so you get the model picker, tool and skill selection, file attachments, web search and the rest of the chat input. Ask the AI to summarize, extract data, critique or rewrite specific sections.
 
-**Voice mode** is the exception. Its button is not offered in a note's chat, so use a normal chat for a hands-free voice conversation. Dictation still works, from the microphone button in the chat input.
+**Voice mode** works in normal chats only. Use a normal chat for a hands-free voice conversation. Dictation still works, from the microphone button in the chat input.
 
-**Insert a response into the note.** With write access on the note, every assistant response carries an **Insert into note** button that drops that response into the note at the cursor. A read-only collaborator does not get the button. Insertion creates a note version first, so **Undo/Redo** (top right) reverts it.
+**Insert a response into the note.** With write access on the note, every assistant response carries an **Insert into note** button that drops that response into the note at the cursor. Only users with write access see the button. **Undo/Redo** (top right) reverts it.
 
 **Several conversations per note.** The title at the top left of the expanded conversation is a dropdown listing every chat attached to this note. Use it to switch between them, start a new one or delete one. A new conversation is only stored once you send its first message, so opening one and walking away leaves nothing behind. Deleting the last remaining chat leaves a new, empty conversation in its place.
 
@@ -120,16 +120,16 @@ It is the same component as a normal chat, so you get the model picker, tool and
 
 :::info How the model actually sees the note
 
-The note is not pasted into the conversation. The chat carries a system prompt with the note's id, each message names the page you have open, and the model reads the page with `view_note` and edits it with `replace_note_content`. Edits land in the editor as the model makes them, without a reload.
+The model reaches the note through tools. The chat carries a system prompt with the note's id, each message names the page you have open, and the model reads the page with `view_note` and edits it with `replace_note_content`. Edits land in the editor as the model makes them, without a reload.
 
-Two consequences. A model that cannot call tools will not see the note content at all. And builtin tools behave differently in this chat than anywhere else: the note tools are always injected, and the whole builtin-tool surface is force-enabled even for models an administrator configured without it. See [Builtin tools in a note-attached chat](/features/extensibility/plugin/tools#tool-reference).
+Two consequences. A model that cannot call tools will not see the note content at all. And builtin tools behave differently in this chat than anywhere else: the note tools are injected even for models whose **Notes** category is off (Notes must still be enabled and the user needs the Notes permission), and the whole builtin-tool surface is force-enabled even for models an administrator configured without it. See [Builtin tools in a note-attached chat](/features/extensibility/plugin/tools#tool-reference).
 
 
 :::
 
 :::info Note chats are separate from your chat history
 
-Chats opened from a note are internal chats. They do not appear in the sidebar chat list or in search, and they are per user: on a shared note, each collaborator has their own set of conversations and cannot see anyone else's. Read access on the note is enough to open one.
+Chats opened from a note are internal chats, kept apart from your chat history. They are per user: on a shared note, each collaborator has their own set of conversations and cannot see anyone else's. Read access on the note is enough to open one.
 
 :::
 
@@ -189,7 +189,7 @@ The sidebar Notes folder only appears when at least one note is pinned and the N
 
 :::info Pins are personal
 
-Pinning a note only affects **your** sidebar: collaborators with access to the same note can pin or unpin it independently without changing what you see. Pinned notes are listed in pin-time order (newest first), and toggling a pin no longer counts as an edit, so it does not bump the note's "Updated" timestamp. Pre-existing pins from before this change are kept for the note's owner only; other users will need to re-pin shared notes they want in their own sidebar.
+Pinning a note only affects **your** sidebar. Collaborators with access to the same note can pin or unpin it independently without changing what you see. Pinned notes are listed in pin-time order, newest first. Toggling a pin leaves the note's "Updated" timestamp unchanged.
 
 :::
 
@@ -224,12 +224,12 @@ Pages you open with read access count toward the 20 as well. A page you can edit
 
 Live editing on one page holds at most 16 MiB of edit history. Past that, your edits still save to the note, but other people with the page open stop receiving them as you type. The server log shows `is invalid or over the size limit. Rejecting update.` To start over, have everyone close the page. The history is cleared when the last person leaves, and the page reopens from the saved note.
 
-Administrators can control sharing via environment variables or the Admin Panel:
+Administrators can control sharing via environment variables or Settings:
 
 * [`USER_PERMISSIONS_NOTES_ALLOW_SHARING`](/reference/env-configuration#user_permissions_notes_allow_sharing) shows the **Access** button and menu entry, and the access list in the **Access Control** panel (default `False`)
 * [`USER_PERMISSIONS_NOTES_ALLOW_PUBLIC_SHARING`](/reference/env-configuration#user_permissions_notes_allow_public_sharing) for public links (default `False`)
 
-These can also be configured in **Admin Panel > Users > Groups**, as **Notes Sharing** and **Notes Public Sharing**. Both start off, and the public toggle is only shown once **Notes Sharing** is on. Admins can share notes publicly regardless. See [Permissions](/features/authentication-access/rbac/permissions#2-sharing-permissions).
+These can also be configured in **Settings > Groups**, as **Notes Sharing** and **Notes Public Sharing**. Both start off, and the public toggle is only shown once **Notes Sharing** is on. Admins can share notes publicly regardless. See [Permissions](/features/authentication-access/rbac/permissions#2-sharing-permissions).
 
 ### Attachments
 
@@ -241,13 +241,13 @@ The non-image files on the open page are added as retrieval context on every mes
 
 **Formatting** in the **More (...)** menu decides whether the editor formats as you type and paste. It is on, and needs write access to change.
 
-Turn it off and Markdown characters stay as characters, a pasted URL stays text rather than becoming a link, and pasting brings the plain text without the source's styling. Anything already formatted in the note stays formatted, so this changes what happens next instead of stripping what is there.
+Turn it off and Markdown characters stay as characters, a pasted URL stays plain text, and pasting brings the plain text without the source's styling. Anything already formatted in the note stays formatted, so this only changes what happens next.
 
 ### Quick creation
 
 * Navigate to `/notes/new` to create a note titled with today's date
 * Add [query parameters](/features/chat-conversations/chat-features/url-params#12-new-note): `/notes/new?title=My%20Title&content=Initial%20text`
-* Create from the [search window](/features/chat-conversations/chat-features/history-search#searching-your-history) (`Cmd+K` / `Ctrl+K`): open its **Actions** menu (`Cmd+K` / `Ctrl+K` again) and select **Create a new note**, which uses the search text as the note's content
+* Create from the [search window](/features/chat-conversations/chat-features/history-search#searching-your-history) (`Cmd+K` / `Ctrl+K`). Open its **Actions** menu (`Cmd+K` / `Ctrl+K` again) and select **Create a new note**, which uses the search text as the note's content
 * Import `.md` files by dragging them onto the Notes list
 
 The first three open a **Create a new note** dialog showing the title and content, and the note is created once you confirm.
@@ -256,7 +256,7 @@ The first three open a **Create a new note** dialog showing the title and conten
 
 **Search Notes** at the top of the list, or the `/` key, searches note titles and text. A match in the text shows the words around it next to the title.
 
-The **Filter** menu, or the `f` key, narrows the list. **Show** picks **All**, **Created by you** or **Shared with you**, **Access** picks **Write** or **Read Only**, and **Tags** filters by tag. Active filters appear as chips above the list, with **Clear filters** to remove them. **Display options** switches the **Layout** between **List** and **Grid** and sets the **Ordering** by **Updated** or **Title**.
+The **Filter** menu, or the `f` key, narrows the list by owner, access or tag. **Display options** sets the layout and the ordering.
 
 **Rename** in a note's **⋯** menu renames it in the list when you can edit it.
 
@@ -264,7 +264,7 @@ The [search window](/features/chat-conversations/chat-features/history-search#se
 
 ### Quick delete
 
-Hold **Shift** while the Notes list is open and every note's **⋯** menu button turns into a delete button. Clicking it deletes that note straight away, with no menu and no confirmation prompt. It works in both **List** and **Grid** layouts, and holding Shift closes any note menu that is already open. Release Shift, or click away from the window, and the menu button comes back. Without Shift nothing changes: delete still goes through the menu and asks you to confirm. While a button or link you reached with `Tab` has focus, holding Shift does not turn the menu buttons into delete buttons, so `Shift+Tab` moves back through the list as usual.
+Hold **Shift** while the Notes list is open and every note's **⋯** menu button turns into a delete button. Clicking it deletes that note straight away, with no menu and no confirmation prompt. It works in both **List** and **Grid** layouts, and holding Shift closes any note menu that is already open. Release Shift, or click away from the window, and the menu button comes back. Without Shift nothing changes: delete still goes through the menu and asks you to confirm.
 
 :::info Admin Visibility
 Notes are workspace items. By default (`BYPASS_ADMIN_ACCESS_CONTROL=True`), administrators can see all users' notes. Set `BYPASS_ADMIN_ACCESS_CONTROL` to `False` to restrict this. See [Environment Configuration](/reference/env-configuration#bypass_admin_access_control) for details. To turn Notes off for the whole instance, see [`ENABLE_NOTES`](/reference/env-configuration#enable_notes).
@@ -276,7 +276,7 @@ Notes are workspace items. By default (`BYPASS_ADMIN_ACCESS_CONTROL=True`), admi
 
 ### Living drafts
 
-Draft something in Notes, select the bullet points and ask the note's chat to expand them into paragraphs, then keep a second conversation open for brainstorming titles. The Note is the final product, not just a reference.
+Draft something in Notes, select the bullet points and ask the note's chat to expand them into paragraphs, then keep a second conversation open for brainstorming titles. The note is the final product.
 
 ### High-fidelity code context
 
@@ -314,6 +314,6 @@ For example, to change `red blue` to `green navy`, send these two operations in 
 ]
 ```
 
-The older `replace_range` action still works as an alias of the position form, but it is deprecated. Ask for partial edits explicitly (add a section, change these lines) so the model reaches for these operations.
+Ask for partial edits explicitly (add a section, change these lines) so the model reaches for these operations.
 
-Notes keep no server-side history. **Undo/Redo** only walks the versions the editor recorded, which happens when you insert a chat response into the note or step through versions, so a tool edit on a note without such versions cannot be undone there. The previous text is still in the chat: the model reads the note with `view_note` before editing, and that tool result stays in the chat message. Expand the tool call in that message to copy the old content back. If the model edits a page you have open, or someone deletes it, a banner also offers your previous text as a download.
+**Undo/Redo** covers your own edits and insertions in the editor. The previous text is still in the chat. The model reads the note with `view_note` before editing, and that tool result stays in the chat message. Expand the tool call in that message to copy the old content back. If the model edits a page you have open, or someone deletes it, a banner also offers your previous text as a download.

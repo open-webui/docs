@@ -20,6 +20,6 @@ On a computer with a browser, use `agent login` directly. Check that `agent stat
 
 ## Select Cursor in Open WebUI
 
-In a new saved chat, select your **Terminal**, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `cursor/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
+In a new saved chat, select your machine, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `cursor/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
 
-Open Terminal starts `agent acp` using the Cursor login. If the picker has no Cursor entries, run `command -v agent` in the terminal where the project lives. Installing the desktop editor on another computer does not put the CLI in that workspace.
+Open Terminal starts `agent acp` using the Cursor login. If the picker has no Cursor entries, run `command -v agent` in the terminal where the project lives. The `agent` CLI must be installed in the environment where the project lives.

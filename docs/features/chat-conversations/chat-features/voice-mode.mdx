@@ -30,7 +30,7 @@ You can also start Voice Mode from a link by adding `?call=true` (or `?voice=tru
 - **The reply is spoken as it streams.** Each sentence is read aloud as soon as it is complete, so a long answer starts playing before the model has finished writing it. Reasoning and tool-call details are not read aloud.
 - **Tap to interrupt.** While the model is speaking, tap its picture or the status line to stop it. If the reply is still being written, that stops the reply as well.
 - **Or talk over it.** With **Allow Voice Interruption in Call** turned on (see [Your Voice Mode Settings](#your-voice-mode-settings)), starting to speak cuts the model off the same way. With it off, the microphone ignores everything while the model is speaking.
-- **Mute.** Click the microphone button, or press **M** on a keyboard. Muting in the middle of a sentence discards that sentence instead of sending part of it. If you mute while the model is speaking, the microphone turns back on when it finishes.
+- **Mute.** Click the microphone button, or press **M** on a keyboard. Muting in the middle of a sentence discards that whole sentence. If you mute while the model is speaking, the microphone turns back on when it finishes.
 
 The status line under the model's picture shows what Voice Mode is doing:
 
@@ -67,22 +67,22 @@ The admin's **Response Splitting** setting decides how much of the reply is spok
 | **Paragraphs** | Speaks one paragraph at a time |
 | **None** | Waits for the whole reply, then speaks it |
 
-What you say is always transcribed on the server with the admin's speech-to-text engine, even if you chose **Web API** for dictation in your own settings. The **Language** under **Settings > Audio > STT Settings** is passed along with it. If the admin's speech-to-text engine is set to **Web API**, Voice Mode is not available.
+In a Standard call, what you say is always transcribed on the server with the admin's speech-to-text engine, even if you chose **Web API** for dictation in your own settings. The **Language** under **Settings > Audio > Speech-to-Text** is passed along with it. If the admin's speech-to-text engine is set to **Web API**, Standard calls are not available.
 
 ## Your Voice Mode Settings
 
-Two options in **Settings > Interface**, under **Voice**, apply only to Voice Mode. Both are off by default. The section needs the [**Allow Call**](/features/authentication-access/rbac/permissions#3-chat-permissions) permission.
+Two options in **Settings > Preferences**, under **Voice**, apply only to Voice Mode. Both are off by default. The section needs the [**Allow Call**](/features/authentication-access/rbac/permissions#3-chat-permissions) permission.
 
 | Setting | What it does |
 | :--- | :--- |
 | **Allow Voice Interruption in Call** | Lets you interrupt the model by speaking while it talks |
-| **Display Emoji in Call** | Shows an emoji matching each spoken sentence in place of the model's picture. Each emoji is picked by the [task model](/features/administration/task-models), one request per sentence |
+| **Display Emoji in Call** | Shows an emoji matching each spoken sentence in place of the model's picture. Each emoji is picked by the [system model](/features/administration/task-models), one request per sentence |
 
 ## The Voice Mode Prompt
 
 While Voice Mode is on, Open WebUI adds voice instructions to the start of the system prompt. The built-in instructions tell the model it is in a live voice call and ask for short, warm, conversational answers that are easy to follow by ear.
 
-Admins can turn this off, or replace the instructions with their own, under **Settings > Interface > Voice Mode Prompt** (admin section). The same settings are available as [`ENABLE_VOICE_MODE_PROMPT`](/reference/env-configuration#enable_voice_mode_prompt) and [`VOICE_MODE_PROMPT_TEMPLATE`](/reference/env-configuration#voice_mode_prompt_template). An empty template uses the built-in instructions.
+Admins can turn this off, or replace the instructions with their own, under **Settings > System Model > Voice Mode Prompt** (admin section). The same settings are available as [`ENABLE_VOICE_MODE_PROMPT`](/reference/env-configuration#enable_voice_mode_prompt) and [`VOICE_MODE_PROMPT_TEMPLATE`](/reference/env-configuration#voice_mode_prompt_template). An empty template uses the built-in instructions.
 
 The Voice Mode Prompt applies in both call modes. In a Realtime call, the chat model gets it with every message while the call is connected, including messages you type during the call, and the voice model speaks the answer.
 
@@ -90,10 +90,10 @@ The Voice Mode Prompt applies in both call modes. In a Realtime call, the chat m
 
 Admins can control access to Voice Mode on a per-role or per-group basis.
 
-- **Location**: Admin Panel > Users > Groups > **Default permissions** > **Permissions** > [**Allow Call**](/features/authentication-access/rbac/permissions#3-chat-permissions). To set a group-specific value, edit the group and open its **Permissions** tab.
+- **Location**: Settings > Groups > **Everyone** > **Permissions** > [**Allow Call**](/features/authentication-access/rbac/permissions#3-chat-permissions). To set a group-specific value, edit the group and open its **Permissions** tab.
 - **Environment Variable**: [`USER_PERMISSIONS_CHAT_CALL`](/reference/env-configuration#user_permissions_chat_call) (Default: `True`)
 
-If disabled, users do not see the **Voice mode** button. Admins always do.
+Admins always see the **Voice mode** button. Other users see it only while they have this permission.
 
 Unless Realtime mode is on, a call also needs the server to transcribe your speech. The **Voice mode** button needs a speech-to-text engine other than **Web API** and the **Allow Speech to Text** permission.
 
@@ -134,7 +134,7 @@ In **Realtime** call mode, a realtime voice model holds the spoken conversation.
 
 Admins set this up in **Settings > Audio** (admin section), in the **Voice calls** section at the top of the page. Set **Call mode** to **Realtime** and the remaining fields appear:
 
-![Admin audio settings with Call mode set to Realtime, showing the OpenAI API Base URL, API Key, Voice Model, Voice, Input Transcription Model and Prompt Template fields above the Speech-to-Text and Text-to-Speech sections](/images/features/audio/audio-realtime-call-mode.webp)
+![Admin audio settings with Call mode set to Realtime, showing the Provider, API Base URL, API Key, Voice Model, Voice, Input Transcription Model, Input Parameters and Prompt Template fields above the Speech-to-Text and Text-to-Speech sections](/images/features/audio/audio-realtime-call-mode.webp)
 
 | Setting | What it does | Default |
 | :--- | :--- | :--- |
@@ -160,7 +160,7 @@ A call needs **Voice Model**, **Voice** and **Input Transcription Model** to be 
 5. Set **Voice** and **Input Transcription Model** to ones that deployment supports.
 6. Pick the **Authentication**:
    - **API Key**: paste one of the resource's keys. Open WebUI sends it in the `api-key` header.
-   - **Microsoft Entra ID**: no key is entered. The Open WebUI server signs in to Azure with `DefaultAzureCredential`, and every call uses the server's own identity, whoever starts it. Give that identity the `Cognitive Services OpenAI User` role on the resource and make credentials available where Open WebUI runs. A system-assigned managed identity needs nothing more; for a user-assigned one, set `AZURE_CLIENT_ID` to its client ID on the Open WebUI container. Set `AZURE_TOKEN_CREDENTIALS=ManagedIdentityCredential` so only the managed identity is tried. A service principal needs `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET`. `az login` with the Azure CLI works too, but the Docker image has no Azure CLI, so it needs an image that adds it or an install without Docker. The [Azure OpenAI with EntraID](/tutorials/integrations/llm-providers/azure-openai) tutorial walks through Azure CLI sign-in and workload identity on AKS.
+   - **Microsoft Entra ID**: no key is entered. The Open WebUI server signs in to Azure with `DefaultAzureCredential`, and every call uses the server's own identity, whoever starts it. Give that identity the `Cognitive Services OpenAI User` role on the resource and make credentials available where Open WebUI runs. A system-assigned managed identity needs nothing more. For a user-assigned one, set `AZURE_CLIENT_ID` to its client ID on the Open WebUI container. Set `AZURE_TOKEN_CREDENTIALS=ManagedIdentityCredential` so only the managed identity is tried. A service principal needs `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET`. `az login` with the Azure CLI works too, but the Docker image has no Azure CLI, so it needs an image that adds it or an install without Docker. The [Azure OpenAI with EntraID](/tutorials/integrations/llm-providers/azure-openai) tutorial walks through Azure CLI sign-in and workload identity on AKS.
 7. Click **Save** and start a call. A wrong key or missing role shows **"Realtime provider authentication rejected. Check the credentials and access."** and a wrong URL or deployment name shows **"Realtime endpoint not found. Check the API base URL and deployment name."**
 
 #### Input Parameters
@@ -223,21 +223,21 @@ A Realtime call fills the chat like a typed conversation:
 - **Answers from the chat model** are ordinary assistant messages. What the voice model actually said about them is stored with the message as a transcript.
 - **The voice model's own replies**, such as greetings, become assistant messages labelled with the voice model's name, for example `gpt-realtime-2.1-mini`.
 
-Open WebUI keeps text transcripts of the call. The audio itself is streamed and played back only. A call started on a new chat creates the chat with your first spoken message, and calls in a temporary chat follow the usual temporary chat rules. A new chat gets a generated title and tags right away, following your **Title Auto-Generation** and **Chat Tags Auto-Generation** settings in **Settings > Interface** and the admin's [**Title Generation** and **Tags Generation**](/features/administration/task-models#turning-individual-tasks-off) switches. Without a generated title, the chat is named after the first 100 characters of your first message.
+Open WebUI keeps text transcripts of the call. The audio itself is streamed and played back only. A call started on a new chat creates the chat with your first spoken message, and calls in a temporary chat follow the usual temporary chat rules. A new chat gets a generated title and tags right away, following your **Title Auto-Generation** and **Chat Tags Auto-Generation** settings in **Settings > Preferences** and the admin's [**Title Generation** and **Tags Generation**](/features/administration/task-models#turning-individual-tasks-off) switches. Without a generated title, the chat is named after the first 100 characters of your first message.
 
 ### During a Realtime Call
 
 The call screen centres on an animated voice orb, or on the model's character when it has a [voice avatar](#voice-avatars). When the connection drops the screen reads **Call disconnected** and shows a **Retry** button. **Mute** and **End call** sit below the orb.
 
-- **Talk over it.** When you start speaking, the assistant's reply pauses. It stops once your words are transcribed. When the sound gives no transcript, as with wind or background noise, the reply continues where it paused and that sound is removed from the voice model's conversation. Tapping the orb while it speaks stops the reply straight away.
+- **Talk over it.** When you start speaking, the assistant's reply pauses. It stops once your words are transcribed. When the sound gives no transcript, as with wind or background noise, the reply continues where it paused. Tapping the orb while it speaks stops the reply straight away.
 - **Mute.** Click the microphone button, or press **M** on a keyboard.
 - **Stop.** While the chat model is still working on an answer, the chat's regular **Stop** button cancels that request. Anything a tool already did stays done.
 - **Ask something new.** A new request while the previous one is still running stops the previous one and starts the new one.
 - **Approvals and questions.** When a tool needs your approval, or the model asks you a question, the assistant asks you to answer in the chat. Use the controls in the chat window: only they approve a tool or answer the question.
 - **Steps in the chat.** When a message needs something done in the chat first, such as filling in [chat variables](/features/chat-conversations/chat-features/chat-params#chat-variables), confirming a web search, waiting for an upload or waiting for a reply that is still being written, the assistant asks you to finish that in the chat and try again.
 - **Switching models.** Changing the selected model, or its **Realtime Voice**, reconnects the call with the new settings as soon as the assistant is idle.
-- **Leaving the panel open or closed.** Closing the tabs panel on a small screen keeps the call running, and closing the **Voice** tab ends it. The **Voice mode** button glows and shows **Call in progress**; click it to bring the call back. Leaving the chat, for example by opening another chat or starting a new one, ends the call.
-- **Time limit.** A call lasts at most one hour, the provider's session limit. Open WebUI also checks every minute that your session is still valid, that Realtime mode is still on and that you still have the **Allow Call** permission, and ends the call when one of them changes.
+- **Leaving the panel open or closed.** Closing the tabs panel on a small screen keeps the call running, and closing the **Voice** tab ends it. The **Voice mode** button glows and shows **Call in progress**. Click it to bring the call back. Leaving the chat, for example by opening another chat or starting a new one, ends the call.
+- **Time limit.** A call lasts at most one hour, the provider's session limit. The call also ends when your session ends, Realtime mode is turned off, or you lose the **Allow Call** permission.
 
 Camera and screen share, **Display Emoji in Call**, **Allow Voice Interruption in Call**, Response Splitting and the speech engines further down the audio settings all belong to Standard mode. Standard calls can also speak through the realtime models with the [OpenAI Realtime](/features/chat-conversations/audio/text-to-speech/openai-tts-integration#using-the-openai-realtime-engine) Text-to-Speech engine.
 
@@ -246,7 +246,7 @@ Camera and screen share, **Display Emoji in Call**, **Allow Voice Interruption i
 - **A Realtime API reachable from the Open WebUI server.** Open WebUI opens a WebSocket to `<API Base URL>/realtime?model=<Voice Model>`. With **OpenAI / compatible** it sends the key as a bearer token, so any server compatible with the OpenAI Realtime API works, local speech-to-speech engines included. For a local server that checks no key, enter any placeholder. Azure OpenAI has its own **Provider** setting, see [Using Azure OpenAI](#using-azure-openai). The base URL must start with `http://` or `https://` and contain no query string, user name or password, so endpoints that need extra query parameters cannot be used. With [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) on, the WebSocket also carries the caller's user info headers, or the signed user JWT when [`FORWARD_USER_INFO_HEADER_JWT_SECRET`](/reference/env-configuration#forward_user_info_header_jwt_secret) is set, so a gateway in front of the provider can tell which user is on the call.
 - **Function calling on the voice model.** The server and the voice model must support function calls: questions reach the chat model through `generate_chat_completion` and [voice avatar](#voice-avatars) gestures play through `play_animation`.
 - **One server-configured chat model.** Select exactly one model that you have access to. Calls use the instance's own models.
-- **Microphone access.** As in Standard mode, browsers only allow the microphone on HTTPS or `localhost`. The browser also needs to support 24 kHz audio processing; when it cannot, the call ends with a message suggesting Standard call mode.
+- **Microphone access.** As in Standard mode, browsers only allow the microphone on HTTPS or `localhost`. The browser also needs to support 24 kHz audio processing. Without it, the call ends with a message suggesting Standard call mode.
 - **WebSocket support in your reverse proxy.** The call runs over a WebSocket under `/api/`, so a reverse proxy in front of Open WebUI has to pass WebSocket upgrades on that path. The [Nginx guide](/reference/https/nginx) configuration already does. See [WebSocket Troubleshooting](/troubleshooting/connection-error#websocket-troubleshooting).
 - **Costs.** Each call uses the voice model and the transcription model on the realtime provider, plus the chat model for every question it answers.
 
@@ -261,7 +261,7 @@ A model can show up in voice calls as an animated 3D character. The character mo
 Open the model in [**Workspace > Models**](/features/workspace/models#voice-avatar). The **Voice** row has a **Voice avatar** setting, reading **Default** or **Custom avatar**. Click **Configure** to open **Avatar setup**:
 
 1. Click **Upload VRM** and choose the character file. A live preview of the character appears in the dialog. **Replace avatar** swaps in a different file, and **Use orb** removes the avatar together with all its animations.
-2. Click **Idle**, **Listening** or **Speaking** under the preview to watch how the character moves in each state. The preview is silent; during a call the mouth follows the assistant's audio.
+2. Click **Idle**, **Listening** or **Speaking** under the preview to watch how the character moves in each state. The preview is silent. During a call the mouth follows the assistant's audio.
 3. Optionally add state animations and named gestures, described below.
 4. Click **Apply**, then **Save & Update**. The files are uploaded when the model is saved, and Open WebUI checks each of them again on the server.
 
@@ -287,12 +287,12 @@ The mouth moves through the character's built-in "aa" mouth expression and blink
 
 Out of the box the character uses built-in movement: gentle breathing, a slight sway and small head movements that change as it listens and speaks. Two kinds of optional clips add authored motion. Both use the VRM animation format (`.vrma`, VRMA 1.0) and share these limits: at most 10 MiB and 60 seconds, one animation per file and baked keyframes of body motion only, without meshes or textures. Clips play in place, and the mouth, blinking and gaze stay automatic while they run.
 
-- **State animations.** One clip each for **Idle**, **Listening** and **Speaking**, set with **Upload**, **Replace** and **Remove**. A clip loops while the character is in its state; a state without a clip keeps the built-in movement.
+- **State animations.** One clip each for **Idle**, **Listening** and **Speaking**, set with **Upload**, **Replace** and **Remove**. A clip loops while the character is in its state. A state without a clip keeps the built-in movement.
 - **Named gestures.** Up to 16, added with **Add gesture**. Each gesture needs a clip, a name and a description. The name uses lowercase letters, numbers and underscores, starts with a letter, is at most 48 characters long and is unique within the model, for example `wave`. The description, up to 500 characters, tells the voice model when to use the gesture.
 
 **Preview** plays a state or gesture on the character in the dialog. During a call, a model with gestures gets a `play_animation` function listing each gesture's name and description, and plays a gesture when you ask for one or when it suits the moment. A new gesture replaces the one that is running, and interrupting the assistant stops it.
 
-In a Realtime call the voice model plays the gestures; the chat model is offered `play_animation` there too, and its calls return `unavailable`. In a Standard call the chat model gets `play_animation` as a [built-in tool](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode), which needs:
+In a Realtime call the voice model plays the gestures. The chat model is offered `play_animation` there too, and its calls return `unavailable`. In a Standard call the chat model gets `play_animation` as a [built-in tool](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode), which needs:
 
 - [native function calling](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native) on the model, the default
 - the model's **Builtin Tools** capability turned on

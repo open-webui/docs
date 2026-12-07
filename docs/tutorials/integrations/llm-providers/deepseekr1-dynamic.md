@@ -3,7 +3,7 @@ sidebar_position: 1
 title: "DeepSeek R1 Dynamic"
 ---
 
-A huge shoutout to **UnslothAI** for their incredible efforts! Thanks to their hard work, we can now run the **full DeepSeek-R1** 671B parameter model in its dynamic 1.58-bit quantized form (compressed to just 131GB) on **Llama.cpp**! And the best part? You no longer have to despair about needing massive enterprise-class GPUs or servers: it’s possible to run this model on your personal machine (albeit slowly for most consumer hardware).
+UnslothAI's dynamic 1.58-bit quantization lets **Llama.cpp** run the full **DeepSeek-R1** 671B model, compressed to 131GB. You no longer need massive enterprise-class GPUs or servers. It’s possible to run this model on your personal machine (albeit slowly for most consumer hardware).
 
 :::note
 
@@ -31,8 +31,6 @@ Head over to [Unsloth’s Hugging Face page](https://huggingface.co/unsloth/Deep
 Know your "working directory", where your Python script or terminal session is running. The model files will download to a subfolder of that directory by default, so be sure you know its path! For example, if you're running the command below in `/Users/yourname/Documents/projects`, your downloaded model will be saved under `/Users/yourname/Documents/projects/DeepSeek-R1-GGUF`.
 
 :::
-
-To understand more about UnslothAI’s development process and why these dynamic quantized versions are so efficient, check out their blog post: [UnslothAI DeepSeek R1 Dynamic Quantization](https://unsloth.ai/blog/deepseekr1-dynamic).
 
 Here’s how to download the model programmatically:
 
@@ -70,7 +68,7 @@ Update paths in the later steps to **match your specific directory structure**. 
 
 ## Step 3: Make Sure Open WebUI is Installed and Running
 
-If you don’t already have **Open WebUI** installed, no worries! It’s a simple setup. Just follow the [Open WebUI documentation](https://docs.openwebui.com/). Once installed, start the application. We’ll connect it in a later step to interact with the DeepSeek-R1 model.
+If you do not have **Open WebUI** installed yet, follow the [Open WebUI documentation](https://docs.openwebui.com/) and start the application.
 
 ## Step 4: Serve the Model Using Llama.cpp
 
@@ -143,8 +141,8 @@ Be sure to **keep this terminal session running**, as it serves the model for al
 
 ## Step 5: Connect Llama.cpp to Open WebUI
 
-1. Go to **Admin Settings** in Open WebUI.
-2. Navigate to **Connections > OpenAI Connections.**
+1. Go to **Settings > Connections** (admin section) in Open WebUI.
+2. Click **+** and choose **OpenAI-Compatible (Chat Completions)**.
 3. Add the following details for the new connection:
    - URL: `http://127.0.0.1:10000/v1` (or `http://host.docker.internal:10000/v1` when running Open WebUI in docker)
    - API Key: `none`
@@ -154,8 +152,6 @@ Be sure to **keep this terminal session running**, as it serves the model for al
 **Adding Connection in Open WebUI**
 
 ![Connection Screenshot](/images/tutorials/deepseek/connection.png)
-
-After running the command, you should see a message confirming the server is active and listening on port 10000.
 
 :::
 
@@ -174,15 +170,7 @@ You can now use Open WebUI’s chat interface to interact with the **DeepSeek-R1
 ## Notes and Considerations
 
 - **Performance:**
-  Running a massive 131GB model like DeepSeek-R1 on personal hardware will be **slow**. Even with our M4 Max (128GB RAM), inference speeds were modest. But the fact that it works at all is a testament to UnslothAI’s optimizations.
+  Running a massive 131GB model like DeepSeek-R1 on personal hardware will be **slow**. Even with our M4 Max (128GB RAM), inference speeds were modest.
 
 - **VRAM/Memory Requirements:**
   Ensure sufficient VRAM and system RAM for optimal performance. With low-end GPUs or CPU-only setups, expect slower speeds (but it’s still doable!).
-
----
-
-Thanks to **UnslothAI** and **Llama.cpp**, running one of the largest open-source reasoning models, **DeepSeek-R1** (1.58-bit version), is finally accessible to individuals. While it’s challenging to run such models on consumer hardware, the ability to do so without massive computational infrastructure is a significant technological milestone.
-
-Big thanks to the community for pushing the boundaries of open AI research.
-
-Happy experimenting!

@@ -7,7 +7,7 @@ title: "Logging Open WebUI"
 
 **Control what Open WebUI logs, where it goes, and how it's formatted, from quick debugging to production log pipelines.**
 
-Open WebUI has two logging surfaces: the **browser console** for frontend debugging and the **Python backend** for server-side events. Most configuration happens on the backend, where you can adjust verbosity with a single environment variable or switch to structured JSON output for log aggregators like Loki, Datadog, or CloudWatch.
+Open WebUI has two logging surfaces. The **browser console** is for frontend debugging and the **Python backend** is for server-side events. Most configuration happens on the backend, where you can adjust verbosity with a single environment variable or switch to structured JSON output for log aggregators like Loki, Datadog or CloudWatch.
 
 ---
 
@@ -60,19 +60,19 @@ environment:
 Use `DEBUG` for development and troubleshooting. For production, stick with `INFO` or `WARNING` to keep log volume manageable.
 :::
 
-A value Python's `logging` module does not recognize (for example `TRACE`) falls back to `INFO`. Use one of the level names in the table above: the aliases `WARN` and `FATAL` pass that check, but Loguru rejects them and the backend fails to start.
+A value Python's `logging` module does not recognize (for example `TRACE`) falls back to `INFO`. Use one of the level names in the table above. The aliases `WARN` and `FATAL` pass that check, but Loguru rejects them and the backend fails to start.
 
 ---
 
 ### What the Log Level Costs
 
-Raising the level saves work as well as log volume, because a message the level filters out is never built. Knowledge searches write the found file names and full results only at `DEBUG`, as do the External, Firecrawl, Kagi, Mojeek, SearchApi, SerpApi, Serply and Yandex web search engines. `DEBUG` is the most expensive level to run, whole chat request payloads included, so set it back once you have chased down whatever you turned it on for.
+Raising the level saves work as well as log volume. Knowledge searches and several web search engines log their search details only at `DEBUG`. `DEBUG` is the most expensive level to run, whole chat request payloads included, so set it back once you have chased down whatever you turned it on for.
 
 ---
 
 ### Turning Off Access Logs
 
-Each HTTP request writes an access line from uvicorn's `uvicorn.access` logger at `INFO`. At startup Open WebUI takes over every logger named in `AUDIT_UVICORN_LOGGER_NAMES`, `uvicorn.access` by default: it replaces the logger's handlers with its own and sets its level to `GLOBAL_LOG_LEVEL`. That is why `UVICORN_ACCESS_LOG=false` on its own leaves the access lines in place.
+Each HTTP request writes an access line from uvicorn's `uvicorn.access` logger at `INFO`. At startup Open WebUI takes over every logger named in `AUDIT_UVICORN_LOGGER_NAMES`, `uvicorn.access` by default, so `UVICORN_ACCESS_LOG=false` on its own leaves the access lines in place. Open WebUI skips the access lines for `/health` and `/ready`, so health and readiness probes do not fill the log.
 
 In the Docker image, which starts uvicorn from the command line, drop the access lines and keep `GLOBAL_LOG_LEVEL=INFO` by setting both:
 
@@ -109,7 +109,7 @@ environment:
 | `ts` | ISO 8601 timestamp |
 | `level` | Log level (`debug`, `info`, `warn`, `error`, `fatal`) |
 | `msg` | Log message |
-| `caller` | Source location (`module:function:line`) |
+| `caller` | Source location. Loguru runtime lines use `module:function:line`. Standard library lines use only the logger name. |
 | `extra` | Additional context data (if any) |
 | `error` | Error details (if applicable): an object with `type`, `message` and `stacktrace`, or a plain string on early startup lines |
 | `stacktrace` | Stack trace, only on early startup lines logged with `stack_info=True` |
@@ -122,7 +122,7 @@ environment:
 ```
 
 :::note
-- Default behavior (no `LOG_FORMAT` set) is unchanged: plain-text output
+- Without `LOG_FORMAT`, output is plain text
 - The ASCII banner is suppressed when `LOG_FORMAT=json` to keep the log stream parseable
 - JSON logging covers both early startup logs (stdlib `logging`) and runtime logs (Loguru)
 :::
