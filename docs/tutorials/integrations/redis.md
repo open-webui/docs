@@ -623,6 +623,7 @@ The health check interval should also be shorter than any firewall or load balan
 
 - [Redis Documentation](https://redis.io/docs)
 - [Using Valkey](/tutorials/integrations/valkey): the open-source, drop-in Redis-compatible alternative
+- [Using Dragonfly](/tutorials/integrations/dragonfly): another Redis-compatible server
 - [Docker Compose Documentation](https://docs.docker.com/compose/overview/)
 - [Open WebUI Environment Variables](https://docs.openwebui.com/reference/env-configuration/)
 - [sysctl Documentation](https://man7.org/linux/man-pages/man8/sysctl.8.html)

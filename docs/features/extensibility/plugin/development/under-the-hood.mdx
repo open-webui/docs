@@ -40,12 +40,12 @@ PLUGIN_ID = re.sub(r"^(?:function|tool)_|_[0-9a-f]{32}$", "", __name__)
 
 ### When the module is re-executed
 
-Inlet/outlet hooks pass `load_from_db=True`. The loader still serves from cache if the source has not changed, but it consults the database on every call to decide that. Stream hooks pass `load_from_db=False` and read straight from cache.
+Inlet/outlet hooks pass `load_from_db=True`. The loader still serves from cache if the source has not changed, but it consults the database on every call to decide that. Stream hooks pass `load_from_db=False` and read straight from cache, but the list of filters for a response is checked against the database before the response starts streaming, so the cache is current for each new response.
 
 | Hook | DB check per call? | Module re-exec'd when? |
 |---|---|---|
 | `inlet` / `outlet` (Filter) | yes | source change between calls |
-| `stream` (Filter) | no | only when another hook re-loads it |
+| `stream` (Filter) | no, once per response | source change between responses |
 | Tools, Pipes, Actions | yes on dispatch | source change between calls |
 
 Practical consequences:
@@ -142,7 +142,7 @@ def _ensure_routes(app):
     app.add_api_route("/my/tool.css", style, methods=["GET"])
 ```
 
-Call from the first hook (or a `system.startup.completed` event) that has `__request__.app` / `__app__`. The idempotency guard matters: the loader may re-execute on edits, and `add_api_route` registers the same path twice without complaint.
+Call from the first hook that has `__request__.app`, or from a `system.startup.completed` event, where Event functions also get the app as `__app__`. Only Event functions receive `__app__`; every other hook reaches the same app through `__request__.app`. The idempotency guard matters: the loader may re-execute on edits, and `add_api_route` registers the same path twice without complaint.
 
 `__app__` is the **real** FastAPI app, so a route can return anything HTTP can carry: JSON, `HTMLResponse`, JavaScript, CSS, images, even a whole bundled SPA. You can host an entire standalone tool at its own URL, shipped as a plugin, with **no frontend rebuild**. This is how a plugin serves a ToS/consent page, an approval screen, an OAuth callback, a status dashboard or a one-click-installer UI.
 
@@ -222,14 +222,13 @@ Two distinct levels:
 - **Within one process.** Async hooks interleave. If two requests hit the same hook concurrently and it does a read-modify-write on shared state (a module global, an `app.state` cache, a file), they can race. An `asyncio.Lock` (for coroutines) or `threading.Lock` (for the offloaded thread pool) serializes them, but only *inside that one process*.
 - **Across replicas.** Each replica is a separate process with its own `sys.modules` and its own `app.state`. A module global or in-process lock coordinates *nothing* between them. Two workers can run the same handler for the same event at the same moment. Anything that must fire once globally (sending an email, provisioning a resource, writing one audit row, calling a non-idempotent external API) will fire once **per replica** unless you guard it with shared state.
 
-The shared-state primitive Open WebUI itself uses is **Redis**. In a correctly configured multi-instance deployment `REDIS_URL` is already set (it has to be, for websockets and shared caches to work across replicas). Use it to grab a distributed lock or to enforce an idempotency key:
+The shared-state primitive Open WebUI itself uses is **Redis**. In a correctly configured multi-instance deployment Redis is already configured, since websockets and shared caches need it to work across replicas. Use it to grab a distributed lock or to enforce an idempotency key:
 
 ```python
-from open_webui.utils.redis import get_redis_connection
-from open_webui.env import REDIS_URL, REDIS_KEY_PREFIX
+from open_webui.utils.redis import get_redis_client
+from open_webui.env import REDIS_KEY_PREFIX
 
-# decode_responses=True so values come back as str, not bytes.
-_redis = get_redis_connection(REDIS_URL, decode_responses=True) if REDIS_URL else None
+_redis = get_redis_client()
 
 
 def run_once(key: str, ttl: int = 300) -> bool:

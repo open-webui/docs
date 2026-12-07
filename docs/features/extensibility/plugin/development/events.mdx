@@ -23,7 +23,9 @@ This guide explains **what events are**, **how you can trigger them** from your 
 
 ### Native Python Tools & Functions
 
-Events are **fully available** for native Python Tools and Functions defined directly in Open WebUI using the `__event_emitter__` and `__event_call__` helpers.
+Events are **fully available** for native Python Tools and Functions defined directly in Open WebUI using the `__event_emitter__` and `__event_call__` helpers. Both helpers are `None` when a call carries no chat, message and session IDs, so check `if __event_emitter__:` before calling one. A direct API call to `/api/chat/completions` still gets both helpers, and what they send shows only in a browser that has that chat open.
+
+When a model answers in a [channel](/features/channels), only `files` and `chat:message:error` events have an effect. Other types, such as `status`, `message`, `replace`, `source`, `embeds` and `notification`, are dropped there.
 
 ### External Tools (OpenAPI & MCP)
 
@@ -135,6 +137,10 @@ Below is a comprehensive table of **all supported `type` values** for events, al
 | `chat:message:delta`,<br/>`message`          | Append content to the current message                | `{content: "text to append"}`                                                                        |
 | `chat:message`,<br/>`replace`                | Replace current message content completely           | `{content: "replacement text"}`                                                                      |
 | `chat:message:files`,<br/>`files`            | Set or overwrite message files (for uploads, output) | `{files: [...]}`                                                                                     |
+| `chat:message:embeds`,<br/>`embeds`          | Attach [Rich UI](#embeds-or-chatmessageembeds) embeds to the message | `{embeds: [...], replace: bool}`                                                      |
+| `chat:message:error`                         | Mark the message as failed and show the error        | `{error: {content: "..."}}`                                                                          |
+| `chat:message:follow_ups`                    | Set the follow-up suggestions under the message      | `{follow_ups: ["...", "..."]}`                                                                       |
+| `chat:reload`                                | Reload the open chat from the server                 | Ignored                                                                                              |
 | `chat:title`                                 | Set (or update) the chat conversation title          | The title string itself                                                                              |
 | `chat:tags`                                  | Tell the browser to reload the chat's tags           | Ignored. Write the tags to the database first, then emit                                             |
 | `source`,<br/>`citation`                     | Add a source/citation, or code execution result      | For code: See [below.](/features/extensibility/plugin/development/events#source-or-citation-and-code-execution) |
@@ -497,7 +503,7 @@ result = await __event_call__(
     }
 )
 
-if result:  # or check result contents
+if result is True:
     await __event_emitter__({
         "type": "notification",
         "data": {"type": "success", "content": "User confirmed operation."}
@@ -508,6 +514,8 @@ else:
         "data": {"type": "warning", "content": "User cancelled."}
     })
 ```
+
+A confirmed dialog returns `True` and a cancelled one `False`. A disconnect or a timeout returns a dict with an `error` key, which Python treats as true, so compare with `True` instead of writing `if result:`.
 
 ---
 
@@ -767,7 +775,8 @@ response = await __event_call__({
     }
 })
 
-# response is the raw string the user typed
+# response is the string the user typed, False if they cancelled,
+# or a dict with an "error" key if the browser disconnected or the call timed out
 ```
 
 ### Q: What event types are available for `__event_call__`?

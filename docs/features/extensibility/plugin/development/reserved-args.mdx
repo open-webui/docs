@@ -94,7 +94,7 @@ Note that if the `UserValves` class is defined, its instance has to be accessed 
 
 ### `__metadata__`
 
-A `dict` with wide ranging information about the chat, model, files, etc.
+A `dict` with wide ranging information about the chat, model, files, etc. Filters, Pipes and Tools receive it. Actions do not; they read `chat_id`, `session_id` and the message `id` from `body`.
 
 <details>
 <summary>Example</summary>
@@ -105,6 +105,9 @@ A `dict` with wide ranging information about the chat, model, files, etc.
   "chat_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
   "message_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
   "session_id": "xxxxxxxxxxxxxxxxxxxx",
+  "model_id": "my-model",
+  "client_ip": "203.0.113.7",
+  # the caller's IP address as the server saw it.
   "user_agent": "Mozilla/5.0 ...",
   # the caller's User-Agent header, or "" when absent.
   "internal": false,
@@ -116,7 +119,8 @@ A `dict` with wide ranging information about the chat, model, files, etc.
   # set when an automation started the turn.
   "folder_id": null,
   "filter_ids": [],
-  # filters selected for this request, on top of the model's own.
+  # toggleable filters switched on for this request. Only filters that are
+  # global or attached to the model can be switched on this way.
   "chat_variables": {},
   # variables stored on the chat itself, as opposed to the request-level "variables" below.
   "base_user_prompt": "What is in this picture?",
@@ -203,7 +207,7 @@ If your Pipe runs through a path that skips the standard preprocessing (direct A
 
 ### `__model__`
 
-A `dict` with information about the model.
+A `dict` with information about the model. Filters, Actions and Tools receive it. Pipes do not; a Pipe reads the model id from `body["model"]`.
 
 <details>
 <summary>Example</summary>
@@ -295,7 +299,7 @@ See also `__metadata__["chat_id"]` for accessing the same value via the metadata
 
 ### `__session_id__`
 
-The `str` of the `session_id`.
+The `str` of the `session_id`. Only Pipes receive it. Filters read `__metadata__["session_id"]` and Actions read `body["session_id"]`.
 
 See the `__metadata__["session_id"]` value above.
 
@@ -441,7 +445,7 @@ The dict is assembled by `get_tools()` in [tools.py](https://github.com/open-web
 
 ### `__oauth_token__`
 
-A `dict` with the signed-in user's OAuth token data (`access_token` and the rest of what the provider returned, refreshed when it has expired), or `None` when the user did not sign in through OAuth or no session token is stored. Pipes, Tools and a Filter's `inlet()` and `request()` receive it. The token comes from the browser's OAuth session cookie, and falls back to the user's most recent stored OAuth session for automations and API calls made without one.
+A `dict` with the signed-in user's OAuth token data (`access_token` and the rest of what the provider returned, refreshed when it has expired), or `None` when the user did not sign in through OAuth or no session token is stored. Pipes, Tools and a Filter's `inlet()`, `request()` and `stream()` receive it. The token comes from the browser's OAuth session cookie, and falls back to the user's most recent stored OAuth session for automations and API calls made without one.
 
 ### `__id__`
 
@@ -453,4 +457,4 @@ Filters only. `stream()` receives each chunk as `event`, so `__body__` carries t
 
 ### `__features__`
 
-Tools only. The `features` dict from the request (`web_search`, `image_generation`, `code_interpreter` and any other toggles the client sent), taken from the body after the `inlet()` filters ran, so a Tool can see which toggles the user switched on.
+Tools, and a Filter's `request()` on the first call of a turn. The `features` dict from the request (`web_search`, `image_generation`, `code_interpreter` and any other toggles the client sent), taken from the body after the `inlet()` filters ran, so a Tool can see which toggles the user switched on.

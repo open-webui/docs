@@ -43,9 +43,10 @@ A single Pipe can also expose **multiple models** (called a "manifold") by defin
 
 ### Filter Functions
 
-A Filter sits between the user and the model, intercepting data at three stages:
+A Filter sits between the user and the model, intercepting data at four stages:
 
 - **`inlet()`**: Modifies the request **before** it reaches the model (add context, sanitize input, detect language, enforce rate limits, estimate token costs).
+- **`request()`**: Runs before **every call** to the model, including each call of a tool loop. See [The `request` step](/features/extensibility/plugin/functions/filter#the-request-step).
 - **`stream()`**: Intercepts **streamed chunks** from the model in real time (censor content, replace terms, track token usage).
 - **`outlet()`**: Processes the completed response **after** it's generated (log to observability platforms, format citations, append disclaimers, cache responses).
 
@@ -98,13 +99,15 @@ A function fails to load when its code raises while it is being executed: a synt
 
 ### Frontmatter
 
-A triple-quoted docstring at the top of the file is parsed as YAML frontmatter for metadata:
+A triple-quoted docstring at the very top of the file holds the function's metadata. The file's first line must be the opening `"""` on its own. Open WebUI reads the docstring line by line as `key: value` pairs, not as YAML: each value is the rest of its line, taken as plain text, so lists and multi-line values are not supported.
 
 ```python
 """
 title: My Custom Function
 author: your_name
 author_url: https://github.com/your_name
+description: One line about what the function does
+funding_url: https://github.com/sponsors/your_name
 version: 1.0.0
 icon_url: https://example.com/icon.svg
 required_open_webui_version: 0.4.0
@@ -114,11 +117,13 @@ requirements: requests, beautifulsoup4
 
 | Field | Purpose |
 |:------|:--------|
-| `title` | Display name in the admin UI |
+| `title` | Fills the **Name** and **ID** fields when you create a function and they are still empty |
+| `description` | Fills the **Description** field when it is still empty |
 | `author` / `author_url` | Attribution metadata |
-| `version` | Version identifier |
-| `icon_url` | Icon displayed next to the function name (use a URL, not base64) |
-| `required_open_webui_version` | Minimum compatible Open WebUI version |
+| `funding_url` | Adds a **Support** button with a heart to the function's row in **Admin Panel > Functions** |
+| `version` | Shown as a version badge next to the function's name in **Admin Panel > Functions** |
+| `icon_url` | Icon on an Action's button under messages and on a Filter's toggle in the chat input (use a URL, not base64) |
+| `required_open_webui_version` | Minimum Open WebUI version. The function editor refuses to save the function on an older version and says which version it needs |
 | `requirements` | Comma-separated list of pip packages to auto-install |
 
 :::tip Automatic Dependency Installation
