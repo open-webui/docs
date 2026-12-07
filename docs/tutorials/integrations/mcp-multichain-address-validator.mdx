@@ -1,0 +1,65 @@
+---
+title: Multi-Chain Address Validator (MCP / OpenAPI)
+sidebar_label: Multi-Chain Address MCP
+sidebar_position: 55
+description: Connect Open WebUI to the @veerswap/mcp-server via mcpo (OpenAPI proxy) to validate cryptocurrency addresses and memo/destination tag rules across 70+ networks.
+keywords: [mcp, openapi, mcpo, model context protocol, crypto, address validation, blockchain, tools]
+---
+
+:::warning Community Contribution
+
+This tutorial is a community contribution and is not supported by the Open WebUI team. It serves as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial/).
+
+:::
+
+This guide shows how to expose [`@veerswap/mcp-server`](https://www.npmjs.com/package/@veerswap/mcp-server) (MIT-licensed, read-only stdio MCP server) to Open WebUI as an OpenAPI tool server using [`mcpo`](https://github.com/open-webui/mcpo).
+
+Once connected, models in Open WebUI can verify cryptocurrency address formats (EVM EIP-55, Bitcoin Base58Check/Bech32m, Solana, TRON, XRP, Stellar, TON, and more) and inspect memo/destination tag requirements before users submit transactions.
+
+## Prerequisites
+
+- Node.js 18+ (for `npx`)
+- Python / `uv` (for `uvx mcpo`) or Docker
+- A running Open WebUI instance
+
+## Setup
+
+### 1. Start the MCP-to-OpenAPI Proxy (`mcpo`)
+
+Run `@veerswap/mcp-server` behind `mcpo` so Open WebUI can consume it over standard OpenAPI HTTP:
+
+```bash
+uvx mcpo --port 8010 --api-key "your-local-secret" -- npx -y @veerswap/mcp-server
+```
+
+Verify that the generated OpenAPI schema is reachable at `http://localhost:8010/openapi.json` (or `http://host.docker.internal:8010/openapi.json` if Open WebUI runs inside Docker).
+
+### 2. Connect the OpenAPI Tool in Open WebUI
+
+1. Open Open WebUI as an admin and navigate to **Settings > Tools** (or **Admin Settings > External Tools**).
+2. Click **+** to add a new OpenAPI tool connection:
+
+| Field | Value |
+|-------|-------|
+| **Type** | OpenAPI |
+| **URL** | `http://localhost:8010` (or `http://host.docker.internal:8010` in Docker) |
+| **OpenAPI Spec Path** | `openapi.json` |
+| **Auth** | Bearer |
+| **Key** | `your-local-secret` |
+| **Name** | `Multi-Chain Address Validator` |
+
+3. Click **Save** and confirm the tool endpoints load cleanly.
+
+### 3. Enable the Tool in a Chat
+
+1. Start a new chat and click the **Tools (+)** icon in the message input bar.
+2. Toggle on **Multi-Chain Address Validator**.
+3. Test with prompts such as:
+   - *"Validate whether `rEb8TK3gBgk5auZkwc6sHnwrGVJH8DuaLh` is a valid XRP address and whether a destination tag is required."*
+   - *"Check the difference between USDT TRC-20 and ERC-20 address prefixes before I transfer."*
+
+## Security & Reference Links
+
+- **npm package:** [`@veerswap/mcp-server`](https://www.npmjs.com/package/@veerswap/mcp-server)
+- **Source repository:** [`naonao7k7k-cloud/veerswap-mcp-server`](https://github.com/naonao7k7k-cloud/veerswap-mcp-server)
+- **Wrong-network & memo prevention guide:** [VeerSwap Wrong-Network Guide](https://veerswap.com/guides/wrong-network)
