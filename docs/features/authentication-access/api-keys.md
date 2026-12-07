@@ -52,7 +52,7 @@ Non-admin users need the **API Keys** feature permission. Grant it using either 
 
 #### Option A: Default Permissions (all users)
 
-1. **Admin Panel > Users > Groups > Default Permissions**
+1. **Settings > Groups > Everyone**
 2. Under **Features Permissions**, toggle **API Keys** on
 3. Click **Save**
 
@@ -62,7 +62,7 @@ This grants every user with the "user" role the ability to create an API key. Fo
 
 #### Option B: User Groups (specific users)
 
-1. **Admin Panel > Users > Groups**
+1. **Settings > Groups**
 2. Select or create a group (e.g., "API Users")
 3. Under **Permissions > Features Permissions**, toggle **API Keys** on
 4. Click **Save**
@@ -91,7 +91,7 @@ Treat your API key like a password. Store it in a secrets manager, never commit 
 
 ### Managing a User's Key (Admin)
 
-Admins can replace or remove any user's key. Open the user in **Admin Panel > Users** and use **Rotate** or **Delete** next to **API Key** in the edit dialog.
+Admins can replace or remove any user's key. Open the user in **Settings > Users** and use **Rotate** or **Delete** next to **API Key** in the edit dialog.
 
 - **Rotate** issues a new key and shows it once, so copy it before closing the dialog. It needs the global **API Keys** toggle on and a user who is allowed to have a key.
 - **Delete** removes the key and works even while API keys are turned off.
@@ -150,7 +150,7 @@ Because an account only ever holds one key, give every integration its own **non
 
 ### Endpoint restrictions
 
-Enable **API Key Endpoint Restrictions** and list only the routes your integrations actually need. A request is allowed when its path exactly matches an entry or sits under one as a path segment, so `/api/v1/models` also covers `/api/v1/models/anything`. A monitoring bot only needs `/api/models` and `/api/chat/completions`, so do not open up `/api/v1/files/` or admin endpoints. The allowlist is instance-wide, so it has to be the union of what every integration needs.
+Enable **API Key Endpoint Restrictions** and list only the routes your integrations actually need. A request is allowed when its path exactly matches an entry or sits under one as a path segment, so `/api/v1/models` also covers `/api/v1/models/anything`. A monitoring bot only needs `/api/models` and `/api/chat/completions`, so do not open up `/api/v1/files/` or admin endpoints. The allowlist is instance-wide, so it has to be the union of what every integration needs. It also limits what a machine with [Open Terminal](/features/open-terminal#open-webui-from-the-machine) reaches when a shell or coding agent on it calls Open WebUI as its user.
 
 ### Key rotation
 

@@ -86,6 +86,14 @@ Bulk rename, sort, deduplicate, convert, compress and organize files. Manage dis
 
 ![The AI renaming 43 photos to prefix each filename with its date](/images/open-terminal-bulk-rename.png)
 
+### Long-running commands
+
+A command still running when the model's call returns keeps running. When it exits, its result appears in the chat and starts the model's next reply, so the model can start a build or a server and carry on with other work. This works in saved chats only. Very long output is cut to the end, and the model can read the log for the rest.
+
+### Open WebUI from the machine
+
+Commands the model runs and coding agents on the machine can call Open WebUI back with the `owui` command, as your user. It lists and downloads your files, searches knowledge bases, calls tools and connectors, reads skills and updates tasks. Open WebUI opens the connection to the machine itself, and the machine reaches Open WebUI back through that same connection. This needs Open Terminal 0.19.0 or later. Admins can narrow what the machine reaches, see [What `owui` can reach](/features/open-terminal/advanced/security#what-owui-can-reach).
+
 ---
 
 ## Get Started

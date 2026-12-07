@@ -6,7 +6,7 @@ title: "Tools"
 # What are Tools?
 
 :::danger Critical Security Warning
-**Workspace Tools and Functions execute arbitrary Python code on your server.** Only install from trusted sources, review code before importing, and restrict Workspace access to trusted administrators only. Granting a user the ability to create or import Tools is equivalent to giving them shell access to the server. For full details, see the [Plugin Security Warning](/features/extensibility/plugin/).
+**Functions, and Workspace Tools unless the [Tool Sandbox](#tool-sandbox) is on, execute arbitrary Python code on your server.** Only install from trusted sources, review code before importing, and restrict Workspace access to trusted administrators only. Granting a user the ability to create or import Tools or Functions is equivalent to giving them shell access to the server, except for Tools while the Tool Sandbox is on. For full details, see the [Plugin Security Warning](/features/extensibility/plugin/).
 :::
 
 Tools are the various ways you can extend an LLM's capabilities beyond simple text generation. When enabled, they allow your chatbot to do amazing things like search the web, scrape data, generate images, talk back using AI voices, and more.
@@ -25,11 +25,11 @@ Users often encounter the term "Tools" in different contexts. Here is how to dis
 | :--- | :--- | :--- | :--- |
 | **Native Features** | Admin/Settings | Core platform functionality (these are the [built-in system tools](#built-in-system-tools-nativeagentic-mode)) | Built-in to Open WebUI |
 | **Workspace Tools** | `Workspace > Tools` | User-created or community Python scripts, **the most powerful, least restricted option** | [Community Library](https://openwebui.com/search) |
-| **Native MCP (HTTP)** | `Settings > Integrations` (admin section) | Standard MCP servers reachable via Streamable HTTP | External tool server |
-| **MCP via Proxy (MCPO)** | `Settings > Integrations` (admin section) | Local stdio-based MCP servers (e.g., Claude Desktop tools) | External tool server (via [MCPO Adapter](https://github.com/open-webui/mcpo)) |
-| **OpenAPI Servers** | `Settings > Integrations` (admin section) | Standard REST/OpenAPI web services | External tool server |
+| **Native MCP (HTTP)** | `Settings > Integrations` (admin section) | Standard MCP servers reachable via Streamable HTTP | Connector |
+| **MCP via Proxy (MCPO)** | `Settings > Integrations` (admin section) | Local stdio-based MCP servers (e.g., Claude Desktop tools) | Connector (via [MCPO Adapter](https://github.com/open-webui/mcpo)) |
+| **OpenAPI Servers** | `Settings > Integrations` (admin section) | Standard REST/OpenAPI web services | Connector |
 
-The last three (**MCP HTTP**, **MCPO**, **OpenAPI**) are all **external tool servers**. The tool code runs on a separate process or machine, and Open WebUI calls it over HTTP. **Native Features** are the built-in system tools that ship with Open WebUI. **Workspace Tools** are Python that runs in-process, which gives them the fewest limitations (see below).
+The last three (**MCP HTTP**, **MCPO**, **OpenAPI**) are all added as **Connectors**. The tool code runs on a separate process or machine, and Open WebUI calls it over HTTP. **Native Features** are the built-in system tools that ship with Open WebUI. **Workspace Tools** are Python that runs in-process, which gives them the fewest limitations (see below), unless an administrator turns on the [Tool Sandbox](#tool-sandbox).
 
 ### 1. Native Features (Built-in)
 These are deeply integrated into Open WebUI and generally don't require external scripts.
@@ -42,11 +42,11 @@ These are deeply integrated into Open WebUI and generally don't require external
 In [**Native Mode**](#built-in-system-tools-nativeagentic-mode), these features are exposed as **Tools** that the model can call independently.
 
 ### 2. Workspace Tools (Custom Plugins)
-These are **Python scripts** that run directly within the Open WebUI environment, in-process with full access to Python, the `open_webui` codebase, and the request context, so they reach nearly everything the Python process can reach (see [Under the Hood](/features/extensibility/plugin/development/under-the-hood) for the full extent). The external tool servers above are more constrained: they only see what you pass over HTTP and can't reach into Open WebUI itself.
+These are **Python scripts** that run directly within the Open WebUI environment, in-process with full access to Python, the `open_webui` codebase, and the request context, so they reach nearly everything the Python process can reach (see [Under the Hood](/features/extensibility/plugin/development/under-the-hood) for the full extent). The connectors above are more constrained: they only see what you pass over HTTP and can't reach into Open WebUI itself.
 - **Capability**: Can do anything Python can do (web scraping, complex math, API calls), and hold secrets (API keys) entirely server-side so neither the user nor the model can read them.
 - **Access**: Managed via the `Workspace` menu. 
-- **Safety**: Always review code before importing, as these run on your server.
-- **Security Warning**: Normal or untrusted users should **not** be given permission to access the Workspace Tools section. This access allows a user to upload and execute arbitrary Python code on your server, which could lead to a full system compromise.
+- **Safety**: Always review code before importing, as these run on your server unless the [Tool Sandbox](#tool-sandbox) is on.
+- **Security Warning**: Normal or untrusted users should **not** be given permission to access the Workspace Tools section. Without the Tool Sandbox, this access allows a user to upload and execute arbitrary Python code on your server, which could lead to a full system compromise.
 
 ### 3. MCP (Model Context Protocol)
 
@@ -64,6 +64,16 @@ Beyond the tool types above, Open WebUI also integrates with **[Open Terminal](/
 
 ---
 
+## Tool Sandbox
+
+An administrator can turn on **Tool Sandbox** in **Settings > Features** (admin section) to run every Workspace Tool in a separate worker, outside the Open WebUI process ([`ENABLE_TOOL_SANDBOX`](/reference/env-configuration#enable_tool_sandbox)). It is off by default. Use it when users who are not fully trusted can create or import tools, since a sandboxed tool reaches the network only through `http_request`, described below.
+
+A sandboxed tool can import only part of the standard library, such as `json`, `re`, `math` and `datetime`. It cannot install packages, so `requirements:` in its docstring is rejected. Its only way to the network is `http_request`, which applies the same checks as web fetching, including the [filter list](/reference/env-configuration#web_fetch_filter_list) and [`ENABLE_LOCAL_WEB_FETCH`](/reference/env-configuration#enable_local_web_fetch). Tools that import other packages stop working, so check yours before turning it on. See [Writing tools for the Tool Sandbox](./development.mdx#writing-tools-for-the-tool-sandbox).
+
+The sandbox covers Workspace Tools only. [Functions](/features/extensibility/plugin/functions) still run in the server process.
+
+---
+
 ## How to Install & Manage Workspace Tools
 
 Workspace Tools are the most common way to extend your instance with community features. They need [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools), which is on by default.
@@ -74,7 +84,7 @@ Workspace Tools are the most common way to extend your instance with community f
 4. Click **Import to WebUI**.
 
 :::warning Safety Tip
-Never import a Tool you don’t recognize or trust. These are Python scripts and might run unsafe code on your host system. **Crucially, ensure you only grant "Tool" permissions to trusted users**, as the ability to create or import tools is equivalent to the ability to run arbitrary code on the server.
+Never import a Tool you don’t recognize or trust. These are Python scripts and might run unsafe code on your host system. **Crucially, ensure you only grant "Tool" permissions to trusted users**, as the ability to create or import tools is equivalent to the ability to run arbitrary code on the server, unless the [Tool Sandbox](#tool-sandbox) is on.
 :::
 
 ### Turning a tool off
@@ -140,7 +150,7 @@ Models that depend on the prompt-based behavior need **Legacy** set [per chat, p
 
 Open WebUI exposes the setting in **Model Settings → Advanced Params → Function Calling**. The value reads **Native** (the default and only supported mode, also called Agentic Mode), **Legacy** (the prompt-based opt-out kept only for backward compatibility) or **Default** when nothing is set.
 
-In both modes, an administrator can cap how much of a tool result reaches the model with [`TOOL_OUTPUT_MAX_CHARS`](/reference/env-configuration#tool_output_max_chars) (**Settings > Features > Tool Output Limit**). A longer result is cut off and ends with a note of its original length. When the chat has a [machine](/features/open-terminal), the full result is also saved as a text file on it, and the note gives the model the path so it can read the rest. The saved copy is made for the results of every tool except the machine's own.
+In both modes, an administrator can cap how much of a tool result reaches the model with [`TOOL_OUTPUT_MAX_CHARS`](/reference/env-configuration#tool_output_max_chars) (**Settings > Features > Tool Output Limit**, 100,000 characters by default, an empty field or `0` in the variable for no limit). A longer result is cut off and ends with a note of its original length. When the chat has a [machine](/features/open-terminal), the full result is also saved as a text file on it, and the note gives the model the path so it can read the rest. The saved copy is made for the results of every tool except the machine's own.
 
 ### Legacy Mode (Prompt-based)
 
@@ -158,9 +168,9 @@ Why it is legacy:
 
 #### How Legacy Mode picks tools
 
-Before each reply, Legacy Mode sends a separate request to the [task model](/features/administration/task-models), which is the chat model unless a task model is set. That request carries two messages:
+Before each reply, Legacy Mode sends a separate request to the [system model](/features/administration/task-models), which is the chat model unless a system model is set. That request carries two messages:
 
-- **System:** the **Tools Function Calling Prompt** from the **Prompts** section of **Settings > Tasks** (admin section) ([`TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`](/reference/env-configuration#tools_function_calling_prompt_template)), or the built-in prompt when that field is empty. `{{TOOLS}}` is replaced with the JSON list of the chat's tool definitions. No other placeholder is filled.
+- **System:** the **Tools Function Calling Prompt** from the **Prompts** section of **Settings > System Model** (admin section) ([`TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`](/reference/env-configuration#tools_function_calling_prompt_template)), or the built-in prompt when that field is empty. `{{TOOLS}}` is replaced with the JSON list of the chat's tool definitions. No other placeholder is filled.
 - **User:** `History:` followed by up to four messages before your latest one, each as `ROLE: """text"""`, then `Query:` and your latest message. With no earlier messages, only the `Query:` line is sent.
 
 Open WebUI reads the reply from its first `{` to its last `}` and parses that text as JSON. Each entry in a `tool_calls` array runs as a tool call with its `name` and `parameters`. When `tool_calls` is missing or empty, the object itself is treated as one call, so `{"tool_calls": []}` runs nothing. A name that matches no enabled tool is skipped and logged as `Tool "<name>" not found`. When the reply is empty or is not valid JSON, no tool runs and the chat model answers without tool results. The tool results are added to the chat model's context the same way as retrieved documents, through the RAG template.
@@ -473,9 +483,14 @@ These are the **Builtin Tools** (the capability name shown in the Model Editor).
 | `search_channel_messages` | Search for specific messages inside accessible channels. |
 | `view_channel_message` | View a specific message or its details in a channel. |
 | `view_channel_thread` | View a full message thread/replies in a channel. |
-| **Task Management** | *Requires per-model "Task Management" category enabled (default: on) AND a saved chat, since the checklist is stored on the chat. Not available in a [temporary chat](/features/chat-conversations/chat-features/url-params).* |
-| `create_tasks` | Create a structured task checklist for the current chat. Called once at the start of multi-step work to define all steps. |
-| `update_task` | Update the status of a single task by id (`pending`, `in_progress`, `completed`, `cancelled`). Called after finishing each step. |
+| **To-dos** | *Requires per-model "To-dos" category enabled (default: on) AND a saved chat, since the checklist is stored on the chat. Not available in a [temporary chat](/features/chat-conversations/chat-features/url-params).* |
+| `create_todos` | Create a structured to-do checklist for the current chat. Called once at the start of multi-step work to define all steps. |
+| `update_todo` | Update the status of a single to-do by id (`pending`, `in_progress`, `completed`, `cancelled`). Called after finishing each step. |
+| **Tasks** | *Requires [`ENABLE_TASKS`](/reference/env-configuration#enable_tasks) AND folders enabled AND the user's Folders permission AND per-model "Tasks" category enabled (default: on).* |
+| `search_tasks` | Search the [folder tasks](/features/chat-conversations/chat-features/conversation-organization) the user can open by title or number such as `#12`, filtered by folder, status, assignee (`me`) or tag. |
+| `get_task` | Read one task with its description. Without a number it reads the task the chat was started from. |
+| `create_task` | Create a task in a folder with a title and optional description, status, priority, assignee, due date and tags. |
+| `update_task` | Change a task's title, description, status, priority, assignee, due date or tags. |
 | **Automations** | *Requires per-model "Automations" category enabled (default: on) AND `ENABLE_AUTOMATIONS` enabled AND user has `features.automations` permission (admins always pass).* |
 | `create_automation` | Create an [automation](/features/chat-conversations/chat-features/automations) from a name, an action (a prompt or a Python code action) and optional RRULE schedules, optionally filed into a folder. Uses the current chat model and machine. A code action runs once right away as a preview, and nothing is saved if that first run fails. |
 | `update_automation` | Update an existing automation's name, action, schedules or folder, or set when it runs next. A webhook set in the editor is kept. Inside a run of an automation it updates that automation. |
@@ -483,9 +498,10 @@ These are the **Builtin Tools** (the capability name shown in the Model Editor).
 | `toggle_automation` | Pause or resume an automation. |
 | `delete_automation` | Delete an automation and all its run history. |
 | **Calendar** | *Requires per-model "Calendar" category enabled (default: on) AND `ENABLE_CALENDAR` enabled AND user has `features.calendar` permission (admins always pass).* |
-| `search_calendar_events` | Search calendar events by text and/or date range across all accessible calendars. |
-| `create_calendar_event` | Create a new event on the user's default or specified calendar. |
-| `update_calendar_event` | Update an existing event's title, time, description, location, or cancel it. |
+| `list_calendars` | List the calendars the user can see, including shared ones, and whether events can be added to each. |
+| `search_calendar_events` | Search calendar events by text and/or date range across all accessible calendars. A repeating event is listed once per occurrence in the range. |
+| `create_calendar_event` | Create a new event on the user's default or specified calendar, optionally repeating. |
+| `update_calendar_event` | Update an existing event's title, time, description, location, repeat rule, or cancel it. On a repeating event the change applies to the whole series. |
 | `delete_calendar_event` | Delete a calendar event permanently. |
 | **Skills** | *Requires built-in tools to be active for the chat AND per-model "Skills" category enabled (default: on). The model gets a list of every skill the user can read and loads one on demand. Selected skills load before it answers. See [Skills](/features/workspace/skills#skill-tools).* |
 | `view_skill` | Load a skill's `SKILL.md` and the list of its supporting files by skill id. Resolving a skill follows normal ownership/access-grant checks. |
@@ -494,7 +510,7 @@ These are the **Builtin Tools** (the capability name shown in the Model Editor).
 | `update_skill_files` | Save file changes (write, move, delete) to a skill the user can edit, as a new version. Text writes only. |
 | `create_skill` | Create a private workspace skill from `SKILL.md` text and optional text files. |
 | **Tool Creation** | *Requires [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools) AND per-model "Tool Creation" category enabled (default: on) AND the user's **Tools Access** permission (admins always pass).* |
-| `create_tool` | Create a private Python workspace tool from chat. Saving runs the module on the server, like any [workspace tool](#2-workspace-tools-custom-plugins). |
+| `create_tool` | Create a private Python workspace tool from chat. Saving runs the module on the server, like any [workspace tool](#2-workspace-tools-custom-plugins), unless the [Tool Sandbox](#tool-sandbox) is on. |
 | **Time Tools** | *Requires per-model "Time & Calculation" category enabled (default: on).* |
 | `get_current_timestamp` | Get the current UTC Unix timestamp and ISO date. |
 | `calculate_timestamp` | Calculate relative timestamps (e.g., "3 days ago"). |
@@ -615,9 +631,14 @@ When [`ENABLE_KB_EXEC`](/reference/env-configuration#enable_kb_exec) is set, Ope
 | `search_channel_messages` | `query` (required), `count` (default: 10), `start_timestamp`, `end_timestamp` | Array of `{channel_id, channel_name, message_id, content_snippet, is_thread_reply, parent_id, created_at}` |
 | `view_channel_message` | `message_id` (required) | `{id, content, user_name, created_at, reply_count}` |
 | `view_channel_thread` | `parent_message_id` (required) | `{channel_id, channel_name, thread_id, message_count, messages: [...]}` |
-| **Task Management** | | |
-| `create_tasks` | `tasks` (required): list of `{content (required), status (default: pending), id (optional, auto-generated)}` | `{tasks: [...], summary: {total, pending, in_progress, completed, cancelled}}` |
-| `update_task` | `id` (required), `status` (default: `completed`; one of `pending`, `in_progress`, `completed`, `cancelled`) | `{tasks: [...], summary: {total, pending, in_progress, completed, cancelled}}` |
+| **To-dos** | | |
+| `create_todos` | `todos` (required): list of `{content (required), status (default: pending), id (optional, auto-generated)}` | `{todos: [...], summary: {total, pending, in_progress, completed, cancelled}}` |
+| `update_todo` | `id` (required), `status` (default: `completed`; one of `pending`, `in_progress`, `completed`, `cancelled`) | `{todos: [...], summary: {total, pending, in_progress, completed, cancelled}}` |
+| **Tasks** | | |
+| `search_tasks` | `query` (optional; words in the title or a number like `#12`), `folder` (optional name; empty searches the chat's folder, or every folder outside one), `status` (optional; `backlog`, `todo`, `in_progress`, `waiting`, `done` or `canceled`), `assignee` (optional; `me`), `tag` (optional), `count` (default: 10, at most 50) | Array of `{number, folder, title, status, priority, assignee, due_date, tags, url}` |
+| `get_task` | `number` (optional; empty means the task this chat was started from), `folder` (optional) | The task summary plus `description` |
+| `create_task` | `title` (required), `folder` (optional; empty means the chat's folder), `description`, `status`, `priority` (`urgent`, `high`, `medium` or `low`), `assignee` (a name, an email or `me`), `due_date` (`YYYY-MM-DD`), `tags` (comma separated) | The task summary |
+| `update_task` | `number` (optional; empty means the task this chat was started from), `folder`, `title`, `description`, `status`, `priority`, `assignee`, `due_date`, `tags` (all optional, only provided fields change, an empty value clears priority, assignee, due date or tags) | The task summary |
 | **Automations** | | |
 | `create_automation` | `name` (required), `action` (required, a prompt `{type: "prompt", prompt, new_chat}` or a code `{type: "code", code, args, new_chat}`), `triggers` (optional, a list of `{rrule}` schedules, none means manual runs only), `folder_id` (optional, files the generated chats into one of the user's folders), `expires_at` (optional, when it stops running, such as `8h` or an RFC 3339 time with a timezone) | `{status, id, name, folder_id, triggers, action, is_active, next_runs}` plus `preview` for code |
 | `update_automation` | `automation_id` (defaults to the automation of the current run), `name`, `action`, `triggers`, `folder_id`, `next_run_at`, `expires_at` (all optional, and only provided fields change, an empty `expires_at` removes the expiry). A blank `folder_id` keeps the current folder, `folder_id: null` clears it, and `triggers: []` removes the schedules | `{status, id, name, folder_id, triggers, action, is_active, next_run_at, expires_at, next_runs}` |
@@ -625,9 +646,10 @@ When [`ENABLE_KB_EXEC`](/reference/env-configuration#enable_kb_exec) is set, Ope
 | `toggle_automation` | `automation_id` (required) | `{status, id, name, is_active}` |
 | `delete_automation` | `automation_id` (required) | `{status, message}` |
 | **Calendar** | | |
-| `search_calendar_events` | `query` (optional), `start` (optional datetime string, e.g. `"2026-04-20 00:00"`), `end` (optional datetime string), `count` (default: 10) | `{events: [{id, calendar_id, title, description, start, end, all_day, location, color, is_cancelled}], total}` |
-| `create_calendar_event` | `title` (required), `start` (required datetime string), `end` (optional), `description` (optional), `calendar_id` (optional; uses default calendar), `all_day` (default: false), `location` (optional) | `{status, id, calendar_id, title, start, end, ...}` |
-| `update_calendar_event` | `event_id` (required), `title`, `description`, `start`, `end`, `all_day`, `location`, `is_cancelled` (all optional, and only provided fields change) | `{status, id, title, start, end, ...}` |
+| `list_calendars` | None | `{calendars: [{id, name, color, is_default, writable}]}` |
+| `search_calendar_events` | `query` (optional), `start` (optional datetime string, e.g. `"2026-04-20 00:00"`), `end` (optional datetime string), `count` (default: 10) | `{events: [{id, calendar_id, title, description, start, end, rrule, all_day, location, color, is_cancelled}], total}` |
+| `create_calendar_event` | `title` (required), `start` (required datetime string), `end` (optional), `description` (optional), `calendar_id` (optional; uses default calendar), `all_day` (default: false), `location` (optional), `rrule` (optional repeat rule such as `FREQ=WEEKLY;BYDAY=MO,WE`) | `{status, id, calendar_id, title, start, end, ...}` |
+| `update_calendar_event` | `event_id` (required), `title`, `description`, `start`, `end`, `all_day`, `location`, `is_cancelled`, `rrule` (all optional, and only provided fields change, an empty `rrule` stops the repeat) | `{status, id, title, start, end, ...}` |
 | `delete_calendar_event` | `event_id` (required) | `{status, message}` |
 | **Skills** | | |
 | `view_skill` | `id` (required) | `{id, name, content, next_offset, files: [{path, size, encoding}]}`, plus `notice` when the file list was shortened. `content` holds the whole `SKILL.md` up to the **Skill Read Limit** (20,000 characters by default). A longer one returns its first **Skill Preview Length** characters (5,000 by default), with `next_offset` set to where `read_skill_file` continues. A terminal skill returns `{name, description, directory, content, next_offset, resources}` with the same preview rules |
@@ -705,7 +727,7 @@ Attached knowledge follows the access of the user who chats with the model. When
 :::
 
 :::tip Knowledge Base Tools and Hybrid Search
-The native `query_knowledge_files` tool uses **hybrid search + reranking** when `ENABLE_RAG_HYBRID_SEARCH` is enabled in admin settings, giving you the same search quality as the standard RAG pipeline. When hybrid search is disabled, it falls back to simple vector search.
+The native `query_knowledge_files` tool uses **hybrid search + reranking** when `ENABLE_RAG_HYBRID_SEARCH` is enabled in Settings, giving you the same search quality as the standard RAG pipeline. When hybrid search is disabled, it falls back to simple vector search.
 :::
 
 :::warning Knowledge is NOT Auto-Injected in Native Mode
@@ -761,9 +783,10 @@ When the **Builtin Tools** capability is enabled, you can further control which 
 | **Image Generation** | `generate_image`, `edit_image` | Generate and edit images |
 | **Code Interpreter** | `execute_code` | Execute code in a sandboxed environment |
 | **Channels** | `search_channels`, `search_channel_messages`, `view_channel_message`, `view_channel_thread` | Search channels and channel messages |
-| **Task Management** | `create_tasks`, `update_task` | Create a structured task/todo list and update individual task statuses in the active chat |
+| **To-dos** | `create_todos`, `update_todo` | Create a structured to-do list and update individual to-do statuses in the active chat |
+| **Tasks** | `search_tasks`, `get_task`, `create_task`, `update_task` | Find, read, create and update [folder tasks](/features/chat-conversations/chat-features/conversation-organization). Needs [`ENABLE_TASKS`](/reference/env-configuration#enable_tasks) |
 | **Automations** | `create_automation`, `update_automation`, `list_automations`, `toggle_automation`, `delete_automation` | Create and manage [automations](/features/chat-conversations/chat-features/automations) from chat |
-| **Calendar** | `search_calendar_events`, `create_calendar_event`, `update_calendar_event`, `delete_calendar_event` | Search, create, update, and delete calendar events |
+| **Calendar** | `list_calendars`, `search_calendar_events`, `create_calendar_event`, `update_calendar_event`, `delete_calendar_event` | List calendars, search, create, update, and delete calendar events |
 | **Skills** | `view_skill`, `read_skill_file`, `grep_skill_files`, `update_skill_files`, `create_skill` | Find, read, search, edit and create skills |
 | **Visualizations** | `render_visualization` | Draw interactive charts, diagrams and calculators in the chat. Off by default |
 | **Tool Creation** | `create_tool` | Create Python workspace tools from chat. Needs [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools) and, for non-admins, the **Tools Access** permission |
@@ -791,7 +814,7 @@ These per-category toggles only appear when the main **Builtin Tools** capabilit
 :::
 
 :::info Global Features Take Precedence
-Global feature flags apply first. For example, if `ENABLE_NOTES` is disabled globally (Admin Panel), Notes tools will not be available even if the "Notes" category is enabled for the model. A per-model toggle can only turn off tools that are already available.
+Global feature flags apply first. For example, if `ENABLE_NOTES` is disabled globally (Settings), Notes tools will not be available even if the "Notes" category is enabled for the model. A per-model toggle can only turn off tools that are already available.
 :::
 
 :::warning User-Level Permissions Also Apply
@@ -817,7 +840,7 @@ This ensures that RBAC permissions are respected end-to-end. Disabling a feature
 :::tip Per-Chat Feature Toggles (Web Search, Image Generation, Code Interpreter)
 **Web Search**, **Image Generation**, and **Code Interpreter** built-in tools have an additional layer of control: the **per-chat feature toggle** in the chat input bar. For these tools to be injected in Native Mode, **all three conditions** must be met:
 
-1. **Global config enabled**: the feature is turned on in Admin Panel (e.g., `ENABLE_WEB_SEARCH`)
+1. **Global config enabled**: the feature is turned on in Settings (e.g., `ENABLE_WEB_SEARCH`)
 2. **Model capability enabled**: the model has the capability checked in Workspace > Models (e.g., "Web Search")
 3. **Per-chat toggle enabled**: the user has activated the feature for this specific chat via the chat input bar toggles
 
@@ -852,7 +875,7 @@ In an interleaved workflow, the model follows a cycle:
 4.  **Iterate**: If the answer isn't clear, call another tool (e.g., `view_knowledge_file` to read a specific document or `fetch_url` to read a specific page) or refine the search.
 5.  **Finalize**: Only after completing this "Deep Research" cycle does the model provide a final, grounded answer.
 
-For long-running workflows, combine interleaved tool use with `create_tasks` (to lay out the plan upfront) and `update_task` (to mark each step done as work progresses) so the model can plan explicitly, track progress and keep users aligned on next actions.
+For long-running workflows, combine interleaved tool use with `create_todos` (to lay out the plan upfront) and `update_todo` (to mark each step done as work progresses) so the model can plan explicitly, track progress and keep users aligned on next actions.
 
 ---
 

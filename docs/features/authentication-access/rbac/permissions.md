@@ -6,8 +6,8 @@ title: "Permissions"
 Open WebUI provides a flexible permissions system that allows administrators to configure access controls and feature availability for users. This enables fine-grained control over what users can access and modify within the application.
 
 Administrators can manage permissions in two primary ways:
-1.  **Default Permissions:** Set the baseline permissions that apply to all users (including admins) via **Admin Panel > Users > Groups > Default Permissions**.
-2.  **Group Permissions:** Create groups with specific permission overrides via **Admin Panel > Users > Groups** (e.g., a "Power Users" group with access to image generation).
+1.  **Default Permissions:** Set the baseline permissions that apply to all users (including admins) via **Settings > Groups > Everyone**.
+2.  **Group Permissions:** Create groups with specific permission overrides via **Settings > Groups** (e.g., a "Power Users" group with access to image generation).
 
 Users with the `Pending` role have no access until approved, `Admin` users have full administrative access, and `User` accounts are subject to the permission system described below.
 
@@ -26,7 +26,7 @@ Permissions in Open WebUI are **additive**.
 
 :::tip Best Practice: Principle of Least Privilege
 Since permissions are **additive**, the recommended security strategy is to start with **Restriction**:
-1.  **minimize Global Default Permissions**: Configure the default permissions (**Admin Panel > Users > Groups > Default Permissions**) to include *only* what absolutely every user should have.
+1.  **minimize Global Default Permissions**: Configure the default permissions (**Settings > Groups > Everyone**) to include *only* what absolutely every user should have.
 2.  **Grant via Groups**: Create specific groups (e.g., "Creators", "Power Users") to explicitly **grant** advanced features like Image Generation or File Uploads.
 
 This approach ensures that new users don't accidentally get access to sensitive features, while allowing you to easily promote users by simply adding them to the relevant group.
@@ -36,7 +36,7 @@ This approach ensures that new users don't accidentally get access to sensitive 
 
 Permissions are organized into five main categories: **Workspace**, **Sharing**, **Chat**, **Features**, and **Settings**.
 
-Some toggles only show while their feature is on for the whole instance, for example **Notes Sharing**, **API Keys** and **Web Search**. A hidden toggle keeps its value. Admins are exempt from every permission on this page.
+Some toggles only show while their feature is on for the whole instance, for example **Notes Sharing**, **API Keys**, **Create Teams** and **Web Search**. A hidden toggle keeps its value. Admins are exempt from every permission on this page.
 
 ### 1. Workspace Permissions
 Controls access to the "Workspace" section where users create and manage resources.
@@ -91,8 +91,9 @@ A sharing change that asks for an audience the user may not add is refused with 
 | **Calendars Public Sharing** | *(Requires Features > Calendar)* Ability to make a calendar readable or writable by every user with Calendar. Without it, owners can still share with specific users or groups. |
 | **Allow Sharing With Users** | Ability to share with **specific users** ([`USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_USERS`](/reference/env-configuration#user_permissions_access_grants_allow_users)). |
 | **Allow Sharing With Groups** | Ability to share with **groups** ([`USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_GROUPS`](/reference/env-configuration#user_permissions_access_grants_allow_groups)). |
+| **Allow Sharing With Teams** | *(Requires Teams to be enabled)* Ability to share with [**teams**](/features/teams#share-with-a-team) ([`USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_TEAMS`](/reference/env-configuration#user_permissions_access_grants_allow_teams)). |
 
-Every toggle in the panel's **Sharing Permissions** section is off unless you turn it on, and a public toggle is only drawn once the parent permission named in its row is on. The two **Allow Sharing With ...** rows sit in a separate **Access Grants** section and are on by default. With **Allow Sharing With Groups** off, the **Add Access** picker lists no groups. With **Allow Sharing With Users** off, it lists no users.
+Every toggle in the panel's **Sharing Permissions** section is off unless you turn it on, and a public toggle is only drawn once the parent permission named in its row is on. The **Allow Sharing With ...** rows sit in a separate **Access Grants** section and are on by default. With **Allow Sharing With Groups** off, the **Add Access** picker lists no groups. With **Allow Sharing With Users** off, it lists no users. With **Allow Sharing With Teams** off, it lists no teams. The Teams row is drawn only while Teams are enabled.
 
 ### 3. Chat Permissions
 Controls the features available to the user inside the chat interface.
@@ -133,6 +134,7 @@ Controls access to broad platform capabilities.
 | **Notes** | Access to the "Notes" feature, including **Attach Notes** in the chat input. |
 | **Channels** | Access to the "Channels" feature ([`USER_PERMISSIONS_FEATURES_CHANNELS`](/reference/env-configuration#user_permissions_features_channels)), including live channel messages and channel automations. |
 | **Encrypted Channels** | Ability to use [encrypted chats](/features/channels/encrypted-chats) in direct messages and private group channels ([`USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`](/reference/env-configuration#user_permissions_features_encrypted_channels)). Also needs **Channels**. Off by default. |
+| **Create Teams** | *(Requires Teams to be enabled)* Ability to create [teams](/features/teams) ([`USER_PERMISSIONS_FEATURES_TEAMS`](/reference/env-configuration#user_permissions_features_teams)). Off by default. |
 | **Folders** | Ability to use folders for organizing chats. |
 | **Web Search** | Ability to use Web Search integration. |
 | **Image Generation** | Ability to use Image Generation tools. With Model IDs set on an AUTOMATIC1111 connection, this also allows switching the server's loaded model for everyone. See the note below. |
@@ -208,7 +210,7 @@ For API key creation:
 
 **To prepare for future permission changes, create a dedicated group for administrators:**
 
-1.  **Create an "Administrators" group** via **Admin Panel > Users > Groups**
+1.  **Create an "Administrators" group** via **Settings > Groups**
 2.  **Add all admin users** to this group
 3.  **Grant user-facing feature permissions** to the group as needed (for example, API Keys for non-admin group members)
 

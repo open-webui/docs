@@ -58,6 +58,10 @@ Select a machine in the chat, then open the model picker. Each agent model is na
 - **Missing agents.** When the machine or its agent model is unavailable, the agent is removed from the selection and the default model is used.
 - **Saved chats only.** Agent conversations need a saved chat.
 
+## Chat Tools for the Agent
+
+Claude Code, Codex and ACP agents get the chat's tools as an MCP server named `open-webui`. With [API key endpoint restrictions](/features/authentication-access/api-keys#endpoint-restrictions) on, allow `/api/v1/mcp` so the agent can reach them. The requirements and the `owui` command are covered in [Open WebUI from the machine](/features/open-terminal#open-webui-from-the-machine).
+
 ## Reading the Steps
 
 Agent steps and the terminal tool calls of regular models show as readable cards, such as a command with its output or a diff per edited file.
@@ -80,4 +84,4 @@ The **Reasoning Effort** advanced parameter, set in the chat controls or the mod
 - **Messages while it works.** With the [message queue](/features/chat-conversations/chat-features/message-queue) on, a message you send while Claude Code or Codex is working reaches the agent at its next tool step, and what it does next becomes the reply to that message. A message with attachments waits until the agent's turn ends. Other agents and older Claude Code versions answer queued messages after their turn.
 - **Questions.** When the agent asks you a question, it appears in the chat and the agent waits for your answer. Questions are always shown, whichever permission mode is set.
 - **Voice.** Agents work in [realtime voice calls](/features/chat-conversations/chat-features/voice-mode#realtime-calls) when a machine is selected.
-- **Chat titles.** A new chat is titled with the first 50 characters of your first message. When a [task model](/features/administration/task-models) is set and automatic title generation is on, the generated title replaces it.
+- **Chat titles.** A new chat is titled with the first 50 characters of your first message. When a [system model](/features/administration/task-models) is set and automatic title generation is on, the generated title replaces it.
