@@ -10,7 +10,7 @@ title: "Filter Function"
 :::
 
 :::warning Define filter hooks with `async def`
-The `inlet`, `request`, `outlet` and `stream` methods must be `async def`. See [Tools and functions must use `async def`](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit).
+Write the `inlet`, `request`, `outlet` and `stream` methods with `async def`. Open WebUI rewrites a plain `def` to `async def` for these methods when the function is saved or loaded, unless the method has a decorator or the class calls it with `self`. See [Write tools and functions with `async def`](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit).
 :::
 
 Filters are a flexible and powerful **plugin system** for modifying data *before it's sent to the Large Language Model (LLM)* (input) or *after it’s returned from the LLM* (output). Whether you’re transforming inputs for better context or cleaning up outputs for improved readability, **Filter Functions** let you do it all.
@@ -320,12 +320,12 @@ Filters can exist in one of four states, controlled by two boolean flags in the 
 An active global filter is in scope for every model. It appears checked and greyed out in model settings. An always-on filter runs automatically, while a [user-toggleable filter](#toggleable-filters-making-filters-user-controllable-selftoggle) runs only when its ID is in the request's `filter_ids`. If a chat completion API caller omits `filter_ids`, the server uses an empty selection. The chat UI uses the model's `defaultFilterIds` to initialize its selection.
 :::
 
-#### Admin Panel: Making a Filter Global
+#### Settings: Making a Filter Global
 
-**Location:** Admin Panel > Functions
+**Location:** Settings > Functions
 
 To make a filter global:
-1. Navigate to the Admin Panel
+1. Open **Settings**
 2. Click on **Functions** in the sidebar
 3. Find your filter in the list
 4. Click the **three-dot menu (⋯)** next to the filter
@@ -488,9 +488,9 @@ class WebSearchFilter:
 ### Filter Execution Flow
 
 :::note Background task calls skip Filter Functions
-Filters run only on chat requests. Open WebUI's background calls, such as title, tag, follow-up, query, autocomplete, emoji and image prompt generation on the [task model](/features/administration/task-models), context compaction, memory review and **Legacy** tool selection, run no Filter Function's `inlet()`, `request()`, `stream()` or `outlet()`, global filters included. A Filter cannot read or change those prompts or their replies.
+Filters run only on chat requests. Open WebUI's background calls, such as title, tag, follow-up, query, autocomplete, emoji and image prompt generation on the [system model](/features/administration/task-models), context compaction, memory review and **Legacy** tool selection, run no Filter Function's `inlet()`, `request()`, `stream()` or `outlet()`, global filters included. A Filter cannot read or change those prompts or their replies.
 
-To act on a task call, make a [Pipe](/features/extensibility/plugin/functions/pipe) the task model. It reads the task name from `__task__`. A Pipelines filter is the other option. Title, tag, follow-up, query, autocomplete, emoji and image prompt calls run Pipelines inlet filters for the task model, but no Pipelines outlet filters. Context compaction, memory review and **Legacy** tool selection run neither.
+To act on a task call, make a [Pipe](/features/extensibility/plugin/functions/pipe) the system model. It reads the task name from `__task__`. A Pipelines filter is the other option. Title, tag, follow-up, query, autocomplete, emoji and image prompt calls run Pipelines inlet filters for the system model, but no Pipelines outlet filters. Context compaction, memory review and **Legacy** tool selection run neither.
 :::
 
 ---

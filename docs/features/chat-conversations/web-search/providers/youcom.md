@@ -44,7 +44,7 @@ services:
       WEB_SEARCH_CONCURRENT_REQUESTS: 10
 ```
 
-### Admin Panel Setup
+### Settings Setup
 
 1. Log in to Open WebUI with an admin account.
 2. Navigate to **Settings** → **Web Search** (admin section).

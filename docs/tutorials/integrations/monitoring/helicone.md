@@ -56,7 +56,7 @@ To launch Open WebUI with Helicone's base URL, run this command:
      ghcr.io/open-webui/open-webui
 ```
 
-If you already have an Open WebUI application deployed, go to the `Settings` > `Connections` (admin section) and click the `+` sign and choose **OpenAI-Compatible**. Update the following properties:
+If you already have an Open WebUI application deployed, go to the `Settings` > `Connections` (admin section) and click the `+` sign and choose **OpenAI-Compatible (Chat Completions)**. Update the following properties:
 
 - Your `API Base URL` would be ``https://oai.helicone.ai/v1/<YOUR_HELICONE_API_KEY>``
 - The `API KEY` would be your OpenAI API key.

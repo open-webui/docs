@@ -62,7 +62,7 @@ Saving a connection only stores it. Clicking the **Verify Connection** button be
 
 1. Open Open WebUI in your browser.
 2. Go to **Settings > Connections** (admin section) and click **+**.
-3. Choose **OpenAI-Compatible**.
+3. Choose **OpenAI-Compatible (Chat Completions)**.
 4. Fill in the **URL** and **API Key** for your provider (see tabs below). The URL field will **suggest common provider endpoints** as you type.
 5. If your provider doesn't support `/models` auto-detection, add your model IDs to the **Model IDs** allowlist. After a successful **Verify Connection**, the **Model IDs** field suggests the provider's model IDs as you type.
 6. Click **Save**.
@@ -229,7 +229,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   **Step 3: Configure Connection in Open WebUI**
 
   1. Open Open WebUI and navigate to **Settings > Connections** (admin section).
-  2. Click **+** and choose **OpenAI-Compatible**.
+  2. Click **+** and choose **OpenAI-Compatible (Chat Completions)**.
   3. Enter the URL and API Key from the table above.
   4. **Important**: MiniMax does not expose a `/models` endpoint, so you must add the model manually.
   5. In the **Model IDs**, type `MiniMax-M3` and click the **+** icon.
@@ -272,7 +272,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   | **Model IDs** | **Strongly recommended**, add a filtered allowlist |
 
   :::tip
-  OpenRouter exposes **thousands of models**, which will clutter your model selector and slow down the admin panel. We **strongly recommend**:
+  OpenRouter exposes **thousands of models**, which will clutter your model selector and slow down Settings. We **strongly recommend**:
   1. **Use an allowlist**: add only the specific model IDs you need (e.g., `anthropic/claude-sonnet-5`, `google/gemini-3.6-flash`).
   2. **Enable model caching** via `Settings > Models > Advanced > Cache Base Model List` (admin section) or `ENABLE_BASE_MODELS_CACHE=True`. Without caching, page loads can take 10-15+ seconds. See the [Performance Guide](/troubleshooting/performance) for more details.
   :::
@@ -343,7 +343,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   **Step 2: Add Connection in Open WebUI**
 
   1. Go to **Settings > Connections** (admin section).
-  2. Click **+** and choose **OpenAI-Compatible**.
+  2. Click **+** and choose **OpenAI-Compatible (Chat Completions)**.
   3. For the URL, use `http://host.docker.internal:8000/api/v1`.
   4. For the API Key, the default key defined in BAG is `bedrock` (you can change this via `DEFAULT_API_KEYS` in BAG settings).
   5. Click **Verify Connection**. You should see a "Server connection verified" alert.
@@ -401,7 +401,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
 
   **Open WebUI Configuration**
 
-  Open WebUI is configured via environment variables, and you can also set the same values from the Open WebUI admin panel.
+  Open WebUI is configured via environment variables, and you can also set the same values in Open WebUI Settings.
 
   Use the same stdapi.ai key for all `*_OPENAI_API_KEY` entries and in the image connection.
 
@@ -410,8 +410,8 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   ```bash
   OPENAI_API_BASE_URL=YOUR_STDAPI_URL/v1
   OPENAI_API_KEY=YOUR_STDAPI_KEY
-  # Use a fast, low-cost chat model for `TASK_MODEL_EXTERNAL`.
-  TASK_MODEL_EXTERNAL=amazon.nova-micro-v1:0
+  # Use a fast, low-cost chat model for `SYSTEM_MODEL_EXTERNAL`.
+  SYSTEM_MODEL_EXTERNAL=amazon.nova-micro-v1:0
   ```
 
   RAG embeddings:
@@ -480,7 +480,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
 
   Replace `us-east-1` in the URL with your preferred AWS region (e.g., `us-west-2`, `eu-west-1`, etc.).
 
-  You can also set the same values from the Open WebUI admin panel.
+  You can also set the same values in Open WebUI Settings.
 
   To use the server's AWS credentials, add the connection in **Settings > Connections** (admin section) with the Mantle URL and set **Auth** to **AWS SigV4**. Open WebUI then signs every request with the default AWS credential chain, such as an IAM role attached to the server or the `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. The region is read from the URL. **AWS SigV4** works with Amazon Bedrock URLs only (`bedrock-mantle` and `bedrock-runtime`).
 

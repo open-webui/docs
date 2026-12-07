@@ -37,7 +37,7 @@ If you would like to reach the Ollama service from another machine, make sure yo
 
 ## Configure Open WebUI
 
-Access the Ollama settings through **Admin Panel > Settings > Connections**. By default, the **Ollama API** connection URL is `http://localhost:11434` (`http://host.docker.internal:11434` in the standard Docker image), as illustrated in the snapshot below. To verify the status of the Ollama service connection, click **Configure** (the gear icon) on the Ollama connection, then click **Verify Connection** next to the URL. If the WebUI is unable to establish a connection with the Ollama server, you will see an error message.
+Access the Ollama settings through **Settings > Connections**. By default, the **Ollama API** connection URL is `http://localhost:11434` (`http://host.docker.internal:11434` in the standard Docker image), as illustrated in the snapshot below. To verify the status of the Ollama service connection, click **Configure** (the gear icon) on the Ollama connection, then click **Verify Connection** next to the URL. If the WebUI is unable to establish a connection with the Ollama server, you will see an error message.
 
 ![Open WebUI Ollama Setting Failure](https://llm-assets.readthedocs.io/en/latest/_images/open_webui_settings_0.png)
 

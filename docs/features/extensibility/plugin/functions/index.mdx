@@ -94,7 +94,7 @@ class Filter:
 A function fails to load when its code raises while it is being executed: a syntax error, an `import` that fails, an exception raised while the class is constructed or a file with no `Pipe`, `Filter`, `Action` or `Event` class in it.
 
 - **Saving in the editor** executes the new code before storing it. Code that fails to load is refused. The Python error shows in the editor, the new source is not written and the version already saved stays active and keeps running. Fix the code and save again. A failed `requirements` install is refused the same way.
-- **Outside the editor**, the code is executed again every time the module is loaded, for example after a restart. When that fails, Open WebUI switches the function to **inactive** to keep it from failing on every request, and logs `Error loading module: <function id>: <the error>`. A package that was installed into the container by hand and never added to `requirements` is the usual cause, since it is gone after a restart. Fix the code, then switch the function back on in **Admin Panel > Functions**.
+- **Outside the editor**, the code is executed again every time the module is loaded, for example after a restart. When that fails, Open WebUI switches the function to **inactive** to keep it from failing on every request, and logs `Error loading module: <function id>: <the error>`. A package that was installed into the container by hand and never added to `requirements` is the usual cause, since it is gone after a restart. Fix the code, then switch the function back on in **Settings > Functions**.
 
 ### Frontmatter
 
@@ -143,14 +143,14 @@ Always review the source code before importing. Community functions are user-con
 
 ### From a URL
 
-1. Go to **Admin Panel > Functions**.
+1. Go to **Settings > Functions**.
 2. Click **Import from URL** and paste a link to the Python file.
    - GitHub URLs are automatically converted to raw file URLs.
 3. Review and save.
 
 ### Create Manually
 
-1. Go to **Admin Panel > Functions**.
+1. Go to **Settings > Functions**.
 2. Click **Create**.
 3. Enter an ID (alphanumeric and underscores only), name, and description.
 4. Write your Python code in the editor.
@@ -162,7 +162,7 @@ Always review the source code before importing. Community functions are user-con
 
 ### Admin Controls
 
-Functions are managed from **Admin Panel > Functions**. The page is hidden when [`ENABLE_FUNCTIONS`](/reference/env-configuration#enable_functions) is set to `False`. Each function has the following controls:
+Functions are managed from **Settings > Functions**. The page is hidden when [`ENABLE_FUNCTIONS`](/reference/env-configuration#enable_functions) is set to `False`. Each function has the following controls:
 
 | Control | Description |
 |:--------|:-----------|
@@ -219,7 +219,7 @@ Functions support a two-tier configuration system built on [Pydantic](https://do
 
 | Level | Class Name | Who Configures | Where |
 |:------|:-----------|:---------------|:------|
-| **Admin** | `Valves` | Administrators only | Admin Panel > Functions > |
+| **Admin** | `Valves` | Administrators only | Settings > Functions |
 | **User** | `UserValves` | Any user | Chat interface, per-function |
 
 **Valves** are ideal for API keys, model endpoints, and global behavior settings. **UserValves** let individual users customize behavior (e.g., their preferred language, output format, or personal API key).

@@ -65,7 +65,7 @@ Many features follow a **two-layer pattern**:
 
 | Layer | Setting Location | Effect |
 |-------|-----------------|--------|
-| Admin enables it | Settings > Tasks (admin section) | Makes autocomplete **available** on the instance |
+| Admin enables it | Settings > System Model (admin section) | Makes autocomplete **available** on the instance |
 | User enables it | Settings > Preferences | Turns autocomplete **on for you personally** |
 
 :::important Key Rule
@@ -144,7 +144,7 @@ On success you see `Password updated. Please sign in again.` and Open WebUI sign
 | `The password does not meet the required validation criteria.`, or your admin's own hint | The new password fails the rule set with [`ENABLE_PASSWORD_VALIDATION`](/reference/env-configuration#enable_password_validation). |
 | `The requested action has been restricted as a security measure.` | The instance uses trusted-header sign-in ([`WEBUI_AUTH_TRUSTED_EMAIL_HEADER`](/reference/env-configuration#webui_auth_trusted_email_header)), so passwords are managed by the proxy in front of Open WebUI. |
 
-An account that Open WebUI created on its first OAuth or LDAP sign-in gets a random password that nobody is shown, so **Current Password** never matches and you get the incorrect-password message. An admin can give such an account a password with **New Password** in its **Edit User** dialog under **Admin Panel > Users**. That password then works as **Current Password** here. The whole **Password** section is hidden when the admin turns off [`ENABLE_LOGIN_FORM`](/reference/env-configuration#enable_login_form) or [`ENABLE_PASSWORD_CHANGE_FORM`](/reference/env-configuration#enable_password_change_form).
+An account that Open WebUI created on its first OAuth or LDAP sign-in gets a random password that nobody is shown, so **Current Password** never matches and you get the incorrect-password message. An admin can give such an account a password with **New Password** in its **Edit User** dialog under **Settings > Users**. That password then works as **Current Password** here. The whole **Password** section is hidden when the admin turns off [`ENABLE_LOGIN_FORM`](/reference/env-configuration#enable_login_form) or [`ENABLE_PASSWORD_CHANGE_FORM`](/reference/env-configuration#enable_password_change_form).
 
 **"I am the admin. Can I make everyone start with the same interface options?"**
 Yes, with [Default Interface Settings](/features/administration/interface-defaults). It sets where everyone starts. Each person can still change any of it afterwards.

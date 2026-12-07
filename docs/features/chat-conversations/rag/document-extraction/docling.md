@@ -224,7 +224,7 @@ Open WebUI sends each file to docling-serve as a background job and waits for th
 
 **Cause**: Docling marks only page changes in its Markdown output, so a blank page leaves no page break. Page numbers counted from those breaks make every citation after a blank page show an earlier page number. Open WebUI takes the page numbers from the JSON output Docling returns alongside the Markdown.
 
-**Solution**: Run **Reindex Knowledge and Memory Vectors** in **Settings > Documents** (admin section), which extracts every knowledge base file again, and upload again the affected files that are not in a knowledge base. Page numbers are set when Docling extracts a file.
+**Solution**: Run **Reindex Vectors** in **Settings > Documents** (admin section), which extracts every stored file again. Page numbers are set when Docling extracts a file.
 
 ### "Error calling Docling" with no specific details
 
@@ -232,3 +232,4 @@ Open WebUI sends each file to docling-serve as a background job and waits for th
 1. Check docling-serve logs: `docker logs docling-serve`
 2. Test Docling directly via the UI at `http://localhost:5001/ui`
 3. Verify network connectivity between Open WebUI and docling-serve containers
+4. For large files that fail after a long wait, raise [`DOCLING_API_TIMEOUT`](/reference/env-configuration#docling_api_timeout), the seconds Open WebUI waits for Docling to convert a file (default 300, `0` waits without limit).

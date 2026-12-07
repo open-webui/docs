@@ -58,12 +58,12 @@ Slim checks these settings at startup and reports an error for unsupported confi
 
 | If you want | Point slim at | Otherwise |
 |---|---|---|
-| **Documents, knowledge or RAG** | An embedding provider: `RAG_EMBEDDING_ENGINE` set to `ollama`, `openai` or `azure_openai` | Embedding calls fail with 503, and the admin panel refuses to save the local engine |
+| **Documents, knowledge or RAG** | An embedding provider: `RAG_EMBEDDING_ENGINE` set to `ollama`, `openai` or `azure_openai` | Embedding calls fail with 503, and Settings refuses to save the local engine |
 | | PostgreSQL with pgvector, slim's default and only vector store. It uses `DATABASE_URL` when that points at PostgreSQL. Otherwise set `PGVECTOR_DB_URL` | 503 the first time retrieval runs. Nothing else is affected, the store is only opened when it is used |
 | **PDFs and Office files** | Tika, Docling, an external extractor or a cloud engine | Uploading one returns 503. Plain text formats are still read by slim itself |
-| **Voice input** | Any external speech-to-text engine: OpenAI, Deepgram, Azure, Mistral and so on | Local Whisper is not offered, and the admin panel refuses to select it |
+| **Voice input** | Any external speech-to-text engine: OpenAI, Deepgram, Azure, Mistral and so on | Local Whisper is not offered, and Settings refuses to select it |
 | **Spoken replies** | Any external text-to-speech engine | The local Transformers voice is not offered, and requesting speech returns 503 |
-| **Web search** | Any provider other than DDGS | DDGS is greyed out in the admin panel and refused on save |
+| **Web search** | Any provider other than DDGS | DDGS is greyed out in Settings and refused on save |
 | **Reranking** | An external reranker | Selecting a local reranking model is refused |
 | **Code interpreter** | Nothing, but the browser fetches the Python packages directly from `cdn.jsdelivr.net` | Running code fails where the browser cannot reach that CDN |
 
@@ -159,7 +159,7 @@ To check whether a chat model is using the GPU, send a message and run `ollama p
 - For a separate Ollama container, run `docker exec ollama ollama ps` or substitute its container name.
 - For a native install, run `ollama ps` on the machine serving the model.
 
-Match the instance to the Ollama URL in **Admin Panel > Settings > Connections**. A device check such as `nvidia-smi` can confirm GPU visibility, while `ollama ps` shows where Ollama loaded the specific model.
+Match the instance to the Ollama URL in **Settings > Connections**. A device check such as `nvidia-smi` can confirm GPU visibility, while `ollama ps` shows where Ollama loaded the specific model.
 
 ### Connecting to Ollama on a different server
 

@@ -34,7 +34,7 @@ Go to **Settings > Integrations**, scroll to **Machines** and click **+**, as in
 
 ### 2. Choose the Local type
 
-Click **Remote** next to **Type** and pick **Local**. The name is optional.
+Click **Remote** next to **Type** and pick **Local**. The name is optional and defaults to **My Machine**.
 
 Only one local machine can exist per Open WebUI instance, so **Type** is gone once you have added one. A local machine is meant for a single Open WebUI instance. With several replicas, Open Terminal is installed only on the replica that handled the request.
 

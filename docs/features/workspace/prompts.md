@@ -143,7 +143,7 @@ All custom variables are **optional by default**. Add `:required` to make a fiel
 
 ## Message and Prompt Modifiers
 
-These modifiers are especially useful for task model prompts (title generation, tag generation, follow-up suggestions) where conversations contain long messages like pasted documents or code.
+These modifiers are especially useful for system model prompts (title generation, tag generation, follow-up suggestions) where conversations contain long messages like pasted documents or code.
 
 ### Prompt truncation
 
@@ -267,7 +267,7 @@ Date and time pickers, required attendees and agenda, optional decisions and act
 Please format this into a clean and professional meeting summary.
 ```
 
-### Title generation (task model template)
+### Title generation (system model template)
 
 Uses message selectors + pipe filters to keep context small:
 

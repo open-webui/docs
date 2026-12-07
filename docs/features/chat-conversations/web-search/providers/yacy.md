@@ -39,4 +39,4 @@ Having issues with web search? Check out the [Web Search Troubleshooting Guide](
 5. Enter a Yacy username, which the form requires before it saves. Add the password if your Yacy instance requires authentication. Open WebUI only sends the credentials when Yacy asks for them, so an instance without authentication works with any username and an empty password
 6. Press save
 
-![Open WebUI Admin panel showing Yacy config](/images/tutorial_yacy.png)
+![Open WebUI Web Search settings showing Yacy config](/images/tutorial_yacy.png)

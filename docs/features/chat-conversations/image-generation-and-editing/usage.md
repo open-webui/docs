@@ -34,7 +34,7 @@ The exception is a chat model that creates images itself on a connection whose *
 
 What happens next depends on the **Function Calling** mode. It can be set per chat in **Model controls** > **Controls** > **Advanced Params**, for yourself in **Settings** > **Profile** > **Advanced** > **Advanced Parameters**, per model in the model editor or globally under **Model Defaults** in the admin model settings. The first of those that is not **Default** wins, and Native applies when none of them is set.
 
-**Native** takes the tool path described below. In **Legacy** mode every message you send while the toggle is on goes straight to the image model, whatever you asked for. It edits when the recent conversation carries images and **Image Edit** is on. The images from the two most recent messages that carry images are sent to the edit engine with your message as the prompt, without prompt generation. On the create path a task model rewrites your message into the image prompt first, unless you switch **Image Prompt Generation** off under **Legacy** in the admin image settings. The prompt template lives under **Settings** > **Tasks** (admin section), in the **Prompts** section. In both modes, with a terminal selected in the chat, generated and edited images are also saved to its working directory, so the model can keep working on them with terminal tools.
+**Native** takes the tool path described below. In **Legacy** mode every message you send while the toggle is on goes straight to the image model, whatever you asked for. It edits when the recent conversation carries images and **Image Edit** is on. The images from the two most recent messages that carry images are sent to the edit engine with your message as the prompt, without prompt generation. On the create path a system model rewrites your message into the image prompt first, unless you switch **Image Prompt Generation** off under **Legacy** in the admin image settings. The prompt template lives under **Settings** > **System Model** (admin section), in the **Prompts** section. In both modes, with a terminal selected in the chat, generated and edited images are also saved to its working directory, so the model can keep working on them with terminal tools.
 
 ## Choosing an Image Model
 
@@ -65,7 +65,7 @@ If you prefer the workflow where you can click a button on any message to genera
 
 1. Visit the **[Generate Image Action](https://openwebui.com/posts/3fadc3ca-c955-4c9e-9582-7438f0911b62)** on the Open WebUI Community site.
 2. Click **Get** to import it into your local instance (or copy the code and paste it into your local instance).
-3. Once imported, go to **Admin Panel** > **Functions** and ensure the **Generate Image** action is enabled.
+3. Once imported, go to **Settings > Functions** and ensure the **Generate Image** action is enabled.
 
 This action adds a "Generate Image" icon to the message action bar, allowing you to generate images directly from LLM responses, which is helpful if you want the assistant to first iterate on the image prompt and generate it once you are satisfied.
 

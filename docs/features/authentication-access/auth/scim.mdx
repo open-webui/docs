@@ -76,7 +76,7 @@ Open WebUI's SCIM implementation supports the following operations:
 - **Create User** (`POST /Users`): Create a new user account
 - **Get User** (`GET /Users/{id}`): Retrieve user information
 - **Update User** (`PUT /Users/{id}`, `PATCH /Users/{id}`): Update user attributes
-- **Delete User** (`DELETE /Users/{id}`): Delete the user account with its chats and its sign-in record. An admin account that SCIM can see answers `403` (`The requested action has been restricted as a security measure.`), so a sync that prunes users leaves your admins in place. A locally created admin answers `404`, as described below. Remove admins under **Admin Panel > Users**.
+- **Delete User** (`DELETE /Users/{id}`): Delete the user account with its chats and its sign-in record. An admin account that SCIM can see answers `403` (`The requested action has been restricted as a security measure.`), so a sync that prunes users leaves your admins in place. A locally created admin answers `404`, as described below. Remove admins under **Settings > Users**.
 - **List Users** (`GET /Users`): List externally provisioned users, with filtering support
 
 #### PATCH operations
@@ -107,7 +107,7 @@ The `active` flag maps onto Open WebUI roles. `active: false` sets the role to `
 - **Delete Group** (`DELETE /Groups/{id}`): Remove a group. Its subgroups move up to its parent group, and its access grants are deleted
 - **List Groups** (`GET /Groups`): List all groups with filtering support
 
-Groups created through SCIM start at the top level. A parent group set in the admin panel stays in place across SCIM updates, and members inherit access from it as described in [Nested Groups](/features/authentication-access/rbac/groups#nested-groups).
+Groups created through SCIM start at the top level. A parent group set in **Settings > Groups** stays in place across SCIM updates, and members inherit access from it as described in [Nested Groups](/features/authentication-access/rbac/groups#nested-groups).
 
 ### Supported Attributes
 
@@ -231,7 +231,7 @@ This ensures users are automatically created and can immediately authenticate us
 
 :::info Sign-in records for SCIM users
 
-Every account SCIM creates gets a sign-in record with a random password that nobody knows, so the user signs in through SSO. An admin can give the user a password as well by editing the user under **Admin Panel > Users**. When SCIM changes a user's email, the sign-in email changes with it.
+Every account SCIM creates gets a sign-in record with a random password that nobody knows, so the user signs in through SSO. An admin can give the user a password as well by editing the user under **Settings > Users**. When SCIM changes a user's email, the sign-in email changes with it.
 
 :::
 

@@ -190,7 +190,7 @@ After completing the configuration:
 
 1. **Test the token**: Use [https://jwt.ms](https://jwt.ms) to decode your ID token and verify that the `groups` claim contains display names.
 2. **Log in as a test user**: admin and non-admin accounts are synced the same way.
-3. **Check Open WebUI**: Navigate to the Admin Panel and verify that groups appear with readable names.
+3. **Check Open WebUI**: Open **Settings > Groups** and verify that groups appear with readable names.
 
 :::info Admin Users
 

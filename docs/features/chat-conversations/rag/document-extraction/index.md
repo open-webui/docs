@@ -26,7 +26,7 @@ The browser uses built-in parsers for this step. PDF extraction reads the text l
 
 Uploaded images and videos are stored as-is for vision models to look at. The [`external` engine](/features/chat-conversations/rag/document-extraction/external) receives media by default.
 
-[`CONTENT_EXTRACTION_SUPPORTED_MEDIA_MIME_TYPES`](/reference/env-configuration#content_extraction_supported_media_mime_types), or **Supported Media MIME Types** in **Settings > Documents** (admin section), sets the MIME types your engine can read, for instance `image/*` for an OCR engine. Matching uploads are extracted by any engine other than **Default**. Saving the field empty from the admin panel, or setting the variable to an empty string, stores an empty list, which turns media extraction off for every engine, the external one included.
+[`CONTENT_EXTRACTION_SUPPORTED_MEDIA_MIME_TYPES`](/reference/env-configuration#content_extraction_supported_media_mime_types), or **Supported Media MIME Types** in **Settings > Documents** (admin section), sets the MIME types your engine can read, for instance `image/*` for an OCR engine. Matching uploads are extracted by any engine other than **Default**. Saving the field empty in **Settings**, or setting the variable to an empty string, stores an empty list, which turns media extraction off for every engine, the external one included.
 
 :::
 
@@ -40,19 +40,13 @@ With the default **Content Extraction Engine**, **PDF Loader Mode** in **Setting
 | Chunks | Never span a page break | Can run across page breaks |
 | Citations | Show `(page N)` and open the PDF at that page | Show no page number |
 
-Pick **Single** when sentences or tables often continue onto the next page and you can do without page numbers in citations. The mode applies when a file is extracted. Files already in a knowledge base change only after **Reindex Knowledge and Memory Vectors** in the same settings page, which extracts them again.
+Pick **Single** when sentences or tables often continue onto the next page and you can do without page numbers in citations. The mode applies when a file is extracted. Files already in a knowledge base change only after **Reindex Vectors** in the same settings page, which extracts them again.
 
 ## Dependencies for ODT, MSG, and PowerPoint
 
-When the default **Content Extraction Engine** runs on a non-slim installation, these formats use the following parsers.
+The default **Content Extraction Engine** reads `.epub`, `.odt`, `.msg` (Outlook messages) and `.pptx` files with loaders that ship with Open WebUI, so these formats need no extra install or system package. The slim image has none of these loaders and needs an external extractor. Message attachments are skipped.
 
-| Format | Extraction dependencies |
-| --- | --- |
-| OpenDocument Text (`.odt`) | Requires `unstructured`, `pypandoc`, and a Pandoc executable. The parser converts the file to DOCX before extracting its text. |
-| Outlook messages (`.msg`) | Requires `unstructured` and `python-oxmsg` for Outlook MSG content. Open WebUI skips message attachments. |
-| PowerPoint (`.ppt`, `.pptx`) | Uses `unstructured` when it can be imported. If that import fails, Open WebUI tries `python-pptx`, which reads `.pptx` files. Legacy binary `.ppt` files need an extractor that supports that format. |
-
-The PowerPoint fallback only runs when the `unstructured` import fails.
+Legacy `.ppt` files need an external extractor. Without one the upload fails with `Save the .ppt file as .pptx, or configure a document extractor that supports .ppt.`, so save the file as `.pptx` or configure an external extractor that supports `.ppt`.
 
 **Allowed File Extensions** controls which uploads are accepted for processing. For RAG indexing, the selected extractor must also be able to read the file. Preview support depends on the file viewer.
 

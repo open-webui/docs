@@ -47,7 +47,7 @@ Then start a chat, enable web search with the **+** button in the prompt field, 
 
 ## Environment Variables
 
-You can configure Firecrawl with environment variables, the Admin Panel or both:
+You can configure Firecrawl with environment variables, in **Settings > Web Search** or both:
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |

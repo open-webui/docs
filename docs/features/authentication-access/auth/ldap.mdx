@@ -106,7 +106,7 @@ Set the following environment variables for your Open WebUI instance.
 
 :::info
 
-Open WebUI reads these environment variables only on the first startup. Subsequent changes must be made in the Admin settings panel of the UI unless you have `ENABLE_PERSISTENT_CONFIG=false`.
+Open WebUI reads these environment variables only on the first startup. Subsequent changes must be made in **Settings** in the UI unless you have `ENABLE_PERSISTENT_CONFIG=false`.
 
 :::
 
@@ -152,7 +152,7 @@ Open WebUI needs an email address for every account. A user whose mail attribute
 Alternatively, you can configure these settings directly in the UI:
 
 1. Log in as an administrator.
-2. Open the **Admin Panel**, go to **Settings** > **Authentication**, and find the **LDAP** section.
+2. Open **Settings** > **Authentication** (admin section) and find the **LDAP** section.
 3. Turn on the **LDAP** switch.
 4. Fill in the fields corresponding to the environment variables above. Each field's label is listed with its variable under [LDAP](/reference/env-configuration#ldap). Do not copy the **Search Filters** placeholder, `(&(objectClass=inetOrgPerson)(uid=%s))`. Open WebUI does not replace `%s`, so that filter finds no user and sign-in fails with `User not found in the LDAP server`.
 5. Save the settings. They apply to the next login attempt, with no restart.

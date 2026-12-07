@@ -148,7 +148,7 @@ curl -s -X POST $OWUI_URL/api/chat/completions \
 Response:
 
 ```json
-{"status": true, "task_ids": ["..."], "chat_id": "..."}
+{"status": true, "run_ids": ["..."], "chat_id": "..."}
 ```
 
 This response confirms that the work was accepted and is running server-side.
@@ -160,7 +160,7 @@ Field by field:
 | `stream: true` | Required. The native tool loop only exists on the streaming path. |
 | `chat_id` + `id` | Required. Without both, no tools are executed server-side at all. |
 | `user_message` | The user message this run answers, as stored in A1. The backend sets the assistant message's `parentId` from its `id`; without it the assistant message is saved with no parent. |
-| `session_id` | **The built-in tools switch.** Any non-empty string works. Without it, built-in tools are not offered to the model. It also makes the request asynchronous (you get `task_ids` instead of blocking). |
+| `session_id` | **The built-in tools switch.** Any non-empty string works. Without it, built-in tools are not offered to the model. It also makes the request asynchronous so you get `run_ids` right away. |
 | `features` | Turns on the four togglable built-in groups: `web_search`, `code_interpreter`, `image_generation`, `memory`. The other built-ins (knowledge, files, notes, channels, calendar, automations, chats, time, tasks, sub-agents) need no flag and are offered whenever their global setting, your permission and the model's category allow it. |
 | `tool_ids` | Workspace tools and MCP servers. Optional. |
 | `machine_id` | The ID of a machine. Optional, and independent of `session_id`. A machine with `scope` `chat` additionally requires that `chat_id` be a saved chat, which Path A already satisfies. |
@@ -176,7 +176,7 @@ A `tools` custom parameter set on the model (**Add Custom Parameter** in the mod
 
 ```bash
 while [ "$(curl -s -H "Authorization: Bearer $OWUI_KEY" \
-  "$OWUI_URL/api/tasks/chat/$CHAT_ID" | jq '.task_ids | length')" != "0" ]; do
+  "$OWUI_URL/api/v1/chats/$CHAT_ID/runs" | jq '.run_ids | length')" != "0" ]; do
   sleep 2
 done
 ```
@@ -226,7 +226,7 @@ curl -s -X POST $OWUI_URL/api/chat/completions \
   }'
 ```
 
-What happens: Open WebUI asks the task model which tools to call, executes them server-side with your permissions, injects the results into the prompt as context, then runs the real completion. Nothing is persisted, nothing needs a chat, and the response is the ordinary object your HTTP client expects, plus a top-level `sources` array holding each tool result.
+What happens: Open WebUI asks the system model which tools to call, executes them server-side with your permissions, injects the results into the prompt as context, then runs the real completion. Nothing is persisted, nothing needs a chat, and the response is the ordinary object your HTTP client expects, plus a top-level `sources` array holding each tool result.
 
 Set `"stream": true` for the same thing as SSE. The tool round happens before the first token, so the stream starts once the tools are done. The `sources` payload arrives as the first `data:` frame, ahead of the model deltas.
 
@@ -235,7 +235,7 @@ Limits, in exchange for the simplicity:
 - **One round of tool calls.** The model cannot look at a result and decide to call something else.
 - **No built-in tools.** No web search, no code interpreter, no knowledge browsing, no agentic work on a machine.
 - **No chat-scoped machines.** A request in this mode carries no `chat_id`, so a machine with `scope` set to `chat` cannot be used. Other machines work normally.
-- Legacy mode is **unsupported** and depends on a task model that reliably emits JSON. See [Tool Calling Modes](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native).
+- Legacy mode is **unsupported** and depends on a system model that reliably emits JSON. See [Tool Calling Modes](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native).
 
 ---
 
@@ -243,7 +243,7 @@ Limits, in exchange for the simplicity:
 
 | Request | HTTP response |
 | :--- | :--- |
-| Path A with `session_id` | `{"status": true, "task_ids": [...], "chat_id": "..."}`, immediately |
+| Path A with `session_id` | `{"status": true, "run_ids": [...], "chat_id": "..."}`, immediately |
 | Path A without `session_id` | `null`, after the full loop finishes |
 | Path B, `stream: false` | Normal chat completion object, plus `sources` |
 | Path B, `stream: true` | SSE: a `sources` frame, then standard OpenAI deltas, then `[DONE]` |
@@ -371,10 +371,10 @@ def run(
 
     deadline = time.time() + timeout
     while time.time() < deadline:
-        tasks = requests.get(
-            f"{OWUI_URL}/api/tasks/chat/{chat_id}", headers=_headers()
+        runs = requests.get(
+            f"{OWUI_URL}/api/v1/chats/{chat_id}/runs", headers=_headers()
         ).json()
-        if not tasks.get("task_ids"):
+        if not runs.get("run_ids"):
             break
         time.sleep(2)
     else:
@@ -437,7 +437,7 @@ To adapt it:
 - **Machine work**: pass `machine_id="<id from /api/v1/machines/>"`.
 - **Keep the conversation**: set `DELETE_CHAT_WHEN_DONE = False`. It then shows up in the user's chat list exactly like a browser conversation.
 - **Multi-turn**: reuse the `chat_id`, add a new user message plus assistant placeholder to the tree, and send the full `messages` history. See [Backend-Controlled API Flow](/reference/api-flow#send-additional-messages-to-an-existing-chat).
-- **No built-in tools wanted**: `builtin_tools=False` makes the request blocking, so the polling loop finds no tasks on its first check.
+- **No built-in tools wanted**: `builtin_tools=False` makes the request blocking, so the polling loop finds no runs on its first check.
 
 ---
 

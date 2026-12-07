@@ -29,7 +29,7 @@ When running Open WebUI behind a reverse proxy with HTTPS, you must configure th
 ```bash
 # Set this to your actual domain BEFORE FIRST STARTUP (required for OAuth/SSO and proper operation)
 WEBUI_URL=https://your-open-webui-domain.com
-# If you already started Open WebUI, don't worry, you can set this config from the admin panel as well!
+# If you already started Open WebUI, don't worry, you can set this config in Settings as well!
 
 # CORS configuration - CRITICAL for WebSocket functionality
 # Include ALL ways users might access your instance
@@ -330,7 +330,7 @@ With `--network=host`:
 
 ### Models Missing or Different from `ollama list`
 
-Open WebUI lists only the models that the Ollama URLs in **Admin Panel > Settings > Connections** return. It asks every enabled URL for `/api/tags` and merges the answers. A URL that does not answer adds no models and logs `Connection error:`. When the list differs from `ollama list`, Open WebUI and your terminal are usually talking to different Ollama servers or different model storage:
+Open WebUI lists only the models that the Ollama URLs in **Settings > Connections** return. It asks every enabled URL for `/api/tags` and merges the answers. A URL that does not answer adds no models and logs `Connection error:`. When the list differs from `ollama list`, Open WebUI and your terminal are usually talking to different Ollama servers or different model storage:
 
 - **Two Ollama installs**, such as a native install plus an Ollama container, or one in WSL plus one on Windows. Each has its own models. Run `ollama list` inside the install the URL points to, for example `docker exec ollama ollama list` for a container named `ollama`.
 - **A renamed or missing Docker volume.** Ollama keeps models in the volume mounted at `/root/.ollama`. A container started with a different volume name starts with an empty model list.
@@ -370,7 +370,7 @@ If every chat with an Ollama model fails with `registry.ollama.ai/library/<model
 
 ## `Network Problem` When You Verify a Connection URL
 
-**Symptom:** **Verify Connection** on a connection in **Admin Panel > Settings > Connections** shows `Ollama: Network Problem` or `OpenAI: Network Problem`, and no models from that URL appear.
+**Symptom:** **Verify Connection** on a connection in **Settings > Connections** shows `Ollama: Network Problem` or `OpenAI: Network Problem`, and no models from that URL appear.
 
 **Cause:** Open WebUI removes one trailing slash and appends a fixed path. To verify, it requests `<url>/api/version` for an Ollama connection and `<url>/models` for an OpenAI connection. Chats go to `<url>/api/chat` for Ollama and `<url>/chat/completions` for OpenAI. Azure and Anthropic URLs follow their own rules. Any failure of the Ollama check shows `Ollama:` followed by the error the backend returns, or `Ollama: Network Problem` when it returns none. A failed OpenAI check shows `OpenAI: Network Problem`, or `OpenAI:` followed by the provider's message when the provider answers with a JSON error.
 
@@ -388,7 +388,7 @@ An Ollama URL is `http://host:port` with nothing after the port. An OpenAI-compa
 
 When two admin-managed OpenAI-Compatible connections expose the same model ID, Open WebUI keeps the first entry for that ID when it merges their model lists. Chat requests for that ID use the connection attached to the retained entry.
 
-To select each connection separately, edit each connection under **Admin Panel > Settings > Connections** and set a different **Prefix ID** under **Advanced**. For example, if both offer `example-model`, the prefixes `local` and `hosted` give you `local.example-model` and `hosted.example-model`. Open WebUI strips the prefix before sending the model ID to the provider. If a workspace model used the previous ID, reselect its **Base Model** and save.
+To select each connection separately, edit each connection under **Settings > Connections** and set a different **Prefix ID** under **Advanced**. For example, if both offer `example-model`, the prefixes `local` and `hosted` give you `local.example-model` and `hosted.example-model`. Open WebUI strips the prefix before sending the model ID to the provider. If a workspace model used the previous ID, reselect its **Base Model** and save.
 
 ## Intermittent Name Lookup Failures (Often Reported as "Model not found")
 

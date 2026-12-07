@@ -35,7 +35,7 @@ If these URLs are unavailable on a local Docker test instance, set `ENV=dev` in 
   curl -H "Authorization: Bearer YOUR_API_KEY" http://localhost:3000/api/models
   ```
 
-**Hidden models are still listed.** Hiding a model with **Hide** in **Admin Panel > Settings > Models** or in **Workspace > Models** only sets `info.meta.hidden` to `true`. The chat model selector leaves such models out, but `GET /api/models` returns them to every caller with access, and `/api/chat/completions` still answers requests for them. To keep a model away from API users, remove their access to it. A script that should skip hidden models can drop entries where `info.meta.hidden` is `true`.
+**Hidden models are still listed.** Hiding a model in **Settings > Models** or with **Hide Model** in **Workspace > Models** only sets `info.meta.hidden` to `true`. The chat model selector leaves such models out, but `GET /api/models` returns them to every caller with access, and `/api/chat/completions` still answers requests for them. To keep a model away from API users, remove their access to it. A script that should skip hidden models can drop entries where `info.meta.hidden` is `true`.
 
 ### Programmatic Model Management (Export / Import / Sync)
 
@@ -478,7 +478,7 @@ If you need `outlet()` output over HTTP today, call `/api/chat/completions` foll
 
 Send `POST /api/embeddings` (also available at `/api/v1/embeddings`) with a model ID and the text to embed. Choose an embedding model available to your account through an Ollama or OpenAI-compatible connection. Use its ID from [`GET /api/models`](#retrieve-all-models), including the connection prefix if one is configured.
 
-The endpoint routes by the request's `model` field. The embedding engine and model under **Admin Panel > Settings > Documents** configure RAG separately. If you configured an embedding model only under **Documents**, make it available through a model connection before using it with this endpoint.
+The endpoint routes by the request's `model` field. The embedding engine and model under **Settings > Documents** configure RAG separately. If you configured an embedding model only under **Documents**, make it available through a model connection before using it with this endpoint.
 
 ```bash
 curl https://open-webui.example.com/api/v1/embeddings \

@@ -63,9 +63,7 @@ Note that if you choose to use the Docker run command, you'll need to specify th
 To use Apache Tika as the context extraction engine in Open WebUI, follow these steps:
 
 - Log in to your Open WebUI instance.
-- Navigate to the `Admin Panel` settings menu.
-- Click on `Settings`.
-- Click on the `Documents` tab.
+- Open **Settings** and click the **Documents** tab.
 - Set **Content Extraction Engine** to **Tika**.
 - Set **Tika Server URL** to `http://tika:9998`.
 - Set **Tika Server Version** to match the server you are running, **Tika 3.x** or **Tika 4.x**. The two major versions expose different endpoints, so a mismatch makes extraction fail against a server that is otherwise running correctly. The default is **Tika 3.x**, and the same choice is available as [`TIKA_SERVER_VERSION`](/reference/env-configuration#tika_server_version). **Tika 4.x** also extracts to Markdown, so headings, lists and tables reach the model with their structure intact.

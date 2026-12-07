@@ -37,7 +37,7 @@ The Code Interpreter is a model capability that enables LLMs to write and execut
 3. Under **Features**, enable **Code Interpreter**
 4. Save changes
 
-**Global Configuration (Admin Panel):**
+**Global Configuration (Settings):**
 
 These settings can be configured at **Settings > Code Execution** (admin section, under **Code Interpreter**):
 - Enable/disable code interpreter

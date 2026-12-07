@@ -34,13 +34,11 @@ This documentation provides a step-by-step guide to integrating Mistral OCR with
 ### Step 3: Configure Open WebUI to use Mistral OCR
 
 - Log in to your Open WebUI instance.
-- Navigate to the `Admin Panel` settings menu.
-- Click on `Settings`.
-- Click on the `Documents` tab.
+- Open **Settings** and click the **Documents** tab.
 - Set **Content Extraction Engine** to **Mistral OCR**.
 - Paste the key into **API Key**.
 - Leave **API Base URL** (`MISTRAL_OCR_API_BASE_URL`, default `https://api.mistral.ai/v1`) as it is unless you route through a proxy or a regional endpoint
-- Save the Admin Panel.
+- Save the settings.
 
 ### Optional: Send PDFs as Base64
 

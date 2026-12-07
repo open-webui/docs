@@ -11,7 +11,7 @@ They are starting values. Anyone can still change any of them for themselves.
 
 You can configure them in two ways:
 
-1. **Admin Panel** (recommended for quick edits and experimentation)
+1. **Settings** (recommended for quick edits and experimentation)
 2. **Environment variable (`DEFAULT_INTERFACE_SETTINGS`)** (recommended for automated / GitOps-style deployments)
 
 ---
@@ -36,7 +36,7 @@ A setting someone has changed keeps its own value, even when that value equals y
 
 ## Configuring the defaults
 
-### Option 1: Using the Admin Panel
+### Option 1: Using Settings
 
 1. Log in to your Open WebUI instance as an administrator.
 2. Navigate to **Settings** → **Interface** (admin section).
@@ -72,7 +72,7 @@ services:
 If the value is not valid JSON, or parses to something that is not an object, it is ignored and no defaults are applied.
 
 :::tip Reach beyond the Preferences page
-The defaults apply to a person's whole settings record, which is wider than the **Preferences** page. The environment variable therefore accepts keys written by the other personal settings pages as well, such as `system` (a personal system prompt), `params` (personal advanced parameters), `notificationSound` and `keyboardShortcuts`, even though the Admin Panel editor only offers the interface controls. They inherit just like the keys in the table.
+The defaults apply to a person's whole settings record, which is wider than the **Preferences** page. The environment variable therefore accepts keys written by the other personal settings pages as well, such as `system` (a personal system prompt), `params` (personal advanced parameters), `notificationSound` and `keyboardShortcuts`, even though the editor in Settings only offers the interface controls. They inherit just like the keys in the table.
 :::
 
 ---

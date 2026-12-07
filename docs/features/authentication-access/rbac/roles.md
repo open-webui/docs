@@ -62,7 +62,7 @@ DEFAULT_USER_ROLE=pending
 *   **admin:** (Use with caution) New users become full administrators.
 
 ## Changing Roles
-Administrators can change a user's role at any time via **Admin Panel > Users**, with three exceptions: the primary administrator cannot be edited or demoted by another admin and cannot demote itself, no admin can change their own role in the interface, and no admin can delete their own account.
+Administrators can change a user's role at any time via **Settings > Users**, with three exceptions: the primary administrator cannot be edited or demoted by another admin and cannot demote itself, no admin can change their own role in the interface, and no admin can delete their own account.
 *   Promoting a user to `admin` grants them full control.
 *   Demoting an admin to `user` subjects them to the permission system again.
 
@@ -70,7 +70,7 @@ Administrators can change a user's role at any time via **Admin Panel > Users**,
 
 A role change ends that account's live WebSocket connections straight away, whichever route the change arrived by:
 
-*   **Admin Panel > Users**, or the user update API behind it.
+*   **Settings > Users**, or the user update API behind it.
 *   A SCIM directory sync, including the `active` flag that maps to the `user` and `pending` roles (see [SCIM 2.0](/features/authentication-access/auth/scim)).
 *   An OAuth or OIDC sign-in with [OAuth Role Management](/features/authentication-access/auth/sso#oauth-role-management) enabled.
 *   A sign-in carrying the [trusted role header](/features/authentication-access/auth/sso#role-management).
@@ -87,7 +87,7 @@ They stay signed in and keep browsing under the new role. Demotion to `pending` 
 
 ## Signing a User Out of Every Device
 
-Open the user in **Admin Panel > Users** and click **Sign out all devices** at the bottom of the edit dialog, then confirm. Every session of that user ends. Browser tabs and apps signed in with the account are refused on their next request and have to sign in again, and their live connections are closed. Automation and sub-agent runs in progress for that user lose access too. Use it when a device is lost, an account may be compromised or someone leaves.
+Open the user in **Settings > Users** and click **Sign out all devices** at the bottom of the edit dialog, then confirm. Every session of that user ends. Browser tabs and apps signed in with the account are refused on their next request and have to sign in again, and their live connections are closed. Automation and sub-agent runs in progress for that user lose access too. Use it when a device is lost, an account may be compromised or someone leaves.
 
 ![The Sign out all devices? confirmation, which says the user will need to sign in again on every device and that API keys remain active](/images/features/auth/sign-out-all-devices.webp)
 
@@ -101,7 +101,7 @@ Setting a new password for the user in the same dialog signs them out everywhere
 
 The first account created on an instance (see [Initial Setup](#initial-setup)) is the **primary administrator**. It is identified as the earliest-created account, by its creation timestamp.
 
-The primary administrator has one small piece of extra protection. The interface hides the delete control for every admin account, and the backend refuses to delete the primary one through the user API. It also refuses any change to that account (role, name, email or password) by another admin, and refuses the account demoting itself. This exists purely to prevent the original bootstrap account from being removed by accident, which could otherwise leave an instance without its founding administrator or trigger an unwanted role reassignment. To change the primary administrator's email, sign in as that account and use **Edit User** on it in **Admin Panel > Users**, which updates the address in both the `user` and `auth` tables. Changing it in only one table breaks sign-in, because password sign-in looks the address up in `user` while LDAP and trusted-header sign-in look it up in `auth`.
+The primary administrator has one small piece of extra protection. The interface hides the delete control for every admin account, and the backend refuses to delete the primary one through the user API. It also refuses any change to that account (role, name, email or password) by another admin, and refuses the account demoting itself. This exists purely to prevent the original bootstrap account from being removed by accident, which could otherwise leave an instance without its founding administrator or trigger an unwanted role reassignment. To change the primary administrator's email, sign in as that account and use **Edit User** on it in **Settings > Users**, which updates the address in both the `user` and `auth` tables. Changing it in only one table breaks sign-in, because password sign-in looks the address up in `user` while LDAP and trusted-header sign-in look it up in `auth`.
 
 This is a convenience safeguard. All administrators share full control of the system, so any administrator can still change or remove any account, including the primary one, at the data layer.
 

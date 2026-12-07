@@ -37,7 +37,7 @@ You need an account on openwebui.com, which is separate from your account on you
 | Prompt | **Workspace > Prompts** | Users allowed to create prompts |
 | Skill | **Workspace > Skills** | Users allowed to create and import skills |
 | Tool | **Workspace > Tools** | Users allowed to create tools |
-| Function | **Admin Panel > Functions** | Admins only |
+| Function | **Settings > Functions** | Admins only |
 
 ## Share what you built
 
@@ -45,7 +45,7 @@ You need an account on openwebui.com, which is separate from your account on you
 
 - **A model preset, prompt or Tool:** in **Workspace**, open the item's menu and click **Share**.
 - **A skill:** in **Workspace > Skills**, open the skill's menu and click **Share**. This needs the **Export Skills** permission. The post carries the skill with all its files, up to 15 MiB in total.
-- **A Function (admins only):** in **Admin Panel > Functions**, open the function's menu and click **Share**.
+- **A Function (admins only):** in **Settings > Functions**, open the function's menu and click **Share**.
 - **A chat:** in the chat's **Share** dialog, click **Share to Open WebUI Community**.
 
 Sharing a Tool or Function publishes its full source code. Check it for API keys, internal addresses or anything else you wouldn't post publicly. Values you entered in its Valves aren't included.
@@ -104,7 +104,7 @@ Your instance's own [Evaluation](/features/administration/evaluation) leaderboar
 | :--- | :--- | :--- |
 | **Community Sharing** | **Settings > Features** (admin section) | On |
 
-[`ENABLE_COMMUNITY_SHARING`](/reference/env-configuration#enable_community_sharing) sets it on an instance's first start. After that, the value saved in the Admin Panel wins.
+[`ENABLE_COMMUNITY_SHARING`](/reference/env-configuration#enable_community_sharing) sets it on an instance's first start. After that, the value saved in Settings wins.
 
 Turning it off hides these for every user, admins included:
 

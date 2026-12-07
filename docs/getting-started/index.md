@@ -36,7 +36,7 @@ Everything you need for a working setup. Choose Docker for the fastest path, Pyt
 | **Kubernetes (Helm)** | Production-ready orchestration with scaling |
 | **Desktop app** | Native app, no Docker required |
 | **Connect a provider** | Ollama, OpenAI, Anthropic, llama.cpp, vLLM and more |
-| **Understanding settings** | Learn how Admin Settings and User Settings work together |
+| **Understanding settings** | Learn how admin and user settings work together |
 
 [**Start installing →**](/getting-started/quick-start)
 
@@ -62,13 +62,13 @@ Open WebUI is a Progressive Web App (PWA). Add it to your phone's home screen, y
 
 **Installed and chatting. Now what?**
 
-Short sections that cover the things every new user eventually wishes they'd known on day one: what plugins are and how to install them, why long chats eventually error out (and how Context Compaction handles it), the "invisible" Task Model that powers titles/autocomplete, getting started with RAG over your own documents, web search, Native tool calling and Open Terminal.
+Short sections that cover the things every new user eventually wishes they'd known on day one: what plugins are and how to install them, why long chats eventually error out (and how Context Compaction handles it), the "invisible" System Model that powers titles/autocomplete, getting started with RAG over your own documents, web search, Native tool calling and Open Terminal.
 
 | | |
 | :--- | :--- |
 | **Plugins** | Tools, Pipes, Filters, Actions: the extensibility story |
 | **Context management** | Why long chats hit a wall and how to handle it |
-| **Task models** | Keep titles, tags, and autocomplete off your main model |
+| **System models** | Keep titles, tags and autocomplete off your main model |
 | **Basic RAG** | Chatting with your own documents |
 | **Tool calling** | Native mode + first Tools to install |
 | **Web search** | Pick a provider and the model searches when it needs to |
