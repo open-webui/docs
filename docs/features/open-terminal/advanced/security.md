@@ -76,7 +76,13 @@ Add the machine as an admin. The API key stays hidden on the server, requests go
 
 A machine a user adds in Tether is listed under **Your devices** and is reached through that user's own computer, see [Bring Your Own Models and Tools](/ecosystem/tether#bring-your-own-models-and-tools).
 
-![Editing a machine in admin settings with its API key masked](/images/open-terminal-connection-masked-key.png)
+![Editing a machine in Settings with its API key masked](/images/open-terminal-connection-masked-key.png)
+
+---
+
+## What `owui` can reach
+
+Commands and coding agents on a machine call Open WebUI as the user who started them, through a connection Open WebUI opens to the machine. They get what that user's [API key](/features/authentication-access/api-keys#endpoint-restrictions) could reach, and admins can narrow it with API key endpoint restrictions.
 
 ---
 

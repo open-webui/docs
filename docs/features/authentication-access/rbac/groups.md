@@ -8,6 +8,8 @@ Groups in Open WebUI are a powerful mechanism for organizing users and managing 
 1.  **Permission Management:** Assigning granular permissions to multiple users efficiently.
 2.  **Resource Access Control:** controlling who can access specific private resources (Models, Knowledge Bases, Tools).
 
+Groups are managed by admins. For a shared workspace of their own, users with the Create Teams permission can make a [team](/features/teams).
+
 :::info Permission Merging Logic
 Open WebUI permissions are **additive** (Union-based).
 *   If a user is in multiple groups, they receive the **superset** of all permissions.
@@ -18,7 +20,7 @@ Open WebUI permissions are **additive** (Union-based).
 
 ## Group Management
 
-Groups can be managed in the **Admin Panel > Users > Groups** section.
+Groups can be managed in the **Settings > Groups** section.
 
 ### Group Configuration
 When creating or editing a group, you can configure its visibility in the system:
@@ -75,7 +77,7 @@ Inheritance applies everywhere Open WebUI checks group membership: resource acce
 ### Building the Hierarchy
 
 *   **Parent group**: In the group editor's **General** tab, pick a parent from the **Parent group** dropdown, or **No parent** for a top-level group. You can also choose the parent when creating a group.
-*   **Drag and drop**: In **Admin Panel > Users > Groups**, the list shows the hierarchy as a tree. Drag a group onto another to make it a subgroup, or onto **Move to top level** to take it out of its parent. Each group with subgroups has an arrow to expand or collapse them.
+*   **Drag and drop**: In **Settings > Groups**, the list shows the hierarchy as a tree. Drag a group onto another to make it a subgroup, or onto **Move to top level** to take it out of its parent. Each group with subgroups has an arrow to expand or collapse them.
 *   **Search**: The search box matches the full path (for example `Engineering / Backend`) and keeps the parents of every match visible.
 *   **Loops are blocked**: The **Parent group** dropdown and the drag targets offer only groups outside the group's own branch, and the server rejects a move under the group itself or one of its subgroups.
 
@@ -135,7 +137,7 @@ Their row in the **Access List** is where you change what someone already has. E
 
 Deleting a group deletes its access grants. Grants left behind by a deleted group show in the access list under the group's ID, with no member count, so you can remove them with **✕**.
 
-Deleting a user in **Admin Panel > Users** (or through [SCIM](/features/authentication-access/auth/scim)) removes that user from every access list they were on, so the list shows no leftover rows for the deleted account.
+Deleting a user in **Settings > Users** (or through [SCIM](/features/authentication-access/auth/scim)) removes that user from every access list they were on, so the list shows no leftover rows for the deleted account.
 
 :::tip Knowledge Scoping for Models
 Beyond visibility, knowledge access is also scoped by model configuration. When a model has **attached knowledge bases**, it can only access those specific KBs (not all user-accessible KBs). See [Knowledge Scoping with Native Function Calling](/features/workspace/knowledge#scoped-access-keeps-things-organized) for details.
@@ -147,7 +149,7 @@ Two kinds of resource share the same access control dropdown, and **Private** wi
 
 **Workspace items have an owner.** Every model, knowledge base, prompt, tool, skill, note, folder and shared chat has an owner, the account that created it. Private with no grants means only the owner can see and use the item. Other admins see the item when `BYPASS_ADMIN_ACCESS_CONTROL` is on (the default) or when a grant names them or one of their groups. The **No access grants. Private to you.** message in the modal describes this case.
 
-**Admin-configured resources have no owner.** External tool servers, MCP servers and machines that an admin adds to the instance are instance configuration, added and edited only by admins. Private with no grants means admin-only: every admin can see and use the resource, and no regular user can, until you grant a group or a user. Admin-only access applies with `BYPASS_ADMIN_ACCESS_CONTROL` on or off, because there is no owner to fall back to.
+**Admin-configured resources have no owner.** Connectors, MCP servers and machines that an admin adds to the instance are instance configuration, added and edited only by admins. Private with no grants means admin-only: every admin can see and use the resource, and no regular user can, until you grant a group or a user. Admin-only access applies with `BYPASS_ADMIN_ACCESS_CONTROL` on or off, because there is no owner to fall back to.
 
 ### Combining Public with the Access List
 
@@ -171,9 +173,9 @@ A grant gives a group or a user one of two levels of access to a resource.
 
 When access grants span many groups and resources, it's easy to lose track of who can see what. Open WebUI ships an admin-only **Preview Access** view that resolves every access grant for a specific user or group and lists the result in one place, no need to crawl through individual resource pages.
 
-**For a user**: In **Admin Panel > Users**, hover over a non-admin user row and click the eye-style **Preview Access** button. The modal shows every model, knowledge base, and tool the user can read, aggregated across all of their group memberships (including groups inherited through parent groups) and any direct user grants, **plus the resources they own themselves**, which they can always read without a grant existing for them. Models that have been deactivated are left out, since nobody reaches them.
+**For a user**: In **Settings > Users**, open the **More** menu on a non-admin user row and choose **Preview Access**. The modal shows every model, knowledge base and tool the user can read, aggregated across all of their group memberships (including groups inherited through parent groups) and any direct user grants, **plus the resources they own themselves**, which they can always read without a grant existing for them. Models that have been deactivated are left out, since nobody reaches them.
 
-**For a group**: In **Admin Panel > Users > Groups**, open the group editor and use its **Preview** tab. The output is the same shape (models, knowledge, tools), scoped to the grants given to that group and to its parent groups.
+**For a group**: In **Settings > Groups**, open the group editor and use its **Preview** tab. The output is the same shape (models, knowledge, tools), scoped to the grants given to that group and to its parent groups.
 
 Both views are admin-only and read-only: they reflect what the access-grant table currently says without modifying it. Use them after a permission change to confirm the result matches intent, or as part of a periodic RBAC audit.
 

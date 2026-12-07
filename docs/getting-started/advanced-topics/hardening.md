@@ -410,7 +410,7 @@ ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS=true
 API_KEYS_ALLOWED_ENDPOINTS=/api/chat/completions,/api/v1/models
 ```
 
-This is useful when distributing keys to external services or automations, where you want to limit what a compromised key can access.
+This is useful when distributing keys to external services or automations, where you want to limit what a compromised key can access. With endpoint restrictions on, the same list also limits what a connected [Open Terminal machine](/features/open-terminal#open-webui-from-the-machine) can reach, since commands and coding agents on it call Open WebUI as your user.
 
 ### User permissions
 
@@ -685,7 +685,7 @@ If a Function causes problems at startup, you can deactivate all Functions by st
 SAFE_MODE=true
 ```
 
-This lets you access the admin panel and disable the problematic function. Safe Mode sets every Function to inactive in the database, so after you remove `SAFE_MODE` and restart, turn each Function you need back on in **Admin Panel > Functions**.
+This lets you open Settings > Functions and disable the problematic function. Safe Mode sets every Function to inactive in the database, so after you remove `SAFE_MODE` and restart, turn each Function you need back on in **Settings > Functions**.
 
 ### Dependency installation
 

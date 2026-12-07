@@ -6,17 +6,19 @@ title: "Development"
 # Tool Development
 
 :::danger Critical Security Warning
-**Workspace Tools execute arbitrary Python code on your server.** Only install from trusted sources, review code before importing, and restrict Workspace access to trusted administrators only. Granting a user the ability to create or import Tools is equivalent to giving them shell access to the server. For full details, see the [Plugin Security Warning](/features/extensibility/plugin/).
+**Workspace Tools execute arbitrary Python code on your server unless the [Tool Sandbox](/features/extensibility/plugin/tools#tool-sandbox) is on.** Only install from trusted sources, review code before importing, and restrict Workspace access to trusted administrators only. Granting a user the ability to create or import Tools is equivalent to giving them shell access to the server. For full details, see the [Plugin Security Warning](/features/extensibility/plugin/).
 :::
 
 ## Writing A Custom Toolkit
 
 Toolkits are defined in a single Python file, with a top level docstring with metadata and a `Tools` class.
 
-:::warning Tools and functions must use `async def`
-Every public method of the `Tools` class is a tool, and each one must be defined with `async def`. The same applies to the function hooks `pipe`, `pipes`, `inlet`, `request`, `outlet`, `stream`, `action` and `event`. `__init__`, the `Valves` classes and helpers whose names start with an underscore are not checked and can stay plain `def`.
+:::warning Write tools and functions with `async def`
+Every public method of the `Tools` class is a tool, and each one is an `async def`. The same applies to the function hooks `pipe`, `pipes`, `inlet`, `request`, `outlet`, `stream`, `action` and `event`. `__init__`, the `Valves` classes and helpers whose names start with an underscore can stay plain `def`.
 
-Saving a tool or function that still has a plain `def` method fails with the error `Methods must be defined with async def`, followed by the names of the offending methods. A tool or function that fails to load is switched off, and that includes an existing one with a plain `def` method. Switch it back on after updating its code.
+When a tool or function is saved, imported, synced or loaded, Open WebUI turns a plain `def` method of those kinds into `async def` for you. It leaves a method alone when it has a decorator or is called as `self.name()` somewhere in the class, because a plain call would receive a coroutine. If the file has a syntax error, or a generator uses `yield from` or returns a value, no method in that file is converted. The save or load then fails with `Methods must be defined with async def` followed by the method names. Make those methods and their callers async yourself.
+
+A tool or function that fails to load is switched off, and that includes an existing one with such a method. Switch it back on after updating its code.
 
 A blocking call inside an `async def` method still runs on Open WebUI's event loop. While it runs, that worker serves no other request, so the chats of every user on it stall. A tool that calls Open WebUI's own HTTP API with `requests` can end up waiting on the worker it blocks, and the call hangs until the request times out.
 
@@ -115,7 +117,7 @@ Below is a list of optional arguments your tools can depend on:
 - `__metadata__`: Dictionary with chat metadata
 - `__messages__`: List of previous messages
 - `__files__`: Attached files (an empty list when the message has none)
-- `__model__`: A dictionary with model information. For workspace tools this is the task model when one is configured under **Settings > Tasks** (admin section), and the chat model otherwise. Read `__metadata__["model"]` for the model the user is chatting with.
+- `__model__`: A dictionary with model information. For workspace tools this is the system model when one is configured under **Settings > System Model** (admin section), and the chat model otherwise. Read `__metadata__["model"]` for the model the user is chatting with.
 - `__id__`: The tool's own id
 - `__chat_id__` and `__message_id__`: The current chat and message ids
 - `__request__`: The FastAPI request
@@ -1296,9 +1298,21 @@ from typing import Optional, Callable, Awaitable
 Tools and Actions can return HTML content that renders as interactive iframes directly in the chat. For full documentation, examples, security considerations, and CORS configuration, see the dedicated **[Rich UI Embedding](/features/extensibility/plugin/development/rich-ui)** guide.
 
 
+## Writing tools for the Tool Sandbox
+
+When an administrator turns on the [Tool Sandbox](/features/extensibility/plugin/tools#tool-sandbox), every Workspace Tool runs in a separate worker, outside the server process. The tool source is read and never executed on the server, so it has to stay inside what the worker supports.
+
+- **Imports.** Only part of the standard library can be imported, such as `json`, `re`, `math`, `datetime` and `asyncio`. Modules like `urllib`, `uuid` and `statistics` are missing. Packages like `requests` or `aiohttp` stop working, and `requirements:` in the docstring is rejected when the tool is saved.
+- **Network.** Call `await http_request(method, url, params=None, headers=None, json=None, data=None)` for any web request. It returns the `status`, the `headers`, the body as `text` and the parsed `json` (or `None`). It follows the same rules as web fetch, including [`WEB_FETCH_FILTER_LIST`](/reference/env-configuration#web_fetch_filter_list) and [`ENABLE_LOCAL_WEB_FETCH`](/reference/env-configuration#enable_local_web_fetch), and a response larger than the **Max Upload Size** in **Settings > Documents** is refused.
+- **Valves and UserValves.** Defaults must be plain literals, or `Field(...)` with literal arguments.
+- **Special arguments.** `__user__`, `__metadata__` and the other JSON-friendly arguments arrive as plain data. `__event_emitter__` and `__event_call__` work as usual. `__request__` is not passed in.
+- **Output.** `print` goes to the server log.
+
+A tool that fails these rules fails when it is saved or loaded, and the error says what to change.
+
 ## External packages
 
-In the Tools definition metadata you can specify custom packages. When you click `Save` the line will be parsed and `pip install` will be run on all requirements at once.
+In the Tools definition metadata you can specify custom packages. When you click `Save` the line will be parsed and `pip install` will be run on all requirements at once. With the [Tool Sandbox](/features/extensibility/plugin/tools#tool-sandbox) on, `requirements:` is rejected, because nothing can be installed.
 
 Open WebUI also runs these installs again after every restart. At startup it installs the `requirements:` of every active Function and of every active Tool owned by an admin. A Tool owned by any other user is not part of that startup install. Its packages are installed the first time Open WebUI loads it after the restart, for example in the first chat that uses it, and that chat waits until pip finishes. Neither install runs when [`ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS`](/reference/env-configuration#enable_pip_install_frontmatter_requirements) is `False` or [`OFFLINE_MODE`](/reference/env-configuration#offline_mode) is `True`.
 

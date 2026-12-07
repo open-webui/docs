@@ -76,7 +76,7 @@ Terminal connections are now called machines. Your connections and their access 
 :::
 
 :::info Tools and functions must use async def
-Tool methods and function hooks written with plain `def` stop working. Such a tool or function is switched off the first time it fails to load, and saving one fails with an error naming the methods to change. Change them to `async def`, then switch it back on. See [Writing A Custom Toolkit](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit).
+Open WebUI converts a plain `def` in tool methods and function hooks to `async def` when it is saved or loaded. A method with a decorator, or one the class calls through `self`, stays plain. Such a tool or function is switched off the first time it fails to load, and saving one fails with an error naming the methods to change. Change them to `async def`, then switch it back on. See [Writing A Custom Toolkit](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit).
 :::
 
 :::info v0.13.5 moves chat messages to their own table
@@ -97,7 +97,7 @@ Setting `ENABLE_DB_MIGRATIONS=false` on all but one instance only decides **whic
 
 ## Manual Update
 
-In **Settings > General** (admin section), **Check for updates** looks up the latest GitHub release. To install it in Docker, pull the image and recreate the container using the steps below. The button appears on release-channel builds when [`ENABLE_VERSION_UPDATE_CHECK`](/reference/env-configuration#enable_version_update_check) is enabled (the default). `OFFLINE_MODE=true` disables the check.
+In **Settings > General** (admin section), **Check for updates** looks up the latest release at `update.openwebui.com`, and the update notification can show the release notes. To install it in Docker, pull the image and recreate the container using the steps below. The button appears on release-channel builds when [`ENABLE_VERSION_UPDATE_CHECK`](/reference/env-configuration#enable_version_update_check) is enabled (the default). `OFFLINE_MODE=true` disables the check.
 
 <Tabs groupId="setup-method">
   <TabItem value="docker-run" label="Docker Run" default>
