@@ -13,7 +13,9 @@ title: "Sign-In Lockout Through Wrong Passwords (CWE-645)"
 
 ## Summary
 
-Password sign-in allows 15 attempts per account every 3 minutes. Attempts from browsers without a valid device cookie for the account count toward the same limit, regardless of address. The downside is that anyone who knows an account's email address can use up those attempts with wrong passwords. While they keep going, the account holder cannot sign in from a browser without a valid device cookie. Sessions that are already signed in keep working.
+### The original issue
+
+Password sign-in allows 15 attempts per account every 3 minutes. Every attempt on the account counts, no matter which machine or address it comes from. The downside is that anyone who knows an account's email address can use up those attempts with wrong passwords. While they keep going, the account holder cannot sign in with a password either. Sessions that are already signed in keep working.
 
 ## What we mitigated
 
