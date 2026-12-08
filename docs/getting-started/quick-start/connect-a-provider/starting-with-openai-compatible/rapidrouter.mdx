@@ -1,0 +1,35 @@
+---
+sidebar_position: 2
+title: "Rapid Router"
+description: "Connect Open WebUI to Rapid Router to access 900+ AI models (Claude, GPT, Gemini, DeepSeek, Sarvam, Qwen) through one OpenAI-compatible API."
+---
+
+[Rapid Router](https://rapidrouter.ai) is an OpenAI-compatible AI model gateway that exposes 900+ models across OpenAI, Anthropic, Google, DeepSeek, Meta, Qwen, Mistral, and Sarvam behind a single API endpoint and prepaid balance (USD or INR via UPI with GST invoices).
+
+## Step 1: Get Your API Key
+
+1. Sign in at [rapidrouter.ai](https://rapidrouter.ai).
+2. Open **Dashboard > API keys** and create a new key (`sk-rr-v1-...`). Store it securely; the secret is shown only once.
+3. Free models work with a zero balance (50 requests/day). Add prepaid credits to use paid models at provider list price.
+
+See the [Rapid Router quickstart](https://rapidrouter.ai/docs) for details.
+
+## Step 2: Add the Connection in Open WebUI
+
+1. Go to **Settings > Connections** (Admin Panel) and click **+**.
+2. Choose **OpenAI-Compatible (Chat Completions)**.
+3. Enter the following settings:
+
+| Setting | Value |
+|---|---|
+| **URL** | `https://rapidrouter.ai/api/v1` |
+| **API Key** | Your Rapid Router API key (`sk-rr-v1-...`) |
+| **Model IDs** | Leave empty to auto-discover models from `/v1/models`, or enter specific IDs (for example `anthropic/claude-opus-5-5`, `openai/gpt-5.5`, `google/gemma-4-31b-it:free`) |
+
+4. Click **Verify Connection**, then **Save**.
+
+## Step 3: Start Chatting
+
+Open a new chat, choose any Rapid Router model from the model selector, and send a message.
+
+For general troubleshooting and advanced connection options, see the [OpenAI-Compatible guide](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible).
