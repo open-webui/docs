@@ -7,11 +7,11 @@ title: "Server-Side Tool Calling (API)"
 
 **Send a prompt to Open WebUI, have Open WebUI run the tools, and get the finished answer back.**
 
-This page covers the exact requests you need when you want the *server* to do the agentic work: the model decides to call a tool, Open WebUI executes it with your user's credentials and permissions, feeds the result back to the model, and repeats until the model is done. Your script never sees a `tool_calls` object it has to execute itself.
+This page covers the exact requests you need when you want the *server* to do the agentic work. The model decides to call a tool, Open WebUI executes it with your user's credentials and permissions, feeds the result back to the model and repeats until the model is done. Your script never sees a `tool_calls` object it has to execute itself.
 
 That includes:
 
-- **[Built-in tools](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)**: web search, knowledge and file browsing, code interpreter, notes, channels, memory, calendar, automations, sub-agents, image generation.
+- **[Built-in tools](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)**: web search, knowledge, code interpreter and memory, among others.
 - **[Workspace tools](/features/extensibility/plugin/tools)**: your own Python tools.
 - **[MCP servers](/features/extensibility/mcp)** and OpenAPI tool servers configured in Open WebUI.
 - **[Open Terminal](/features/open-terminal)**: the machine the model or your user has access to.
@@ -43,7 +43,7 @@ Send the key in `x-api-key` instead, or rename the header with [`CUSTOM_API_KEY_
 | `params.function_calling: "legacy"` + `tool_ids` | **Open WebUI**, one round, before the model answers | The **HTTP response body**, normal OpenAI shape | No |
 | Neither of the above | **Nobody**. Raw `tool_calls` are handed back to you | The HTTP response body | No |
 
-The native tool-execution loop lives in the code path that streams events into a chat, so it only runs when the request identifies a chat (`chat_id`) and an assistant message (`id`), and only for `stream: true`. That path writes the result into the chat instead of the HTTP response.
+The native tool-execution loop lives in the code path that streams events into a chat, so it only runs when the request identifies a chat (`chat_id`) and an assistant message (`id`), and only with `stream: true`. It writes the result into the chat.
 
 So there are two practical integrations, described below:
 
@@ -76,7 +76,7 @@ You can read a model's configured machine with `GET /api/v1/models/model?id=<mod
 :::
 
 :::warning The model's tools, default features and knowledge are UI defaults too
-The web UI also copies the model's **Tools** (`meta.toolIds`) into `tool_ids` and its **Default Features** into `features`. The backend does neither, so send them yourself. The model's **Knowledge** is searched only through the built-in tools, which need a `session_id`, or in legacy mode. A request with neither does not use the model's knowledge at all. See [Chat Completions](/reference/api-endpoints#chat-completions) for the full list.
+The web UI also copies the model's **Tools** (`meta.toolIds`) into `tool_ids` and its **Default Features** into `features`, so send them yourself. The model's **Knowledge** is searched only through the built-in tools, which need a `session_id`, or in legacy mode. Only a request with a `session_id` or in legacy mode searches the model's knowledge. See [Chat Completions](/reference/api-endpoints#chat-completions) for the full list.
 :::
 
 ### Machine scope
@@ -99,7 +99,7 @@ Four calls. This is what the web UI does, minus the browser.
 
 ### A1. Create the chat
 
-The completion endpoint can create the chat itself (send `"parent_id": null`, no `chat_id`, a `user_message` object and a `session_id`; the response carries the new `chat_id`) and inserts the assistant placeholder for the `id` you pass. Creating both up front, as below, still works as long as A2 also sends the same user message as `user_message`; without it the placeholder is saved with no parent:
+The completion endpoint can create the chat itself (send `"parent_id": null`, no `chat_id`, a `user_message` object and a `session_id`, and the response carries the new `chat_id`) and inserts the assistant placeholder for the `id` you pass. Creating both up front, as below, still works if A2 also sends the same user message as `user_message`. Without it the placeholder is saved with no parent:
 
 ```bash
 USER_MSG_ID=$(uuidgen)
@@ -148,7 +148,7 @@ curl -s -X POST $OWUI_URL/api/chat/completions \
 Response:
 
 ```json
-{"status": true, "task_ids": ["..."], "chat_id": "..."}
+{"status": true, "run_ids": ["..."], "chat_id": "..."}
 ```
 
 This response confirms that the work was accepted and is running server-side.
@@ -160,8 +160,8 @@ Field by field:
 | `stream: true` | Required. The native tool loop only exists on the streaming path. |
 | `chat_id` + `id` | Required. Without both, no tools are executed server-side at all. |
 | `user_message` | The user message this run answers, as stored in A1. The backend sets the assistant message's `parentId` from its `id`; without it the assistant message is saved with no parent. |
-| `session_id` | **The built-in tools switch.** Any non-empty string works. Without it, built-in tools are not offered to the model. It also makes the request asynchronous (you get `task_ids` instead of blocking). |
-| `features` | Turns on the four togglable built-in groups: `web_search`, `code_interpreter`, `image_generation`, `memory`. The other built-ins (knowledge, files, notes, channels, calendar, automations, chats, time, tasks, sub-agents) need no flag and are offered whenever their global setting, your permission and the model's category allow it. |
+| `session_id` | **The built-in tools switch.** Any non-empty string works. Without it, built-in tools are not offered to the model. It also makes the request asynchronous so you get `run_ids` right away. |
+| `features` | Turns on the four togglable built-in groups: `web_search`, `code_interpreter`, `image_generation`, `memory`. The other built-ins (knowledge, files, notes, channels, calendar, automations, chats, time, to-dos, tasks, sub-agents) need no flag and are offered whenever their global setting, your permission and the model's category allow it. To-dos also require a saved chat. |
 | `tool_ids` | Workspace tools and MCP servers. Optional. |
 | `machine_id` | The ID of a machine. Optional, and independent of `session_id`. A machine with `scope` `chat` additionally requires that `chat_id` be a saved chat, which Path A already satisfies. |
 | `background_tasks` | Turn title, tag and follow-up generation off unless you want the extra model calls. |
@@ -176,7 +176,7 @@ A `tools` custom parameter set on the model (**Add Custom Parameter** in the mod
 
 ```bash
 while [ "$(curl -s -H "Authorization: Bearer $OWUI_KEY" \
-  "$OWUI_URL/api/tasks/chat/$CHAT_ID" | jq '.task_ids | length')" != "0" ]; do
+  "$OWUI_URL/api/v1/chats/$CHAT_ID/runs" | jq '.run_ids | length')" != "0" ]; do
   sleep 2
 done
 ```
@@ -199,12 +199,12 @@ curl -s -X DELETE -H "Authorization: Bearer $OWUI_KEY" "$OWUI_URL/api/v1/chats/$
 ```
 
 :::info The `temporary:` alternative
-A `chat_id` of `temporary:<session_id>` also runs the full loop and persists nothing at all. `<session_id>` is the socket.io session id of your own signed-in client, sent as `session_id` too; any other `temporary:` id is refused with `404`. The output only goes out over that socket, so this needs a real socket.io client. For plain HTTP, create and delete.
+A `chat_id` of `temporary:<session_id>` also runs the full loop and persists nothing at all. `<session_id>` is the socket.io session id of your own signed-in client, sent as `session_id` too. Any other `temporary:` id is refused with `404`. The output only goes out over that socket, so this needs a real socket.io client. For plain HTTP, create and delete.
 :::
 
 ### Blocking variant (no `session_id`)
 
-Drop `session_id` and the request stops being asynchronous: the HTTP call blocks until the whole tool loop is finished, then returns `null`. You still read the answer from the chat, but you skip the polling in A3. The trade is that **built-in tools are not available** in this mode. Use it when `tool_ids`, `machine_id` and MCP are all you need.
+Drop `session_id` and the request stops being asynchronous: the HTTP call blocks until the whole tool loop is finished, then returns `null`. You still read the answer from the chat, but you skip the polling in A3. In this mode only `tool_ids`, `machine_id` and MCP run. Use it when they are all you need.
 
 ---
 
@@ -226,7 +226,7 @@ curl -s -X POST $OWUI_URL/api/chat/completions \
   }'
 ```
 
-What happens: Open WebUI asks the task model which tools to call, executes them server-side with your permissions, injects the results into the prompt as context, then runs the real completion. Nothing is persisted, nothing needs a chat, and the response is the ordinary object your HTTP client expects, plus a top-level `sources` array holding each tool result.
+What happens: Open WebUI asks the system model which tools to call, executes them server-side with your permissions, injects the results into the prompt as context, then runs the real completion. Nothing is persisted, nothing needs a chat, and the response is the ordinary object your HTTP client expects, plus a top-level `sources` array holding each tool result.
 
 Set `"stream": true` for the same thing as SSE. The tool round happens before the first token, so the stream starts once the tools are done. The `sources` payload arrives as the first `data:` frame, ahead of the model deltas.
 
@@ -235,7 +235,7 @@ Limits, in exchange for the simplicity:
 - **One round of tool calls.** The model cannot look at a result and decide to call something else.
 - **No built-in tools.** No web search, no code interpreter, no knowledge browsing, no agentic work on a machine.
 - **No chat-scoped machines.** A request in this mode carries no `chat_id`, so a machine with `scope` set to `chat` cannot be used. Other machines work normally.
-- Legacy mode is **unsupported** and depends on a task model that reliably emits JSON. See [Tool Calling Modes](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native).
+- Legacy mode is **unsupported** and depends on a system model that reliably emits JSON. See [Tool Calling Modes](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native).
 
 ---
 
@@ -243,7 +243,7 @@ Limits, in exchange for the simplicity:
 
 | Request | HTTP response |
 | :--- | :--- |
-| Path A with `session_id` | `{"status": true, "task_ids": [...], "chat_id": "..."}`, immediately |
+| Path A with `session_id` | `{"status": true, "run_ids": [...], "chat_id": "..."}`, immediately |
 | Path A without `session_id` | `null`, after the full loop finishes |
 | Path B, `stream: false` | Normal chat completion object, plus `sources` |
 | Path B, `stream: true` | SSE: a `sources` frame, then standard OpenAI deltas, then `[DONE]` |
@@ -371,10 +371,10 @@ def run(
 
     deadline = time.time() + timeout
     while time.time() < deadline:
-        tasks = requests.get(
-            f"{OWUI_URL}/api/tasks/chat/{chat_id}", headers=_headers()
+        runs = requests.get(
+            f"{OWUI_URL}/api/v1/chats/{chat_id}/runs", headers=_headers()
         ).json()
-        if not tasks.get("task_ids"):
+        if not runs.get("run_ids"):
             break
         time.sleep(2)
     else:
@@ -437,7 +437,7 @@ To adapt it:
 - **Machine work**: pass `machine_id="<id from /api/v1/machines/>"`.
 - **Keep the conversation**: set `DELETE_CHAT_WHEN_DONE = False`. It then shows up in the user's chat list exactly like a browser conversation.
 - **Multi-turn**: reuse the `chat_id`, add a new user message plus assistant placeholder to the tree, and send the full `messages` history. See [Backend-Controlled API Flow](/reference/api-flow#send-additional-messages-to-an-existing-chat).
-- **No built-in tools wanted**: `builtin_tools=False` makes the request blocking and skips the polling loop.
+- **No built-in tools wanted**: `builtin_tools=False` makes the request blocking, so the polling loop finds no runs on its first check.
 
 ---
 

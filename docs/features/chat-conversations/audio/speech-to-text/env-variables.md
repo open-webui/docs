@@ -14,7 +14,7 @@ For a complete list of all Open WebUI environment variables, see the [Environmen
 The following is a summary of the environment variables for speech to text (STT) and text to speech (TTS).
 
 :::tip UI Configuration
-Most of these settings can also be configured in the **Settings → Audio** (admin section) tab. Environment variables only set the starting values: Open WebUI stores them on the first start, and from then on the stored values, including any saved in the UI, are used and changes to the variables are ignored, unless `ENABLE_PERSISTENT_CONFIG=false`.
+Most of these settings can also be configured in the **Settings → Audio** (admin section) tab. Environment variables only set the starting values. Open WebUI stores them on the first start. From then on, the stored values, including any saved in the UI, are used, and changes to the variables are ignored, unless `ENABLE_PERSISTENT_CONFIG=false`.
 :::
 
 ## Speech To Text (STT) Environment Variables
@@ -92,7 +92,7 @@ See the [Azure AI Speech STT guide](/features/chat-conversations/audio/speech-to
 | `AUDIO_TTS_ENGINE` | TTS engine: empty (speech synthesis in the browser via the Web Speech API), `openai`, `openai-realtime`, `mistral`, `elevenlabs`, `azure`, `transformers` | empty |
 | `AUDIO_TTS_MODEL` | TTS model | `tts-1` |
 | `AUDIO_TTS_VOICE` | Default voice | `alloy` |
-| `AUDIO_TTS_SPLIT_ON` | Split text on: `punctuation`, `paragraphs`, or `none` | `punctuation` |
+| `AUDIO_TTS_SPLIT_ON` | Split text on: `punctuation`, `paragraphs` or `none` | `punctuation` |
 | `AUDIO_TTS_API_KEY` | API key for ElevenLabs or Azure TTS | empty |
 
 ### OpenAI-Compatible TTS
@@ -128,19 +128,6 @@ See the [Azure AI Speech TTS guide](/features/chat-conversations/audio/text-to-s
 ## Realtime Voice Calls Environment Variables
 
 These configure **Realtime** call mode for [Voice Mode](/features/chat-conversations/chat-features/voice-mode#realtime-calls). See [Realtime Voice Calls](/reference/env-configuration#realtime-voice-calls) in the environment variable reference for details.
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| [`AUDIO_REALTIME_ENABLED`](/reference/env-configuration#audio_realtime_enabled) | Call mode: `true` for **Realtime**, `false` for **Standard** | `false` |
-| [`AUDIO_REALTIME_PROVIDER`](/reference/env-configuration#audio_realtime_provider) | Provider: `openai` for OpenAI or a compatible server, `azure` for Azure OpenAI | `openai` |
-| [`AUDIO_REALTIME_AUTH_TYPE`](/reference/env-configuration#audio_realtime_auth_type) | Authentication: `api_key`, or `microsoft_entra_id` with the Azure provider | `api_key` |
-| [`AUDIO_REALTIME_OPENAI_API_BASE_URL`](/reference/env-configuration#audio_realtime_openai_api_base_url) | Realtime API base URL, or the Azure endpoint followed by `/openai/v1` | `https://api.openai.com/v1` |
-| [`AUDIO_REALTIME_OPENAI_API_KEY`](/reference/env-configuration#audio_realtime_openai_api_key) | Realtime API key | empty |
-| [`AUDIO_REALTIME_MODEL`](/reference/env-configuration#audio_realtime_model) | Realtime voice model, or the deployment name on Azure | `gpt-realtime-2.1-mini` |
-| [`AUDIO_REALTIME_VOICE`](/reference/env-configuration#audio_realtime_voice) | Default voice of the voice model | `marin` |
-| [`AUDIO_REALTIME_TRANSCRIPTION_MODEL`](/reference/env-configuration#audio_realtime_transcription_model) | Model that transcribes what the user says | `gpt-transcribe` |
-| [`AUDIO_REALTIME_INPUT_PARAMS`](/reference/env-configuration#audio_realtime_input_params) | Extra audio input settings as a JSON object, such as noise reduction | empty |
-| [`REALTIME_CALL_PROMPT_TEMPLATE`](/reference/env-configuration#realtime_call_prompt_template) | Instructions for the voice model | empty (built-in prompt) |
 
 ## Tips for Configuring Audio
 

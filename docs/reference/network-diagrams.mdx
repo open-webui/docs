@@ -6,7 +6,7 @@ title: "Network Diagrams"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-Visual C4 diagrams for common deployment topologies showing how Open WebUI, Ollama, and Docker communicate. Use these to debug connectivity issues or plan your architecture.
+Visual C4 diagrams for common deployment topologies showing how Open WebUI, Ollama and Docker communicate. Use these to debug connectivity issues or plan your architecture.
 
 <Tabs groupId="os-platform">
   <TabItem value="macos-windows" label="macOS / Windows" default>
@@ -85,7 +85,7 @@ UpdateRelStyle(user, openwebui, $offsetX="-100", $offsetY="-50")
 
 #### Open WebUI in Host Network
 
-`Open WebUI` utilizes the host network, which impacts its ability to connect in certain environments.
+`Open WebUI` uses the host network, which can affect its connections in some environments.
 
 ```mermaid
 C4Context
@@ -121,7 +121,7 @@ Boundary(b0, "Hosting Machine - Linux") {
    }
    Component(ollama, "Ollama", "Listening on port 11434")
 }
-Rel(openwebui, ollama, "Makes API calls via Docker proxy", "http://host.docker.internal:11434")
+Rel(openwebui, ollama, "Makes API calls via host.docker.internal (needs --add-host=host.docker.internal:host-gateway)", "http://host.docker.internal:11434")
 Rel(user, openwebui, "Makes requests via exposed port -p 3000:8080", "http://localhost:3000")
 UpdateRelStyle(user, openwebui, $offsetX="-100", $offsetY="-50")
 ```
@@ -131,7 +131,7 @@ UpdateRelStyle(user, openwebui, $offsetX="-100", $offsetY="-50")
 
 #### Ollama and Open WebUI in Compose Stack
 
-Both `Ollama` and `Open WebUI` reside within the same Docker Compose stack, allowing for straightforward networking.
+Both `Ollama` and `Open WebUI` are in the same Docker Compose stack, which keeps networking simple.
 
 ```mermaid
 C4Context

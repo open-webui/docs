@@ -3,14 +3,10 @@ title: Model Context Protocol (MCP)
 sidebar_position: 200
 ---
 
-Open WebUI natively supports **MCP (Model Context Protocol)** starting in **v0.6.31**. This page shows how to enable it quickly, harden it for production, and troubleshoot common snags.
-
-:::info 
-Requires **Open WebUI v0.6.31+**.
-:::
+Open WebUI natively supports **MCP (Model Context Protocol)**. This page shows how to enable it quickly, harden it for production, and troubleshoot common snags.
 
 :::tip MCP tools need a capable model
-MCP connects Open WebUI to your tools; it does not improve the model's ability to use them. Even with a working connection, a model may ignore tools, send incorrect arguments, or fail to complete a multi-step task. **Try a stronger model with reliable native tool calling** if this happens. Poor tool use alone does not mean Open WebUI or the MCP integration is broken. See [troubleshooting model tool use](/features/extensibility/plugin/tools/openapi-servers/open-webui#tools-are-enabled-but-the-model-does-not-use-them-correctly).
+MCP connects Open WebUI to your tools. How well a model uses them depends on the model. Even with a working connection, a model may ignore tools, send incorrect arguments, or fail to complete a multi-step task. **Try a stronger model with reliable native tool calling** if this happens. Poor tool use alone does not mean Open WebUI or the MCP integration is broken. See [troubleshooting model tool use](/features/extensibility/plugin/tools/openapi-servers/open-webui#tools-are-enabled-but-the-model-does-not-use-them-correctly).
 :::
 
 :::danger Prerequisite: WEBUI_SECRET_KEY
@@ -20,21 +16,22 @@ You **MUST** set the `WEBUI_SECRET_KEY` environment variable in your Docker setu
 ## Quick start
 
 1. Open **Settings > Integrations** (admin section).
-2. Under **External Tool Servers**, click **+ Add Connection**. The Integrations page holds several sections, so make sure it is that one.
-3. Set **Type** to **MCP (Streamable HTTP)**.
-4. Enter your **Server URL** and **Auth** details (OAuth 2.1, if required).
-5. **Save**. If prompted, restart Open WebUI.
+2. In the **Tools** section, under **Connectors**, click the **+** button and choose **MCP**. The Integrations page holds several sections, so make sure it is that one.
+3. Enter your **Server URL** and **Auth** details (OAuth 2.1, if required). **Type** is already **MCP (Streamable HTTP)**.
+4. **Save**. If prompted, restart Open WebUI.
 
-![External tool servers in admin settings](/images/admin/admin-integrations.png)
+![Settings > Integrations with an external tool server under Tools and a machine under Machines](/images/admin/admin-integrations.png)
 
 You can now call tools exposed by your MCP server from Open WebUI.
 
+To connect a well-known MCP server without looking up its URL, click **+** and choose **Search connectors**. It lists MCP servers from the Open WebUI connector catalog. Picking one opens **Add Connection** with its details filled in, and Open WebUI checks which sign-in method the server uses. **Search connectors** is hidden in [offline mode](/reference/env-configuration#offline_mode).
+
 Open WebUI connects to servers on the stateless `2026-07-28` protocol revision and on older revisions. It follows a redirect only when it stays on the same origin.
 
-The **External Tool Servers** section is greyed out when [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) is set to `False`.
+The **Connectors** section in **Tools** is greyed out when [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) is set to `False`.
 
 :::warning Common Mistake: Wrong Connection Type
-If you are adding an MCP server, make sure **Type** is set to **MCP (Streamable HTTP)**, not **OpenAPI**.
+If you are adding an MCP server, make sure **Type** is set to **MCP (Streamable HTTP)**. The **OpenAPI** type is for OpenAPI servers only.
 
 Entering MCP-style configuration (with `mcpServers` in JSON) into an OpenAPI connection will cause the UI to crash or display an infinite loading screen. If you encounter this:
 
@@ -44,7 +41,7 @@ Entering MCP-style configuration (with `mcpServers` in JSON) into an OpenAPI con
 
 ## MCP servers are admin-only {#mcp-servers-are-admin-only}
 
-MCP servers can only be added to the instance by **administrators**, under **Settings > Integrations** (admin section). Regular users cannot register them on the instance, by design.
+MCP servers can only be added to the instance by **administrators**, under **Settings > Integrations** (admin section), by design.
 
 An MCP server is far more powerful than an OpenAPI server, which is a stateless HTTP URL exposing a fixed set of declared endpoints. It is stateful and capability-rich (sampling, elicitation, persistent sessions and arbitrary host command execution over stdio transports), and it runs inside Open WebUI's trust boundary with the connecting user's full scope. In practice a malicious or compromised MCP server could execute code and read or exfiltrate data with that user's access, so the capability stays admin-gated. Open WebUI's own MCP support is Streamable HTTP only, but the protocol's privileged nature is why adding one is reserved for admins.
 
@@ -65,9 +62,9 @@ Choose **OpenAPI** if you want:
 Choose **MCP (Streamable HTTP)** if you need:
 
 * A **common tool protocol** already used by your MCP servers/clients.
-* **Streamed** protocol communication over HTTP (Note: This refers to MCP's transport-level streaming, not Open WebUI's [UI event system](/features/extensibility/plugin/development/events) which is only available for native Python tools).
+* **Streamed** protocol communication over HTTP. This refers to MCP's transport-level streaming. The [UI event system](/features/extensibility/plugin/development/events) of Open WebUI is only available for native Python tools.
 
-> You don’t have to pick one: many teams expose OpenAPI internally and **wrap MCP** at the edge for specific clients.
+> You don’t have to pick one. Many teams expose OpenAPI internally and **wrap MCP** at the edge for specific clients.
 
 :::warning
 Browser-based, multi-user deployments increase the surface area (CORS/CSRF, per-user isolation, reconnects). Review your org’s auth, proxy, and rate-limiting policies before exposing MCP externally.
@@ -78,15 +75,18 @@ Browser-based, multi-user deployments increase the surface area (CORS/CSRF, per-
 ### Authentication Modes
 
 *   **None**: Use this for **local MCP servers** or internal networks where no token is required.
-    *   **Important**: Default to "None" unless your server strictly requires a token. Selecting "Bearer" without providing a key sends an empty Authorization header (`Authorization: Bearer`), which causes many servers to reject the connection immediately.
+    *   **Important**: Default to "None" unless your server strictly requires a token. Selecting "Bearer" without providing a key sends no Authorization header, so servers that require one reject the connection immediately.
 *   **Bearer**: Use this **only** if your MCP server requires a specific API token. You **must** populate the "Key" field.
 *   **Session**: Sends the user's own Open WebUI session token as a bearer token. For servers that authenticate against Open WebUI itself.
 *   **OAuth**: Sends the access token from the user's Open WebUI SSO sign-in as a bearer token. Works only when users sign in to Open WebUI through that same OAuth provider and their token carries the scopes the MCP server needs.
-*   **OAuth 2.1**: Uses Dynamic Client Registration (DCR). Best when your MCP server supports registering OAuth clients automatically.
+*   **OAuth 2.1**: Uses Dynamic Client Registration (DCR). Best when your MCP server supports registering OAuth clients automatically. When a server refuses the registration, the connection switches to **OAuth 2.1 (Static)** and asks for your own client ID and secret.
 *   **OAuth 2.1 (Static)**: Uses a pre-created client ID/client secret. Best when your provider does not support DCR, or when your security team requires manually managed credentials.
+*   **OAuth 2.1 (CIMD)**: Uses a Client ID Metadata Document when the authorization server supports it. Open WebUI serves the document for the authorization server to fetch, so this mode does not need dynamic client registration or a client secret. Set **WebUI URL** to the public HTTPS address of Open WebUI, and make it reachable by the authorization server.
+
+With **None**, **Bearer**, **Session** or **OAuth**, **Verify Connection** connects with that auth and lists the server's tools. Some servers list their tools to anyone and ask for credentials only when a tool runs. On those servers the check passes even with a wrong credential, so call a read-only tool in a chat to confirm it works.
 
 :::info OAuth Resource Parameter
-With **OAuth 2.1** or **OAuth 2.1 (Static)**, an **OAuth Resource Parameter** setting appears. It controls whether Open WebUI sends the OAuth `resource` parameter ([RFC 8707 resource indicators](https://datatracker.ietf.org/doc/html/rfc8707)) on the authorization and token requests:
+With **OAuth 2.1**, **OAuth 2.1 (Static)** or **OAuth 2.1 (CIMD)**, an **OAuth Resource Parameter** setting appears. It controls whether Open WebUI sends the OAuth `resource` parameter ([RFC 8707 resource indicators](https://datatracker.ietf.org/doc/html/rfc8707)) on the authorization and token requests:
 
 - **Automatic** (default): Open WebUI decides based on what the server advertises.
 - **Include**: always send the `resource` parameter. Use this if your provider requires it.
@@ -96,10 +96,7 @@ Leave it on **Automatic** unless OAuth fails and the provider's error or documen
 :::
 
 :::info OAuth Scopes
-With **OAuth 2.1** or **OAuth 2.1 (Static)**, an **OAuth Scopes** setting controls which scopes Open WebUI requests from the server's authorization server:
-
-- **Use discovered scopes** (default): request the scopes advertised in the server's OAuth metadata.
-- **Custom scopes**: provide an explicit, space- or comma-separated list to override the discovered scopes, for example to request a narrower set than the server advertises, or when the server's metadata does not list usable scopes.
+With **OAuth 2.1** or **OAuth 2.1 (Static)**, the **OAuth Scopes** field sets which scopes Open WebUI requests from the server's authorization server. Leave it empty to request the scopes the server advertises in its OAuth metadata. Enter scopes to override them, for example to request a narrower set than the server advertises, or when the server's metadata does not list usable scopes. With **OAuth 2.1 (CIMD)**, the same field overrides the scopes advertised in the protected resource metadata.
 :::
 
 :::info Servers without OAuth discovery documents
@@ -109,27 +106,28 @@ When the protected resource metadata names an authorization server and no discov
 :::
 
 :::info Check OAuth Discovery
-On an MCP connection using **OAuth 2.1** or **OAuth 2.1 (Static)**, the verify button beside the URL reads **Check OAuth Discovery**, and a green result reports "OAuth discovery successful". It reads the server's protected resource metadata, then fetches the OAuth discovery document and parses it, and that is the whole of what it does. It lists no tools and calls none, so a passing check tells you the authorization server was found and tells you nothing about whether tool calls will work.
+On an MCP connection using **OAuth 2.1**, **OAuth 2.1 (Static)** or **OAuth 2.1 (CIMD)**, the verify button beside the URL reads **Check OAuth Discovery**, and a green result reports "OAuth discovery successful". It reads the server's protected resource metadata, then fetches the OAuth discovery document and parses it. A passing check confirms that the authorization server was found. To test tool calls, run a read-only tool in a chat.
 
-The check succeeds only when a discovery document is found. A server that publishes none fails it, and **Register Client** still works for that server through the default endpoints described above.
+The check succeeds only when a discovery document is found. A server that publishes none fails it. **Register Client** can still use the default endpoints described above with **OAuth 2.1** or **OAuth 2.1 (Static)**. CIMD needs a server that advertises support for it.
 
 With **OAuth 2.1 (Static)**, the check runs against the **OAuth Server URL** when one is set, and against the MCP **URL** when it is left empty.
 :::
 
-:::tip Choosing Between OAuth 2.1 and OAuth 2.1 (Static)
+:::tip Choosing an OAuth 2.1 Mode
 
-- Start with **OAuth 2.1** if your server supports DCR.
+- Use **OAuth 2.1 (CIMD)** if the authorization server supports Client ID Metadata Documents and can reach your public HTTPS WebUI URL.
+- Use **OAuth 2.1** if your server supports DCR.
 - Use **OAuth 2.1 (Static)** when you already have credentials from your IdP and want Open WebUI to use those directly.
 
 :::
 
 ### Connecting an account
 
-An admin registers the MCP server once. Each user then connects their own account to it: the first time someone enables an OAuth 2.1 tool from the **+** menu in a chat, Open WebUI sends them to the provider, and the access they grant is stored against their account alone. Nobody else inherits it.
+An admin registers the MCP server once. Each user then connects their own account to it. The first time someone enables an OAuth 2.1 tool from the **+** menu in a chat, Open WebUI sends them to the provider, and the access they grant is stored against their account alone.
 
-The authorization is bound to the account that started it and to the browser session it started in, so it has to be finished in that same browser, signed in as that same person, at the address in [`WEBUI_URL`](/reference/env-configuration#webui_url). Signing out cancels one still in progress. Anything else leaves the browser back on Open WebUI with a notification saying why; enable the tool again to retry.
+The authorization is bound to the account that started it and to the browser session it started in, so it has to be finished in that same browser, signed in as that same person, at the address in [`WEBUI_URL`](/reference/env-configuration#webui_url). Signing out cancels one still in progress. Anything else leaves the browser back on Open WebUI with a notification saying why. Enable the tool again to retry.
 
-An admin can also start the flow from the connection itself. Once the OAuth client is registered and the connection has been saved, reopening it under **Settings > Integrations** (admin section) shows an **Authorize OAuth** button beside **Register Client**. It sends the same authorization request that enabling the tool in a chat sends, on the same terms: the grant is stored against the admin's own account and nobody else inherits it. The button appears only once a client is registered, and stays greyed out until the connection has been saved at least once.
+An admin can also start the flow from the connection itself. Once the OAuth client is registered and the connection has been saved, reopening it under **Settings > Integrations** (admin section) shows an **Authorize OAuth** button beside **Register Client**. It sends the same authorization request that enabling the tool in a chat sends. The grant is stored against the admin's own account alone, on the same terms. The button appears only once a client is registered, and stays greyed out until the connection has been saved at least once.
 
 The provider returns the browser to the Open WebUI home page when the flow finishes, so reopen **Settings > Integrations** (admin section) to carry on editing the connection.
 
@@ -144,14 +142,14 @@ The OAuth client at your identity provider must allow this redirect URI:
 <WebUI URL>/oauth/clients/mcp:<Connection ID>/callback
 ```
 
-For an instance at `https://ai.example.com` and a connection whose **Connection ID** is `notion`, that is `https://ai.example.com/oauth/clients/mcp:notion/callback`. `<WebUI URL>` is the **WebUI URL** field in **Admin Panel > Settings > General** ([`WEBUI_URL`](/reference/env-configuration#webui_url)). Set it to the public address users reach Open WebUI at before you click **Register Client**. When it is empty, Open WebUI uses the address of the request that registered the client.
+For an instance at `https://ai.example.com` and a connection whose **Connection ID** is `notion`, that is `https://ai.example.com/oauth/clients/mcp:notion/callback`. `<WebUI URL>` is the **WebUI URL** field in **Settings > General** ([`WEBUI_URL`](/reference/env-configuration#webui_url)). Set it to the public address users reach Open WebUI at before you click **Register Client**. When it is empty, Open WebUI uses the address of the request that registered the client.
 
 **Register Client** builds the redirect URI from the **WebUI URL** and **Connection ID** it sees at that moment, and the saved connection keeps it. After you change **WebUI URL** or the **Connection ID**, click **Register Client** again, click **Save**, and update the redirect URI at your identity provider. **OAuth 2.1** sends the same redirect URI during dynamic client registration, so you do not enter it anywhere.
 :::
 
 1. Open **Settings > Integrations** (admin section).
-2. Under **External Tool Servers**, click **+ Add Connection**. The Integrations page holds several sections, so make sure it is that one.
-3. Set **Type** to **MCP (Streamable HTTP)**.
+2. In the **Tools** section, under **Connectors**, click the **+** button and choose **MCP**. The Integrations page holds several sections, so make sure it is that one.
+3. Check that **Type** is **MCP (Streamable HTTP)**.
 4. Enter your MCP server **URL**.
 5. In **Auth**, select **OAuth 2.1 (Static)**.
 6. Enter **Client ID** and **Client Secret**.
@@ -172,9 +170,7 @@ Reopening the connection and clicking **Authorize OAuth** does the same thing fo
 
 :::info
 
-`Register Client` is required for both `oauth_2.1` and `oauth_2.1_static`. With static auth, Open WebUI uses your provided credentials and server metadata discovery (no dynamic client registration).
-
-Static auth sends the client secret in the request body (`client_secret_post`), or as an HTTP Basic header (`client_secret_basic`) when the server only lists that.
+**Register Client** is required for **OAuth 2.1**, **OAuth 2.1 (Static)** and **OAuth 2.1 (CIMD)**. With static auth, Open WebUI uses your provided credentials and server metadata discovery without dynamic client registration. With CIMD, it prepares the client metadata document instead. Click **Save** after registering.
 
 :::
 
@@ -196,10 +192,10 @@ If an OAuth 2.1 tool is set as a default and the user hasn't previously authenti
 
 ### Connection URLs
 
-The Open WebUI backend opens the connection, so the URL must be reachable from the backend, not from your browser. The URL must point at the server's Streamable HTTP endpoint. An SSE endpoint does not work, see [An SSE URL does not connect](#an-sse-url-does-not-connect).
+The Open WebUI backend opens the connection, so the URL must be reachable from the backend. The URL must point at the server's Streamable HTTP endpoint. An SSE endpoint does not work, see [An SSE URL does not connect](#an-sse-url-does-not-connect).
 
 If you are running Open WebUI in **Docker** and your MCP server is on the **host machine**:
-*   Use `http://host.docker.internal:<port>` (e.g., `http://host.docker.internal:3000/mcp`) instead of `localhost`.
+*   Use `http://host.docker.internal:<port>` (e.g., `http://host.docker.internal:3000/mcp`). Inside the container, `localhost` points at the container itself.
 
 If your MCP server runs in **another container on the same Docker network** as Open WebUI:
 *   Use the container's service name and the port the server listens on inside its container (e.g., `http://mcp-server:8000/mcp`). `localhost` and the port published on the host do not reach it from inside the Open WebUI container. See Docker's [Networking in Compose](https://docs.docker.com/compose/how-tos/networking/).
@@ -238,10 +234,6 @@ To get a chat file to an MCP or OpenAPI tool:
 - **Pass the file ID.** When **Function Calling** is not set to **Legacy** and the model's **Builtin Tools** capability is on, each user message reaches the model with an `<attached_files>` block that lists every attached file's `id`. Give the tool a file ID parameter, and have the server download the file from `/api/v1/files/<id>/content` on your Open WebUI instance with the token it received. With **Session** auth that is the user's own Open WebUI token, which works for files the user can read.
 - **Use a workspace Python tool.** A tool written in **Workspace > Tools** receives the attached files in `__files__` and can forward them to your service itself.
 
-### Structured Tool Results
-
-An MCP tool can return structured data (`structuredContent`) alongside its regular content. Open WebUI adds that data as JSON text to the tool result the model sees. When one of the tool's text results already holds the same JSON, the result goes to the model unchanged, so the data appears once. The same happens when the structured data is only a `result` field whose values match the text results one for one, which is how servers built with the official MCP Python SDK return plain values and lists.
-
 ### Server Instructions
 
 An MCP server can send instructions when Open WebUI connects to it. Open WebUI appends them to the system prompt under the line `MCP server "<server ID>" instructions:`, so the model learns how the server expects its tools to be used.
@@ -253,24 +245,24 @@ An MCP server can ask you for input in the middle of a tool call (MCP elicitatio
 - **Form requests** show a form with the fields the server asks for. **Submit** sends your answers. Open WebUI checks them against the server's schema and only sends answers that match it.
 - **Link requests** show a link to open. Opening it tells the server that you went ahead. A link that does not start with `http://` or `https://`, or that contains a user name or password, is cancelled before any dialog appears.
 
-**Decline** refuses the request and **Cancel** dismisses it, and the server decides how the tool call goes on. The dialog waits up to 120 seconds, or [`WEBSOCKET_EVENT_CALLER_TIMEOUT`](/reference/env-configuration#websocket_event_caller_timeout) when that is lower, and then cancels the request. The dialog appears only while that chat is the one open in a browser tab; otherwise the request is cancelled at once.
+**Decline** refuses the request and **Cancel** dismisses it, and the server decides how the tool call goes on. The dialog waits up to 120 seconds, or [`WEBSOCKET_EVENT_CALLER_TIMEOUT`](/reference/env-configuration#websocket_event_caller_timeout) when that is lower, and then cancels the request. The dialog appears only while that chat is the one open in a browser tab, and otherwise the request is cancelled at once.
 
 ### MCP Apps
 
 An MCP tool can come with an interactive app ([MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview)). When the tool's `_meta.ui.resourceUri` points to a `ui://` resource of type `text/html;profile=mcp-app` (up to 5 MB), Open WebUI shows that app inline in the chat after the tool runs.
 
-The app runs in a sandboxed iframe that may run scripts, download files and open popups, with no access to Open WebUI's origin. Its Content-Security-Policy comes from the resource's `csp` metadata (`resourceDomains`, `connectDomains`, `frameDomains`, `baseUriDomains`), and [`IFRAME_CSP`](/reference/env-configuration#iframe_csp) applies on top. The app can read and list the server's resources, open `http` and `https` links in a new tab, call the server's tools and send messages to the chat. Each tool call from the app asks you to confirm it first in a **Tool call** dialog. A message from the app shows its text in a **Confirm Prompt from Embed** dialog and is sent as your next chat message once you confirm. Apps can send text only, so images and files in a message are left out. An app can also offer files to download. A **Download** dialog lists the files and links first. Once you confirm, each file is saved and an `http` or `https` link opens in a new tab.
+The app runs in a sandboxed iframe that may run scripts, download files and open popups, with no access to Open WebUI's origin. [`IFRAME_CSP`](/reference/env-configuration#iframe_csp) applies to its Content-Security-Policy. The app can read and list the server's resources, open `http` and `https` links in a new tab, call the server's tools and send messages to the chat. Each tool call from the app asks you to confirm it first in a **Tool call** dialog. A message from the app shows its text in a **Confirm Prompt from Embed** dialog and is sent as your next chat message once you confirm. Apps can send text only, so images and files in a message are left out. An app can also offer files to download. A **Download** dialog lists the files and links first. Once you confirm, each file is saved and an `http` or `https` link opens in a new tab.
 
-A tool's `_meta.ui.visibility` decides who can use it: a tool without `model` is hidden from the model, and a tool without `app` cannot be called by apps. MCP Apps need a stable [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key).
+A tool's `_meta.ui.visibility` decides who can use it. A tool without `model` is hidden from the model, and a tool without `app` cannot be called by apps. MCP Apps need a stable [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key).
 
 ## Troubleshooting
 
 ### "Failed to connect to MCP server"
 
 **Symptom**: 
-The chat shows "Failed to connect to MCP server" when using a tool, even if the verify button in settings reported success. On a connection using either OAuth 2.1 mode that button reads **Check OAuth Discovery**, and it confirms only that the authorization server's discovery document was found and could be parsed.
+The chat shows "Failed to connect to MCP server" when using a tool, even if the verify button in settings reported success. On a connection using an OAuth 2.1 mode that button reads **Check OAuth Discovery**, and it confirms only that the authorization server's discovery document was found and could be parsed.
 
-The server log records each failure at error level as `Failed to connect to MCP server '<id>'`, followed by the cause, so check it first. A server that becomes unreachable during a chat fails only that tool call: the model gets the connection error as the tool result and finishes its reply.
+The server log records each failure at error level as `Failed to connect to MCP server '<id>'`, followed by the cause, so check it first. A server that becomes unreachable during a chat fails only that tool call. The model gets the connection error as the tool result and finishes its reply.
 
 **Solutions**:
 1.  **Check Authentication**: Ensure you haven't selected `Bearer` without a key. Switch to `None` if no token is needed.
@@ -292,7 +284,7 @@ The server log records each failure at error level as `Failed to connect to MCP 
 A connection whose URL points at a server's SSE endpoint, usually a URL ending in `/sse`, fails. The chat shows "Failed to connect to MCP server".
 
 **Cause**:
-Open WebUI connects to MCP servers over Streamable HTTP only. It never opens an SSE connection, so an SSE endpoint cannot answer its requests.
+Open WebUI connects to MCP servers over Streamable HTTP only, so an SSE endpoint cannot answer its requests.
 
 **Solutions**:
 1.  **Use the Streamable HTTP path**: If the server also offers Streamable HTTP, enter that endpoint as the **URL**. The server's documentation names the path.
@@ -300,7 +292,7 @@ Open WebUI connects to MCP servers over Streamable HTTP only. It never opens an 
 
 ### "Maximum tools limit reached"
 
-The error `Maximum tools limit reached. <n> tools have been provided but the maximum is <m>` comes from the model provider or a proxy in front of it, not from Open WebUI. The request held more tool definitions than that endpoint accepts. Open WebUI sends every tool of each MCP server enabled for the chat that passes its **Function Name Filter List**, plus the built-in tools in Native Mode.
+The error `Maximum tools limit reached. <n> tools have been provided but the maximum is <m>` comes from the model provider or a proxy in front of it. The request held more tool definitions than that endpoint accepts. Open WebUI sends every tool of each MCP server enabled for the chat that passes its **Function Name Filter List**, plus the built-in tools in Native Mode.
 
 To send fewer tools:
 
@@ -308,10 +300,10 @@ To send fewer tools:
 - **List only the tools you need** in each server's [Function Name Filter List](#function-name-filter-list).
 - **Enable fewer MCP servers** in the chat, or turn off the [Builtin Tools categories](/features/extensibility/plugin/tools#granular-builtin-tool-categories-per-model) the model does not need.
 
-### Infinite loading screen after adding External Tool
+### Infinite loading screen after adding a Connector
 
 **Symptom**: 
-After adding an External Tool connection, the frontend gets stuck on a loading spinner. The browser console shows an error like `Cannot convert undefined or null to object at Object.entries`.
+After adding a connector, the frontend gets stuck on a loading spinner. The browser console shows an error like `Cannot convert undefined or null to object at Object.entries`.
 
 **Cause**: 
 You likely configured an **MCP server** using the **OpenAPI** connection type, or entered MCP-style JSON (containing `mcpServers`) into an OpenAPI connection.
@@ -326,7 +318,7 @@ You likely configured an **MCP server** using the **OpenAPI** connection type, o
 
 **Do you support stdio or SSE transports?**
 
-Native MCP support in Open WebUI is **Streamable HTTP only**. This design choice reflects our architecture: Open WebUI is a **web-based, multi-tenant environment**, not a local desktop process.
+Native MCP support in Open WebUI is **Streamable HTTP only**. This design choice follows from the architecture. Open WebUI is a **web-based, multi-tenant environment**.
 
 Browsers operate within strict **sandboxed and event-driven HTTP constraints**, making long-lived stdio or SSE connections difficult to maintain securely across users and sessions.
 
@@ -334,7 +326,7 @@ Users who run Tether can start a stdio MCP server as a local command on their ow
 
 **Is MCP considered stable here?**
 
-Supported and improving. The broader ecosystem is still evolving; expect occasional breaking changes.
+Supported and improving. The broader ecosystem is still evolving. Expect occasional breaking changes.
 
 **Can I mix OpenAPI and MCP tools?**
 

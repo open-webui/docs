@@ -15,9 +15,8 @@ This page covers common issues with Speech-to-Text (STT) and Text-to-Speech (TTS
 Admins can configure server-wide audio defaults:
 
 1. Click your **profile icon** (bottom-left corner)
-2. Select **Admin Panel**
-3. Click **Settings** in the top navigation
-4. Select the **Audio** tab
+2. Select **Settings**
+3. Open the **Audio** tab in the admin section
 
 Here you can configure:
 - **Voice calls**: **Call mode** (**Standard** or **Realtime**). See [Realtime Calls](/features/chat-conversations/chat-features/voice-mode#realtime-calls) and [Realtime call error messages](/features/chat-conversations/chat-features/voice-mode#troubleshooting)
@@ -31,7 +30,7 @@ The **Voice mode** button in the message input shows only when a call can work. 
 
 ### OpenAI-compatible audio settings
 
-OpenAI-compatible speech-to-text and text-to-speech each use their own base URL and API key in **Admin Panel > Settings > Audio**. Adding a provider under **Connections** configures chat. To use that provider for audio too, select **OpenAI** for the relevant audio engine and enter the provider's audio base URL, credentials and audio model.
+OpenAI-compatible speech-to-text and text-to-speech each use their own base URL and API key in **Settings > Audio**. Adding a provider under **Connections** configures chat. To use that provider for audio too, select **OpenAI** for the relevant audio engine and enter the provider's audio base URL, credentials and audio model.
 
 Open WebUI appends `/audio/transcriptions` for speech-to-text and `/audio/speech` for text-to-speech. Enter the base URL before that suffix, such as `https://provider.example/v1`, and check that the server supports the corresponding endpoint and request format. Support for audio in chat alone is insufficient for these engines.
 
@@ -46,13 +45,12 @@ Individual users can customize their audio experience:
 The **Audio** tab shows only to users allowed at least one of **Allow Speech to Text**, **Allow Text to Speech** or **Allow Call**. Admins always see it. If the tab is missing, ask your admin about these [chat permissions](/features/authentication-access/rbac/permissions).
 
 User-level options include:
-- **STT Engine Override**: Use "Web API" for browser-based speech recognition
-- **STT Language**: Set preferred language for transcription
-- **TTS Engine**: Choose **Kokoro.js (Browser)** for local in-browser TTS
-- **TTS Voice**: Select from available voices
-- **Auto-playback**: Automatically play AI responses
-- **Playback Speed**: Adjust audio speed
-- **Conversation Mode**: Enable hands-free voice interaction
+- **Speech-to-Text Engine**: Use "Web API" for browser-based speech recognition
+- **Language**: Set preferred language for transcription
+- **Text-to-Speech Engine**: Choose **Kokoro.js (Browser)** for local in-browser TTS
+- **Set Voice**: Select from available voices
+- **Auto-Playback Response**: Automatically play AI responses
+- **Speech Playback Speed**: Adjust audio speed
 
 :::tip
 User settings override admin defaults. If you're having issues, check both locations to ensure settings aren't conflicting.
@@ -65,7 +63,7 @@ User settings override admin defaults. If you're having issues, check both locat
 If you have an OpenAI API key, this is the simplest setup:
 
 **In Settings → Audio:** (admin section)
-- **STT Engine:** `OpenAI` | **Model:** `gpt-transcribe` (or the legacy `whisper-1`)
+- **Speech-to-Text Engine:** `OpenAI` | **Model:** `gpt-transcribe` (or the legacy `whisper-1`)
 - **TTS Engine:** `OpenAI` | **Model:** `tts-1` | **Voice:** `alloy`
 - Enter your OpenAI API key in both sections
 
@@ -87,7 +85,7 @@ environment:
 If you prefer Mistral's audio stack:
 
 **In Settings → Audio:** (admin section)
-- **STT Engine:** `MistralAI` | **Model:** leave empty for `voxtral-mini-latest`, or name another Voxtral model (any id is passed through unchanged)
+- **Speech-to-Text Engine:** `MistralAI` | **Model:** leave empty for `voxtral-mini-latest`, or name another Voxtral model (any id is passed through unchanged)
 - **TTS Engine:** `MistralAI` | **Model:** `voxtral-mini-tts-2603` | **Voice:** choose from list
 - Enter your Mistral API key in both sections
 
@@ -135,11 +133,11 @@ services:
 For basic functionality without any server-side audio processing:
 
 **In User Settings → Audio:**
-- **STT Engine:** `Web API` (uses the browser's built-in speech recognition; **does not call the backend STT endpoint**)
-- **TTS Engine:** `Web API` or `Kokoro.js (Browser)` (uses browser's built-in text-to-speech or client-side Kokoro; **does not call the backend TTS endpoint**)
+- **Speech-to-Text Engine:** `Web API` (uses the browser's built-in speech recognition)
+- **Text-to-Speech Engine:** `Kokoro.js (Browser)` (runs Kokoro in the browser), or `Default` when the admin engine is `Web API` (uses the browser's built-in text-to-speech)
 
 :::note
-When the admin leaves `AUDIO_TTS_ENGINE` as an empty string (the default), no backend TTS service is available. All TTS is handled client-side. Similarly, if users select "Web API" for STT in their user settings, the backend's local Whisper is not used.
+When the admin leaves `AUDIO_TTS_ENGINE` as an empty string (the default), no backend TTS service is available. All TTS is handled client-side. Similarly, when users select "Web API" for STT in their user settings, the browser transcribes their speech.
 :::
 
 ## Microphone Access Issues
@@ -150,12 +148,12 @@ For security reasons, accessing the microphone is restricted to pages served ove
 
 ### Common Permission Issues
 
-Browsers like Chrome, Brave, Microsoft Edge, Opera, and Vivaldi, as well as Firefox, restrict microphone access on non-HTTPS URLs. This typically becomes an issue when accessing a site from another device within the same network (e.g., using a mobile phone to access a desktop server).
+Browsers like Chrome, Brave, Microsoft Edge, Opera and Vivaldi, as well as Firefox, restrict microphone access on non-HTTPS URLs. This typically becomes an issue when accessing a site from another device within the same network (e.g., using a mobile phone to access a desktop server).
 
 ### Solutions for Non-HTTPS Connections
 
 1. **Set Up HTTPS (Recommended):**
-   - Configure your server to support HTTPS. This not only resolves permission issues but also enhances the security of your data transmissions.
+   - Configure your server to support HTTPS. This resolves permission issues and also secures your data transmissions.
    - You can use a reverse proxy like Nginx or Caddy with Let's Encrypt certificates.
 
 2. **Temporary Browser Flags (Use with caution):**
@@ -207,13 +205,11 @@ If clicking the play button on chat responses causes endless loading, try the fo
 docker exec open-webui bash -lc "pip install datasets==3.6.0" && docker restart open-webui
 ```
 
-**Permanent fix using environment variable:**
-Add this to your `docker-compose.yml`:
-```yaml
-environment:
-  - # Open WebUI has no EXTRA_PIP_PACKAGES hook. Build a derived image instead:
-# FROM ghcr.io/open-webui/open-webui:main
-# RUN pip install datasets==3.6.0
+**Permanent fix with a derived image:**
+Build this image and run it in place of the official image:
+```dockerfile
+FROM ghcr.io/open-webui/open-webui:main
+RUN pip install datasets==3.6.0
 ```
 
 **Verify the installed version:**
@@ -284,7 +280,7 @@ If Open WebUI can't reach your TTS service:
 **Problem:** Using `localhost` in the API Base URL doesn't work from within Docker.
 
 **Solutions:**
-- Use `host.docker.internal` instead of `localhost` (works on Docker Desktop for Windows/Mac)
+- Use `host.docker.internal` as the host (works on Docker Desktop for Windows/Mac)
 - Use the container name if both services are on the same Docker network (e.g., `http://openai-edge-tts:5050/v1`)
 - Use the host machine's IP address
 
@@ -298,7 +294,7 @@ If Open WebUI can't reach your TTS service:
 - Error message: `Error transcribing chunk: Requested int8 compute type, but the target device or backend do not support efficient int8 computation`
 - STT fails to process audio, often showing a persistent loading spinner or a red error toast.
 
-**Cause:** This typically occurs when using the `:cuda` Docker image with an NVIDIA GPU that doesn't support the required `int8` compute operations (common on older Maxwell or Pascal architecture GPUs). In version **v0.6.43**, a regression caused the compute type to be incorrectly defaulted or hardcoded to `int8` in some scenarios.
+**Cause:** This typically occurs when using the `:cuda` Docker image with an NVIDIA GPU that doesn't support the required `int8` compute operations (common on older Maxwell or Pascal architecture GPUs).
 
 **Solutions:**
 
@@ -314,7 +310,7 @@ environment:
 ```
 
 #### 3. Switch to the Standard Image
-If your GPU is very old or compatibility persists, switch to the standard (CPU-based) image. For smaller models like Whisper, CPU mode often provides comparable performance without compatibility issues:
+If your GPU is very old or compatibility persists, switch to the standard (CPU-based) image. For smaller models like Whisper, CPU mode often provides comparable performance without compatibility issues. The CUDA image primarily accelerates RAG embedding/reranking models and Whisper STT:
 
 ```bash
 # Instead of:
@@ -323,10 +319,6 @@ If your GPU is very old or compatibility persists, switch to the standard (CPU-b
 # Use:
 ghcr.io/open-webui/open-webui:main
 ```
-
-:::info
-The CUDA image primarily accelerates RAG embedding/reranking models and Whisper STT. For smaller models like Whisper, CPU mode often provides comparable performance without the compatibility issues.
-:::
 
 #### Adjust Whisper Compute Type
 
@@ -346,11 +338,6 @@ environment:
 | `int8_float16` | GPU with hybrid precision | Uses int8 for weights, float16 for computation |
 | `float32` | Maximum compatibility | Slowest, but works on all hardware |
 
-:::info Default Behavior
-- **CPU mode:** Defaults to `int8` for best performance
-- **CUDA mode:** The `:cuda` image defaults to `int8` like every other image, which can cause errors on older GPUs. Set `float16` explicitly for GPUs.
-:::
-
 ### Local Whisper Fails on a pip Install
 
 **Symptoms:** every local transcription fails with `open() got an unexpected keyword argument 'metadata_errors'`.
@@ -367,9 +354,9 @@ pip install av==14.0.1
 
 **Symptoms:** the server log shows `Couldn't find ffmpeg or avconv - defaulting to ffmpeg, but may not work`, and speech-to-text or text-to-speech requests that need audio converted fail.
 
-**Cause:** Open WebUI converts, compresses and splits audio for speech-to-text, and converts non-MP3 replies from an OpenAI-compatible text-to-speech engine to MP3, with ffmpeg. The standard Docker image installs it. A pip, uv, Conda or venv install does not.
+**Cause:** Open WebUI converts, compresses and splits audio for speech-to-text, and converts non-MP3 replies from an OpenAI-compatible text-to-speech engine to MP3, with ffmpeg. The standard Docker image installs it. Other installs need it added by hand.
 
-**Solutions:** install ffmpeg with your operating system's package manager, make sure `ffmpeg` is on the `PATH` of the process that runs Open WebUI, and restart. To skip this processing instead, set [`BYPASS_PYDUB_PREPROCESSING`](/reference/env-configuration#bypass_pydub_preprocessing) to `True`; audio then goes to the engine unconverted.
+**Solutions:** install ffmpeg with your operating system's package manager, make sure `ffmpeg` is on the `PATH` of the process that runs Open WebUI, and restart. To skip this processing instead, set [`BYPASS_PYDUB_PREPROCESSING`](/reference/env-configuration#bypass_pydub_preprocessing) to `True`. Audio then goes to the engine unconverted.
 
 ### STT Not Recognizing Speech Correctly
 
@@ -390,8 +377,8 @@ pip install av==14.0.1
 3. **Check microphone permissions** in your browser (see above)
 
 4. **Use the Web API engine** as an alternative:
-   - Go to user settings (not admin panel)
-   - Under STT Settings, try switching Speech-to-Text Engine to "Web API"
+   - Go to your user settings (not the admin section of Settings)
+   - Under Speech-to-Text, try switching Speech-to-Text Engine to "Web API"
    - This uses the browser's built-in speech recognition
 
 ### STT/TTS Failing with SSL Certificate Errors
@@ -408,8 +395,8 @@ If your STT or TTS engine is hosted behind a self-signed certificate or an inter
 
 **Cause:** with the **OpenAI** **Speech-to-Text Engine**, Open WebUI posts to `<API Base URL>/audio/transcriptions` and never sends `response_format`:
 
-- With **Request Format** set to **Multipart Upload** (the default), the form has a `model` field (the **STT Model**), a `language` field when a language is set, and the `file`.
-- With **JSON Base64**, the JSON body has `model`, `language` when a language is set, and `input_audio` with the base64 audio and its `format`.
+- With **Request Format** set to **Multipart Upload** (the default), the form has a `model` field (the **STT Model**), a `language` field when a language is set and the `file`.
+- With **JSON Base64**, the JSON body has `model`, `language` when a language is set and `input_audio` with the base64 audio and its `format`.
 
 Open WebUI reads the reply as JSON and uses only its `text` field. If the error names a `response_format`, something between Open WebUI and the transcription server added it, such as a proxy like LiteLLM.
 

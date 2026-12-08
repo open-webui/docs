@@ -39,14 +39,6 @@ Set this in the terminal's **Environment variables** to opt out entirely:
 
 With the value `filesystem`, the file browser shows the full filesystem.
 
-## Client Behavior
-
-- Opens at the root.
-- Shows the first breadcrumb as the root's label.
-- Hides parent folders above the root.
-- Keeps the user inside the root when they try to navigate above it.
-- Shows the full filesystem when the value is `filesystem`.
-
 ## What This Does Not Do
 
-The root shapes what the file browser shows. Terminal commands and model tools operate with the permissions of the terminal container, so use container isolation, filesystem permissions, Kubernetes security context, network policy and per-user storage to restrict access.
+The root only changes what the file browser shows. Terminal commands and model tools keep the permissions of the terminal container, so restrict them with container isolation, filesystem permissions, Kubernetes security context, network policy and per-user storage.

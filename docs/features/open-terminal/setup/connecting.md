@@ -11,7 +11,7 @@ To let Open WebUI install Open Terminal on a server or laptop for you, see [SSH 
 
 ---
 
-## Recommended: Admin settings
+## Recommended: Settings
 
 Recommended for all deployments, including single-user. An admin connection keeps the API key server-side.
 
@@ -25,9 +25,9 @@ Click your **name** at the bottom of the left sidebar to open the user menu, the
 
 ### 2. Go to Settings > Integrations (admin section)
 
-In the settings sidebar, find the **Admin** section and click **Integrations**.
+In the settings sidebar, click **Integrations** under **Capabilities**.
 
-![Settings > Integrations](/images/open-terminal-integrations-page.png)
+![Settings > Integrations under Capabilities, with the Machines section listing a connected machine](/images/open-terminal-integrations-page.png)
 
 ### 3. Find the "Open Terminal" section
 
@@ -36,7 +36,7 @@ Scroll down until you see the **Machines** section with the **Open Terminal** co
 ![The Machines section under Integrations with an Open Terminal connection](/images/open-terminal-connected.png)
 
 :::warning Don't confuse it with "Tools"
-Add Open Terminal in the **Machines** section, not in the **Tools** section under **External Tool Servers**. Only the **Machines** section gives you the built-in file browser and terminal sidebar.
+Add Open Terminal in the **Machines** section, not in the **Tools** section under **Connectors**. Only the **Machines** section gives you the built-in file browser and terminal sidebar.
 :::
 
 ### 4. Click + and fill in the details
@@ -46,7 +46,7 @@ Add Open Terminal in the **Machines** section, not in the **Tools** section unde
 | **URL** | `http://localhost:8000` (or `http://open-terminal:8000` if using Docker Compose) |
 | **API Key** | The password you chose during installation |
 | **Auth** | Leave as `Bearer` (the default). [Auth](#auth) covers why the other options break the interactive terminal |
-| **Chat Uploads** | Starts on `Filesystem` for a new connection. [Chat Uploads](#chat-uploads) covers what each option does |
+| **Chat Uploads** | Under **Advanced**, starts on `Filesystem` for a new connection. [Chat Uploads](#chat-uploads) covers what each option does |
 | **Working Directory Context** | Under **Advanced**, on by default. [Working Directory Context](#working-directory-context) covers when to turn it off |
 | **User Shell Tools** | Under **Advanced**. Leave as `Automatic`. [User Shell Tools](#user-shell-tools) covers what `Always Include` changes |
 | **Forward cookies** | Under **Advanced**, off by default. Only turn it on for a machine that authenticates by cookie, since every cookie the browser holds for your Open WebUI domain travels with the request |
@@ -61,7 +61,7 @@ Click **Save**. The connection appears under **Open Terminal** with its toggle s
 
 ### 6. (Optional) Restrict access to specific groups
 
-Expand **Access** at the bottom of the form and pick the users or groups who may use the machine.
+Click **Access** at the top of the form and pick the users or groups who may use the machine.
 
 ![The access control panel listing user groups with checkboxes](/images/open-terminal-access-grants.png)
 
@@ -71,7 +71,7 @@ A connection to a [Terminals orchestrator](/features/open-terminal/terminals/) h
 
 ### 7. Select a machine in chat
 
-In the chat input area, click the cloud icon. Your machines appear under **Machines**. Select one to activate it for the conversation.
+In the chat input area, click the cloud icon. Your machines appear under **Machines**. Select one to activate it for the conversation. As an admin without a machine, you see **This machine** and **Another machine** here, which open the form to add one.
 
 ![The machine menu in the chat input listing Open Terminal](/images/open-terminal-chat-dropdown.png)
 
@@ -79,19 +79,21 @@ The selected machine name appears next to the cloud icon. The AI can now execute
 
 Hover over a machine in the menu, click its **More** button and choose **System info** to see the CPU, memory, disk and network use, the uptime and the top processes it reports. The view refreshes every 5 seconds while it is open. For a machine with a separate instance per chat, **System info** appears once the chat is saved.
 
+Shells and commands keep running after you leave the chat that started them. **Sessions** in the same menu lists the ones you have running on the machine across all your chats, each with the chat it belongs to. Click the chat to open it, or stop a shell or command from the list, or all of them with **Stop all**.
+
 ### 8. Enable native function calling
 
 Native function calling is the default tool-calling mode, so it is already active for new models. The only thing to check is that the model was not switched to **Legacy**:
 
 1. Go to **Workspace → Models**
 2. Click the edit button on the model you're using
-3. Make sure **Function Calling** is set to **Default** or **Native**, not **Legacy**
+3. Expand **Advanced Params** and make sure **Function Calling** is set to **Default** or **Native**, not **Legacy**
 4. Save
 
-![Model capabilities showing Builtin Tools enabled](/images/open-terminal-model-capabilities.png)
+![The model editor Features list with Machine, Preload files and Builtin Tools enabled](/images/open-terminal-model-capabilities.png)
 
 :::warning Legacy Mode is less reliable for tools
-If the model is set to **Legacy**, Open WebUI falls back to prompt-based tool calling instead of the provider's structured tool-call format. That is less reliable and may not trigger terminal commands at all. Native (the default) is recommended.
+If the model is set to **Legacy**, Open WebUI falls back to prompt-based tool calling. That is less reliable and may not trigger terminal commands at all. Native (the default) is recommended.
 :::
 
 :::tip Performance depends on the model
@@ -146,7 +148,7 @@ Terminals created from a [Terminals orchestrator](/features/open-terminal/termin
 
 New machines start on `Filesystem`, and [Tether](/ecosystem/tether) machines always use it.
 
-`Filesystem` writes the file into the machine's working folder, the folder the [file browser](../file-browser.md) has open or the machine's current working directory, and it appears there straight away. Nothing is stored in Open WebUI, no text is extracted and no retrieval runs, so the model never receives the contents. It receives the path and opens the file with the machine's own tools, the way it reads anything else in the workspace.
+`Filesystem` writes the file into the machine's working folder, the folder the [file browser](../file-browser.md) has open or the machine's current working directory, and it appears there straight away. The model receives the path and opens the file with the machine's own tools, the way it reads anything else in the workspace.
 
 A zip archive, an SQLite database, a video file, an export far larger than a context window: text extraction has little to offer for any of them, and a shell handles all of them. Attaching one this way puts it where the commands the model runs can reach it.
 
@@ -154,12 +156,12 @@ Four things change with it:
 
 - **The model does not need to support file upload.** With `Default`, attaching a file while a model without that capability is selected reports "Model(s) do not support file upload" and nothing uploads. With `Filesystem` the file never reaches the model as an attachment, so that check does not run.
 - **The model is told the path only when it can act on it.** Open WebUI passes the paths of attached files to the model alongside the message when the model is using native function calling in a saved conversation. Set the model to [Legacy](#8-enable-native-function-calling) function calling, or turn its **Builtin Tools** capability off, and the file still reaches the terminal while the model is left without its location.
-- **Images go the same way.** An image attached to a saved conversation is written to the working directory rather than passed to the model as a picture. Open WebUI still checks it against the selected models' image support first, so a model with no vision support turns it away at the input.
+- **Images go the same way.** An image attached to a saved conversation is written to the working directory, and the model receives its path. Open WebUI still checks it against the selected models' image support first, so a model with no vision support turns it away at the input.
 - **Upload limits still apply.** The maximum file size and the maximum number of attachments configured for Open WebUI are both checked before anything is sent, so `Filesystem` does not lift them.
 
 On a machine with a [separate instance per chat](/features/open-terminal/terminals/orchestration/creating-terminals#machine-scope), a file attached to a new chat's first message uploads into that chat's instance when you send it.
 
-The field is on every machine an administrator adds. [Tether](/ecosystem/tether) machines always use **Automatic**.
+The field is on every machine an administrator adds.
 
 ![The connection form with Chat Uploads set to Filesystem](/images/open-terminal-chat-uploads-filesystem.png)
 
@@ -186,7 +188,7 @@ When a terminal is selected in the chat, Open WebUI reads `AGENTS.md` from the h
 
 In a chat that belongs to a folder and runs on the folder's machine, Open WebUI also reads `AGENTS.md` from the folder's working directory, or `CLAUDE.md` when that directory has no `AGENTS.md`. The home file comes first and the folder file follows it.
 
-A file larger than 32 KiB is skipped, and so is a read that takes longer than 5 seconds. The limit covers both files together, so a folder file that takes the total over 32 KiB is skipped. A machine an admin configured is read by the Open WebUI server. A machine a user added in the Tether app is read through Tether, so the Tether app has to stay connected.
+A file larger than 32 KiB is skipped. Loading both files has 5 seconds in total, and if it takes longer, neither file is added for that message. The 32 KiB limit covers both files together, so a folder file that takes the total over 32 KiB is skipped. A machine an admin configured is read by the Open WebUI server. A machine a user added in the Tether app is read through Tether, so the Tether app has to stay connected.
 
 ---
 
@@ -221,7 +223,7 @@ flowchart TB
 
 Compose gives the containers a shared network and resolves the service name, so the service name is the address. Separate containers have no shared name to resolve, so the request goes back out through the host. A terminal on another machine is reached the way any other host is.
 
-`localhost` only works when neither side is containerised, because inside a container `localhost` is that container rather than the machine it runs on. That is the most common cause of the timeout this section is about.
+`localhost` only works when neither side is containerised, because inside a container `localhost` points to that container. That is the most common cause of the timeout this section is about.
 
 :::tip Quick check
 Run this command to see if Open WebUI can reach Open Terminal:
@@ -236,7 +238,7 @@ If it prints `{"status": "ok"}`, the connection works. If it errors, the contain
 ### Machine shows up but AI doesn't use it
 
 Make sure:
-- The toggle switch next to the connection is **turned on**. Turning it off takes the machine out of service completely: the model is not given its tools, the terminal and file browser refuse to connect, and any proxied request to it is rejected. It is a working off switch, not just a hint to the model, so use it to retire a machine without deleting the connection.
+- The toggle switch next to the connection is **turned on**. Turning it off takes the machine out of service completely. The model is given no tools, the terminal and file browser refuse to connect, and any proxied request to it is rejected. Use the switch to retire a machine without deleting the connection.
 - You've **refreshed the page** after adding the connection
 - Your model supports tool calling (most modern models do)
 

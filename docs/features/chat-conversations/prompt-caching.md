@@ -8,7 +8,7 @@ title: "Prompt Caching (KV Cache) Optimization"
 Most hosted LLM providers cache the KV state of a request's **prefix**. When two requests share an identical leading sequence of tokens, the provider serves the shared part from cache instead of recomputing it, which is **cheaper and faster**. If you want to save money by getting as many cache hits as possible, this page is for you.
 
 :::tip Who this is for
-Anyone maximising cache hits (and minimising spend/latency) on providers that support prompt/prefix caching, Anthropic, OpenAI, Google Gemini, DeepSeek, and OpenAI-compatible gateways.
+Anyone maximising cache hits (and minimising spend/latency) on providers that support prompt/prefix caching, Anthropic, OpenAI, Google Gemini, DeepSeek and OpenAI-compatible gateways.
 :::
 
 :::warning Before you start
@@ -41,7 +41,7 @@ Open WebUI can insert content dynamically on each turn. Anything that changes th
 | **Preload files (RAG)** | Retrieves file/knowledge chunks and injects them (with the RAG template) into the latest message on every turn | High: injected content changes per query |
 | **Citations** | With Native function calling, appends the source markers to the tool result that produced them, and the markers are saved with it. With Legacy, adds the sources with the RAG template to your message on every turn (to the system message with `RAG_SYSTEM_CONTEXT`) | None with Native, see the note below. High with Legacy |
 | **Memory** | With Native function calling, adds recalled memories the chat has not received yet as a hidden `recall_memories` tool result after your message. Without it, appends them to your message on every turn | None with Native. High with Legacy: changes whenever memories change |
-| **Full text** switch | Injects a whole file into every message | Very high: but a **Preload files** sub-mode; only fires while Preload files is on |
+| **Full text** switch | Injects a whole file into every message | Very high. It is a **Preload files** sub-mode that fires only while Preload files is on |
 | **Dynamic voice-mode prompt** | Prepends a short voice instruction to the system message | Low: constant while voice mode is on |
 | **Attachment metadata block** | Lists the files, knowledge bases, notes and chats attached to a message as metadata (ids and names) in that message | Low: stable as long as the attachments don't change |
 | **Attached knowledge list** | With Native function calling, lists the knowledge attached to the model or folder as a hidden `list_attached_knowledge` tool result after your message. Added again only when the list changes, and skipped when there is nothing to list | None: saved with the reply and replayed unchanged |
@@ -56,22 +56,18 @@ The attachment metadata block is intentionally **metadata only** (no file conten
 :::
 
 :::info Native function calling keeps citations, memories, skills and knowledge lists out of the cached prefix
-When the **Citations** capability is on and a tool returns sources (`query_chat_files`, `query_knowledge_files`, `view_file`, `view_knowledge_file`, `fetch_url`), the source markers are appended to that tool result and saved with it, so later requests replay the same text. Recalled memories, the skills list and the attached knowledge list arrive as hidden tool results (`recall_memories`, `list_available_skills`, `list_attached_knowledge`) after the user's message. A recall leaves out memories the chat already received, and a list is added again only when it changed. A list or recall with nothing in it is skipped, and so is a reply that is continued, because its saved output already holds them. They are saved in the reply's output and replayed unchanged on later turns. Nothing earlier in the request is rewritten.
+When the **Citations** capability is on and a tool returns sources (`query_chat_files`, `query_knowledge_files`, `view_file`, `fetch_url`), the source markers are appended to that tool result and saved with it, so later requests replay the same text. Recalled memories, the skills list and the attached knowledge list arrive as hidden tool results (`recall_memories`, `list_available_skills`, `list_attached_knowledge`) after the user's message. A recall leaves out memories the chat already received, and a list is added again only when it changed. A list or recall with nothing in it is skipped, and so is a reply that is continued, because its saved output already holds them.
 
 This applies to chats in the web UI with Native function calling and the model's **Builtin Tools** capability on. The skills list also needs the **Skills** category and the attached knowledge list the **Knowledge Base** category. With Legacy function calling, in API requests without a web UI session and with Builtin Tools off, memories are appended to your message on every turn and there is no skills or knowledge list.
 
-Custom pipes that read the last message can see a tool message there when memories are recalled, knowledge is attached or the user has skills. Filters run before these results are added: `inlet` never sees them and `request` sees them from the second call of a reply on.
+Custom pipes that read the last message can see a tool message there when memories are recalled, knowledge is attached or the user has skills. Filters run before these results are added. `inlet` never sees them, and `request` sees them from the second call of a reply on.
 :::
 
 ### Why the injection goes into the latest user message
 
-The placement is deliberate, and worth understanding before treating it as a defect to be fixed.
+Automatic retrieval was built on the premise that the model mainly attends to the message it is answering. Very small local models and older models behave that way in practice. Context placed earlier in the conversation gets ignored, or falls out of a context window too short to hold the whole history. Putting the retrieved context anywhere other than the message being answered means those models do not reliably see it, which is the difference between retrieval working and retrieval silently doing nothing.
 
-Automatic retrieval was built on the premise that the model mainly attends to the message it is answering. Very small local models and older models behave that way in practice: context placed earlier in the conversation gets ignored, or falls out of a context window too short to hold the whole history. Putting the retrieved context anywhere other than the message being answered means those models do not reliably see it, which is the difference between retrieval working and retrieval silently doing nothing.
-
-Breaking the cached prefix is the price of that guarantee, and it is a price worth paying when the alternative is a model that cannot use the context at all. It stops being worth paying the moment your model is large enough and long enough in context to attend to material further up the conversation, which is every frontier model and most current local ones.
-
-So the two capabilities are a choice between two designs rather than a feature and a bug:
+So there are two designs, each suited to a different kind of model:
 
 | | Context injection on | Context injection off |
 | :--- | :--- | :--- |
@@ -80,7 +76,7 @@ So the two capabilities are a choice between two designs rather than a feature a
 | **Prefix cache** | Invalidated each turn | Preserved |
 | **Suits** | Small and short-context models | Everything else |
 
-Turning Preload files off is not a workaround for the cost described above. It selects the other design, the one this page is about.
+Turning Preload files off selects the other design, the one this page is about.
 
 ## The cache-optimal setup
 
@@ -107,7 +103,7 @@ Turning Preload files on removes these tools, since the content is already in th
 
 Retrieval then becomes **on-demand**: the model decides what to fetch and calls a tool. Tool results are appended at the **end** of the conversation, so they never rewrite the cached prefix.
 
-:::info Chat-attached knowledge bases and notes are not orphaned
+:::info Chat-attached knowledge bases and notes stay searchable
 Turning Preload files off also re-routes any knowledge bases or notes attached to the chat into the knowledge tool path, so they stay searchable through `query_knowledge_files` and friends. The knowledge tools then [search only the attached knowledge](/features/workspace/knowledge#scoped-access-keeps-things-organized).
 
 A **chat folder** attached with `#` or dragged into the input only reaches the model through Preload files, which retrieves from the folder's attached knowledge. With Preload files off, attach the folder's knowledge bases and files with `#` directly, or start the chat inside the folder, where its knowledge goes through the knowledge tools.
@@ -119,9 +115,9 @@ The per-file and per-knowledge **Full text** switch injects a complete document 
 
 ### 3. Turn Citations off and move citation rules into the system prompt
 
-With Native function calling, **Citations** does not break the cache. Turning it off drops the source markers from tool results (a smaller request) and the source pills rendered under the reply in the UI; the model still receives the tool results themselves.
+With Native function calling, **Citations** adds source markers to tool results. Turning it off makes the request smaller and removes the source pills rendered under the reply in the UI. The model still receives the tool results themselves.
 
-To get citations in the answer text without the markers, add **static citation instructions to your system prompt**. Write them against what the tools actually return, which is a filename or a URL rather than a number:
+To get citations in the answer text without the markers, add **static citation instructions to your system prompt**. Write them against what the tools actually return. The tools return a filename or a URL:
 
 - Cite passages from files and knowledge as the `source` filename the tool result carries, for example `(handbook.pdf)`.
 - Cite web pages as markdown links built from the `link` field, for example `[example.com](https://example.com/...)`.
@@ -129,11 +125,11 @@ To get citations in the answer text without the markers, add **static citation i
 Because the instruction lives in the (cached) system prompt, you get citations **without** a per-turn injection.
 
 :::warning Do not ask for numbered citations here
-Numbered `[1]`, `[2]` citations work only while **Citations** is on, because the numbers come from the `<source>` markers that Open WebUI adds to tool results. No builtin tool returns one: the file and knowledge tools return `content`, a `source` filename and a `file_id`, and `search_web` returns `title`, `link` and `snippet`. A system prompt asking for `[1]` style citations with Citations off gives the model nothing to number, and it will invent the numbers.
+Numbered `[1]` citations need **Citations** on. With it off, the model has no numbers to cite, so it cites by filename or link as described above.
 :::
 
 :::info `search_web` returns search results, not page text
-`search_web` gives the model a title, a link and a snippet per hit, which is what the search engine returned. It does not fetch those pages. When the model needs what a page actually says, it calls `fetch_url` on the link. Citing a page it only saw a snippet of is citing the search engine, so tell it to fetch before it cites anything specific.
+`search_web` gives the model a title, a link and a snippet per hit, which is what the search engine returned. When the model needs what a page actually says, it calls `fetch_url` on the link. Citing a page it only saw a snippet of is citing the search engine, so tell it to fetch before it cites anything specific.
 :::
 
 ### 4. Keep retrieval agentic
@@ -143,7 +139,7 @@ Enable **Builtin Tools** on the model and leave the categories you need switched
 | Resource | Tools | Category |
 |---|---|---|
 | Files attached to the chat | `list_chat_files`, `query_chat_files`, `grep_chat_files`, `view_file`, `display_file` | **Files** |
-| Knowledge bases, including the knowledge of the folder the chat is in | `query_knowledge_files`, `search_knowledge_files`, `grep_knowledge_files`, `view_knowledge_file`, `display_file`, plus the discovery tools when no knowledge is attached | **Knowledge Base** |
+| Knowledge bases, including the knowledge of the folder the chat is in | `query_knowledge_files`, `search_knowledge_files`, `grep_knowledge_files`, `view_file`, `display_file`, plus the discovery tools when no knowledge is attached | **Knowledge Base** |
 | Notes | `search_notes`, `view_note` | **Notes** |
 | The user's chats | `search_chats`, `view_chat` | **Chat History** |
 
@@ -157,10 +153,10 @@ The **Files** category has the tightest conditions of the four. All five must ho
 4. The chat actually has at least one attached file.
 5. The user holds the `chat.file_upload` permission (admins always pass).
 
-Each tool re-resolves and access-checks the resource server-side on every call, so no file content enters the context unless the model requests it, and an attachment the user can no longer open is skipped rather than read. See the [Builtin Tools reference](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode).
+Each tool re-resolves and access-checks the resource server-side on every call, so no file content enters the context unless the model requests it, and an attachment the user can no longer open is skipped. See the [Builtin Tools reference](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode).
 
 :::tip Keep the tool list itself stable
-Tool definitions sit in the cached prefix alongside the system prompt, so toggling categories, attaching a skill, or enabling web search mid-conversation invalidates the cache from that point. Decide the tool set per model, not per turn. Note that the Files tools appear the moment the first file is attached to a chat, which is a one-time change within that conversation rather than per-turn churn.
+Tool definitions sit in the cached prefix alongside the system prompt, so toggling categories, attaching a skill or enabling web search mid-conversation invalidates the cache from that point. Decide the tool set per model, not per turn. Note that the Files tools appear the moment the first file is attached to a chat, which is a one-time change within that conversation rather than per-turn churn.
 :::
 
 ### 5. Handle Memory deliberately

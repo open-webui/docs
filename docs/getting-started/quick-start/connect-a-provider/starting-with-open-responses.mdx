@@ -24,8 +24,8 @@ Open Responses builds on the OpenAI Responses API format but is designed to work
 
 ## Step 1: Add or Edit a Connection
 
-1. Go to **Settings > Connections** (admin section) and find the **Manage OpenAI API Connections** list.
-2. Click **Add Connection** to create one, or click **Configure** (the gear icon) on an existing connection to edit it.
+1. Go to **Settings > Connections** (admin section).
+2. Click **+** and choose **OpenAI-Compatible (Responses)** to create one, or click **Configure** (the gear icon) on an existing connection to edit it.
 
 ---
 
@@ -36,9 +36,9 @@ In the connection modal, look for the **API Type** setting:
 - **Chat Completions** (default): Uses the standard OpenAI Chat Completions API format.
 - **Responses**: Uses the Open Responses API format.
 
-Click the **API Type** toggle to switch between the two. For other providers, click it once to select **Responses**. Typing an `api.openai.com` URL selects **Responses** for you, so after entering the URL check the toggle and leave it on **Responses**.
+Use the **API Type** dropdown to switch between the two. For other providers, select **Responses**. Typing an `api.openai.com` URL selects **Responses** for you, so after entering the URL check the dropdown and leave it on **Responses**.
 
-![API Type Toggle](/images/getting-started/quick-start/api-type-responses.gif)
+![Adding a connection and setting the API Type to Responses](/images/getting-started/quick-start/api-type-responses.gif)
 
 ---
 
@@ -57,7 +57,7 @@ Enter the connection details for a provider that supports the Open Responses for
 Some providers, most notably **OpenAI**, expose **server-side tools** through the Responses API. The headline example is **native web search**: the model runs the search itself, then returns a grounded answer with source citations. Open WebUI forwards these tools to the provider and renders their results natively, so nothing else needs to be wired up.
 
 :::info This is separate from Open WebUI's Web Search
-Native server-side tools run entirely on the provider's side and only work on **API Type: Responses** connections (Steps 1 to 2 above). They are **independent** of Open WebUI's own [Web Search](/features/chat-conversations/web-search) providers (Tavily, SearXNG, etc.), you don't need to configure or enable those. Leave the model's **Web Search** capability **off**; the native tool replaces it, and enabling both is redundant.
+Native server-side tools run entirely on the provider's side and only work on **API Type: Responses** connections (Steps 1 to 2 above). They are **independent** of Open WebUI's own [Web Search](/features/chat-conversations/web-search) providers (Tavily, SearXNG, etc.). You don't need to configure or enable those. Leave the model's **Web Search** capability **off**. The native tool replaces it, and enabling both is redundant.
 :::
 
 To turn on native web search for a model:
@@ -124,13 +124,13 @@ Tool calls, re-invocations, and streaming are supported for Responses API connec
 
 ### Providers that deviate from the Responses format
 
-Not every endpoint that advertises the Responses format emits it exactly, and Open WebUI absorbs the common deviations rather than losing the reply over them. A stream that closes reporting no content keeps whatever was already streamed. A fragment arriving before the item it belongs to is skipped without truncating the rest of the answer. A provider that hands over its finished message only at the very end has that message applied, so the reply and its citations are stored and carry into the next turn.
+Not every endpoint that advertises the Responses format emits it exactly, and Open WebUI absorbs the common deviations and keeps the reply. A stream that closes reporting no content keeps whatever was already streamed.
 
 Open WebUI cannot recover content the provider never sent. If replies are consistently short or empty, compare the same prompt against the provider's own API before reporting it here.
 
 ### Stateful sessions
 
-By default, Open WebUI treats Responses API connections as **stateless**: it manages conversation history locally and sends the full context with each request. If your upstream provider supports **stateful sessions** (server-side response storage with `previous_response_id` anchoring, e.g., direct OpenAI connections), you can enable `ENABLE_RESPONSES_API_STATEFUL=true` to let the provider manage conversation state.
+By default, Open WebUI treats Responses API connections as **stateless**. It manages conversation history locally and sends the full context with each request. If your upstream provider supports **stateful sessions** (server-side response storage with `previous_response_id` anchoring, e.g., direct OpenAI connections), you can enable `ENABLE_RESPONSES_API_STATEFUL=true` to let the provider manage conversation state.
 
 :::warning
 Most proxies and third-party Responses API endpoints are stateless and will break if stateful mode is enabled. Only use this with providers that explicitly support stateful Responses API sessions.

@@ -14,7 +14,7 @@ Drop a batch of `.eml` files and get a structured spreadsheet with action items 
 
 1. Lists all `.eml` files in the folder
 2. Reads each email: headers (from, to, subject, date) and body
-3. Identifies action items, deadlines, decisions, and open questions
+3. Identifies action items, deadlines, decisions and open questions
 4. Creates a CSV with structured columns
 5. Flags overdue items
 6. Writes a summary of the most critical emails
@@ -30,7 +30,7 @@ Copy this into **Workspace → Skills → Create**:
 ```markdown
 ---
 name: email-processor
-description: Reads .eml email files and extracts action items, deadlines, and key decisions
+description: Reads .eml email files and extracts action items, deadlines and key decisions
 ---
 
 ## Email Processing

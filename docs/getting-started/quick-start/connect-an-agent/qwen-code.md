@@ -2,7 +2,7 @@
 sidebar_position: 13
 sidebar_label: "Qwen Code"
 title: "Connect Qwen Code with Open Terminal"
-description: "Connect Qwen Code to Open WebUI with Open Terminal. Install the qwen CLI, configure its provider, and find its models in the chat picker."
+description: "Connect Qwen Code to Open WebUI with Open Terminal. Install the qwen CLI, configure its provider and find its models in the chat picker."
 ---
 
 # Use Qwen Code in Open WebUI
@@ -20,6 +20,6 @@ Use `/auth` in Qwen Code to choose an authentication method for your account or 
 
 ## Select Qwen Code in Open WebUI
 
-In a new saved chat, select your **Terminal**, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `qwen/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
+In a new saved chat, select your machine, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `qwen/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
 
 Open Terminal launches `qwen --acp`. A Qwen model connected to Open WebUI through Ollama or an OpenAI-compatible endpoint is also available as a regular model. Select the `qwen/` entry when you want Qwen Code itself to read files and run tools in the terminal.

@@ -14,7 +14,7 @@ The restricted OpenShift setup runs terminals as non-root pods. Use prebuilt ter
 - One Open Terminal pod per instance.
 - Persistent user files through PVCs.
 - Per-terminal images, env vars, CPU, memory, storage and idle timeout.
-- File browser, command execution, notebooks, and tools already installed in the image.
+- File browser, command execution, notebooks and tools already installed in the image.
 
 ## Restricted SCC Limits
 

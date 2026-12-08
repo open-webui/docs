@@ -5,7 +5,7 @@ title: "Automate Tasks"
 
 # Automate Tasks
 
-Open Terminal isn't just for code. The AI can manage files, organize folders, process data in bulk, handle backups, and automate repetitive work, all from a conversation.
+Open Terminal works for much more than code. The AI can manage files, organize folders, process data in bulk, handle backups and automate repetitive work, all from a conversation.
 
 ---
 
@@ -74,7 +74,7 @@ The Docker image comes with common tools ready to use:
 | Download files from the internet | curl, wget |
 | Work with JSON data | jq |
 | Compress / decompress files | zip, tar, gzip, 7z |
-| Process images | ffmpeg, ImageMagick (if installed) |
+| Process images | ffmpeg, ImageMagick |
 | Work with databases | sqlite3 |
 | Transfer files between servers | rsync, scp |
 

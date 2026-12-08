@@ -52,7 +52,7 @@ Every participant has a code made from their encryption key. Open **Participants
 - a participant loses their access, for example through a role or permission change, or
 - the server cannot coordinate the session.
 
-A participant whose browser stops responding for about 45 seconds is removed from the chat. Adding a new member to the channel keeps the chat running; the new member can join it.
+A participant whose browser stops responding for about 45 seconds is removed from the chat. Adding a new member to the channel keeps the chat running. The new member can join it.
 
 ---
 
@@ -60,7 +60,7 @@ A participant whose browser stops responding for about 45 seconds is removed fro
 
 ### Enable encrypted chats
 
-1. Go to **Settings > General** (admin section).
+1. Go to **Settings > Features** (admin section).
 2. Turn on **Channels**. The **Encrypted channels** switch appears below it.
 3. Turn on **Encrypted channels** and save.
 
@@ -68,7 +68,7 @@ The same switch is available as [`ENABLE_ENCRYPTED_CHANNELS`](/reference/env-con
 
 ### Who can use it
 
-Admins can always start and join encrypted chats. A user needs both the **Channels** and the **Encrypted Channels** permission ([`USER_PERMISSIONS_FEATURES_CHANNELS`](/reference/env-configuration#user_permissions_features_channels) and [`USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`](/reference/env-configuration#user_permissions_features_encrypted_channels)). **Encrypted Channels** is off by default; grant it in the default permissions or per [group](/features/authentication-access/rbac/groups). See [Permissions](/features/authentication-access/rbac/permissions#4-features-permissions).
+Admins can always start and join encrypted chats. A user needs both the **Channels** and the **Encrypted Channels** permission ([`USER_PERMISSIONS_FEATURES_CHANNELS`](/reference/env-configuration#user_permissions_features_channels) and [`USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`](/reference/env-configuration#user_permissions_features_encrypted_channels)). **Encrypted Channels** is off by default. Grant it in the default permissions or per [group](/features/authentication-access/rbac/groups). See [Permissions](/features/authentication-access/rbac/permissions#4-features-permissions).
 
 Encrypted chats are available only in direct messages and private group channels, and only to members of that conversation.
 
@@ -92,4 +92,4 @@ With several workers or instances sharing Redis (`WEBSOCKET_MANAGER=redis`), the
 
 ### Rate limits
 
-Each user can start or join at most 10 encrypted chats per minute. All other encrypted chat traffic (messages, typing indicators, receipts and keep-alives) is limited to 100 requests and 4 MiB per second per user. With Redis the limits apply across all instances; without it, per worker.
+Each user can start or join at most 10 encrypted chats per minute. All other encrypted chat traffic (messages, typing indicators, receipts and keep-alives) is limited to 100 requests and 4 MiB per second per user. With Redis the limits apply across all instances. Without it, they apply per worker.

@@ -14,11 +14,15 @@ First, install HAProxy and Let's Encrypt's certbot:
 
 ### Redhat derivatives
 
-```sudo dnf install haproxy certbot openssl -y```
+```shell
+sudo dnf install haproxy certbot openssl -y
+```
 
 ### Debian derivatives
 
-```sudo apt install haproxy certbot openssl -y```
+```shell
+sudo apt install haproxy certbot openssl -y
+```
 
 ## HAProxy Configuration Basics
 
@@ -117,7 +121,7 @@ Socket.IO state lives in each process. To balance across several Open WebUI cont
 
 ## WebSocket and HTTP/2 Compatibility
 
-Starting with recent versions (including HAProxy 3.x), HAProxy may enable HTTP/2 by default. While HTTP/2 supports WebSockets (RFC 8441), some clients or backend configurations may experience "freezes" or unresponsiveness when icons or data start loading via WebSockets over an H2 tunnel.
+HAProxy 3.x may enable HTTP/2 by default. While HTTP/2 supports WebSockets (RFC 8441), some clients or backend configurations may experience "freezes" or unresponsiveness when icons or data start loading via WebSockets over an H2 tunnel.
 
 If you experience these issues:
 1. **Force HTTP/1.1 for WebSockets**: Add `option h2-workaround-bogus-websocket-clients` to your `frontend` or `defaults` section. This prevents HAProxy from advertising RFC 8441 support to the client, forcing a fallback to the more stable HTTP/1.1 Upgrade mechanism.
@@ -130,9 +134,9 @@ defaults
     option h2-workaround-bogus-websocket-clients
 ```
 
-You will see that we have ACL records (routers) for both Open WebUI and Let's Encrypt. WebSocket does not need TLS (`ws://` over plain HTTP works); HTTPS is what browser features such as the microphone require, and the easiest way to get it is Let's Encrypt.
+You will see that we have ACL records (routers) for both Open WebUI and Let's Encrypt. WebSocket works over plain HTTP (`ws://`). HTTPS is what browser features such as the microphone require, and the easiest way to get it is Let's Encrypt.
 
-Open WebUI must be served from the root of a hostname: the frontend requests `/api/...`, `/ws/socket.io` and `/_app/...` from the domain root and there is no base-path setting, so route it by subdomain (for example `chat.yourdomain.com`), not by a path such as `/owui/`.
+Open WebUI must be served from the root of a hostname: the frontend requests `/api/...`, `/ws/socket.io` and `/_app/...` from the domain root and there is no base-path setting, so route it by subdomain (for example `chat.yourdomain.com`).
 
 :::info
 
@@ -150,7 +154,9 @@ openssl req -x509 -newkey rsa:2048 -keyout /tmp/haproxy.key -out /tmp/haproxy.cr
 
 Then combine the key and certificate into a PEM file that HAProxy can use:
 
-```cat /tmp/haproxy.crt /tmp/haproxy.key > /etc/haproxy/certs/haproxy.pem```
+```shell
+cat /tmp/haproxy.crt /tmp/haproxy.key > /etc/haproxy/certs/haproxy.pem
+```
 
 :::info
 
@@ -164,10 +170,12 @@ You can validate the HAProxy configuration by running `haproxy -c -f /etc/haprox
 
 To ensure HAProxy starts with the system, `systemctl enable haproxy`.
 
-When you have HAProxy configured, you can use Let's encrypt to issue your valid SSL certificate.
+When you have HAProxy configured, you can use Let's Encrypt to issue your valid SSL certificate.
 First, you will need to register with Let's Encrypt. You should only need to do this one time:
 
-`certbot register --agree-tos --email your@email.com --non-interactive`
+```shell
+certbot register --agree-tos --email your@email.com --non-interactive
+```
 
 Then you can request your certificate:
 
@@ -184,7 +192,9 @@ chown haproxy:haproxy /etc/haproxy/certs/{domain}.pem
 ```
 
 You can then restart HAProxy to apply the new certificate:
-`systemctl restart haproxy`
+```shell
+systemctl restart haproxy
+```
 
 ## HAProxy Manager (Easy Deployment Option)
 

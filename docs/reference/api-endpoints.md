@@ -3,7 +3,7 @@ sidebar_position: 400
 title: "API Endpoints"
 ---
 
-This guide provides essential information on how to interact with the API endpoints effectively to achieve seamless integration and automation using our models. Please note that this is an experimental setup and may undergo future updates for enhancement.
+This guide shows how to use the API endpoints for integration and automation.
 
 :::note Endpoints are not documented any more
 The API changes often and documenting it makes little sense. To find the latest endpoints and specs, point an AI agent at the Open WebUI backend and let it read them. The endpoints below stay for reference.
@@ -11,7 +11,7 @@ The API changes often and documenting it makes little sense. To find the latest 
 
 ## Authentication
 
-To ensure secure access to the API, authentication is required. You can authenticate your API requests using the Bearer Token mechanism. Obtain your API key from **Settings > Account** in the Open WebUI, or alternatively, use a JWT (JSON Web Token) for authentication. For full instructions on enabling and generating API keys (including the admin toggle and group permissions required for non-admin users) see [API Keys](/features/authentication-access/api-keys).
+To ensure secure access to the API, authentication is required. You can authenticate your API requests using the Bearer Token mechanism. Obtain your API key from **Settings > Profile** in the Open WebUI, or alternatively, use a JWT (JSON Web Token) for authentication. For full instructions on enabling and generating API keys (including the admin toggle and group permissions required for non-admin users) see [API Keys](/features/authentication-access/api-keys).
 
 :::tip Alternate credential header for proxy-heavy setups
 When Open WebUI is behind a reverse proxy that already uses the `Authorization` header for its own auth, you can deliver the API key via a custom header instead (`x-api-key` by default). Admins can rename the header via the [`CUSTOM_API_KEY_HEADER`](/reference/env-configuration#custom_api_key_header) environment variable to avoid collisions. See [Behind a reverse proxy that consumes `Authorization`?](/features/authentication-access/api-keys#behind-a-reverse-proxy-that-consumes-authorization) for the full pattern.
@@ -35,7 +35,7 @@ If these URLs are unavailable on a local Docker test instance, set `ENV=dev` in 
   curl -H "Authorization: Bearer YOUR_API_KEY" http://localhost:3000/api/models
   ```
 
-**Hidden models are still listed.** Hiding a model with **Hide** in **Admin Panel > Settings > Models** or in **Workspace > Models** only sets `info.meta.hidden` to `true`. The chat model selector leaves such models out, but `GET /api/models` returns them to every caller with access, and `/api/chat/completions` still answers requests for them. To keep a model away from API users, remove their access to it instead. A script that should skip hidden models can drop entries where `info.meta.hidden` is `true`.
+**Hidden models are still listed.** Hiding a model in **Settings > Models** or with **Hide Model** in **Workspace > Models** only sets `info.meta.hidden` to `true`. The chat model selector leaves such models out, but `GET /api/models` returns them to every caller with access, and `/api/chat/completions` still answers requests for them. To keep a model away from API users, remove their access to it. A script that should skip hidden models can drop entries where `info.meta.hidden` is `true`.
 
 ### Programmatic Model Management (Export / Import / Sync)
 
@@ -44,9 +44,9 @@ Custom models are plain JSON, so you can manage them declaratively (in git, via 
 | Endpoint | Description |
 | :--- | :--- |
 | `GET /api/v1/models/all` | **(Admin)** Every saved model record in one unpaginated list, including models no connection is currently offering. Backs the admin models page. |
-| `GET /api/v1/models/export` | Export **all** custom models as a JSON array, or the ones you name with a repeated `ids` query parameter (`?ids=a&ids=b`). Asking for a model you cannot write is refused with `403`, rather than being quietly left out. |
+| `GET /api/v1/models/export` | Export **all** custom models as a JSON array, or the ones you name with a repeated `ids` query parameter (`?ids=a&ids=b`). Asking for a model you cannot write returns `403`. |
 | `POST /api/v1/models/import` | Bulk **upsert**: create new models and update existing ones (matched by `id`). Additive, never deletes. |
-| `POST /api/v1/models/sync` | **(Admin)** Declarative **reconcile**: makes the instance match the list you send exactly, it creates, updates and **deletes** any model not in the payload. |
+| `POST /api/v1/models/sync` | **(Admin)** Declarative **reconcile**: makes the instance match the list you send exactly. It creates, updates and **deletes** any model not in the payload. |
 | `POST /api/v1/models/create` | Create a single model. |
 | `POST /api/v1/models/model/update` | Update a single model. |
 | `POST /api/v1/models/model/delete` | Delete a saved custom model by ID. |
@@ -62,7 +62,7 @@ curl -X POST https://open-webui.example.com/api/v1/models/model/delete \
   -d '{"id": "my-custom-model"}'
 ```
 
-**Background images travel as data.** A model's background is stored as a file on the instance, so `export` reads that file and puts it in the record as `background_image_data`, a `data:image/...;base64,...` URI, leaving `meta.background_image_url` null. `import` reverses it: the data URI is decoded, re-uploaded as a file on the target instance and the fresh file URL written back into `meta`. That keeps an exported model portable between instances. Two consequences worth knowing when scripting: exporting a model whose background file has gone missing fails the whole request with `400`, and an image that breaks the limits (5 MiB, 25 megapixels, PNG/JPEG/WebP/GIF) is rejected on import.
+**Background images travel as data.** A model's background is stored as a file on the instance, so `export` reads that file and puts it in the record as `background_image_data`, a `data:image/...;base64,...` URI, leaving `meta.background_image_url` null. `import` reverses this. It decodes the data URI, uploads it again as a file on the target instance and writes the new file URL back into `meta`. That keeps an exported model portable between instances. Two consequences are worth knowing when scripting. Exporting a model whose background file has gone missing fails the whole request with `400`. An image that breaks the limits (5 MiB, 25 megapixels, PNG/JPEG/WebP/GIF) is rejected on import.
 
 **Profile pictures travel as data too.** When `meta.profile_image_url` points at a file on the instance, `export` replaces it with a `data:image/...;base64,...` URI. If that file cannot be read, the picture is exported as `null` and the request still succeeds.
 
@@ -83,14 +83,16 @@ curl -X POST -H "Authorization: Bearer YOUR_API_KEY" \
   http://localhost:3000/api/v1/models/sync
 ```
 
-This gives reproducible, version-controlled model definitions. Use `/import` instead of `/sync` for additive updates that never delete existing models. Run the sync step on deploy, in CI or at container startup to load your models automatically.
+This gives reproducible, version-controlled model definitions. For additive updates that never delete existing models, use `/import`. Run the sync step on deploy, in CI or at container startup to load your models automatically.
+
+**Functions work the same way.** `GET /api/v1/functions/export` returns every function as a JSON array, with its Valves when you add `?include_valves=true`. `POST /api/v1/functions/sync` takes `{"functions": [ ... ]}` and makes the instance match that list exactly: it creates and updates the functions you send and **deletes** any function that is not in the list, together with its version history. Both are admin only. `created_at` and `updated_at` are optional in the sync payload. A new function gets the current time, an existing one keeps its creation time, and `updated_at` is always set to the time of the sync.
 
 ### Chat Completions
 
 - **Endpoint**: `POST /api/chat/completions`
 - **Description**: Serves as an OpenAI API compatible chat completion endpoint for models on Open WebUI including Ollama models, OpenAI models, and Open WebUI Function models. A model on a Responses API connection also answers in Chat Completions format, streamed or not, with `finish_reason` set to `length` or `content_filter` when the reply was cut off.
 
-**Connect an OpenAI-compatible chat client.** If the client appends `/models` and `/chat/completions` to its base URL, set the base URL to your Open WebUI URL followed by `/api/v1`, for example `http://localhost:3000/api/v1`. Use a key from **Settings > Account > API keys > Secrets > Show** and copy the model ID from the response to `GET /api/v1/models`. API keys are disabled by default. An administrator must enable **API Keys**, and non-admin accounts also need the **API Keys** feature permission. See [API Keys](/features/authentication-access/api-keys) for setup.
+**Connect an OpenAI-compatible chat client.** If the client appends `/models` and `/chat/completions` to its base URL, set the base URL to your Open WebUI URL followed by `/api/v1`, for example `http://localhost:3000/api/v1`. Use a key from **Settings > Profile > API keys > Secrets > Show** and copy the model ID from the response to `GET /api/v1/models`. API keys are disabled by default. An administrator must enable **API Keys**, and non-admin accounts also need the **API Keys** feature permission. See [API Keys](/features/authentication-access/api-keys) for setup.
 
 If **API Key Endpoint Restrictions** is enabled under **Settings > Authentication** (admin section), include `/api/v1/models` and `/api/v1/chat/completions` in **Allowed Endpoints** for a client that calls both. The check uses the path the client actually calls, so an entry for `/api/chat/completions` alone does not cover its `/api/v1/chat/completions` alias.
 
@@ -99,17 +101,17 @@ If **API Key Endpoint Restrictions** is enabled under **Settings > Authenticatio
 | Route | Workspace model handling |
 | :--- | :--- |
 | `POST /api/chat/completions` | Base model, system prompt, parameters and filters apply. Tools, knowledge and default features apply only when the request asks for them. |
-| `POST /openai/chat/completions` | Swaps in the base model and applies the workspace model's system prompt and parameters. Knowledge, tools and filters do not run. |
+| `POST /openai/chat/completions` | Swaps in the base model and applies the workspace model's system prompt and parameters. |
 | `POST /openai/responses` | Nothing applies. The `model` you send is forwarded to the provider as is, and a workspace model ID that no connection offers goes to the first OpenAI connection, which usually rejects it. |
 
 To use `/openai/responses`, send the provider's own model ID. On both `/openai` routes, a non-admin asking for a model that has no saved model record gets `403` with `Model not found`, unless [`BYPASS_MODEL_ACCESS_CONTROL`](/reference/env-configuration#bypass_model_access_control) is on.
 
 **What a plain API call leaves out.** The web UI fills in some of a model's settings itself when it builds the request, so an API caller has to send them:
 
-- **Tools.** The tools picked under **Tools** in the model editor are added to the request by the web UI, not by the server. Send their IDs in `tool_ids`. `GET /api/v1/models/model?id=<model-id>` lists them under `meta.toolIds`.
+- **Tools.** The tools picked under **Tools** in the model editor are added to the request by the web UI. Send their IDs in `tool_ids`. `GET /api/v1/models/model?id=<model-id>` lists them under `meta.toolIds`.
 - **Default features.** The features picked under **Default Features** are turned on by the web UI only. Send them yourself in `features`.
-- **Knowledge and web search.** Function calling runs in native mode unless the request sends `params.function_calling`, or the model's **Function Calling** parameter (or the one under **Model Defaults**) is set to `legacy`. In native mode, built-in tools, which include knowledge search and web search, are offered only to requests that carry a `session_id`. Without one, the model's **Knowledge** is not searched, and `features.web_search` and `features.image_generation` have no effect. Send `"params": {"function_calling": "legacy"}` and Open WebUI searches the model's knowledge, and runs the web search or image generation that `features` asks for, before the model answers. To stay in native mode with built-in tools, follow [Server-Side Tool Calling (API)](/reference/server-side-tool-calling). Files and knowledge bases you list in `files` are searched either way, unless the model has **Preload files** turned off (see [Using a Knowledge Collection in Chat Completions](#using-a-knowledge-collection-in-chat-completions)).
-- **Filters.** Global filters and the filters attached to the model run. A filter with a toggle runs only when its ID is in `filter_ids`, and the filters marked **Start enabled in new chats** are sent only by the web UI. `filter_ids` cannot add a filter that is neither global nor attached to the model.
+- **Knowledge and web search.** Function calling runs in native mode unless the request sends `params.function_calling`, or the model's **Function Calling** parameter (or the one under **Model Defaults**) is set to `legacy`. In native mode, built-in tools, which include knowledge search and web search, are offered only to requests that carry a `session_id`. Without one, send `"params": {"function_calling": "legacy"}` and Open WebUI searches the model's knowledge, and runs the web search or image generation that `features` asks for, before the model answers. To stay in native mode with built-in tools, follow [Server-Side Tool Calling (API)](/reference/server-side-tool-calling). Files and knowledge bases you list in `files` are searched either way, unless the model has **Preload files** turned off (see [Using a Knowledge Collection in Chat Completions](#using-a-knowledge-collection-in-chat-completions)).
+- **Filters.** Global filters and the filters attached to the model run. A filter with a toggle runs only when its ID is in `filter_ids`, and the filters marked **Start enabled in new chats** are sent only by the web UI. `filter_ids` works only with global filters and filters attached to the model.
 
 :::warning Reading `usage` from a reply that used tools
 
@@ -117,7 +119,7 @@ A reply can involve several model calls, one per round of tool use. `input_token
 
 :::
 
-**The parameters in your request are kept.** A workspace model carries its own advanced parameters, and an administrator can set instance-wide ones under **Model Defaults** in **Settings > Models** (admin section). Both only fill in what your request left out, so `temperature`, `max_tokens`, `top_p`, `seed`, `stop`, `reasoning_effort`, `response_format`, `logit_bias` and, for Ollama models, the `options` object all keep the values you sent. For an Ollama model, `max_tokens` reaches Ollama as `num_predict`. Leave one out and the model's saved value applies, as before. The exception is **Stream Chat Response**, which still decides whether the reply streams whatever `stream` your request carries. The [Anthropic Messages API](#anthropic-messages-api) below runs through this endpoint, so the same holds there and an SDK's `max_tokens` reaches the provider intact.
+**The parameters in your request are kept.** A workspace model carries its own advanced parameters, and an administrator can set instance-wide ones under **Model Defaults** in **Settings > Models** (admin section). Both only fill in what your request left out, so `temperature`, `max_tokens`, `top_p`, `seed`, `stop`, `reasoning_effort`, `response_format`, `logit_bias` and, for Ollama models, the `options` object all keep the values you sent. For an Ollama model, `max_tokens` or `max_completion_tokens` reaches Ollama as `num_predict`, and `max_completion_tokens` wins when you send both. An Ollama model does not receive `reasoning_effort` or `logit_bias`. Leave one out and the model's saved value applies. The exception is **Stream Chat Response**, which decides whether the reply streams whatever `stream` your request carries. The [Anthropic Messages API](#anthropic-messages-api) below runs through this endpoint, so the same holds there and an SDK's `max_tokens` reaches the provider intact.
 
 **Model controls.** A model with [Model controls](/features/workspace/models#model-controls) applies each control's default option to API requests as well, and those parameters also only fill in what your request left out. To pick another option, send the control and option IDs under `params.model_controls`, keyed by model ID. `GET /api/models` lists a model's controls under `info.params.model_controls`, with each control's ID, label, default and the IDs and labels of its options:
 
@@ -158,7 +160,7 @@ curl -X POST http://localhost:3000/api/chat/completions \
 
 Open WebUI checks the caller's access to each selected tool server before resolving the tools. For OAuth-protected MCP servers, the user associated with the API key must have already completed the OAuth authorization flow in the web UI; otherwise the tool connection can fail during the API request.
 
-If your external client sends its own OpenAI-style `tools` array, Open WebUI forwards those caller-provided tool definitions to the model instead of resolving `tool_ids` server-side.
+If your external client sends its own OpenAI-style `tools` array, Open WebUI forwards those caller-provided tool definitions to the model, and `tool_ids` are resolved server-side only without them.
 
 To see which tools an MCP connection offers, call `GET /api/v1/tools/id/{id}/specs` with a `server:mcp:<server-id>` ID. It connects to the server and returns `{"specs": [{"name": ..., "description": ...}]}`. Any other ID, or a server you cannot access, returns `404`. An OAuth server you have not signed in to returns `401`, a server that does not answer within 15 seconds returns `504` and any other failure returns `502`.
 
@@ -215,9 +217,9 @@ Internally, the endpoint converts the Anthropic request format to OpenAI Chat Co
 
 :::info Native Anthropic connections skip the conversion
 
-When the target connection already speaks the Anthropic Messages API, the request is forwarded as-is instead of being converted to OpenAI format and back. Nothing is lost in translation, so provider-specific fields survive the round trip without needing `passthrough_params`.
+When the target connection already speaks the Anthropic Messages API, the request is forwarded as-is, without conversion to OpenAI format and back. Nothing is lost in translation, so provider-specific fields survive the round trip without needing `passthrough_params`.
 
-This applies when the connection's base URL is an Anthropic one, or when its **Provider** is set to **LiteLLM** under **Advanced** in the connection's settings, since LiteLLM exposes an Anthropic-compatible route of its own. The forwarded request goes straight to the provider, so filters, tools and knowledge do not run on it. Every other connection keeps the conversion behaviour described above, and the rest of the dropdown is covered in [The Provider Setting](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#the-provider-setting).
+This applies when the connection's base URL is an Anthropic one, or when its **Provider** is set to **LiteLLM** under **Advanced** in the connection's settings, since LiteLLM exposes an Anthropic-compatible route of its own. The forwarded request goes straight to the provider. Filters, tools and knowledge run only on the converted path. Every other connection keeps the conversion behaviour described above, and the rest of the dropdown is covered in [The Provider Setting](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#the-provider-setting).
 
 :::
 
@@ -320,9 +322,9 @@ All models configured in Open WebUI are accessible through this endpoint, includ
 
 **Tool Use:** The Anthropic Messages endpoint supports tool use (`tools` and `tool_choice` parameters). Tool calls from the upstream model are translated into Anthropic-format `tool_use` content blocks in both streaming and non-streaming responses.
 
-**Usage reporting:** Responses carry whatever usage the upstream model reported, in the closing `message_delta` when streaming and in `usage` when not. Prompt-cache counters (`cache_creation_input_tokens`, `cache_read_input_tokens`), `output_tokens_details`, `server_tool_use` and `service_tier` are passed through when the provider sends them, so a client that tracks cache hits or reasoning tokens sees the real figures rather than losing them in translation. An OpenAI-style provider that reports cached tokens as `prompt_tokens_details.cached_tokens` has them mapped to `cache_read_input_tokens`, and `input_tokens` is reported the way Anthropic clients expect it: the uncached prompt tokens, with cache creation and cache read counted separately rather than a second time. On a streaming request `input_tokens` is reported only when it is actually known, so a provider that never reports it leaves the field out instead of showing a fabricated zero.
+**Usage reporting:** Responses carry the usage the upstream model reported. The closing `message_delta` holds it when streaming, and `usage` holds it when not. Prompt-cache counters (`cache_creation_input_tokens`, `cache_read_input_tokens`), `output_tokens_details`, `server_tool_use` and `service_tier` pass through when the provider sends them. An OpenAI-style provider that reports `prompt_tokens_details.cached_tokens` has them mapped to `cache_read_input_tokens`. `input_tokens` counts the uncached prompt tokens, and cache creation and cache read are each counted once. When streaming, `input_tokens` appears only when it is known.
 
-Usage from the upstream provider is requested only when the model has the **Usage** capability enabled in its editor. Without it the provider is not asked to include usage in a stream, and the token counts a client receives fall back to what Open WebUI can determine on its own.
+Usage from the upstream provider is requested only when the model has the **Usage** capability enabled in its editor. Without it, the token counts a client receives come from what Open WebUI can determine on its own.
 :::
 
 #### Counting Tokens
@@ -350,8 +352,8 @@ curl -X POST http://localhost:3000/api/v1/messages/count_tokens \
 
 The count is obtained from the upstream provider behind the resolved connection, so the provider must implement token counting. If it does not, or answers unexpectedly, the request fails with a `502`.
 
-:::info Reported `input_tokens` are now real
-The Messages API previously always reported `input_tokens: 0` in the streaming `message_start` block. Input tokens are now counted up front and reported in both streaming and non-streaming responses. If counting fails the request still succeeds, so clients should treat the value as best-effort rather than guaranteed.
+:::info Input token counts
+Input tokens are counted up front and reported in both streaming and non-streaming responses. If counting fails, the request still succeeds, so treat the value as best-effort.
 :::
 
 ### Speech-to-text transcription
@@ -372,7 +374,7 @@ Read the transcript from `text` in the JSON response. To ask a model about the r
 - **Endpoints**: `POST /api/v1/images/generations` (body: `prompt`, optional `model`, `size`, `n`, `steps`, `negative_prompt`) and `POST /api/v1/images/edit` (body: `image` as one or more base64-encoded images or URLs, `prompt`, optional `model`, `size`, `n`, `negative_prompt`, `background`).
 - **Listing image models**: `GET /api/v1/images/models` returns the image models you can use. Each entry has an `id` of the form `<connection-id>:<model-id>`, the bare `model` ID, and `image_generation` and `image_edit` flags for what it can do.
 
-The `model` you send must be one of those image models, given as its `id` or its bare `model` ID, and it must be able to do the job: an edit needs a model with `image_edit` set. These routes do not fall back to another model. A model you cannot use, or one no connection offers, returns `400` with `Image model "<model>" was not found`. A model that cannot do the job returns `400` with `Image model "<model>" cannot be used for image generation` or `Image model "<model>" cannot be used for image edit`. Leave `model` out and the admin's default image model for that job runs, or else the first one you can use. With no usable model at all, the request fails with `400` and `[ERROR: No image model is available]` (`[ERROR: No image model that can edit images is available]` for edits).
+The `model` you send must be one of those image models, given as its `id` or its bare `model` ID, and it must be able to do the job: an edit needs a model with `image_edit` set. A model you name is used, or the request fails. A model you cannot use, or one no connection offers, returns `400` with `Image model "<model>" was not found`. A model that cannot do the job returns `400` with `Image model "<model>" cannot be used for image generation` or `Image model "<model>" cannot be used for image edit`. Leave `model` out and the admin's default image model for that job runs, or else the first one you can use. With no usable model at all, the request fails with `400` and `[ERROR: No image model is available]` (`[ERROR: No image model that can edit images is available]` for edits).
 
 Image generation or image editing turned off by the admin, or a non-admin without the image generation permission, returns `403` with `You do not have permission to access this resource. Please contact your administrator for assistance.`
 
@@ -387,11 +389,7 @@ curl -X POST http://localhost:3000/api/v1/images/generations \
 
 The `ui` object in this request is applied field by field. A field you leave out keeps its current value, and a field sent as `null` is cleared, which drops the user back to the instance default for it. Sending a partial object is therefore the normal way to change one setting.
 
-A script that reads the settings, edits one key and posts the whole object back still works. One that posts a hand-written object expecting everything else to be wiped does not, since nothing it omits is removed any more.
-
-### Removed: `POST /api/v1/utils/pdf`
-
-The endpoint that rendered a chat to PDF server-side is gone, along with the fonts and the PDF library behind it. Nothing changes for people using Open WebUI: **Chat > Download > PDF** still works and always renders in the browser. Only a script calling that endpoint directly is affected, and there is no replacement endpoint for it.
+A script that reads the settings, edits one key and posts the whole object back still works. A hand-written object changes only the fields it sends.
 
 ### Filter and Function Behavior with API Requests
 
@@ -419,9 +417,9 @@ The `inlet()` function always executes, making it ideal for:
 
 What `chat_id` and `id` decide is where the response goes. Send both and the request takes the path built for the WebUI: the server consumes the upstream stream itself and routes the content to the user's WebSocket, so the HTTP response to a streaming caller is effectively empty. Omit them and the upstream stream is relayed to you over HTTP as usual, with `outlet()` running once it has finished.
 
-In every case, **`outlet()` does not rewrite the HTTP response body**. It updates the persisted chat message and emits a `chat:outlet` WebSocket event, but the JSON your client receives is the pre-outlet content. If you need the outlet-filtered text, read it back from the chat record, subscribe to the WebSocket, or keep using `/api/chat/completed`.
+In every case, **`outlet()` changes only the stored chat**. It updates the persisted chat message and emits a `chat:outlet` WebSocket event, and the JSON your client receives is the pre-outlet content. To read the outlet-filtered text, read it back from the chat record, subscribe to the WebSocket, or use `/api/chat/completed`.
 
-**Practical guidance:** if you are a pure API consumer (Continue.dev, Claude Code, custom scripts, etc.) and you need `outlet()`'s output back over HTTP, follow the completion with `/api/chat/completed`. Inline execution still runs your outlet filters and their side effects; it just does not hand you the filtered payload.
+**Practical guidance:** if you are a pure API consumer (Continue.dev, Claude Code, custom scripts, etc.) and you need `outlet()`'s output back over HTTP, follow the completion with `/api/chat/completed`. Inline execution still runs your outlet filters and their side effects. The filtered payload comes back only from `/api/chat/completed`.
 :::
 
 #### Legacy / Supported-for-API Endpoint: `/api/chat/completed`
@@ -455,10 +453,8 @@ In every case, **`outlet()` does not rewrite the HTTP response body**. It update
 
   def complete_chat_with_outlet(token, model, messages, chat_id=None):
       """
-      Second-step call that returns outlet()'s output to direct API callers.
-      /api/chat/completions runs outlet inline by default but does not rewrite
-      the HTTP response body, so this endpoint is still the right call for API
-      integrations that want outlet's output over HTTP.
+      Second-step call that returns outlet()'s output to direct API callers over HTTP.
+      Use it after /api/chat/completions, which runs outlet inline by default.
       """
       url = 'http://localhost:3000/api/chat/completed'
       headers = {
@@ -477,14 +473,14 @@ In every case, **`outlet()` does not rewrite the HTTP response body**. It update
   ```
 
 :::tip
-If you need `outlet()` output over HTTP today, call `/api/chat/completions` followed by `/api/chat/completed`. Inline execution on `dev` runs your outlet filters, and their side effects (persisted message, `chat:outlet` WebSocket event, logging or tracing calls) all take place, but the filtered text is not returned in the HTTP response. For more details on filter behavior, see the [Filter Function documentation](/features/extensibility/plugin/functions/filter#filter-behavior-with-api-requests).
+If you need `outlet()` output over HTTP today, call `/api/chat/completions` followed by `/api/chat/completed`. Inline execution runs your outlet filters, and their side effects (persisted message, `chat:outlet` WebSocket event, logging or tracing calls) all take place. The filtered text comes back from `/api/chat/completed`. For more details on filter behavior, see the [Filter Function documentation](/features/extensibility/plugin/functions/filter#filter-behavior-with-api-requests).
 :::
 
 ### OpenAI-compatible embeddings
 
-On Open WebUI v0.13.4, send `POST /api/embeddings` (also available at `/api/v1/embeddings`) with a model ID and the text to embed. Choose an embedding model available to your account through an Ollama or OpenAI-compatible connection. Use its ID from [`GET /api/models`](#retrieve-all-models), including the connection prefix if one is configured.
+Send `POST /api/embeddings` (also available at `/api/v1/embeddings`) with a model ID and the text to embed. Choose an embedding model available to your account through an Ollama or OpenAI-compatible connection. Use its ID from [`GET /api/models`](#retrieve-all-models), including the connection prefix if one is configured.
 
-The endpoint routes by the request's `model` field. The embedding engine and model under **Admin Panel > Settings > Documents** configure RAG separately. If you configured an embedding model only under **Documents**, make it available through a model connection before using it with this endpoint.
+The endpoint routes by the request's `model` field. The embedding engine and model under **Settings > Documents** configure RAG separately. If you configured an embedding model only under **Documents**, make it available through a model connection before using it with this endpoint.
 
 ```bash
 curl https://open-webui.example.com/api/v1/embeddings \
@@ -553,7 +549,6 @@ curl -X POST http://localhost:3000/ollama/v1/responses \
 
 This allows API consumers (Codex, Claude Code, etc.) to use the Responses API directly with Ollama-hosted models without configuring a separate OpenAI-compatible connection.
 
-This is ideal for building search indexes, retrieval systems, or custom pipelines using Ollama models behind the Open WebUI.
 
 #### Embeddings (OpenAI-Compatible)
 
@@ -577,7 +572,7 @@ Open WebUI also proxies Ollama's other `/v1` routes. Each one takes a `/{url_idx
 
 | Route | What Open WebUI applies |
 | :--- | :--- |
-| `POST /ollama/v1/chat/completions` | Swaps a workspace model ID for its base model and applies the workspace model's system prompt and parameters. Knowledge, tools and filters do not run. |
+| `POST /ollama/v1/chat/completions` | Swaps a workspace model ID for its base model and applies the workspace model's system prompt and parameters. |
 | `POST /ollama/v1/completions` | Swaps in the base model and applies the workspace model's parameters. The system prompt is not added. |
 | `POST /ollama/v1/messages` | Takes the Anthropic Messages format. Swaps in the base model and forwards the rest of the request unchanged. Returns `503` if the Ollama integration is disabled. |
 | `GET /ollama/v1/models` | Lists models in the OpenAI format, from every enabled Ollama connection. A user with the `user` role sees only models with a saved model record they can read, unless [`BYPASS_MODEL_ACCESS_CONTROL`](/reference/env-configuration#bypass_model_access_control) is on. With `/{url_idx}` it lists that connection's models and is admin-only. Other users get `401`. |
@@ -592,20 +587,23 @@ curl -X POST http://localhost:3000/ollama/v1/chat/completions \
 }'
 ```
 
-For filters, tools and knowledge, use [`/api/chat/completions`](#chat-completions) instead.
+For filters, tools and knowledge, use [`/api/chat/completions`](#chat-completions).
 
 ### Retrieval Augmented Generation (RAG)
 
-The Retrieval Augmented Generation (RAG) feature allows you to enhance responses by incorporating data from external sources. Below, you will find the methods for managing files and knowledge bases via the API, and how to use them in chat completions effectively.
+The Retrieval Augmented Generation (RAG) feature allows you to enhance responses by incorporating data from external sources. Manage files and knowledge bases through the API, and use them in chat completions.
 
 #### Uploading Files
 
-To utilize external data in RAG responses, you first need to upload the files. The content of the uploaded file is automatically extracted and stored in a vector database.
+To use external data in RAG responses, you first need to upload the files. The content of the uploaded file is automatically extracted and stored in a vector database.
 
 - **Endpoint**: `POST /api/v1/files/`
 - **Query Parameters**:
   - `process` (boolean, default: `true`): Whether to extract content and compute embeddings
   - `process_in_background` (boolean, default: `true`): Whether to process asynchronously
+
+With `process=true`, set `process_in_background=false` to wait for processing. The response includes the final `data.status` and, on failure, `data.error`. Check these before adding the file to a knowledge base. A true top-level `status` alone does not mean processing succeeded.
+
 - **Curl Example**:
 
   ```bash
@@ -727,10 +725,6 @@ Before adding a file to a knowledge base, verify that processing has completed u
 
 After uploading, you can group files into a knowledge base or reference them individually in chats. Adding a file to an existing local knowledge base requires ownership of the knowledge base, a **Write** grant on it, or an administrator account. Non-admins also need read access to files they do not own.
 
-:::important
-**Always wait for file processing to complete before adding files to a knowledge base.** Files that are still processing will have empty content, causing a `400` error. Use the status endpoint described above to verify the file status is `completed`.
-:::
-
 - **Endpoint**: `POST /api/v1/knowledge/{id}/file/add`
 - **Curl Example**:
 
@@ -772,12 +766,6 @@ Use this endpoint to fetch a webpage, extract content, and store the resulting c
   - `url` (string, required): Web URL to fetch and parse
   - `collection_name` (string, optional): Target collection name. If omitted, Open WebUI generates one from the URL
 - **Errors**: A link that cannot be fetched or yields no content, such as a host refusing the connection, returns `400` with the detail `[ERROR: Could not read content from <url>]`, also when `process=false`.
-
-**`overwrite` behavior:**
-| Value | Result |
-|-------|--------|
-| `true` (default) | Existing vectors in the target collection are replaced before inserting the new URL chunks |
-| `false` | Existing vectors are preserved and new URL chunks are added to the same collection |
 
 - **Curl Example** (preserve existing vectors):
 
@@ -900,8 +888,6 @@ You can reference both individual files or entire knowledge bases in your RAG qu
 
 ##### Using an Individual File in Chat Completions
 
-This method is beneficial when you want to focus the chat model's response on the content of a specific file.
-
 - **Endpoint**: `POST /api/chat/completions`
 - **Curl Example**:
 
@@ -941,8 +927,6 @@ This method is beneficial when you want to focus the chat model's response on th
   ```
 
 ##### Using a Knowledge Collection in Chat Completions
-
-Leverage a knowledge base to enhance the response when the inquiry may benefit from a broader context or multiple documents.
 
 - **Endpoint**: `POST /api/chat/completions`
 - **Curl Example**:
@@ -990,14 +974,3 @@ When retrieval finds content, the response carries the retrieved sources so you 
 - **Streaming** (`"stream": true`): the first event is `data: {"sources": [...]}`, sent before the model's first chunk. It has no `choices` key, so a client that reads `choices[0].delta.content` from every event must skip it.
 
 Each entry in `sources` holds `source` (the file or collection it came from), `document` (the retrieved text chunks), `metadata` (one object per chunk) and, when the vector database returns them, `distances`. The key is left out when nothing was retrieved.
-
-These methods enable effective utilization of external knowledge via uploaded files and curated knowledge bases, enhancing chat applications' capabilities using the Open WebUI API. Whether using files individually or within knowledge bases, you can customize the integration based on your specific needs.
-
-## Advantages of Using Open WebUI as a Unified LLM Provider
-
-Open WebUI offers a myriad of benefits, making it an essential tool for developers and businesses alike:
-
-- **Unified Interface**: Simplify your interactions with different LLMs through a single, integrated platform.
-- **Ease of Implementation**: Quick start integration with comprehensive documentation and community support.
-
-By following these guidelines, you can swiftly integrate and begin utilizing the Open WebUI API. Should you encounter any issues or have questions, feel free to reach out through our Discord Community or consult the FAQs. Happy coding!

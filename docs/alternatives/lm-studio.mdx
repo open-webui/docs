@@ -9,7 +9,7 @@ keywords: ["Open WebUI vs LM Studio", "LM Studio alternative", "local AI interfa
 import Head from '@docusaurus/Head';
 
 <Head>
-<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I use LM Studio with Open WebUI?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Start LM Studio's local API server and add `http://localhost:1234/v1` as a connection in Open WebUI."}}, {"@type": "Question", "name": "How do LM Studio and Open WebUI work together?", "acceptedAnswer": {"@type": "Answer", "text": "LM Studio handles model management and local inference on your desktop. Open WebUI can add web-based multi-user access, knowledge bases, and team features. A lot of people use LM Studio as the backend and Open WebUI as the frontend."}}]})}</script>
+<script type="application/ld+json">{JSON.stringify({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I use LM Studio with Open WebUI?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Start LM Studio's local API server and add `http://localhost:1234/v1` as a connection in Open WebUI."}}]})}</script>
 </Head>
 
 
@@ -25,8 +25,8 @@ Proprietary · Free for personal and commercial use
 
 ## What LM Studio Does Well
 
-- **Model browser** for discovering, downloading, and managing models from Hugging Face with a GUI
-- **Model search and filtering** to find exactly the right model by size, architecture, or quantization
+- **Model browser** for discovering, downloading and managing models from Hugging Face with a GUI
+- **Model search and filtering** to find exactly the right model by size, architecture or quantization
 - **Quantization preview** so you can see how different quantization levels affect model quality before downloading
 - **Strong performance** with solid hardware utilization (Metal, CUDA) for fast local inference
 - **OpenAI-compatible API server** that serves your local models to any application that speaks the OpenAI API
@@ -34,7 +34,7 @@ Proprietary · Free for personal and commercial use
 - **RAG capabilities** with built-in document-based chat for local files
 - **Prompt templates** with a library of pre-configured prompts for common tasks
 - **Free for everyone** for both personal and commercial use
-- **Cross-platform** on macOS, Windows, and Linux
+- **Cross-platform** on macOS, Windows and Linux
 - **Developer-friendly** local API server for integrating local models into your projects
 
 ---
@@ -43,11 +43,11 @@ Proprietary · Free for personal and commercial use
 
 - **Full agentic platform** with [builtin tools](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) the model calls itself, [MCP](/features/extensibility/mcp) servers, [sub-agents](/features/chat-conversations/chat-features/subagents), [timers](/features/chat-conversations/chat-features/timers) and [automations](/features/chat-conversations/chat-features/automations), driving the models LM Studio serves
 - **Customise practically everything**, from per-model prompts, tools, knowledge and parameters to [filters, pipes, actions and event functions](/features/extensibility/plugin/functions) that change behaviour anywhere in the pipeline, plus theming, banners and per-group permissions
-- **Full web platform** with multi-user chat, Notes, Channels, Automations, Open Terminal, and more
-- **Any provider** so you can use LM Studio's local models alongside OpenAI, Anthropic, Google, and others
-- **Deep RAG & Knowledge** with 13 vector databases, 8 extraction engines, and hybrid search with reranking
-- **Team features** including RBAC, SSO/OIDC/LDAP, SCIM 2.0, analytics, and model evaluation
-- **Scales from one to thousands** via Docker, Kubernetes, and pip
+- **Full web platform** with multi-user chat, Notes, Channels, Automations, Open Terminal and more
+- **Any provider** so you can use LM Studio's local models alongside OpenAI, Anthropic, Google and others
+- **Deep RAG & Knowledge** with 13 vector databases, 8 extraction engines and hybrid search with reranking
+- **Team features** including RBAC, SSO/OIDC/LDAP, SCIM 2.0, analytics and model evaluation
+- **Scales from one to thousands** via Docker, Kubernetes and pip
 
 ---
 
@@ -68,11 +68,11 @@ Proprietary · Free for personal and commercial use
 
 ## When to Use Each
 
-**Choose LM Studio if** you want the best desktop experience for discovering and running local models. The model browser makes it easy to explore what's available on Hugging Face, compare quantizations, and get running quickly.
+**Choose LM Studio if** you want the best desktop experience for discovering and running local models. The model browser makes it easy to explore what's available on Hugging Face, compare quantizations and get running quickly.
 
-**Choose Open WebUI if** you want a web-based platform with team access, persistent knowledge bases, or the ability to use local models alongside cloud providers like OpenAI, Anthropic, and Google.
+**Choose Open WebUI if** you want a web-based platform with team access, persistent knowledge bases or the ability to use local models alongside cloud providers like OpenAI, Anthropic and Google.
 
-**Use both.** LM Studio's model browser and management are excellent for finding and running models. Open WebUI can connect to LM Studio's API server to add web access, knowledge bases, and team features on top.
+**Use both.** LM Studio's model browser and management are excellent for finding and running models. Open WebUI can connect to LM Studio's API server to add web access, knowledge bases and team features on top.
 
 ---
 
@@ -89,8 +89,6 @@ LM Studio's OpenAI-compatible API server works well as a backend for Open WebUI.
 
 ---
 
-*LM Studio makes local models accessible on the desktop. Open WebUI adds a web-based platform layer. Both are making local AI more useful.*
-
 **Ready to try Open WebUI?** [Get started →](/getting-started)
 
 
@@ -101,9 +99,6 @@ LM Studio's OpenAI-compatible API server works well as a backend for Open WebUI.
 
 **Can I use LM Studio with Open WebUI?**
 Yes. Start LM Studio's local API server and add `http://localhost:1234/v1` as a connection in Open WebUI.
-
-**How do LM Studio and Open WebUI work together?**
-LM Studio handles model management and local inference on your desktop. Open WebUI can add web-based multi-user access, knowledge bases, and team features. A lot of people use LM Studio as the backend and Open WebUI as the frontend.
 
 **Is LM Studio free?**
 Yes. LM Studio is free for personal and commercial use, though it is proprietary software.

@@ -163,13 +163,13 @@ For production deployments, install via **Docker** or **Python**.
 
 Docker: [http://localhost:3000](http://localhost:3000). Python and the desktop app: [http://localhost:8080](http://localhost:8080). The first start takes a minute.
 
-Nothing loads? Run `docker logs -f open-webui` (`docker compose logs -f` with Compose) and wait for `Application startup complete`. If it never appears, see [Startup & Docker Failures](/troubleshooting/startup). Port already taken: change the left number in `-p 3000:8080`, or run `open-webui serve --port 9999` with Python.
+Nothing loads? Run `docker logs -f open-webui` (`docker compose logs -f` with Compose) and wait for `Application startup complete`. If it never appears, see [Startup & Docker Failures](/troubleshooting/startup). If the port is already taken, change the left number in `-p 3000:8080`, or run `open-webui serve --port 9999` with Python.
 
 ## Create the admin account
 
-The first screen says **Get started with Open WebUI** and offers **Create Admin Account**. That first account is the administrator: it manages users and every instance-wide setting. Everything, including this login, stays in your own volume.
+The first screen says **Get started with Open WebUI** and offers **Create Admin Account**. That first account is the administrator. It manages users and every instance-wide setting. Everything, including this login, stays in your own volume.
 
-Sign-up switches itself off once the admin account exists. To let other people join, turn on **New Sign Ups** under your avatar > **Settings > Authentication** (admin section); new accounts then wait as **Pending** until you approve them in the Admin Panel. Note the admin password: losing it locks you out of instance settings, see [Reset Admin Password](/troubleshooting/password-reset).
+Sign-up switches itself off once the admin account exists. To let other people join, turn on **New Sign Ups** under your avatar > **Settings > Authentication** (admin section). New accounts then wait as **Pending** until you approve them in **Settings > Users**. Keep the admin password safe, because losing it locks you out of instance settings. See [Reset Admin Password](/troubleshooting/password-reset).
 
 :::note Two settings areas
 Your avatar > **Settings** is yours alone (theme, language). The **Admin** section inside it applies to the whole instance. [Understanding Settings](/getting-started/quick-start/settings) explains the split.
@@ -179,14 +179,16 @@ Your avatar > **Settings** is yours alone (theme, language). The **Admin** secti
 
 Open WebUI has no models of its own. Go to your avatar > **Settings > Connections** (admin section).
 
-**Ollama on this machine?** It is picked up automatically at `http://host.docker.internal:11434` from Docker (that is what `--add-host` in step 1 is for) or `http://localhost:11434` from Python, and shows under **Manage Ollama API Connections**. As the admin, download a model by typing its name into the model selector of a new chat and confirming the pull. Ollama on another machine: `-e OLLAMA_BASE_URL=http://server:11434`, or set the URL on the connection.
+**Ollama on this machine?** It is picked up automatically at `http://host.docker.internal:11434` from Docker (that is what `--add-host` in the `docker run` command is for) or `http://localhost:11434` from Python, and shows in the connection list. As the admin, download a model by typing its name into the model selector of a new chat and confirming the pull. For Ollama on another machine, use `-e OLLAMA_BASE_URL=http://server:11434` or set the URL on the connection.
 
-**An API key from OpenAI, Anthropic or any OpenAI-compatible provider?** Click the **+** next to **Manage OpenAI API Connections**, enter the provider URL (OpenAI: `https://api.openai.com/v1`) and your key, then **Save**. Models are listed automatically.
+**An API key from OpenAI, Anthropic or any OpenAI-compatible provider?** Click **+**, choose **OpenAI-Compatible (Chat Completions)**, enter the provider URL (the OpenAI URL is `https://api.openai.com/v1`) and your key, then **Save**. Models are listed automatically.
+
+Select **Search providers** from **+** to pick a provider and prefill its URL. This option is unavailable in offline mode.
 
 Guides: [Ollama](/getting-started/quick-start/connect-a-provider/starting-with-ollama) · [OpenAI](/getting-started/quick-start/connect-a-provider/starting-with-openai) · [Anthropic](/getting-started/quick-start/connect-a-provider/starting-with-anthropic) · [OpenAI-compatible APIs and local servers](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible) · [all providers](/getting-started/quick-start/connect-a-provider)
 
 :::tip Model list empty?
-Ollama on the host has to listen on `0.0.0.0` when Open WebUI runs in Docker: [Connection to Ollama Server](/troubleshooting/connection-error#connection-to-ollama-server). For API providers, check the URL and key; some do not publish a model list and need the model IDs entered under **Model IDs** on the connection: [OpenAI-compatible providers](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible).
+Ollama on the host has to listen on `0.0.0.0` when Open WebUI runs in Docker. See [Connection to Ollama Server](/troubleshooting/connection-error#connection-to-ollama-server). For API providers, check the URL and key. Some providers do not publish a model list. For those, enter the model IDs under **Model IDs** on the connection, see [OpenAI-compatible providers](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible).
 :::
 
 ## Send your first message
@@ -195,7 +197,7 @@ Click **New Chat**, pick a model in the selector inside the message box, type, p
 
 ![A new chat with the model selector and prompt suggestions](/images/features/chat/new-chat-placeholder.png)
 
-No models in the selector: back to step 4. The reply stays empty or the chat hangs behind a reverse proxy: [WebSocket troubleshooting](/troubleshooting/connection-error#websocket-troubleshooting).
+If no models appear in the selector, go back to [Connect a model provider](#connect-a-model-provider). If the reply stays empty or the chat hangs behind a reverse proxy, see [WebSocket troubleshooting](/troubleshooting/connection-error#websocket-troubleshooting).
 
 That is the whole install. Everything below is optional.
 
@@ -205,9 +207,9 @@ That is the whole install. Everything below is optional.
 
 | | |
 |---|---|
-| [Plugins](/getting-started/essentials#plugins) | Tools and Functions from the community catalog; the feature you are missing usually exists as one. |
+| [Plugins](/getting-started/essentials#plugins) | Tools and Functions published on openwebui.com. The feature you are missing usually exists as one. |
 | [Tool calling](/getting-started/essentials#tool-calling-native-vs-legacy) | Native mode lets the model decide when to search, read files or save memory. |
-| [Task models](/getting-started/essentials#task-models) | Titles, tags and autocomplete run on a model of their own; point them at a small one. |
+| [System models](/getting-started/essentials#system-models) | Titles, tags and autocomplete run on a model of their own. Point them at a small one. |
 | [Context management](/getting-started/essentials#context-management) | Why long chats hit a wall and how Context Compaction handles it. |
 | [Basic RAG](/getting-started/essentials#basic-rag) | Chat with your own documents, in a chat or as a knowledge base. |
 | [Web search](/getting-started/essentials#web-search) | Pick a search provider and the model searches when a question needs it. |
@@ -215,10 +217,10 @@ That is the whole install. Everything below is optional.
 
 **Keep it running**
 
-- **Update:** pull the new image and recreate the container with the step 1 command, same `WEBUI_SECRET_KEY`; your data is in the volume. [Updating](/getting-started/updating)
+- **Update:** pull the new image and recreate the container with the same `docker run` command and the same `WEBUI_SECRET_KEY`. Your data stays in the volume. [Updating](/getting-started/updating)
 - **Back up** the volume before every update: [Backup & Restore](/getting-started/updating#backup--restore)
 - **Share it** with others on your network or team: [Sharing Open WebUI](/getting-started/sharing). Read the [hardening guide](/getting-started/advanced-topics/hardening) before exposing it beyond your machine.
 - **Install it as an app** on your phone or desktop: [Open WebUI as an App](/getting-started/open-webui-as-app)
-- **Outbound calls:** a stock install makes these on its own. A version check to GitHub, off with `ENABLE_VERSION_UPDATE_CHECK=false`. A model-list request to the default OpenAI connection, gone once you delete that connection or set `ENABLE_OPENAI_API=false`. An update check for the local embedding model on Hugging Face at every start, off with `RAG_EMBEDDING_MODEL_AUTO_UPDATE=false`.
+- **Outbound calls:** a stock install makes these on its own. A version check to `update.openwebui.com`, off with `ENABLE_VERSION_UPDATE_CHECK=false`. A provider and connector list from `catalog.openwebui.com`, fetched only when an admin opens **Search providers** or **Search connectors**. A model-list request to the default OpenAI connection, gone once you delete that connection or set `ENABLE_OPENAI_API=false`. An update check for the local embedding model on Hugging Face at every start, off with `RAG_EMBEDDING_MODEL_AUTO_UPDATE=false`.
 
 Want an autonomous agent with terminal, file and web access? [Connect an Agent](/getting-started/quick-start/connect-an-agent). Questions: [Discord](https://discord.gg/5rJgQTnV4s). Bugs: [GitHub Issues](https://github.com/open-webui/open-webui/issues).

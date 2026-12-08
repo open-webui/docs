@@ -7,13 +7,13 @@ title: "Chat Sharing"
 
 To enable community sharing, follow these steps:
 
-1. Navigate to the **Admin Panel** page as an **Admin**.
-2. Click on the **Settings** tab.
-3. Toggle on **Community Sharing** within the **General** settings tab.
+1. Open **Settings** as an **Admin**.
+2. Open the **Features** tab.
+3. Toggle on **Community Sharing**.
 
 :::note
 
-**Note:** Only Admins can toggle the **Community Sharing** option. If this option is toggled off, users and Admins will not see the **Share to Open WebUI Community** option for sharing their chats. Community sharing must be enabled by an Admin for users to share chats to the Open WebUI community. With it off, the openwebui.com author link on imported models is hidden too.
+**Note:** Only Admins can toggle the **Community Sharing** option. If this option is toggled off, users and Admins will not see the **Share to Open WebUI Community** option for sharing their chats. With it off, the openwebui.com author link on imported models is hidden too.
 
 :::
 
@@ -26,7 +26,7 @@ To share a chat:
 1. Select the chat conversation you want to share.
 2. Click on the 3-dots that appear when hovering the mouse pointer above the desired chat. On a touchscreen the 3-dots are always shown, so tap them directly.
 3. Then click on the **Share** option.
-4. Select either **Share to Open WebUI Community** (if **Community Sharing** is toggled on by an **Admin** under **Settings > General > Features**; creating any share link also needs the **Allow Chat Share** permission, `USER_PERMISSIONS_CHAT_SHARE`) or **Copy Link**.
+4. Select either **Share to Open WebUI Community** (if **Community Sharing** is toggled on by an **Admin** under **Settings > Features**) or **Copy Link**. Creating any share link also needs the **Allow Chat Share** permission (`USER_PERMISSIONS_CHAT_SHARE`).
 
 :::info Sharing scope is controlled by RBAC
 
@@ -40,16 +40,16 @@ The modal shows an **Access Control** selector for who can open the link, offeri
 
 ### Open links (no sign-in)
 
-**Open** is the only setting that makes a chat readable without an Open WebUI account. Anyone holding the link can read the conversation straight from the internet, with no login and no record of who viewed it.
+**Open** is the only setting that makes a chat readable without an Open WebUI account. Anyone holding the link can read the conversation straight from the internet, without logging in.
 
 It is off by default. A non-admin needs the **Chats Open Sharing** permission ([`USER_PERMISSIONS_CHAT_ALLOW_OPEN_SHARING`](/reference/env-configuration#user_permissions_chat_allow_open_sharing), default `False`) before the option appears at all. Without it the dropdown shows only **Private** and **Public**, and the server refuses open grants.
 
-What an open link does and does not allow:
+How an open link works:
 
 - It is read-only. Open access exists only as a read grant, so the write toggle is not offered and a write grant for it is rejected.
-- It applies to chats only. No other resource type accepts this kind of grant, so knowledge bases, models, prompts, tools, notes and calendars cannot be shared this way.
-- Copying the conversation into an account still requires signing in and holding the **Chat Import** permission.
-- The page asks search engines not to index it (`noindex,nofollow`). That is a request to well-behaved crawlers, not access control: the link still works for anyone who receives it.
+- Open applies to chats only.
+- Copying the conversation into an account still requires signing in and holding the **Allow Chat Import** permission.
+- The page asks search engines not to index it (`noindex,nofollow`). That is a request to well-behaved crawlers only. The link still works for anyone who receives it.
 
 :::warning An open link is public to the internet
 
@@ -71,7 +71,7 @@ When you select `Share to Open WebUI Community`:
 
 Note: You can change the permission level of your shared chats on the community platform at any time from your openwebui.com account.
 
-**Currently, shared chats on the community website cannot be found through search. However, future updates are planned to allow public chats to be discoverable by the public if their permission is set to `Public` or `Public, Full History`.**
+**Shared chats on the community website cannot be found through search.**
 
 :::
 
@@ -81,7 +81,7 @@ When you select `Copy Link`, a unique share link is generated that can be shared
 
 **Important Considerations:**
 
-- The shared chat will only include messages that existed at the time the link was created. Any new messages sent within the chat after the link is generated will not be included, unless the link is deleted and updated with a new link.
+- The shared chat only includes messages that existed when the link was created or last updated. To include newer messages, click **Update and Copy Link** in the Share dialog.
 - The generated share link acts as a static snapshot of the chat at the time the link was generated. With [Allow replies](#allowing-replies), people you shared with see the live chat.
 - Unless the chat is set to **Open**, viewing it requires an account on the Open WebUI instance where the link was generated, and being signed in to that account. A visitor who is not signed in is redirected to the login page first.
 - A chat set to **Open** skips both requirements and is readable by anyone with the link. See [Open links](#open-links-no-sign-in).
@@ -97,7 +97,7 @@ Once at least one person or group has access, the modal also shows a **Sharing m
 
 In a chat with replies allowed:
 
-- In the bubble layout, messages from other people sit on the left with their name and profile picture, and your own sit on the right without them. With **Chat Bubble UI** off in **Settings > Interface**, every message shows its sender's name and picture.
+- In the bubble layout, messages from other people sit on the left with their name and profile picture, and your own sit on the right without them. With **Chat Bubble UI** off in **Settings > Preferences**, every message shows its sender's name and picture.
 - A line above the message input shows who is typing.
 - The chat's top bar shows the other people who have the chat open right now. Click there for the **Collaborators** list.
 - Anyone who can write into the chat and has the **Allow Regenerate Response** permission can **Regenerate** any reply. The new version belongs to the person who generated it. Each person continues, stops and rates only the reply versions they generated.
@@ -120,36 +120,35 @@ To view a shared chat:
 1. Ensure you are signed in to an account on the Open WebUI instance where the chat was shared. This step does not apply to a chat shared as **Open**, which anyone can read without an account.
 2. Click on the shared link provided to you.
 3. The chat will be displayed in a read-only format. With [Allow replies](#allowing-replies), you are taken to the chat itself and can write into it.
-4. If the Admin of the Open WebUI instance from which the shared link was shared has Text-to-Speech set up, there may be an audio button for messages to be read aloud to you (situational).
 
-A chat that belongs to someone else is shown under its author: each message carries the name and profile picture of the person who sent it. This holds wherever you opened it, whether through the share link, from a [folder shared with you](/features/chat-conversations/chat-features/conversation-organization#sharing-folders) or as an admin from **Admin Panel > Users**. Opened inside the app, the chat's **Overview** tab labels its message nodes the same way.
+A chat that belongs to someone else is shown under its author. Each message carries the name and profile picture of the person who sent it. This holds wherever you opened it, whether through the share link, from a [folder shared with you](/features/chat-conversations/chat-features/conversation-organization#sharing-folders) or as an admin from **Settings > Users**.
 
 Anyone other than the owner gets the conversation only: the owner's advanced parameters, selected tools, tool servers and filters, chat variables and per-message settings stay with the owner.
 
 #### Cloning or Forking a Shared Chat
 
-You can copy a chat that belongs to someone else into your own chats whenever you can read it: through a share link, a share granted to you, a [folder shared with you](/features/chat-conversations/chat-features/conversation-organization#sharing-folders) or, for admins, **Admin Panel > Users**. There are two ways:
+You can copy a chat that belongs to someone else into your own chats whenever you can read it: through a share link, a share granted to you, a [folder shared with you](/features/chat-conversations/chat-features/conversation-organization#sharing-folders) or, for admins, **Settings > Users**. There are two ways:
 
-- **Clone Chat**, the button at the bottom of the chat, copies the conversation into your own chats, outside any folder. It shows when the chat is read-only for you; in a chat with replies allowed, use **Fork chat**.
+- **Clone Chat**, the button at the bottom of the chat, copies the conversation into your own chats, outside any folder. It shows when the chat is read-only for you. In a chat with replies allowed, use **Fork chat**.
 - **Fork chat**, the action under each finished reply, copies the conversation from the start up to that reply into a new chat titled `<original title> (fork)`.
 
 Both need you to be signed in and to have the [**Allow Chat Import**](/features/authentication-access/rbac/permissions#3-chat-permissions) permission (admins always have it). A fork made from a share link holds only what the link shows, so messages added to the original after the link was last updated stay out of it. A fork of someone else's chat goes into your own chats outside any folder and leaves out the owner's pin, tags, chat settings and chat variables.
 
 In the copy, the original owner's prompts and replies become yours, so you can edit them and use **Regenerate** and **Continue Response** on them like in any chat of your own. Messages that other people wrote into a chat with replies allowed keep their authors.
 
-With **Clone only**, the page a share link opens shows the messages only, with no **Artifacts** panel, so HTML and SVG code in the replies does not open as an artifact there. Clone or fork the chat to see its artifacts in your copy.
+With **Clone only**, the page a share link opens shows the messages only, with no artifacts. Clone or fork the chat to see its artifacts in your copy.
 
 #### Using a Shared Chat as Context
 
 Read access to a chat also lets you attach that conversation to a chat of your own, so a model can work from it. This covers a share granted to you by name, one granted to a group you belong to, one set to **Public** and a chat sitting in a [folder shared with you](/features/chat-conversations/chat-features/conversation-organization#sharing-folders).
-The model receives the conversation as it stands now, so messages added since the link was generated are included even though the link itself still serves the older snapshot. Only the branch the conversation is currently following is passed along. The text goes in verbatim, with no chunking and no vector search.
+The model receives the conversation as it stands now, so messages added since the link was generated are included even though the link itself still serves the older snapshot. Only the branch the conversation is currently following is passed along. The text goes in verbatim.
 
 ### Updating Shared Chats
 
 To update a shared chat:
 
 1. Select the chat conversation you want to share.
-2. Click on the 3-dots that appear when hovering the mouse pointer above the desired chat. On a touchscreen the 3-dots are always shown, so tap them directly.
+2. Click on the 3-dots that appear when hovering the mouse pointer above the desired chat.
 3. Click on the **Share** option.
 4. The **Share Chat** Modal should look different if you've shared a chat before.
 
@@ -165,12 +164,12 @@ The **Share Chat** Modal includes the following options:
 To delete a shared chat link:
 
 1. Select the chat conversation you want to delete the shared link for.
-2. Click on the 3-dots that appear when hovering the mouse pointer above the desired chat. On a touchscreen the 3-dots are always shown, so tap them directly.
+2. Click on the 3-dots that appear when hovering the mouse pointer above the desired chat.
 3. Click on the **Share** option.
 4. The **Share Chat** Modal should look different if you've shared a chat before.
 5. Click on **delete this link**.
 
-Once deleted, the shared link will no longer be valid, and users will not be able to view the shared chat.
+Once deleted, the shared link stops working.
 
 :::note
 

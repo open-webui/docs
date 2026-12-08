@@ -5,7 +5,7 @@ title: "Intel GPU (IPEX-LLM)"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/contributing).
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -23,7 +23,7 @@ This guide is verified with Open WebUI setup through [Manual Installation](/gett
 
 :::
 
-This tutorial demonstrates how to setup Open WebUI with **IPEX-LLM accelerated Ollama backend hosted on Intel GPU**. By following this guide, you will be able to setup Open WebUI even on a low-cost PC (i.e. only with integrated GPU) with a smooth experience.
+This tutorial demonstrates how to setup Open WebUI with **IPEX-LLM accelerated Ollama backend hosted on Intel GPU**. By following this guide, you will be able to setup Open WebUI even on a low-cost PC with only an integrated GPU.
 
 ## Start Ollama Serve on Intel GPU
 
@@ -37,7 +37,7 @@ If you would like to reach the Ollama service from another machine, make sure yo
 
 ## Configure Open WebUI
 
-Access the Ollama settings through **Admin Panel > Settings > Connections**. By default, the **Ollama API** connection URL is `http://localhost:11434` (`http://host.docker.internal:11434` in the standard Docker image), as illustrated in the snapshot below. To verify the status of the Ollama service connection, click **Configure** (the gear icon) on the Ollama connection, then click **Verify Connection** next to the URL. If the WebUI is unable to establish a connection with the Ollama server, you will see an error message.
+Access the Ollama settings through **Settings > Connections**. By default, the **Ollama API** connection URL is `http://localhost:11434` (`http://host.docker.internal:11434` in the standard Docker image), as illustrated in the snapshot below. To verify the status of the Ollama service connection, click **Configure** (the gear icon) on the Ollama connection, then click **Verify Connection** next to the URL. If the WebUI is unable to establish a connection with the Ollama server, you will see an error message.
 
 ![Open WebUI Ollama Setting Failure](https://llm-assets.readthedocs.io/en/latest/_images/open_webui_settings_0.png)
 

@@ -7,7 +7,7 @@ title: "Two-Factor Sign-In (MFA)"
 
 **Ask every user for a code from an authenticator app each time they sign in.**
 
-With multi-factor authentication (MFA) turned on, signing in takes two steps: the usual password (or LDAP, SSO or trusted-header sign-in), then a six-digit code from an authenticator app on the user's phone or computer. Any app that supports time-based one-time codes works, for example Proton Authenticator, Aegis, Bitwarden, Bitwarden Authenticator, Microsoft Authenticator, 1Password or Google Authenticator. A stolen password alone is then no longer enough to get into an account.
+With multi-factor authentication (MFA) turned on, signing in takes two steps. The first is the usual password (or LDAP, SSO or trusted-header sign-in). The second is a six-digit code from an authenticator app on the user's phone or computer. Any app that supports time-based one-time codes works, for example Proton Authenticator, Aegis, Bitwarden, Bitwarden Authenticator, Microsoft Authenticator, 1Password or Google Authenticator. A stolen password alone is then no longer enough to get into an account.
 
 The setting covers every user on the instance. Users who have not set up an authenticator yet are walked through it at their next sign-in.
 
@@ -19,7 +19,7 @@ The setting covers every user on the instance. Users who have not set up an auth
 - **Persistent configuration turned on.** [`ENABLE_PERSISTENT_CONFIG`](/reference/env-configuration#enable_persistent_config) must stay at its default `True`.
 - **A stable encryption key.** The secret behind each user's authenticator is stored encrypted in the database. The key is derived from [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key), or taken from [`MFA_ENCRYPTION_KEY`](/reference/env-configuration#mfa_encryption_key) when that is set. If the key changes after users have enrolled, their authenticators can no longer be read.
 
-While MFA is on, Open WebUI checks all of this at startup and refuses to start when authentication or persistent configuration is off, when `MFA_ENCRYPTION_KEY` is not a valid key, or when a stored authenticator secret cannot be decrypted with the current key. In that last case, the log shows `ValueError: Stored MFA secrets cannot be decrypted. Restore the WEBUI_SECRET_KEY or MFA_ENCRYPTION_KEY they were encrypted with.` Restore the previous key to get the instance running again.
+While MFA is on, Open WebUI checks all of this at startup and refuses to start when authentication or persistent configuration is off, when `MFA_ENCRYPTION_KEY` is not a valid key or when a stored authenticator secret cannot be decrypted with the current key. In that last case, the log shows `ValueError: Stored MFA secrets cannot be decrypted. Restore the WEBUI_SECRET_KEY or MFA_ENCRYPTION_KEY they were encrypted with.` Restore the previous key to get the instance running again.
 
 ---
 
@@ -35,12 +35,12 @@ While MFA is on, Open WebUI checks all of this at startup and refuses to start w
 ![The Multi-factor authentication section in Settings > Authentication (admin section), with Require an authenticator for all users switched on and the OAuth and trusted-header exemptions below it](/images/features/auth/mfa-admin-setting.webp)
 
 :::warning Saving a change signs everyone out
-Any change to these three switches signs every user out of every device, you included, and you land on the sign-in page. Users with an authenticator enter their code; users without one set it up on the spot.
+Any change to these three switches signs every user out of every device, you included, and you land on the sign-in page. Users with an authenticator enter their code. Users without one set it up on the spot.
 :::
 
-Only an administrator's sign-in session can change these switches; requests made with an API key are refused.
+Only an administrator's sign-in session can change these switches. Requests made with an API key are refused.
 
-The same switches exist as environment variables: [`ENABLE_MFA`](/reference/env-configuration#enable_mfa), [`MFA_ALLOW_OAUTH_BYPASS`](/reference/env-configuration#mfa_allow_oauth_bypass) and [`MFA_ALLOW_TRUSTED_HEADER_BYPASS`](/reference/env-configuration#mfa_allow_trusted_header_bypass). They set the starting value on the first start; after that, the value saved in the admin panel wins.
+The same switches exist as environment variables: [`ENABLE_MFA`](/reference/env-configuration#enable_mfa), [`MFA_ALLOW_OAUTH_BYPASS`](/reference/env-configuration#mfa_allow_oauth_bypass) and [`MFA_ALLOW_TRUSTED_HEADER_BYPASS`](/reference/env-configuration#mfa_allow_trusted_header_bypass). They set the starting value on the first start. After that, the value saved in Settings wins.
 
 ---
 
@@ -55,7 +55,7 @@ The first time a user signs in after MFA is turned on:
 1. They sign in with their password as usual.
 2. Open WebUI shows **Set up your authenticator** with a QR code. They scan it with their authenticator app, or open **Enter the key manually** and type the key into the app. The entry appears in the app as **Open WebUI** with their email address.
 3. They enter the six-digit code the app shows.
-4. Open WebUI shows ten **recovery codes**, once. They can download them, must confirm they have saved them, and are then signed in.
+4. Open WebUI shows ten **recovery codes**, once. They can download them, must confirm they have saved them and are then signed in.
 
 ![The Set up your authenticator screen with a QR code, Enter the key manually and the Authenticator code field](/images/features/auth/mfa-setup-qr.webp)
 
@@ -67,13 +67,13 @@ Each recovery code works once and stands in for an authenticator code. They are 
 
 After the password, Open WebUI asks for the current six-digit code. **Use a recovery code** switches the field to take one of the saved recovery codes.
 
-Codes change every 30 seconds. Open WebUI also accepts the code just before and just after the current one to absorb small clock differences, and each code is accepted only once. The second step has to be finished within five minutes of entering the password; after that, the user starts again from the password.
+Codes change every 30 seconds. Open WebUI also accepts the code just before and just after the current one to absorb small clock differences, and each code is accepted only once. The second step has to be finished within five minutes of entering the password. After that, the user starts again from the password.
 
 ---
 
 ## Managing Your Authenticator
 
-Users find their authenticator under **Settings > Account > Multi-factor authentication**. It shows whether an authenticator is set up and how many recovery codes are left. The section only shows when the way they signed in requires an authenticator: MFA is on and their sign-in method is not exempt. There, **Manage** offers two actions:
+Users find their authenticator under **Settings > Profile > Multi-factor authentication**. It shows whether an authenticator is set up and how many recovery codes are left. The section only shows when MFA is on and their sign-in method is not exempt. There, **Manage** offers two actions:
 
 - **Replace authenticator**: moves the account to a new app or phone. After the new one is confirmed, a fresh set of ten recovery codes is shown.
 - **Generate recovery codes**: issues ten new recovery codes. The old ones stop working.
@@ -103,7 +103,7 @@ The command:
 
 Send the token to the user over a channel you trust. At their next sign-in they enter their password, then the token in the **Operator recovery token** field, then set up a new authenticator and receive new recovery codes exactly as on first setup. If the token expires unused, run the command again for a new one.
 
-A reason is required. The command must run against the same database as the server and needs the same `WEBUI_SECRET_KEY`: it reads the key from the environment, or from the `.webui_secret_key` file in the current directory.
+A reason is required. The command must run against the same database as the server and needs the same `WEBUI_SECRET_KEY`. It reads the key from the environment or from the `.webui_secret_key` file in the current directory.
 
 ---
 
@@ -113,7 +113,7 @@ While MFA is on, Open WebUI limits how fast sign-ins can be tried:
 
 | Limit | Applies to |
 |---|---|
-| 10 per account per 15 minutes | Password and LDAP sign-ins. Successful ones count too. |
+| 10 per account per 15 minutes | Password and LDAP sign-ins. Successful ones count too. Each valid device cookie for the account has a separate limit of the same size, see [Sign-in lockout](/security/accepted-risks/signin-lockout). |
 | 10 per account per 15 minutes | Authenticator and recovery codes entered for the account. |
 | 5 per sign-in | Codes entered in one sign-in. After that, the user starts again from the password. |
 | 100 per IP address per 15 minutes | Requests that change something on the authentication API: sign-ins, sign-ups, MFA steps, password changes and the other account actions under `/api/v1/auths`. |
@@ -132,7 +132,7 @@ The per-address limit is shared across workers and replicas through Redis when i
 
 ## Events and Logs
 
-Open WebUI emits the events below. An [Event function](/features/extensibility/plugin/functions/event) runs your own Python when one of them fires, for example to alert your security team when wrong codes keep coming in for an account, to notify admins when someone changes the MFA switches, or to record enrollments and recovery code use in an external system:
+Open WebUI emits the events below. An [Event function](/features/extensibility/plugin/functions/event) runs your own Python when one of them fires, for example to alert your security team when wrong codes keep coming in for an account, to notify admins when someone changes the MFA switches or to record enrollments and recovery code use in an external system:
 
 | Event | When |
 |---|---|
@@ -142,5 +142,8 @@ Open WebUI emits the events below. An [Event function](/features/extensibility/p
 | `auth.mfa.recovery_used` | A recovery code was used. |
 | `auth.mfa.recovery_codes_regenerated` | A user generated new recovery codes. |
 | `auth.mfa.policy_changed` | An administrator changed the MFA switches. |
+| `auth.mfa.throttled` | A sign-in was refused for hitting the per-account limit. |
+| `auth.mfa.reset_requested` | An operator started an MFA reset from the command line. |
+| `auth.mfa.reset_completed` | An operator's reset finished and issued a recovery token. |
 
-Each of these, along with sign-ins refused for hitting the per-account limit, is also written to the server log as an `MFA security event` line and to the [audit log](/getting-started/advanced-topics/hardening#audit-logging) when audit logging is enabled.
+Event functions receive only the first six. Every event, including the last three, is written to the server log as an `MFA security event` line and to the [audit log](/getting-started/advanced-topics/hardening#audit-logging) when audit logging is enabled.

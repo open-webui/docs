@@ -5,22 +5,22 @@ title: "External Document Extraction"
 
 # External Document Extraction
 
-The built-in engines (Tika, Docling, Mistral OCR, and the rest) cover most cases, but sometimes none of them fit: you have a proprietary OCR tool, a cloud extraction API you already pay for, an extraction workload heavy enough that you'd rather run it on its own GPU or memory-heavy box instead of your Open WebUI server, or a compliance requirement to redact PII before the text ever reaches Open WebUI or the model. For all of that, the **external** engine hands document extraction off entirely to an HTTP service you write and run yourself.
+The built-in engines (Tika, Docling, Mistral OCR and the rest) cover most cases, but sometimes none of them fit. You may have a proprietary OCR tool, a cloud extraction API you already pay for or an extraction workload that needs its own GPU or memory-heavy box. You may also need to redact PII before the text ever reaches Open WebUI or the model. For all of that, the **external** engine hands document extraction off entirely to an HTTP service you write and run yourself.
 
 Because you control that service, you also control what happens inside it. A few things this makes possible, covered in more detail below:
 
 - **Route by file type.** One configured URL, your service decides internally which parser or model handles `.xlsx` versus `.pdf` versus everything else.
-- **Split large documents into multiple retrievable pieces.** Return one chunk per sheet, page, or slide instead of one giant blob.
+- **Split large documents into multiple retrievable pieces.** Return one chunk per sheet, page or slide.
 - **Apply per-user logic.** Open WebUI forwards the requesting user's identity with every request, so your service can enforce access rules or route to a customer-specific backend.
-- **Forward custom headers with live values.** Configure headers like the requesting user's email or the file's name to be sent along with every extraction request, for routing, logging, or access control on your service. See [Headers](#the-contract) below.
-- **Process images and video.** The external engine is the only one that receives image and video uploads for extraction by default. Once **Supported Media MIME Types** is set, media goes to whichever engine matches the list instead.
+- **Forward custom headers with live values.** Configure headers like the requesting user's email or the file's name to be sent along with every extraction request, for routing, logging or access control on your service. See [Headers](#the-contract) below.
+- **Process images and video.** The external engine is the only one that receives image and video uploads for extraction by default. Once **Supported Media MIME Types** is set, the engine you configured handles media whose type is on that list.
 
 ## Configuration
 
 In **Settings > Documents** (admin section), set **Content Extraction Engine** to **External**, then fill in:
 
 - **Document Loader URL**: the base URL of your service. Open WebUI appends `/process` to it.
-- **API Key**: sent as a bearer token. It is required. With the engine set to External but no key saved, Open WebUI silently falls back to its built-in loaders and never calls your service, and the admin panel does not warn about it.
+- **API Key**: sent as a bearer token. It is required. With the engine set to External but no key saved, Open WebUI silently falls back to its built-in loaders and never calls your service.
 - **Headers** (optional): a JSON object of additional headers to send with every request, see [templating](#the-contract) below. If it is not a valid JSON object, **Save** shows `Headers must be a valid JSON object` and stores nothing, even with another engine selected. Switch back to **External** to fix or clear the field.
 
 The same settings are available as environment variables: [`CONTENT_EXTRACTION_ENGINE=external`](/reference/env-configuration#content_extraction_engine), [`EXTERNAL_DOCUMENT_LOADER_URL`](/reference/env-configuration#external_document_loader_url), [`EXTERNAL_DOCUMENT_LOADER_API_KEY`](/reference/env-configuration#external_document_loader_api_key), [`EXTERNAL_DOCUMENT_LOADER_HEADERS`](/reference/env-configuration#external_document_loader_headers).
@@ -37,8 +37,8 @@ PUT {EXTERNAL_DOCUMENT_LOADER_URL}/process
 - **`Content-Type`**: the file's detected MIME type.
 - **`Authorization`**: `Bearer {EXTERNAL_DOCUMENT_LOADER_API_KEY}`, if an API key is configured.
 - **`X-Filename`**: the stored filename, `<file id>_<original name>`, URL-encoded. Use the `{{FILE_NAME}}` placeholder in a custom header to receive the original name on its own.
-- Any headers set in **Headers** / [`EXTERNAL_DOCUMENT_LOADER_HEADERS`](/reference/env-configuration#external_document_loader_headers), a JSON object of custom headers with placeholder templating: `{{FILE_ID}}`, `{{FILE_NAME}}`, `{{FILE_CONTENT_TYPE}}`, `{{USER_ID}}`, `{{USER_NAME}}`, `{{USER_EMAIL}}`, `{{USER_ROLE}}`, `{{USER_GROUPS}}`, `{{USER_GROUP_IDS}}`. The **Header variables** hint under the field lists only the three file placeholders, but the user placeholders are filled in as well. `{{USER_GROUPS}}` and `{{USER_GROUP_IDS}}` are comma-separated lists of the user's group names and IDs.
-- User identity, forwarded automatically: a signed JWT in `X-OpenWebUI-User-Jwt` if [`FORWARD_USER_INFO_HEADER_JWT_SECRET`](/reference/env-configuration#forward_user_info_header_jwt_secret) is set, otherwise plain `X-OpenWebUI-User-Name`, `X-OpenWebUI-User-Id`, `X-OpenWebUI-User-Email`, and `X-OpenWebUI-User-Role` headers.
+- Any headers set in **Headers** / [`EXTERNAL_DOCUMENT_LOADER_HEADERS`](/reference/env-configuration#external_document_loader_headers), a JSON object of custom headers with placeholder templating: `{{FILE_ID}}`, `{{FILE_NAME}}`, `{{FILE_CONTENT_TYPE}}`, `{{USER_ID}}`, `{{USER_NAME}}`, `{{USER_EMAIL}}`, `{{USER_ROLE}}`, `{{USER_GROUPS}}`, `{{USER_GROUP_IDS}}`. `{{USER_GROUPS}}` and `{{USER_GROUP_IDS}}` are comma-separated lists of the user's group names and IDs.
+- User identity is forwarded automatically. A signed JWT goes in `X-OpenWebUI-User-Jwt` if [`FORWARD_USER_INFO_HEADER_JWT_SECRET`](/reference/env-configuration#forward_user_info_header_jwt_secret) is set, otherwise plain `X-OpenWebUI-User-Name`, `X-OpenWebUI-User-Id`, `X-OpenWebUI-User-Email` and `X-OpenWebUI-User-Role` headers are sent.
 
 Your service replies `2xx` with a JSON body, either a single object or a list of objects:
 
@@ -49,7 +49,7 @@ Your service replies `2xx` with a JSON body, either a single object or a list of
 }
 ```
 
-Returning a list produces one Document per entry, each retrieved independently. That's how you split a single upload into several retrievable pieces, one entry per sheet, per page, per slide, rather than one giant blob. A non-2xx response, or a response with no content, fails the extraction and surfaces an error to the user.
+Returning a list produces one Document per entry, each retrieved independently. That is how you split a single upload into several retrievable pieces, one entry per sheet, page or slide. A non-2xx response, or a response with no content, fails the extraction and surfaces an error to the user.
 
 ## Minimal example
 

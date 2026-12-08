@@ -7,26 +7,31 @@ title: "Notifications"
 
 Notifications send a webhook to somewhere you actually watch, such as Slack, Discord or your own endpoint, when something happens in Open WebUI that you care about. Each user sets up their own **targets** and chooses which events reach them, so a long answer, a channel message or a calendar alert can find you after you have moved on.
 
-Webhook notifications are **off by default** and are opt-in twice over: an administrator enables the feature, and each user adds their own targets.
+Webhook notifications are **off by default** and are opt-in twice over. An administrator enables the feature, and each user adds their own targets.
 
-The [inbox](#inbox) in the sidebar needs no setup. The **Browser Notifications** and **Notification Sound** toggles on the same settings page are separate, unrelated and handled by your browser. With **Notification Sound** on, **Notification sound style** picks the sound (**Chime**, the default, **Soft**, **Bell** or **Tap**), and the play button next to it previews it. Clicking a browser notification focuses Open WebUI and opens the chat, channel or calendar.
-
-:::note "Always Play Notification Sound" has no toggle
-If **Always Play Notification Sound** was switched on for your account, sounds play even while you are active, and the interface has no control to switch it off.
-:::
+The [inbox](#inbox) in the sidebar needs no setup. The **Browser Notifications** and **Notification Sound** toggles on the same settings page are handled by your browser. With **Notification Sound** on, pick a sound under **Notification sound style** and use the play button next to it to preview it. Clicking a browser notification focuses Open WebUI and opens the chat, channel or calendar.
 
 ## Inbox
 
-The bell button at the top of the sidebar opens your inbox and shows a badge with the number of entries that arrived since you last opened it. It lists comments on your items, replies to your comments and mentions in comments; mentions and replies in channels; replies in which a model mentioned you through the `search_users` [built-in tool](/features/extensibility/plugin/tools#tool-reference), which open the chat at that reply; failed runs of your automations, which open the run; and your calendar alerts. From a muted channel only mentions arrive. An entry only shows while you can still open the item it points to. A function an admin installed can also post announcements to it, see [Posting to a User's Inbox](/features/extensibility/plugin/functions/event#posting-to-a-users-inbox).
+The bell button at the top of the sidebar opens your inbox and shows a badge with the number of entries that arrived since you last opened it. It lists:
 
-The inbox is on for all users by default. Admins switch it off in **Settings > General > Notifications** (admin section) or with [`ENABLE_NOTIFICATIONS`](/reference/env-configuration#enable_notifications).
+- Comments on your items, replies to your comments and mentions in comments.
+- Mentions and replies in channels.
+- Replies in which a model mentioned you through the `search_users` [built-in tool](/features/extensibility/plugin/tools#tool-reference). These open the chat at that reply.
+- Failed runs of your automations, which open the run.
+- [Tasks](./conversation-organization.md#tasks) someone else assigned to you, which open the task.
+- Your calendar alerts.
+
+From a muted channel only mentions arrive. An entry only shows while you can still open the item it points to.
+
+The inbox is on for all users by default. Admins switch it off in **Settings > Features > Notifications** (admin section) or with [`ENABLE_NOTIFICATIONS`](/reference/env-configuration#enable_notifications).
 
 ## Enabling Notifications
 
 | Requirement | Where |
 |---|---|
-| [`ENABLE_USER_WEBHOOKS`](/reference/env-configuration#enable_user_webhooks) enabled (default: off) | **Settings > General** (admin section), the **User Webhooks** toggle |
-| The `features.webhooks` permission ([`USER_PERMISSIONS_FEATURES_USER_WEBHOOKS`](/reference/env-configuration#user_permissions_features_user_webhooks), default: off) | **Admin Panel > Users > Groups > Permissions** |
+| [`ENABLE_USER_WEBHOOKS`](/reference/env-configuration#enable_user_webhooks) enabled (off by default) | **Settings > Features** (admin section), the **User Webhooks** toggle |
+| The `features.webhooks` permission ([`USER_PERMISSIONS_FEATURES_USER_WEBHOOKS`](/reference/env-configuration#user_permissions_features_user_webhooks), default: off) | **Settings > Groups > Permissions** |
 
 Admins always hold the permission. While the feature is off, the notification endpoints answer `404 Not Found`, so the feature looks absent.
 
@@ -36,10 +41,10 @@ A target is a webhook URL plus the events it should receive. Set them up in **Se
 
 Each target has:
 
-- **A URL**, validated when saved. It is **masked when read back**, showing only the scheme, host and the last few characters, so a stored webhook secret is not handed out again by the API or shown in full in the interface. Saving a masked URL unchanged keeps the stored one.
+- **A URL**, validated when saved. It is **masked when read back**, showing only the scheme, host and the last few characters, so the API and the interface show the stored webhook secret only in masked form. Saving a masked URL unchanged keeps the stored one.
 - **Events** it subscribes to.
 - **Enabled**, to pause a target without deleting it.
-- **Automatic Delivery**, either `away` or `always`.
+- **Automatic Delivery**, either **Only when away** or **Always**.
 - **Target ID for notify**, the name the `notify` tool uses to pick this target. Left empty, it becomes the webhook's host name. It is saved in lowercase. Each run of characters other than letters, digits, `_` and `-` becomes a single `-`, so `Work/Slack` is saved as `work-slack`.
 
 Use **Send Test** to fire a test notification and confirm the endpoint works.
@@ -50,18 +55,18 @@ Five events can be subscribed to:
 
 | Event | Fires when |
 |---|---|
-| `chat.finished` | A chat response finishes generating. |
-| `chat.failed` | A chat response ends in an error, including when the model provider returns an error status or cannot be reached. The notification carries the error text and a link to the chat. |
-| `channel.message` | A person or a bot account posts a message in a channel you belong to, group channels and direct messages included. You belong to a standard channel once you have opened or posted in it. |
-| `calendar.alert` | A calendar event alert triggers. |
-| `automation.run_failed` | One of your [automations](/features/chat-conversations/chat-features/automations) fails, on a schedule or when run by hand. The notification carries the automation name and the error. |
+| `chat.response_completed` | A chat response finishes generating. |
+| `chat.response_failed` | A chat response ends in an error, including when the model provider returns an error status or cannot be reached. The notification carries the error text and a link to the chat. |
+| `channel.message_posted` | A person or a bot account posts a message in a channel you belong to, group channels and direct messages included. You belong to a standard channel once you have opened or posted in it. |
+| `calendar.alert_triggered` | A calendar event alert triggers. |
+| `automation.run_failed` | One of your [automations](/features/chat-conversations/chat-features/automations) fails, on a schedule or when run by hand. The notification carries the automation name and the error. A code action that keeps failing on its schedule or webhook notifies once, on the first failure, and again only after a run has succeeded. A failure you start with **Run now** always notifies. |
 
 ### Delivery: away or always
 
 - **`away`** (the default) only sends when you are **not currently active**, so you are not pinged about things you are already watching. You count as active if you have used Open WebUI in roughly the last three minutes.
 - **`always`** sends regardless.
 
-`channel.message` is the exception: it ignores the delivery mode and is sent only while you have no Open WebUI tab open. In a channel set to [**Mentions only**](/features/channels#muting-a-channel), only messages that @mention you are sent.
+`channel.message_posted` is the exception. It ignores the delivery mode and is sent only while you have no Open WebUI tab open. In a channel set to [**Mentions only**](/features/channels#muting-a-channel), only messages that @mention you are sent.
 
 ## The `notify` Tool
 
@@ -73,7 +78,7 @@ This is deliberately separate from event subscriptions:
 A notification the model sends goes to an enabled target whether or not that target subscribes to any event, and whether or not you are currently active. Event subscriptions and `away` delivery only govern **automatic** notifications. If you do not want the model notifying you, disable the target or turn off the **Notifications** category for the model.
 :::
 
-Pairing this with [Timers](/features/chat-conversations/chat-features/timers) is the usual way to be told about something later: the timer fires a prompt back into the chat, and the model calls `notify` when it has an answer.
+Pairing this with [Timers](/features/chat-conversations/chat-features/timers) is the usual way to be told about something later. The timer fires a prompt back into the chat, and the model calls `notify` when it has an answer.
 
 ## Managing Notifications from Chat
 

@@ -176,10 +176,7 @@ export DATABASE_URL="postgresql://user:password@localhost:5432/open_webui_db"
 # Get from existing file in backend directory (NOT data directory)
 export WEBUI_SECRET_KEY=$(cat /app/backend/.webui_secret_key)
 
-# If that fails, try the data directory location
-# export WEBUI_SECRET_KEY=$(cat /app/backend/data/.webui_secret_key)
-
-# If neither file exists, generate one
+# If the file does not exist, generate one
 # export WEBUI_SECRET_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))")
 # echo $WEBUI_SECRET_KEY > /app/backend/.webui_secret_key
 
@@ -204,7 +201,7 @@ export DATABASE_URL="postgresql://user:password@localhost:5432/open_webui_db"
 
 # Required: WEBUI_SECRET_KEY
 # If using .env file, Alembic may not pick it up automatically - export manually
-export WEBUI_SECRET_KEY=$(cat ../data/.webui_secret_key)
+export WEBUI_SECRET_KEY=$(cat ../.webui_secret_key)
 
 # Or if you have it in your environment already
 # export WEBUI_SECRET_KEY="your-existing-key"
@@ -215,7 +212,7 @@ echo "WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:0:10}..."
 ```
 
 :::note Local Installation Environment
-Local installations often have `DATABASE_URL` in a `.env` file, but Running `alembic` imports `open_webui.env`, which loads the repository's `.env`. A `.env` kept anywhere else is ignored, so export the variables in that case in your shell before running Alembic commands.
+Local installations often have `DATABASE_URL` in a `.env` file. Running `alembic` imports `open_webui.env`, which loads the repository's `.env`. A `.env` kept anywhere else is ignored, so export the variables in your shell before running Alembic commands.
 :::
 
   </TabItem>
@@ -227,7 +224,7 @@ Alembic commands will fail with `WEBUI_SECRET_KEY is not set. It is a hard requi
 
 :::warning Path Syntax for SQLite
 
-- `sqlite:////app/...` = 4 slashes total (absolute path: `sqlite://` + `/` + `/app/...`)
+- `sqlite:////app/...` = 4 slashes total (an absolute path, made of `sqlite://`, then `/`, then `/app/...`)
 - `sqlite:///../data/...` = 3 slashes total (relative path)
 :::
 
@@ -265,7 +262,7 @@ b8f2c6d91a04 (head)
 
 - `alembic current` = what version your database thinks it's at
 - `alembic heads` = what version the code expects
-- `alembic history -r current:head` = every migration from your current version up to the latest, newest first; all lines above the bottom one are pending
+- `alembic history -r current:head` = every migration from your current version up to the latest, newest first. All lines above the bottom one are pending
 - If `current` is older than `heads`, you have pending migrations
 - If `current` equals `heads`, your database is up-to-date
 :::
@@ -316,14 +313,14 @@ INFO  [alembic.runtime.migration] Running upgrade abc123 -> def456, add_new_colu
 ```
 
 :::note "Will assume non-transactional DDL"
-This is a **normal informational message** for SQLite, not an error. SQLite doesn't support rollback of schema changes, so migrations run without transaction protection.
+This is a **normal informational message** for SQLite. SQLite doesn't support rollback of schema changes, so migrations run without transaction protection.
 
-If the process appears to hang after this message, wait 2-3 minutes; some migrations take time, especially:
+If the process appears to hang after this message, wait 2-3 minutes. Some migrations take time, especially:
 - Migrations that add indexes to large tables (1M+ rows: 1-5 minutes)
 - Migrations with data transformations (100K+ rows: 30 seconds to several minutes)
 - Migrations that rebuild tables (SQLite doesn't support all ALTER operations)
 
-For very large databases (10M+ rows), consider running migrations during a maintenance window and monitoring progress with `sqlite3 /path/to/webui.db ".tables"` in another terminal.
+Long steps log their progress at the level set in [`GLOBAL_LOG_LEVEL`](/reference/env-configuration#global_log_level), such as the running count of chats whose messages were moved. While these lines keep coming, the step is working, so do not restart. For very large databases (10M+ rows), run migrations during a maintenance window.
 :::
 
 ### Upgrade to Specific Version
@@ -346,7 +343,9 @@ Downgrading can cause **permanent data loss** if the migration removed columns o
 
 Downgrading past the [Apps](/features/channels/apps) migration (`c92da83b017f`) stops with `Export/remove app messages before downgrading apps` while any message posted by an app exists. Once those messages are gone it removes the app table and every app channel membership.
 
-Downgrading past the migration that adds sign-in records for [SCIM](/features/authentication-access/auth/scim#integration-with-sso) users (`0bd252b206fb`) keeps the records it added, since those accounts may have gained a password or two-factor sign-in after the upgrade.
+Downgrading past the migration that adds sign-in records for users who have none (`0bd252b206fb`) keeps the records it added, since those accounts may have gained a password or two-factor sign-in after the upgrade.
+
+Downgrading past the migration that gives [automations](/features/chat-conversations/chat-features/automations) triggers and actions (`68fed817af47`) deletes every automation with a code action, together with its run history, because the older format cannot hold code. A prompt automation keeps its first schedule and its webhook. The saved state of code actions and the output of past runs are removed.
 
 ```bash title="Terminal - Downgrade Migrations"
 # Downgrade one version
@@ -411,12 +410,7 @@ python3 -m sqlite3 /app/backend/data/webui.db "SELECT COUNT(*) FROM user;"
   </TabItem>
 </Tabs>
 
-**Successful startup logs:**
-
-```
-INFO:     [db] Database initialization complete
-INFO:     [main] Open WebUI starting on http://0.0.0.0:8080
-```
+**Successful startup:** Look for Uvicorn's startup line, for example `INFO:     Uvicorn running on http://0.0.0.0:8080`.
 
 **Smoke test after startup:**
 - Can access login page
@@ -444,7 +438,7 @@ or similar errors referencing other missing tables (e.g., `message`, `channel`).
 - Multiple workers or replicas attempted to run migrations simultaneously
 
 :::warning ENABLE_DB_MIGRATIONS Does Not Fix This
-Setting `ENABLE_DB_MIGRATIONS=True` (the default) only tells Open WebUI to **attempt** automatic migrations on the next startup. It will **not** retroactively fix migrations that already failed or were skipped. If your database is already in a bad state, you must apply the migrations manually.
+Setting `ENABLE_DB_MIGRATIONS=True` (the default) only lets Open WebUI **attempt** automatic migrations on the next startup. Migrations that already failed or were skipped need the manual steps on this page.
 :::
 
 **Solution:**
@@ -469,7 +463,7 @@ RuntimeError: Cannot add unique normalized user email index because duplicate em
 someone@example.com (x2). Merge or remove the duplicate users and rerun migrations.
 ```
 
-**Cause:** Open WebUI now enforces one account per email address, compared case-insensitively, through a unique index on the lower-cased `email` column of the `user` table. Older versions did not, so an instance can have arrived at `Someone@Example.com` and `someone@example.com` as two separate accounts, typically from a mix of sign-in methods. Rather than picking a winner for you, the migration refuses to run and names every address involved.
+**Cause:** Open WebUI enforces one account per email address, compared case-insensitively, through a unique index on the lower-cased `email` column of the `user` table. An instance can still hold `Someone@Example.com` and `someone@example.com` as two separate accounts, typically from a mix of sign-in methods. The migration stops and names every address involved, and leaves the choice to you.
 
 **Resolution:** Decide which account survives for each address listed, then move anything worth keeping onto it before removing the others.
 
@@ -490,11 +484,11 @@ someone@example.com (x2). Merge or remove the duplicate users and rerun migratio
           (SELECT count(*) FROM note WHERE user_id = '<id>') AS notes;
    ```
 
-3. Either reassign that content to the surviving account by updating `user_id`, or accept its loss, then delete the duplicate through the **Admin Panel > Users** list, which removes the matching `auth` row along with it.
+3. Either reassign that content to the surviving account by updating `user_id`, or accept its loss, then delete the duplicate through the **Settings > Users** list, which removes the matching `auth` row along with it.
 
 4. Rerun the upgrade.
 
-Keeping an emptied duplicate around is not an option: the index covers every row where `email` is not null, so the migration keeps failing until one account per address remains.
+An emptied duplicate still blocks the migration, because the index covers every row where `email` is not null. Keep one account per address.
 
 ### "Table Already Exists" Errors
 
@@ -506,7 +500,7 @@ sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) table chat_message a
 
 or similar errors for other tables (e.g., `access_grant`).
 
-**Cause:** A previous migration **partially completed**: the table was created in the database, but Alembic's version tracking was not updated (typically because the migration was interrupted during the data backfill step that runs after table creation). Alembic still thinks the migration hasn't been applied, so it tries to create the table again.
+**Cause:** A previous migration **partially completed**. The table was created in the database, but Alembic's version tracking was not updated (typically because the migration was interrupted during the data backfill step that runs after table creation). Alembic still thinks the migration hasn't been applied, so it tries to create the table again.
 
 :::tip Migrations are idempotent
 The bundled Alembic migrations introspect the live schema and **skip tables, indexes, and columns that already exist**, and add missing primary keys to legacy peewee-era tables. Many partially-applied-schema upgrades complete cleanly on a straight `alembic upgrade head`. The recovery steps below remain valid for databases mutated in other ways.
@@ -568,7 +562,7 @@ alembic upgrade head
 ```
 
 :::caution Check the Migration File First
-This is only safe if the migration **copies** data from old columns into the new table (the original data remains intact). Open the migration file and verify it uses `INSERT INTO ... SELECT FROM` or similar, **not** destructive operations that modify or delete the source data. If you're unsure, use Option 1 instead.
+This is only safe if the migration **copies** data from old columns into the new table (the original data remains intact). Open the migration file and verify it uses `INSERT INTO ... SELECT FROM` or a similar copy that leaves the source data in place. If you're unsure, use Option 1 instead.
 :::
 
 #### Option 3: Stamp Past It (Last Resort)
@@ -584,20 +578,20 @@ alembic upgrade head
 ```
 
 :::warning This Skips the Data Backfill
-Stamping marks the migration as done but skips any remaining steps like copying historical data into the new table. Your old data is **not deleted** (it still exists in the original columns) but the application may not read from those old columns anymore. Some features may work with gaps in historical data, while others may lose settings entirely.
+Stamping marks the migration as done but skips any remaining steps like copying historical data into the new table. Your old data stays in the original columns, but the application may no longer read from those columns. Some features may work with gaps in historical data, while others may lose settings entirely.
 :::
 
 If `alembic upgrade head` fails again with another "table already exists" error for a different migration, repeat the process for each stuck migration.
 
 :::tip Multiple Stuck Migrations?
-If you're hitting different errors on each retry ("duplicate column", then "table already exists", then "no such column") your database is partially migrated across several steps. This typically happens after a major version jump (e.g., 0.7.x → 0.8.x). See [Multiple Failures After a Major Version Jump](#multiple-failures-after-a-major-version-jump) for a step-by-step recovery workflow.
+If you're hitting different errors on each retry ("duplicate column", then "table already exists", then "no such column") your database is partially migrated across several steps. This typically happens after a jump across several releases. See [Multiple Failures After a Major Version Jump](#multiple-failures-after-a-major-version-jump) for a step-by-step recovery workflow.
 :::
 
 ### Multiple Failures After a Major Version Jump
 
-**Symptom:** After upgrading across several versions (e.g., 0.7.x → 0.8.x), Open WebUI crashes on startup with a "no such column" error (e.g., `no such column: user.scim`). Running `alembic upgrade head` fails with a "duplicate column" or "already exists" error on an *earlier* migration. Fixing that one reveals another error on the *next* migration, and so on.
+**Symptom:** After upgrading across several versions, Open WebUI crashes on startup with a "no such column" error (e.g., `no such column: user.scim`). Running `alembic upgrade head` fails with a "duplicate column" or "already exists" error on an *earlier* migration. Fixing that one reveals another error on the *next* migration, and so on.
 
-**Cause:** When Open WebUI starts after a major version jump, it attempts to run all pending migrations in sequence. If any single migration in the chain fails partway through (common causes: SQLite `NOT NULL` constraints without defaults, interrupted processes, memory limits on large backfills), the partial schema changes stick (because SQLite migrations are non-transactional) but `alembic_version` does not advance. Every subsequent startup retries the same failing migration, crashes on the already-applied parts, and never reaches the later migrations. The result is a database where the schema is a patchwork: some changes from early migrations applied, none from later ones.
+**Cause:** When Open WebUI starts after a major version jump, it attempts to run all pending migrations in sequence. If any single migration in the chain fails partway through (common causes: SQLite `NOT NULL` constraints without defaults, interrupted processes, memory limits on large backfills), the partial schema changes stick (because SQLite migrations are non-transactional) but `alembic_version` does not advance. Every subsequent startup retries the same failing migration, crashes on the already-applied parts, and never reaches the later migrations. The result is a database where the schema is a patchwork. Some changes from early migrations applied, and none from later ones.
 
 **Diagnosis:**
 
@@ -623,7 +617,7 @@ If `alembic current` shows an old revision but you can see tables or columns fro
 
 **Solution, Step Through One Migration at a Time:**
 
-The approach: upgrade to each revision individually. If it succeeds, move on. If it fails with "duplicate column" or "already exists", stamp past it. If it fails with a different error, stop and investigate.
+The approach is to upgrade to each revision individually. If it succeeds, move on. If it fails with "duplicate column" or "already exists", stamp past it. If it fails with a different error, stop and investigate.
 
 ```bash title="Terminal - Step-by-Step Recovery"
 # Get the ordered list of pending migrations
@@ -659,7 +653,7 @@ Stamping is safe when you've confirmed that the migration's schema changes are a
 
 **Special case, migrations with data backfills:**
 
-Some migrations don't just change schema: they also copy data from old tables into new ones (e.g., the `chat_message` migration backfills from the `chat` table's JSON column). If such a migration's *table creation* succeeded but the *backfill* was interrupted:
+Some migrations also copy data from old tables into new ones (e.g., the `chat_message` migration backfills from the `chat` table's JSON column). If such a migration's *table creation* succeeded but the *backfill* was interrupted:
 
 ```bash title="Terminal - Check if Backfill Completed"
 # Check if the table has data
@@ -700,7 +694,7 @@ The stamp-and-continue approach only applies to "already exists" and "duplicate 
 
 ### "Required environment variable not found"
 
-**Cause:** `WEBUI_SECRET_KEY` environment variable is missing.
+**Cause:** `WEBUI_SECRET_KEY` is missing, so Open WebUI stops with `WEBUI_SECRET_KEY is not set. It is a hard requirement when authentication is enabled.`
 
 **Solution:** Set the `WEBUI_SECRET_KEY` environment variable as described in [Step 2: Set Required Environment Variables](#set-required-environment-variables), then retry your Alembic command.
 
@@ -762,7 +756,7 @@ alembic heads
 
     **Cause:** Someone manually modified the database schema without migrations, or a previous migration partially failed.
     
-    **Fix:** Restore from backup; you have database corruption.
+    **Fix:** Restore from backup. You have database corruption.
     
     ```bash title="Terminal"
     # Stop everything
@@ -804,7 +798,7 @@ You may see advice to run `alembic stamp head` to "fix" version mismatches. **Th
 
 ### Process Hangs After "Will assume non-transactional DDL"
 
-**Understanding the message:** This is **not an error**. It's informational. SQLite doesn't support transactional DDL, so Alembic is warning that migrations can't be rolled back automatically.
+**Understanding the message:** This message is informational. SQLite doesn't support transactional DDL, so Alembic is warning that migrations can't be rolled back automatically.
 
 **If genuinely stuck:**
 
@@ -812,7 +806,7 @@ You may see advice to run `alembic stamp head` to "fix" version mismatches. **Th
   <TabItem value="wait" label="Wait First" default>
     Some migrations (especially those adding indexes or modifying large tables) take several minutes.
 
-    **Action:** Wait 3-5 minutes before assuming it's stuck.
+    **Action:** Wait 2-3 minutes before assuming it's stuck.
   </TabItem>
   <TabItem value="lock" label="Check Database Lock">
     Another process might have locked the database.
@@ -865,8 +859,6 @@ rm /app/backend/open_webui/migrations/versions/<newest_timestamp>_*.py
 git checkout /app/backend/open_webui/migrations/  # If using git
 ```
 
-**Technical context:** The "autogenerate detects removed tables" issue occurs because Open WebUI's Alembic metadata configuration doesn't import all model definitions. This causes autogenerate to compare against incomplete metadata, thinking tables should be removed. This is a developer-level issue that doesn't affect users running `alembic upgrade`.
-
 ### PostgreSQL Foreign Key Errors
 
 :::info PostgreSQL Only
@@ -875,7 +867,7 @@ This troubleshooting applies only to PostgreSQL databases. SQLite handles foreig
 
 **Symptom:** Errors like `psycopg2.errors.InvalidForeignKey: there is no unique constraint matching given keys for referenced table "user"`
 
-**Cause:** PostgreSQL requires explicit primary key constraints that were missing in older schema versions.
+**Cause:** PostgreSQL requires explicit primary key constraints.
 
 **Solution for PostgreSQL:**
 
@@ -890,7 +882,7 @@ ALTER TABLE public."user" ADD CONSTRAINT user_pk PRIMARY KEY (id);
 \d+ public."user"
 ```
 
-**Note:** The `public.` schema prefix and quoted `"user"` identifier are PostgreSQL-specific. This SQL will not work on SQLite or MySQL.
+**Note:** The `public.` schema prefix and quoted `"user"` identifier are PostgreSQL-specific. This SQL only works on PostgreSQL.
 
 ### Duplicate Column Errors
 
@@ -947,8 +939,7 @@ python3 -m sqlite3 /app/backend/data/webui.db
 # 3. Check current table structure
 PRAGMA table_info(message);
 
-# 4. SQLite doesn't support DROP COLUMN directly - must recreate table
-# First, get the CREATE TABLE statement
+# 4. Get the CREATE TABLE statement, then rebuild the table without the duplicate column
 SELECT sql FROM sqlite_master WHERE name='message';
 
 # 5. Create new table without duplicate column
@@ -984,24 +975,6 @@ cd /app/backend/open_webui
 alembic upgrade head
 ```
 
-**Alternative: Simpler approach if you know the duplicate column:**
-
-```bash title="Terminal - Quick Fix for Known Duplicate"
-# This only works if the column truly is completely duplicate
-# and SQLite's table rebuilding handles it correctly
-
-python3 -m sqlite3 /app/backend/data/webui.db <<EOF
--- Create temporary table with correct schema
-CREATE TABLE message_temp AS SELECT DISTINCT * FROM message;
-
--- Drop original table
-DROP TABLE message;
-
--- Recreate with proper schema (get it from SELECT sql FROM sqlite_master WHERE name='message')
--- Then copy data back
-EOF
-```
-
 :::danger When to Seek Help
 If you're not comfortable with SQL or aren't sure which column is the duplicate, **stop here and seek help** on the Open WebUI GitHub issues or Discord. Provide:
 - Output of `PRAGMA table_info(message);`
@@ -1012,7 +985,7 @@ If you're not comfortable with SQL or aren't sure which column is the duplicate,
 **Prevention:**
 
 <ul>
-  <li>Never skip major versions when upgrading (don't jump from v0.1.x to v0.4.x)</li>
+  <li>Never skip releases when upgrading</li>
   <li>Always backup before upgrading</li>
   <li>Test upgrades on a copy of your database first</li>
   <li>Review migration scripts for your version upgrade path</li>
@@ -1020,18 +993,12 @@ If you're not comfortable with SQL or aren't sure which column is the duplicate,
 
 ### Peewee to Alembic Transition Issues
 
-**Background:** Older Open WebUI versions (pre-0.4.x) used Peewee migrations. Current versions use Alembic.
+**Background:** Databases from the Peewee era can contain a `migratehistory` table next to `alembic_version`. The leftover table is inert.
 
 **Symptoms:**
 
 - Both `migratehistory` and `alembic_version` tables exist
 - Errors about "migration already applied"
-
-**What happens automatically:**
-
-1. No Peewee migration code remains. The only Peewee-era handling is Alembic revision `461111b60977`, which adds missing primary keys to legacy tables. A leftover `migratehistory` table is inert.
-2. Then `config.py` runs Alembic migrations via `run_migrations()`
-3. Both systems should work transparently
 
 **If automatic transition fails:**
 
@@ -1046,7 +1013,7 @@ alembic upgrade head
 ```
 
 :::tip
-If upgrading from very old Open WebUI versions (< 0.3.x), consider a fresh install with data export/import rather than attempting to migrate the database schema across multiple major version changes.
+If the database comes from a very old release, a fresh install with a data export and import is simpler than migrating the schema across several major changes.
 :::
 
 ## Advanced Operations
@@ -1231,11 +1198,7 @@ Before and after migrations, verify your database isn't corrupted:
   </TabItem>
   <TabItem value="postgresql" label="PostgreSQL">
     ```bash title="Terminal - PostgreSQL Integrity Check"
-    # Check for table corruption
-    psql -h localhost -U user -d dbname -c "SELECT * FROM pg_stat_database WHERE datname='open_webui_db';"
-
-    # Vacuum and analyze
-    psql -h localhost -U user -d dbname -c "VACUUM ANALYZE;"
+    # Check the PostgreSQL server log for corruption messages, such as "invalid page in block"
     ```
   </TabItem>
 </Tabs>
@@ -1274,9 +1237,6 @@ alembic history >> diagnostics.txt
 # Database info (SQLite)
 python3 -m sqlite3 /app/backend/data/webui.db "SELECT name FROM sqlite_master WHERE type='table';" >> diagnostics.txt
 python3 -m sqlite3 /app/backend/data/webui.db "SELECT * FROM alembic_version;" >> diagnostics.txt
-
-# Full migration log
-alembic upgrade head 2>&1 >> diagnostics.txt
 ```
 
 **Where to get help:**

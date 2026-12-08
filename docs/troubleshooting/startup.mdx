@@ -21,7 +21,7 @@ Replace `open-webui` with your container name. A restart count that keeps increa
 
 ## Cannot connect after Docker install
 
-Check readiness inside the Open WebUI container, then through the published port. The v0.13.4 image's Docker health check calls `/health` inside the container. A healthy status confirms the web server answered there. The `/ready` endpoint also checks whether startup has finished and whether the database and configured Redis connection respond.
+Check readiness inside the Open WebUI container, then through the published port. The image's Docker health check calls `/health` inside the container. A healthy status confirms the web server answered there. The `/ready` endpoint also checks whether startup has finished and whether the database and configured Redis connection respond.
 
 ```bash
 docker exec open-webui sh -c 'curl -i --max-time 5 "http://127.0.0.1:${PORT:-8080}/ready"'
@@ -64,7 +64,7 @@ There is no `Started server process`, no ASCII banner, no error. It hangs **inde
 
 Nothing of Open WebUI's own logic runs in this window, migrations are already done, and no DB queries or network calls happen yet. It is pure Python `import` of the app and its native dependencies (`pycrdt`, embedding/vector libraries, `pydub`, etc.).
 
-The usual trigger is an **architecture mismatch**: the host has `DOCKER_DEFAULT_PLATFORM=linux/amd64` set globally, so Docker pulls the **x86_64 image and runs it under Rosetta emulation** on an ARM host. A native extension wedges during import under emulation.
+The usual trigger is an **architecture mismatch**. The host has `DOCKER_DEFAULT_PLATFORM=linux/amd64` set globally, so Docker pulls the **x86_64 image and runs it under Rosetta emulation** on an ARM host. A native extension wedges during import under emulation.
 
 ### Fix
 
@@ -100,7 +100,7 @@ docker run --rm --entrypoint python ghcr.io/open-webui/open-webui:main \
   -X faulthandler -c "import faulthandler; faulthandler.dump_traceback_later(60); import open_webui.main; print('IMPORT OK')"
 ```
 
-`IMPORT OK` means imports are fine and the problem is elsewhere; a stack trace after ~60s names the exact import that is blocking.
+`IMPORT OK` means imports are fine and the problem is elsewhere. A stack trace after ~60s names the exact import that is blocking.
 :::
 
 ---
@@ -212,8 +212,8 @@ Open WebUI does not start, or its interface does not load, after you added or up
 ### Fix
 
 1. Restart Open WebUI with [`SAFE_MODE=true`](/reference/env-configuration#safe_mode). At startup it turns off every Function in the database, so none of them load.
-2. Open **Admin Panel > Functions** and delete or fix the Function that caused the problem.
+2. Open **Settings > Functions** and delete or fix the Function that caused the problem.
 3. Remove `SAFE_MODE` and restart. While it is set, every restart turns all Functions off again.
-4. Turn each Function you still need back on in **Admin Panel > Functions**. Removing `SAFE_MODE` does not turn them back on.
+4. Turn each Function you still need back on in **Settings > Functions**.
 
 See [Safe Mode](/getting-started/advanced-topics/hardening#safe-mode).

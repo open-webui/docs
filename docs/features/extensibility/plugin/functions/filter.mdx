@@ -9,18 +9,15 @@ title: "Filter Function"
 **Filter Functions execute arbitrary Python code on your server.** Function creation is restricted to administrators only. Only install from trusted sources and review code before importing. A malicious Function could access your file system, exfiltrate data, or compromise your entire system. For full details, see the [Plugin Security Warning](/features/extensibility/plugin/).
 :::
 
-Welcome to the comprehensive guide on Filter Functions in Open WebUI! Filters are a flexible and powerful **plugin system** for modifying data *before it's sent to the Large Language Model (LLM)* (input) or *after it’s returned from the LLM* (output). Whether you’re transforming inputs for better context or cleaning up outputs for improved readability, **Filter Functions** let you do it all.
+:::warning Define filter hooks with `async def`
+Write the `inlet`, `request`, `outlet` and `stream` methods with `async def`. Open WebUI rewrites a plain `def` to `async def` for these methods when the function is saved or loaded, unless the method has a decorator or the class calls it with `self`. See [Write tools and functions with `async def`](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit).
+:::
 
-This guide will break down **what Filters are**, how they work, their structure, and everything you need to know to build powerful and user-friendly filters of your own. Let’s dig in, and don’t worry, I’ll use metaphors, examples, and tips to make everything crystal clear!
+Filters are a flexible and powerful **plugin system** for modifying data *before it's sent to the Large Language Model (LLM)* (input) or *after it’s returned from the LLM* (output). Whether you’re transforming inputs for better context or cleaning up outputs for improved readability, **Filter Functions** let you do it all.
 
 ---
 
 ## What Are Filters in Open WebUI?
-
-Imagine Open WebUI as a **stream of water** flowing through pipes:
-
-- **User inputs** and **LLM outputs** are the water.
-- **Filters** are the **water treatment stages** that clean, modify, and adapt the water before it reaches the final destination.
 
 Filters sit in the middle of the flow (like checkpoints) where you decide what needs to be adjusted.
 
@@ -31,15 +28,15 @@ Here’s a quick summary of what Filters do:
 3. **Intercept Model Outputs (Stream Function)**: Capture and adjust the AI’s responses **as they’re generated** by the model. This is useful for real-time modifications, like filtering out sensitive information or formatting the output for better readability.
 4. **Modify Model Outputs (Outlet Function)**: Adjust the AI's response **after it’s processed**, before showing it to the user. This can help refine, log, or adapt the data for a cleaner user experience.
 
-> **Key Concept:** Filters are not standalone models but tools that enhance or transform the data traveling *to* and *from* models.
+> **Key Concept:** Filters are tools that enhance or transform the data traveling *to* and *from* models.
 
-Filters are like **translators or editors** in the AI workflow: you can intercept and change the conversation without interrupting the flow.
+Filters are like **translators or editors** in the AI workflow. You can intercept and change the conversation without interrupting the flow.
 
 ---
 
 ## Structure of a Filter Function: The Skeleton
 
-Let's start with the simplest representation of a Filter Function. Don't worry if some parts feel technical at first, we’ll break it all down step by step!
+Let's start with the simplest representation of a Filter Function.
 
 ### Basic Skeleton of a Filter
 
@@ -95,7 +92,7 @@ class Filter:
 
 `inlet` runs **once per user turn**. `request` runs **once per call to the model**, and those are not the same number.
 
-A turn that uses tools makes several calls: one to decide which tool to use, then another after each set of tool results comes back, until the model produces a final answer. `inlet` saw only the first of those. `request` runs before every one of them, including the call made after a tool run the user had to approve. After an approval, `request` filters run before the approved tool executes, so a filter can still reject the request before the tool has any effect.
+A turn that uses tools makes several calls. One call decides which tool to use, then another follows each set of tool results, until the model produces a final answer. `inlet` saw only the first of those. `request` runs before every one of them, including the call made after a tool run the user had to approve. After an approval, `request` filters run before the approved tool executes, so a filter can still reject the request before the tool has any effect.
 
 That difference decides which one you want:
 
@@ -109,13 +106,13 @@ Something added in `inlet` reaches the first call and can be dropped from later 
 
 #### Where `request` sits in the pipeline
 
-`inlet` runs near the start of the turn; `request` runs at the end, on the payload as it is about to leave. Everything the pipeline does happens between them, and that changes what is in the `body` you receive.
+`inlet` runs near the start of the turn. `request` runs at the end, on the payload as it is about to leave. Everything the pipeline does happens between them, and that changes what is in the `body` you receive.
 
 **Gone by the time `request` runs.** The pipeline pops several keys out of the body after `inlet` returns, namely `features`, `tool_ids`, `machine_id`, `files`, `folder_id` and `skill_ids`. A filter that needs any of these has to be an `inlet`. `variables`, `regeneration_prompt` and `params` are popped even earlier, before `inlet` runs, and `variables` stays readable as `__metadata__["variables"]`. Only `features` stays reachable in `request`, through the `__features__` reserved argument that the pipeline sets aside before popping the key.
 
-**Only present by the time `request` runs.** Retrieved RAG chunks wrapped in `<source>` tags, the resolved `tools` array (server-side tools merged with anything a filter or the caller added), the chat's own system message and the folder system prompt (the workspace model's own System Prompt is added by the provider router after `request` returns), and web-search context, plus memory context on Legacy function calling. With Native function calling, recalled memories, the skills list and the attached knowledge list are added as hidden tool results after `inlet` and the first `request` call, so `inlet` never sees them and `request` sees them as tool messages from the second call of a reply on. If you want to read or rewrite the *retrieved chunk text* rather than the file references, `request` sees it natively, with no `file_handler` opt-in and no retrieval code of your own. That is often simpler than [owning retrieval](#owning-retrieval-with-file_handler); reach for `file_handler` when you need to *replace* how retrieval happens, and for `request` when you only need to transform its result.
+**Only present by the time `request` runs.** These include retrieved RAG chunks wrapped in `<source>` tags, the resolved `tools` array (server-side tools merged with anything a filter or the caller added), the chat's own system message, the folder system prompt and web-search context. On Legacy function calling, memory context is present too. The workspace model's own System Prompt is added by the provider router after `request` returns. With Native function calling, recalled memories, the skills list and the attached knowledge list are added as hidden tool results after `inlet` and the first `request` call. So `inlet` never sees them, and `request` sees them as tool messages from the second call of a reply on. To read or rewrite the *retrieved chunk text*, use `request`. It sees the chunks natively, with no `file_handler` opt-in and no retrieval code of your own. That is often simpler than [owning retrieval](#owning-retrieval-with-file_handler). Use `file_handler` when you need to *replace* how retrieval happens. Use `request` when you only need to transform its result.
 
-Provider-shape normalization happens after `request` returns, so you still see Open WebUI's internal message shapes, not the provider's.
+Provider-shape normalization happens after `request` returns, so you still see Open WebUI's internal message shapes, which differ from the provider's.
 
 #### Write it to be idempotent
 
@@ -138,7 +135,7 @@ async def request(self, body: dict) -> dict:
     return body
 ```
 
-Check whether a system message **contains** your text, not whether one equals it. Before each call to the model, Open WebUI merges all system messages into one, so on the next hop your line is part of a longer message whenever the chat has another system message, such as the chat's own system prompt or a folder's, or one added by another filter. An equality check misses it there and adds the line again on every hop.
+Check whether a system message **contains** your text. Before each call to the model, Open WebUI merges all system messages into one, so on the next hop your line is part of a longer message whenever the chat has another system message, such as the chat's own system prompt or a folder's, or one added by another filter. An equality check misses it there and adds the line again on every hop.
 
 Transformations that are naturally idempotent (clamping a value, downscaling an image that is already under the limit, redacting a pattern that no longer matches) need no guard. Anything that appends, prepends, increments or accumulates does. If a once-per-turn guarantee is what you actually want, that is what `inlet` is for.
 
@@ -146,9 +143,9 @@ Transformations that are naturally idempotent (clamping a value, downscaling an 
 
 `request` runs on every provider call, so anything expensive in it is paid for repeatedly inside a single answer. Because each call re-scans the full history, cost grows with both conversation length and tool-call count. Cache on a content hash if the work is heavy.
 
-What a raised exception does depends on the hook. From `inlet`, or from the first `request` call of a turn, it aborts the turn. From `request` on a later tool-loop hop it ends the loop with an error while what was already streamed stays. From `stream` it drops that one event in the WebUI path, but ends the whole stream for a direct API streaming caller. From `outlet` it is logged as an error and ends the whole outlet pass: no later outlet filter runs, and no change from any outlet filter is saved or sent to the browser. Through `/api/chat/completed` it becomes an HTTP 400. If your filter can fail on malformed input and you would rather degrade than kill the answer, catch it yourself and return the body unchanged.
+What a raised exception does depends on the hook. From `inlet`, or from the first `request` call of a turn, it aborts the turn. From `request` on a later tool-loop hop it ends the loop with an error while what was already streamed stays. From `stream` it drops that one event in the WebUI path, but ends the whole stream for a direct API streaming caller. From `outlet` it is logged at error level with a traceback and otherwise ignored, except through `/api/chat/completed`, where it becomes an HTTP 400. If your filter can fail on malformed input and you would rather degrade than kill the answer, catch it yourself and return the body unchanged.
 
-`file_handler` has no effect on a `request` filter; see [the note below](#owning-retrieval-with-file_handler).
+`file_handler` has no effect on a `request` filter. See [the note below](#owning-retrieval-with-file_handler).
 
 `inlet`, `stream` and `outlet` are unchanged, and a filter that does not define `request` behaves exactly as before.
 
@@ -171,7 +168,7 @@ class Filter:
     def __init__(self):
         self.valves = self.Valves()
         self.toggle = True   # Make this filter user-controllable (see notes below)
-        # TIP: Use a hosted URL for your icon instead of base64 to avoid API payload bloat.
+        # TIP: Use a hosted URL for your icon. Base64 icons bloat the API payload.
         # See the Action Function docs for details on why base64 icons are not recommended.
         self.icon = "https://example.com/icons/lightbulb.svg"
 
@@ -191,30 +188,28 @@ class Filter:
 
 #### What `self.toggle = True` actually does
 
-It is a **visibility / gating flag**, read once at request-dispatch time, **not** a runtime state the UI flips on your Python object. Specifically:
+It is a **visibility / gating flag**, read once at request-dispatch time. The UI never changes it on your Python object at runtime. Specifically:
 
 - **Visibility:** the filter only appears in the chat UI (the **+** menu entry and its chip) when `self.toggle = True` **and** it is either a global filter or attached to the selected model. Without `self.toggle`, the filter still runs (if active and in scope) but has no UI surface, so users can't turn it off.
 - **Gating:** at request time the backend checks the user's current `filter_ids` selection. If the filter is in that list, `inlet()` / `request()` / `stream()` / `outlet()` run. If not, the filter is **not invoked at all**.
-- **`self.toggle` is never mutated by the UI.** Inside `inlet()` it is always whatever you set in `__init__`, which will be `True` for every call that actually runs, because if the user had disabled the filter, `inlet()` wouldn't be running. Don't build logic that reads `self.toggle` at runtime; it's not a live on/off signal.
+- **`self.toggle` is never mutated by the UI.** Inside `inlet()` it is always whatever you set in `__init__`, which will be `True` for every call that actually runs, because if the user had disabled the filter, `inlet()` wouldn't be running. Do not build logic that reads `self.toggle` at runtime.
 
-:::warning Upgrading from pre-0.9.0 filters
-Some older filters used a pattern like `if self.toggle: enable_feature() else: disable_feature()` inside `inlet()`, hoping to read the UI state back on every request. **That pattern was never reliable and is effectively dead on 0.9.0+.** `inlet()` simply isn't called when the filter is disabled in the UI, so there is no "else" branch to hit. The correct migration is to stop branching on `self.toggle` entirely and just do the work unconditionally. The user controls whether `inlet()` runs by switching the filter on or off. If you need user-driven config (a numeric threshold, a target language, etc.), expose it through [`UserValves`](#filter-administration--configuration) instead; the user opens it from the filter's **Valves** button.
-:::
+When a user needs to set a value such as a numeric threshold or a target language, expose it through [`UserValves`](#filter-administration--configuration). The user opens it from the filter's **Valves** button.
 
 #### How users interact with a toggleable filter
 
 When a toggleable filter is in scope for the current chat, it shows up in two places:
 
-- **The + menu in the chat input.** Lists every toggleable filter in scope with its `self.icon`, name and an on/off **Switch**. A filter that defines a `UserValves` class also gets a **Valves** button there.
-- **A chip beside the + button**, only while the user has **Show Input Selections** on in **Settings > Interface** (off by default). It shows for each selected filter. Clicking it opens the user-valves modal if the filter defines `UserValves`, otherwise it removes the filter from the selection; the **x** on hover always removes it.
+- **The + menu in the chat input.** Lists every toggleable filter in scope with its `self.icon`, name and an on/off **Switch**. A filter that defines a `UserValves` class also gets a **Valves** button there, for users with **Allow Chat Valves** (admins always have it).
+- **A chip beside the + button**, only while the user has **Show Input Selections** on in **Settings > Preferences** (off by default). It shows for each selected filter. Clicking it opens the user-valves modal if the filter defines `UserValves` and the user has **Allow Chat Valves** (admins always do), otherwise it removes the filter from the selection. The **x** on hover always removes it.
 
 A filter whose switch is on runs on the next request.
 
 #### Where the selection lives
 
 - Stored in the browser as **sessionStorage draft state**, keyed per chat.
-- Survives page reloads in the same browser session but is **not persisted to the chat record on the server**.
-- Initial state comes from the model's `defaultFilterIds` (Settings > Models → Edit the model → **Filters** → **Start enabled in new chats** (admin section)). Admins decide which toggleable filters start **on** vs **off** per model.
+- Survives page reloads in the same browser session and stays only in that browser.
+- Initial state comes from the model's `defaultFilterIds` (Workspace > Models → Edit the model → **Filters** → **Start enabled in new chats**). Admins decide which toggleable filters start **on** vs **off** per model.
 - Switching models applies the new model's default filters and keeps the ones the user turned on or off.
 
 ![Toggle Filter](/images/features/plugin/functions/toggle-filter.png)
@@ -227,7 +222,7 @@ A filter whose switch is on runs on the next request.
 
 When a user attaches a knowledge base or uploads a file to a chat and the model's **Preload files** capability is on (the default with Legacy function calling), Open WebUI runs the built-in RAG pipeline **after** every inlet filter has returned. The chat-completion handler queries the vector DB for chunks relevant to the user's last message, wraps them in `<source>` tags, appends them to the last user message (or to a system message, depending on `RAG_SYSTEM_CONTEXT`), and only then calls the LLM.
 
-This is important to understand for filter authors: at `inlet()` time, `body["metadata"]["files"]` and `body["files"]` contain only the file and knowledge base *references* (IDs, names, types). **The chunk text doesn't exist yet**: retrieval hasn't happened. So if you want to inspect or transform the chunks themselves (PII / PHI redaction, reranking, custom hybrid scoring, translation, chunk-level access control, anonymization), the standard inlet contract is not enough. The data you want isn't there yet.
+This is important to understand for filter authors. At `inlet()` time, `body["metadata"]["files"]` and `body["files"]` contain only the file and knowledge base *references* (IDs, names, types). **The chunk text doesn't exist yet**, because retrieval hasn't happened. So if you want to inspect or transform the chunks themselves (PII / PHI redaction, reranking, custom hybrid scoring, translation, chunk-level access control, anonymization), the standard inlet contract is not enough. The data you want isn't there yet.
 
 **`file_handler = True`** is the opt-in escape hatch for exactly this case. Declared on the `Filter` instance, as `self.file_handler = True` in `__init__` or as a class attribute, it tells Open WebUI "I am handling retrieval and chunk injection myself, skip the built-in RAG step." When set, the backend strips `body["metadata"]["files"]` and `body["files"]` after your `inlet()` returns, so the chat-completion handler finds no files to retrieve over and goes straight to the LLM with whatever you injected.
 
@@ -262,22 +257,21 @@ Open WebUI reads `file_handler` from the `Filter` instance, the same way it read
 :::
 
 :::note `file_handler` applies to `inlet` only
-The flag is read exclusively on the `inlet` pass, and the file references are stripped only after `inlet` filters have run. Declaring `file_handler = True` in a module whose filter defines only `request` (or `stream` / `outlet`) does nothing at all: the built-in RAG still runs, and no keys are stripped. If your goal is to transform retrieved chunks rather than replace retrieval, you do not need this flag; a `request` filter already receives the chunks after injection. See [Where `request` sits in the pipeline](#where-request-sits-in-the-pipeline).
+The flag is read exclusively on the `inlet` pass, and the file references are stripped only after `inlet` filters have run. Declaring `file_handler = True` in a module whose filter defines only `request` (or `stream` / `outlet`) does nothing at all. The built-in RAG still runs, and no keys are stripped. If your goal is to transform retrieved chunks rather than replace retrieval, you do not need this flag. A `request` filter already receives the chunks after injection. See [Where `request` sits in the pipeline](#where-request-sits-in-the-pipeline).
 :::
 
 #### When to use it
 
 - **Per-model redaction.** Apply PII / PHI scrubbing only when the request targets a remote model, while letting a self-hosted model see raw chunks. Branch on `__model__["owned_by"]` (or another signal) inside the inlet and transform chunks accordingly.
 - **Custom retrieval logic.** Hybrid BM25 + dense scoring, query rewriting, multi-collection routing, reranking with a different model than the one Open WebUI uses, result caching keyed on the rewritten query.
-- **Pre-injection transformation.** Translation, summarization, deduplication, or any transform that needs the *actual chunk text* rather than just the references.
+- **Pre-injection transformation.** Translation, summarization, deduplication, or any transform that needs the *actual chunk text*, which the references alone do not contain.
 - **Chunk-level access control.** Filter out chunks the current user shouldn't see based on metadata attached to the source documents.
 
 #### The recipe
 
 1. Set `self.file_handler = True` in your filter's `__init__`, or declare it as a class attribute.
 2. In `inlet()`, read the file references from `body["metadata"]["files"]` (and `body["files"]` for ad-hoc attachments).
-3. Retrieve chunks yourself. Two options:
-   - **HTTP**: call `POST /api/v1/retrieval/query/doc` (single collection) or `POST /api/v1/retrieval/query/collection` (multiple), passing the user's last message as the query string and the inbound request's bearer token so permissions stay scoped to the user.
+3. Retrieve chunks yourself with the in-process helper:
    - **In-process**: `from open_webui.retrieval.utils import get_sources_from_items` and call it directly with the same arguments the core code uses. This avoids the network hop and returns a cleaner shape (list of dicts each containing a `document` array of chunks and a parallel `metadata` array).
 4. Transform the chunks however you need. Branch on `__model__` / `__user__` if the transform is conditional (e.g. "redact only when the model is remote").
 5. Inject the transformed chunks back into `body["messages"]`. To preserve clickable citations in the UI, mirror the format Open WebUI uses internally:
@@ -288,20 +282,20 @@ The flag is read exclusively on the `inlet` pass, and the file references are st
    </source>
    ```
 
-   Plain Markdown also works if you don't care about citations being clickable in the UI; only the structured `<source>` form wires up the citation popovers.
+   Plain Markdown also works if you don't care about citations being clickable in the UI. Only the structured `<source>` form wires up the citation popovers.
 6. Return `body`. The built-in RAG step is skipped (because `file_handler` caused the file references to be stripped), and the LLM call goes out with your sanitized chunks already in the prompt.
 
 #### Caveat: it's static, all-or-nothing per filter
 
-`file_handler` is read from the cached `Filter` instance before each `inlet()` call. It is not a per-request signal: a value changed inside `inlet()` applies from the next request, not the one being processed, and it cannot be flipped based on the model, user, or chat of the current request. When set, the built-in RAG is **always** skipped for any request where this filter is invoked, regardless of whether your `inlet()` actually called any retrieval logic on that particular request.
+`file_handler` is read from the cached `Filter` instance before each `inlet()` call. It is a static setting. A value changed inside `inlet()` takes effect on the next request, and no model, user or chat can flip it for the current one. When set, the built-in RAG is **always** skipped for any request where this filter is invoked, regardless of whether your `inlet()` actually called any retrieval logic on that particular request.
 
-In practice this means: if you use `file_handler = True`, your filter must handle retrieval for **every** scenario where files would normally be retrieved by the built-in path, including the cases where you'd have been happy with the default behavior. The retrieval call itself is identical in both cases; only any conditional *transformation* (e.g. "only redact for remote models") branches on context.
+In practice, if you use `file_handler = True`, your filter must handle retrieval for **every** scenario where files would normally be retrieved by the built-in path, including the cases where you'd have been happy with the default behavior. The retrieval call itself is identical in both cases. Only any conditional *transformation* (e.g. "only redact for remote models") branches on context.
 
-If you genuinely need per-request switching between built-in and custom retrieval (e.g. "use built-in RAG for some users, custom for others on the same model"), the cleanest approach is to gate the custom-RAG filter on `self.toggle = True` so it only runs when the user has it selected. When the filter isn't selected, it doesn't run, its `file_handler` doesn't apply, and the built-in RAG handles the request normally. Don't try to dynamically mutate `file_handler` from inside `inlet()`; the flag is read off the module object before your method is called.
+If you genuinely need per-request switching between built-in and custom retrieval (e.g. "use built-in RAG for some users, custom for others on the same model"), the cleanest approach is to gate the custom-RAG filter on `self.toggle = True` so it only runs when the user has it selected. When the filter isn't selected, it doesn't run, its `file_handler` doesn't apply, and the built-in RAG handles the request normally. Don't try to dynamically mutate `file_handler` from inside `inlet()`. The flag is read off the `Filter` instance before your method is called.
 
 #### Why this matters compared to mutating `body["files"]` in inlet
 
-A naive alternative is to clear `body["metadata"]["files"] = []` and `body["files"] = []` inside `inlet()` to suppress the built-in RAG dynamically. This works in practice but is brittle: future Open WebUI versions can add new file and knowledge base plumbing under additional keys, and the official "I'm handling this myself" contract is `file_handler`. Prefer the documented opt-in.
+A naive alternative is to clear `body["metadata"]["files"] = []` and `body["files"] = []` inside `inlet()` to suppress the built-in RAG dynamically. This works in practice, but it is brittle. Future Open WebUI versions can add new file and knowledge base plumbing under additional keys, and the official "I'm handling this myself" contract is `file_handler`. Prefer the documented opt-in.
 
 ---
 
@@ -318,25 +312,25 @@ Filters can exist in one of four states, controlled by two boolean flags in the 
 | State | `is_active` | `is_global` | Effect |
 |-------|------------|------------|--------|
 | **Globally Enabled** | `True` | `True` | Available on all models automatically |
-| **Globally Disabled** | `False` | `True` | Not applied anywhere; even though the filter is globally enabled, the filter itself is disabled |
+| **Globally Disabled** | `False` | `True` | Off everywhere. The filter itself is disabled. |
 | **Model-Specific** | `True` | `False` | Only applied to models where the admin explicitly enables it |
-| **Inactive** | `False` | `False` | Not applied anywhere, even if filter is enabled for a model by the admin; the filter itself is turned off |
+| **Inactive** | `False` | `False` | Off everywhere, whatever a model selects. The filter itself is turned off |
 
 :::tip Global Filter Behavior
 An active global filter is in scope for every model. It appears checked and greyed out in model settings. An always-on filter runs automatically, while a [user-toggleable filter](#toggleable-filters-making-filters-user-controllable-selftoggle) runs only when its ID is in the request's `filter_ids`. If a chat completion API caller omits `filter_ids`, the server uses an empty selection. The chat UI uses the model's `defaultFilterIds` to initialize its selection.
 :::
 
-#### Admin Panel: Making a Filter Global
+#### Settings: Making a Filter Global
 
-**Location:** Admin Panel > Functions
+**Location:** Settings > Functions
 
 To make a filter global:
-1. Navigate to the Admin Panel
+1. Open **Settings**
 2. Click on **Functions** in the sidebar
 3. Find your filter in the list
-4. Click the **three-dot menu (⋮)** next to the filter
+4. Click the **three-dot menu (⋯)** next to the filter
 5. Flip the **Global** switch in that menu
-6. Ensure the filter is also **Active** (green toggle switch)
+6. Ensure the filter's **Enabled** switch is on
 
 Use the [Function activation API](./index.mdx#activation-via-api) to read or change the **Active** and **Global** flags programmatically.
 
@@ -454,10 +448,10 @@ class ContentModerationFilter:
 
 **Characteristics:**
 - Appear in the chat input's **+** menu as a **Switch**, and as a chip beside the **+** button while **Show Input Selections** is on.
-- Users can add or remove them from the active selection on a per-chat, per-session basis. Selection is stored in browser sessionStorage, not persisted to the chat record on the server.
+- Users can add or remove them from the active selection on a per-chat, per-session basis. Selection is stored in browser sessionStorage.
 - Get a **Start enabled in new chats** switch in the model's **Filters** row.
 - `defaultFilterIds` on the model controls the **initial selection** (which toggleable filters start on when a new chat begins with that model).
-- `self.toggle` itself is **never mutated at runtime**: it's a visibility/gating flag read once at request dispatch. `inlet()` only runs when the filter is currently selected; there is no "else" branch to write inside the filter. See [the detailed note above](#what-selftoggle--true-actually-does).
+- `self.toggle` itself is **never mutated at runtime**. It is a visibility/gating flag read once at request dispatch. `inlet()` only runs when the filter is currently selected, so there is no "else" branch to write inside the filter. See [the detailed note above](#what-selftoggle--true-actually-does).
 
 **Use Cases:**
 - **Web search integration**: User decides when to search the web for context
@@ -465,7 +459,7 @@ class ContentModerationFilter:
 - **Verbose/detailed mode**: User toggles between concise and detailed responses
 - **Translation filters**: User enables translation to/from specific languages
 - **Code formatting**: User chooses when to apply syntax highlighting or linting
-- **Thinking/reasoning toggle**: User switches the underlying model's thinking mode on/off by enabling the filter (do the work unconditionally in `inlet()`; the user disables it with its switch)
+- **Thinking/reasoning toggle**: User switches the underlying model's thinking mode on/off by enabling the filter (do the work unconditionally in `inlet()`, and the user disables it with its switch)
 - **Markdown rendering**: Toggle between raw text and formatted output
 - **Anonymization mode**: User enables when discussing sensitive topics
 - **Expert mode**: Inject domain-specific context (legal, medical, technical)
@@ -480,7 +474,7 @@ class WebSearchFilter:
 
     async def inlet(self, body: dict, __event_emitter__) -> dict:
         # This only runs when the user has this filter selected.
-        # Do NOT branch on self.toggle here; it's always True when this runs.
+        # Do NOT branch on self.toggle here. It is always True when this runs.
         await __event_emitter__({
             "type": "status",
             "data": {"description": "Searching the web...", "done": False}
@@ -489,61 +483,14 @@ class WebSearchFilter:
         return body
 ```
 
-**Where Toggleable Filters Appear:**
-
-1.  **Model Settings → Filters → Start enabled in new chats**
-    - Admin switches on the toggleable filters that start in the selection on new chats with that model.
-2.  **Chat input → + menu**
-    - Lists every toggleable filter in scope for the current model, each with an on/off **Switch**, and a **Valves** button when the filter defines `UserValves`.
-3.  **Chat input → chip beside the + button**
-    - Shown for every toggleable filter in the user's selection, only while **Show Input Selections** is on in **Settings > Interface**.
-    - Clicking the chip **opens the user-valves modal** if the filter defines `UserValves`, otherwise **removes the filter from the selection**.
-    - `self.icon` renders as the chip's image.
-
 ---
 
 ### Filter Execution Flow
 
-Here's the complete flow from admin configuration to filter execution:
-
-**1. ADMIN PANEL (Filter Creation & Global Settings)**
-- Admin Panel > Functions > Create New Function
-- Set type="filter"
-- Toggle is_active (enable/disable filter globally)
-- Toggle is_global (apply to all models)
-
-**2. MODEL CONFIGURATION (Per-Model Filter Selection)**
-- Model Settings → **Filters** row
-- Filters picker: Select which filters for this model
-- **Start enabled in new chats** switch: Set default enabled state (only for toggleable filters)
-
-**3. CHAT UI (User Interaction, Toggleable Filters Only)**
-- Chat input → **+** menu → Switch per toggleable filter
-- Chat input → chip per selected filter, with **Show Input Selections** on (click opens UserValves modal if defined, otherwise removes the filter)
-- Frontend tracks `selectedFilterIds` in sessionStorage (per chat, per session)
-- Initial selection seeded from the model's `defaultFilterIds`
-- Always-on filters (no `self.toggle`) run automatically with no UI control
-
-**4. REQUEST PROCESSING (Filter Compilation)**
-- Frontend ships the current `selectedFilterIds` with the request
-- Backend: `get_sorted_filter_ids(request, model, filter_ids)`
-- Fetch global filters (`is_global=True`, `is_active=True`) + model-specific filters from `model.meta.filterIds`
-- Filter by `is_active` status
-- **For toggleable filters:** keep only the ones whose ID is in the request's `filter_ids`. Others are dropped entirely (never invoked, `self.toggle` never read)
-- Sort by priority (from valves)
-
-**5. FILTER EXECUTION**
-- Execute inlet() filters (once, at the start of the turn)
-- Execute request() filters (immediately before the payload goes to the provider)
-- Send modified request to LLM
-- Execute stream() filters (during streaming)
-- Repeat request() and stream() for every further call the turn makes, such as after tool results come back
-- Execute outlet() filters (once, after the final response)
-
 :::note Background task calls skip Filter Functions
-Filters run only on chat requests. Open WebUI's background calls, such as title, tag, follow-up, query, autocomplete, emoji and image prompt generation on the [task model](/features/administration/task-models), context compaction, memory review and **Legacy** tool selection, run no Filter Function's `inlet()`, `request()`, `stream()` or `outlet()`, global filters included. A Filter cannot read or change those prompts or their replies.
+Filters run only on chat requests. Open WebUI's background calls, such as title, tag, follow-up, query, autocomplete, emoji and image prompt generation on the [system model](/features/administration/task-models), context compaction, memory review and **Legacy** tool selection, run no Filter Function's `inlet()`, `request()`, `stream()` or `outlet()`, global filters included. A Filter cannot read or change those prompts or their replies.
 
-To act on a task call, make a [Pipe](/features/extensibility/plugin/functions/pipe) the task model. It reads the task name from `__task__`. A Pipelines filter is the other option: title, tag, follow-up, query, autocomplete, emoji and image prompt calls run Pipelines inlet filters for the task model, but no Pipelines outlet filters. Context compaction, memory review and **Legacy** tool selection run neither.
+To act on a task call, make a [Pipe](/features/extensibility/plugin/functions/pipe) the system model. It reads the task name from `__task__`. A Pipelines filter is the other option. Title, tag, follow-up, query, autocomplete, emoji and image prompt calls run Pipelines inlet filters for the system model, but no Pipelines outlet filters. Context compaction, memory review and **Legacy** tool selection run neither.
 :::
 
 ---
@@ -565,7 +512,7 @@ When using Open WebUI's API endpoints directly (e.g., via `curl` or external app
 :::info outlet() on Direct API Calls
 `outlet()` runs for direct `/api/chat/completions` callers **by default**, on **both** the non-streaming and streaming paths, controlled by [`ENABLE_API_OUTLET_FILTERS`](/reference/env-configuration#enable_api_outlet_filters) (default `True`). On the streaming path the server accumulates the full response and runs `outlet()` once the stream completes. Set `ENABLE_API_OUTLET_FILTERS=False` to skip outlet filters on direct API traffic.
 
-**Response visibility:** `outlet()`'s side effects run (DB update, `__event_emitter__`, external calls like logging/tracing), but it does **not** rewrite the HTTP response body, and a streaming client has already received the stream before `outlet()` fires. To observe `outlet()`'s output, read the chat record back, subscribe to the `chat:outlet` WebSocket event, or use `/api/chat/completed`. `__event_emitter__` is `None` in `outlet()` for pure API callers.
+**Response visibility:** `outlet()`'s side effects run (DB update, `__event_emitter__`, external calls like logging/tracing), and the HTTP response body keeps the original text. A streaming client has already received the stream before `outlet()` fires. To observe `outlet()`'s output, read the chat record back, subscribe to the `chat:outlet` WebSocket event, or use `/api/chat/completed`. `__event_emitter__` is `None` in `outlet()` for pure API callers.
 :::
 
 #### Inlet ↔ Outlet Correlation via `__metadata__`
@@ -601,24 +548,8 @@ Setting a made-up `chat_id` and `message_id` inside `inlet()` does not return `o
 
 #### Running outlet() for API Callers: `/api/chat/completed`
 
-The reliable, supported way to run `outlet()` for a direct API integration is to follow up `/api/chat/completions` with `POST /api/chat/completed`, passing the full conversation (including the assistant response) in `messages`. The body must also carry `id`, the assistant message id, and the `chat_id` and `session_id` keys (their values may be empty, but a non-empty `chat_id` must be a chat you own). The endpoint runs pipeline outlet filters and Function `outlet()` handlers unconditionally and returns the filtered payload. Errors come back as HTTP 400.
+The reliable, supported way to run `outlet()` for a direct API integration is to follow up `/api/chat/completions` with `POST /api/chat/completed`, passing the full conversation (including the assistant response) in `messages`. The body must also carry `id`, the assistant message id, and the `chat_id` and `session_id` keys (their values may be empty, but a non-empty `chat_id` must be a chat you own). The endpoint runs pipeline outlet filters and the `outlet()` handlers of every filter in scope, and returns the filtered payload. A toggleable filter runs only when its ID is in the `filter_ids` you send. Errors come back as HTTP 400.
 
-```bash
-# Step 2: run outlet() after /api/chat/completions returned a response.
-curl -X POST http://localhost:3000/api/chat/completed \
-  -H "Authorization: Bearer YOUR_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "qwen3.6:27b",
-    "messages": [
-      {"role": "user", "content": "Hello"},
-      {"role": "assistant", "content": "Hi there! How can I help you?"}
-    ],
-    "id": "the-assistant-message-id",
-    "chat_id": "a-chat-id-you-own",
-    "session_id": ""
-  }'
-```
 
 :::info
 This endpoint is labeled deprecated in favor of inline execution, but because inline execution does not return the filtered payload over HTTP to pure API callers, `/api/chat/completed` is still the correct choice for most API integrations today.
@@ -626,7 +557,7 @@ This endpoint is labeled deprecated in favor of inline execution, but because in
 
 #### Detecting API vs WebUI Requests
 
-There is no field that names the caller, so use the chat context instead. A request from the WebUI always carries a `chat_id` and a `session_id`; a plain API call gets an empty `chat_id` and a `null` `session_id`. Both keys always exist, so test their values, not their presence:
+There is no field that names the caller, so use the chat context instead. A request from the WebUI always carries a `chat_id` and a `session_id`. A plain API call gets an empty `chat_id` and a `null` `session_id`. Both keys always exist, so test their values:
 
 ```python
 async def inlet(self, body: dict, __metadata__: dict = None) -> dict:
@@ -787,7 +718,7 @@ async def inlet(self, body: dict, __event_emitter__) -> dict:
 
 Inlet filters can inject **extra fields into the request body** that get forwarded to the external LLM API. This is useful for API-specific parameters that Open WebUI doesn't expose in the UI.
 
-The request body flows from your inlet filter to the LLM API without stripping unknown fields; only internal keys like `metadata`, `features`, `tool_ids`, `files`, and `skill_ids` are removed. Any other field you add will be serialized to JSON and sent to the API provider.
+The request body flows from your inlet filter to the LLM API without stripping unknown fields. Only internal keys like `metadata`, `features`, `tool_ids`, `files` and `skill_ids` are removed. Any other field you add will be serialized to JSON and sent to the API provider.
 
 #### Example: OpenAI Safety Identifier
 
@@ -805,7 +736,7 @@ class Filter:
         return body
 ```
 
-The hashed user UUID is added as a top-level body parameter and forwarded directly to OpenAI's API; no PII is sent, just an opaque hash.
+The hashed user UUID is added as a top-level body parameter and forwarded directly to OpenAI's API. No PII is sent, just an opaque hash.
 
 :::warning Cannot Inject HTTP Headers
 Filters can only modify the **request body** (`form_data`). Outbound HTTP headers are constructed separately and cannot be influenced from a filter. To add custom headers to API requests, use the **Settings → Connections → OpenAI API** (admin section) headers configuration.
@@ -813,7 +744,7 @@ Filters can only modify the **request body** (`form_data`). Outbound HTTP header
 
 #### Injecting OpenAI-Style `tools` From a Filter
 
-A filter inlet can also append OpenAI-style function-calling tools to `body["tools"]`. These are **merged with** the tools Open WebUI resolves server-side from `tool_ids`, MCP servers, and the model's built-in tools; they don't replace them.
+A filter inlet can also append OpenAI-style function-calling tools to `body["tools"]`. These are **merged with** the tools Open WebUI resolves server-side from `tool_ids`, MCP servers and the model's built-in tools.
 
 ```python
 class Filter:
@@ -836,8 +767,8 @@ class Filter:
 Behavior:
 
 - **Native function calling** (the default). Filter-injected tools are appended to the server-resolved tool list before the chat completion is sent. Both sets of tools are visible to the model on the same request.
-- **Tools provided by the original API caller.** If the request that *entered* the filter pipeline already had `body["tools"]` (e.g. an external client called `/api/chat/completions` with its own `tools` array), those caller-provided tools take precedence and Open WebUI **skips server-side tool resolution entirely**. Filter inlets should additively append in that case too; the caller's tools and yours both go to the LLM.
-- **Non-native function calling.** Server-side tool resolution still runs through Open WebUI's prompt-driven tool handler; filter-injected tools are forwarded to the LLM but the runtime executor for them is up to whatever you wired into the upstream call.
+- **Tools provided by the original API caller.** If the request that *entered* the filter pipeline already had `body["tools"]` (e.g. an external client called `/api/chat/completions` with its own `tools` array), those caller-provided tools take precedence and Open WebUI **skips server-side tool resolution entirely**. Filter inlets should additively append in that case too. The caller's tools and yours both go to the LLM.
+- **Non-native function calling.** Server-side tool resolution still runs through Open WebUI's prompt-driven tool handler. Filter-injected tools are forwarded to the LLM, but the runtime executor for them is up to whatever you wired into the upstream call.
 
 Use this for tools that don't have a corresponding registered Tool in the workspace, for example transient per-request capabilities you want the model to know about on a specific user's chats only.
 
@@ -845,7 +776,7 @@ Use this for tools that don't have a corresponding registered Tool in the worksp
 
 ### Resolving the Base Model (`__model__`)
 
-When a user selects a workspace or custom model, `body["model"]` contains the custom model ID (e.g. `"my-custom-gpt5"`), not the underlying base model. To discover the actual base model, use the `__model__` dunder parameter:
+When a user selects a workspace or custom model, `body["model"]` contains the custom model ID (e.g. `"my-custom-gpt5"`). To find the underlying base model, use the `__model__` dunder parameter:
 
 ```python
 class Filter:
@@ -888,36 +819,6 @@ Filters can declare any of these parameters in their function signature to recei
 Only parameters you declare in your function signature are injected. Open WebUI inspects the signature at runtime to determine what to pass.
 
 `request()` is handed the same set as `inlet()` on the first call of a turn, so `__model__` resolves workspace models there exactly as shown above, plus `__features__`, which carries the `features` dict after the pipeline has popped it off the body. On the later tool-loop hops `__features__` is absent, so give it a default.
-
----
-
-### UI Indicators & Visual Feedback
-
-#### In the Admin Functions Panel
-
-| Indicator | Meaning |
-|-----------|---------|
-| Green toggle | Filter is active (`is_active=True`) |
-| Grey toggle | Filter is inactive (`is_active=False`) |
-| **Global** switch in the ⋮ menu | Filter is global (`is_global=True`) when on |
-
-#### In Model Settings (FiltersSelector)
-
-| State | Picker entry | Description |
-|-------|--------------|-------------|
-| Global Filter | ✓ Marked **Global**, not clickable | "This filter is globally enabled" |
-| Selected Filter | ✓ Checkmark, clickable | "This filter is selected for this model" |
-| Unselected Filter | No checkmark, clickable | "Click to include this filter" |
-
-Each selected or global toggleable filter shows a **Start enabled in new chats** switch below its entry.
-
-#### In the Chat Input's + Menu
-
-| Element | Description |
-|---------|-------------|
-| Filter name | Shows the filter's display name |
-| Custom icon | SVG icon from `self.icon` (if provided) |
-| Toggle switch | Enable/disable the filter for this chat |
 
 ---
 
@@ -985,12 +886,11 @@ class Valves(BaseModel):
     OPTION_NAME: str = "Default Value"
 ```
 
-For example:
-If you're creating a filter that converts responses into uppercase, you might allow users to configure whether every output gets totally capitalized via a valve like `TRANSFORM_UPPERCASE: bool = True/False`.
+For example, if you're creating a filter that converts responses into uppercase, you might allow users to configure whether every output gets totally capitalized via a valve like `TRANSFORM_UPPERCASE: bool = True/False`.
 
 ##### Configuring Valves with Dropdown Menus (Enums)
 
-You can enhance the user experience for your filter's settings by providing dropdown menus instead of free-form text inputs for certain `Valves`. This is achieved using `json_schema_extra` with the `enum` keyword in your Pydantic `Field` definitions.
+You can enhance the user experience for your filter's settings by providing dropdown menus for certain `Valves`, so users pick a value from a list. This is achieved using `json_schema_extra` with the `enum` keyword in your Pydantic `Field` definitions.
 
 The `enum` keyword allows you to specify a list of predefined values that the UI should present as options in a dropdown.
 
@@ -1076,12 +976,10 @@ Using `enum` for your `Valves` options makes your filters more user-friendly and
 
 #### **`inlet` Function (Input Pre-Processing)**
 
-The `inlet` function is like **prepping food before cooking**. Imagine you’re a chef: before the ingredients go into the recipe (the LLM in this case), you might wash vegetables, chop onions, or season the meat. Without this step, your final dish could lack flavor, have unwashed produce, or simply be inconsistent.
-
-In the world of Open WebUI, the `inlet` function does this important prep work on the **user input** before it’s sent to the model. It ensures the input is as clean, contextual, and helpful as possible for the AI to handle.
+The `inlet` function prepares the **user input** before it is sent to the model, so the input is as clean, contextual and helpful as possible for the AI to handle.
 
 **Input**:
-- **`body`**: The raw input from Open WebUI to the model. It is in the format of a chat-completion request (usually a dictionary that includes fields like the conversation's messages, model settings, and other metadata). Think of this as your recipe ingredients.
+- **`body`**: The raw input from Open WebUI to the model. It is in the format of a chat-completion request (usually a dictionary that includes fields like the conversation's messages, model settings, and other metadata).
 
 **Your Task**:
 Modify and return the `body`. The modified version of the `body` is what the LLM works with, so this is your chance to bring clarity, structure, and context to the input.
@@ -1092,27 +990,6 @@ At `inlet()` time, `body["metadata"]["files"]` and `body["files"]` contain only 
 - **[`request()`](#the-request-step)** runs after retrieval, so the injected chunks are already in the body. Use this to *transform* what the built-in RAG produced. Simplest option, no opt-in required.
 - **[`file_handler`](#owning-retrieval-with-file_handler)** skips the built-in RAG entirely and hands you the references. Use this to *replace* retrieval with your own.
 :::
-
-##### Why Would You Use the `inlet`?
-1. **Adding Context**: Automatically append crucial information to the user’s input, especially if their text is vague or incomplete. For example, you might add "You are a friendly assistant" or "Help this user troubleshoot a software bug."
-
-2. **Formatting Data**: If the input requires a specific format, like JSON or Markdown, you can transform it before sending it to the model.
-
-3. **Sanitizing Input**: Remove unwanted characters, strip potentially harmful or confusing symbols (like excessive whitespace or emojis), or replace sensitive information.
-
-4. **Streamlining User Input**: If your model’s output improves with additional guidance, you can use the `inlet` to inject clarifying instructions automatically!
-
-5. **Rate Limiting**: Track requests per user and reject requests that exceed your quota (works for both WebUI and API requests).
-
-6. **Request Logging**: Log all incoming requests for analytics, debugging, or billing purposes.
-
-7. **Language Detection**: Detect the user's language and inject translation instructions or route to a language-specific model.
-
-8. **Prompt Injection Detection**: Scan user input for attempts to manipulate the system prompt and block malicious requests.
-
-9. **Cost Estimation**: Estimate input tokens before sending to the model for budget tracking.
-
-10. **A/B Testing**: Route users to different model configurations based on user ID or random selection.
 
 ##### Example Use Cases: Build on Food Prep
 
@@ -1132,7 +1009,7 @@ async def inlet(self, body: dict, __user__: Optional[dict] = None) -> dict:
 ```
 
 **What Happens?**
-- Any user input like "What are some good dinner ideas?" now carries the Italian theme because we’ve set the system context! Cheesecake might not show up as an answer, but pasta sure will.
+- Any user input like "What are some good dinner ideas?" now carries the Italian theme because we’ve set the system context!
 
 ###### Example 2: Cleaning Input (Remove Odd Characters)
 Suppose the input from the user looks messy or includes unwanted symbols like `!!!`, making the conversation inefficient or harder for the model to parse. You can clean it up while preserving the core content.
@@ -1163,25 +1040,17 @@ async def inlet(self, body: dict, __user__: Optional[dict] = None) -> dict:
 
 Image prompts send `content` as a list of parts. The filter edits the text parts and preserves the image parts. If a filter raises `expected string or bytes-like object, got 'list'` when you attach an image, disable it and retry the prompt to isolate the error.
 
-:::note
-
-Note: The user feels the same, but the model processes a cleaner and easier-to-understand query.
-
-:::
-
 ##### How `inlet` Helps Optimize Input for the LLM:
 - Improves **accuracy** by clarifying ambiguous queries.
 - Makes the AI **more efficient** by removing unnecessary noise like emojis, HTML tags, or extra punctuation.
 - Ensures **consistency** by formatting user input to match the model’s expected patterns or schemas (like, say, JSON for a specific use case).
-
-**Think of `inlet` as the sous-chef in your kitchen**, ensuring everything that goes into the model (your AI "recipe") has been prepped, cleaned, and seasoned to perfection. The better the input, the better the output!
 
 ---
 
 #### **`stream` Hook (New in Open WebUI 0.5.17)**
 
 ##### What is the `stream` Hook?
-The **`stream` function** is a new feature introduced in Open WebUI **0.5.17** that allows you to **intercept and modify streamed model responses** in real time.
+The **`stream` function** allows you to **intercept and modify streamed model responses** in real time.
 
 Unlike `outlet`, which processes an entire completed response, `stream` operates on **individual chunks** as they are received from the model.
 
@@ -1230,9 +1099,13 @@ async def stream(self, event: dict) -> dict:
 If a match must be caught wherever the chunks fall, keep the end of the text in per-reply state (see [Correlating one stream](#correlating-one-stream-which-message-is-this) for a safe key), hold back the trailing characters that could still be the start of a match, and release them once the next chunk rules a match out or the reply ends. `outlet()` receives the complete message, but it runs after the chunks have been delivered.
 :::
 
+##### Correlating one stream {#correlating-one-stream-which-message-is-this}
+
+A filter can receive `__metadata__` in `stream()`. When `chat_id` and `message_id` are available, use them together as a key for per-reply state so concurrent chats do not share the same buffer. Remove the state when the stream ends so it does not grow without bound.
+
 ##### Streamed Events on Responses API Connections
 
-The events above are **Chat Completions** chunks, which is what you get from everything except a connection whose **API Type** is set to `Responses`. Those forward the provider's own event stream unchanged, so `stream()` receives typed Responses API events instead. The stream opens with bookkeeping events that carry no text, so trimmed to the ones that do:
+The events above are **Chat Completions** chunks, which is what you get from everything except a connection whose **API Type** is set to `Responses`. Those forward the provider's own event stream unchanged, so `stream()` receives typed Responses API events instead. The stream opens with bookkeeping events that carry no text, so the example trims them to the ones that do:
 
 ```jsonl
 {"type": "response.output_text.delta", "delta": "Hi"}
@@ -1244,9 +1117,9 @@ The events above are **Chat Completions** chunks, which is what you get from eve
 ```
 
 :::warning Rewriting the deltas alone is not enough
-The deltas are what the user watches arrive, but the later events repeat the **full text**, and Open WebUI rebuilds the message from them and pushes the rebuild to the browser. An edit applied only to `response.output_text.delta` is undone on screen the moment `response.output_text.done` arrives; `response.content_part.done` then replaces the whole content part, `response.output_item.done` the whole output item and `response.completed` the whole response with the provider's copy, which is what gets saved when the response ends. The reverse is true too: some providers close with an empty `output`, in which case Open WebUI keeps what the earlier events built, and an edit made only in `response.completed` never reaches the saved message. Edit every event that carries the text.
+The deltas are what the user watches arrive, but the later events repeat the **full text**, and Open WebUI rebuilds the message from them and pushes the rebuild to the browser. An edit applied only to `response.output_text.delta` is undone on screen the moment `response.output_text.done` arrives. `response.content_part.done` then replaces the whole content part, `response.output_item.done` the whole output item and `response.completed` the whole response with the provider's copy, which is what gets saved when the response ends. The reverse is true too. Some providers close with an empty `output`, in which case Open WebUI keeps what the earlier events built, and an edit made only in `response.completed` never reaches the saved message. Edit every event that carries the text.
 
-The example below covers the assistant message text. Reasoning is a separate output item type with text of its own, and refusals sit in a `refusal` field rather than a `text` one, so neither is touched by it.
+The example below covers the assistant message text. Reasoning is a separate output item type with text of its own, and refusals sit in their own `refusal` field, so the example changes only the `text` field.
 :::
 
 ##### Example: Filtering Out Markers on Responses API Connections
@@ -1291,9 +1164,9 @@ async def stream(self, event: dict) -> dict:
 
 If `stream()` raises, Open WebUI drops that whole event, and losing `response.completed` costs the reply its token usage figures and its response id.
 
-:::note Valves are resolved once per response, not once per chunk
+:::note Valves are resolved once per response
 
-`stream()` runs for every fragment, so its valves are read from the database once when the response starts and reused for the rest of it, rather than being re-read thousands of times. Both `self.valves` and `__user__["valves"]` are therefore stable for the whole of one streamed reply: a valve edited while a reply is streaming takes effect on the next reply, not partway through the current one. `inlet()` and `outlet()` are unaffected, as each runs once anyway.
+`stream()` runs for every fragment, so its valves are read from the database once when the response starts and reused for the rest of it. Both `self.valves` and `__user__["valves"]` stay the same for the whole of one streamed reply. A valve you edit during a reply takes effect on the next reply only. `inlet()` and `outlet()` are unaffected, as each runs once anyway.
 
 :::
 
@@ -1301,12 +1174,12 @@ If `stream()` raises, Open WebUI drops that whole event, and losing `response.co
 
 #### **`outlet` Function (Output Post-Processing)**
 
-The `outlet` function is like a **proofreader**: tidy up the AI's response (or make final changes) *after it’s processed by the LLM.*
+The `outlet` function tidies the AI's response, or makes final changes, *after it’s processed by the LLM.*
 
 **Input**:
 - **`body`**: This contains **all current messages** in the chat (user history + LLM replies). Next to `messages`, it carries `model`, `chat_id`, `session_id`, `filter_ids` and `id`, the id of the reply that just finished. Only changes to a message's `content` and `output` are saved to the chat. Changes to other fields are not stored.
 
-Each message carries its `id`, `role`, `content`, `info` and `timestamp`, plus `output`, `usage` and `sources` when it has them. Only the reply that just finished carries **`finish_reason`**: the reason the provider gave for ending the reply, such as `stop`, `length` (the reply hit the token limit) or `tool_calls`. When the reply involved tool calls, it is the value from the last model call of the turn.
+Each message carries its `id`, `role`, `content`, `info` and `timestamp`, plus `output`, `usage` and `sources` when it has them. Only the reply that just finished carries **`finish_reason`**. It holds the reason the provider gave for ending the reply, such as `stop`, `length` (the reply hit the token limit) or `tool_calls`. When the reply involved tool calls, it is the value from the last model call of the turn.
 
 `finish_reason` is set for OpenAI-compatible and Ollama models, streamed or not. Ollama reports `length` when a reply is cut off by the token limit. Connections that use the OpenAI Responses API set it on non-streamed replies only, as `stop` or `tool_calls`.
 
@@ -1388,80 +1261,16 @@ class Filter:
 
 ---
 
-### Example #3: Streaming observability hints (conceptual pattern)
-
-Administrators sometimes want **lightweight, in-UI clues** while a model is streaming (approximate **time-to-first-token**, **total stream duration**, or a **rough tokens-per-second** figure) without building a separate dashboard or patching the frontend. A Filter can do this entirely from the **`stream`** hook documented earlier on this page.
-
-This section describes **behavior and caveats**, not a full drop-in program. Filters run **arbitrary Python**; treat any snippet you assemble as **privileged server code**. Review carefully before deploying, share only via trusted paths, and see the **Critical Security Warning** at the top of this page.
-
-#### What such a Filter would observe
-
-Streaming passes your Filter a sequence of **`event`** objects (chunks from the upstream provider/Open WebUI stack). Typical fields include **`choices[].delta`** (incremental assistant text), optional **`choices[].finish_reason`** (also handed to `outlet` on the finished reply, see [`outlet`](#outlet-function-output-post-processing)), **`usage`** (often on the terminal chunk only) or synthetic terminal markers (a **`done` flag**, **`type`** sentinel values). Exact shapes vary by connector and protocol.
-
-Timing is simplest with a **monotonic clock** (`time.perf_counter()` in Python): record when you first see a stream fragment for an assistant reply, bump counters when deltas contain printable model text (including reasoning / audio transcript fields some APIs expose) and compare timestamps when you decide the stream **ended**.
-
-#### Correlating one stream (“which message is this?”)
-
-Per-request **`__metadata__`** (reserved argument on `stream`) includes identifiers such as **`chat_id`** and **`message_id`**. Use a **composite key** in an in-memory map so concurrent chats do not collide. When you finish a stream for that key, drop the saved state so the map does not grow without bound.
-
-#### Surfacing hints in the Web UI (`status`)
-
-The UI already knows how to show short progress lines tied to assistant messages via **`status`** payloads. Your Filter receives **`__event_emitter__`**: emit a dictionary with **`type`: `"status"`** and **`data`** containing at least **`description`** (human-readable text) and **`done`** (whether this status line is finalized). Optionally set a stable **`data.action`** string if you want to identify your plugin in tooling.
-
-Rough pattern for a mid-stream hint:
-
-```python
-await __event_emitter__(
-    {"type": "status", "data": {"done": False, "description": "First model text observed.", "hidden": False}}
-)
-```
-
-Emit another **`done: True`** status when summarizing totals at the **true** end of generation so the spinner does not stick.
-
-#### Knowing when the stream really ended
-
-Be conservative: **`usage`-only chunks** may appear mid-stream. Prefer treating the reply as terminal when you see **`finish_reason`**, an explicit **`stop`**, **`event["done"]`**, or a protocol-specific **DONE** marker, then emit your final **`status`** and clear saved state.
-
-#### Rough throughput
-
-If **`usage.completion_tokens`** (or equivalent) arrives on the last chunk with a sane value, you can derive **tokens ÷ elapsed seconds** since first body text.
-
-If **`usage`** is absent until the end (or never) for that provider, a **fallback** many Filters use is to estimate tokens from streamed character counts (rule-of-thumb divides; crude and model-dependent). **Do not treat** heuristic numbers as billing-grade or scientific benchmarks.
-
-:::tip Sharing with the community
-Publishing a curated package on **[openwebui.com](https://openwebui.com/)** lets others import it in fewer steps. Only publish **code you have audited** from an account you control.
-:::
-
----
-
 ## Potential Confusion: Clear FAQ
 
 ### **Q: How Are Filters Different From Pipe Functions?**
 
-Filters modify data **going to** and **coming from models** but do not significantly interact with logic outside of these phases. Pipes, on the other hand:
+Filters modify data **going to** and **coming from models**. Pipes, on the other hand:
 - Can integrate **external APIs** or significantly transform how the backend handles operations.
 - Expose custom logic as entirely new "models."
 
 ### **Q: Can I Do Heavy Post-Processing Inside `outlet`?**
 
-You can, but **it’s not the best practice.**:
+You can, but **heavy work fits a Pipe Function better**:
 - **Filters** are designed to make lightweight changes or apply logging.
 - If heavy modifications are required, consider a **Pipe Function** instead.
-
----
-
-## Recap: Why Build Filter Functions?
-
-By now, you’ve learned:
-1. **Inlet** manipulates **user inputs** (pre-processing), once per turn.
-2. **Request** adjusts the **outgoing payload** before every provider call, including each hop of a tool loop. Write it to be idempotent.
-3. **Stream** intercepts and modifies **streamed model outputs** (real-time).
-4. **Outlet** tweaks **AI outputs** (post-processing).
-5. Filters are best for lightweight, real-time alterations to the data flow.
-6. With **Valves**, you empower users to configure Filters dynamically for tailored behavior.
-
----
-
-**Your Turn**: Start experimenting! What small tweak or context addition could elevate your Open WebUI experience? Filters are fun to build, flexible to use, and can take your models to the next level!
-
-Happy coding!

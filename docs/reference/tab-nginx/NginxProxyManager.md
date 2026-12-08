@@ -50,15 +50,13 @@ docker compose up -d
     - Point the domain to your proxy’s local IP (e.g., 192.168.0.6).
     - If using DuckDNS, get an API token from their dashboard.
 
-###### Here is a simple example how it's done in https://www.duckdns.org/domains
-
 4. **Set Up SSL Certificates:**
 
 - Access Nginx Proxy Manager at http://server_ip:81. For example: ``192.168.0.6:81``
 
 - Log in with the default credentials (admin@example.com / changeme). Change them as asked.
 - Go to SSL Certificates → Add SSL Certificate → Let's Encrypt.
-- Write your email and domain name you got from DuckDNS. One domain name contains an asterisk and another does not. Example: ``*.hello.duckdns.org`` and ``hello.duckdns.org``.
+- Write your email and domain name you got from DuckDNS. Add one domain name with an asterisk and one without. Example: ``*.hello.duckdns.org`` and ``hello.duckdns.org``.
 - Select Use a DNS challenge, choose DuckDNS, and paste your API token. example:
 ```dns_duckdns_token=f4e2a1b9-c78d-e593-b0d7-67f2e1c9a5b8```
 - Agree to Let’s Encrypt terms and save. Change propagation time **if needed** (120 seconds).
@@ -68,7 +66,7 @@ docker compose up -d
 - For each service (e.g., openwebui, nextcloud), go to Hosts → Proxy Hosts → Add Proxy Host.
 
 - Fill in the domain name (e.g., openwebui.hello.duckdns.org).
-- Set the scheme to HTTP (default), enable ``Websockets support`` and point to your Docker IP (if docker with open-webui is running on the same computer as NGINX manager, this will be the same IP as earlier (example: ``192.168.0.6``)
+- Set the scheme to HTTP (default), enable ``Websockets support`` and point to your Docker IP. If Docker runs with open-webui on the same computer as NGINX Proxy Manager, use the same IP as earlier (example: ``192.168.0.6``).
 - Select the SSL certificate generated earlier, force SSL, and enable HTTP/2.
 
 :::tip Set CORS_ALLOW_ORIGIN to your public origin
@@ -82,7 +80,7 @@ If you access your UI at `https://openwebui.hello.duckdns.org`, set:
 CORS_ALLOW_ORIGIN="https://openwebui.hello.duckdns.org"
 ```
 
-You can also provide a semicolon-separated list of allowed origins. The default `*` allows every origin; the value above narrows it to yours.
+You can also provide a semicolon-separated list of allowed origins. The default `*` allows every origin. The value above narrows it to yours.
 
 :::
 
@@ -121,7 +119,7 @@ While Nginx Proxy Manager handles most configuration automatically, be aware tha
 
 - **Static assets** (CSS, JS, images) are cached by default for better performance
 - **Authentication endpoints** should never be cached
-- If you add custom caching rules in NPM's "Advanced" tab, ensure you exclude paths like `/api/`, `/auth/`, `/signup/` , `/signin/`, `/sso/`, `/admin/`, `/signout/`, `/oauth/`, `/login/`, and `/logout/`
+- If you add custom caching rules in NPM's "Advanced" tab, ensure you exclude paths like `/api/`, `/auth/`, `/admin/` and `/oauth/`
 
 The default NPM configuration handles this correctly - only modify caching if you know what you're doing.
 

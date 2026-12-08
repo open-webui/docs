@@ -6,7 +6,7 @@ title: "Reasoning & Thinking Models"
 
 # Reasoning & Thinking Models
 
-Open WebUI provides first-class support for models that exhibit "thinking" or "reasoning" behaviors (such as DeepSeek R1, OpenAI o1, and others). These models often generate internal chains of thought before providing a final answer.
+Open WebUI provides first-class support for models that exhibit "thinking" or "reasoning" behaviors (such as DeepSeek R1, OpenAI o1 and others). These models often generate internal chains of thought before providing a final answer.
 
 ## How Thinking Tags Work
 
@@ -30,7 +30,9 @@ By default, Open WebUI looks for several common reasoning tag pairs:
 - `<reason>`, `</reason>`
 - `<reasoning>`, `</reasoning>`
 - `<thought>`, `</thought>`
+- `<Thought>`, `</Thought>`
 - `<|begin_of_thought|>`, `<|end_of_thought|>`
+- `◁think▷`, `◁/think▷`
 
 ### Customization
 If your model uses different tags, you can provide a list of tag pairs in the `reasoning_tags` parameter. Each pair is a tuple or list of the opening and closing tag.
@@ -38,7 +40,7 @@ If your model uses different tags, you can provide a list of tag pairs in the `r
 ## Configuration & Behavior
 
 - **Stripping from Payload**: The `reasoning_tags` parameter itself is an Open WebUI-specific control and is **stripped** from the payload before being sent to the LLM backend (OpenAI, Ollama, etc.). This ensures compatibility with providers that do not recognize this parameter.
-- **Chat History**: Reasoning is kept in chat history. Whether it is sent back to the model depends on the connection; see [How Reasoning Is Sent Back](#how-reasoning-is-sent-back).
+- **Chat History**: Reasoning is kept in chat history. Whether it is sent back to the model depends on the connection. See [How Reasoning Is Sent Back](#how-reasoning-is-sent-back).
 - **UI Rendering**: Internally, reasoning blocks are processed and rendered using a specialized UI component. When saved or exported, they may be represented as HTML `<details type="reasoning">` tags.
 
 ---
@@ -48,8 +50,8 @@ If your model uses different tags, you can provide a list of tag pairs in the `r
 Open WebUI provides several built-in settings to configure reasoning model behavior. These can be found in:
 
 - **Model controls** (next to the message input) → **Controls** → **Advanced Params**: per-chat settings
-- **Workspace** → **Models** → **Edit Model** → **Advanced Parameters**: per-model settings (Admin only)
-- **Settings** → **Models** → select a model → **Advanced Parameters** (admin section): alternative per-model settings location
+- **Workspace** → **Models** → **Edit Model** → **Advanced Params**: per-model settings (Admin only)
+- **Settings** → **Models** → select a model → **Advanced Params** (admin section): alternative per-model settings location
 
 ### Reasoning Tags Setting
 
@@ -76,14 +78,9 @@ This is useful for:
 
 ### think (Ollama)
 
-This Ollama-specific setting controls the model's built-in reasoning feature. Ollama has separated thinking from the answer natively since v0.9.0, so there is no server-side flag to set:
+This Ollama-specific setting controls the model's built-in reasoning feature. Ollama separates thinking from the answer natively, so there is no server-side flag to set:
 
-| Option | What is sent | Description |
-|--------|--------------|-------------|
-| **Default** | nothing | Uses Ollama's default behavior, which is thinking on for models that support it |
-| **On** | `think: true` | Explicitly enables thinking mode for the model |
-| **Custom** | `think: "low"`, `"medium"`, `"high"` or `"max"` | Sets a thinking level. GPT-OSS accepts only a level, never `true` |
-| **Off** | `think: false` | Disables thinking mode |
+In **Advanced Params**, `think (Ollama)` takes `true`, `false` or a level such as `low`, `medium` or `high`. Without a value, Ollama decides, which turns thinking on for models that support it. GPT-OSS accepts only a level, never `true`.
 
 :::note
 This setting sends the `think` parameter directly to Ollama, which returns the trace in a separate `thinking` field that Open WebUI reads as reasoning (see [How Reasoning Is Sent Back](#how-reasoning-is-sent-back)). It's separate from how Open WebUI parses `<think>` tags in text, which only matters for models that write their reasoning inline.
@@ -99,7 +96,7 @@ For models that support variable reasoning depth (like some API providers), this
 [Agents](/features/open-terminal/agents#options) in Open Terminal receive the setting too.
 
 :::info
-Reasoning Effort is only applicable to models from specific providers that support this parameter. It is not forwarded on native Ollama connections, where the `think` setting above covers the same ground. Ollama's OpenAI-compatible endpoint does accept `reasoning_effort` when Ollama is added as an OpenAI connection instead.
+Reasoning Effort is only applicable to models from specific providers that support this parameter. On native Ollama connections, the `think` setting above covers the same ground. Ollama's OpenAI-compatible endpoint does accept `reasoning_effort` when Ollama is added as an OpenAI connection instead.
 :::
 
 ### Turning Thinking Off on vLLM and llama.cpp
@@ -133,7 +130,7 @@ During a multi-step tool calling turn, Open WebUI:
 
 1. **Captures** reasoning from the model's response, from `<think>`-style tags or from `reasoning_content`, `reasoning` or `thinking` fields
 2. **Stores** it alongside the tool calls
-3. **Sends it back** on the next call in the format the connection expects; see [How Reasoning Is Sent Back](#how-reasoning-is-sent-back)
+3. **Sends it back** on the next call in the format the connection expects. See [How Reasoning Is Sent Back](#how-reasoning-is-sent-back)
 
 ### How Reasoning Is Sent Back
 
@@ -175,7 +172,7 @@ Anthropic models reached through LiteLLM's Responses endpoint need no setting. L
 | vLLM and OpenRouter (*Provider* `vLLM` or `OpenRouter`) | Sent back as `reasoning` |
 | OpenAI Responses API | Stored reasoning items sent back. With `ENABLE_RESPONSES_API_STATEFUL` on, `previous_response_id` carries the state |
 | OpenAI / Azure / Vertex AI (Chat Completions, *Provider* `Default`) | Left out (use a pipe or filter to add it back) |
-| Anthropic (extended thinking) | Not supported natively; use a [pipe function](/features/extensibility/plugin/functions/pipe) |
+| Anthropic (extended thinking) | Not supported natively. Use a [pipe function](/features/extensibility/plugin/functions/pipe) |
 
 ---
 
@@ -185,7 +182,7 @@ Anthropic models reached through LiteLLM's Responses endpoint need no setting. L
 
 In streaming mode (`stream: true`), Open WebUI processes tokens as they arrive and can detect reasoning blocks in real-time. This generally works well without additional configuration.
 
-Providers that send reasoning metadata alongside the answer rather than before it are handled too: reasoning that arrives after the response has started is folded into the thinking block above the answer instead of appearing beneath it. Metadata without reasoning text opens no thinking block.
+Providers that send reasoning metadata alongside the answer are handled too. Reasoning that arrives after the response has started goes into the thinking block above the answer. Metadata without reasoning text opens no thinking block.
 
 ### Non-Streaming Mode
 
@@ -223,7 +220,7 @@ When using the Open WebUI API with reasoning models:
 
 ### Thinking Content Merged with Final Answer
 
-**Symptom:** When using a reasoning model, the entire response (including `<think>...</think>` blocks) is displayed as the final answer, instead of being separated into a hidden/collapsible thinking section.
+**Symptom:** When using a reasoning model, the entire response (including `<think>...</think>` blocks) is displayed as the final answer, with no separate thinking section.
 
 **Example of incorrect display:**
 
@@ -242,11 +239,11 @@ Here's a complete code snippet that demonstrates a sticky header using CSS and J
 
 ### For Ollama Users
 
-Ollama does not take a parser flag. `ollama serve` has no command-line options, and the `--reasoning-parser` flag some guides mention belongs to vLLM. Ollama splits thinking from the answer itself once the `think` parameter is on, and Open WebUI shows that split without any server-side setup.
+The `--reasoning-parser` flag that some guides mention belongs to vLLM. Ollama splits thinking from the answer itself once the `think` parameter is on, and Open WebUI shows that split without any server-side setup.
 
 #### Step 1: Check the Ollama Version
 
-Thinking support arrived in Ollama v0.9.0. Check what you are running:
+Thinking needs Ollama v0.9.0 or newer. Check what you are running:
 
 ```bash
 ollama --version
@@ -254,7 +251,7 @@ ollama --version
 
 #### Step 2: Turn Thinking On for the Model
 
-Open **Model controls > Controls > Advanced Params** (or the model's **Advanced Params** in the model editor) and set **think (Ollama)** to **On**, or to **Custom** with a level (`low`, `medium`, `high` or `max`) for models such as GPT-OSS that accept only a level. **Default** leaves the choice to Ollama, which turns thinking on for supported models.
+Open **Model controls > Controls > Advanced Params** (or the model's **Advanced Params** in the model editor) and set **think (Ollama)** to `true`, or to a level such as `low`, `medium` or `high` for models such as GPT-OSS that accept only a level. Without a value, Ollama decides, which turns thinking on for supported models.
 
 #### Step 3: Verify in Open WebUI
 
@@ -262,7 +259,7 @@ Open **Model controls > Controls > Advanced Params** (or the model's **Advanced 
 2. Ask a question that requires reasoning (e.g., a math problem or logic puzzle)
 3. The response should now show the thinking content in a collapsible section above the answer
 
-If the model writes its reasoning inline as `<think>...</think>` text instead of using Ollama's thinking field, check the **Reasoning Tags** setting above, and use **Custom** for any other tag pair.
+If the model writes its reasoning inline as `<think>...</think>` text, check the **Reasoning Tags** setting above, and use **Custom** for any other tag pair.
 
 ### Troubleshooting Checklist
 
@@ -314,7 +311,7 @@ Look for `<think>` tags in the output. If they're not present, the model may req
 **Symptom:** The model seems to "forget" what it was thinking about after a tool call completes.
 
 **Possible Causes:**
-1. The model doesn't output reasoning in a captured format (`reasoning_content`, `reasoning`, or `thinking` delta fields)
+1. The model doesn't output reasoning in a captured format (`reasoning_content`, `reasoning` or `thinking` delta fields)
 2. The model uses text-based thinking tags that aren't being parsed as reasoning blocks
 
 **Solution:** Check if your model outputs reasoning through:
@@ -333,8 +330,8 @@ The `reasoning_content` in the thinking mode must be passed back to the API.
 
 **Fix:**
 
-1. Edit the DeepSeek connection in **Settings → Connections → OpenAI** (admin section), open **Advanced** and set **Provider** to **llama.cpp**. Open WebUI then sends stored reasoning back as `reasoning_content`, and gives tool-call turns that have no reasoning an empty `reasoning_content`.
-2. If the error remains, for example on a DeepSeek model reached through another service, turn thinking off for that model: under **Advanced Params**, switch **Reasoning Effort** to **Custom** and enter `none`. Open WebUI forwards it as `reasoning_effort: "none"`.
+1. Edit the DeepSeek connection in **Settings > Connections** (admin section), open **Advanced** and set **Provider** to **llama.cpp**. Open WebUI then sends stored reasoning back as `reasoning_content`, and gives tool-call turns that have no reasoning an empty `reasoning_content`.
+2. If the error remains, for example on a DeepSeek model reached through another service, turn thinking off for that model. Under **Advanced Params**, set **Reasoning Effort** to `none`. Open WebUI forwards it as `reasoning_effort: "none"`.
 
 On a connection with **API Type** set to **Responses**, the same requirement shows up as ``The `reasoning_text` in the thinking mode must be passed back to the API.`` Switch **API Type** to **Chat Completions** and **Provider** to **llama.cpp**, or set **Reasoning Effort** to `none`.
 
@@ -348,7 +345,7 @@ Your request contains encrypted reasoning or compaction content that was produce
 
 **Cause:** Open WebUI sends `reasoning_details` back on later turns whatever the **Provider** setting is. It removes them from replies written by another model, and it tells models apart by their Open WebUI model ID. A model ID that now reaches a different upstream model, such as a workspace model whose base model was changed, still gets the reasoning details of the earlier replies.
 
-**Fix:** Start a new chat, or continue the chat with the upstream model that wrote the earlier replies. Changing **Provider** does not change this.
+**Fix:** Start a new chat, or continue the chat with the upstream model that wrote the earlier replies.
 
 ### Anthropic Extended Thinking Not Working with Tool Calls
 
@@ -363,9 +360,7 @@ a final `assistant` message must start with a thinking block.
 
 Open WebUI does not send Anthropic-style thinking blocks back, so Anthropic's requirement for structured thinking blocks is not met.
 
-**Why Open WebUI Doesn't Support This Natively:**
-
-There is no standard way for storing reasoning content as part of the API payload across different providers. If Open WebUI implemented support for one provider's format, it would likely break existing deployments for many other inference providers. Given the wide variety of backends Open WebUI supports, we follow the OpenAI Completions API as the common standard. For more details on this architectural decision, see our **[FAQ on protocol support](/faq#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api)**.
+For the reasoning behind this, see our **[FAQ on protocol support](/faq#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api)**.
 
 **Workarounds:**
 

@@ -3,7 +3,7 @@ sidebar_position: 310
 title: "Exporting & Importing DB"
 ---
 
-If you need to migrate your **Open WebUI** data (e.g., chat histories, configurations, etc.) from one server to another or back it up for later use, you can export and import the database. This guide assumes you're running Open WebUI using the internal SQLite database (not PostgreSQL). Copying `webui.db` moves everything stored in the database (accounts, chats, settings, file and knowledge records) but not the files themselves: uploaded files under `/app/backend/data/uploads` and the vector store under `/app/backend/data/vector_db` stay behind, so chats that reference files will point at missing objects. Copy the whole `/app/backend/data` directory (see the [backups guide](/tutorials/maintenance/backups)) and keep the same `WEBUI_SECRET_KEY` for a complete move; the Docker image writes its auto-generated key to `/app/backend/.webui_secret_key`, outside that directory. With an external vector database such as PGVector, the vectors live there instead of in `vector_db`.
+If you need to migrate your **Open WebUI** data (e.g., chat histories, configurations, etc.) from one server to another or back it up for later use, you can export and import the database. This guide assumes you're running Open WebUI using the internal SQLite database (not PostgreSQL). Copying `webui.db` moves the database only: accounts, chats, settings, and file and knowledge records. The uploaded files in `/app/backend/data/uploads` and the vector store in `/app/backend/data/vector_db` need their own copy. To move everything, copy the whole `/app/backend/data` directory (see the [backups guide](/tutorials/maintenance/backups)) and keep the same `WEBUI_SECRET_KEY`. The Docker image writes its auto-generated key to `/app/backend/.webui_secret_key`, outside that directory. With an external vector database such as PGVector, the vectors live in that database.
 
 Follow the steps below to export and import the `webui.db` file, which contains your database.
 
@@ -45,10 +45,6 @@ To export the database from your current Open WebUI instance:
 5. **Transfer the exported file to the new server**:
    You can use **FileZilla** or any other file transfer tool of your choice to move the `webui.db` file to the new server.
 
-   :::info
-   FileZilla is recommended for its ease of use when transferring files to the new server.
-   :::
-
 ---
 
 ### Importing Database
@@ -86,8 +82,7 @@ After moving the `webui.db` file to the new server, follow these steps:
 ### Notes
 
 - This export/import process **only works if you're using the internal SQLite database (`webui.db`)**.
-- If you're using an external PostgreSQL database, this method is not applicable because the database is managed outside the container. For PostgreSQL, you'd need to follow PostgreSQL-specific tools and procedures to back up and restore your database.
-- Do not mix `webui.db-wal` or `webui.db-shm` files from a different database copy. When replacing `webui.db` on the destination, remove any existing destination sidecar files before starting Open WebUI.
+- If you're using an external PostgreSQL database, use PostgreSQL's own backup and restore tools, because the database is managed outside the container.
 
 ---
 
@@ -99,32 +94,9 @@ This approach is particularly useful when:
 - Creating backups of your data before an update or modification.
 - Testing Open WebUI on multiple servers with the same setup.
 
-```bash
-
-# Quick commands summary for export and import
-
-# Export:
-docker stop open-webui
-docker run --rm --volumes-from open-webui --entrypoint python3 "$(docker inspect -f '{{.Config.Image}}' open-webui)" -c "import sqlite3; db = sqlite3.connect('/app/backend/data/webui.db'); db.execute('PRAGMA wal_checkpoint(TRUNCATE)'); db.close()"
-docker cp open-webui:/app/backend/data/webui.db ./webui.db
-docker start open-webui
-
-# Stop container on the new server:
-docker stop open-webui
-
-# Import:
-docker run --rm --volumes-from open-webui --entrypoint rm "$(docker inspect -f '{{.Config.Image}}' open-webui)" -f /app/backend/data/webui.db-wal /app/backend/data/webui.db-shm
-docker cp ./webui.db open-webui:/app/backend/data/webui.db
-
-# Start container:
-docker start open-webui
-```
-
-With these steps, you can easily manage your Open WebUI migration or backup process. Keep in mind the database format you're using to ensure compatibility.
-
 ---
 
 ## Related Guides
 
-- [SQLite Database Overview](/reference/database-schema) - Detailed database schema
+- [Database Schema](/reference/database-schema) - Detailed database schema
 - [Backups](/tutorials/maintenance/backups) - Comprehensive backup strategies for your instance

@@ -5,7 +5,7 @@ title: "Exa AI"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -31,7 +31,7 @@ Exa AI is a search engine designed for AI applications, providing a suite of too
 
 ## Pricing Model
 
-Exa AI operates on a credit-based, pay-as-you-go pricing model. It is not a permanently free service, but it offers a trial for new users to evaluate the API.
+Exa AI operates on a credit-based, pay-as-you-go pricing model. It offers a trial for new users to evaluate the API.
 
 - **Initial Free Credits:** New users receive an initial grant of $10 worth of credits to test the API.
 - **Pay-as-you-go:** Once the initial credits are depleted, you must move to a paid plan to continue using the service. The free tier is intended for evaluation purposes only and does not include a fixed monthly allowance.
@@ -71,10 +71,10 @@ When this environment variable is set, the "Exa API Key" field in the admin sett
 **Example Docker `run` command:**
 
 ```bash
-docker run -d \\
-  -p 3000:8080 \\
-  -e EXA_API_KEY="your-exa-api-key-here" \\
-  --name open-webui \\
+docker run -d \
+  -p 3000:8080 \
+  -e EXA_API_KEY="your-exa-api-key-here" \
+  --name open-webui \
   ghcr.io/open-webui/open-webui:main
 ```
 

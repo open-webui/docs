@@ -5,7 +5,7 @@ title: "Events"
 
 # Events: Using `__event_emitter__` and `__event_call__` in Open WebUI
 
-Open WebUI's plugin architecture is not just about processing input and producing output: **it's about real-time, interactive communication with the UI and users**. To make your Tools, Functions, and Pipes more dynamic, Open WebUI provides a built-in event system via the `__event_emitter__` and `__event_call__` helpers.
+Open WebUI's plugin architecture is about **real-time, interactive communication with the UI and users**. To make your Tools, Functions and Pipes more dynamic, Open WebUI provides a built-in event system via the `__event_emitter__` and `__event_call__` helpers.
 
 This guide explains **what events are**, **how you can trigger them** from your code, and **the full catalog of event types** you can use (including much more than just `"input"`).
 
@@ -13,12 +13,9 @@ This guide explains **what events are**, **how you can trigger them** from your 
 
 ## What Are Events?
 
-**Events** are real-time notifications or interactive requests sent from your backend code (Tool, or Function) to the web UI. They allow you to update the chat, display notifications, request confirmation, run UI flows, and more.
+**Events** are real-time notifications or interactive requests sent from your backend code (Tool, or Function) to the web UI. They allow you to update the chat, display notifications, request confirmation, run UI flows and more.
 
 - Events are sent using the `__event_emitter__` helper for one-way updates, or `__event_call__` when you need user input or a response (e.g., confirmation, input, etc.).
-
-**Metaphor:**
-Think of Events like push notifications and modal dialogs that your plugin can trigger, making the chat experience richer and more interactive.
 
 ---
 
@@ -68,11 +65,11 @@ await __event_emitter__(
 )
 ```
 
-You **do not** need to manually add fields like `chat_id` or `message_id`. These are handled automatically by Open WebUI.
+Open WebUI fills in `chat_id` and `message_id` for you.
 
 ### Interactive Events
 
-When you need to pause execution until the user responds (e.g., confirm/cancel dialogs, code execution, or input), use `__event_call__`:
+When you need to pause execution until the user responds (e.g., confirm/cancel dialogs, code execution or input), use `__event_call__`:
 
 ```python
 result = await __event_call__(
@@ -90,14 +87,14 @@ result = await __event_call__(
 ```
 
 :::tip Configurable Timeout
-By default `__event_call__` waits **forever** for a user response, so a prompt nobody answers holds that call open indefinitely. Set [`WEBSOCKET_EVENT_CALLER_TIMEOUT`](/reference/env-configuration#websocket_event_caller_timeout) to a number of seconds to bound it. Both failure modes come back as ordinary return values, never as exceptions, so check the result for an `error` key:
+By default `__event_call__` waits **forever** for a user response, so a prompt nobody answers holds that call open indefinitely. Set [`WEBSOCKET_EVENT_CALLER_TIMEOUT`](/reference/env-configuration#websocket_event_caller_timeout) to a number of seconds to bound it. Both failure modes come back as ordinary return values, so check the result for an `error` key:
 
 | Situation | What `__event_call__` returns |
 |-----------|-------------------------------|
 | The browser already disconnected | `{"error": "Client session disconnected."}`, straight away |
 | Nobody answered before the timeout elapsed | `{"error": "Event call timed out. The browser tab may be inactive or closed."}` |
 
-A timeout does not disconnect the tab. If the user simply had not answered yet, their session stays live and you can prompt them again.
+A timeout leaves the tab connected. If the user simply had not answered yet, their session stays live and you can prompt them again.
 
 ```python
 result = await __event_call__(
@@ -131,7 +128,7 @@ Most of the time, you only set `"type"` and `"data"`. Open WebUI fills in the ro
 
 ## Full List of Event Types
 
-Below is a comprehensive table of **all supported `type` values** for events, along with their intended effect and data structure. (This is based on up-to-date analysis of Open WebUI event handling logic.)
+Below is a comprehensive table of **all supported `type` values** for events, along with their intended effect and data structure.
 
 | type                                         | When to use                                          | Data payload structure (examples)                                                                    |
 | -------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -155,7 +152,7 @@ Below is a comprehensive table of **all supported `type` values** for events, al
 
 **Other/Advanced types:**
 
-- You can define your own types and handle them at the UI layer (or use upcoming event-extension mechanisms).
+- You can define your own types and handle them at the UI layer.
 
 ### Details on Specific Event Types
 
@@ -185,7 +182,7 @@ The `done` field controls the **shimmer animation** on the status text in the UI
 | `false` (or omitted) | Status text has a **shimmer/loading animation**, indicates ongoing processing |
 | `true` | Status text appears **static**, indicates the step is complete |
 
-The backend does not inspect `done` at all. It simply saves the value and forwards it to the frontend. The shimmer effect is purely a frontend visual cue.
+The backend saves the value and forwards it to the frontend. The shimmer effect is purely a frontend visual cue.
 
 :::warning Always Emit a Final `done: True`
 If you emit status events, always send at least one with `done: True` at the end of your status sequence. Without it, the last status item keeps its shimmer animation indefinitely, making it look like processing never finished, even after the response is complete.
@@ -205,12 +202,6 @@ await __event_emitter__({"type": "status", "data": {"description": "Fetching dat
 #### The `hidden` Field
 
 When `hidden` is `true`, the status is saved to `statusHistory` but **not shown** in the current status display. This is useful for internal status tracking that shouldn't be visible to the user.
-
-Additionally, when the message has no content yet and the last status has `hidden: true` (or no status exists at all), the frontend shows a pulsing typing cursor in place of the status bar, so hidden statuses don't replace the indicator that something is still running. A visible status suppresses that cursor while the message is still empty; once the first content arrives the cursor trails the text until the message is marked done, whether a status is on screen or not.
-
-#### Long Status Text
-
-The status line above a reply is cut to one line. Users click it to read the full text. When a message has several statuses, the click opens the status history, which shows every entry in full. Longer summaries, such as token usage reports, stay readable this way, also when several models answer side by side.
 
 ---
 
@@ -281,7 +272,7 @@ await __event_emitter__(
 
 Attach Rich UI iframes to the assistant message. Each entry in the `embeds` list is a **string** that is fed directly to the embed iframe's `src`/`srcdoc`:
 
-- A `http://`, `https://`, or `//`-prefixed value is loaded as a URL.
+- A `http://`, `https://` or `//`-prefixed value is loaded as a URL.
 - Anything else is treated as **raw HTML** and rendered inline (Open WebUI auto-detects the two cases).
 
 The full payload shape is:
@@ -300,14 +291,14 @@ await __event_emitter__(
 
 #### Append vs. replace
 
-By default the new entries are merged with whatever is already stored on the message, so repeated emits stack up in the saved chat, with the newest batch first. The live view is not cumulative: the browser replaces what it is showing with each payload, and the stacked array only appears after a reload. For a single live widget you want to update in place, set `data.replace: True`; the entire `embeds` array on the message is overwritten with the payload's array. (Pass an empty list with `replace: True` to clear all embeds for the message.)
+By default the new entries are merged with whatever is already stored on the message, so repeated emits stack up in the saved chat, with the newest batch first. The live view shows only the latest payload. The browser replaces what it is showing with each payload, and the stacked array only appears after a reload. For a single live widget you want to update in place, set `data.replace: True`. The entire `embeds` array on the message is then overwritten with the payload's array. (Pass an empty list with `replace: True` to clear all embeds for the message.)
 
 | Mode | Behavior | Typical use |
 | :--- | :--- | :--- |
 | `replace` omitted / `False` | Each new payload's items are merged into `message.embeds`, newest first. | One-shot tools / actions that emit a single embed at the end. |
 | `replace: True` | The message's `embeds` array is replaced with the payload's array. | Long-running pipes that keep refreshing one widget (progress bar, live dashboard, polling status card). |
 
-The `replace` flag was added so that re-emitting an embed doesn't leave stale copies stacked in the conversation when the user reloads. Only the latest version is persisted.
+With `replace`, a re-emitted embed overwrites the stored one, so a reload shows only the latest version.
 
 #### Example: append a single embed at the end of a tool
 
@@ -358,7 +349,7 @@ async def pipe(self, body: dict, __event_emitter__):
     yield "Indexing complete."
 ```
 
-When the user reloads the chat, `message.embeds` contains exactly one entry (the most recent one) instead of five stacked progress cards.
+When the user reloads the chat, `message.embeds` contains exactly one entry, the most recent one, so the progress card appears once.
 
 #### Example: clear all embeds
 
@@ -374,8 +365,8 @@ await __event_emitter__(
 #### Notes
 
 - **Persistence requires the short name.** Emit `"embeds"` (or `"chat:message:embeds"`) but be aware only the short name `"embeds"` is persisted to the database. See the [persistence table](#which-event-types-are-persisted-to-the-database) below. The `replace` flag has no effect on the unpersisted alias.
-- **Sandbox and sizing.** Each embed is rendered inside a sandboxed iframe with `allow-scripts` and `allow-downloads` enabled, plus `allow-popups` for embeds attached to an assistant message. Same-origin access is user-toggled; form submissions are always allowed on that surface, whatever the user setting says. For auto-resize behavior, height reporting, and the Chart.js / Alpine auto-injection details, see [Rich UI Embedding → Sandbox and Security](/features/extensibility/plugin/development/rich-ui#sandbox-and-security).
-- **External tools.** External-tool callers can post the same `embeds` payload (including `replace: true`) to `/api/v1/chats/{chatId}/messages/{messageId}/event`. See [External Tools below](#external-tools-openapi--mcp).
+- **Sandbox and sizing.** Each embed is rendered inside a sandboxed iframe with `allow-scripts` and `allow-downloads` enabled, plus `allow-popups` for embeds attached to an assistant message. Same-origin access and form submissions follow the user's **iframe Sandbox Allow Same Origin** and **iframe Sandbox Allow Forms** settings. Same-origin is off by default and forms are on by default. For auto-resize behavior, height reporting, and the Chart.js / Alpine auto-injection details, see [Rich UI Embedding → Sandbox and Security](/features/extensibility/plugin/development/rich-ui#sandbox-and-security).
+- **External tools.** External-tool callers can post the same `embeds` payload (including `replace: true`) to `/api/v1/chats/{chatId}/messages/{messageId}/event`. See [External Tools above](#external-tools-openapi--mcp).
 
 ---
 
@@ -401,7 +392,7 @@ await __event_emitter__(
 ```python
 from open_webui.models.chats import Chats
 
-await Chats.update_chat_tags_by_id(chat_id, ["finance", "AI", "daily-report"], user)
+await Chats.update_chat_tags_by_id(chat_id, ["finance", "AI", "daily-report"])
 await __event_emitter__({"type": "chat:tags", "data": {}})
 ```
 
@@ -430,7 +421,7 @@ await __event_emitter__(
 )
 ```
 
-`document` and `metadata` are parallel lists (one entry per cited passage). `source.name` / `source.id` label the citation group, and each `metadata` entry's `source` / `url` is the link shown under the response. External tools (OpenAPI and MCP) emit this same `source` event by POSTing the `{"type": "source", "data": {...}}` body to the [event endpoint](#external-tool-events); this is how an MCP search tool attaches citations, including in native function calling mode.
+`document` and `metadata` are parallel lists (one entry per cited passage). `source.name` / `source.id` label the citation group, and each `metadata` entry's `source` / `url` is the link shown under the response. External tools (OpenAPI and MCP) emit this same `source` event by POSTing the `{"type": "source", "data": {...}}` body to the [event endpoint](#external-tool-events). This is how an MCP search tool attaches citations, including in native function calling mode.
 
 **For code execution (track execution state):**
 
@@ -490,7 +481,7 @@ While this event can technically be emitted from any plugin type (tools, pipes, 
 :::
 
 **Where it appears:**
-*   **Chat Overview**: The message's node in the conversation overview shows a filled heart, making it easier for users to locate key information later. There is no favorite control in the message toolbar itself.
+*   **Chat Overview**: The message's node in the conversation overview shows a filled heart, making it easier for users to locate key information later.
 
 #### Example: "Pin Message" Action
 For a practical implementation of this event in a real-world plugin, see the **[Pin Message Action on Open WebUI Community](https://openwebui.com/posts/143594d1-0838-4f9a-9af2-b94d2952f7ba)**. This action demonstrates how to toggle the favorite status in the database and immediately sync the UI using the `chat:message:favorite` event.
@@ -575,7 +566,7 @@ result = await __event_call__(
 
 #### Select Input
 
-To offer a fixed set of choices instead of free text, pass `"input": {"type": "select", "options": ["a", "b"]}` in the data payload. Cancelling returns `False` rather than a string, as it does for every `input` dialog, so check for it before using the value.
+To offer a fixed set of choices, pass `"input": {"type": "select", "options": ["a", "b"]}` in the data payload. Cancelling the dialog returns `false`, so check for it before using the value.
 
 ### `execute` (works with both `__event_call__` and `__event_emitter__`)
 
@@ -650,13 +641,13 @@ If your `execute` code triggers a file download and you don't need a return valu
 
 The `execute` event runs JavaScript **directly in the main page context** using `new Function()`. This means:
 
-- It runs with **full access** to the page's DOM, cookies, localStorage, and session
-- It is **not sandboxed**, there are no iframe restrictions
+- It runs with **full access** to the page's DOM, cookies, localStorage and session
+- It runs **unsandboxed**, directly in the page
 - It can manipulate the Open WebUI interface directly (show/hide elements, read form data, trigger downloads)
 - The code runs as an async function, so you can use `await` and `return` a value back to the backend (when using `__event_call__`)
 
 :::tip Frontend Automation
-Because `execute` runs in the main page context with full DOM access, you can use it to **automate virtually anything on the Open WebUI frontend**: click buttons, fill input fields, navigate between pages, read page state, trigger downloads, interact with the model selector, submit messages on behalf of the user, and more. Think of it as a remote control for the browser UI: if a user can do it manually, your function can do it programmatically via `execute`.
+Because `execute` runs in the main page context with full DOM access, you can use it to **automate actions on the Open WebUI frontend**, such as clicking buttons, filling input fields, navigating between pages, reading page state, triggering downloads, interacting with the model selector and submitting messages on behalf of the user.
 :::
 
 #### Example: Display a Custom Form
@@ -718,7 +709,7 @@ Because `execute` runs unsandboxed JavaScript in the user's browser session, it 
 ## When & Where to Use Events
 
 - **From any Tool, or Function** in Open WebUI.
-- To **stream responses**, show progress, request user data, update the UI, or display supplementary info/files.
+- To **stream responses**, show progress, request user data, update the UI or display supplementary info/files.
 - `await __event_emitter__` is for one-way messages (fire and forget).
 - `await __event_call__` is for when you need a response from the user (input, confirmation) or a return value from client-side code (execute).
 - The `execute` event is unique: it works with **both** helpers. Use `__event_call__` when you need the JS return value, or `__event_emitter__` for fire-and-forget execution (e.g., triggering downloads).
@@ -726,15 +717,15 @@ Because `execute` runs unsandboxed JavaScript in the user's browser session, it 
 :::warning Pipes: Return Value vs Events
 For Pipes, be careful about mixing content delivery methods. If your `pipe()` method **returns a string**, that string becomes the final message content. If it **yields** (generator), the yielded chunks are streamed. If you also emit `chat:message:delta` events during execution, both the return/yield content and the event-based content are processed and can conflict.
 
-**Recommendation**: Use return/yield as your primary content delivery mechanism. Events like `status`, `source`, `files`, and `notification` work well alongside return/yield, but avoid using `chat:message:delta` or `chat:message` events as your **sole** way to deliver message content from a pipe.
+**Recommendation**: Use return/yield as your primary content delivery mechanism. Events like `status`, `source`, `files` and `notification` work well alongside return/yield, but avoid using `chat:message:delta` or `chat:message` events as your **sole** way to deliver message content from a pipe.
 
 **Why event-only content delivery is fragile for pipes**: When a pipe completes, the frontend saves the entire chat history (including all message content from its local state) to the database. This full-history save can **overwrite** content that was previously persisted by the backend event emitter. If the pipe returns `None` or an empty string and relies solely on `type: "message"` events for content, the final save may write empty content to the database, erasing what the event emitter had written.
 
 ```python
-# Fragile: relies only on events for content — can be overwritten on save
+# Fragile, since it relies only on events for content and can be overwritten on save
 async def pipe(self, body: dict, __event_emitter__=None):
     await __event_emitter__({"type": "message", "data": {"content": "Hello!"}})
-    # Returns None — frontend may save empty content, overwriting the emitted content
+    # Returns None, so the frontend may save empty content and overwrite the emitted content
 
 # Correct: return content directly, use events for supplementary data
 async def pipe(self, body: dict, __event_emitter__=None):
@@ -758,7 +749,6 @@ async def pipe(self, body: dict, __event_emitter__=None):
 
 - **Multiple types per message:** You can emit several events of different types for one message. For example, show `status` updates, then stream with `chat:message:delta`, then complete with a `chat:message`.
 - **Custom event types:** While the above list is the standard, you may use your own types and detect/handle them in custom UI code.
-- **Extensibility:** The event system is designed to evolve, so always check the [Open WebUI documentation](https://github.com/open-webui/open-webui) for the most current list and advanced usage.
 
 ---
 
@@ -798,7 +788,7 @@ response = await __event_call__({
 Yes, use the `"files"` or `"chat:message:files"` event type with a `{files: [...]}` payload.
 
 ### Q: Can I update the conversation title or tags?
-The title, yes: emit `"chat:title"` with the new title string as `data`. Tags are different. `"chat:tags"` only makes the browser reload the tags from the server, so write them to the chat first and then emit it.
+Yes, for the title. Emit `"chat:title"` with the new title string as `data`. Tags are different. `"chat:tags"` only makes the browser reload the tags from the server, so write them to the chat first and then emit it.
 
 ### Q: Can I stream responses (partial tokens) to the user?
 Yes, emit `"chat:message:delta"` events in a loop, then finish with `"chat:message"`.
@@ -807,7 +797,7 @@ Yes, emit `"chat:message:delta"` events in a loop, then finish with `"chat:messa
 
 ## External Tool Events
 
-External tools (OpenAPI and MCP servers) can emit events to the Open WebUI UI via a REST endpoint. This enables features like status updates, notifications, and streaming content from tools running on external servers.
+External tools (OpenAPI and MCP servers) can emit events to the Open WebUI UI via a REST endpoint. This enables features like status updates, notifications and streaming content from tools running on external servers.
 
 ### Prerequisites
 
@@ -817,7 +807,7 @@ To receive the chat and message ID headers, you must enable header forwarding by
 ENABLE_FORWARD_USER_INFO_HEADERS=True
 ```
 
-Without this, Open WebUI does not include the identification headers. The endpoint itself stays available, and for a global tool server there is a narrower alternative: a per-connection custom header using the `{{CHAT_ID}}` and `{{MESSAGE_ID}}` placeholders is interpolated regardless of this setting, and unlike the flag it does not also ship the user's email, name and role to every external backend. Custom headers are not sent for user-added tool servers, which the browser calls directly.
+Without this setting, Open WebUI sends no chat or message ID headers. For a global tool server, a per-connection custom header with the `{{CHAT_ID}}` and `{{MESSAGE_ID}}` placeholders works regardless of this setting, and it sends only those IDs. Custom headers reach global tool servers only, because the browser calls user-added tool servers directly.
 
 ### Headers Provided by Open WebUI
 
@@ -835,14 +825,14 @@ When Open WebUI calls your external tool (with header forwarding enabled), it in
 **Authentication:** Requires a valid Open WebUI API key or session token.
 
 :::warning Open WebUI does **not** forward user credentials to external tools
-The `X-OpenWebUI-User-*` and `X-OpenWebUI-Chat-Id` / `X-OpenWebUI-Message-Id` headers forwarded to your tool are **identification only**: they carry no API key or session token. The same applies to MCP custom-header template tokens (`{{USER_ID}}`, `{{USER_NAME}}`, `{{USER_EMAIL}}`, `{{USER_ROLE}}`, `{{CHAT_ID}}`, `{{MESSAGE_ID}}`): there is no `{{API_KEY}}` or `{{TOKEN}}` placeholder, and the user's own API key / session is never sent to the tool server.
+The `X-OpenWebUI-User-*` and `X-OpenWebUI-Chat-Id` / `X-OpenWebUI-Message-Id` headers forwarded to your tool only identify the user and the chat. The same applies to MCP custom-header template tokens (`{{USER_ID}}`, `{{USER_NAME}}`, `{{USER_EMAIL}}`, `{{USER_ROLE}}`, `{{CHAT_ID}}`, `{{MESSAGE_ID}}`). They fill in user and chat details only, with no API key or session token.
 
-So an external tool **must hold its own statically-configured Open WebUI API key** to call this endpoint. The endpoint's authorization check requires the caller to be the chat's owner **or an admin**, which gives you two practical options:
+So an external tool **must hold its own statically-configured Open WebUI API key** to call this endpoint. The endpoint's authorization check requires the caller to be the chat's owner, or an admin while [`ENABLE_ADMIN_CHAT_ACCESS`](/reference/env-configuration#enable_admin_chat_access) is on (the default), which gives you two practical options:
 
-- **Per-user key (uncommon)**: the tool server holds the specific user's API key. Only works for a single-user setup; impractical for a shared MCP server.
-- **Admin / service-account key (recommended)**: provision a dedicated admin (or service-account) user in Open WebUI, generate an API key for it, and use that key from the tool server. An admin key works for any user's chat, so a single key serves all callers; the forwarded `X-OpenWebUI-Chat-Id` + `X-OpenWebUI-Message-Id` headers tell your tool *which* chat/message to post to.
+- **Per-user key (uncommon)**: the tool server holds the specific user's API key. Only works for a single-user setup. It is impractical for a shared MCP server.
+- **Admin / service-account key (recommended)**: provision a dedicated admin (or service-account) user in Open WebUI, generate an API key for it, and use that key from the tool server. An admin key works for any user's chat while that setting is on, so a single key serves all callers. The forwarded `X-OpenWebUI-Chat-Id` + `X-OpenWebUI-Message-Id` headers tell your tool *which* chat/message to post to.
 
-Store the key as a secret on the tool server (env var, secrets manager, etc.); do not expect Open WebUI to push it for you.
+Store the key as a secret on the tool server (env var, secrets manager, etc.), since you set it there yourself.
 :::
 
 **Request Body:**
@@ -865,11 +855,11 @@ External tools can emit the same event types as native tools:
 - `chat:message:delta` / `message`: Append content to the message
 - `chat:message` / `replace`: Replace message content
 - `files` / `chat:message:files`: Attach files
-- `embeds` / `chat:message:embeds`: Attach Rich UI iframes; pass `data.replace: true` to overwrite the existing embeds array (see [`embeds`](#embeds-or-chatmessageembeds))
+- `embeds` / `chat:message:embeds`: Attach Rich UI iframes. Pass `data.replace: true` to overwrite the existing embeds array (see [`embeds`](#embeds-or-chatmessageembeds))
 - `source` / `citation`: Add citations
 
 :::note
-Interactive events (`input`, `confirmation`) require `__event_call__` and are **not supported** for external tools as they need bidirectional WebSocket communication. `execute` via `__event_call__` is similarly unsupported for external tools; however, fire-and-forget `execute` via `__event_emitter__` does not require a return channel and may work depending on your setup.
+Interactive events (`input`, `confirmation`) require `__event_call__`, which needs a bidirectional WebSocket connection, so they work for native Python tools only. `execute` via `__event_call__` also works for native Python tools only. Fire-and-forget `execute` via `__event_emitter__` does not require a return channel and may work depending on your setup.
 :::
 
 ### Example: Python External Tool
@@ -940,23 +930,23 @@ async function myToolHandler(req) {
 
 ## Persistence & Browser Disconnection
 
-A common question is: **what happens if the browser tab is closed while a tool, action, or pipe is still running?**
+A common question is: **what happens if the browser tab is closed while a tool, action or pipe is still running?**
 
 ### Server-Side Execution Continues
 
-When you send a chat request, Open WebUI creates a background `asyncio` task that is **not tied to your HTTP connection or Socket.IO session**. If you close the tab:
+When you send a chat request, Open WebUI creates a background `asyncio` task that **runs independently of your HTTP connection and Socket.IO session**. If you close the tab:
 
 1. The WebSocket disconnects and the Socket.IO disconnect handler fires
-2. The disconnect handler cleans up session data but **does not cancel any running tasks**
+2. The disconnect handler cleans up session data and lets running tasks continue
 3. The background task continues running to completion on the server
-4. `sio.emit()` calls succeed silently: events are sent to an empty room and discarded
+4. `sio.emit()` calls succeed silently. Events are sent to an empty room and discarded
 5. **Database writes still happen** for persisted event types (see below)
-6. The task runs until the function returns, raises an error, or is manually cancelled
+6. The task runs until the function returns, raises an error or is manually cancelled
 
 :::info No Execution Timeout
-There is **no timeout** on pipe, tool, or action execution. Your code can run for minutes or hours, and nothing in Open WebUI will kill it automatically. The only things that can stop a running task are:
+Pipe, tool and action execution runs until it finishes. Your code can run for minutes or hours. Open WebUI stops a running task only in these cases:
 - The function itself returning or raising an exception
-- Manual cancellation. The stop button in the UI calls `POST /api/tasks/chat/{chat_id}/stop`; the per-task `POST /api/tasks/stop/{task_id}` is admin-only and is the fallback when there is no chat id
+- Manual cancellation. The stop button in the UI calls `POST /api/v1/chats/{chat_id}/runs/cancel`. The admin-only `POST /api/v1/runs/{run_id}/cancel` is the fallback when there is no chat id
 - The Open WebUI server process restarting
 :::
 
@@ -966,7 +956,7 @@ The event emitter writes certain event types directly to the database **regardle
 
 #### Persisted (survive tab close)
 
-Nothing below is written for a temporary chat or a channel message, since neither has a saved chat to write to.
+The writes below apply to saved chats only.
 
 | Type | What's saved |
 |------|-------------|
@@ -975,20 +965,20 @@ Nothing below is written for a temporary chat or a channel message, since neithe
 | `replace` | Overwrites the message's `content` field |
 | `embeds` | Merged into the message's `embeds` array (Rich UI HTML) newest first, or replaced when `data.replace: true` is set. See [`embeds`](#embeds-or-chatmessageembeds) for the full payload shape and a live-progress example. |
 | `files` | Merged into the message's `files` array, newest first |
-| `source` / `citation` | Appended to the message's `sources` array, but only when the payload has no `type` field of its own. A typed source such as `code_execution` is not written by the event emitter; it reaches the browser, which stores it on the message when it saves the chat. |
+| `source` / `citation` | Appended to the message's `sources` array, but only when the payload has no `type` field of its own. A typed source such as `code_execution` only reaches the browser, which stores it on the message when it saves the chat. |
 
 These 6 types write to the database inside the event emitter function itself.
 
 :::warning Use Short Names for Persistence
-The backend event emitter only recognizes the short names above for DB writes. If you emit `"chat:message:embeds"` instead of `"embeds"`, the frontend handles it identically, but the **backend won't persist it**. Always use the short names (`"status"`, `"message"`, `"replace"`, `"embeds"`, `"files"`, `"source"`) if you need persistence.
+The backend event emitter only recognizes the short names above for DB writes. If you emit `"chat:message:embeds"`, the frontend handles it identically, but the **backend persists only the short name `"embeds"`**. Always use the short names (`"status"`, `"message"`, `"replace"`, `"embeds"`, `"files"`, `"source"`) if you need persistence.
 :::
 
 :::caution Pipes: Backend Persistence Can Be Overwritten
 For **Pipes specifically**, the backend-persisted content from `"message"` and `"replace"` events can be **overwritten** by the frontend after the pipe completes. When a pipe's `pipe()` method returns, the frontend saves the entire local chat history to the database. If the pipe returned `None` or empty content and relied solely on `"message"` events, the frontend's local state may still have empty content for the assistant message, causing it to overwrite the event-emitter-written content with an empty string.
 
-This does **not** affect Tools, Actions, or Filters, where events supplement the return value rather than replace it. It also does not affect `"status"`, `"files"`, `"source"`, or `"embeds"` events, which update separate fields that aren't overwritten by the content save.
+For Tools, Actions and Filters, events supplement the return value. The `"status"`, `"files"`, `"source"` and `"embeds"` events update separate fields that the content save leaves untouched.
 
-**Bottom line for Pipes**: Use return/yield for message content. Use events for status updates, sources, files, embeds, and notifications.
+**Bottom line for Pipes**: Use return/yield for message content. Use events for status updates, sources, files, embeds and notifications.
 :::
 
 #### Not persisted (lost on tab close)
@@ -1008,7 +998,7 @@ This does **not** affect Tools, Actions, or Filters, where events supplement the
 | `notification` | Toast popup, Socket.IO only |
 
 :::tip Alternative for Streaming LLM Output
-If your pipe needs to call an LLM and have the result persist even when the browser is closed, return the result from `pipe()` instead of emitting `chat:completion` events. `generate_chat_completion` from `open_webui.utils.chat` sends the request straight to the model's connection and returns the response to your code. It skips the chat pipeline and saves nothing itself, so the result is saved only when your `pipe()` returns it. See [Using Internal Open WebUI Functions](/features/extensibility/plugin/functions/pipe#using-internal-open-webui-functions).
+If your pipe needs to call an LLM and have the result persist even when the browser is closed, return the result from `pipe()` and skip `chat:completion` events. `generate_chat_completion` from `open_webui.utils.chat` sends the request straight to the model's connection and returns the response to your code. It bypasses the chat pipeline, so your `pipe()` saves the result when it returns it. See [Using Internal Open WebUI Functions](/features/extensibility/plugin/functions/pipe#using-internal-open-webui-functions).
 :::
 
 #### Requires live connection (errors on tab close)
@@ -1020,9 +1010,9 @@ If your pipe needs to call an LLM and have the result persist even when the brow
 | `execute` via `__event_call__` | Uses `sio.call()`, waits for a client response and returns an error dictionary if the timeout elapses |
 | `execute` via `__event_emitter__` | Fires and forgets, **will not error**, but JS may not run if no browser is connected |
 
-`confirmation` and `input` fundamentally require a live browser connection via `__event_call__`. If the tab is closed the session is gone, so the call returns `{"error": "Client session disconnected."}` straight away. In a saved or temporary chat, if the connection drops while the dialog is open, the call waits up to 60 seconds for the user to reopen that chat and then shows the dialog again. If the tab is merely inactive the call waits for [`WEBSOCKET_EVENT_CALLER_TIMEOUT`](/reference/env-configuration#websocket_event_caller_timeout). That is unset by default, so it waits indefinitely; set it to a number of seconds and once it elapses the call returns `{"error": "Event call timed out. The browser tab may be inactive or closed."}`. Neither case raises, so test the return value instead of relying on `try`/`except`, and note that a timeout leaves the browser session connected: a user who was slow to answer can still be prompted again.
+`confirmation` and `input` need a live browser connection through `__event_call__`. If the tab is closed, the call returns `{"error": "Client session disconnected."}` straight away. In a saved chat, if the connection drops while the dialog is open, the call waits up to 60 seconds for the user to reopen that chat, then shows the dialog again. If the tab is only inactive, the call waits for [`WEBSOCKET_EVENT_CALLER_TIMEOUT`](/reference/env-configuration#websocket_event_caller_timeout), which is unset by default and so waits indefinitely. Both cases return an `error` value, so check the result for that key. A timeout leaves the browser session connected, so a user who was slow to answer can still be prompted again.
 
-`execute` is more flexible: when used via `__event_emitter__`, it fires without waiting for a response, so it won't error on tab close (though the JS won't execute if no browser is listening). This makes `__event_emitter__` the safer choice for `execute` calls where you don't need the return value, particularly for file downloads on iOS PWA, where the two-way channel can fail with `"TypeError: Load failed"`.
+`execute` is more flexible. When used via `__event_emitter__`, it fires without waiting for a response, so it won't error on tab close (though the JS won't execute if no browser is listening). This makes `__event_emitter__` the safer choice for `execute` calls where you don't need the return value.
 
 ### Return Value Persistence
 
@@ -1031,10 +1021,6 @@ The final return value of your function is **always saved to the database** when
 #### Pipes
 
 When a pipe's `pipe()` method returns (or its generator finishes yielding), the streaming handler saves the full final content in one write. The final assistant message is always persisted. When you reopen the chat, it will be there.
-
-:::caution
-The return value takes precedence over event-emitted content. If your pipe emits `"message"` events but returns `None`, the saved content will be empty, since the frontend's final save overwrites whatever the event emitter wrote to the database. Always return or yield your content directly from the `pipe()` method.
-:::
 
 #### Tools
 
@@ -1047,7 +1033,7 @@ The return value takes precedence over event-emitted content. If your pipe emits
 
 #### Actions
 
-Actions are the exception to the rules above. Only an inline `HTMLResponse` is written server-side; everything else is handed back to the browser, which decides what to do with it:
+Actions are the exception to the rules above. Only an inline `HTMLResponse` is written server-side. Everything else is handed back to the browser, which decides what to do with it:
 
 | Return type | What happens | Persisted? |
 |-------------|-------------|-----------|
@@ -1073,22 +1059,16 @@ Filters transform `form_data` in the pipeline, so they don't return results to t
 
 If you want your function's output to **survive a closed browser tab**, follow these rules:
 
-1. **Always return your final answer** from your `pipe()` or tool function, where the return value is saved. Actions are the exception: only a `{"messages": [...]}` return reaches the chat, and only the open tab writes it, so use an inline `HTMLResponse` or an event if it has to survive a tab close
+1. **Always return your final answer** from your `pipe()` or tool function, where the return value is saved. Actions are the exception. Only a `{"messages": [...]}` return reaches the chat, and only the open tab writes it, so use an inline `HTMLResponse` or an event if it has to survive a tab close
 2. **Use short event type names** (`"status"`, `"message"`, `"embeds"`, `"files"`, `"source"`) for DB persistence
-3. **Avoid relying on** `"notification"`, `"confirmation"`, `"input"`, or `"execute"` for critical workflows. These require a live browser connection
+3. **Avoid relying on** `"notification"`, `"confirmation"`, `"input"` or `"execute"` for critical workflows. These require a live browser connection
 4. Rich UI HTML embeds (`"embeds"` type or `HTMLResponse` return) **are persisted** and will render when the user reopens the chat
 
 ---
 
 ## Conclusion
 
-**Events** give you real-time, interactive superpowers inside Open WebUI. They let your code update content, trigger notifications, request user input, stream results, handle code, and much more, seamlessly plugging your backend intelligence into the chat UI.
-
 - Use `__event_emitter__` for one-way status/content updates.
 - Use `__event_call__` for interactions that require user follow-up (input, confirmation, execution).
 
 Refer to this document for common event types and structures, and explore Open WebUI source code or docs for breaking updates or custom events!
-
----
-
-**Happy event-driven coding in Open WebUI!**

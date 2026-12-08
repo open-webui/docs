@@ -2,12 +2,10 @@
 sidebar_position: 3
 title: "Troubleshoot Document Retrieval (RAG)"
 sidebar_label: "RAG"
-description: "Diagnose missing document answers, upload failures, context limits, and knowledge retrieval problems in Open WebUI."
+description: "Diagnose missing document answers, upload failures, context limits and knowledge retrieval problems in Open WebUI."
 ---
 
-If a model cannot find an answer in your documents, check that the files finished processing, the conversation can access them, and the model has the tools and context it needs to retrieve their contents. This guide covers upload failures, retrieval settings, and model-specific context limits.
-
-This page covers the most common RAG problems and their solutions.
+If a model cannot find an answer in your documents, check that the files finished processing, the conversation can access them and the model has the tools and context it needs to retrieve their contents. This guide covers upload failures, retrieval settings and model-specific context limits.
 
 ---
 
@@ -16,7 +14,7 @@ This page covers the most common RAG problems and their solutions.
 RAG performance depends heavily on your model setup. The defaults are conservative to work everywhere, but you will get much better results by tuning them to your specific deployment. All of these are configured in **Settings > Documents** (admin section).
 
 :::tip Agentic retrieval: enable kb_exec
-If your models use **native function calling**, set [`ENABLE_KB_EXEC=True`](/reference/env-configuration#enable_kb_exec) for a noticeably better knowledge-base experience. It gives the model a filesystem-style interface (`ls`, `tree`, `grep`, `cat`, read-by-line) over your knowledge that capable models chain more reliably than the individual search tools. It has no effect in Legacy Mode. See [Filesystem-style access](/features/workspace/knowledge#filesystem-style-access-kb_exec).
+If your models use **native function calling**, set [`ENABLE_KB_EXEC=True`](/reference/env-configuration#enable_kb_exec) for a noticeably better knowledge-base experience. It gives the model a filesystem-style interface (`ls`, `tree`, `grep`, `cat`, read-by-line) over your knowledge that capable models chain more reliably than the individual search tools. It applies only in Native Mode. See [Filesystem-style access](/features/workspace/knowledge#filesystem-style-access-kb_exec).
 :::
 
 ### Local models with constrained context (≤ 8K tokens)
@@ -61,7 +59,7 @@ If you use both local and cloud models, configure for the lowest common denomina
 |---------|-------|-----|
 | **Text Splitter** | `token` | Works for both |
 | **Markdown Header Text Splitter** | **On** | Works for both |
-| **Chunk Size** | `1500` | Compromise, not too large for local, not too small for cloud |
+| **Chunk Size** | `1500` | A compromise that suits both local and cloud models |
 | **Chunk Overlap** | `200` | Safe default |
 | **Top K** | `10` | Moderate, a good middle ground for mixed model usage |
 
@@ -86,7 +84,7 @@ After changing your embedding model, **reindex all existing documents** in **Set
 
 ### 1. The Model "Can't See" Your Content
 
-This is the most common problem, and it's typically caused by issues during content ingestion. The model doesn't hallucinate because it's wrong; it hallucinates because it was never given the right content in the first place.
+This is the most common problem, and it's typically caused by issues during content ingestion. The model hallucinates because it never receives the right content in the first place.
 
 **Solution:** Check your content extraction settings.
 
@@ -106,7 +104,7 @@ Try uploading a document and preview the extracted content. If it's blank or mis
 
 ### 2. Only a Small Part of the Document is Being Used
 
-Open WebUI is designed to work with models that have limited context windows by default. For instance, Ollama picks a model's default context length from available VRAM, and on GPUs with less than 24 GiB that is 4096 tokens (see [Ollama's context length documentation](https://docs.ollama.com/context-length)), well below what most models support. Open WebUI does not measure the model's context or trim retrieved content to fit it. It injects the Top K retrieved chunks (default 10), so only those parts of the document reach the model, and a small context window can cut off even those.
+Open WebUI is designed to work with models that have limited context windows by default. For instance, Ollama picks a model's default context length from available VRAM, and on GPUs with less than 24 GiB that is 4096 tokens (see [Ollama's context length documentation](https://docs.ollama.com/context-length)), well below what most models support. Open WebUI injects the Top K retrieved chunks (default 10), so only those parts of the document reach the model, and a small context window can cut off even those.
 
 **Solutions:**
 
@@ -117,7 +115,7 @@ Open WebUI is designed to work with models that have limited context windows by 
 
 :::warning
 
-Be mindful of context limits: if your model can't handle more tokens, content will still be truncated.
+Be mindful of context limits. If your model can't handle more tokens, content will still be truncated.
 
 :::
 
@@ -127,7 +125,7 @@ Be mindful of context limits: if your model can't handle more tokens, content wi
 
 Even if retrieval works, your model might still not process all the content it receives, because it simply can't.
 
-By default, Ollama-hosted models on GPUs with less than 24 GiB of VRAM run with a 4096-token context window (Ollama picks the default from available VRAM: 4096 below 24 GiB, 32768 from 24 to 48 GiB, and 262144 at 48 GiB and above). That means only a fraction of your retrieved data will actually be used.
+By default, Ollama-hosted models on GPUs with less than 24 GiB of VRAM run with a 4096-token context window (Ollama picks the default from available VRAM. It is 4096 below 24 GiB, 32768 from 24 to 48 GiB and 262144 at 48 GiB and above). That means only a fraction of your retrieved data will actually be used.
 
 **Why Web Search Especially Needs Larger Context Windows:**
 Web pages are particularly challenging for small context windows because they contain far more content than typical documents. A single web page often includes:
@@ -137,7 +135,7 @@ Web pages are particularly challenging for small context windows because they co
 - Comments sections and related links
 - Metadata and embedded scripts
 
-Even after content extraction and cleaning, web pages easily consume 4,000-8,000+ tokens of context. With a 4096-token limit, you're often getting only half the content, missing the most relevant information that appears later in the page. Even 4096 tokens is frequently insufficient for comprehensive web content analysis.
+Even after content extraction and cleaning, web pages easily consume 4,000-8,000+ tokens of context. With a 4096-token limit, you're often getting only half the content, missing the most relevant information that appears later in the page.
 
 **Solutions:**
 
@@ -148,15 +146,9 @@ Even after content extraction and cleaning, web pages easily consume 4,000-8,000
 
 - **For OpenAI and Other Integrated Models**: These models typically have their own context limits that cannot be modified through Open WebUI settings. Ensure you're using a model with sufficient context length.
 
-Ollama's 4096-token default on smaller GPUs is a significant limiter for web search. For better RAG results with web content, use at least 8192 tokens, with 16384+ being ideal for complex web pages.
+For better RAG results with web content, use at least 8192 tokens, with 16384+ being ideal for complex web pages.
 
 **Alternative:** Use an external LLM with larger context capacity (e.g., GPT-5.6, Claude, Gemini with 8k+ context). Comparing results with a large-context model is a good way to isolate whether token limits are the bottleneck.
-
-:::tip
-
-For web search and complex document analysis, stick with models that support 8192+ token contexts in production use cases.
-
-:::
 
 ---
 
@@ -201,18 +193,14 @@ Open WebUI implements various limits to ensure system stability and prevent abus
 
 *   **Chat Uploads:** Subject to global file size and count limits.
     *   **Max File Size:** Controlled by `RAG_FILE_MAX_SIZE` (default: Unlimited). Configurable in **Settings > Documents > Files > Max Upload Size** (admin section).
-    *   **Office and EPUB documents** are additionally checked against what they contain, because those formats are archives. One that unpacks to far more than its own size is refused with a message about the archive being too large after decompression, even though the file itself is small. A genuine document rarely trips this; one that does is either corrupt or built to exhaust memory on whatever opens it.
+    *   **Office and EPUB documents** are additionally checked against what they contain, because those formats are archives. One that unpacks to far more than its own size is refused with a message about the archive being too large after decompression, even though the file itself is small. A genuine document rarely trips this. One that does is either corrupt or built to exhaust memory on whatever opens it.
     *   **Max File Count:** Controlled by `RAG_FILE_MAX_COUNT` (default: Unlimited). Configurable in **Settings > Documents > Files > Max Upload Count** (admin section).
     *   **Allowed File Extensions:** Controlled by `RAG_ALLOWED_FILE_EXTENSIONS` (default: All). Configurable in **Settings > Documents > Files > Allowed File Extensions** (admin section).
-*   **Folder Uploads:** Subject to the `FOLDER_MAX_FILE_COUNT` [environment variable](/reference/env-configuration/#folder_max_file_count) (no limit by default; only the browser enforces it). This limit applies to the number of files directly associated with a folder.
+*   **Folder Uploads:** Subject to the `FOLDER_MAX_FILE_COUNT` [environment variable](/reference/env-configuration/#folder_max_file_count) (no limit by default, and only the browser enforces it). This limit applies to the number of files directly associated with a folder.
 *   **Knowledge Base Uploads:**
     *   **File Limit:** Subject to `RAG_FILE_MAX_SIZE` and the knowledge base [file limits](/features/workspace/knowledge#file-limits).
     *   **Vector indexing:** By default, Open WebUI indexes files when they are added to a knowledge base. **Bypass Embedding and Retrieval** in **Settings > Documents** (admin section) skips vector indexing for both chat uploads and files added to knowledge bases. Open WebUI still extracts text from document uploads and stores it.
     *   **Full-text attachments:** To use full text for a single attachment and keep indexing enabled, click the attachment in the chat and turn on **Full text**. For a file-backed knowledge base, full-text mode can include the extracted text of every file in the collection. Check the combined text against the model's context budget.
-
-:::info
-By separating these limits, administrators can better manage resource usage across different features. For example, you might want to allow larger uploads in a curated Knowledge Base while restricting the number of files in ad-hoc Folder uploads.
-:::
 
 ---
 
@@ -247,7 +235,7 @@ If your initial response is fast but follow-up questions become increasingly slo
 | Only part of content used | Enable Always Use Full Text or Bypass Embedding |
 | Limited by a small context length | Increase model context length or use large-context LLM |
 | Inaccurate retrieval | Switch to a better embedding model, then reindex |
-| Upload limits bypass | Use Folder uploads (with `FOLDER_MAX_FILE_COUNT`); Knowledge Base limits are separate |
+| Upload limits bypass | Use Folder uploads (with `FOLDER_MAX_FILE_COUNT`). Knowledge Base limits are separate |
 | Fragmented/Tiny Chunks | Increase **Chunk Min Size Target** to merge small sections |
 | Slow follow-up responses | Enable `RAG_SYSTEM_CONTEXT=True` to fix KV cache invalidation |
 | API returns "empty content" | Wait for file processing to complete before adding to knowledge base |
@@ -271,7 +259,7 @@ When uploading files via the API and immediately adding them to a knowledge base
 400: The content provided is empty. Please ensure that there is text or data present before proceeding.
 ```
 
-**The Problem**: This is a **race condition**. The file has content, but the extraction has not finished yet. By default, file uploads are processed asynchronously: the upload endpoint returns immediately with a file ID while content extraction and embedding computation happen in the background. If you try to add the file to a knowledge base before processing completes, the system sees empty content.
+**The Problem**: This is a **race condition**. The file has content, but the extraction has not finished yet. By default, file uploads are processed asynchronously. The upload endpoint returns immediately with a file ID while content extraction and embedding computation happen in the background. If you try to add the file to a knowledge base before processing completes, the system sees empty content.
 
 **Solution: Wait for Processing to Complete**
 
@@ -333,7 +321,7 @@ CUDA out of memory. Tried to allocate X MiB. GPU has a total capacity of Y GiB o
    Set `CUDA_VISIBLE_DEVICES` to pin embedding to a specific GPU separate from your chat model.
 
 2. **Reduce Embedding Batch Size**:
-   If you raised `RAG_EMBEDDING_BATCH_SIZE` (the default is 1; 32 is the default of `RAG_RERANKING_BATCH_SIZE`), lower it again to reduce peak memory usage.
+   If you raised `RAG_EMBEDDING_BATCH_SIZE` (default `1`), lower it again to reduce peak memory usage.
 
 3. **Enable Expandable Segments**:
    Set the environment variable to reduce fragmentation:
@@ -397,7 +385,7 @@ With **PDF Extract Images (OCR)** on, an image the default extractor cannot deco
 
 2. **Enable PDF Image Extraction**:
    - In **Settings > Documents** (admin section), ensure **PDF Extract Images (OCR)** is enabled
-   - OCR uses one processor thread per upload. On an idle many-core server, raise `intra_op_num_threads` in [`RAPIDOCR_PARAMS`](/reference/env-configuration#rapidocr_params) to OCR a single upload faster.
+   - OCR uses one processor thread per upload. On an idle many-core server, raise `EngineConfig.onnxruntime.intra_op_num_threads` in [`RAPIDOCR_PARAMS`](/reference/env-configuration#rapidocr_params) to OCR a single upload faster.
 
 3. **Update pypdf** (if using the default engine):
    Recent pypdf releases (6.0.0+) have improved handling of various PDF formats. Each Open WebUI release pins its pypdf version, so updating pypdf means updating Open WebUI
@@ -419,10 +407,11 @@ INFO:     Child process [12] died
 The cause is the **default ChromaDB** vector database with `UVICORN_WORKERS > 1` or several replicas. Embedded ChromaDB keeps its data in local SQLite files that only one process may write. When several processes write at once, they crash. You will typically see this pattern within the same second:
 
 ```
-save_docs_to_vector_db:1573 - adding to collection file-id
 INFO:     Waiting for child process [pid]
 INFO:     Child process [pid] died
 ```
+
+With [`GLOBAL_LOG_LEVEL`](/reference/env-configuration#global_log_level) set to `DEBUG`, an `adding to collection file-id` line from `save_docs_to_vector_db` comes just before them.
 
 **Solution:** set `UVICORN_WORKERS=1` and scale with replicas. With more than one replica, switch away from the embedded ChromaDB:
 - Set [`VECTOR_DB`](/reference/env-configuration#vector_db) to `pgvector`, `mariadb-vector`, `milvus` or `qdrant`
@@ -449,10 +438,10 @@ Because **Native Function Calling is the default**, the model needs both the **a
 
 | | **Knowledge Attached to Model** | **No Knowledge Attached** |
 |---|---|---|
-| **Legacy Mode** | Open WebUI auto-injects RAG results from the **attached knowledge only** | No automatic RAG; user must manually add a knowledge base to the chat via `#` |
+| **Legacy Mode** | Open WebUI auto-injects RAG results from the **attached knowledge only** | No automatic RAG. The user must manually add a knowledge base to the chat via `#` |
 | **Native Function Calling** | Model receives tools limited to the **attached knowledge** (must actively call them) | Model receives tools with access to **all accessible KBs** (if Builtin Tools enabled); must actively call them |
 
-Key takeaway: in Native Mode, the model must use its knowledge tools regardless. Attaching knowledge only restricts *what* is searchable; [scoped access](/features/workspace/knowledge#scoped-access-keeps-things-organized) lists everything that counts as attached.
+Key takeaway: in Native Mode, the model must use its knowledge tools regardless. Attaching knowledge only restricts *what* is searchable. The [scoped access](/features/workspace/knowledge#scoped-access-keeps-things-organized) section lists everything that counts as attached.
 
 :::tip Preventing Knowledge Base Access in Native Mode
 If you want to prevent a model from accessing **any** knowledge base in native mode, you don't need to disable Builtin Tools entirely. Instead, disable only the **Knowledge Base** category in **Settings > Models > Edit > Builtin Tools** (admin section) (or **Workspace > Models** for your own model). This removes all knowledge-related tools while keeping other builtin tools (web search, memory, notes, etc.) active. See [Granular Builtin Tool Categories](/features/extensibility/plugin/tools#granular-builtin-tool-categories-per-model) for the full list of categories.
@@ -487,7 +476,7 @@ Per-model settings in **Settings > Models > Edit > Advanced Params** (admin sect
 
 5. **For a small document, try the Full text switch**:
    - Attach the knowledge base in the chat, click it and turn on **Full text**, with the model's **Preload files** capability on. On a model-attached knowledge base the toggle only takes effect with Legacy function calling
-   - This sends the full extracted content instead of retrieving selected passages. Ensure the document fits the model's context window
+   - This sends the full extracted content, so the model reads the whole file. Ensure the document fits the model's context window
 
 :::info Why Agentic RAG?
 Open WebUI uses **agentic RAG**, where the model decides when and how to search knowledge bases and can retry with different queries. This requires a model that can use tools effectively. If the selected model cannot retrieve a known fact reliably, use a model with stronger tool calling or test a small document with the **Full text** switch on.
@@ -499,9 +488,9 @@ For the full explanation of how knowledge scoping and retrieval modes work, see 
 
 ### 14. Attaching a Link or a YouTube Video Fails
 
-A webpage or YouTube attachment came back as an error toast. The message names the step that failed: a link that could not be read names the link, a refused YouTube transcript gives the reason, and a message about the knowledge base means the content was read and only saving it failed.
+A webpage or YouTube attachment came back as an error toast. The message names the step that failed. A link that could not be read gets named, a refused YouTube transcript gives its reason, and a knowledge base message means the content was read but saving it failed.
 
-`[ERROR: Could not read content from <url>]` means nothing was attached. The usual causes are a site that blocks the request or serves its content only after JavaScript runs, which [`WEB_LOADER_ENGINE=playwright`](../reference/env-configuration.mdx#web_loader_engine) handles; a proxy Open WebUI is not being told to use, see [`WEB_SEARCH_TRUST_ENV`](../reference/env-configuration.mdx#web_search_trust_env); or an address refused on purpose. Cloud metadata endpoints and anything matched by [`WEB_FETCH_FILTER_LIST`](../reference/env-configuration.mdx#web_fetch_filter_list) are never requested, and the log shows `Blocked by filter list:`. Private, loopback, link-local and other addresses that are not globally routable are refused by default, and the log shows `Blocked non-global address:` followed by the address.
+`[ERROR: Could not read content from <url>]` means nothing was attached. The usual causes are a site that blocks the request or serves its content only after JavaScript runs, which [`WEB_LOADER_ENGINE=playwright`](../reference/env-configuration.mdx#web_loader_engine) handles. Another is a proxy that Open WebUI is not told to use (see [`WEB_SEARCH_TRUST_ENV`](../reference/env-configuration.mdx#web_search_trust_env)). The last is an address refused on purpose. Cloud metadata endpoints and anything matched by [`WEB_FETCH_FILTER_LIST`](../reference/env-configuration.mdx#web_fetch_filter_list) are never requested, and the log shows `Blocked by filter list:`. Private, loopback, link-local and other addresses that are not globally routable are refused by default, and the log shows `Blocked non-global address:` followed by the address.
 
 To attach pages from your own network, such as an intranet wiki or a service on the same host, set [`ENABLE_LOCAL_WEB_FETCH=True`](../reference/env-configuration.mdx#enable_local_web_fetch) (the older name `ENABLE_RAG_LOCAL_WEB_FETCH` still works) and restart. Every user who can chat can then make the server request internal addresses, so turn it on only when you trust all of them. The filter list and its metadata endpoints stay blocked either way.
 
@@ -515,8 +504,8 @@ Attaching one file with `#` retrieves nothing, while attaching the knowledge bas
 
 **Solutions:**
 
-1. **Re-index** at **Settings > Documents > Reindex Knowledge and Memory Vectors** (admin section). This rebuilds each knowledge base, the per-file index of every file inside it and every user's memories. It extracts and re-embeds everything, so allow for the time and, on a paid embedding model, the cost.
-2. **Re-upload the file** if it is not in any knowledge base, since re-indexing only covers knowledge bases.
+1. **Re-index** with **Reindex** next to **Reindex Vectors** in **Settings > Documents** (admin section). This rebuilds the vectors of every knowledge base, every file and every user's memories. It extracts and re-embeds everything, so allow for the time and, on a paid embedding model, the cost.
+2. **Re-upload the file** if the re-index does not bring it back.
 
 ### 16. Text in an Attached Image Is Not Read
 
@@ -527,7 +516,7 @@ An image attached in a chat is sent to the model as an image. It never goes thro
 
 **Solutions:**
 
-1. **Use a vision model** for chats with images, and turn off **Vision** in **Settings > Models > Edit** (admin section) for models that cannot take images, so users get the Open WebUI message instead of a model server error.
+1. **Use a vision model** for chats with images, and turn off **Vision** in **Settings > Models > Edit** (admin section) for models that cannot take images, so users get the Open WebUI message.
 2. **Extract the text with OCR** by uploading the image to a knowledge base. This needs **Content Extraction Engine** in **Settings > Documents** (admin section) set to an engine other than **Default**, and **Supported Media MIME Types** listing the image type, for example `image/*`. The **External** engine also accepts images while that field has never been set. Otherwise the upload shows the warning `File type image/png is not supported for processing`, with the image's own type.
 
 ### 17. Large Uploads Take a Long Time to Embed
@@ -539,7 +528,7 @@ A large CSV or XLSX file, or many PDFs uploaded at once, stays in processing for
 **Solutions:**
 
 1. **Raise Embedding Batch Size**, for example to `32`. Larger batches use more memory. If you then see CUDA out of memory errors, lower it again (see [section 10](#10-cuda-out-of-memory-during-embedding)).
-2. **Use an external embedding engine**: set **Embedding Model Engine** to **Ollama**, **OpenAI** or **Azure OpenAI** ([`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#rag_embedding_engine)). The same batch size then sets how many chunks go into one request, so raise it only if the provider accepts several inputs per request. With **Ollama**, each upload and each search also sends text to the embedding model through `/api/embed`. If the same Ollama runs the chat model and the two do not fit in memory together, replies start after a long pause while Ollama loads the models again. Choose an embedding model small enough to stay loaded beside the chat model and check with `ollama ps` that both are listed, or point [`RAG_OLLAMA_BASE_URL`](/reference/env-configuration#rag_ollama_base_url) at a separate Ollama for embeddings (see [Task model parameters](/features/administration/task-models#task-model-parameters)).
+2. **Use an external embedding engine**: set **Embedding Model Engine** to **Ollama**, **OpenAI** or **Azure OpenAI** ([`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#rag_embedding_engine)). The same batch size then sets how many chunks go into one request, so raise it only if the provider accepts several inputs per request. With **Ollama**, each upload and each search also sends text to the embedding model through `/api/embed`. If the same Ollama runs the chat model and the two do not fit in memory together, replies start after a long pause while Ollama loads the models again. Choose an embedding model small enough to stay loaded beside the chat model and check with `ollama ps` that both are listed, or point [`RAG_OLLAMA_BASE_URL`](/reference/env-configuration#rag_ollama_base_url) at a separate Ollama for embeddings (see [System model parameters](/features/administration/task-models#system-model-parameters)).
 3. **Skip embedding**: turn on **Bypass Embedding and Retrieval** ([`BYPASS_EMBEDDING_AND_RETRIEVAL`](/reference/env-configuration#bypass_embedding_and_retrieval)). Uploads are stored as extracted text without embeddings, and the full text goes to the model, so each document must fit in its context window.
 
 ### 18. Hybrid Search or the Reranker Has No Visible Effect
@@ -558,23 +547,20 @@ With **Hybrid Search** on, answers look the same as plain vector search, and no 
 1. **Read the debug log**: set [`GLOBAL_LOG_LEVEL=DEBUG`](/reference/env-configuration#global_log_level), restart, ask a question about a document, and search the log for the lines above.
 2. **Check the reranking model**: with **Reranking Engine** set to **Default (SentenceTransformers)**, **Reranking Model** must be a Hugging Face model ID such as `BAAI/bge-reranker-v2-m3`, or a local path to one. Open WebUI loads it as a SentenceTransformers CrossEncoder, so an Ollama model tag does not work there.
 3. **Check the external reranker**: with **Reranking Engine** set to **External**, **API Base URL** must be the full rerank endpoint. Open WebUI posts JSON with `model`, `query`, `documents` and `top_n`, and reads `results[].index` and `results[].relevance_score` from the response. A chat completions or embeddings endpoint does not answer in that shape.
-4. **Turn Hybrid Search off** to isolate the problem. If retrieval improves or changes, the fault is in the hybrid or reranker setup, not in the embeddings.
+4. **Turn Hybrid Search off** to isolate the problem. If retrieval improves or changes, the problem lies in the hybrid or reranker setup.
 
 ### 19. The Same Question Retrieves Different Sources Each Time
 
 Asking the same question about the same files returns different sources or a different answer from one run to the next.
 
-**The Problem**: with **Retrieval Query Generation** on (the default), the task model reads the conversation and writes the search queries, and those queries can change between runs. The chat shows them as chips under **Querying** while the response is generated.
+**The Problem**: with **Retrieval Query Generation** on (the default), the system model reads the conversation and writes the search queries, and those queries can change between runs. The chat shows them as chips under **Querying** while the response is generated.
 
-- If the task model's reply has no JSON object, the whole reply is used as one query.
+- If the system model's reply has no JSON object, the whole reply is used as one query.
 - If query generation fails, or **Retrieval Query Generation** is off, Open WebUI searches with your last message exactly as written.
 
 **Solutions:**
 
 1. **Compare the queries**: open the status history of each response and check the chips under **Querying**.
-2. **Turn off Retrieval Query Generation** in **Settings > Interface** (admin section), under **Generation**, or set [`ENABLE_RETRIEVAL_QUERY_GENERATION=False`](/reference/env-configuration#enable_retrieval_query_generation). Retrieval then uses only your last message as is, so the same message searches the same way each time and a follow-up such as "what about the second one?" is searched with those words alone.
-3. **Change the task model** under **Task Model** in the **Tasks** section of the same page, if you keep query generation on. The queries come from that model, not from the chat model.
+2. **Turn off Retrieval Query Generation** in **Settings > System Model** (admin section), under **Search**, or set [`ENABLE_RETRIEVAL_QUERY_GENERATION=False`](/reference/env-configuration#enable_retrieval_query_generation). Retrieval then uses only your last message as is, so the same message searches the same way each time and a follow-up such as "what about the second one?" is searched with those words alone.
+3. **Change the system model** with **Local System Model** or **External System Model** in the **Model** section of the same page, if you keep query generation on. The queries come from that model.
 
----
-
-By optimizing these areas (extraction, embedding, retrieval, and model context) you can dramatically improve how accurately your LLM works with your documents.

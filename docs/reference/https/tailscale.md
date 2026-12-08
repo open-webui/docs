@@ -5,16 +5,16 @@ title: "HTTPS using Tailscale"
 
 # HTTPS using Tailscale
 
-**Access Open WebUI securely from anywhere on your private network. No ports, no certificates, no public exposure.**
+**Access Open WebUI securely from any device on your private network, over HTTPS with a trusted certificate.**
 
 Tailscale creates an encrypted mesh VPN (a "tailnet") between your devices. Every device gets a stable hostname like `my-server.tail1234.ts.net`, and Tailscale can provision trusted HTTPS certificates for it automatically. Your Open WebUI instance stays completely private, accessible only to devices on your tailnet.
 
 :::tip When to use Tailscale
-Tailscale is ideal when you want **private, authenticated access** across devices without exposing Open WebUI to the public internet. Perfect for personal setups, small teams, or accessing a home server from your phone or laptop on the go.
+Tailscale is ideal when you want **private, authenticated access** across devices without exposing Open WebUI to the public internet. Perfect for personal setups, small teams or accessing a home server from your phone or laptop on the go.
 :::
 
 :::info Looking for the full guide?
-This page covers **HTTPS setup** specifically. For the complete Tailscale integration story, including SSO authentication, Docker Compose sidecar setup, and more, see the [**Tailscale Integration Tutorial**](/tutorials/auth-sso/tailscale).
+This page covers **HTTPS setup** specifically. For the complete Tailscale integration story, including SSO authentication, Docker Compose sidecar setup and more, see the [**Tailscale Integration Tutorial**](/tutorials/auth-sso/tailscale).
 :::
 
 ---
@@ -161,4 +161,3 @@ Funnel makes your Open WebUI accessible to anyone on the internet. Make sure you
 | Public access (Funnel) | `sudo tailscale funnel https / http://localhost:8080` |
 | Generate cert manually | `sudo tailscale cert my-server.tail1234.ts.net` |
 | Admin console | [login.tailscale.com/admin](https://login.tailscale.com/admin) |
-| Set CORS origin | `CORS_ALLOW_ORIGIN=https://my-server.tail1234.ts.net` |

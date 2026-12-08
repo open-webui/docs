@@ -9,7 +9,7 @@ Open WebUI offers three distinct webhook integrations to help you stay informed 
 
 There are three types of webhooks available:
 
-1.  **Event Webhooks:** admin-configured webhooks that receive events from the catalog (sign-ups, user changes, chats, channels, files, models, configuration, startup and shutdown), each with a name, URL, event filter and audience.
+1.  **Event Webhooks:** admin-configured webhooks that receive events from the catalog (sign-ups, user changes, chats, channels, files, models, configuration, calendars, automations, prompts, startup and shutdown), each with a name, URL, event filter and audience.
 2.  **User Webhook:** A personal webhook that notifies individual users when a response to their chat is ready, especially useful for long-running tasks.
 3.  **Channel Webhooks:** Incoming webhooks that allow external services to post messages into specific channels.
 
@@ -25,33 +25,34 @@ This webhook is designed for administrators to monitor new user registration on 
 
 You can configure the admin webhook in two ways:
 
-#### Option 1: Through the Admin Panel
+#### Option 1: Through Settings
 
 1.  Log in as an administrator.
 2.  Navigate to **Settings > General** (admin section).
 3.  Scroll to **Events** > **Webhooks** and click **+**. Give the webhook a name and URL, choose **Send events for** and **Events**, then save. Existing entries have **Configure** and **Delete**.
-4.  Enter the webhook URL provided by your external service (e.g., Discord, Slack).
-5.  Click **"Save"**.
+4.  Click **"Save"**.
+
+Open WebUI checks the URL when you save it. It must use `http` or `https`, and a URL that resolves to a private, loopback or container address is refused unless [`ENABLE_LOCAL_WEB_FETCH`](/reference/env-configuration#enable_local_web_fetch) is on. A refused URL is not saved and shows **The URL you provided is invalid. Please double-check and try again.**
 
 **Send events for** sets the audience. **All users and system events** sends everything that matches the event filter. **System events only** sends only events tied to no user, such as startup and shutdown. **Specific users or groups** sends events in which one of the chosen users or group members is involved, for example a failed run of an automation they own.
 
 #### Option 2: Through Environment Variables
 
-A `WEBHOOK_URL` environment variable is migrated once at startup into a **Default webhook** subscribed to every event. Narrow it to `auth.signup` or `user.created` if you only want sign-ups. For more details, refer to the [Environment Variable Configuration](https://docs.openwebui.com/reference/env-configuration/#webhook_url) documentation.
+A `WEBHOOK_URL` environment variable is migrated once at startup into a **Default webhook** subscribed to every event. Narrow it to `auth.signed_up` or `user.created` if you only want sign-ups. For more details, refer to the [Environment Variable Configuration](https://docs.openwebui.com/reference/env-configuration/#webhook_url) documentation.
 
 ### Payload Format
 
-When a matching event fires, Open WebUI sends a `POST` request to the configured URL. A form sign-up fires `user.created` and then `auth.signup`, so a webhook subscribed to every event posts twice. Users created through OAuth, LDAP, SCIM or by an admin fire only `user.created`, with `source` set accordingly. Generic URLs receive the event envelope; Slack and Google Chat get `{"text": ...}`, Discord `{"content": ...}`, and Teams a MessageCard.
+When a matching event fires, Open WebUI sends a `POST` request to the configured URL. A form sign-up fires `user.created` and then `auth.signed_up`, so a webhook subscribed to every event posts twice. Users created through OAuth, LDAP, SCIM or by an admin fire only `user.created`, with `source` set accordingly. Generic URLs receive the event envelope. Slack and Google Chat get `{"text": ...}`, Discord `{"content": ...}` and Teams a MessageCard.
 
 **Payload Example:**
 
 ```json
 {
-  "schema": "0.11.3",
+  "schema": "0.13.5",
   "id": "8b1f...",
-  "event": "auth.signup",
+  "event": "auth.signed_up",
   "resource": "auth",
-  "operation": "signup",
+  "operation": "signed_up",
   "created_at": 1758150000,
   "source": "api",
   "actor": {"type": "user", "id": "...", "name": "Tim", "email": "tim@example.com", "role": "pending"},
@@ -62,11 +63,11 @@ When a matching event fires, Open WebUI sends a `POST` request to the configured
 
 ## 2. User Webhook: Notification Targets
 
-This webhook lets individual users be notified when something they care about happens, such as a model finishing a long response, a channel message arriving, or a calendar alert firing. It is useful when you have navigated away from the Open WebUI tab.
+This webhook lets individual users be notified when something they care about happens, such as a model finishing a long response, a channel message arriving or a calendar alert firing. It is useful when you have navigated away from the Open WebUI tab.
 
 Each user configures one or more **notification targets** in **Settings > Notifications**, and chooses per target which events it receives and whether it fires only while they are away or always. The model can also send a notification itself through the `notify` tool.
 
-See **[Notifications](/features/chat-conversations/chat-features/notifications)** for the full feature: targets, the subscribable events, delivery modes, URL masking and the `notify` tool.
+See **[Notifications](/features/chat-conversations/chat-features/notifications)** for the full feature, covering targets, the subscribable events, delivery modes, URL masking and the `notify` tool.
 
 ### Use Case
 
@@ -74,7 +75,7 @@ See **[Notifications](/features/chat-conversations/chat-features/notifications)*
 
 ### How it Works
 
-With the default **away** delivery, a notification is only sent if you are **not actively using the WebUI**, so you are not pinged about something you are already watching. Setting a target to **always** sends regardless. Channel messages ignore the delivery mode, in group channels and direct messages too, and are sent only while you have no Open WebUI tab open. They are sent for messages that people post, bot accounts posting over the API included. In a standard channel they reach you once you have opened or posted in that channel. A channel set to [**Mentions only**](/features/channels#muting-a-channel) sends only the messages that @mention you.
+With the default **away** delivery, a notification is only sent if you are **not actively using the WebUI**, so you are not pinged about something you are already watching. Setting a target to **always** sends regardless. Channel messages ignore the delivery mode, in group channels and direct messages too, and are sent only while you have no Open WebUI tab open. They are sent for messages that people post. In a standard channel they reach you once you have opened or posted in that channel. A channel set to [**Mentions only**](/features/channels#muting-a-channel) sends only the messages that @mention you.
 
 ### Enabling/Disabling User Webhooks
 
@@ -82,14 +83,14 @@ User webhooks are disabled by default. Administrators can enable this feature fo
 
 This can be done in two ways:
 
-1.  **Directly in the Admin Panel:**
-    - Go to **Settings > General > Features** (admin section).
+1.  **Directly in Settings:**
+    - Go to **Settings > Features > Notifications** (admin section).
     - Toggle the switch for **"User Webhooks"**.
 
 2.  **Using Environment Variables:**
-    - The feature is off by default. `ENABLE_USER_WEBHOOKS` defaults to `False`, and so does the **User Webhooks** permission, so to offer it set `ENABLE_USER_WEBHOOKS=True` (or the toggle) and grant the permission. Setting it to `False` turns it back off and hides the setting from user profiles.
+    - `ENABLE_USER_WEBHOOKS` defaults to `False`, and so does the **User Webhooks** permission, so to offer it set `ENABLE_USER_WEBHOOKS=True` (or the toggle) and grant the permission. Setting it to `False` turns it back off and hides the notification targets in **Settings > Notifications**.
 
-Users also need the `features.webhooks` permission ([`USER_PERMISSIONS_FEATURES_USER_WEBHOOKS`](/reference/env-configuration#user_permissions_features_user_webhooks)); admins always have it.
+Users also need the `features.webhooks` permission ([`USER_PERMISSIONS_FEATURES_USER_WEBHOOKS`](/reference/env-configuration#user_permissions_features_user_webhooks)). Admins always have it.
 
 ### Configuration
 
@@ -97,10 +98,6 @@ Users also need the `features.webhooks` permission ([`USER_PERMISSIONS_FEATURES_
 2.  Navigate to **Settings > Notifications**.
 3.  Add a target with your webhook URL, and pick the events it should receive.
 4.  Use **Send Test** to confirm it works.
-
-:::info Upgrading from the old Notification Webhook field
-The single **Notification Webhook** field under **Settings > Account** has been replaced by targets. An existing URL is migrated automatically into a target subscribed to all events, so notifications keep arriving without any action.
-:::
 
 ## 3. Channel Webhooks: External Message Integration
 
@@ -125,7 +122,7 @@ Messages posted via webhooks appear in the channel with the webhook's name and i
 
 ### Managing Channel Webhooks
 
-Only the channel's creator and **administrators** can create and manage webhooks for a channel.
+The channel's creator, channel managers and **administrators** can create and manage webhooks for a channel.
 
 #### Creating a Webhook
 
@@ -228,8 +225,6 @@ Messages posted via webhooks have a special identity system:
 - They appear with the webhook's **name** and **profile image**
 - The user role is marked as **"webhook"** to distinguish from regular users
 - If a webhook is deleted, its messages remain visible but show "Deleted Webhook" with the default avatar
-- Each message stores the webhook ID in its metadata, allowing proper attribution even if the webhook is later modified or deleted
-- Only Open WebUI writes that metadata. Metadata sent with a regular request to post or edit a message is ignored, so a message posted by an account always shows that account
 
 ## Troubleshooting
 
@@ -240,8 +235,3 @@ If you're not receiving webhook notifications, here are a few things to check:
 -   **Firewall/Proxy:** Make sure your network or firewall is not blocking outgoing requests from the Open WebUI server.
 -   **Open WebUI Logs:** Check the Open WebUI server logs for any error messages related to webhook failures.
 
-:::note
-
-The webhook features in Open WebUI are continuously being improved. Stay tuned for more event types and customization options in future updates.
-
-:::

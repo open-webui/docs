@@ -5,10 +5,10 @@ title: "Image Processing"
 
 # Batch Process Images
 
-Resize, watermark, convert, or generate thumbnails for a folder of images.
+Resize, watermark, convert or generate thumbnails for a folder of images.
 
 > **You:** $Image Processor <br/>
-> I have product photos in /photos. Resize them to 800x800, add a watermark, and make thumbnails.
+> I have product photos in /photos. Resize them to 800x800, add a watermark and make thumbnails.
 
 ## What the AI does
 

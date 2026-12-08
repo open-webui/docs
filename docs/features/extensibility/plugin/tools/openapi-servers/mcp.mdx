@@ -19,38 +19,29 @@ The MCP-to-OpenAPI proxy server lets you use tool servers implemented with MCP (
 
 ### Why Use mcpo?
 
-While MCP tool servers are powerful and flexible, they commonly communicate via standard input/output (stdio), often running on your local machine where they can easily access your filesystem, environment, and other native system capabilities.
+While MCP tool servers are powerful and flexible, they commonly communicate via standard input/output (stdio), often running on your local machine where they can easily access your filesystem, environment and other native system capabilities.
 
 That’s a strength, but also a limitation.
 
-If you want to deploy your main interface (like Open WebUI) on the cloud, you quickly run into a problem: your cloud instance can’t speak directly to an MCP server running locally on your machine via stdio.
+If you want to deploy your main interface (like Open WebUI) on the cloud, you quickly run into a problem. Your cloud instance can’t speak directly to an MCP server running locally on your machine via stdio.
 
-[That’s where mcpo comes in with a game-changing solution.](https://github.com/open-webui/mcpo)
+[mcpo](https://github.com/open-webui/mcpo) solves this.
 
 MCP servers typically rely on raw stdio communication, which is:
 
 - Inherently insecure across environments
-- Incompatible with most modern tools, UIs, or platforms
-- Lacking critical features like authentication, documentation, and error handling
+- Incompatible with most modern tools, UIs or platforms
+- Lacking critical features like authentication, documentation and error handling
 
 The mcpo proxy addresses those issues:
 
-- Instantly compatible with existing OpenAPI tools, SDKs, and clients
-- Wraps your tools with secure, scalable, and standards-based HTTP endpoints
+- Instantly compatible with existing OpenAPI tools, SDKs and clients
+- Wraps your tools with secure, scalable and standards-based HTTP endpoints
 - Auto-generates interactive OpenAPI documentation for every tool, entirely config-free
-- Uses plain HTTP, with no socket setup, daemon juggling, or platform-specific glue code
-
-So even though adding mcpo might at first seem like "just one more layer", in reality it simplifies everything while giving you:
-
-- Better integration
-- Better security
-- Better scalability
-- Happier developers & users
-
-With mcpo, your local-only AI tools become cloud-ready, UI-friendly, and instantly interoperable, typically without changing your tool server code.
+- Uses plain HTTP, with no socket setup, daemon juggling or platform-specific glue code
 
 :::tip
-**Events Supported**: While mcpo exposes MCP tools as OpenAPI endpoints, they can still emit events (status updates, notifications) via Open WebUI's [event REST endpoint](/features/extensibility/plugin/development/events#external-tool-events). Open WebUI passes the required `X-OpenWebUI-Chat-Id` and `X-OpenWebUI-Message-Id` headers to your tool when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is turned on, which it is not by default. However, interactive events requiring user input are only available for native Python tools.
+**Events Supported**: While mcpo exposes MCP tools as OpenAPI endpoints, they can still emit events (status updates, notifications) via Open WebUI's [event REST endpoint](/features/extensibility/plugin/development/events#external-tool-events). Open WebUI passes the required `X-OpenWebUI-Chat-Id` and `X-OpenWebUI-Message-Id` headers to your tool when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is turned on (it is off by default). Interactive events requiring user input are only available for native Python tools.
 :::
 
 ### Quickstart: Running the Proxy Locally
@@ -58,7 +49,7 @@ With mcpo, your local-only AI tools become cloud-ready, UI-friendly, and instant
 Here's how simple it is to launch the MCP-to-OpenAPI proxy server using the lightweight, easy-to-use tool **mcpo** ([GitHub Repository](https://github.com/open-webui/mcpo)):
 
 1. **Prerequisites**
-   - **Python 3.8+** with `pip` installed.
+   - **Python 3.11+** with `pip` installed.
    - MCP-compatible application (for example: `mcp-server-time`)
    - (Optional but recommended) `uv` installed for faster startup and zero-config convenience.
 
@@ -87,7 +78,7 @@ You can discover officially supported MCP servers at the following repository ex
 
 - [modelcontextprotocol/servers on GitHub](https://github.com/modelcontextprotocol/servers)
 
-For instance, the popular **Time MCP Server** is documented [here](https://github.com/modelcontextprotocol/servers/blob/main/src/time/README.md), and is typically referenced clearly in the README, inside the provided MCP configuration. Specifically, the README states:
+For instance, the popular **Time MCP Server** is documented [here](https://github.com/modelcontextprotocol/servers/blob/main/src/time/README.md). Its README shows this setup:
 
 > Add to your Claude settings:
 >
@@ -108,7 +99,7 @@ You can easily run the recommended MCP server (`mcp-server-time`) directly throu
 uvx mcpo --port 8000 -- uvx mcp-server-time --local-timezone=America/New_York
 ```
 
-That's it! You're now running the MCP-to-OpenAPI Proxy locally and exposing the powerful **MCP Time Server** through standard OpenAPI endpoints accessible at:
+You're now running the MCP-to-OpenAPI Proxy locally and exposing the powerful **MCP Time Server** through standard OpenAPI endpoints accessible at:
 
 - **Interactive OpenAPI Documentation:** [`http://localhost:8000/docs`](http://localhost:8000/docs)
 
@@ -124,7 +115,7 @@ As soon as it starts, the MCP Proxy (`mcpo`) automatically:
 - Creates interactive, human-readable OpenAPI documentation accessible at:
   - `http://localhost:8000/docs`
 
-Simply call the auto-generated API endpoints directly via HTTP clients, AI agents, or other OpenAPI tools of your preference.
+Simply call the auto-generated API endpoints directly via HTTP clients, AI agents or other OpenAPI tools of your preference.
 
 ### Example Workflow for End-Users
 
@@ -134,7 +125,7 @@ Assuming you started the above server command (`uvx mcp-server-time`):
 - Select a generated endpoint (e.g., `/get_current_time`) and use the provided interactive form.
 - Click "**Execute**" and instantly receive your response.
 
-No complex setup: just REST APIs ready to use.
+No complex setup. You get REST APIs ready to use.
 
 ## Deploying in Production (Example)
 
@@ -162,7 +153,7 @@ docker build -t mcp-proxy-server .
 docker run -d -p 8000:8000 mcp-proxy-server
 ```
 
-If you want to use the published mcpo image instead of building your own image, bind the proxy to `0.0.0.0` so Docker port publishing can reach it:
+To use the published mcpo image, bind the proxy to `0.0.0.0` so Docker port publishing can reach it:
 
 ```bash
 docker run --rm -p 8000:8000 ghcr.io/open-webui/mcpo:main \
@@ -207,7 +198,7 @@ docker tag mcp-proxy-server yourdockerusername/mcp-proxy-server:latest
 docker push yourdockerusername/mcp-proxy-server:latest
 ```
 
-Deploy using Docker Compose, Kubernetes YAML manifests, or your favorite cloud container services (AWS ECS, Azure Container Instances, Render.com, or Heroku).
+Deploy using Docker Compose, Kubernetes YAML manifests or your favorite cloud container services (AWS ECS, Azure Container Instances, Render.com or Heroku).
 
 Your production MCP servers are now available via REST APIs!
 
@@ -227,21 +218,7 @@ Your production MCP servers are now available via REST APIs!
 - MCP Client (Standard MCP integration & schema discovery)
 - Standard JSON over HTTP (Easy integration)
 
-## Why is the MCP-to-OpenAPI Proxy Superior?
-
-Here's why leveraging MCP servers through OpenAPI via the proxy approach is significantly better and why Open WebUI enthusiastically supports it:
-
-- **User-friendly & Familiar Interface**: No custom clients; just HTTP REST endpoints you already know.
-- **Instant Integration**: Immediately compatible with thousands of existing REST/OpenAPI tools, SDKs, and services.
-- **Powerful & Automatic Docs**: Built-in Swagger UI documentation is automatically generated, up-to-date, and maintained.
-- **No New Protocol overhead**: Eliminates the necessity to directly handle MCP-specific protocol complexities and socket communication issues.
-- **Established Security & Stability**: Inherits well-established HTTPS transport, standard auth methods (JWT, API keys), solid async libraries, and FastAPI's robust framework.
-- **Future-Proof**: MCP proxy uses existing, stable, standard REST/OpenAPI formats with broad community support and ongoing evolution.
-
-**Bottom line:** MCP-to-OpenAPI makes your powerful MCP-based AI tools broadly accessible through intuitive, reliable, and scalable REST endpoints. Open WebUI proudly supports and recommends this approach.
-
 ## Community & Support
 
-- For questions, suggestions, or feature requests, please use our [GitHub Issue tracker](https://github.com/open-webui/openapi-servers/issues) or join our [Community Discussions](https://github.com/open-webui/openapi-servers/discussions).
+- For questions, suggestions or feature requests, please use our [GitHub Issue tracker](https://github.com/open-webui/openapi-servers/issues) or join our [Community Discussions](https://github.com/open-webui/openapi-servers/discussions).
 
-Happy integrations!

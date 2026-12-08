@@ -15,6 +15,6 @@ For a remote terminal, run `codex login --device-auth` and complete the login in
 
 ## Select Codex in Open WebUI
 
-In a new saved chat, select your **Terminal**, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `codex/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
+In a new saved chat, select your machine, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `codex/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
 
-Open Terminal starts the Codex app server over standard input and output. Ask Codex to run `pwd` and read the README. If you see a `bwrap` namespace error, the CLI has started but its Linux sandbox cannot run the command in that container. [Troubleshoot the terminal runtime](/getting-started/quick-start/connect-an-agent#why-is-my-agent-missing-from-the-model-picker)
+Open Terminal starts the Codex app server over standard input and output. Ask Codex to run `pwd` and read the README. If you see a `bwrap` namespace error, the CLI has started but its Linux sandbox cannot run the command in that container. See the [troubleshooting table](/getting-started/quick-start/connect-an-agent#why-is-my-agent-missing-from-the-model-picker) for the fix.

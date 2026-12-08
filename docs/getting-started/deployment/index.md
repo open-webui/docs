@@ -28,12 +28,12 @@ Choose how to run Open WebUI in your environment. Start with a single instance o
 
 Running **one instance** on a machine you manage, on Podman, WSL, the Docker Desktop extension or a plain Python environment, is covered in the [Quick Start tabs](/getting-started/quick-start). The tag reference, including the GPU, Ollama and slim variants, is [Docker images and tags](/getting-started/quick-start#image-variants).
 
-The Kubernetes guide includes both a persistent single-replica installation and a production configuration using shared PostgreSQL, Redis, and object storage.
+The Kubernetes guide includes both a persistent single-replica installation and a production configuration using shared PostgreSQL, Redis and object storage.
 
-The AWS, Azure, and Google Cloud guides cover each platform's networking, secrets, database initialization, and update procedure. They use external databases and object storage so application replacement does not discard persistent data.
+The AWS, Azure and Google Cloud guides cover each platform's networking, secrets, database initialization and update procedure. They use external databases and object storage, so the data stays when the application is replaced.
 
 ## Plan for Production
 
-Before opening a deployment to users, configure authentication, persistence, backups, and monitoring. Use the [hardening guide](/getting-started/advanced-topics/hardening), [scaling guide](/getting-started/advanced-topics/scaling), and [monitoring reference](/reference/monitoring) for the relevant configuration.
+Before opening a deployment to users, configure authentication, persistence, backups and monitoring. Use the [hardening guide](/getting-started/advanced-topics/hardening), [scaling guide](/getting-started/advanced-topics/scaling) and [monitoring reference](/reference/monitoring) for the relevant configuration.
 
 Model inference is configured separately from the Open WebUI application. Connect an existing model server or hosted API using [Connect a provider](/getting-started/quick-start/connect-a-provider).

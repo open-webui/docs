@@ -5,13 +5,13 @@ title: "Default Interface Settings"
 
 ## Overview
 
-Every account has its own **Settings > Interface** page, and out of the box everyone starts on the values Open WebUI ships with. **Default Interface Settings** let an administrator choose those starting values for the whole instance, so a new account opens on the interface you want rather than the stock one.
+Every account has its own **Settings > Preferences** page, and out of the box everyone starts on the values Open WebUI ships with. **Default Interface Settings** let an administrator choose those starting values for the whole instance, so a new account opens on the interface you choose.
 
 They are starting values. Anyone can still change any of them for themselves.
 
 You can configure them in two ways:
 
-1. **Admin Panel** (recommended for quick edits and experimentation)
+1. **Settings** (recommended for quick edits and experimentation)
 2. **Environment variable (`DEFAULT_INTERFACE_SETTINGS`)** (recommended for automated / GitOps-style deployments)
 
 ---
@@ -26,26 +26,22 @@ These settings decide the starting values of the options users see. To change th
 2. Otherwise your instance default is used.
 3. If you have set no default for it, the built-in value is used.
 
-An on/off option someone has never touched shows a small **Default** label beside its switch in **Settings > Interface**. The options that are not switches carry no label, but they inherit the same way.
+When you set a default for an on/off option, everyone who has never touched it sees a small **Default** label beside its switch in **Settings > Preferences**. The options that are not switches carry no label, but they inherit the same way.
 
-Untouched options keep tracking your default, so changing a default later moves everyone who has not overridden that option. Saving the **Interface** page keeps them inherited, **Font Family** and the **Image Compression** size included.
+Untouched options keep tracking your default, so changing a default later moves everyone who has not overridden that option. Saving **Preferences** keeps them inherited, **Font Family** and the **Image Compression** size included.
 
-:::info Matching the default releases the option
-Moving a control to whatever your default currently is releases the override: the **Default** label comes back and the option follows your defaults again. That is how someone undoes a choice they made earlier.
-
-Releasing happens when that person saves their settings, and it compares against your defaults as they stand at that moment. So setting a default to the value someone had already chosen for themselves does not release their override on its own: their choice stays pinned, and your next change still will not reach them. It is released the next time they save anything on the **Interface** page, at which point every option of theirs that matches your current defaults is released together, not only the one they just changed.
-:::
+A setting someone has changed keeps its own value, even when that value equals your default.
 
 ---
 
 ## Configuring the defaults
 
-### Option 1: Using the Admin Panel
+### Option 1: Using Settings
 
 1. Log in to your Open WebUI instance as an administrator.
-2. Navigate to **Settings** → **General** (admin section).
-3. Locate the **UI** section and click **Configure** next to **Default Interface Settings**.
-4. Set the options you want. The list is the same one users see in **Settings > Interface**.
+2. Navigate to **Settings** → **Interface** (admin section).
+3. Locate the **Customization** section and click **Default Interface Settings** to expand it.
+4. Set the options you want. The list is the same one users see in **Settings > Preferences**.
 5. Click **Save** at the bottom of the page.
 
 A line above the list counts how many settings you have configured. Every control you touch joins that set, including one you move and then move straight back, so use **Clear** to empty the set and put everything back on the built-in values.
@@ -61,7 +57,7 @@ For automated deployments, configure the defaults using the `DEFAULT_INTERFACE_S
 - `DEFAULT_INTERFACE_SETTINGS`
   - **Type:** `string` (containing a JSON object)
   - **Default:** `{}`
-  - **Description:** The starting values every account uses for the options in **Settings > Interface**
+  - **Description:** The starting values every account uses for the options in **Settings > Preferences**
 
 #### Example (Docker Compose)
 
@@ -75,19 +71,19 @@ services:
 
 If the value is not valid JSON, or parses to something that is not an object, it is ignored and no defaults are applied.
 
-:::tip Reach beyond the Interface page
-The defaults apply to a person's whole settings record, which is wider than the **Interface** page. The environment variable therefore accepts keys written by the other personal settings pages as well, such as `system` (a personal system prompt), `params` (personal advanced parameters), `notificationSound` and `keyboardShortcuts`, even though the Admin Panel editor only offers the interface controls. They inherit and release just like the keys in the table.
+:::tip Reach beyond the Preferences page
+The defaults apply to a person's whole settings record, which is wider than the **Preferences** page. The environment variable therefore accepts keys written by the other personal settings pages as well, such as `system` (a personal system prompt), `params` (personal advanced parameters), `notificationSound` and `keyboardShortcuts`, even though the editor in Settings only offers the interface controls. They inherit just like the keys in the table.
 :::
 
 ---
 
 ## Setting keys
 
-Every option on the **Settings > Interface** page, in the order it appears there, with the name to use in `DEFAULT_INTERFACE_SETTINGS` and the value Open WebUI uses when you set no default.
+Every option on the **Settings > Preferences** page, in the order it appears there, with the name to use in `DEFAULT_INTERFACE_SETTINGS` and the value Open WebUI uses when you set no default.
 
 ### UI
 
-| Key | Label in Settings > Interface | Built-in default |
+| Key | Label in Settings > Preferences | Built-in default |
 | --- | --- | --- |
 | `textScale` | UI Scale | `null` (shown as **Default**), otherwise a number from `1` to `1.5` |
 | `fontFamily` | Font Family | `null` (shown as **Default**), otherwise the name of a font |
@@ -99,7 +95,7 @@ Every option on the **Settings > Interface** page, in the order it appears there
 | `showUpdateToast` | Toast Notifications for New Updates | `true` |
 | `showChangelog` | Show "What's New" Modal on Login | `true` |
 
-`textScale` is the **UI Scale** slider and `highContrastMode` is **Accessibility Mode**. With Accessibility Mode on, phones allow pinch zoom up to 5x; with it off, zoom stays locked so phones do not zoom into small text fields on their own.
+`textScale` is the **UI Scale** slider and `highContrastMode` is **Accessibility Mode**. Accessibility Mode raises the contrast of off switches, empty checkboxes, slider tracks and the outline on your own channel reactions, and underlines the Admin Panel tab you are on. Tooltips also stay open while the pointer is on them, so you can move onto one to read it. With Accessibility Mode on, phones allow pinch zoom up to 5x. With it off, zoom stays locked, so phones do not zoom into small text fields on their own.
 
 With **Copy Formatted Text** enabled, the assistant response's **Copy** action tries to put both HTML and plain text on the clipboard. The app you paste into chooses the format, so a plain-text editor still pastes plain text. If the browser's rich clipboard write fails, Open WebUI tries to copy plain text instead.
 
@@ -107,7 +103,7 @@ With **Copy Formatted Text** enabled, the assistant response's **Copy** action t
 
 ### Chat
 
-| Key | Label in Settings > Interface | Built-in default |
+| Key | Label in Settings > Preferences | Built-in default |
 | --- | --- | --- |
 | `enableMessageQueue` | Enable Message Queue | `true` |
 | `chatDirection` | Chat Direction | `"auto"`, or `"LTR"` / `"RTL"` |
@@ -133,6 +129,7 @@ With **Copy Formatted Text** enabled, the assistant response's **Copy** action t
 | `regenerateMenu` | Regenerate Menu | `true` |
 | `collapseCodeBlocks` | Always Collapse Code Blocks | `false` |
 | `expandDetails` | Always Expand Details | `false` |
+| `collapseIntermediateSteps` | Collapse Intermediate Steps | `false` |
 | `chatHoverPreview` | Chat Hover Previews | `true` |
 | `displayMultiModelResponsesInTabs` | Display Multi-model Responses in Tabs | `false` |
 | `machineFileDisplay` | Machine File Display | `sidebar` |
@@ -144,9 +141,11 @@ With **Copy Formatted Text** enabled, the assistant response's **Copy** action t
 
 `title.auto` is nested, so in the environment variable it is written `{"title": {"auto": false}}`.
 
+With **Collapse Intermediate Steps** on, a finished reply that used tools folds its thinking and tool calls into one row above the final answer. The row reads **Worked for** and the time the reply took. A reply still waiting on a tool approval is not folded.
+
 ### Input
 
-| Key | Label in Settings > Interface | Built-in default |
+| Key | Label in Settings > Preferences | Built-in default |
 | --- | --- | --- |
 | `ctrlEnterToSend` | Enter Key Behavior | `false` (**Enter to Send**); `true` is **Ctrl+Enter to Send**, in chats, channel messages and thread replies |
 | `showInputSelections` | Show Input Selections | `false` |
@@ -156,11 +155,11 @@ With **Copy Formatted Text** enabled, the assistant response's **Copy** action t
 | `insertPromptAsRichText` | Insert Prompt as Rich Text | `false` |
 | `largeTextAsFile` | Paste Large Text as File | `false` |
 
-**Show Input Selections** displays indicators beside the chat input's **+** menu for tools, skills and filters already selected in the chat and for eligible capabilities that are on. Check the effective switch in the user's **Settings > Interface** first. If it is on and a selected tool still has no indicator for a non-admin, check **Selected Tools** under **Visible controls** in the admin **Settings > Interface**. The other indicators have their own visibility switches.
+**Show Input Selections** displays indicators beside the chat input's **+** menu for tools, skills and filters already selected in the chat and for eligible capabilities that are on. Check the effective switch in the user's **Settings > Preferences** first. If it is on and a selected tool still has no indicator for a non-admin, check **Selected Tools** under **Visible controls** in the admin **Settings > Interface**. The other indicators have their own visibility switches.
 
 ### Artifacts
 
-| Key | Label in Settings > Interface | Built-in default |
+| Key | Label in Settings > Preferences | Built-in default |
 | --- | --- | --- |
 | `detectArtifacts` | Detect Artifacts Automatically | `true` |
 | `iframeSandboxAllowScripts` | iframe Sandbox Allow Scripts | `true` |
@@ -170,14 +169,14 @@ With **Copy Formatted Text** enabled, the assistant response's **Copy** action t
 
 ### Voice
 
-| Key | Label in Settings > Interface | Built-in default |
+| Key | Label in Settings > Preferences | Built-in default |
 | --- | --- | --- |
 | `voiceInterruption` | Allow Voice Interruption in Call | `false` |
 | `showEmojiInCall` | Display Emoji in Call | `false` |
 
 ### File
 
-| Key | Label in Settings > Interface | Built-in default |
+| Key | Label in Settings > Preferences | Built-in default |
 | --- | --- | --- |
 | `defaultUploadContext` | Default Upload Mode | `"focused"` (**Relevant passages**); `"full"` is **Full text** |
 | `imageCompression` | Image Compression | `false` |
@@ -192,27 +191,21 @@ A few controls only appear when they can apply, for example the terminal setting
 
 ## What this does not do
 
-- **It does not restrict anyone.** Everyone keeps full control of every option in **Settings > Interface**. To actually hold people to your values, take **Interface Settings Access** away from them (see [Locking the defaults](#locking-the-defaults)) or hide single options with [Visible controls](#hiding-controls).
-- **It does not wipe anyone's existing choices.** Whatever someone already set for themselves keeps its value. What changes is the options they never set: those move from the built-in value to yours.
-- **It does not cover Theme or Language.** Both are stored in the browser rather than on the account, so they are not part of this. Use [`DEFAULT_LOCALE`](/reference/env-configuration#default_locale) to choose the starting language.
+- **It only sets starting values.** Everyone can still change every option in **Settings > Preferences**. To hold people to your values, take **Interface Settings Access** away from them (see [Locking the defaults](#locking-the-defaults)) or hide single options with [Visible controls](#hiding-controls).
+- **It only changes options nobody has set.** Whatever someone already set for themselves keeps its value, and the options they never set move from the built-in value to yours.
+- **Theme and Language stay in the browser.** Use [`DEFAULT_LOCALE`](/reference/env-configuration#default_locale) to choose the starting language.
 
 ---
 
 ## Locking the defaults
 
-If a set of accounts should stay exactly on your values, remove the **Interface Settings Access** permission from them (see [Permissions](/features/authentication-access/rbac/permissions)). Doing so hides the **Interface** page and refuses any attempt to save personal settings, so those accounts keep whatever you have configured. Admins are exempt from the permission and can always change their own settings.
+If a set of accounts should stay exactly on your values, remove the **Interface Settings Access** permission from them (see [Permissions](/features/authentication-access/rbac/permissions)). Doing so hides the interface options in **Settings > Preferences** and drops any interface change those accounts try to save, so their interface keeps whatever you have configured. Admins are exempt from the permission and can always change their own settings.
 
 ---
 
 ## Hiding controls
 
-**Visible controls** in **Settings > Interface** (admin section) hides single controls from everyone except admins. Hiding only removes the control from view: its value and the feature behind it stay in effect, so use a [permission](/features/authentication-access/rbac/permissions) to stop people using a feature. Hiding **Archive** also hides unarchiving and **Archive All Chats**. A section or menu entry whose controls are all hidden disappears with them, such as **Attachments** in the chat input menu or the **Features** section of the model editor. The same list can be set with [`UI_VISIBILITY`](/reference/env-configuration#ui_visibility).
-
----
-
-## Checking what an account has overridden
-
-`GET /api/v1/users/user/settings` returns the signed-in account's settings with your defaults already filled in, which is what the app itself uses. Add `?raw=true` to get that account's own stored settings instead, without the defaults merged in, so you can see exactly which options it has pinned and which are still inherited.
+**Visible controls** in **Settings > Interface** (admin section) hides single controls from everyone except admins. Hiding only removes the control from view. Its value and the feature behind it stay in effect, so use a [permission](/features/authentication-access/rbac/permissions) to stop people using a feature. Hiding **Archive** also hides unarchiving and **Archive All Chats**. A section or menu entry whose controls are all hidden disappears with them, such as **Attachments** in the chat input menu or the **Features** section of the model editor. The same list can be set with [`UI_VISIBILITY`](/reference/env-configuration#ui_visibility).
 
 ---
 

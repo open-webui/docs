@@ -26,35 +26,29 @@ import Head from '@docusaurus/Head';
 
 *Last updated: November 14, 2026*
 
-[llama.cpp](https://github.com/ggml-org/llama.cpp), started by Georgi Gerganov, helped make running powerful models on everyday hardware accessible to an entire ecosystem. We're big fans of that work, and **[Llama app](https://llama.app/)** makes it even easier to enjoy: an official desktop app from the llama.cpp team and Hugging Face, with model downloads, browser chat, and a local API for your other apps.
+[llama.cpp](https://github.com/ggml-org/llama.cpp), started by Georgi Gerganov, helped make running powerful models on everyday hardware accessible to an entire ecosystem. We're big fans of that work, and **[Llama app](https://llama.app/)** makes it even easier to enjoy. It is an official desktop app from the llama.cpp team and Hugging Face, with model downloads, browser chat and a local API for your other apps.
 
 [Llama app](https://llama.app/) · [Documentation](https://llama.app/docs) · [GitHub](https://github.com/ggml-org/llama.cpp) · [MIT License](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE)
 
 ## Llama App: Local AI in a Few Clicks
 
-Llama lives in the **Mac menu bar** or **Windows 11 system tray**. Install it, choose a recommended model, download it, and open chat. The app also installs the `llama` command for terminal use. On Linux, the CLI and browser interface provide the way in. See the [official installation guide](https://llama.app/docs/installation).
+Llama lives in the **Mac menu bar** or **Windows 11 system tray**. Install it, choose a recommended model, download it and open chat. The app also installs the `llama` command for terminal use. On Linux, the CLI and browser interface provide the way in. See the [official installation guide](https://llama.app/docs/installation).
 
-The app recommends models for your hardware and handles their settings. Models share the Hugging Face cache with llama.cpp, and load when requested and unload when idle. You can chat locally or let editors, coding agents, and other clients use the same API. It's a compelling standalone option for anyone who wants local AI with very little setup. [Explore Llama app →](https://llama.app/)
-
-### What's New in llama.cpp
-
-The team released **v1.0.0 on November 13, 2026**, with a commitment to signal breaking changes to the public library API and ABI through major version bumps. That's a useful milestone for the many projects building on llama.cpp. [Read the announcement →](https://huggingface.co/blog/ggml-org/llama-cpp-v1)
-
-The release also brings **chat groups, a redesigned browser interface, a live-preview Markdown editor, and mobile layout improvements**, alongside FP8 KV caches, improvements to caching mixture-of-experts models in host memory, and an OpenAI-compatible speech-generation endpoint for supported models. [See the v1.0.0 release notes →](https://github.com/ggml-org/llama.cpp/releases/tag/v1.0.0)
+The app recommends models for your hardware and handles their settings. Models share the Hugging Face cache with llama.cpp, and load when requested and unload when idle. You can chat locally or let editors, coding agents and other clients use the same API. It's a compelling standalone option for anyone who wants local AI with very little setup. [Explore Llama app →](https://llama.app/)
 
 ---
 
 ## What llama.cpp Does Well
 
 - **Official desktop apps** for managing and chatting with local models on Mac and Windows
-- **Built-in browser chat** with conversation branching, search, JSON import/export, reasoning display, and MCP support. Image, PDF, and audio attachments work with compatible models. [Web UI documentation](https://llama.app/docs/webui)
-- **Broad hardware support** including CPU, CUDA, Metal, Vulkan, and SYCL
+- **Built-in browser chat** with conversation branching, search, JSON import/export, reasoning display and MCP support. Image, PDF and audio attachments work with compatible models. [Web UI documentation](https://llama.app/docs/webui)
+- **Broad hardware support** including CPU, CUDA, Metal, Vulkan and SYCL
 - **GGUF model ecosystem** with ready-to-run quantized models on Hugging Face
 - **Quantization options** from Q2 to Q8 with multiple strategies for different quality/speed tradeoffs
 - **Speculative decoding** for faster generation using draft models
 - **Flash Attention** and other advanced inference optimizations
 - **Grammar-constrained generation** for structured outputs (JSON, code, etc.)
-- **OpenAI- and Anthropic-compatible APIs**, including streaming, tool calling, and structured output, for connecting other applications. [API documentation](https://llama.app/docs/api)
+- **OpenAI- and Anthropic-compatible APIs**, including streaming, tool calling and structured output, for connecting other applications. [API documentation](https://llama.app/docs/api)
 - **Multi-model router mode** with loading on demand, plus concurrent requests and continuous batching. [Server documentation](https://llama.app/docs/serve)
 - **MIT licensed** and actively maintained
 
@@ -62,14 +56,14 @@ The release also brings **chat groups, a redesigned browser interface, a live-pr
 
 ## What Open WebUI Does Well
 
-Llama already provides a capable chat interface and tool support. Open WebUI adds a shared workspace for knowledge, administration, customization, and multiple providers:
+Llama already provides a capable chat interface and tool support. Open WebUI adds a shared workspace for knowledge, administration, customization and multiple providers:
 
 - **Full agentic platform** on top of the models llama.cpp serves, with [builtin tools](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) the model calls itself, [MCP](/features/extensibility/mcp) servers, [sub-agents](/features/chat-conversations/chat-features/subagents), [timers](/features/chat-conversations/chat-features/timers) and [automations](/features/chat-conversations/chat-features/automations)
 - **Customise practically everything**, from per-model prompts, tools, knowledge and parameters to [filters, pipes, actions and event functions](/features/extensibility/plugin/functions) that change behaviour anywhere in the pipeline, plus theming, banners and per-group permissions
-- **Rich web platform** with full chat, conversations, history, organization, and search
-- **Knowledge & RAG** with 13 vector databases, 8 extraction engines, and hybrid search with reranking
-- **Multi-provider support** to use llama.cpp models alongside OpenAI, Anthropic, Google, and others
-- **Team platform** with Channels, Notes, Automations, RBAC, SSO/OIDC/LDAP, and SCIM 2.0
+- **Rich web platform** with full chat, conversations, history, organization and search
+- **Knowledge & RAG** with 13 vector databases, 8 extraction engines and hybrid search with reranking
+- **Multi-provider support** to use llama.cpp models alongside OpenAI, Anthropic, Google and others
+- **Team platform** with Channels, Notes, Automations, RBAC, SSO/OIDC/LDAP and SCIM 2.0
 - **Open Terminal** providing a full computing environment for code execution
 - **Multi-user support** from one person to thousands
 
@@ -77,11 +71,11 @@ Llama already provides a capable chat interface and tool support. Open WebUI add
 
 ## When to Use Each
 
-**Use Llama app if** you want an easy desktop entry point for downloading models, chatting locally, and connecting your other apps. Its built-in chat may be all you need.
+**Use Llama app if** you want an easy desktop entry point for downloading models, chatting locally and connecting your other apps. Its built-in chat may be all you need.
 
 **Use the llama.cpp CLI if** you want direct control over inference, scripting, or server deployment. The current commands include `llama cli` for terminal chat and `llama serve` for the HTTP API and browser UI. [CLI documentation](https://llama.app/docs/cli)
 
-**Add Open WebUI if** you want shared knowledge bases, team access and permissions, custom workflows, or local and cloud providers in the same workspace. It connects to Llama app or your llama.cpp server through the OpenAI-compatible API.
+**Add Open WebUI if** you want shared knowledge bases, team access and permissions, custom workflows or local and cloud providers in the same workspace. It connects to Llama app or your llama.cpp server through the OpenAI-compatible API.
 
 ---
 
@@ -97,7 +91,7 @@ llama serve -m /path/to/your-model.gguf --port 9931
 
 If your installation provides the standalone `llama-server` binary, use `llama-server -m /path/to/your-model.gguf --port 9931` instead.
 
-In Open WebUI, go to **Settings → Connections → OpenAI → Add Connection** (admin section):
+In Open WebUI, go to **Settings > Connections** (admin section), click **+** and choose **OpenAI-Compatible (Chat Completions)**:
 
 - **URL:** `http://localhost:9931/v1` when Open WebUI runs directly on the same machine. Use your configured port if different.
 - **Auth:** **None** for a keyless server, or **Bearer** with the key configured on your server.
@@ -106,7 +100,7 @@ In Open WebUI, go to **Settings → Connections → OpenAI → Add Connection** 
 Save the connection and select a model. See the [connection guide](/getting-started/quick-start/connect-a-provider/starting-with-llama-cpp#step-4-connect-llamacpp-to-open-webui) for model management and troubleshooting.
 
 :::note Open WebUI in Docker
-Inside a container, `localhost` refers to that container. On Docker Desktop, use `http://host.docker.internal:9931/v1` and ensure the server accepts connections from Docker. A manually launched server can use `--host 0.0.0.0`; restrict access to trusted clients and configure `--api-key` when exposing it beyond loopback. On Linux, host networking or a host-gateway mapping may be needed. See [connection troubleshooting](/troubleshooting/connection-error).
+Inside a container, `localhost` refers to that container. On Docker Desktop, use `http://host.docker.internal:9931/v1` and ensure the server accepts connections from Docker. A manually launched server can use `--host 0.0.0.0`. Restrict access to trusted clients and configure `--api-key` when exposing it beyond loopback. On Linux, host networking or a host-gateway mapping may be needed. See [connection troubleshooting](/troubleshooting/connection-error).
 :::
 
 ---

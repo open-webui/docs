@@ -8,7 +8,7 @@ title: "Mistral Voxtral STT"
 This guide covers how to use Mistral's Voxtral model for Speech-to-Text with Open WebUI. Voxtral is Mistral's speech-to-text model that provides accurate transcription.
 
 :::tip Looking for TTS?
-See the companion guide: [Using Mistral for Text-to-Speech](/features/chat-conversations/audio/text-to-speech/mistral-tts-integration)
+For text-to-speech, see the companion guide [Using Mistral for Text-to-Speech](/features/chat-conversations/audio/text-to-speech/mistral-tts-integration)
 :::
 
 ## Requirements
@@ -19,8 +19,8 @@ See the companion guide: [Using Mistral for Text-to-Speech](/features/chat-conve
 ## Quick Setup (UI)
 
 1. Click your **profile icon** (bottom-left corner)
-2. Select **Admin Panel**
-3. Click **Settings** → **Audio** tab
+2. Select **Settings**
+3. In the sidebar, choose **Audio** under **Capabilities**.
 4. Configure the following:
 
 | Setting | Value |
@@ -35,7 +35,7 @@ See the companion guide: [Using Mistral for Text-to-Speech](/features/chat-conve
 
 | Model | Description |
 |-------|-------------|
-| `voxtral-mini-2602` | Voxtral Mini Transcribe 2 — current transcription model (recommended) |
+| `voxtral-mini-2602` | Voxtral Mini Transcribe 2, the current transcription model (recommended) |
 
 :::caution Set the model explicitly
 Mistral no longer publishes `-latest` alias names such as `voxtral-mini-latest`. Use a dated ID from the [Mistral models overview](https://docs.mistral.ai/getting-started/models/models_overview/).
@@ -76,10 +76,10 @@ Uses the dedicated transcription endpoint. This is the recommended method.
 ### Chat Completions Method
 Turn on **Use Chat Completions API** in the admin **Audio** settings, or set `AUDIO_STT_MISTRAL_USE_CHAT_COMPLETIONS=true`, to use Mistral's chat completions API for transcription. The toggle shows only when **Speech-to-Text Engine** is `MistralAI`.
 
-Open WebUI then posts to `<API Base URL>/chat/completions` instead of `<API Base URL>/audio/transcriptions`. The request sends the **STT Model** as `model` and one user message with two parts: the audio as base64 `input_audio`, and the instruction `Transcribe this audio exactly as spoken in its original language. Do not translate it to another language.` When a **Language** is set in your **Settings > Audio**, the instruction becomes `Transcribe this audio exactly as spoken in <language>. Do not translate it.` Open WebUI uses the reply's message content as the transcript, so set **STT Model** to a Mistral model that accepts audio input on the chat completions endpoint.
+In this mode, Open WebUI posts to `<API Base URL>/chat/completions`. The request sends the **STT Model** as `model` and one user message with two parts. The first is the audio as base64 `input_audio`, and the second is the instruction `Transcribe this audio exactly as spoken in its original language. Do not translate it to another language.` When a **Language** is set in your **Settings > Audio**, the instruction becomes `Transcribe this audio exactly as spoken in <language>. Do not translate it.` Open WebUI uses the reply's message content as the transcript, so set **STT Model** to a Mistral model that accepts audio input on the chat completions endpoint.
 
 This method:
-- Sends FLAC, M4A, MP3, MP4, MPEG, WAV and WebM audio as it is, and converts other formats, and AAC audio in an MP4 container, to MP3 first. Nothing is converted with [`BYPASS_PYDUB_PREPROCESSING`](/reference/env-configuration#bypass_pydub_preprocessing) on, which slim images always have
+- Sends FLAC and MP3 audio as it is, and converts every other codec to MP3 first, including AAC in M4A or MP4 files, PCM in WAV files and Opus or Vorbis in WebM files. Nothing is converted with [`BYPASS_PYDUB_PREPROCESSING`](/reference/env-configuration#bypass_pydub_preprocessing) on, which slim images always have
 - May provide different results than the standard endpoint
 
 ## Using STT
@@ -107,7 +107,7 @@ If you see "Mistral API key is required":
 ### Transcription Not Working
 
 1. Check container logs: `docker logs open-webui -f`
-2. Verify the STT Engine is set to `MistralAI`
+2. Verify the Speech-to-Text Engine is set to `MistralAI`
 3. Try the standard transcription method (disable chat completions)
 4. If the error is `Failed to parse Mistral response: Empty transcript in response`, the reply had no text. With **Use Chat Completions API** on, try another **STT Model** or turn the toggle off
 

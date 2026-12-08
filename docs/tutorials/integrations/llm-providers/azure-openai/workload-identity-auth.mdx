@@ -4,7 +4,7 @@ title: "Workload Identity Authentication"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the contributing tutorial.
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -19,7 +19,6 @@ Workload Identity allows your AKS pods to authenticate to Azure services using A
 
 ### OpenWebUI
 
-- **Open WebUI**: Version 0.6.30 or later
 - **AKS Cluster Configuration**: your AKS cluster must have the following features enabled
   - **OIDC Issuer**
     - See [Microsoft Learn - Create an OpenID Connect provider on Azure Kubernetes Service (AKS)](https://learn.microsoft.com/en-us/azure/aks/use-oidc-issuer)
@@ -33,9 +32,7 @@ Workload Identity allows your AKS pods to authenticate to Azure services using A
 Below is a complete Terraform configuration for setting up Workload Identity authentication:
 
 ### 1. Create a Kubernetes Namespace
-We need to create a Kubernetes namespace first so that we can programmatically assign this to
-our helm deployment but also to our user-assigned identity and federated identity credential 
-in the next steps. 
+We create the Kubernetes namespace first. The Helm release, the user-assigned identity and the federated identity credential all use it.
 
 ```hcl
 resource "kubernetes_namespace" "this" {
@@ -46,7 +43,7 @@ resource "kubernetes_namespace" "this" {
 ```
 
 ### 2. Create a User Assigned Identity
-We first create a Azure Assigned Identity that your Open WebUI pods will use to
+We first create an Azure User Assigned Identity that your Open WebUI pods will use to
 authenticate to Azure services.
 
 ```hcl
@@ -75,8 +72,8 @@ resource "azurerm_federated_identity_credential" "federated_identity" {
 
 ### 4. Assign RBAC Role for Azure OpenAI Access
 With the trust relationship established between Azure and our User Assigned Identity
-we can now assign this identity a role. In this case we assign it `Cognitive Services OpenAI User`
-but if you want to use other Azure features you could ofcourse add more role assignments in the future.
+we can now assign this identity a role. In this case we assign it `Cognitive Services OpenAI User`.
+If you want other Azure features, add more role assignments.
 
 :::note
 By default our User Assigned Identity has no access to anything and will need to
@@ -133,15 +130,15 @@ resource "helm_release" "openwebui" {
 
 After deploying Open WebUI you can follow these steps to configure your Azure OpenAI connection:
 
-1. Navigate to **Admin Panel** &rarr; **Connections**
-2. Click **Add Connection**
-3. Select **Azure OpenAI** as the provider
+1. Navigate to **Settings > Connections** (admin section)
+2. Click **+** and choose **OpenAI-Compatible (Chat Completions)**
+3. Under **Advanced**, set **Provider** to **Azure OpenAI**
 4. Choose **Entra ID** as the authentication type
 5. Configure your Azure OpenAI endpoint and deployment details
 6. Save the connection
 
 :::note Custom / private endpoint hostnames
-If you front Azure OpenAI with a private endpoint, API gateway, or other custom domain (i.e. the base URL is **not** a standard `*.openai.azure.com` / `*.cognitiveservices.azure.com` host, common in AKS/enterprise setups), selecting the **Azure OpenAI** provider is sufficient: Open WebUI applies Azure request handling based on the chosen provider, not on hostname pattern matching.
+If you front Azure OpenAI with a private endpoint, API gateway, or other custom domain (common in AKS and enterprise setups), selecting the **Azure OpenAI** provider is enough. Open WebUI applies Azure request handling based on the chosen provider.
 :::
 
 ## Key Components Explained
@@ -163,11 +160,6 @@ azure.workload.identity/use: "true"
 ```
 
 ### Federated Identity Credential
-
-The federated identity credential creates a trust relationship between:
-- Your AKS cluster's OIDC issuer
-- The Kubernetes service account
-- The Azure User Assigned Identity
 
 The `subject` field follows the format:
 ```

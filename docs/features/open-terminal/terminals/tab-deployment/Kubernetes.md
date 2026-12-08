@@ -121,7 +121,7 @@ kubectl logs -n open-webui deployment/<release>-terminals-orchestrator --tail=50
 | `resources.requests.memory` | string | *(unset)* | Memory request. The orchestrator sets limits only |
 | `resources.limits.cpu` | string | *(unset)* | CPU limit. The orchestrator sets it when the terminal has a CPU limit |
 | `resources.limits.memory` | string | *(unset)* | Memory limit. The orchestrator sets it when the terminal has a memory limit |
-| `idleTimeoutMinutes` | integer | `30` | Idle timeout before Pod is stopped, `0` disables it. The orchestrator always sets it from the terminal or `TERMINALS_IDLE_TIMEOUT_MINUTES`, so the default only applies to hand-written resources |
+| `idleTimeoutMinutes` | integer | `30` | Idle timeout before the Pod stops. `0` disables it |
 | `packages` | array | `[]` | Apt packages to pre-install |
 | `pipPackages` | array | `[]` | Pip packages to pre-install |
 | `env` | object | `{}` | Environment variables passed to the container |
@@ -136,7 +136,7 @@ kubectl logs -n open-webui deployment/<release>-terminals-orchestrator --tail=50
 
 | Field | Description |
 | :--- | :--- |
-| `phase` | `Pending`, `Provisioning`, `Running`, `Idle`, or `Error` |
+| `phase` | `Pending`, `Provisioning`, `Running`, `Idle` or `Error` |
 | `podName` | Name of the terminal Pod |
 | `serviceUrl` | In-cluster URL for the terminal |
 | `apiKeySecret` | Secret holding the terminal's API key |

@@ -13,6 +13,6 @@ Install Pi's terminal application in the workspace, then run `pi` from your proj
 
 ## Select Pi in Open WebUI
 
-In a new saved chat, select your **Terminal**, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `pi/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
+In a new saved chat, select your machine, then use **Choose working directory** to pick your project. Open the model picker and choose a model beginning with `pi/`. If you still need to connect the workspace, follow the [Open Terminal quick start](/getting-started/quick-start/connect-an-agent#quick-start-with-open-terminal).
 
-Open Terminal starts `pi --mode rpc` to discover models and exchange messages. Pi has a native integration, so there is no ACP registration step. For a first task, ask Pi to read two files and identify a difference you can verify in the workspace.
+Open Terminal starts `pi --mode rpc` to discover models and exchange messages. Pi has its own native integration. For a first task, ask Pi to read two files and identify a difference you can verify in the workspace.

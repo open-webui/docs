@@ -18,10 +18,10 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 />
 
 :::info Model-dependent quality
-How well memories are stored and recalled depends heavily on the model. Frontier models manage memory well; small local models may store or retrieve information inconsistently.
+How well memories are stored and recalled depends heavily on the model. Frontier models manage memory well. Small local models may store or retrieve information inconsistently.
 :::
 
-Memory lets models remember things about you and your work across chats. Each memory is a short note, such as "Prefers Python for backend tasks" or "The website project deploys every Friday". With **Native Tool Calling** the model saves and updates memories itself as you chat, and you can add, edit or delete them yourself at any time.
+Memory lets models remember things about you and your work across chats. Each memory is a short note, such as "Prefers Python for backend tasks" or "The website project deploys every Friday". With **Function Calling** set to **Native**, the model saves and updates memories itself as you chat, and you can add, edit or delete them yourself at any time.
 
 ## Memory Types & Paths
 
@@ -30,7 +30,7 @@ Every memory has one of two types:
 - **User**: a fact, preference or instruction about you. The model always has all of them, up to the [`MEMORIES_USER_CHAR_LIMIT`](/reference/env-configuration#memories_user_char_limit) budget.
 - **Context**: anything else worth keeping, like project details or past decisions. The model gets these only when the chat is about them, up to the [`MEMORIES_CONTEXT_CHAR_LIMIT`](/reference/env-configuration#memories_context_char_limit) budget.
 
-Put what should shape every answer in **User** and topic-specific detail in **Context**. Context memories do not use up the User budget, so you can keep many of them.
+Put what should shape every answer in **User** and topic-specific detail in **Context**. Context memories have their own budget, so you can keep many of them.
 
 A memory can also have a **path**, an optional address such as `work/website` that groups related memories. The model picks the type and path when it saves a memory. When you add one yourself, you pick them in the dialog.
 
@@ -41,7 +41,7 @@ Open WebUI adds the matching Context memories for you, as long as [Memory System
 - It searches your memories by meaning with your last seven messages and adds the closest matches.
 - When your messages mention a word from a memory's path, such as "website" for `work/website`, it adds the Context memories stored under that path.
 
-With Native Tool Calling the model can also look memories up itself with the [memory tools](#2-native-memory-tools-agentic-mode).
+With **Function Calling** set to **Native**, the model can also look memories up itself with the [memory tools](#2-native-memory-tools-agentic-mode).
 
 Memories are sorted alphabetically, path first, and text past a budget is cut off without a warning. With many **User** memories, the ones that sort last never reach the model.
 
@@ -57,10 +57,10 @@ There are two ways these memories are used:
 
 ### 1. Manual Management (Settings)
 
-Users can manually add, edit, or delete memories by navigating to:
-**Settings > Personalization > Memory**
+Users can manually add, edit or delete memories by navigating to:
+**Settings > Personalization**
 
-**Saved Memories** is listed only while the **Memory** switch is on. Turning the switch off hides the list and stops memories being added to your chats, but it deletes nothing; turn it back on and the same memories return.
+**Saved Memories** is listed only while the **Memory** switch is on. Turning the switch off hides the list and stops memories being added to your chats. The memories stay saved, and turning the switch back on brings them back.
 
 **Add Memory** asks for the memory's text, its [type](#memory-types--paths) and an optional path.
 
@@ -68,46 +68,54 @@ Users can manually add, edit, or delete memories by navigating to:
 
 ### 2. Native Memory Tools (Agentic Mode)
 
-When using a model with **Native Function Calling (Agentic Mode)** enabled, quality models can manage your memory autonomously using built-in tools. For a detailed breakdown of how administrators can configure and manage these system-level tools, see the [**Central Tool Calling Guide**](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native).
+When a model has **Function Calling** set to **Native**, quality models can manage your memory autonomously using built-in tools. For a detailed breakdown of how administrators can configure and manage these system-level tools, see the [**Central Tool Calling Guide**](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native).
 
 :::tip Minimum model tier
-Autonomous memory management needs a model that can decide which facts are worth saving and when to recall them. A frontier model is not required: **GPT-5.6 Luna**, **Gemini 3.5 Flash-Lite**, **MiniMax M3**, or locally **Qwen 3.6 27B** or **Muse Glimmer 30B** are the minimum. Only very small models struggle with memory selection. The list is not updated with every model release; any recent model with solid tool calling works.
+Autonomous memory management needs a model that can decide which facts are worth saving and when to recall them. A frontier model is not required: **GPT-5.6 Luna**, **Gemini 3.5 Flash-Lite**, **MiniMax M3** or locally **Qwen 3.6 27B** or **Muse Glimmer 30B** are the minimum. Only very small models struggle with memory selection. The list is not updated with every model release; any recent model with solid tool calling works.
 :::
 
 The model manages memory through these tools:
 
--   **`add_memory`**: Save a new fact, preference, or instruction, tagged as `user` or `context`, optionally under a `path`.
 -   **`update_memory`**: Apply a batch of changes (add / replace / move / remove) in a single call.
--   **`replace_memory_content`**: Update or correct a specific existing memory using its `id`.
--   **`delete_memory`**: Remove a memory that is no longer relevant or correct, using its `id`.
--   **`search_memories`**: Search or browse the memory bank by content, path, type, or exact `id`. Results include a unique `id` per snippet (default returns 5).
--   **`list_memories`**: Retrieve all stored memories for the user, including content and timestamps.
+-   **`search_memories`**: Search or browse the memory bank by content, path, type or exact `id`. Results include a unique `id` per snippet (default returns 5).
+-   **`list_memories`**: Retrieve the memories the chat can use, including content and timestamps. In a [folder's](#folder-memory) chat that includes the folder's memories.
 -   **`list_memory_paths`**: List the saved memory paths (groups), so the model can find where related memories already live before writing.
 -   **`read_memory_path`**: Read the memories stored at a given path, including nearby parent and child paths.
 
+## Folder Memory
+
+A memory saved in a chat that sits in a [folder](/features/chat-conversations/chat-features/conversation-organization) belongs to that folder. Chats in the folder get the folder's memories together with your account memories, and chats outside it never see them. Each folder keeps its own memories, so chats in a subfolder do not get the memories of the folder above it. That keeps project details, such as a client's conventions or a codebase's quirks, out of your other conversations.
+
+To manage them, open the folder's **Edit** dialog and pick **Personalization**. It lists the folder's memories, adds new ones with **Add Memory** and has a **Memory** setting:
+
+- **Default**: the folder's chats use the folder's memories and your account memories.
+- **Folder only**: the folder's chats use only the folder's memories. Their chat search tools look only at the folder's own past chats, and chats elsewhere cannot look up the folder's chats.
+
+Folder memories are your own, also in a folder shared with you. **Settings > Personalization** lists them along with your account memories, each with its folder's name. Deleting a folder deletes its memories and those of its subfolders, also when you keep its chats. A folder's **User** memories reach its chats like account ones, but they count toward the Context budget ([`MEMORIES_CONTEXT_CHAR_LIMIT`](/reference/env-configuration#memories_context_char_limit)). They are counted before **Context** matches, so a folder with many of them leaves less room for those.
+
 ## Benefits of the Memory System
 
--   **Proactive Learning**: Instead of you manually typing preferences, a model can say: *"I'll remember that you prefer dark mode for your UI projects"* and call `add_memory` behind the scenes.
+-   **Proactive Learning**: A model can save a preference without being asked. For example, it can say: *"I'll remember that you prefer dark mode for your UI projects"* and call `update_memory` with an `add` operation behind the scenes.
 -   **Contextual Retrieval**: If a conversation drifts into a topic mentioned months ago, the model can "search its brain" using `search_memories` to find those past details.
--   **Dynamic Correction**: If the model remembers something incorrectly, it can use `replace_memory_content` to fix the fact rather than creating a duplicate.
--   **Cleanup**: The model can use `delete_memory` to remove outdated or irrelevant facts, keeping your memory bank clean.
+-   **Dynamic Correction**: If the model remembers something incorrectly, it can use `update_memory` with a `replace` operation to fix the fact without creating a duplicate.
+-   **Cleanup**: The model can use `update_memory` with a `remove` operation to remove outdated or irrelevant facts, keeping your memory bank clean.
 -   **Full Visibility**: Using `list_memories`, the model can review everything it knows about you and identify gaps or contradictions.
 -   **User Control**: Even though models can add memories, users retain full control. Every memory added by a model can be reviewed and deleted in the Personalization settings.
 
 ## Enabling Memory Tools
 
 1.  **Administrative Enablement**: Ensure the Memory feature is [enabled globally](#administrative-controls) by an administrator and that you have the required permissions.
-2.  **Native Mode (Agentic Mode)**: Enable **Native Function Calling** in the model's advanced parameters (**Settings > Models > Edit** (admin section) the model **> Advanced Params**).
+2.  **Native Mode (Agentic Mode)**: Set **Function Calling** to **Native** in the model's advanced parameters (**Settings > Models > Edit** (admin section) the model **> Advanced Params**).
 3.  **Per-Model Toggles**: Ensure the **Memory** capability and the **Memory** category under **Builtin Tools** are enabled for the model in **Settings > Models > Edit** (admin section) (or **Workspace > Models** for your own model), both on by default. The model also needs **Builtin Tools** on.
 
 [Automations](/features/chat-conversations/chat-features/automations) get the memory tools under the same conditions, whenever memory is on for the user who owns them. That follows the user's **Memory** switch in **Settings > Personalization**. If the user never set it, the default interface settings decide, and without those the instance-wide **Memories** setting.
 
-:::warning Blank replies instead of memory operations
-Memory runs as a native tool call, so it only works on a connection whose streaming output follows the OpenAI schema. On an endpoint that omits the `index` field on streamed tool calls, notably Google's OpenAI compatibility layer, the call is dropped and the turn returns an empty assistant message with nothing in the logs. Because the model decides on its own when to call `list_memories` or `add_memory`, this shows up as occasional blank replies rather than an obvious memory failure. See [Blank Replies When the Model Uses a Tool](/troubleshooting/connection-error#blank-replies-when-the-model-uses-a-tool).
+:::warning Blank replies from memory operations
+Memory runs as a native tool call, so it only works on a connection whose streaming output follows the OpenAI schema. On an endpoint that omits the `index` field on streamed tool calls, notably Google's OpenAI compatibility layer, the call is dropped and the turn returns an empty assistant message with nothing in the logs. Because the model decides on its own when to call `list_memories` or `update_memory`, this shows up as occasional blank replies. See [Blank Replies When the Model Uses a Tool](/troubleshooting/connection-error#blank-replies-when-the-model-uses-a-tool).
 :::
 
 :::info Central Tool Documentation
-For complete details on all built-in agentic tools (including memory, web search, and knowledge bases) and how to configure them, see the [**Native/Agentic Mode Tools Guide**](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode).
+For complete details on all built-in agentic tools (including memory, web search and knowledge bases) and how to configure them, see the [**Native/Agentic Mode Tools Guide**](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode).
 :::
 
 ## Administrative Controls
@@ -116,15 +124,15 @@ Administrators have full control over the Memory feature, including the ability 
 
 ### Global Toggle
 The Memory feature can be toggled on or off for the entire instance. When disabled, the "Personalization" tab is hidden from all users, the memory-related API endpoints are blocked, stored memories are no longer added to the model's context and the model is no longer given the memory tools.
-- **Admin UI**: Settings > General > Features > **Memories** (admin section)
+- **Admin UI**: Settings > Features > Chats > **Memories** (admin section)
 - **Environment Variable**: [`ENABLE_MEMORIES`](/reference/env-configuration#enable_memories) (Default: `True`)
 
 ### Granular Permissions
 Administrators can also control Memory access on a per-role or per-group basis from the Permissions interface.
-- **Admin UI**: Admin Panel > Users > Permissions > Features > **Memories**
+- **Admin UI**: Settings > Groups > **Everyone** > Permissions > Features > **Memories**
 - **Environment Variable**: [`USER_PERMISSIONS_FEATURES_MEMORIES`](/reference/env-configuration#user_permissions_features_memories) (Default: `True`)
 
-Taking the permission away closes every route memories take to a model. The affected users lose the **Personalization** tab, the memory API endpoints answer them with `403`, the model is no longer handed the memory tools and their stored memories are no longer added to the model's context. That last check runs server-side on each chat request, so a request that still asks for memory (a personal **Memory** toggle left on from before, or an API client sending `features: {"memory": true}`) does not bring the memories back. Administrators are exempt from the permission check.
+Taking the permission away closes every route memories take to a model. The affected users lose the **Personalization** tab, the memory API endpoints answer them with `403`, the model is no longer handed the memory tools and their stored memories are no longer added to the model's context. That last check runs server-side on each chat request, so a request that still asks for memory (a personal **Memory** toggle left on from before, or an API client sending `features: {"memory": true}`) leaves the memories out. Administrators are exempt from the permission check.
 
 ### Background Review & Limits
 
@@ -146,10 +154,10 @@ For an instance with persistent configuration enabled, changing the environment 
 Use `memories.context_char_limit` for the context memory budget.
 
 ### Memory System Context
-By default Open WebUI adds the user's stored memories to the model's context so the model is aware of them. With Native function calling they arrive as a hidden `recall_memories` tool result after the user's message. Memories the chat already received are not sent again, so a message that brings up nothing new adds no result. Otherwise they are appended to the user's message on every turn. Recall also needs the model's **Memory** capability. This injection can be turned off independently of the memory tools: when disabled, the model can still add, update and delete memories on request, but remembered information is no longer added to the prompt automatically.
-- **Admin UI**: Settings > General > Features > **Memory System Context** (admin section) (shown when Memories is enabled)
+By default Open WebUI adds the user's stored memories to the model's context so the model is aware of them. With Native function calling they arrive as a hidden `recall_memories` tool result after the user's message. Memories the chat already received are not sent again, so a message that brings up nothing new adds no result. Otherwise they are appended to the user's message on every turn. Recall also needs the model's **Memory** capability. This injection can be turned off independently of the memory tools. When it is disabled, the model can still add, update and delete memories on request, but remembered information is no longer added to the prompt automatically.
+- **Admin UI**: Settings > Features > Chats > **Memory System Context** (admin section) (shown when Memories is enabled)
 - **Environment Variable**: [`ENABLE_MEMORY_SYSTEM_CONTEXT`](/reference/env-configuration#enable_memory_system_context) (Default: `True`)
 
 ## Privacy & Security
 
-Memories are stored locally in your Open WebUI database and are scoped to your user account. They are not shared with other users by default, and you can clear your entire memory bank at any time.
+Memories are stored locally in your Open WebUI database and are scoped to your user account. You can clear your entire memory bank at any time.

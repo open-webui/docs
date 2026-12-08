@@ -1,0 +1,45 @@
+---
+title: "Sign-In Lockout Through Wrong Passwords (CWE-645)"
+---
+
+# Sign-In Lockout Through Wrong Passwords
+
+|  |  |
+| :--- | :--- |
+| **Class** | CWE-645, Overly Restrictive Account Lockout Mechanism |
+| **Status** | Limited to browsers that never signed in to the account, residual accepted |
+
+---
+
+## Summary
+
+### The original issue
+
+Password sign-in allows 15 attempts per account every 3 minutes. Every attempt on the account counts, no matter which machine or address it comes from. The downside is that anyone who knows an account's email address can use up those attempts with wrong passwords. While they keep going, the account holder cannot sign in with a password either. Sessions that are already signed in keep working.
+
+## What we mitigated
+
+When a browser signs in or signs up with a password, Open WebUI gives it a device cookie for that account. The cookie lasts a year and stays after sign-out. Sign-in attempts from a browser with a device cookie get their own limit of 15 attempts every 3 minutes, separate from the account's limit. So while an attacker is guessing, the account holder can still sign in from every browser they used before.
+
+Getting a device cookie takes a successful sign-in, which takes the password. Changing the password, signing out all sessions or changing the account's MFA setup makes every earlier device cookie worthless.
+
+While [MFA](/features/authentication-access/mfa#attempt-limits) is on, password sign-in also allows only 10 attempts per account every 15 minutes. Each valid device cookie has its own limit of 10 attempts, which wrong passwords from other browsers cannot use up.
+
+This follows two OWASP recommendations. The [Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#account-lockout) recommends counting failed sign-ins per account, so spreading guesses over many addresses does not help an attacker. [Slow Down Online Guessing Attacks with Device Cookies](https://owasp.org/www-community/Slow_Down_Online_Guessing_Attacks_with_Device_Cookies) describes the device cookie scheme used here.
+
+## What remains, and why we accept it
+
+During an attack, the account holder cannot sign in with a password from a browser without a device cookie for the account. That means a new device, or a browser whose cookies were cleared.
+
+Fixing this would make guessing easier. The attacker's browser has no device cookie either, so extra attempts for such browsers would go to the attacker too. An attacker can spread guesses over many addresses, so a separate limit per IP address would not stop them. Open WebUI also only sees the real address when it runs behind a correctly set up reverse proxy.
+
+## Recommendations
+
+For instances reachable from the internet, and for organisations in general, we recommend [SSO with OAuth or OIDC](/features/authentication-access/auth/sso). SSO sign-ins do not count against this limit. Your identity provider brings its own lockout, MFA and account recovery. Once SSO works, you can [turn off password sign-in](/getting-started/advanced-topics/hardening#sso-only-environments).
+
+## References
+
+- [CWE-645: Overly Restrictive Account Lockout Mechanism](https://cwe.mitre.org/data/definitions/645.html)
+- [OWASP Authentication Cheat Sheet, Account Lockout](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#account-lockout)
+- [OWASP: Slow Down Online Guessing Attacks with Device Cookies](https://owasp.org/www-community/Slow_Down_Online_Guessing_Attacks_with_Device_Cookies)
+- [Open WebUI Security Policy](../security-policy.mdx)

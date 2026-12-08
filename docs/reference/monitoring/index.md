@@ -7,7 +7,7 @@ title: "Monitoring"
 
 **Know when something breaks before your users do.**
 
-Open WebUI exposes health and model endpoints that make it straightforward to wire up uptime monitoring, model connectivity checks, and end-to-end response testing. Whether you're running a single instance or a multi-node deployment, these checks give you confidence that the service is up, models are reachable, and inference is actually working.
+Open WebUI exposes health and model endpoints that make it straightforward to wire up uptime monitoring, model connectivity checks and end-to-end response testing. Whether you're running a single instance or a multi-node deployment, these checks give you confidence that the service is up, models are reachable and inference is actually working.
 
 ---
 
@@ -15,7 +15,7 @@ Open WebUI exposes health and model endpoints that make it straightforward to wi
 
 ### Catch outages quickly
 
-A health check that runs every 60 seconds means you know about downtime within a minute, not when a user files a complaint.
+A health check that runs every 60 seconds means you know about downtime within a minute, before a user files a complaint.
 
 ### Verify model connectivity
 
@@ -23,7 +23,7 @@ Open WebUI can be running fine while your model provider is down. Monitoring the
 
 ### End-to-end confidence
 
-The deepest check sends a real prompt and validates the response. If that passes, you know the entire pipeline works: API, backend, model provider, and inference.
+The deepest check sends a real prompt and validates the response. If that passes, you know the entire pipeline works: API, backend, model provider and inference.
 
 ---
 
@@ -46,7 +46,7 @@ The `/health` endpoint is publicly accessible (no authentication required) and r
 curl http://your-open-webui-instance:8080/health
 ```
 
-This only verifies that the web server is answering: `/health` returns `{"status": true}` unconditionally. `GET /health/db` pings the database, and `GET /ready` returns 503 until startup has completed and the database (and Redis, when configured) answer, so use `/ready` for readiness probes.
+`/health` returns `{"status": true}` whenever the web server answers. `GET /health/db` pings the database and returns 503 when it does not answer. `GET /ready` returns 503 until startup has completed and the database (and Redis, when configured) answer, so use `/ready` for readiness probes.
 
 ### Uptime Kuma Setup
 
@@ -69,7 +69,7 @@ curl -H "Authorization: Bearer YOUR_API_KEY" \
 You'll need an API key. See [API Keys](/features/authentication-access/api-keys) for setup instructions.
 
 :::tip Dedicated Monitoring Account
-Create a **non-admin user** (e.g., `monitoring-bot`), generate an API key from that account, and use it for all monitoring requests. This limits blast radius if the key is ever compromised.
+Create a **non-admin user** (e.g., `monitoring-bot`) with the API keys permission turned on (it is off by default), generate an API key from that account, and use it for all monitoring requests. This limits blast radius if the key is ever compromised.
 :::
 
 ### Uptime Kuma Setup
@@ -109,15 +109,15 @@ curl -X POST http://your-open-webui-instance:8080/api/chat/completions \
   }'
 ```
 
-A successful response returns `200 OK` with a chat completion containing "HEALTHY". This catches model loading failures, backend processing errors, and provider-side issues that Levels 1 and 2 would miss.
+A successful response returns `200 OK` with a chat completion containing "HEALTHY". This catches model loading failures, backend processing errors and provider-side issues that Levels 1 and 2 would miss.
 
 :::info
-Setting up Level 3 in Uptime Kuma requires an HTTP(s) monitor with a POST body, authentication headers, and a JSON query to validate the response. See [Uptime Kuma docs](https://github.com/louislam/uptime-kuma) for POST monitor configuration.
+Setting up Level 3 in Uptime Kuma requires an HTTP(s) monitor with a POST body, authentication headers and a JSON query to validate the response. See [Uptime Kuma docs](https://github.com/louislam/uptime-kuma) for POST monitor configuration.
 :::
 
 ---
 
 ## Next Steps
 
-- **[OpenTelemetry](/reference/monitoring/otel)** - Distributed tracing, metrics, and logs with Grafana, Prometheus, Jaeger, and more
+- **[OpenTelemetry](/reference/monitoring/otel)** - Distributed tracing, metrics and logs with Grafana, Prometheus, Jaeger and more
 - **[API Keys](/features/authentication-access/api-keys)** - Full guide on enabling and generating API keys for programmatic access

@@ -5,7 +5,7 @@ title: "You.com"
 
 :::warning
 
-This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](https://docs.openwebui.com/contributing).
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
 
 :::
 
@@ -44,7 +44,7 @@ services:
       WEB_SEARCH_CONCURRENT_REQUESTS: 10
 ```
 
-### Admin Panel Setup
+### Settings Setup
 
 1. Log in to Open WebUI with an admin account.
 2. Navigate to **Settings** → **Web Search** (admin section).

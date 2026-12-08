@@ -5,7 +5,7 @@ title: "Document Extraction"
 
 ## Document Extraction in Open WebUI
 
-Open WebUI provides powerful document extraction capabilities that allow you to process and analyze various types of documents within your RAG (Retrieval Augmented Generation) workflows. Document extraction is essential for transforming unstructured document content into structured data that can be effectively used by language models.
+Open WebUI provides powerful document extraction capabilities that allow you to process and analyze various types of documents within your RAG (Retrieval Augmented Generation) workflows.
 
 ## What is Document Extraction?
 
@@ -16,13 +16,6 @@ Document extraction refers to the process of automatically identifying and extra
 - Handwritten documents
 - And more
 
-With proper document extraction, Open WebUI can help you:
-
-- Convert image-based documents to searchable text
-- Preserve document structure and layout information
-- Extract data in structured formats for further processing
-- Support multilingual content recognition
-
 ### Document attachments in temporary chats
 
 When you attach a local document in **Temporary Chat**, the browser extracts its text without uploading the original as an Open WebUI file. When you send the message, the extracted text goes to the Open WebUI backend as part of the chat request.
@@ -31,9 +24,9 @@ The browser uses built-in parsers for this step. PDF extraction reads the text l
 
 :::info Sending images and video to your extraction engine
 
-An uploaded image or video is stored as-is for vision models to look at instead of being run through the extraction engine. The [`external` engine](/features/chat-conversations/rag/document-extraction/external) receives media by default.
+Uploaded images and videos are stored as-is for vision models to look at. The [`external` engine](/features/chat-conversations/rag/document-extraction/external) receives media by default.
 
-[`CONTENT_EXTRACTION_SUPPORTED_MEDIA_MIME_TYPES`](/reference/env-configuration#content_extraction_supported_media_mime_types), or **Supported Media MIME Types** in **Settings > Documents** (admin section), lets you choose: list the MIME types your engine can read, for instance `image/*` for an OCR engine, and matching uploads are extracted whichever engine you run. Saving the field empty from the admin panel, or setting the variable to an empty string, stores an empty list, which turns media extraction off for every engine, the external one included.
+[`CONTENT_EXTRACTION_SUPPORTED_MEDIA_MIME_TYPES`](/reference/env-configuration#content_extraction_supported_media_mime_types), or **Supported Media MIME Types** in **Settings > Documents** (admin section), sets the MIME types your engine can read, for instance `image/*` for an OCR engine. Matching uploads are extracted by any engine other than **Default**. Saving the field empty in **Settings**, or setting the variable to an empty string, stores an empty list, which turns media extraction off for every engine, the external one included.
 
 :::
 
@@ -47,30 +40,24 @@ With the default **Content Extraction Engine**, **PDF Loader Mode** in **Setting
 | Chunks | Never span a page break | Can run across page breaks |
 | Citations | Show `(page N)` and open the PDF at that page | Show no page number |
 
-Pick **Single** when sentences or tables often continue onto the next page and you can do without page numbers in citations. The mode applies when a file is extracted. Files already in a knowledge base change only after **Reindex Knowledge and Memory Vectors** in the same settings page, which extracts them again.
+Pick **Single** when sentences or tables often continue onto the next page and you can do without page numbers in citations. The mode applies when a file is extracted. Files already in a knowledge base change only after **Reindex Vectors** in the same settings page, which extracts them again.
 
-## Dependencies for ODT, MSG, and PowerPoint
+## Office and ebook formats
 
-When the default **Content Extraction Engine** runs on a non-slim installation, these formats use the following parsers.
+The default **Content Extraction Engine** reads `.epub`, `.odt`, `.msg` (Outlook messages), `.docx` and `.pptx` files with loaders that ship with Open WebUI, so these formats need no extra install or system package. The slim image has none of these loaders and needs an external extractor. Message attachments are skipped.
 
-| Format | Extraction dependencies |
-| --- | --- |
-| OpenDocument Text (`.odt`) | Requires `unstructured`, `pypandoc`, and a Pandoc executable. The parser converts the file to DOCX before extracting its text. |
-| Outlook messages (`.msg`) | Requires `unstructured` and `python-oxmsg` for Outlook MSG content. Open WebUI skips message attachments. |
-| PowerPoint (`.ppt`, `.pptx`) | Uses `unstructured` when it can be imported. If that import fails, Open WebUI tries `python-pptx`, which reads `.pptx` files. Legacy binary `.ppt` files need an extractor that supports that format. |
+Legacy `.ppt` files need an external extractor. Without one the upload fails with `Save the .ppt file as .pptx, or configure a document extractor that supports .ppt.`, so save the file as `.pptx` or configure an external extractor that supports `.ppt`.
 
-The PowerPoint fallback runs during loader selection. If `unstructured` imports successfully and parsing fails later, that error does not trigger the fallback.
+Legacy `.doc` files also need an external extractor. Without one the upload fails with `Save the .doc file as .docx, or configure a document extractor that supports .doc.`, so save the file as `.docx` or configure an external extractor that supports `.doc`.
 
 **Allowed File Extensions** controls which uploads are accepted for processing. For RAG indexing, the selected extractor must also be able to read the file. Preview support depends on the file viewer.
 
 ## Files Without a Dedicated Loader
 
-With the default **Content Extraction Engine**, a file whose extension has no loader of its own is read as plain text. Source code and configuration files, such as `.py`, `.js`, `.ts`, `.go`, `.sql`, `.json`, `.yaml` or `.toml`, work in RAG this way. A binary format with no loader, such as `.ods` or `.odp`, is read the same way and produces unreadable text instead of an error, so retrieval returns noise from it. On the slim image such a file fails with `This file type requires an external document extractor in slim. Configure one that supports it.` instead.
+With the default **Content Extraction Engine**, a file whose extension has no loader of its own is read as plain text. Source code and configuration files, such as `.py`, `.js`, `.ts`, `.go`, `.sql`, `.json`, `.yaml` or `.toml`, work in RAG this way. A binary format with no loader, such as `.ods` or `.odp`, is read the same way and produces unreadable text, so retrieval returns noise from it. On the slim image such a file fails with `This file type requires an external document extractor in slim. Configure one that supports it.` instead.
 
 To accept only the formats you know extract well, list them without the leading dot in **Allowed File Extensions** in **Settings > Documents** (admin section), or in [`RAG_ALLOWED_FILE_EXTENSIONS`](/reference/env-configuration#rag_allowed_file_extensions). Uploads with any other extension then fail with `File type <extension> is not allowed`.
 
 ## Available Extraction Methods
 
-Open WebUI supports multiple document extraction engines to accommodate different needs and document types. Each extraction method has its own strengths and is suitable for different scenarios.
-
-Explore the documentation for each available extraction method to learn how to set it up and use it effectively with your Open WebUI instance. Four engines have no page of their own yet: Datalab Marker, MinerU, Azure Document Intelligence and PaddleOCR-VL. Their settings are listed in the [environment variable reference](/reference/env-configuration#rag-content-extraction-engine).
+The engines with a page of their own are [Apache Tika](/features/chat-conversations/rag/document-extraction/apachetika), [Docling](/features/chat-conversations/rag/document-extraction/docling), [External](/features/chat-conversations/rag/document-extraction/external) and [Mistral OCR](/features/chat-conversations/rag/document-extraction/mistral-ocr). Four engines have no page of their own yet: Datalab Marker, MinerU, Azure Document Intelligence and PaddleOCR-VL. Their settings are listed in the [environment variable reference](/reference/env-configuration#rag-content-extraction-engine).

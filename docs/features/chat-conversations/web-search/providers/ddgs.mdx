@@ -5,13 +5,13 @@ title: "DDGS"
 
 :::tip
 
-For a comprehensive list of all environment variables related to Web Search (including concurrency settings, result counts, and more), please refer to the [Environment Configuration documentation](/reference/env-configuration#web-search).
+For a comprehensive list of all environment variables related to Web Search (including concurrency settings, result counts and more), please refer to the [Environment Configuration documentation](/reference/env-configuration#web-search).
 
 :::
 
 :::tip Troubleshooting
 
-Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts, and empty content.
+Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts and empty content.
 
 :::
 
@@ -22,12 +22,12 @@ DDGS is a metasearch engine that allows you to search multiple providers through
 :::info Nothing to install and no account needed
 DDGS ships with Open WebUI and runs inside it. There is no separate service to deploy, no container to connect, no URL to point at and no API key to obtain. The three steps below are the entire setup.
 
-It reaches each search provider through that provider's public pages rather than through a paid API. If you want a provider's official API, with the reliability and the quota that come with it, use its own entry in the Web Search Engine list instead, such as Brave, Google PSE or SerpApi, each of which does take a key.
+It reaches each search provider through that provider's public pages, with no paid API involved. If you want a provider's official API, with the reliability and the quota that come with it, use its own entry in the Web Search Engine list instead, such as Brave, Google PSE or SerpApi, each of which does take a key.
 :::
 
 ### Setup
 
-1.  Enable **Web Search** in the Admin Settings.
+1.  Enable **Web Search** in **Settings > Web Search** (admin section).
 2.  Select **DDGS** as the **Web Search Engine**. The engine value behind that entry is `duckduckgo`, so set `WEB_SEARCH_ENGINE=duckduckgo` when configuring by environment variable. `ddgs` matches nothing. The entry is disabled on the slim image, where DDGS is unavailable.
 3.  Choose your desired **DDGS Backend** from the dropdown menu.
 
@@ -52,9 +52,9 @@ DDGS_BACKEND="google"
 
 #### Choosing a backend
 
-**Auto (Random)** is the default and the most reliable choice. Because each search picks a provider at random, one provider refusing the request does not take searching down with it.
+**Auto (Random)** is the default and the most reliable choice. Because each search picks a provider at random, a refusal from one provider only affects the searches that picked that provider.
 
-Pinning a single backend makes every search depend on that one provider continuing to serve automated requests. Providers vary in how they treat them, and some answer with a page that carries no results rather than with an error, so a pinned backend can return nothing while the rest keep working. The same provider can also start refusing after a period of normal use, and a shared or datacenter address is more likely to be refused than a home connection.
+Pinning a single backend makes every search depend on that one provider continuing to serve automated requests. Providers vary in how they treat them, and some answer with a page that has no results and raises no error, so a pinned backend can return nothing while the rest keep working. The same provider can also start refusing after a period of normal use, and a shared or datacenter address is more likely to be refused than a home connection.
 
 If searches return nothing on a pinned backend, switch back to Auto before changing anything else.
 
