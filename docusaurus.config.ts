@@ -138,15 +138,15 @@ const config: Config = {
 				},
 				{
 					type: "docSidebar",
-					sidebarId: "tutorialsSidebar",
+					sidebarId: "guidesReferenceSidebar",
 					position: "left",
-					label: "Tutorials",
+					label: "Guides & Reference",
 				},
 				{
 					type: "docSidebar",
-					sidebarId: "referenceSidebar",
+					sidebarId: "enterpriseSidebar",
 					position: "left",
-					label: "Reference",
+					label: "Enterprise",
 				},
 				{
 					type: "docSidebar",
