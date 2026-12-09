@@ -10,10 +10,6 @@ import type {
 	PropSidebarItemLink,
 } from "@docusaurus/plugin-content-docs";
 import { ThemeClassNames } from "@docusaurus/theme-common";
-import {
-	extractLeadingEmoji,
-	useDocCardDescriptionCategoryItemsPlural,
-} from "@docusaurus/theme-common/internal";
 import type { Props } from "@theme/DocCard";
 
 import {
@@ -24,8 +20,14 @@ import {
 import styles from "./styles.module.css";
 
 function cleanLabel(label: string): string {
-	const { rest } = extractLeadingEmoji(label);
-	return rest.trim() || label;
+	const cleaned = label
+		.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, "")
+		.trim();
+	return cleaned || label;
+}
+
+function formatItemCount(count: number): string {
+	return `${count} ${count === 1 ? "guide" : "guides"}`;
 }
 
 function CardLayout({
@@ -74,7 +76,6 @@ function CardLayout({
 
 function CardCategory({ item }: { item: PropSidebarItemCategory }): ReactNode {
 	const href = findFirstSidebarItemLink(item);
-	const categoryItemsPlural = useDocCardDescriptionCategoryItemsPlural();
 
 	if (!href) {
 		return null;
@@ -86,7 +87,7 @@ function CardCategory({ item }: { item: PropSidebarItemCategory }): ReactNode {
 			href={href}
 			icon="folder"
 			title={cleanLabel(item.label)}
-			description={item.description ?? categoryItemsPlural(item.items.length)}
+			description={item.description ?? formatItemCount(item.items.length)}
 		/>
 	);
 }
