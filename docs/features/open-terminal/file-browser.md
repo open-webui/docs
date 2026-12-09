@@ -236,6 +236,8 @@ When the folder open in the file browser is inside a Git repository, a **Git** p
 - **Issues**, for GitHub repositories when the machine supports them: search, filter by **Open**, **Closed** or **All**, create, edit, comment, close as completed or not planned and reopen.
 - **Pull requests**, for GitHub repositories when the machine supports them: search, filter, create, review, merge and update them, and see whether a pull request has conflicts.
 
+For GitHub repositories, **Issues** and **Pull requests** run the GitHub CLI (`gh`) on the machine, so it needs to be installed there. Signing in to GitHub from the panel uses it too.
+
 **Work on this** on an issue, **Fix** on a failing check, **Address feedback** on a pull request and **Resolve conflicts in chat** on a conflicting one write a request into the message input. **Add to chat** on a comment or review (in a pull request's **Activity** or on an issue) writes that comment's text there. Review it and send it to hand the work to the AI. **Address feedback** shows on an open pull request that has comments or failing checks.
 
 The branch menu switches, creates, renames and deletes branches and manages worktrees. The sync button publishes, pulls, pushes or fetches, whichever the branch needs. Staging, pushing, pulling and fetching show their progress. Drag the divider next to the file list to resize it. A file with changes gets **Show diff** in the file browser toolbar.
@@ -256,6 +258,19 @@ Switching chats opens the Files tab at that chat's working folder. Picking anoth
 
 :::tip Live updates
 On a machine that reports live events, the Git panel and the **Ports** list of the [Browser tab](./use-cases/web-development.md#the-browser-tab) update live, and so does the **Files** tab: the folders it shows refresh in the background without a loading spinner, including after commands run outside the chat. The Files tab pauses this while a file is open in it. Otherwise the Git panel refreshes when expanded and the **Ports** list has a **Refresh** button.
+:::
+
+:::tip If the Issues tab shows `Unknown JSON field: "stateReason"`
+Open Terminal v0.17.8 through v0.19.0 ask the GitHub CLI why each closed issue was closed. Some older GitHub CLI releases can't answer that, such as the one Ubuntu ships. The tab then shows this error instead of the issues.
+
+Install the GitHub CLI from [GitHub's own package repository](https://github.com/cli/cli/blob/trunk/docs/install_linux.md), then check `gh --version`. If it still shows the old version, another repository outranks GitHub's. On Ubuntu with Ubuntu Pro, the ESM repository does. Give GitHub's repository priority for the `gh` package, then install it again:
+
+```bash
+printf 'Package: gh\nPin: origin cli.github.com\nPin-Priority: 600\n' | sudo tee /etc/apt/preferences.d/github-cli
+sudo apt update && sudo apt install gh
+```
+
+Reload the tab when the install is done. Open Terminal releases after v0.19.0 load the tab with an older GitHub CLI as well, but closed issues then show **Closed** instead of **Not planned** or **Duplicate**.
 :::
 
 :::tip The terminal sits below it
