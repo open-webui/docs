@@ -9,7 +9,6 @@ import type {
 	PropSidebarItemCategory,
 	PropSidebarItemLink,
 } from "@docusaurus/plugin-content-docs";
-import { ThemeClassNames } from "@docusaurus/theme-common";
 import type { Props } from "@theme/DocCard";
 
 import {
@@ -44,14 +43,7 @@ function CardLayout({
 	description?: string;
 }): ReactNode {
 	return (
-		<Link
-			href={href}
-			className={clsx(
-				ThemeClassNames.docs.docCard.container,
-				styles.docCard,
-				className
-			)}
-		>
+		<Link href={href} className={clsx("card", styles.docCard, className)}>
 			<div className={styles.docCardHeader}>
 				<span className={styles.docCardIcon}>
 					<DocIcon name={icon} size={16} />
