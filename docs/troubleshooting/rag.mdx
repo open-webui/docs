@@ -5,78 +5,9 @@ sidebar_label: "RAG"
 description: "Diagnose missing document answers, upload failures, context limits and knowledge retrieval problems in Open WebUI."
 ---
 
-If a model cannot find an answer in your documents, check that the files finished processing, the conversation can access them and the model has the tools and context it needs to retrieve their contents. This guide covers upload failures, retrieval settings and model-specific context limits.
+If a model cannot find an answer in your documents, check that the files finished processing, the conversation can access them and the model has the tools and context it needs to retrieve their contents. This guide covers upload failures, retrieval errors and model-specific context limits.
 
----
-
-## Recommended Settings by Scenario
-
-RAG performance depends heavily on your model setup. The defaults are conservative to work everywhere, but you will get much better results by tuning them to your specific deployment. All of these are configured in **Settings > Documents** (admin section).
-
-:::tip Agentic retrieval: enable kb_exec
-If your models use **native function calling**, set [`ENABLE_KB_EXEC=True`](/reference/env-configuration#enable_kb_exec) for a noticeably better knowledge-base experience. It gives the model a filesystem-style interface (`ls`, `tree`, `grep`, `cat`, read-by-line) over your knowledge that capable models chain more reliably than the individual search tools. It applies only in Native Mode. See [Filesystem-style access](/features/workspace/knowledge#filesystem-style-access-kb_exec).
-:::
-
-### Local models with constrained context (≤ 8K tokens)
-
-Typical for Ollama models on consumer hardware (Qwen 3.5 4B, Gemma 4 12B, Muse Glimmer 30B, etc.) where context windows are limited.
-
-| Setting | Value | Why |
-|---------|-------|-----|
-| **Text Splitter** | `token` | Consistent chunk sizes aligned to actual token counts |
-| **Markdown Header Text Splitter** | **On** | Preserves document structure |
-| **Chunk Size** | `1000` | Smaller chunks so each retrieval result fits comfortably |
-| **Chunk Overlap** | `100` | Standard overlap |
-| **Top K** | `3` to `5` | Fewer chunks to avoid blowing out your limited context budget |
-| **Always Use Full Text** | Off | Cannot afford to send full documents |
-
-:::tip Context budget math
-With a chunk size of 1000 tokens and Top K of 5, RAG will inject roughly 5,000 tokens of retrieved content. With hybrid search on, **Top K Reranker** sets how many chunks reach the model, so use it for this math. Add your system prompt and conversation history. If your model has an 8K context window, that leaves about 2 to 3K tokens for the conversation itself. Adjust Top K downward if follow-up questions get cut off.
-:::
-
-### Cloud models with large context (32K+ tokens)
-
-Typical for OpenAI (GPT-5.6), Anthropic (Claude), Google (Gemini), DeepSeek, and other API providers where context windows are 32K to 1M+ tokens.
-
-| Setting | Value | Why |
-|---------|-------|-----|
-| **Text Splitter** | `token` | Consistent chunk sizes |
-| **Markdown Header Text Splitter** | **On** | Preserves document structure |
-| **Chunk Size** | `2000` | Larger chunks preserve more surrounding context per hit |
-| **Chunk Overlap** | `200` | More overlap prevents sentence splits |
-| **Top K** | `15` to `25` | Cast a wide net, you have the context budget for it |
-| **Always Use Full Text** | Consider for small docs | If a document is under ~20K tokens, full text can outperform retrieval. **Full Text Threshold** (in characters or tokens) sets which files are included in full without it |
-
-:::tip When to use full text
-If you are working with a single small-to-medium document (under ~50 pages) and a large-context model, full text often gives better results than chunked retrieval because the model sees everything with no retrieval gaps. Turn on an attachment's **Full text** switch to do this for one file, or turn on **Always Use Full Text** in **Settings** > **Documents** (admin section) for all of them.
-:::
-
-### Mixed environment (local + cloud)
-
-If you use both local and cloud models, configure for the lowest common denominator and override per-model or per-chat:
-
-| Setting | Value | Why |
-|---------|-------|-----|
-| **Text Splitter** | `token` | Works for both |
-| **Markdown Header Text Splitter** | **On** | Works for both |
-| **Chunk Size** | `1500` | A compromise that suits both local and cloud models |
-| **Chunk Overlap** | `200` | Safe default |
-| **Top K** | `10` | Moderate, a good middle ground for mixed model usage |
-
----
-
-## Embedding Model Recommendations
-
-The embedding model determines retrieval quality. The right choice depends on your deployment:
-
-| Scenario | Recommended | Why |
-|----------|-------------|-----|
-| **Single user, getting started** | `all-MiniLM-L6-v2` (default) | Runs locally, no setup needed |
-| **Multi-user, Ollama available** | `nomic-embed-text` via Ollama | Offloads to Ollama, frees Open WebUI RAM |
-| **Production, API budget available** | `text-embedding-3-small` via OpenAI | Best retrieval quality per dollar |
-| **Air-gapped / self-hosted** | `nomic-embed-text` or `mxbai-embed-large` via Ollama | No external API calls needed |
-
-After changing your embedding model, **reindex all existing documents** in **Settings > Documents** (admin section) for the new embeddings to take effect.
+For general setup, chunking options, embedding models and retrieval modes, see the [RAG guide](/features/chat-conversations/rag), [Knowledge Bases and Document Chat](/features/workspace/knowledge) and the [RAG environment variable reference](/reference/env-configuration#retrieval-augmented-generation-rag). For agentic filesystem-style retrieval (`kb_exec`) on Native function calling models, see [Filesystem-style access (`kb_exec`)](/features/workspace/knowledge#filesystem-style-access-kb_exec).
 
 ---
 
@@ -423,28 +354,12 @@ See the [Scaling & HA guide](/troubleshooting/multi-replica#6-worker-crashes-dur
 
 ### 13. Knowledge Base Attached to Model Not Working
 
-You attached a knowledge base to a model in **Settings > Models > Edit** (admin section) (or **Workspace > Models** for your own model), but when you chat with the model it doesn't seem to know about the knowledge base content at all.
+You attached a knowledge base to a model in **Settings > Models > Edit** (admin section) (or **Workspace > Models** for your own model), and the model answers as if the knowledge base were empty.
 
-**The Problem**: Open WebUI has two distinct RAG modes, and they handle model-attached knowledge bases very differently:
-
-| Mode | How Knowledge Works |
-|------|-------------------|
-| **Legacy (non-native)** | Open WebUI automatically performs RAG: it queries the attached knowledge base, retrieves relevant chunks, and injects them into the conversation context. This happens behind the scenes without the model doing anything. |
-| **Native Function Calling** | Knowledge is **not auto-injected**. Instead, the model receives tools (like `query_knowledge_bases`) and must actively decide to call them. This is **agentic RAG**: the model autonomously searches when it determines it needs information. |
-
-Because **Native Function Calling is the default**, the model needs both the **ability** and the **instruction** to use the knowledge tools. Keep Native mode enabled while checking the retrieval setup below.
-
-#### Knowledge Retrieval Behavior Matrix
-
-| | **Knowledge Attached to Model** | **No Knowledge Attached** |
-|---|---|---|
-| **Legacy Mode** | Open WebUI auto-injects RAG results from the **attached knowledge only** | No automatic RAG. The user must manually add a knowledge base to the chat via `#` |
-| **Native Function Calling** | Model receives tools limited to the **attached knowledge** (must actively call them) | Model receives tools with access to **all accessible KBs** (if Builtin Tools enabled); must actively call them |
-
-Key takeaway: in Native Mode, the model must use its knowledge tools regardless. Attaching knowledge only restricts *what* is searchable. The [scoped access](/features/workspace/knowledge#scoped-access-keeps-things-organized) section lists everything that counts as attached.
+**The Problem:** With **Native Function Calling** (the default), Open WebUI does not auto-inject attached knowledge into the prompt. The model receives knowledge tools and must decide to call them, while attaching a knowledge base only restricts which collections those tools can search. See [Agentic Knowledge Tools](/features/workspace/knowledge#agentic-knowledge-tools), [scoped access](/features/workspace/knowledge#scoped-access-keeps-things-organized) and [Preload files vs Builtin Tools](/features/chat-conversations/rag#preload-files-vs-builtin-tools) for how retrieval modes and scoping work.
 
 :::tip Preventing Knowledge Base Access in Native Mode
-If you want to prevent a model from accessing **any** knowledge base in native mode, you don't need to disable Builtin Tools entirely. Instead, disable only the **Knowledge Base** category in **Settings > Models > Edit > Builtin Tools** (admin section) (or **Workspace > Models** for your own model). This removes all knowledge-related tools while keeping other builtin tools (web search, memory, notes, etc.) active. See [Granular Builtin Tool Categories](/features/extensibility/plugin/tools#granular-builtin-tool-categories-per-model) for the full list of categories.
+To stop a model from accessing any knowledge base in Native mode while keeping other built-in tools active, disable only the **Knowledge Base** category under **Settings > Models > Edit > Builtin Tools** (admin section) (or **Workspace > Models** for your own model). See [Granular Builtin Tool Categories](/features/extensibility/plugin/tools#granular-builtin-tool-categories-per-model).
 :::
 
 ![Builtin Tools categories in the Model Editor](/images/features/plugin/tools/builtin_tools.png)
@@ -455,7 +370,7 @@ If you want to prevent a model from accessing **any** knowledge base in native m
    - Go to **Settings > Models** (admin section) and open **Model Defaults**
    - Expand **Model Parameters** and check if **Function Calling** is set to `native`
    - Models without an explicit per-model value inherit this setting. Keep the effective value set to `native` and check that the selected model supports tool calling
-   - Also check the **Features** section of the model editor: **Preload files** controls file processing, while **Builtin Tools** and its **Knowledge Base** category control native knowledge-tool access
+   - Also check the **Features** section of the model editor. **Preload files** controls file processing, while **Builtin Tools** and its **Knowledge Base** category control native knowledge-tool access
 
 :::info Check the effective model settings
 Per-model settings in **Settings > Models > Edit > Advanced Params** (admin section) (or **Workspace > Models** for your own model) override the global default when explicitly set. A model without its own `function_calling` value inherits the global setting. Check both places when the model's behavior differs from what you expect.
@@ -477,12 +392,6 @@ Per-model settings in **Settings > Models > Edit > Advanced Params** (admin sect
 5. **For a small document, try the Full text switch**:
    - Attach the knowledge base in the chat, click it and turn on **Full text**, with the model's **Preload files** capability on. On a model-attached knowledge base the toggle only takes effect with Legacy function calling
    - This sends the full extracted content, so the model reads the whole file. Ensure the document fits the model's context window
-
-:::info Why Agentic RAG?
-Open WebUI uses **agentic RAG**, where the model decides when and how to search knowledge bases and can retry with different queries. This requires a model that can use tools effectively. If the selected model cannot retrieve a known fact reliably, use a model with stronger tool calling or test a small document with the **Full text** switch on.
-:::
-
-For the full explanation of how knowledge scoping and retrieval modes work, see the [Knowledge documentation](/features/workspace/knowledge#agentic-knowledge-tools) and [Preload files vs Builtin Tools](/features/chat-conversations/rag#preload-files-vs-builtin-tools).
 
 ---
 

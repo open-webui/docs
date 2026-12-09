@@ -2,6 +2,7 @@
 sidebar_position: 2
 title: "Models"
 sidebar_label: "Models"
+description: "Create custom model presets with system prompts, attached knowledge, tools, capabilities and access controls."
 ---
 
 import ThemedImage from '@theme/ThemedImage';

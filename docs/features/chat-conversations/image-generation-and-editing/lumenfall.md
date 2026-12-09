@@ -1,6 +1,7 @@
 ---
 sidebar_position: 7
 title: "Lumenfall"
+description: "Connect Lumenfall to Open WebUI for OpenAI-compatible image generation and editing across multiple providers."
 ---
 
 :::warning

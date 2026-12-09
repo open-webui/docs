@@ -1,6 +1,7 @@
 ---
 sidebar_position: 11
 title: "Router Models"
+description: "Route incoming chat messages to different underlying models based on rules or randomized blind evaluation."
 ---
 
 A router model looks like any other model in the model selector, and each message it receives goes to one of your real models, which answers. You decide how it picks.

@@ -1,146 +1,101 @@
 ---
 sidebar_position: 0
 title: "Extensibility"
+description: "Extend Open WebUI with Python Tools, Functions, MCP servers, OpenAPI endpoints and published plugins."
+hide_title: true
 ---
 
-import ThemedImage from '@theme/ThemedImage';
-import useBaseUrl from '@docusaurus/useBaseUrl';
-
-# Extensibility
-
-<ThemedImage
+<BannerFrame
+  slug="extensibility"
   alt="Extensibility: a module hovering over the slot it fits"
-  sources={{
-    light: useBaseUrl('/images/banners/extensibility-light.svg'),
-    dark: useBaseUrl('/images/banners/extensibility-dark.svg'),
-  }}
-  style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
 />
 
-**Make Open WebUI do anything with Python, HTTP, or community plugins you install in one click.**
+Extend Open WebUI to reach live data, enforce compliance rules, add new model providers or connect external services. Write Python directly in the built-in editor, connect an HTTP OpenAPI or MCP server or import published plugins from openwebui.com.
 
-Open WebUI ships with powerful defaults, but your workflows aren't default. Extensibility is how you close the gap: give models real-time data, enforce compliance rules, add new AI providers, or connect to any external service. Write a few lines of Python, point at an OpenAPI endpoint, or browse the community library. The platform adapts to you.
+<ComparisonSplit>
+  <ComparisonCard title="In-Process Python" badge="Tools & Functions" primary>
 
-There are two layers, and most teams end up using both:
+Runs inside Open WebUI's async backend with a built-in code editor, version history and zero extra infrastructure. Ideal for live API calls, message filters, UI buttons, event reactions and custom model providers.
 
-- **In-process Python** (Tools & Functions) runs inside Open WebUI itself with zero infrastructure and instant iteration.
-- **External HTTP** (OpenAPI & MCP servers) connects to services running anywhere, from a sidecar container to a third-party SaaS.
+  </ComparisonCard>
+  <ComparisonCard title="External HTTP" badge="MCP & OpenAPI">
 
----
+Connects to services running anywhere, from a local sidecar container to a third-party SaaS. Ideal for existing HTTP APIs, GPU workloads, conflicting dependencies and hard isolation.
+
+  </ComparisonCard>
+</ComparisonSplit>
+
+<SectionHeader
+  title="Explore Extensibility"
+  subtitle="Choose the extension mechanism that fits your workload"
+/>
+
+<CardGrid cols={4}>
+  <FeatureCard
+    title="Tools"
+    description="Python scripts models call during chat for live data, APIs and actions, with version history and Tool Search."
+    href="/features/extensibility/plugin/tools"
+    icon="wrench"
+  />
+  <FeatureCard
+    title="Functions"
+    description="Add model providers (Pipes), intercept messages (Filters), add message buttons (Actions) or react to system events (Events)."
+    href="/features/extensibility/plugin/functions"
+    icon="code"
+  />
+  <FeatureCard
+    title="MCP & OpenAPI"
+    description="Connect Streamable HTTP Model Context Protocol servers and auto-discover endpoints from any OpenAPI spec."
+    href="/features/extensibility/mcp"
+    icon="plug"
+  />
+  <FeatureCard
+    title="Community Plugins"
+    description="Browse published Tools and Functions on openwebui.com and import them safely after reviewing their code."
+    href="/features/extensibility/community"
+    icon="globe"
+  />
+</CardGrid>
 
 ## Which Extension Do I Need?
 
-The names don't always map obviously to what they do. Start from what you're trying to accomplish:
+Start from the task you want Open WebUI to perform.
 
-| I want to... | Use | Why this one |
-|---|---|---|
-| Let the model **call an API or perform an action** (and keep a secret/API key the user and model can never read) | **[Tool](plugin/tools)** | The key lives inside the tool, server-side. The model only sees the *result*. |
-| **Add a new model or provider** to the model selector | **[Pipe Function](plugin/functions/pipe)** | A Pipe appears as a selectable "model" and handles the request however you like. |
-| Add a **button on a message** that runs custom code | **[Action Function](plugin/functions/action)** | Actions are user-triggered, per-message operations. |
-| **Modify messages** going in or out (redact PII, inject system text, log, translate) | **[Filter Function](plugin/functions/filter)** | Filters run on every message via `inlet`/`outlet`/`stream` without touching model config. |
-| Connect an **existing external service** that already speaks HTTP | **[OpenAPI / MCP server](mcp)** | Point Open WebUI at the spec. Endpoints become callable tools. No glue code. |
+<ConfigTable>
+
+| Goal | Extension | Why it fits |
+| :--- | :--- | :--- |
+| Let a model call an API or run an action while keeping API keys hidden from the user and model | **[Tool](/features/extensibility/plugin/tools)** | Secrets stay server-side inside the tool, and the model sees only the returned result |
+| Add a new model or provider to the model selector | **[Pipe Function](/features/extensibility/plugin/functions/pipe)** | Appears as a selectable model and handles requests with custom Python logic |
+| Add a custom button onto chat messages | **[Action Function](/features/extensibility/plugin/functions/action)** | Runs user-triggered operations on a specific message |
+| Modify messages going in or out (redact PII, inject context, log or translate) | **[Filter Function](/features/extensibility/plugin/functions/filter)** | Runs on every message through `inlet`, `outlet` and `stream` hooks without changing model configs |
+| React automatically to backend events | **[Event Function](/features/extensibility/plugin/functions/event)** | Listens to system events such as startup or chat activity in the background |
+| Connect an existing HTTP service or MCP server | **[OpenAPI / MCP Server](/features/extensibility/mcp)** | Discovers endpoints from the spec and exposes them as callable tools with no wrapper code |
+
+</ConfigTable>
 
 :::info Looking for Models, Knowledge, Prompts or Skills?
-Those are **Workspace** building blocks. They configure a model without adding code. See the [**Workspace**](/features/workspace) section.
+Those are **Workspace** building blocks that configure a model without writing code. See the [Workspace](/features/workspace) section.
 :::
 
----
+## Heavy Work & Resource Isolation
 
-## Why Extensibility?
+Open WebUI's backend is fully async, so long-running `async def` Tools and Functions awaiting external APIs or slow queries do not block other users. Write tool methods and function hooks with [`async def`](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit) and offload CPU-bound or blocking calls with `anyio.to_thread.run_sync`, which uses the thread pool sized by [`THREAD_POOL_SIZE`](/reference/env-configuration#thread_pool_size).
 
-### Give models real-world abilities
+When a workload needs GPU access, heavy or conflicting Python packages, hard process isolation or independent scaling, run it as an external service behind an [OpenAPI or MCP server](/features/extensibility/mcp).
 
-Out of the box, an LLM can only work with what's in its training data and your conversation. Tools let it reach out: check the weather, query a database, call an API, run a calculation. The model decides when to use a tool based on the conversation. You just make the capability available.
+## Common Use Cases
 
-### Connect any external service
+**Real-time data enrichment.** A sales team connects a Tool to its CRM API. When a rep asks about an account, the model fetches the current pipeline stage, recent activity and deal value and writes a briefing from live records.
 
-Have an internal API? A third-party SaaS with an OpenAPI spec? An MCP server already running in your stack? Point Open WebUI at the spec and it discovers endpoints automatically, exposing them as tools the model can call. No glue code, no wrappers.
+**Compliance filtering.** A healthcare organization runs a Filter Function that scans outbound text for sensitive identifiers, redacts matches before the reply reaches the user and logs the original payload to its SIEM. Validate regex and filter coverage independently for regulated workloads.
 
-### Control every message
+**Multi-provider model routing.** An engineering team uses Pipe Functions to expose Anthropic, Vertex AI and a self-hosted vLLM cluster beside Ollama in one model selector without separate logins.
 
-Functions let you intercept and transform messages before they reach the model (input filters) or before they reach the user (output filters). Help redact PII, enforce formatting rules, log to an observability platform, inject system instructions dynamically, all without touching model configuration.
+**GPU-bound external processing.** A research group runs a cross-encoder reranker on a dedicated GPU node and exposes it as an [OpenAPI tool server](/features/extensibility/mcp) so the main Open WebUI server stays on standard CPU hardware.
 
-### Run heavy or long-running work
+## Important Limits
 
-Open WebUI's backend is **fully async**. Long-running `async def` Tools and Functions (awaiting an external API, a slow query, a multi-step agent) do not block other users. Tool methods and Function hooks are written with [`async def`](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit). A blocking call inside an `async def` still stalls every other request while it runs, so offload CPU-bound or blocking plugin work yourself, for example with `anyio.to_thread.run_sync`, which uses the worker thread pool sized by [`THREAD_POOL_SIZE`](/reference/env-configuration#thread_pool_size). Written that way, you can run heavy work **in-process**.
+**Security.** Functions, and Tools unless the [Tool Sandbox](/features/extensibility/plugin/tools#tool-sandbox) is enabled, execute arbitrary Python on your server. Read the source code of every plugin before importing it, whatever its featured or popular status on openwebui.com, and restrict plugin permissions to trusted users. See [Community Plugins](/features/extensibility/community) and the [Security Policy](/security).
 
-If you genuinely need **GPU access, large or conflicting dependencies, hard isolation or independent scaling**, run that work as an **external service behind an [OpenAPI or MCP tool server](mcp)**.
-
-### Import from the community
-
-Browse hundreds of community-built Tools and Functions from the Open WebUI Community site. Find what you need, click **Import**, and it's live. No `pip install`, no restart.
-
-Read the code of every plugin before you import it, whatever its featured or popular status. See [Community Plugins](community) for a beginner's guide to browsing and importing safely.
-
----
-
-## Key Features
-
-| | |
-| :--- | :--- |
-| **Tools** | Python scripts that give models new abilities: web search, API calls, code execution |
-| **Functions** | Platform extensions that add model providers (Pipes), message processing (Filters), UI actions (Actions), or reactions to system events (Events) |
-| **MCP support** | Native Streamable HTTP for Model Context Protocol servers |
-| **OpenAPI servers** | Auto-discover and expose tools from any OpenAPI-compatible endpoint |
-| **Community library** | One-click import of community-built Tools and Functions |
-| **Version history** | Every save of a [Tool](/features/extensibility/plugin/tools#version-history) or [Function](/features/extensibility/plugin/functions#version-history) is a version you can compare and set live again |
-| **[Tool Search](/features/extensibility/plugin/tools#tool-search)** (experimental) | Keeps large tool definitions out of the request until the model asks for them |
-
----
-
-## Architecture at a Glance
-
-Understanding which layer to use saves time:
-
-| Layer | Runs where | Best for | Trade-off |
-|-------|-----------|----------|-----------|
-| **Tools & Functions** | Inside Open WebUI process | Real-time data, filters, UI actions, new providers, including heavy/long-running work (when the handler is `async def` and offloads CPU-bound work) | Shares CPU/RAM with the main server |
-| **OpenAPI / MCP** | Any HTTP endpoint | Connecting existing services, third-party APIs, and GPU / heavy-dependency / isolated workloads | Requires a running external server |
-
-Most users start with **Tools & Functions**. They require no extra setup, have a built-in code editor, and cover the majority of use cases.
-
----
-
-## Use Cases
-
-### Real-time data enrichment
-
-A sales team builds a Tool that queries their CRM API. When a rep asks *"What's the latest on the Acme deal?"*, the model calls the tool, retrieves the pipeline stage, last activity, and deal value, and synthesizes a briefing with live data.
-
-### Enterprise compliance filters
-
-A healthcare organization deploys a Filter Function that scans outbound messages for PHI patterns (SSN, MRN, dates of birth). Matches are redacted before the response reaches the user, and the original is logged to their SIEM. No model configuration changes required. The filter runs transparently on every conversation. *(This is an illustrative example. Regex-based filtering may not catch all sensitive data patterns. Organizations with compliance requirements should validate filter coverage independently.)*
-
-### Multi-provider model routing
-
-An engineering team uses Pipe Functions to add Anthropic, Google Vertex AI, and a self-hosted vLLM instance alongside their existing Ollama models. Users see all providers in a single model selector with no separate logins and no API key juggling.
-
-### GPU-bound external processing
-
-A research group needs to re-rank retrieval results with a cross-encoder model that requires a GPU. They run it as a small service on a dedicated GPU node and expose it to Open WebUI as an **[OpenAPI tool server](mcp)**. The model calls it like any other tool while the main instance stays on commodity hardware. (Lighter custom logic can run in-process as a Function. Only the GPU dependency moves this workload to a separate service.)
-
----
-
-## Limitations
-
-### Security
-
-Functions, and Tools unless the [Tool Sandbox](/features/extensibility/plugin/tools#tool-sandbox) is on, execute **arbitrary Python code** on your server. Only install extensions from trusted sources, review code before importing, and restrict Workspace access to administrators. See the [Security Policy](/security) for details.
-
-### Resource sharing
-
-In-process Tools and Functions share CPU and memory with Open WebUI. The async backend keeps long-running `async def` work from stalling other requests (blocking code must be offloaded to a thread). CPU- or GPU-heavy workloads still compete for the same machine. For those, run the work as an external service behind an [OpenAPI / MCP tool server](mcp) so it scales independently.
-
-### MCP transport
-
-Native MCP support is **Streamable HTTP only**. For stdio or SSE-based MCP servers, use [mcpo](https://github.com/open-webui/mcpo) as a translation proxy.
-
----
-
-## Dive Deeper
-
-| Topic | What you'll learn |
-|-------|-------------------|
-| [**Tools & Functions**](plugin) | Writing Python Tools, Functions (Pipes, Filters, Actions), and the development API |
-| [**Community Plugins**](community) | Browsing and importing community Tools and Functions safely |
-| [**MCP**](mcp) | Connecting Model Context Protocol servers, OAuth setup, troubleshooting |
+**MCP transport.** Native MCP support uses **Streamable HTTP**. For stdio or SSE MCP servers, place [mcpo](https://github.com/open-webui/mcpo) in front as a translation proxy.

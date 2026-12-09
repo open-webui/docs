@@ -1,85 +1,158 @@
 ---
 title: "Web Search"
+description: "Connect live web search engines and page loaders to Open WebUI so models cite current sources and save results to knowledge bases."
 sidebar_position: 0
 slug: /features/chat-conversations/web-search
+hide_title: true
 ---
 
-import ThemedImage from '@theme/ThemedImage';
-import useBaseUrl from '@docusaurus/useBaseUrl';
-import DocCardList from '@theme/DocCardList';
-
-# Web Search
-
-<ThemedImage
+<BannerFrame
+  slug="chat-conversations-websearch"
   alt="Web Search: a square lens over a field of tiles, the tile beneath it raised"
-  sources={{
-    light: useBaseUrl('/images/banners/chat-conversations-websearch-light.svg'),
-    dark: useBaseUrl('/images/banners/chat-conversations-websearch-dark.svg'),
-  }}
-  style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
 />
 
-Web search lets the AI look up information online to help answer your questions.
+Web search lets models look up current information online and cite sources in chat. Open WebUI splits web retrieval into two pluggable jobs, a search engine that finds pages and a web loader that reads them.
 
-There are two jobs involved, **finding pages** and **reading pages**. The **search engine finds pages**. The **web loader reads them**.
+<CardGrid cols={2}>
+  <FeatureCard
+    title="Agentic Search & URL Fetching"
+    description="Let models decide when to search the web and fetch specific pages autonomously through native tool calls."
+    href="/features/chat-conversations/web-search/agentic-search"
+    icon="search"
+  />
+  <FeatureCard
+    title="Save Search Results to Knowledge"
+    description="Capture web search findings directly into a knowledge base so you can reuse and cite them across chats."
+    href="/features/chat-conversations/web-search/save-to-knowledge"
+    icon="book"
+  />
+</CardGrid>
 
 ## Search engine vs. web loader
 
-Think of looking up a recipe online. You type “chocolate cake recipe” into Google, then click a result to read the recipe. Those are two separate steps. Open WebUI does something similar:
+When you look up a recipe online, you search for matching links first and then open a page to read the full instructions. Open WebUI separates those two steps in **Settings > Web Search**.
 
-| Setting | What it does | What the AI gets |
-| --- | --- | --- |
-| **Web Search Engine** | Searches for “chocolate cake recipe.” | A list of links to recipe pages, with short previews. |
-| **Web Loader Engine** | Opens one of those links and gets the page's text. | The actual recipe: ingredients and instructions. |
+<ConfigTable>
 
-**“Web loader” just means “web page reader.”** A search result usually contains a link and a short preview. The loader gets the text from the page itself when the AI needs more detail. It can also read a link you paste into the chat.
+| Setting | What it does | What the AI receives |
+| :--- | :--- | :--- |
+| **Web Search Engine** | Searches the web for matching pages | A list of links with short previews |
+| **Web Loader Engine** | Opens a link and extracts the page text | The full text of the page |
 
-That is why there are two settings. One chooses **who finds the links**, and the other chooses **how to read the pages behind those links**.
+</ConfigTable>
 
-The web loader settings apply with web search off too. **Web Search Engine** is required only while **Web Search** is on, so the **Loader** settings save without an engine. While **Web Search** is off, the search settings are hidden and keep their saved values. **Bypass Embedding and Retrieval** and **Trust Proxy Environment** stay visible.
+The web loader reads pages returned by search results and reads any URL you paste into a chat. Its settings also work when **Web Search** is turned off. **Web Search Engine** is required only while **Web Search** is enabled, so loader changes save without an active search engine. Turning **Web Search** off hides the search fields while keeping their saved values. **Bypass Embedding and Retrieval** and **Trust Proxy Environment** remain visible.
 
 ### Playwright and External loader settings
 
-Choosing `playwright` or `external` as the **Web Loader Engine** shows extra fields in the **Loader** section.
+Choosing `playwright` or `external` as the **Web Loader Engine** reveals extra fields in the **Loader** section.
 
-- **Playwright WebSocket URL** (`PLAYWRIGHT_WS_URL`): Open WebUI connects to the Chromium browser at this address. The container installs Chromium at startup when the environment sets `WEB_LOADER_ENGINE=playwright` and leaves `PLAYWRIGHT_WS_URL` empty. To get a browser, set that environment variable and restart, or enter a WebSocket URL in **Settings > Web Search** (admin section).
-
-A remote Playwright connection can fail with `428 Precondition Required` if the client and server versions differ. Match the Playwright server's major and minor versions to the client bundled with your Open WebUI release. The [Playwright Compose file](https://github.com/open-webui/open-webui/blob/main/docker-compose.playwright.yaml) pins the matching server version. [Playwright connection requirements](https://playwright.dev/python/docs/api/class-browsertype#browser-type-connect)
-- **Playwright Timeout (ms)** (`PLAYWRIGHT_TIMEOUT`, default `10000`): the time in milliseconds Open WebUI gives each page to load, and each request the page makes while loading. A page that runs out of time is skipped and logged as `Error loading <url>:` followed by Playwright's error. The other pages still load. If no page loads, web search fails with `[ERROR: None of the web search results could be loaded]` (unless **Bypass Embedding and Retrieval** is on), and a link attached with `#` fails with `[ERROR: Could not read content from <url>]`.
-- **External Web Loader URL** (`EXTERNAL_WEB_LOADER_URL`): Open WebUI sends a `POST` to this URL with the JSON body `{"urls": [...]}`, up to 20 URLs per request, and the header `Authorization: Bearer <External Web Loader API Key>`. The service must answer with a JSON array of objects, each with `page_content` (the page text) and `metadata`. Set `metadata.source` to the URL the text came from. Web search keeps only the results whose link matches a returned `source`. An error status or a response that is not such an array skips the whole batch, logged as `Error extracting content from batch <urls>: <error>`. Open WebUI sets no timeout on this request, so a service that never answers holds up the search.
+- **Playwright WebSocket URL** (`PLAYWRIGHT_WS_URL`) points Open WebUI at a Chromium browser over WebSocket. When the environment sets `WEB_LOADER_ENGINE=playwright` and leaves `PLAYWRIGHT_WS_URL` empty, the container installs Chromium at startup. Set that environment variable and restart, or enter a remote WebSocket URL in **Settings > Web Search** (admin section). A remote Playwright server can return `428 Precondition Required` when its major or minor version differs from the client bundled with Open WebUI. Match the versions using the [Playwright Compose file](https://github.com/open-webui/open-webui/blob/main/docker-compose.playwright.yaml) and review [Playwright connection requirements](https://playwright.dev/python/docs/api/class-browsertype#browser-type-connect).
+- **Playwright Timeout (ms)** (`PLAYWRIGHT_TIMEOUT`, default `10000`) sets how many milliseconds each page load and page sub-request may take. A page that times out is skipped and logged as `Error loading <url>:` followed by Playwright's error while remaining pages still load. When every page fails, web search returns `[ERROR: None of the web search results could be loaded]` (unless **Bypass Embedding and Retrieval** is enabled), and a `#` attached URL returns `[ERROR: Could not read content from <url>]`.
+- **External Web Loader URL** (`EXTERNAL_WEB_LOADER_URL`) sends a `POST` request with the JSON body `{"urls": [...]}` (up to 20 URLs per request) and the header `Authorization: Bearer <External Web Loader API Key>`. The service must return a JSON array of objects containing `page_content` (the page text) and `metadata` with `metadata.source` set to the URL that produced the text. Web search keeps only results whose link matches a returned `source`. An error status or invalid payload skips the batch and logs `Error extracting content from batch <urls>: <error>`. Open WebUI sets no timeout on this request, so an unresponsive service stalls the search.
 
 ## Why are there so many options?
 
-Open WebUI lets you choose which service does each job. The lists are **alternatives to choose from**. Pick the one that fits your needs.
+The engine lists offer alternatives so you can pick the service that matches your budget, privacy requirements and target sites.
 
-- **Search engines offer different ways to find results.** Some work without an account, some require an account and may charge for searches and some can run on your own server. They can also return different results for the same question.
-- **Web loaders offer different ways to read pages.** Websites are built differently: some provide text straight away, while others need a browser to run the page before the text appears. Different loaders handle these situations differently.
+- **Search engines differ in coverage and hosting.** Some work without an account, some are hosted APIs tuned for LLM retrieval and some run on your own server.
+- **Web loaders handle different kinds of sites.** Static pages return text directly, while JavaScript-heavy sites need a browser loader to render text before extraction.
 
-Some services, such as Tavily and [Exa](/features/chat-conversations/web-search/providers/exa#4-optional-use-exa-to-read-pages), can do both jobs, so you may see the same name in both lists. You can also use different services for the two jobs.
+Services such as [Tavily](/features/chat-conversations/web-search/providers/tavily) and [Exa](/features/chat-conversations/web-search/providers/exa#4-optional-use-exa-to-read-pages) can perform both roles, so they appear in both lists. You can also pair a different search engine and web loader.
 
 ## What should I choose to get started?
 
 :::tip Search engine quality
-For the strongest search results, start with a hosted search API built for LLM workflows, such as [Exa](/features/chat-conversations/web-search/providers/exa), [Tavily](/features/chat-conversations/web-search/providers/tavily), [SearchApi](/features/chat-conversations/web-search/providers/searchapi), [Serper](/features/chat-conversations/web-search/providers/serper), [SerpApi](/features/chat-conversations/web-search/providers/serpapi), [Brave](/features/chat-conversations/web-search/providers/brave) or [Kagi](/features/chat-conversations/web-search/providers/kagi). [SearXNG](/features/chat-conversations/web-search/providers/searxng) is still useful when you want a self-hosted, privacy-preserving metasearch engine, but result quality depends heavily on its upstream engines, rate limits and instance configuration.
+For the strongest results, start with a hosted search API built for LLM workflows such as [Exa](/features/chat-conversations/web-search/providers/exa), [Tavily](/features/chat-conversations/web-search/providers/tavily), [SearchApi](/features/chat-conversations/web-search/providers/searchapi), [Serper](/features/chat-conversations/web-search/providers/serper), [SerpApi](/features/chat-conversations/web-search/providers/serpapi), [Brave](/features/chat-conversations/web-search/providers/brave) or [Kagi](/features/chat-conversations/web-search/providers/kagi). [SearXNG](/features/chat-conversations/web-search/providers/searxng) fits self-hosted, privacy-focused setups, though quality depends on its upstream engines, rate limits and instance configuration.
 :::
 
-1. **Choose one search engine and follow its setup guide below.** A hosted search API is a service Open WebUI connects to so it can search on your behalf. These services usually require an account and an **API key**. An API key is a code that connects Open WebUI to your account with the service.
-2. **Leave the web loader at its default setting.** The default reads pages without a separate service, so you can start there. If pages cannot be read, the [troubleshooting guide](/troubleshooting/web-search) can help you decide whether to change the loader. The [loader settings reference](/reference/env-configuration#web-loader-configuration) explains the available options.
+<Steps>
+  <Step title="Pick one search provider">
+
+Choose a search engine below and follow its setup guide. Hosted search APIs usually require an account and an API key that links Open WebUI to that account.
+
+  </Step>
+  <Step title="Start with the default web loader">
+
+Leave **Web Loader Engine** on its default setting first because it reads standard pages with no external service. If specific websites come back empty, check the [web search troubleshooting guide](/troubleshooting/web-search) and the [loader settings reference](/reference/env-configuration#web-loader-configuration).
+
+  </Step>
+</Steps>
+
+<MediaFrame
+  src="/images/admin/admin-web-search.png"
+  alt="Web search settings"
+  caption="Admin Settings > Web Search configuration"
+/>
 
 :::tip Search works, but the page content is empty?
-A page can appear in search results and still be unreadable for Open WebUI. A website may block tools from opening it, or load its text in a way your loader cannot read.
+A page can appear in search results and still return empty text if the site blocks automated requests or renders its text in a way your current loader cannot parse.
 :::
 
-![Web search settings](/images/admin/admin-web-search.png)
-
 :::tip Require confirmation before searching
-Admins can require users to **confirm before a web search runs** in the chat, so the user decides before a query goes to an external provider. Enable it in **Settings → Web Search** (admin section), where the switch shows while **Web Search** is on, or via [`ENABLE_WEB_SEARCH_CONFIRMATION`](/reference/env-configuration#enable_web_search_confirmation). The prompt text is set by [`WEB_SEARCH_CONFIRMATION_CONTENT`](/reference/env-configuration#web_search_confirmation_content).
+Admins can require users to confirm before a web search sends a query to an external provider. Turn it on in **Settings > Web Search** (admin section) while **Web Search** is enabled, or set [`ENABLE_WEB_SEARCH_CONFIRMATION`](/reference/env-configuration#enable_web_search_confirmation) and customize the prompt with [`WEB_SEARCH_CONFIRMATION_CONTENT`](/reference/env-configuration#web_search_confirmation_content).
 
-The text goes in **Web Search Confirmation Content**, which shows below the switch while it is on. Users see it in a `Use Web Search?` dialog with **Continue** and **Cancel** when they turn on **Web Search** in the chat input, and when they send a message while web search is on and not yet confirmed. With the field empty, the dialog shows `Your query will be sent to the configured web search provider.` One confirmation covers the rest of the chat. Starting a new chat or turning web search off asks again. The check runs only in the chat interface, so it covers messages sent from there.
+When **Web Search Confirmation Content** is empty, users see a `Use Web Search?` dialog showing `Your query will be sent to the configured web search provider.` with **Continue** and **Cancel**. The dialog appears when toggling **Web Search** on in chat and when sending a message before confirmation. One confirmation covers the rest of that chat, while starting a new chat or turning web search off prompts again. This check applies to messages sent from the chat interface.
 :::
 
 :::info Web search runs with the chat toggle off
-**Web Search in Chat** in **Settings → Preferences** switches between **Default** and **Always**. With **Always**, every message uses web search, even after you turn off **Web Search** in the chat input. The only exception is a selected model whose **Web Search** capability is off. To turn web search on and off per chat, set **Web Search in Chat** back to **Default**.
+**Web Search in Chat** in **Settings > Preferences** switches between **Default** and **Always**. With **Always**, every message runs web search even when the chat input toggle is off, unless the selected model has its **Web Search** capability disabled. Switch back to **Default** to control web search per chat.
 :::
 
-<DocCardList />
+<SectionHeader
+  title="Recommended Search Providers"
+  subtitle="Popular hosted APIs and self-hosted metasearch engines"
+/>
+
+<CardGrid cols={4}>
+  <FeatureCard
+    title="Exa"
+    description="Neural search API built for AI retrieval that can also act as a web page loader."
+    href="/features/chat-conversations/web-search/providers/exa"
+    icon="globe"
+  />
+  <FeatureCard
+    title="Tavily"
+    description="LLM-focused search engine and content loader with clean extracted snippets."
+    href="/features/chat-conversations/web-search/providers/tavily"
+    icon="globe"
+  />
+  <FeatureCard
+    title="Brave Search"
+    description="Independent web index with a fast search API and privacy-first defaults."
+    href="/features/chat-conversations/web-search/providers/brave"
+    icon="globe"
+  />
+  <FeatureCard
+    title="SearXNG"
+    description="Self-hosted metasearch engine aggregating results across dozens of upstream engines."
+    href="/features/chat-conversations/web-search/providers/searxng"
+    icon="search"
+  />
+  <FeatureCard
+    title="Serper"
+    description="Low-latency Google Search API designed for automated queries."
+    href="/features/chat-conversations/web-search/providers/serper"
+    icon="search"
+  />
+  <FeatureCard
+    title="SerpApi"
+    description="Structured real-time search results across Google and other major engines."
+    href="/features/chat-conversations/web-search/providers/serpapi"
+    icon="search"
+  />
+  <FeatureCard
+    title="SearchApi"
+    description="Real-time SERP API supporting web, news and scholarly results."
+    href="/features/chat-conversations/web-search/providers/searchapi"
+    icon="search"
+  />
+  <FeatureCard
+    title="Kagi"
+    description="Ad-free search API focused on high-signal results for technical and research queries."
+    href="/features/chat-conversations/web-search/providers/kagi"
+    icon="search"
+  />
+</CardGrid>
+
+Open WebUI also includes setup guides for [Bing](/features/chat-conversations/web-search/providers/bing), [DDGS](/features/chat-conversations/web-search/providers/ddgs), [External Search](/features/chat-conversations/web-search/providers/external), [Firecrawl](/features/chat-conversations/web-search/providers/firecrawl), [Google PSE](/features/chat-conversations/web-search/providers/google-pse), [Jina](/features/chat-conversations/web-search/providers/jina), [Linkup](/features/chat-conversations/web-search/providers/linkup), [Microsoft Web IQ](/features/chat-conversations/web-search/providers/microsoft-web-iq), [Mojeek](/features/chat-conversations/web-search/providers/mojeek), [Ollama Cloud](/features/chat-conversations/web-search/providers/ollama-cloud), [OpenSERP](/features/chat-conversations/web-search/providers/openserp), [Perplexity](/features/chat-conversations/web-search/providers/perplexity), [Perplexity Search](/features/chat-conversations/web-search/providers/perplexity_search), [Serphouse](/features/chat-conversations/web-search/providers/serphouse), [Serply](/features/chat-conversations/web-search/providers/serply), [Serpstack](/features/chat-conversations/web-search/providers/serpstack), [Staan](/features/chat-conversations/web-search/providers/staan), [YaCy](/features/chat-conversations/web-search/providers/yacy), [Yandex](/features/chat-conversations/web-search/providers/yandex) and [You.com](/features/chat-conversations/web-search/providers/youcom).

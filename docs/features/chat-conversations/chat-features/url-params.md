@@ -1,6 +1,7 @@
 ---
 sidebar_position: 7
 title: "URL Parameters"
+description: "Pre-select models, toggle features and pass prompt context to Open WebUI chats using URL query parameters."
 ---
 
 In Open WebUI, chat sessions can be customized through various URL parameters. These parameters allow you to set specific configurations, enable features, and define model settings on a per-chat basis. This approach provides flexibility and control over individual chat sessions directly from the URL.

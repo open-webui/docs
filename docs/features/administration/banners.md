@@ -1,6 +1,7 @@
 ---
 sidebar_position: 13
 title: "Customizable Banners"
+description: "Display dismissible announcement and maintenance banners on the Open WebUI new-chat screen."
 ---
 
 ## Overview

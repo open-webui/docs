@@ -1,6 +1,7 @@
 ---
 sidebar_position: 3
 title: "Chatterbox TTS: Voice Cloning"
+description: "Run Chatterbox TTS API for local text-to-speech and voice cloning in Open WebUI."
 ---
 
 # Chatterbox TTS: Voice Cloning

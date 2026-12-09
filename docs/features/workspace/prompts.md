@@ -1,6 +1,7 @@
 ---
 sidebar_position: 3
 title: "Prompts"
+description: "Create reusable slash-command prompt templates with dynamic variables and share them in Open WebUI."
 ---
 
 import ThemedImage from '@theme/ThemedImage';

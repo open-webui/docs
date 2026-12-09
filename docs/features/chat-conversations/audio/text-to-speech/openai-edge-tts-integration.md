@@ -1,6 +1,7 @@
 ---
 sidebar_position: 1
 title: "Edge TTS Using Docker"
+description: "Run openai-edge-tts in Docker to provide free Edge Read Aloud voices in Open WebUI."
 ---
 
 :::warning

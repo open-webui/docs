@@ -1,35 +1,65 @@
 ---
 title: "Chat & Conversations"
+description: "Chat with local and cloud models using documents, web search, voice, image generation, memory and data controls."
 sidebar_position: 0
 slug: /features/chat-conversations
+hide_title: true
 ---
 
-import ThemedImage from '@theme/ThemedImage';
-import useBaseUrl from '@docusaurus/useBaseUrl';
-
-# Chat & Conversations
-
-<ThemedImage
+<BannerFrame
+  slug="chat-conversations"
   alt="Conversations: a group of blocks on a shared base, one marked"
-  sources={{
-    light: useBaseUrl('/images/banners/chat-conversations-light.svg'),
-    dark: useBaseUrl('/images/banners/chat-conversations-dark.svg'),
-  }}
-  style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
 />
 
-**The conversation is the heart of Open WebUI.**
+A single chat in Open WebUI can read your documents, search the live web, speak and listen, generate images, remember your preferences and call external tools. Start with a plain conversation and turn on each capability whenever a task calls for it.
 
-A single chat can read your documents, search the live web, speak and listen, generate images, remember what matters and call your own models. Everything below plugs into the same conversation. Start with a plain chat and switch capabilities on as you need them.
-
-| Capability | What it does |
-| :--- | :--- |
-| [**Chat Features**](/features/chat-conversations/chat-features) | The everyday chat: editing and regenerating messages, formatting, follow-up suggestions, autocomplete, to-dos and temporal awareness. |
-| [**Documents (RAG)**](/features/chat-conversations/rag) | Attach files and let the model retrieve the relevant passages, with control over extraction and chunking. |
-| [**Web Search**](/features/chat-conversations/web-search) | Let the model search the live web and fetch URLs, cite its sources and save results back to a Knowledge Base. |
-| [**Audio**](/features/chat-conversations/audio) | Speak to the AI and have it speak back, with pluggable speech-to-text and text-to-speech engines and voice cloning. |
-| [**Image Generation**](/features/chat-conversations/image-generation-and-editing) | Create and edit images, and generate [videos](/features/chat-conversations/image-generation-and-editing/video-generation), from a prompt inline in chat via local or hosted models. |
-| [**Memory**](/features/chat-conversations/memory) | Let the AI remember facts about you across conversations for answers tailored to your context. |
-| [**Data Controls**](/features/chat-conversations/data-controls) | Decide what is kept, shared and sent: chat history, temporary chats and per-request privacy. |
-
-Each capability has its own page. Most people live in a plain **Chat** and reach for the others, a document here, a web search there, as the conversation calls for them.
+<CardGrid cols={3}>
+  <FeatureCard
+    title="Chat Features"
+    description="Edit and regenerate replies, organize folders, queue messages, compare models, automate prompts and work in side tabs."
+    href="/features/chat-conversations/chat-features"
+    icon="chat"
+  />
+  <FeatureCard
+    title="Documents (RAG)"
+    description="Attach files, URLs or Google Drive documents so models retrieve relevant passages with paragraph citations."
+    href="/features/chat-conversations/rag"
+    icon="book"
+  />
+  <FeatureCard
+    title="Web Search"
+    description="Search the live web, fetch pages in chat, cite sources and save research directly into a knowledge base."
+    href="/features/chat-conversations/web-search"
+    icon="globe"
+  />
+  <FeatureCard
+    title="Audio & Voice"
+    description="Dictate prompts with speech-to-text, hear replies with text-to-speech and start hands-free voice calls."
+    href="/features/chat-conversations/audio"
+    icon="mic"
+  />
+  <FeatureCard
+    title="Image & Video Generation"
+    description="Create and edit images or generate short videos inline in chat via local or hosted backends."
+    href="/features/chat-conversations/image-generation-and-editing"
+    icon="image"
+  />
+  <FeatureCard
+    title="Memory"
+    description="Let Open WebUI remember facts about you across conversations so answers match your ongoing context."
+    href="/features/chat-conversations/memory"
+    icon="spark"
+  />
+  <FeatureCard
+    title="Data Controls"
+    description="Manage uploaded files, archived conversations, shared links, temporary chats and full history backups."
+    href="/features/chat-conversations/data-controls"
+    icon="lock"
+  />
+  <FeatureCard
+    title="Prompt Caching"
+    description="Structure chats, tools and attachments so hosted providers reuse cached prefixes for faster, cheaper replies."
+    href="/features/chat-conversations/prompt-caching"
+    icon="sliders"
+  />
+</CardGrid>

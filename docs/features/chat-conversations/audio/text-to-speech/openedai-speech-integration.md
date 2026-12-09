@@ -1,6 +1,7 @@
 ---
 sidebar_position: 2
 title: "Openedai-speech Using Docker"
+description: "Deploy openedai-speech with Docker for private, offline text-to-speech in Open WebUI."
 ---
 
 :::warning
@@ -13,13 +14,7 @@ This tutorial is a contributed guide and is not supported by the Open WebUI team
 
 ## What is `openedai-speech`?
 
-:::info
-
-[openedai-speech](https://github.com/matatonic/openedai-speech) is an OpenAI audio/speech API compatible text-to-speech server.
-
-It serves the `/v1/audio/speech` endpoint and provides a free, private text-to-speech experience with custom voice cloning capabilities. This service is independent of OpenAI and needs no OpenAI API key.
-
-:::
+[openedai-speech](https://github.com/matatonic/openedai-speech) is an OpenAI-compatible text-to-speech server that exposes `/v1/audio/speech` for private, offline speech synthesis and custom voice cloning with no OpenAI API key required.
 
 ## Requirements
 

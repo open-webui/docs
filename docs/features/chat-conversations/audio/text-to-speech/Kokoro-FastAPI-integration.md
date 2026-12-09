@@ -1,6 +1,7 @@
 ---
 sidebar_position: 2
 title: "Kokoro-FastAPI Using Docker"
+description: "Deploy Kokoro-FastAPI with Docker and connect it to Open WebUI for local text-to-speech."
 ---
 
 :::warning
