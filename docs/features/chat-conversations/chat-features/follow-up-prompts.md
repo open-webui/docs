@@ -1,6 +1,7 @@
 ---
 sidebar_position: 9
 title: "Follow-Up Prompts"
+description: "Configure automatic follow-up prompt suggestions shown below model responses in Open WebUI."
 ---
 
 # Follow-Up Prompts

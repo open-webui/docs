@@ -1,6 +1,7 @@
 ---
 sidebar_position: 5
 title: "Gemini"
+description: "Configure Google AI Studio or Vertex AI Gemini and Imagen models for image generation in Open WebUI."
 ---
 
 :::warning
@@ -14,12 +15,8 @@ Open WebUI also supports image generation through the **Google AI Studio API** a
 1. Obtain an [API key](https://aistudio.google.com/api-keys) from Google AI Studio, or an API key from Google Cloud with the `Generative Language API` activated for the project.
 2. You most likely need to create a project and enable the `Generative Language API` in addition to adding billing information, because the image generation API is not available for free.
 
-:::warning
-If you are using a free API key, it is vital to have a payment method on file. The absence of a valid payment method is a frequent cause of errors during the setup process.
-:::
-
-:::tip
-Alternatively, if you are using Vertex AI, you can create an API key in Google Cloud with the appropriate permissions, provided the Generative Language API is enabled for the project.
+:::warning Billing and Vertex AI
+Google's image generation API requires a payment method on file even when starting with a Google AI Studio key. If you use Vertex AI, create an API key in Google Cloud with the **Generative Language API** enabled for your project.
 :::
 
 ### Configuring Open WebUI

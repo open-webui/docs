@@ -1,25 +1,60 @@
 ---
 sidebar_position: 15
 title: "Data Controls"
+description: "Manage uploaded files, archived conversations, shared links, temporary chats, chat backups and personal memory from Settings > Data Controls."
+hide_title: true
 ---
 
-import ThemedImage from '@theme/ThemedImage';
-import useBaseUrl from '@docusaurus/useBaseUrl';
-
-<ThemedImage
+<BannerFrame
+  slug="chat-conversations-data"
   alt="Data: ascending bars, the tallest one marked"
-  sources={{
-    light: useBaseUrl('/images/banners/chat-conversations-data-light.svg'),
-    dark: useBaseUrl('/images/banners/chat-conversations-data-dark.svg'),
-  }}
-  style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
 />
 
-The **Data Controls** section in Open WebUI provides tools for managing your personal data, including files, shared content and chat history. Access it via **Settings > Data Controls**.
+Manage everything Open WebUI stores for your account from **Settings > Data Controls**. Audit uploaded files, revoke shared links, archive old threads, export your chat history, control what the AI remembers about you and run unsaved temporary chats.
 
-## Resources
+<CardGrid cols={3}>
+  <FeatureCard
+    title="File Management"
+    description="View, search and delete every document you uploaded to chats or knowledge bases, cleaning up stored RAG vectors automatically."
+    href="/features/chat-conversations/data-controls/files"
+    icon="file"
+  />
+  <FeatureCard
+    title="Shared Chats"
+    description="Audit every conversation you have shared and revoke access links at any time."
+    href="/features/chat-conversations/data-controls/shared-chats"
+    icon="users"
+  />
+  <FeatureCard
+    title="Archived Chats"
+    description="Move finished conversations out of your sidebar without deleting them, then restore or remove them later."
+    href="/features/chat-conversations/data-controls/archived-chats"
+    icon="folder"
+  />
+  <FeatureCard
+    title="Import & Export"
+    description="Export your chat history to JSON for backups or import conversations from previous exports and other platforms."
+    href="/features/chat-conversations/data-controls/import-export"
+    icon="database"
+  />
+  <FeatureCard
+    title="Chat History & Search"
+    description="Search past conversations in the sidebar or let models look up earlier threads through native tools."
+    href="/features/chat-conversations/chat-features/history-search"
+    icon="search"
+  />
+  <FeatureCard
+    title="Memory & Personalization"
+    description="Review, edit or delete facts Open WebUI remembers about you across conversations."
+    href="/features/chat-conversations/memory"
+    icon="spark"
+  />
+</CardGrid>
 
-- [File Management](./files.md) - Centralized management for all your uploaded documents
-- [Shared Chats](./shared-chats.md) - Manage and revoke access to your shared chat links
-- [Archived Chats](./archived-chats.md) - Restore or permanently delete archived conversations
-- [Import & Export](./import-export.md) - Backup and restore your chat history
+## Temporary Chats
+
+Start a **Temporary Chat** when you want a conversation that stays out of your saved history. Toggle temporary mode from the new chat header, type `/temporary` before sending the first message or open a URL with `?temporary-chat=true`.
+
+Temporary chats disappear when you close them, and they skip comments and forking until saved. Local documents attached in a temporary chat are extracted in your browser without uploading the original file to the server. See [Document attachments in temporary chats](/features/chat-conversations/rag/document-extraction#document-attachments-in-temporary-chats) for details.
+
+Administrators control temporary chat availability through the **Allow Temporary Chat** and **Enforce Temporary Chat** [chat permissions](/features/authentication-access/rbac/permissions#3-chat-permissions).

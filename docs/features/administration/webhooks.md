@@ -1,6 +1,7 @@
 ---
 sidebar_position: 17
 title: "Webhook Integrations"
+description: "Configure event webhooks, personal completion webhooks and incoming channel webhooks in Open WebUI."
 ---
 
 ## Overview

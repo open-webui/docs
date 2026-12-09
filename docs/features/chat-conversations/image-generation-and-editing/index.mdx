@@ -1,60 +1,127 @@
 ---
 title: "Create & Edit Images"
+description: "Generate and edit images or create short videos inline in chat using OpenAI, Gemini, ComfyUI, AUTOMATIC1111 and compatible backends."
 sidebar_position: 0
 slug: /features/chat-conversations/image-generation-and-editing
+hide_title: true
 ---
 
-import ThemedImage from '@theme/ThemedImage';
-import useBaseUrl from '@docusaurus/useBaseUrl';
-import DocCardList from '@theme/DocCardList';
-
-# Image Generation
-
-<ThemedImage
+<BannerFrame
+  slug="chat-conversations-images"
   alt="Images: a picture frame on a stand"
-  sources={{
-    light: useBaseUrl('/images/banners/chat-conversations-images-light.svg'),
-    dark: useBaseUrl('/images/banners/chat-conversations-images-dark.svg'),
-  }}
-  style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
 />
 
-Generate and edit images from a prompt without leaving the chat, using a local or hosted image model. An administrator sets up one connection per image backend, and users pick from the models those connections offer. For videos, see [Generate Videos](/features/chat-conversations/image-generation-and-editing/video-generation).
+Generate and edit images directly inside a conversation using local or hosted image models. An administrator configures one connection per image backend, and users pick from the models those connections expose. For short video clips, see [Generate Videos](/features/chat-conversations/image-generation-and-editing/video-generation).
 
 ## Set up a connection
 
-1. Open **Settings > Images & Videos** and switch on **Image Generation**, **Image Edit** or both.
-2. Under **Manage Image Connections**, click **+** (Add Connection).
-3. Pick the **Connection Type**, enter a **Name** and the **URL** (plus the key if the backend needs one) and click the verify icon next to the URL to check the server.
-4. Under **Capabilities**, keep **Generate**, **Edit** or both on. Only capabilities the backend supports can be switched on. AUTOMATIC1111 handles generation only, and a ComfyUI connection needs the matching workflow.
-5. Click **Access** and choose the users who may use the connection, then click **Save**.
+<Steps>
+  <Step title="Enable image capabilities">
+
+Open **Settings > Images & Videos** in the admin panel and turn on **Image Generation**, **Image Edit** or both.
+
+  </Step>
+  <Step title="Add a backend connection">
+
+Under **Manage Image Connections**, click **+** (**Add Connection**). Pick the **Connection Type**, enter a **Name** and **URL** (plus an API key if required) and click the verify icon next to the URL to test the server.
+
+  </Step>
+  <Step title="Choose supported capabilities">
+
+Under **Capabilities**, keep **Generate**, **Edit** or both enabled. You can turn on only capabilities the backend supports. AUTOMATIC1111 handles generation only, and ComfyUI needs a matching edit workflow for editing.
+
+  </Step>
+  <Step title="Grant user access and save">
+
+Click **Access** to select which users or groups can use the connection, or make it public for everyone, then click **Save**.
+
+  </Step>
+</Steps>
+
+<ConfigTable>
 
 | Connection Type | Use it for | Edit support |
-|---|---|---|
-| OpenAI compatible | [OpenAI](/features/chat-conversations/image-generation-and-editing/openai), Azure OpenAI, LiteLLM, [Lumenfall](/features/chat-conversations/image-generation-and-editing/lumenfall), [Image Router](/features/chat-conversations/image-generation-and-editing/image-router) and any other server with an OpenAI style images API | Yes |
+| :--- | :--- | :--- |
+| OpenAI compatible | [OpenAI](/features/chat-conversations/image-generation-and-editing/openai), Azure OpenAI, LiteLLM, [Lumenfall](/features/chat-conversations/image-generation-and-editing/lumenfall), [Image Router](/features/chat-conversations/image-generation-and-editing/image-router) and any server with an OpenAI-style images API | Yes |
 | Gemini | [Imagen and Gemini image models](/features/chat-conversations/image-generation-and-editing/gemini) | Yes |
 | ComfyUI | [Your own ComfyUI workflows](/features/chat-conversations/image-generation-and-editing/comfyui) | Yes, with an edit workflow |
 | AUTOMATIC1111 | [A local Stable Diffusion server](/features/chat-conversations/image-generation-and-editing/automatic1111) | No |
 
-A server that offers both generating and editing needs only one connection. OpenAI compatible connections have the same authentication choices as model connections, plus custom **Headers**.
+</ConfigTable>
+
+A server that handles both generation and editing needs only one connection. OpenAI-compatible connections support the same authentication options as model connections, plus custom **Headers**.
 
 :::warning Access Control decides who can use a connection
-A new connection is private to administrators until you share it. Click **Access** and pick the users or groups that may use its models, or make it public for everyone. Users without access never see its models.
+A new connection stays private to administrators until you share it. Click **Access** and pick the users or groups allowed to use its models, or make it public. Users without access never see its models.
 :::
 
 ## Models
 
-**Model IDs** lists the models a connection offers. Leave it empty and the connection offers its default model:
+**Model IDs** lists the models a connection exposes. Leave it empty and the connection falls back to its default model.
 
-- OpenAI compatible: every image model a LiteLLM server lists, otherwise `gpt-image-2`.
-- Gemini: `imagen-3.0-generate-002`.
-- ComfyUI: the model set in the workflow.
-- AUTOMATIC1111: the checkpoint that is loaded.
+- **OpenAI compatible** lists every image model exposed by a LiteLLM server, otherwise `gpt-image-2`.
+- **Gemini** defaults to `imagen-3.0-generate-002`.
+- **ComfyUI** uses the model defined inside your workflow.
+- **AUTOMATIC1111** uses the currently loaded checkpoint.
 
-Add model IDs when the server offers several, such as `gpt-image-1.5` next to `gpt-image-2`. With Model IDs set on an AUTOMATIC1111 connection, picking a model that is not loaded switches the checkpoint for everyone using that server.
+Add explicit **Model IDs** when a server exposes several models, such as `gpt-image-1.5` alongside `gpt-image-2`. When **Model IDs** is set on an AUTOMATIC1111 connection, picking an unloaded model switches the checkpoint for everyone sharing that server.
 
-Under **Default Models** you choose the **Default Generation Model** and **Default Edit Model** used when neither the chat nor the model picks one. A model can also carry its own **Default image model** in the model editor, under **Workspace** > **Models** > **Edit**.
+Under **Default Models**, pick the **Default Generation Model** and **Default Edit Model** used when neither the chat nor the selected model sets one. Individual models can also specify a **Default image model** under **Workspace > Models > Edit**.
 
-**Advanced** holds optional settings that depend on the backend. Each engine page names the ones it needs.
+**Advanced** holds optional backend-specific settings documented on each provider page below.
 
-<DocCardList />
+<SectionHeader
+  title="Guides & Backends"
+  subtitle="Usage walkthroughs, video generation and provider setup"
+/>
+
+<CardGrid cols={4}>
+  <FeatureCard
+    title="Usage Guide"
+    description="Generate, edit and refine images directly inside a conversation."
+    href="/features/chat-conversations/image-generation-and-editing/usage"
+    icon="spark"
+  />
+  <FeatureCard
+    title="Video Generation"
+    description="Create short videos from a prompt with OpenAI, LiteLLM, OpenRouter or ComfyUI video models."
+    href="/features/chat-conversations/image-generation-and-editing/video-generation"
+    icon="image"
+  />
+  <FeatureCard
+    title="OpenAI"
+    description="Connect GPT-Image and OpenAI-compatible endpoints for generation and editing."
+    href="/features/chat-conversations/image-generation-and-editing/openai"
+    icon="plug"
+  />
+  <FeatureCard
+    title="Gemini"
+    description="Configure Google Imagen and Gemini image models through a Gemini connection."
+    href="/features/chat-conversations/image-generation-and-editing/gemini"
+    icon="plug"
+  />
+  <FeatureCard
+    title="ComfyUI"
+    description="Wire up custom local ComfyUI workflows for generation and editing."
+    href="/features/chat-conversations/image-generation-and-editing/comfyui"
+    icon="wrench"
+  />
+  <FeatureCard
+    title="AUTOMATIC1111"
+    description="Connect a local Stable Diffusion WebUI server for image generation."
+    href="/features/chat-conversations/image-generation-and-editing/automatic1111"
+    icon="wrench"
+  />
+  <FeatureCard
+    title="Image Router"
+    description="Route generation and editing across multiple image providers through one endpoint."
+    href="/features/chat-conversations/image-generation-and-editing/image-router"
+    icon="globe"
+  />
+  <FeatureCard
+    title="Lumenfall"
+    description="Connect Lumenfall as an OpenAI-compatible image generation and editing backend."
+    href="/features/chat-conversations/image-generation-and-editing/lumenfall"
+    icon="globe"
+  />
+</CardGrid>

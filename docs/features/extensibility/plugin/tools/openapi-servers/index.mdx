@@ -1,72 +1,85 @@
 ---
 sidebar_position: 400
 title: "OpenAPI Tool Servers"
+description: "Connect external HTTP services that expose an OpenAPI specification so models in Open WebUI can call them as tools."
 ---
-
 
 # OpenAPI Tool Servers
 
-This repository provides reference OpenAPI Tool Server implementations making it easy and secure for developers to integrate external tooling and data sources into LLM agents and workflows. Designed for maximum ease of use and minimal learning curve, these implementations utilize the widely adopted [OpenAPI specification](https://www.openapis.org/) as the standard protocol.
+OpenAPI Tool Servers let you connect external HTTP services to Open WebUI using the standard [OpenAPI specification](https://www.openapis.org/). Open WebUI reads the server's OpenAPI schema, exposes its operations to models as callable tools and forwards each tool call to your service over HTTP.
 
-By leveraging OpenAPI, we eliminate the need for a proprietary or unfamiliar communication protocol, ensuring you can quickly and confidently build or integrate servers. This means less time spent figuring out custom interfaces and more time building powerful tools that enhance your AI applications.
+You can connect any REST API that publishes an OpenAPI schema (such as services built with FastAPI, Flask or Express) or run a ready-made tool server such as the [oikb](/ecosystem/knowledge-base-sync/daemon#let-the-model-trigger-syncs) sync daemon.
 
 :::tip Tool reliability depends on your model
-Connecting an external tool makes it available to the model. The model still has to choose the right tool, supply valid arguments and use the result. A model that supports tool calling can still struggle with these steps, especially across multiple calls. If tools are enabled but the model ignores them or calls them incorrectly, **try a more capable model with reliable native tool calling** before assuming Open WebUI is at fault. See [troubleshooting model tool use](/features/extensibility/plugin/tools/openapi-servers/open-webui#tools-are-enabled-but-the-model-does-not-use-them-correctly).
+Connecting an external tool makes it available to the model. The model still has to pick the right tool, pass valid arguments and read the result. If a model ignores connected tools or calls them incorrectly, try a stronger model with reliable native tool calling and check [troubleshooting model tool use](/features/extensibility/plugin/tools/openapi-servers/open-webui#tools-are-enabled-but-the-model-does-not-use-them-correctly).
 :::
 
-:::tip A first-party example
-The [oikb](/ecosystem/knowledge-base-sync) sync daemon is a ready-made OpenAPI tool server. Run it, add its URL under **Settings → Integrations**, and a model can trigger Knowledge Base syncs and check their status from chat. See [Let the model trigger syncs](/ecosystem/knowledge-base-sync/daemon#let-the-model-trigger-syncs).
-:::
+## Connecting a Server in Open WebUI
+
+<Steps>
+
+<Step title="Start or pick an OpenAPI server">
+
+Make sure your tool server is running and serves an OpenAPI schema (commonly at `/openapi.json`) over a URL reachable from Open WebUI. For reference servers built with FastAPI, see the [open-webui/openapi-servers](https://github.com/open-webui/openapi-servers) repository.
+
+</Step>
+
+<Step title="Add the server URL">
+
+For an instance-wide connection, an administrator opens **Settings → Integrations** (admin section) and adds the server URL along with any required authentication. Individual users can also add personal tool servers from their own settings when permitted. See [Open WebUI Integration](/features/extensibility/plugin/tools/openapi-servers/open-webui) for full connection, auth and access-control steps.
+
+</Step>
+
+<Step title="Enable the tools in chat">
+
+Open a chat, select a model that supports tool calling and enable the connected tool server from the chat's **Integrations** menu (or attach it to a model in **Workspace → Models**).
+
+</Step>
+
+</Steps>
 
 ## Limitations
 
-While OpenAPI tools are powerful for extending Open WebUI with external services, they have some constraints compared to native Python tools:
+OpenAPI tools run outside Open WebUI over HTTP and differ from native Python tools in two ways.
 
-- **One-way events only**: OpenAPI tools can emit status updates, notifications and other [one-way events](/features/extensibility/plugin/development/events#external-tool-events) via the REST endpoint. Open WebUI passes the `X-OpenWebUI-Chat-Id` and `X-OpenWebUI-Message-Id` headers to enable this, but only when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is turned on. The setting is off by default. However, interactive events (user input prompts, confirmations) are only available for native Python tools.
-- **No streaming output**: Tool responses arrive as one complete result each time.
-
-If you need interactive UI feedback (confirmations, user input prompts), consider implementing your tool as a [native Python Tool](/features/extensibility/plugin/tools/development) instead.
+- **One-way events only** OpenAPI tools can emit status updates, notifications and other [one-way events](/features/extensibility/plugin/development/events#external-tool-events) through the event REST endpoint. Open WebUI passes the `X-OpenWebUI-Chat-Id` and `X-OpenWebUI-Message-Id` headers when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is turned on (off by default). Interactive events such as user input prompts and confirmations require a [native Python Tool](/features/extensibility/plugin/tools/development).
+- **Single response per call** Tool responses return as one complete payload once the HTTP request finishes, without incremental streaming output.
 
 ## Quickstart
 
-Get started quickly with our reference FastAPI-based implementations provided in the `servers/` directory. (You can adapt these examples into your preferred stack as needed, such as using [FastAPI](https://fastapi.tiangolo.com/), [FastOpenAPI](https://github.com/mr-fatalyst/fastopenapi) or any other OpenAPI-compatible library):
+To try a reference server locally, clone the [open-webui/openapi-servers](https://github.com/open-webui/openapi-servers) repository and start one of its FastAPI examples (such as `filesystem`, `memory` or `time`).
 
 ```bash
 git clone https://github.com/open-webui/openapi-servers
 cd openapi-servers
-```
-
-### With Bash
-
-```bash
-
-# Example: Installing dependencies for a specific server 'filesystem'
-cd servers/filesystem
-pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --reload
-```
-
-The filesystem server should be reachable from: [http://localhost:8000](http://localhost:8000)
-
-The documentation path will be: [http://localhost:8000](http://localhost:8000)
-
-### With Docker
-
-If you have docker compose installed, bring the servers up with:
-
-```bash
 docker compose up
 ```
 
-The services will be reachable from:
+The Docker Compose setup starts the sample servers on `http://localhost:8081` (filesystem), `http://localhost:8082` (memory) and `http://localhost:8083` (time). Add any of those URLs in Open WebUI following the [Open WebUI Integration](/features/extensibility/plugin/tools/openapi-servers/open-webui) guide.
 
- * [Filesystem localhost:8081](http://localhost:8081)
- * [memory server localhost:8082](http://localhost:8082)
- * [time-server localhost:8083](http://localhost:8083)
+## Guides and Reference
 
-Now point your OpenAPI-compatible clients or AI agents at your local or publicly deployed URL. No extra configuration or complicated transports are needed.
+<CardGrid cols={3}>
 
-## Open WebUI Community
+<FeatureCard
+  title="Open WebUI Integration"
+  description="Connect OpenAPI tool servers as an admin or user, configure authentication and troubleshoot model tool calls."
+  href="/features/extensibility/plugin/tools/openapi-servers/open-webui"
+  icon="plug"
+/>
 
-- For general discussions, technical exchange and announcements, visit our [Community Discussions](https://github.com/open-webui/openapi-servers/discussions) page.
-- Have ideas or feedback? Please open an issue!
+<FeatureCard
+  title="MCP Support (mcpo)"
+  description="Expose MCP servers as standard OpenAPI endpoints using the mcpo proxy."
+  href="/features/extensibility/plugin/tools/openapi-servers/mcp"
+  icon="server"
+/>
+
+<FeatureCard
+  title="FAQ"
+  description="Answers on backend reachability, HTTPS, supported frameworks and common setup questions."
+  href="/features/extensibility/plugin/tools/openapi-servers/faq"
+  icon="info"
+/>
+
+</CardGrid>

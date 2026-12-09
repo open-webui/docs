@@ -1,6 +1,7 @@
 ---
 sidebar_position: 2
 title: "Apps"
+description: "Install and interact with external Apps that join Open WebUI channels as members."
 ---
 
 # Apps

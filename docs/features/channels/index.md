@@ -1,6 +1,7 @@
 ---
 sidebar_position: 1000
 title: "Channels"
+description: "Collaborate with teammates and AI models in real-time channels, threads and direct messages."
 ---
 
 import ThemedImage from '@theme/ThemedImage';

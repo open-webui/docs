@@ -1,236 +1,135 @@
 ---
 sidebar_position: 200
 title: "Features"
+description: "Explore Open WebUI capabilities across chat, knowledge, workspace, agents, multimodal tools, access control and administration."
+hide_table_of_contents: true
+wrapperClassName: "features-hub-page"
 ---
 
-import ThemedImage from '@theme/ThemedImage';
-import useBaseUrl from '@docusaurus/useBaseUrl';
+# Features
 
-export const Banner = ({slug, alt}) => (
-  <ThemedImage
-    alt={alt}
-    sources={{ light: useBaseUrl(`/images/banners/${slug}-light.svg`), dark: useBaseUrl(`/images/banners/${slug}-dark.svg`) }}
-    style={{ width: '100%', margin: '0.25rem 0 1.25rem' }}
+Open WebUI brings your models, documents, tools and team into one self-hosted interface. Start with a plain chat, then turn on knowledge bases, agents, voice, image generation and enterprise controls as you need them.
+
+<BentoGrid>
+  <FeatureCard
+    title="Chat & Conversations"
+    description="Talk to Ollama, OpenAI, Anthropic or any OpenAI-compatible provider from one chat. Switch models mid-thread, queue messages, run Python and branch conversations."
+    href="/features/chat-conversations"
+    icon="chat"
+    featured
+    chips={["Multi-model", "Memory", "Automations", "Voice & Video"]}
   />
-);
-
-# What You Can Do with Open WebUI
-
-**One interface for every AI model. Private, extensible and built for teams.**
-
-<Banner slug="features" alt="Features: blocks of different heights, one marked" />
-
-Open WebUI replaces the patchwork of AI tools your team juggles daily. Those tools include ChatGPT for writing, a separate app for image generation, another for document search and spreadsheets full of prompts nobody can find. Everything lives in one place: conversations, knowledge, tools and the models that power them.
-
----
-
-## Chat & Conversations
-
-<Banner slug="chat-conversations" alt="Chat & Conversations" />
-
-**Talk to any model, switch mid-conversation and keep your context intact.**
-
-Your conversations are the core of Open WebUI. Chat with Ollama, OpenAI, Anthropic or any OpenAI-compatible provider from a single interface. Attach files, search the web, execute code and let the AI use tools, all without leaving the chat.
-
-| | |
-| :--- | :--- |
-| **Multi-model chats** | Run two models side-by-side and compare responses |
-| **File & image uploads** | Attach documents, images and code for the AI to analyze |
-| **Web search** | AI searches the web and cites sources in real time |
-| **Code execution** | Run Python directly in the browser or via [Open Terminal](/features/open-terminal) |
-| **Message queue** | Keep typing while the AI responds. Messages send automatically |
-| **Memory** | The AI remembers facts about you across conversations |
-| **Folders, tags, pins** | Organize conversations however you work |
-| **Voice & audio** | Speech-to-text, text-to-speech, hands-free voice & video calls, [realtime voice calls](/features/chat-conversations/chat-features/voice-mode#realtime-calls) |
-| **Image generation** | Create and edit images with GPT-Image, Gemini, ComfyUI and more |
-| **Video generation** | Create short videos from a prompt with OpenAI, LiteLLM, OpenRouter or ComfyUI video models |
-| **Automations** | Run prompts or code automatically on schedules or webhooks |
-| **To-dos** | Models maintain structured to-do lists for multi-step workflows |
-
-[**Explore chat features →**](/features/chat-conversations/chat-features) · [**Audio →**](/features/chat-conversations/audio) · [**Image Generation →**](/features/chat-conversations/image-generation-and-editing)
-
----
-
-## Knowledge & RAG
-
-<Banner slug="kbsync" alt="Knowledge and RAG" />
-
-**Give your AI access to your documents and let it find what matters.**
-
-Upload files, build knowledge bases and let the AI retrieve exactly the information it needs. Choose between vector search (RAG) for large document sets or full-content injection for precision. With native function calling, models autonomously search, browse and synthesize across your entire knowledge base.
-
-| | |
-| :--- | :--- |
-| **13 vector databases** | ChromaDB and PGVector (officially maintained), plus non-core integrations: Qdrant, Milvus, Elasticsearch and more |
-| **Hybrid search** | BM25 + vector search with cross-encoder reranking |
-| **8 extraction engines** | Tika, Docling, Azure, Mistral OCR, Datalab Marker, MinerU, PaddleOCR, custom loaders |
-| **Agentic retrieval** | Models search and read your documents autonomously |
-| **Always Use Full Text** | Inject entire documents, with no chunking and no guessing |
-| **[File browser with preview](/features/workspace/knowledge#browsing-and-previewing-files)** | Browse a knowledge base's files and folders and preview them in place |
-
-[**Learn about Knowledge →**](/features/workspace/knowledge)
-
----
-
-## Models & Agents
-
-<Banner slug="workspace" alt="Models and Agents" />
-
-**Wrap any model with custom instructions, tools and knowledge to build specialized agents.**
-
-Create a "Python Tutor" that always uses your style guide. A "Meeting Summarizer" with your company's template. A "Code Reviewer" with your linting rules baked in. Every agent is a configuration wrapper. Pick any base model, then bind knowledge, tools and a system prompt.
-
-| | |
-| :--- | :--- |
-| **Model presets** | System prompts, tools, knowledge and parameters in one package |
-| **Dynamic variables** | `{{USER_NAME}}`, `{{CURRENT_DATE}}` injected automatically |
-| **Bound tools** | Force-enable specific tools per model |
-| **Access control** | Restrict models to specific users or groups |
-| **Global defaults** | Set baseline capabilities and parameters for all models |
-| **[Model controls](/features/workspace/models#model-controls)** | Let people pick from approved parameter presets, such as thinking effort, right in the chat |
-| **[Version history](/features/workspace/models#version-history)** | Every saved configuration is kept, and any of them can be set live again |
-
-[**Learn about Models →**](/features/workspace/models)
-
----
-
-## Notes
-
-<Banner slug="notes" alt="Notes" />
-
-**Write, think and refine with AI by your side.**
-
-A dedicated workspace for content that lives outside of any single conversation. Draft with a rich editor, use AI to rewrite text in place and attach notes to any chat for precise context injection, with no chunking and no vector search.
-
-| | |
-| :--- | :--- |
-| **Rich editor** | Markdown and Rich Text with a floating formatting toolbar |
-| **Enhance** | Rewrite or improve selected text in place |
-| **Context injection** | Attach notes to any chat for full-fidelity context |
-| **Agentic access** | Models can search, read and update notes autonomously |
-
-[**Learn about Notes →**](/features/notes)
-
----
-
-## Channels
-
-<Banner slug="channels" alt="Channels" />
-
-**Where your team and AI think together, in real time.**
-
-Persistent, shared spaces where humans and AI models participate in the same conversation. Tag `@gpt-5.6` to draft a plan, then tag `@claude` to critique it. Your whole team sees both responses in one timeline.
-
-| | |
-| :--- | :--- |
-| **@model tagging** | Summon any AI model into the conversation on demand |
-| **Threads & reactions** | Replies, pins and emoji reactions |
-| **Access control** | Public, private, group-based and direct message channels |
-| **AI channel awareness** | Models search and synthesize across channels autonomously |
-| **[Apps](/features/channels/apps)** | External services join channels, answer `@mentions` and post messages with buttons |
-
-[**Learn about Channels →**](/features/channels)
-
----
-
-## Teams
-
-**A shared workspace for a group of people.**
-
-Users make a team themselves, then share folders, models, knowledge bases, prompts, skills and tools with it once. Every member finds them on the team's own page.
-
-[**Learn about Teams →**](/features/teams)
-
----
-
-## Open Terminal
-
-<Banner slug="terminal" alt="Open Terminal" />
-
-**Give your AI a real computer to work on.**
-
-Connect a real computing environment to Open WebUI. The AI writes code, executes it, reads the output, fixes errors and iterates, all from the chat. Handles files, installs packages, runs servers and returns results.
-
-| | |
-| :--- | :--- |
-| **Code execution** | Runs real commands and returns output |
-| **File browser** | Browse, upload, download and edit files in the sidebar |
-| **Website preview** | Live preview of web projects inside Open WebUI |
-| **Isolation optional** | Docker container or bare metal |
-
-[**Learn about Open Terminal →**](/features/open-terminal)
-
----
-
-## Extensibility
-
-<Banner slug="extensibility" alt="Extensibility" />
-
-**Add any capability with Python tools, MCP or OpenAPI servers.**
-
-Open WebUI is a platform you can extend. Write Python tools that run inside the chat. Connect external services via OpenAPI or MCP. Build functions that filter, transform or route every message. Import published extensions with one click.
-
-| | |
-| :--- | :--- |
-| **Tools & Functions** | Python scripts that run in the chat, with a built-in code editor, [version history](/features/extensibility/plugin/tools#version-history) and [Tool Search](/features/extensibility/plugin/tools#tool-search) for large tool sets |
-| **MCP support** | Native Streamable HTTP for Model Context Protocol servers |
-| **OpenAPI servers** | Auto-discover tools from any OpenAPI-compatible endpoint |
-| **Skills** | Markdown instruction sets that teach models how to approach tasks, with supporting files and version history |
-| **Prompts** | Slash-command templates with typed input variables and versioning |
-
-[**Learn about Extensibility →**](/features/extensibility)
-
----
-
-## Authentication & Access
-
-<Banner slug="authentication-access" alt="Authentication and Access" />
-
-**Control who gets in, what they can do and how it connects to your identity stack.**
-
-Open WebUI is multi-user from day one. Define roles, create user groups, set per-model access and integrate with your identity provider. From a solo install to an organization with thousands of seats.
-
-| | |
-| :--- | :--- |
-| **RBAC** | Roles, groups and per-resource permissions |
-| **SSO/OIDC/LDAP** | Federated authentication with any identity provider |
-| **SCIM 2.0** | Automated user and group provisioning |
-| **API Keys** | Programmatic access for scripts, bots and integrations |
-| **[Two-Factor Sign-In (MFA)](/features/authentication-access/mfa)** | Require a code from an authenticator app at every sign-in |
-
-[**Learn about Authentication & Access →**](/features/authentication-access)
-
----
-
-## Administration
-
-<Banner slug="administration" alt="Administration" />
-
-**Monitor usage, evaluate models and communicate with your users.**
-
-| | |
-| :--- | :--- |
-| **Analytics** | Usage dashboards with message volume, token consumption and cost tracking |
-| **Evaluation** | Blind A/B testing with router models and ELO-based leaderboards |
-| **Banners** | Customizable system-wide announcements |
-| **Default Interface Settings** | Instance-wide starting values for everyone's interface options |
-| **Webhooks** | Notifications for sign-ups, chat completion and external integrations |
-
-[**Learn about Administration →**](/features/administration)
-
----
-
-## Deploy Anywhere
-
-**Stateless architecture for horizontal scaling, on Docker, Kubernetes, pip or bare metal.** With data in shared databases and storage, and Redis coordinating instances, add application replicas behind a load balancer as demand grows.
-
-| | |
-| :--- | :--- |
-| **Docker & Compose** | One-command deploy with GPU support |
-| **Kubernetes & Helm** | Production-ready orchestration |
-| **pip install** | `pip install open-webui && open-webui serve` |
-| **Cloud storage** | S3, GCS, Azure Blob for stateless instances |
-| **OpenTelemetry** | Traces, metrics and logs to your observability stack |
-| **Horizontal scaling** | Stateless application replicas with shared databases, storage and Redis |
-
-[**Quick Start →**](/getting-started/quick-start) · [**Scaling Guide →**](/getting-started/advanced-topics/scaling) · [**Advanced Topics →**](/getting-started/advanced-topics)
+  <FeatureCard
+    title="Knowledge & RAG"
+    description="Upload files into shared knowledge bases or connect external vector stores. Models retrieve relevant passages, cite exact paragraphs or browse files autonomously."
+    href="/features/workspace/knowledge"
+    icon="book"
+    featured
+    chips={["Hybrid Search", "13 Vector DBs", "Agentic Retrieval", "Full Text"]}
+  />
+  <FeatureCard
+    title="Open Terminal"
+    description="Give models a real computer workspace in Docker or on your host. Agents write code, install packages, run servers, preview sites and hand back finished files."
+    href="/features/open-terminal"
+    icon="terminal"
+    featured
+    chips={["Code Execution", "File Browser", "Live Preview", "Agents"]}
+  />
+</BentoGrid>
+
+<SectionHeader
+  title="Workspace & Collaboration"
+  subtitle="Build reusable agents and work together"
+/>
+
+<CardGrid cols={3}>
+  <FeatureCard
+    title="Workspace"
+    description="Wrap base models with system prompts, parameters, knowledge, prompts and skills to build reusable agents."
+    href="/features/workspace"
+    icon="layers"
+  />
+  <FeatureCard
+    title="Notes"
+    description="Draft and refine documents in a rich editor with AI assistance, then attach notes directly to any chat."
+    href="/features/notes"
+    icon="note"
+  />
+  <FeatureCard
+    title="Channels"
+    description="Chat with your team and summon models with @mentions in shared rooms, threads, direct messages and app integrations."
+    href="/features/channels"
+    icon="hash"
+  />
+  <FeatureCard
+    title="Calendar"
+    description="Manage schedules, alerts and events alongside your chats so models and notifications stay in sync."
+    href="/features/calendar"
+    icon="calendar"
+  />
+  <FeatureCard
+    title="Teams"
+    description="Create shared team spaces and grant group access to folders, models, knowledge bases, prompts, skills and tools in one place."
+    href="/features/teams"
+    icon="users"
+  />
+</CardGrid>
+
+<SectionHeader
+  title="Multimodal, Tools & Live Data"
+  subtitle="Connect models to voice, vision, web and external APIs"
+/>
+
+<CardGrid cols={4}>
+  <FeatureCard
+    title="Web Search"
+    description="Search the live web with 25+ providers, read URLs in chat, cite sources and save results to knowledge bases."
+    href="/features/chat-conversations/web-search"
+    icon="globe"
+  />
+  <FeatureCard
+    title="Audio & Voice"
+    description="Dictate messages, listen to replies and hold hands-free or realtime voice calls with local or hosted speech engines."
+    href="/features/chat-conversations/audio"
+    icon="mic"
+  />
+  <FeatureCard
+    title="Image & Video"
+    description="Generate and edit images or create short videos inline in chat using OpenAI, Gemini, ComfyUI or AUTOMATIC1111."
+    href="/features/chat-conversations/image-generation-and-editing"
+    icon="image"
+  />
+  <FeatureCard
+    title="Extensibility"
+    description="Extend Open WebUI with Python Tools, Functions, MCP servers, OpenAPI endpoints and published plugins."
+    href="/features/extensibility"
+    icon="plug"
+  />
+</CardGrid>
+
+<SectionHeader
+  title="Access Control & Administration"
+  subtitle="Operate securely from solo installs to enterprise scale"
+/>
+
+<CardGrid cols={2}>
+  <FeatureCard
+    title="Authentication & Access"
+    description="Manage users with RBAC, groups, SSO, OIDC, LDAP, SCIM 2.0, two-factor sign-in and scoped API keys."
+    href="/features/authentication-access"
+    icon="shield"
+  />
+  <FeatureCard
+    title="Administration"
+    description="Track usage analytics, run blind model evaluations, route traffic, configure system models, set defaults and send webhooks."
+    href="/features/administration"
+    icon="sliders"
+  />
+</CardGrid>
+
+<SectionHeader
+  title="Deploy Anywhere"
+  subtitle="Run locally with pip or Docker, or scale stateless replicas on Kubernetes"
+/>
+
+Open WebUI runs on a single machine or behind a load balancer with shared databases, cloud storage and Redis. Start with the [Quick Start](/getting-started/quick-start) or read the [Scaling Guide](/getting-started/advanced-topics/scaling).

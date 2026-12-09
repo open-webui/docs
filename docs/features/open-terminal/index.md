@@ -1,37 +1,26 @@
 ---
 sidebar_position: 3
 title: "Open Terminal"
+description: "Give AI models a real computer workspace in Docker or on your host to run code, browse files, preview apps and run coding agents."
+hide_title: true
 ---
 
-import ThemedImage from '@theme/ThemedImage';
-import useBaseUrl from '@docusaurus/useBaseUrl';
-
-# Open Terminal
-
-<ThemedImage
+<BannerFrame
+  slug="terminal"
   alt="Terminal: a screen block with a cursor"
-  sources={{
-    light: useBaseUrl('/images/banners/terminal-light.svg'),
-    dark: useBaseUrl('/images/banners/terminal-dark.svg'),
-  }}
-  style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
 />
 
-**Turn Open WebUI into a full agent harness.**
+Turn Open WebUI into a full agent harness. Open WebUI provides the control layer (models, prompts, knowledge, tools, permissions and automations), and [Open Terminal](https://github.com/open-webui/open-terminal) adds the real computer workspace where models act on files, run commands, install packages, start servers, preview websites, recover from errors and hand back finished artifacts. Run it inside Docker for isolation or directly on your host.
 
-[View on GitHub →](https://github.com/open-webui/open-terminal)
-
-An agent harness is the system around a model that lets it do real work: instructions, context, tools, state, permissions, feedback loops, observability and an execution environment. Open WebUI already gives you the control side of that harness: models, chats, knowledge, prompts, tools, MCP connections, memory, users, permissions, automations and shared workflow controls. Open Terminal completes it with the part most chat products are still missing: a real computer substrate where actions run and evidence comes back.
-
-That means the agent does the work itself. It can plan, create files, run code, inspect output, install dependencies, start servers, render previews, recover from errors and continue until there is an artifact you can use: a script, report, patch, chart, website, migration or organized folder.
-
-Open Terminal is the computer-like workspace that makes Open WebUI's agent loop capable of acting on files, code, packages, servers, documents and generated artifacts. Run it in Docker for isolation or bare metal when the agent should work directly on the host.
-
-![Open WebUI with Open Terminal selected and the Files tab open beside a new chat](/images/open-terminal-file-browser.png)
+<MediaFrame
+  src="/images/open-terminal-file-browser.png"
+  alt="Open WebUI with Open Terminal selected and the Files tab open beside a new chat"
+  caption="Open Terminal connected with the Files tab open beside chat"
+/>
 
 ## The Right Mental Model
 
-Modern agentic workflows are stateful loops:
+Agentic workflows run as stateful loops.
 
 1. Understand the goal.
 2. Inspect the workspace.
@@ -40,87 +29,183 @@ Modern agentic workflows are stateful loops:
 5. Observe the result.
 6. Repair, continue or verify.
 
-Open WebUI coordinates that loop. Open Terminal gives the loop a real place to happen: files to inspect, code to run, outputs to verify and artifacts to hand back. Together, they form the full harness: model, context, tools, state, action, observation and verification.
-
----
+Open WebUI coordinates the loop, and Open Terminal gives it a real filesystem and shell where every action produces verifiable output.
 
 ## How the Harness Fits Together
 
+<ConfigTable>
+
 | | Open WebUI | Open Terminal |
 | :--- | :--- | :--- |
-| Harness role | Control layer: prompts, context, tools, state, permissions, users and workflow UI | Action layer: a computer-like workspace the model can act inside |
-| Context | Conversations, uploaded files, knowledge bases, memories, notes, channels | Files, folders, terminal output, logs, previews, documents and generated artifacts |
-| Action | Builtin tools, MCP/OpenAPI tools, automations, sub-agents | Create files, run commands, install packages, execute code, start servers, use Git, process documents |
-| Feedback loop | Tool calls, conversation state, model routing and workflow progression | Observe the workspace, change it, run it, inspect the result, fix, retry, verify |
-| Boundary | Open WebUI permissions and configuration | Docker sandbox or direct host access |
+| **Harness role** | Control layer (prompts, context, tools, state, permissions, users and workflow UI) | Action layer (a computer workspace the model acts inside) |
+| **Context** | Conversations, uploaded files, knowledge bases, memories, notes and channels | Files, folders, terminal output, logs, previews, documents and generated artifacts |
+| **Action** | Builtin tools, MCP and OpenAPI tools, automations and sub-agents | Create files, run commands, install packages, execute code, start servers, use Git and process documents |
+| **Feedback loop** | Tool calls, conversation state, model routing and workflow progression | Observe the workspace, change it, run it, inspect output, fix, retry and verify |
+| **Boundary** | Open WebUI permissions and configuration | Docker sandbox or direct host access |
 
----
+</ConfigTable>
 
 ## Agent Workloads
 
 ### Data analysis and reporting
 
-Upload spreadsheets, CSVs, databases or exported logs. The agent can inspect the files, write analysis code, install libraries, generate charts and return a finished report.
+Upload spreadsheets, CSVs, databases or exported logs. The agent inspects the data, writes analysis scripts, installs libraries, generates charts and returns a finished report.
 
-![AI analyzing data from a spreadsheet](/images/open-terminal-ai-csv-analysis.png)
+<MediaFrame
+  src="/images/open-terminal-ai-csv-analysis.png"
+  alt="AI analyzing data from a spreadsheet"
+  caption="Analyzing uploaded spreadsheet data and producing charts"
+/>
 
 ### Document search and extraction
 
-Point the agent at a folder of PDFs, Word docs, spreadsheets or emails. It can search, extract, convert, summarize, cross-reference and produce structured output.
+Point the agent at a folder of PDFs, Word documents, spreadsheets or emails to search, extract, convert, summarize, cross-reference and export structured results.
 
-![The AI reading a folder of contract files and summarising the renewal](/images/open-terminal-document-search.png)
+<MediaFrame
+  src="/images/open-terminal-document-search.png"
+  alt="The AI reading a folder of contract files and summarising the renewal"
+  caption="Searching and summarizing a folder of contract documents"
+/>
 
 ### Web development with live preview
 
-Describe a site or app. The agent can create the files, install dependencies, start a dev server and render the result inside Open WebUI. Iterate by describing changes in chat.
+Describe a site or web app. The agent writes the code, installs dependencies, starts a dev server and previews the running app inside Open WebUI as you iterate in chat.
 
-![A chat beside a live preview of the event site the AI is serving](/images/open-terminal-live-site-preview.png)
+<MediaFrame
+  src="/images/open-terminal-live-site-preview.png"
+  alt="A chat beside a live preview of the event site the AI is serving"
+  caption="Live website preview side by side with the chat"
+/>
 
 ### Software development
 
-Clone repos, inspect architecture, run test suites, debug failures, refactor code and work with Git. The agent runs and verifies the code it writes.
+Clone repositories, inspect project structure, run test suites, debug failures, refactor code and commit with Git while verifying every change against real output.
 
 ### File and system automation
 
-Bulk rename, sort, deduplicate, convert, compress and organize files. Manage disk usage, process logs, prepare exports and automate repeatable operations.
+Bulk rename, sort, deduplicate, convert, compress and organize files, inspect disk usage, process logs and automate repeatable shell tasks.
 
-![The AI renaming 43 photos to prefix each filename with its date](/images/open-terminal-bulk-rename.png)
+<MediaFrame
+  src="/images/open-terminal-bulk-rename.png"
+  alt="The AI renaming 43 photos to prefix each filename with its date"
+  caption="Bulk-renaming photos with date prefixes"
+/>
 
 ### Long-running commands
 
-A command still running when the model's call returns keeps running. When it exits, its result appears in the chat and starts the model's next reply, so the model can start a build or a server and carry on with other work. This works in saved chats only. Very long output is cut to the end, and the model can read the log for the rest.
+Commands still running when a tool call returns stay active in the background. Once a command exits, its result arrives in chat and starts the model's next reply so the agent can kick off a build or server and continue working. This applies to saved chats only. Very long output trims to the end while leaving the full log available for the model to read.
 
 ### Open WebUI from the machine
 
-Commands the model runs and coding agents on the machine can call Open WebUI back with the `owui` command, as your user. It lists and downloads your files, searches knowledge bases, calls tools and connectors, reads skills and updates tasks. Open WebUI opens the connection to the machine itself, and the machine reaches Open WebUI back through that same connection. This needs Open Terminal 0.19.0 or later. Admins can narrow what the machine reaches, see [What `owui` can reach](/features/open-terminal/advanced/security#what-owui-can-reach).
-
----
+Commands and coding agents running on the machine can call Open WebUI back with the `owui` CLI as your user to list and download files, search knowledge bases, invoke tools and connectors, read skills and update tasks. Traffic returns through the same connection Open WebUI opened to the machine. This requires Open Terminal 0.19.0 or newer. Administrators can limit what the machine may reach in [What `owui` can reach](/features/open-terminal/advanced/security#what-owui-can-reach).
 
 ## Get Started
 
-**[Installation →](/features/open-terminal/setup/installation)** · **[Connect to Open WebUI →](/features/open-terminal/setup/connecting)**
-
-To run Open Terminal on your own server or laptop without Docker, [add it as an SSH machine](/features/open-terminal/setup/ssh-machines). To run it on the Open WebUI server itself, [add a local machine](/features/open-terminal/setup/local-machine), which also works when Open WebUI runs in Docker.
+<CardGrid cols={4}>
+  <FeatureCard
+    title="Installation"
+    description="Run Open Terminal inside Docker for isolation or install it directly on bare metal."
+    href="/features/open-terminal/setup/installation"
+    icon="terminal"
+  />
+  <FeatureCard
+    title="Connect to Open WebUI"
+    description="Register your Open Terminal URL and bearer token inside Open WebUI."
+    href="/features/open-terminal/setup/connecting"
+    icon="plug"
+  />
+  <FeatureCard
+    title="SSH Machines"
+    description="Connect Open Terminal on your own server or laptop over SSH without Docker."
+    href="/features/open-terminal/setup/ssh-machines"
+    icon="wrench"
+  />
+  <FeatureCard
+    title="Local Machine"
+    description="Run Open Terminal directly on the Open WebUI server, including Docker deployments."
+    href="/features/open-terminal/setup/local-machine"
+    icon="sliders"
+  />
+</CardGrid>
 
 :::info Model requirements
-Open Terminal needs a model that performs tool calling at agentic quality. Working inside a computer substrate is a multi-step loop: choose an action, observe files or output, decide what changed, recover from errors and repeat across many turns. Small models often fail at that loop even when they can emit a valid tool call. Use a capable frontier model for complex software, data and automation work. Native tool calling is the default. [Check the model's tool-calling mode](/features/open-terminal/setup/connecting#8-enable-native-function-calling) if tools are not firing.
+Open Terminal requires a model with strong multi-step tool calling. Complex coding, data and automation loops involve inspecting files, interpreting output, recovering from errors and iterating across many turns, where small models often stall. Use a capable frontier model for multi-step work. Native tool calling is enabled by default. Check [tool-calling mode](/features/open-terminal/setup/connecting#8-enable-native-function-calling) if tools are not invoked.
 :::
-
----
 
 ## Use Cases
 
-- **[Code execution](/features/open-terminal/use-cases/code-execution)**: write, run and debug scripts
-- **[Software development](/features/open-terminal/use-cases/software-development)**: repos, tests, debugging, refactoring, Git
-- **[Document & data analysis](/features/open-terminal/use-cases/file-analysis)**: spreadsheets, PDFs, Word docs, emails
-- **[Web development](/features/open-terminal/use-cases/web-development)**: build and preview websites in the Browser tab
-- **[System automation](/features/open-terminal/use-cases/system-automation)**: file management, backups, batch operations
-- **[Advanced workflows](/features/open-terminal/use-cases/advanced-workflows)**: skills for data reports, research, code review and more
-- **[Agents](/features/open-terminal/agents)**: agents such as Claude Code, Codex or Goose in the model picker
-- **[File browser](/features/open-terminal/file-browser)**: uploading, previewing, editing files, Git
-
----
+<CardGrid cols={3}>
+  <FeatureCard
+    title="Code Execution"
+    description="Write, run and debug scripts in Python, Node, Bash and other runtimes."
+    href="/features/open-terminal/use-cases/code-execution"
+    icon="code"
+  />
+  <FeatureCard
+    title="Software Development"
+    description="Clone repositories, run tests, debug failures, refactor code and manage Git workflows."
+    href="/features/open-terminal/use-cases/software-development"
+    icon="terminal"
+  />
+  <FeatureCard
+    title="Document & Data Analysis"
+    description="Analyze spreadsheets, PDFs, Word documents and emails to produce reports and charts."
+    href="/features/open-terminal/use-cases/file-analysis"
+    icon="file"
+  />
+  <FeatureCard
+    title="Web Development"
+    description="Build web apps, run dev servers and inspect live previews in the Browser tab."
+    href="/features/open-terminal/use-cases/web-development"
+    icon="globe"
+  />
+  <FeatureCard
+    title="System Automation"
+    description="Automate file organization, batch conversions, backups and log processing."
+    href="/features/open-terminal/use-cases/system-automation"
+    icon="wrench"
+  />
+  <FeatureCard
+    title="Advanced Workflows"
+    description="Ready-made skills for data reports, competitive research, code reviews and more."
+    href="/features/open-terminal/use-cases/advanced-workflows"
+    icon="spark"
+  />
+  <FeatureCard
+    title="Agents"
+    description="Run coding agents such as Claude Code, Codex or Goose directly from the model picker."
+    href="/features/open-terminal/agents"
+    icon="layers"
+  />
+  <FeatureCard
+    title="File Browser"
+    description="Upload, download, preview, edit files and inspect Git repositories in the sidebar."
+    href="/features/open-terminal/file-browser"
+    icon="folder"
+  />
+  <FeatureCard
+    title="Terminal Pane"
+    description="Open interactive shell tabs beside the chat and share sessions with the model."
+    href="/features/open-terminal/terminal-pane"
+    icon="terminal"
+  />
+</CardGrid>
 
 ## Enterprise Multi-User
 
-Need separate agent workspaces for your team? **[Terminals](/features/open-terminal/terminals/)** is the orchestrator for Open Terminal. It starts a separate instance per user, chat or model, with automatic lifecycle management, resource limits, custom images, persistent storage and shareable terminals with their own environments.
+Deploy dedicated, isolated agent workspaces for every user, chat or model with automatic lifecycle management, resource limits, custom container images, persistent storage and shareable environments.
+
+<CardGrid cols={2}>
+  <FeatureCard
+    title="Terminals (Orchestrator)"
+    description="Provision per-user, per-chat or per-model Open Terminal containers automatically on Docker or Kubernetes."
+    href="/features/open-terminal/terminals"
+    icon="shield"
+  />
+  <FeatureCard
+    title="Orchestration Guides"
+    description="Configure custom images, environment variables, home boundaries, OpenShift and system prompts."
+    href="/features/open-terminal/terminals/orchestration"
+    icon="sliders"
+  />
+</CardGrid>

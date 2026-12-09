@@ -1,6 +1,7 @@
 ---
 sidebar_position: 2
 title: "AUTOMATIC1111"
+description: "Connect a local or remote AUTOMATIC1111 Stable Diffusion server to Open WebUI for image generation."
 ---
 
 :::warning

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 4
 title: "Folders & Projects"
+description: "Organize conversations into project folders with shared system prompts, knowledge bases and tasks."
 ---
 
 # Folders & Projects

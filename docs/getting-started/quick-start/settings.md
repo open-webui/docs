@@ -80,11 +80,7 @@ This pattern applies across web search, image generation, code interpreter and m
 
 ## Instance-Wide Starting Values
 
-Feature toggles are a ceiling. One admin control works the other way round. **Default Interface Settings** decides what everyone's **Settings > Preferences** page starts on, and each person can still change any of it for themselves. An option somebody has never touched keeps following your default, so a later change to it reaches them too.
-
-Set it in **Settings > Interface** (admin section), under **Customization > Default Interface Settings**, or with the `DEFAULT_INTERFACE_SETTINGS` environment variable.
-
-[**Learn about Default Interface Settings →**](/features/administration/interface-defaults)
+Admins can set starting values for everyone's **Settings > Preferences** page with **Default Interface Settings**, while still letting each person override any option. See [Default Interface Settings](/features/administration/interface-defaults) for setup in **Settings > Interface** (admin section) or via `DEFAULT_INTERFACE_SETTINGS`.
 
 ---
 

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 4
 title: "OpenAI"
+description: "Configure OpenAI, Azure OpenAI or LiteLLM connections for image generation and editing in Open WebUI."
 ---
 
 :::warning
@@ -31,15 +32,7 @@ Azure OpenAI uses the same connection type. Add a connection and set:
 4. **API Version** under **Advanced** to the value shown in the Azure AI Foundry.
 
 :::tip Azure GPT-Image-1.5 configuration
-For Azure OpenAI **gpt-image-1.5**, use these settings:
-- **Model IDs**: `gpt-image-1.5`
-- **Image Size**: `1024x1024`
-- **API Version**: `2025-04-01-preview`
-- **URL**: `https://<your-resource-name>.openai.azure.com/openai/deployments/<your-deployment-name>/`
-:::
-
-:::tip
-You can also copy the Target URI from your deployment page, but delete everything after the model name. For example, the Target URI `https://test.openai.azure.com/openai/deployments/gpt-image-1/images/generations?api-version=2025-04-01-preview` becomes the URL `https://test.openai.azure.com/openai/deployments/gpt-image-1/`.
+For Azure OpenAI **gpt-image-1.5**, set **Model IDs** to `gpt-image-1.5`, **Image Size** to `1024x1024`, **API Version** to `2025-04-01-preview` and **URL** to `https://<your-resource-name>.openai.azure.com/openai/deployments/<your-deployment-name>/`. If you copy the Target URI from your deployment page, strip everything after the deployment name (for example, `.../deployments/gpt-image-1/images/generations?api-version=...` becomes `.../deployments/gpt-image-1/`).
 :::
 
 ### LiteLLM Proxy with OpenAI Endpoints

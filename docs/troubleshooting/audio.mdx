@@ -10,135 +10,15 @@ This page covers common issues with Speech-to-Text (STT) and Text-to-Speech (TTS
 
 ## Where to Find Audio Settings
 
-### Admin Settings (Server-Wide)
+Configure server-wide defaults in **Settings > Audio** (admin section) and personal overrides in **Settings > Audio**. User settings override admin defaults, so check both places if audio behaves unexpectedly. For full setup instructions and permissions, see [Speech-to-Text & Text-to-Speech](/features/chat-conversations/audio) and [Voice Mode](/features/chat-conversations/chat-features/voice-mode).
 
-Admins can configure server-wide audio defaults:
+If the **Audio** tab is missing from user settings, the user needs at least one of **Allow Speech to Text**, **Allow Text to Speech** or **Allow Call** under [chat permissions](/features/authentication-access/rbac/permissions). If the **Voice mode** button is missing in chat, confirm the user has **Allow Call** and either **Call mode** is **Realtime** or the admin **Speech-to-Text Engine** is a server engine (not **Web API**) with **Allow Speech to Text** enabled.
 
-1. Click your **profile icon** (bottom-left corner)
-2. Select **Settings**
-3. Open the **Audio** tab in the admin section
-
-Here you can configure:
-- **Voice calls**: **Call mode** (**Standard** or **Realtime**). See [Realtime Calls](/features/chat-conversations/chat-features/voice-mode#realtime-calls) and [Realtime call error messages](/features/chat-conversations/chat-features/voice-mode#troubleshooting)
-- **Speech-to-Text Engine**: Choose between local Whisper, OpenAI, Azure, Deepgram or Mistral
-- **Whisper Model**: Select model size for local STT (tiny, base, small, medium, large)
-- **Text-to-Speech Engine**: Choose between OpenAI-compatible, OpenAI Realtime, Mistral, ElevenLabs, Azure or local Transformers, or disable backend TTS (browser-only)
-- **TTS Voice**: Select the default voice
-- **API Keys and Base URLs**: Configure external service connections
-
-The **Voice mode** button in the message input shows only when a call can work. That is when **Call mode** is **Realtime**, when a call is already running or when the admin **Speech-to-Text Engine** is not **Web API** and the user has the **Allow Speech to Text** permission. Users also need **Allow Call**. Admins always pass the permission checks. A `?call=true` link or the desktop app's call shortcut follows the same checks. If the button is missing, check these settings first.
-
-### OpenAI-compatible audio settings
-
-OpenAI-compatible speech-to-text and text-to-speech each use their own base URL and API key in **Settings > Audio**. Adding a provider under **Connections** configures chat. To use that provider for audio too, select **OpenAI** for the relevant audio engine and enter the provider's audio base URL, credentials and audio model.
-
-Open WebUI appends `/audio/transcriptions` for speech-to-text and `/audio/speech` for text-to-speech. Enter the base URL before that suffix, such as `https://provider.example/v1`, and check that the server supports the corresponding endpoint and request format. Support for audio in chat alone is insufficient for these engines.
-
-### User Settings (Per-User)
-
-Individual users can customize their audio experience:
-
-1. Click your **profile icon** (bottom-left corner)
-2. Select **Settings**
-3. Click the **Audio** tab
-
-The **Audio** tab shows only to users allowed at least one of **Allow Speech to Text**, **Allow Text to Speech** or **Allow Call**. Admins always see it. If the tab is missing, ask your admin about these [chat permissions](/features/authentication-access/rbac/permissions).
-
-User-level options include:
-- **Speech-to-Text Engine**: Use "Web API" for browser-based speech recognition
-- **Language**: Set preferred language for transcription
-- **Text-to-Speech Engine**: Choose **Kokoro.js (Browser)** for local in-browser TTS
-- **Set Voice**: Select from available voices
-- **Auto-Playback Response**: Automatically play AI responses
-- **Speech Playback Speed**: Adjust audio speed
-
-:::tip
-User settings override admin defaults. If you're having issues, check both locations to ensure settings aren't conflicting.
-:::
+For OpenAI-compatible STT or TTS engines, adding a provider under **Connections** configures chat only. You still need to select **OpenAI** under **Settings > Audio** and enter a base URL that supports `/audio/transcriptions` (STT) or `/audio/speech` (TTS).
 
 ## Quick Setup Guide
 
-### Fastest Setup: OpenAI (Paid)
-
-If you have an OpenAI API key, this is the simplest setup:
-
-**In Settings → Audio:** (admin section)
-- **Speech-to-Text Engine:** `OpenAI` | **Model:** `gpt-transcribe` (or the legacy `whisper-1`)
-- **TTS Engine:** `OpenAI` | **Model:** `tts-1` | **Voice:** `alloy`
-- Enter your OpenAI API key in both sections
-
-Or via environment variables:
-```yaml
-environment:
-  - AUDIO_STT_ENGINE=openai
-  - AUDIO_STT_OPENAI_API_KEY=sk-...
-  - AUDIO_TTS_ENGINE=openai
-  - AUDIO_TTS_OPENAI_API_KEY=sk-...
-  - AUDIO_TTS_MODEL=tts-1
-  - AUDIO_TTS_VOICE=alloy
-```
-
-→ See full guides: [Speech-to-Text](/category/speech-to-text) | [Text-to-Speech](/category/text-to-speech)
-
-### Fast Setup: Mistral STT + TTS (Paid)
-
-If you prefer Mistral's audio stack:
-
-**In Settings → Audio:** (admin section)
-- **Speech-to-Text Engine:** `MistralAI` | **Model:** leave empty for `voxtral-mini-latest`, or name another Voxtral model (any id is passed through unchanged)
-- **TTS Engine:** `MistralAI` | **Model:** `voxtral-mini-tts-2603` | **Voice:** choose from list
-- Enter your Mistral API key in both sections
-
-Or via environment variables:
-```yaml
-environment:
-  - AUDIO_STT_ENGINE=mistral
-  - AUDIO_STT_MISTRAL_API_KEY=...
-  - AUDIO_TTS_ENGINE=mistral
-  - AUDIO_TTS_MISTRAL_API_KEY=...
-  - AUDIO_TTS_MODEL=voxtral-mini-tts-2603
-```
-
-→ See guides: [Mistral Voxtral STT](/features/chat-conversations/audio/speech-to-text/mistral-voxtral-integration) | [Mistral TTS](/features/chat-conversations/audio/text-to-speech/mistral-tts-integration)
-
-### Free Setup: Local Whisper + Edge TTS
-
-For a completely free setup:
-
-**STT:** Leave engine empty (uses built-in Whisper running on the backend)
-```yaml
-environment:
-  - WHISPER_MODEL=base  # Options: tiny, base, small, medium, large
-```
-
-**TTS:** Use OpenAI Edge TTS (free Microsoft voices)
-```yaml
-services:
-  openai-edge-tts:
-    image: travisvn/openai-edge-tts:latest
-    ports:
-      - "5050:5050"
-
-  open-webui:
-    environment:
-      - AUDIO_TTS_ENGINE=openai
-      - AUDIO_TTS_OPENAI_API_BASE_URL=http://openai-edge-tts:5050/v1
-      - AUDIO_TTS_OPENAI_API_KEY=not-needed
-```
-
-→ See full guide: [OpenAI Edge TTS](/features/chat-conversations/audio/text-to-speech/openai-edge-tts-integration)
-
-### Browser-Only Setup (No Backend Config Needed)
-
-For basic functionality without any server-side audio processing:
-
-**In User Settings → Audio:**
-- **Speech-to-Text Engine:** `Web API` (uses the browser's built-in speech recognition)
-- **Text-to-Speech Engine:** `Kokoro.js (Browser)` (runs Kokoro in the browser), or `Default` when the admin engine is `Web API` (uses the browser's built-in text-to-speech)
-
-:::note
-When the admin leaves `AUDIO_TTS_ENGINE` as an empty string (the default), no backend TTS service is available. All TTS is handled client-side. Similarly, when users select "Web API" for STT in their user settings, the browser transcribes their speech.
-:::
+For step-by-step setup of OpenAI, Mistral, local Whisper, Edge TTS, Kokoro and browser-only audio, see the [Audio overview](/features/chat-conversations/audio), [Speech-to-Text guides](/category/speech-to-text) and [Text-to-Speech guides](/category/text-to-speech).
 
 ## Microphone Access Issues
 
@@ -409,27 +289,7 @@ Open WebUI reads the reply as JSON and uses only its `text` field. If the error 
 
 ## ElevenLabs Integration
 
-ElevenLabs is natively supported in Open WebUI. To configure:
-
-1. Go to **Settings → Audio** (admin section)
-2. Select **ElevenLabs** as the TTS engine
-3. Enter your ElevenLabs API key
-4. Select the voice and model
-5. Save settings
-
-**Using environment variables:**
-
-```yaml
-environment:
-  - AUDIO_TTS_ENGINE=elevenlabs
-  - AUDIO_TTS_API_KEY=sk_...  # Your ElevenLabs API key
-  - AUDIO_TTS_VOICE=EXAVITQu4vr4xnSDxMaL  # Voice ID from ElevenLabs dashboard
-  - AUDIO_TTS_MODEL=eleven_multilingual_v2
-```
-
-:::note
-You can find your Voice ID in the ElevenLabs dashboard under the voice settings. Common model options are `eleven_multilingual_v2` or `eleven_monolingual_v1`.
-:::
+If ElevenLabs TTS fails to play or returns authentication or voice errors, check **Settings > Audio** (admin section) with **ElevenLabs** selected as the TTS engine. Confirm your API key is valid, copy the exact Voice ID from your ElevenLabs dashboard (not the display name) and set a supported model such as `eleven_multilingual_v2` or `eleven_monolingual_v1`. See [Text-to-Speech](/reference/env-configuration#text-to-speech) and [Elevenlabs Text-to-Speech](/reference/env-configuration#elevenlabs-text-to-speech) for the matching environment variables.
 
 ---
 
@@ -480,34 +340,7 @@ curl http://your-tts-service:port/health
 
 ## Quick Reference: Environment Variables
 
-### TTS Environment Variables
-
-| Variable | Description |
-|----------|-------------|
-| `AUDIO_TTS_ENGINE` | TTS engine: `""` (empty, disables backend TTS, uses browser), `openai`, `openai-realtime`, `mistral`, `elevenlabs`, `azure`, `transformers`. For `openai-realtime` see [Realtime Voice Calls](/reference/env-configuration#realtime-voice-calls) |
-| `AUDIO_TTS_MODEL` | TTS model to use (default: `tts-1`) |
-| `AUDIO_TTS_VOICE` | Default voice for TTS (default: `alloy`) |
-| `AUDIO_TTS_API_KEY` | API key for ElevenLabs or Azure TTS |
-| `AUDIO_TTS_OPENAI_API_BASE_URL` | Base URL for OpenAI-compatible TTS |
-| `AUDIO_TTS_OPENAI_API_KEY` | API key for OpenAI-compatible TTS |
-| `AUDIO_TTS_MISTRAL_API_KEY` | API key for Mistral TTS |
-| `AUDIO_TTS_MISTRAL_API_BASE_URL` | Base URL for Mistral TTS |
-
-### STT Environment Variables
-
-| Variable | Description |
-|----------|-------------|
-| `WHISPER_MODEL` | Whisper model: `tiny`, `base`, `small`, `medium`, `large` (default: `base`) |
-| `WHISPER_COMPUTE_TYPE` | Compute type: `int8`, `float16`, `int8_float16`, `float32` (default: `int8`) |
-| `WHISPER_LANGUAGE` | ISO 639-1 language code (empty = auto-detect) |
-| `WHISPER_VAD_FILTER` | Enable Voice Activity Detection filter (default: `False`) |
-| `AUDIO_STT_ENGINE` | STT engine: `""` (empty, uses local Whisper), `openai`, `azure`, `deepgram`, `mistral` |
-| `AUDIO_STT_OPENAI_API_BASE_URL` | Base URL for OpenAI-compatible STT |
-| `AUDIO_STT_OPENAI_API_KEY` | API key for OpenAI-compatible STT |
-| `DEEPGRAM_API_KEY` | Deepgram API key |
-| `AIOHTTP_CLIENT_SESSION_SSL` | TLS verification for outbound STT/TTS API calls (default: `True`; set `False` for self-signed certs) |
-
-For a complete list of audio environment variables, see [Environment Variable Configuration](/reference/env-configuration#audio).
+All Speech-to-Text, Text-to-Speech and Realtime Voice environment variables are documented in the [Audio section of Environment Variable Configuration](/reference/env-configuration#audio). For outbound TLS verification on self-signed STT or TTS hosts, see [`AIOHTTP_CLIENT_SESSION_SSL`](/reference/env-configuration#aiohttp_client_session_ssl).
 
 ---
 

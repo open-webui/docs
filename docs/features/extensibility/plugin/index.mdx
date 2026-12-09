@@ -1,90 +1,68 @@
 ---
 sidebar_position: 100
 title: "Tools & Functions (Plugins)"
+description: "Extend models with Python Tools and customize the Open WebUI platform with Pipe, Filter, Action and Event Functions."
 ---
-
-import ThemedImage from '@theme/ThemedImage';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Tools & Functions
 
-<ThemedImage
-  alt="Community: a hub with spokes to four blocks, one of them marked"
-  sources={{
-    light: useBaseUrl('/images/banners/community-light.svg'),
-    dark: useBaseUrl('/images/banners/community-dark.svg'),
-  }}
-  style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
-/>
+Tools and Functions are Python plugins that run inside Open WebUI without restarting the server. Tools give models new abilities during a conversation, while Functions customize the platform itself by adding providers, filtering messages, adding buttons to replies or reacting to system events.
+
+<CardGrid cols={4}>
+  <FeatureCard
+    title="Tools"
+    description="Let models call Python functions for live data, APIs and actions, managed in Workspace > Tools."
+    href="/features/extensibility/plugin/tools"
+    icon="wrench"
+  />
+  <FeatureCard
+    title="Functions"
+    description="Build Pipes, Filters, Actions and Event handlers for the whole instance, managed in Settings > Functions."
+    href="/features/extensibility/plugin/functions"
+    icon="code"
+  />
+  <FeatureCard
+    title="Development"
+    description="Reference guides for Valves, Events, Reserved Arguments, Rich UI embeds and backend internals."
+    href="/category/development"
+    icon="sliders"
+  />
+  <FeatureCard
+    title="Migration"
+    description="Upgrade existing Tools and Functions across major plugin API releases."
+    href="/features/extensibility/plugin/migration"
+    icon="folder"
+  />
+</CardGrid>
 
 :::danger Critical Security Warning
 
-**Functions, Pipes, Filters and Pipelines execute arbitrary Python code on your server, and so do Tools unless the [Tool Sandbox](/features/extensibility/plugin/tools#tool-sandbox) is on.** This is by design: it's what makes them powerful. However, this also means:
+**Functions execute arbitrary Python on your server, and Tools do the same unless the [Tool Sandbox](/features/extensibility/plugin/tools#tool-sandbox) is enabled.** A malicious plugin can exfiltrate data, install malware, pivot across your network or corrupt your instance.
 
-1. **Only install from trusted sources.** Never import Tools or Functions from unknown or untrusted sources. Malicious code can compromise your entire system.
-
-2. **Featured does not mean vetted.** A plugin's code is unreviewed for security and quality, even when it is highlighted, featured, popular or listed on the [Open WebUI Community site](https://openwebui.com/). Listings are published by their authors and unaudited. See [Community Plugins](/features/extensibility/community).
-
-3. **Review code before importing.** Before installing any Tool or Function, review its source code. If you don't understand what it does, don't install it.
-
-4. **Protect your data directory.** The `data` directory (mounted at `/app/backend/data` in Docker) contains your database, configurations, and cached Tools/Functions. If an attacker gains write access to this directory, they can inject malicious code that will execute on your server.
-
-5. **Restrict Workspace access.** Only trusted administrators should have permission to create, import, or modify Tools and Functions. Regular users should **not** have Workspace access unless explicitly required. With the Tool Sandbox on, users who are not fully trusted can still create Tools, but never Functions.
-
-6. **Audit installed plugins regularly.** Periodically review the Tools and Functions installed in your instance via **Workspace > Tools** and **Settings > Functions**.
-
-**What could go wrong?** A malicious Tool or Function could exfiltrate data, install malware, mine cryptocurrency, pivot to other systems on your network, or corrupt your instance.
+1. **Install only from trusted sources and review the code first.** If you do not understand what a plugin does, skip it.
+2. **Featured listings are unaudited.** Plugins highlighted or popular on [openwebui.com](https://openwebui.com/) are published by their authors and are unreviewed for security or quality. See [Community Plugins](/features/extensibility/community).
+3. **Protect your data directory.** Anyone with write access to `/app/backend/data` can modify cached plugins and run code on the server.
+4. **Restrict permissions and audit regularly.** Keep Functions limited to trusted administrators and review installed items in **Workspace > Tools** and **Settings > Functions**. With the Tool Sandbox enabled, non-admin users can create Tools safely while Functions remain admin-only.
 
 :::
 
-## TL;DR
+## Choosing Between Tools and Functions
 
-- **Tools** extend the abilities of LLMs, allowing them to collect real-world, real-time data like weather, stock prices, etc.
-- **Functions** extend the capabilities of the Open WebUI itself, enabling you to add new AI model support (like Vertex AI) or improve usability (like creating custom buttons or filters).
+<ComparisonSplit>
+  <ComparisonCard title="Tools" badge="Model abilities" primary>
 
-Getting started with Tools and Functions is easy because everything’s already built into the core system! You just **click a button** and **import published features directly from openwebui.com**, so there’s no coding or deep technical work required.
+Tools extend what an LLM can do inside a conversation. Enable a weather, database or CRM tool so the model can fetch live information or perform actions on demand while API keys stay hidden on the server.
 
-## What are "Tools" and "Functions"?
+Manage Tools in **Workspace > Tools**. Administrators always have access, and users with tool permissions can create and share them too.
 
-Let's start by thinking of **Open WebUI** as a "base" software that can do many tasks related to using Large Language Models (LLMs). But sometimes, you need extra features or abilities that don't come *out of the box*. This is where **tools** and **functions** come into play.
+  </ComparisonCard>
+  <ComparisonCard title="Functions" badge="Platform customization">
 
-### Tools
+Functions extend Open WebUI's interface, model routing and server behavior across the instance. Use a **Pipe** to add a provider like Vertex AI, a **Filter** to inspect or redact messages, an **Action** to place a custom button on replies or an **Event** function to respond to backend events.
 
-**Tools** are an exciting feature because they allow LLMs to do more than just process text. They provide **external abilities** that LLMs wouldn't otherwise have on their own.
+Manage Functions in **Settings > Functions**. Only administrators can create, edit or enable Functions.
 
-#### Example of a Tool:
+  </ComparisonCard>
+</ComparisonSplit>
 
-Imagine you're chatting with an LLM and you want it to give you the latest weather update or stock prices in real time. Normally, the LLM can't do that because it's just working on pre-trained knowledge. This is where **tools** come in!
-
-- **Tools are like plugins** that the LLM can use to gather **real-world, real-time data**. So, with a "weather tool" enabled, the model can go out on the internet, gather live weather data, and display it in your conversation.
-
-Tools are essentially **abilities** you’re giving your AI to help it interact with the outside world. By adding these, the LLM can "grab" useful information or perform specialized tasks based on the context of the conversation.
-
-#### Examples of Tools (extending LLM’s abilities):
-
-1. **Real-time weather predictions**.
-2. **Stock price retrievers**.
-3. **Flight tracking information**.
-
-### Functions
-
-While **tools** are used by the AI during a conversation, **functions** help extend or customize the capabilities of Open WebUI itself. Imagine tools are like adding new ingredients to a dish, and functions are the process you use to control the kitchen!
-
-#### Let's break that down:
-
-- **Functions** give you the ability to tweak or add **features** inside **Open WebUI** itself.
-- Functions extend the **interface, behavior, or logic** of the platform itself.
-
-For instance, maybe you want to:
-
-1. Add a new AI model provider like **Vertex AI** to the WebUI.
-2. Create a custom button in your toolbar that performs a frequently used command.
-3. Implement a better **filter** function that catches inappropriate or **spammy messages** from the incoming text.
-
-Without functions, these would all be out of reach. But with this framework in Open WebUI, you can easily extend these features!
-
-### Where to Find and Manage Functions
-
-- **Tools** are about model access and live in your **Workspace tabs** (where you add models, prompts, and knowledge bases). They can be added by users if granted permissions.
-- **Functions** are about **platform customization** and are found in **Settings > Functions**.
-  They are configured and managed only by admins who want to extend the platform interface or behavior for all users.
+You can write Tools and Functions directly in Open WebUI's built-in editor or import published plugins from [openwebui.com](https://openwebui.com/) in one click. Every saved revision is tracked in version history so you can compare changes and roll back at any time.

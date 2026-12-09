@@ -1,6 +1,7 @@
 ---
 sidebar_position: 2
 title: "Azure AI Speech STT"
+description: "Configure Azure AI Speech fast transcription for speech-to-text in Open WebUI."
 ---
 
 # Using Azure AI Speech for Speech-to-Text

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 2
 title: "Azure AI Speech TTS"
+description: "Configure Azure AI Speech for cloud text-to-speech playback in Open WebUI."
 ---
 
 # Using Azure AI Speech for Text-to-Speech

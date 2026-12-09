@@ -1,31 +1,16 @@
 ---
 sidebar_position: 2
 title: "Bing"
+description: "Reference for the retired Bing Search v7 integration in Open WebUI."
 ---
-
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
-:::tip
-
-For a comprehensive list of all environment variables related to Web Search (including concurrency settings, result counts, and more), please refer to the [Environment Configuration documentation](/reference/env-configuration#web-search).
-
-:::
-
-:::tip Troubleshooting
-
-Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts, and empty content.
-
-:::
 
 :::warning
 
 Microsoft retired the Bing Search APIs on 11 August 2025, and new deployments are not supported.
 
 :::
+
+See [Web Search environment variables](/reference/env-configuration#web-search) for shared settings and [Web Search troubleshooting](/troubleshooting/web-search) for common issues.
 
 ## Bing API
 
