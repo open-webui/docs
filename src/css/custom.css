@@ -1183,8 +1183,8 @@ html[data-theme="dark"] .navbar {
 }
 
 .container.padding-top--md.padding-bottom--lg {
-	padding-top: 0 !important;
-	padding-bottom: 0 !important;
+	padding-top: 1.75rem !important;
+	padding-bottom: 2.5rem !important;
 }
 
 /* ─── Misc ─── */
