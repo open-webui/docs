@@ -1,0 +1,36 @@
+---
+sidebar_position: 2
+title: "NeuroRouters"
+description: "Connect Open WebUI to NeuroRouters for unified access to frontier and open-weight models with team spending guardrails and European endpoint visibility."
+---
+
+[NeuroRouters](https://neurorouters.com) provides a unified OpenAI-compatible API across frontier and open-weight models (OpenAI, Anthropic, Google, DeepSeek, Qwen, and more) with team spending guardrails, model allowlists, European endpoint transparency, and dedicated Zero Data Retention compute endpoints.
+
+## Step 1: Get Your API Key
+
+1. Sign in at [neurorouters.com](https://neurorouters.com/).
+2. Open [Billing & API Keys](https://neurorouters.com/billing?activeTab=api_keys) and create an API key (starts with `nr_`).
+3. Add credits to your account to activate API access.
+
+## Step 2: Add the Connection in Open WebUI
+
+1. Go to **Admin Panel > Settings > Connections** and click **+** under **OpenAI API**.
+2. Enter the following settings:
+
+| Setting | Value |
+|---|---|
+| **URL** | `https://neurorouters.com/api/v1` |
+| **API Key** | Your NeuroRouters API key (`nr_...`) |
+| **Model IDs** | Leave empty to auto-discover models from `/api/v1/models`, or specify model IDs (for example `google/gemini-2.5-flash-lite`, `openai/gpt-4o`, `qwen/qwen3-vl-8b-instruct`) |
+
+3. Click **Verify Connection**, then **Save**.
+
+:::tip Dedicated Zero Data Retention Compute
+If you are using a dedicated NeuroRouters Compute endpoint instead of the unified router, set **URL** to `https://inference-api.neurorouters.com/v1`.
+:::
+
+## Step 3: Start Chatting
+
+Open a new chat, pick a NeuroRouters model from the model selector, and start chatting with full SSE streaming and tool calling support.
+
+Browse live model slugs, pricing, context windows, and European endpoint availability in the [NeuroRouters model catalog](https://neurorouters.com/models). For general troubleshooting, see the [OpenAI-Compatible guide](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible).
