@@ -137,22 +137,8 @@ What you see depends on the **Function Calling** setting of the model:
 
 ## Environment Variables Reference
 
-For a comprehensive list of all web search environment variables, see the [Environment Configuration documentation](/reference/env-configuration#web-search).
+All web search and loader environment variables are documented in the [Web Search section of Environment Variable Configuration](/reference/env-configuration#web-search), including [Web Loader Configuration](/reference/env-configuration#web-loader-configuration) and [YouTube Loader](/reference/env-configuration#youtube-loader).
 
-Key variables:
+Most web search settings are persisted, so **Settings > Web Search** (admin section) is the live source of truth once saved. The page fetcher reads proxy trust, loader concurrency and SSL verification from that saved configuration on each search, so changes apply on the next search without a restart. Environment variables seed only the initial values before settings are saved in the UI.
 
-| Variable | Description |
-|----------|-------------|
-| `WEB_SEARCH_TRUST_ENV` | Enable proxy support for content fetching |
-| `WEB_SEARCH_RESULT_COUNT` | Number of search results to fetch |
-| `WEB_SEARCH_CONCURRENT_REQUESTS` | Concurrent requests to search engine (the Concurrent Requests field beside Search Result Count, where `0` means unlimited) |
-| `WEB_LOADER_CONCURRENT_REQUESTS` | Concurrent page fetches (the Concurrent Requests field in the Loader section; default 10) |
-| `WEB_LOADER_ENGINE` | Content extraction engine |
-
-All of these are persisted settings, so **Settings > Web Search** (admin section) is the live source of truth for them. The page fetcher reads proxy trust, loader concurrency and SSL verification from that saved configuration on each search, so a change you save there applies to the next search without a restart. If a change you made in Settings appears not to have taken effect, re-check it there. The variable only seeds the initial value, and the saved setting wins afterwards.
-
-**Web Search Engine** is required only while **Web Search** is on, so the **Loader** settings save without one.
-
-While **Web Search** is off, the page hides the settings that only apply to search. Their saved values are kept.
-
----
+**Web Search Engine** is required only while **Web Search** is on, so the **Loader** settings save without one. While **Web Search** is off, the page hides search-only settings and keeps their saved values.

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 6
 title: "Image Router"
+description: "Connect Image Router to Open WebUI to access multiple image generation models through one OpenAI-compatible API."
 ---
 
 :::warning

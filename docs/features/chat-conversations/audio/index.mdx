@@ -1,36 +1,55 @@
 ---
 title: "Speech-to-Text & Text-to-Speech"
+description: "Configure speech-to-text dictation, text-to-speech playback and hands-free voice calls across local and hosted audio engines."
 sidebar_position: 0
 slug: /features/chat-conversations/audio
+hide_title: true
 ---
 
-import ThemedImage from '@theme/ThemedImage';
-import useBaseUrl from '@docusaurus/useBaseUrl';
-import DocCardList from '@theme/DocCardList';
-
-# Audio
-
-<ThemedImage
+<BannerFrame
+  slug="chat-conversations-audio"
   alt="Audio: a speaker box with its drivers marked"
-  sources={{
-    light: useBaseUrl('/images/banners/chat-conversations-audio-light.svg'),
-    dark: useBaseUrl('/images/banners/chat-conversations-audio-dark.svg'),
-  }}
-  style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
 />
 
-![Speech to text and text to speech settings](/images/admin/admin-audio.png)
+Dictate messages with speech-to-text, listen to replies with text-to-speech and hold hands-free voice calls. Open WebUI connects to local engines like Whisper and Kokoro as well as hosted services from OpenAI, Azure and Mistral.
 
-Talk to Open WebUI and have it talk back. Dictate with speech-to-text and hear responses with text-to-speech, across a range of engines and voices.
+<CardGrid cols={3}>
+  <FeatureCard
+    title="Speech-to-Text (STT)"
+    description="Transcribe voice input with local Whisper, OpenAI, Azure, Mistral Voxtral or self-hosted STT servers."
+    href="/category/speech-to-text"
+    icon="mic"
+  />
+  <FeatureCard
+    title="Text-to-Speech (TTS)"
+    description="Read responses aloud with Web API, Kokoro, OpenAI, Azure, Mistral, Chatterbox, Edge TTS or OpenedAI Speech."
+    href="/category/text-to-speech"
+    icon="bell"
+  />
+  <FeatureCard
+    title="Voice Mode"
+    description="Start hands-free voice conversations through your speech engines or an OpenAI-compatible realtime voice model."
+    href="/features/chat-conversations/chat-features/voice-mode"
+    icon="chat"
+  />
+</CardGrid>
 
-<DocCardList />
+<MediaFrame
+  src="/images/admin/admin-audio.png"
+  alt="Speech to text and text to speech settings"
+  caption="Admin Settings > Audio configuration"
+/>
 
 ## Personal Text-to-Speech Settings
 
-Each user can adjust how responses are read aloud on the **Audio** tab of their **Settings**, under **Text-to-Speech** and **Voice**.
+Each user can adjust how responses are read aloud on the **Audio** tab of **Settings**, under **Text-to-Speech** and **Voice**.
+
+<ConfigTable>
 
 | Setting | Shown when | What it does |
-|---------|------------|--------------|
-| **Kokoro.js Dtype** | Your **Text-to-Speech Engine** is **Kokoro.js (Browser)** | Sets the precision of the Kokoro model (`onnx-community/Kokoro-82M-v1.0-ONNX`) that your browser downloads and runs: `fp32` (full precision), `fp16`, `q8` or `q4`. Until you pick one, no model loads and the **Voice** section stays on **Loading Kokoro.js...** with no voice list. After you pick one, the model starts loading and the message shows a percentage. Keep the settings open until the voice list appears, then click **Save** to keep the dtype. If no dtype is saved, **Read Aloud** and voice calls use `fp32`. |
-| **Auto-Playback Response** | Always | Saves as soon as you switch it, without **Save**. When a response finishes, Open WebUI presses that message's **Read Aloud** button, so playback uses the same engine and voice. During a voice call, the call speaks responses itself. Auto-playback needs the **Read Aloud** button, so users need the **Allow Text to Speech** permission to hear it. |
-| **Allow non-local voices** | The admin **Text-to-Speech Engine** is **Web API** and your **Text-to-Speech Engine** is **Default** | Off by default, so **Set Voice** lists only the browser voices that the browser reports as local. Turn it on to also list voices the browser reports as not local. Click **Save** to keep the change. |
+| :--- | :--- | :--- |
+| **Kokoro.js Dtype** | Your **Text-to-Speech Engine** is **Kokoro.js (Browser)** | Sets the precision of the Kokoro model (`onnx-community/Kokoro-82M-v1.0-ONNX`) downloaded in your browser (`fp32`, `fp16`, `q8` or `q4`). No model loads until you choose one, and **Voice** stays on **Loading Kokoro.js...** with no voice list. After you choose a precision, loading progress appears as a percentage. Keep Settings open until the voice list loads, then click **Save** to keep the dtype. Without a saved dtype, **Read Aloud** and voice calls use `fp32`. |
+| **Auto-Playback Response** | Always | Saves as soon as you toggle it, with no **Save** click needed. When a response finishes, Open WebUI triggers that message's **Read Aloud** button using your configured engine and voice. Voice calls speak responses directly. Users need the **Allow Text to Speech** permission for auto-playback to work. |
+| **Allow non-local voices** | Admin **Text-to-Speech Engine** is **Web API** and your engine is **Default** | Off by default so **Set Voice** lists only local browser voices. Turn it on to include voices the browser reports as remote, then click **Save**. |
+
+</ConfigTable>

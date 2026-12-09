@@ -1,6 +1,7 @@
 ---
 sidebar_position: 3
 title: "ComfyUI"
+description: "Connect ComfyUI to Open WebUI and upload custom workflows for image generation and editing."
 ---
 
 :::warning

@@ -1,182 +1,316 @@
 ---
 sidebar_position: 1
 title: "Chat Features"
+description: "Explore everyday Open WebUI chat capabilities including multi-model chats, folders, slash commands, LaTeX math, side tabs, automations and sub-agents."
+hide_title: true
 ---
 
-import ThemedImage from '@theme/ThemedImage';
-import useBaseUrl from '@docusaurus/useBaseUrl';
-
-# Chat Features Overview
-
-<ThemedImage
+<BannerFrame
+  slug="chat-conversations-chat"
   alt="Chat: blocks stacked from side to side like a conversation, the latest one marked"
-  sources={{
-    light: useBaseUrl('/images/banners/chat-conversations-chat-light.svg'),
-    dark: useBaseUrl('/images/banners/chat-conversations-chat-dark.svg'),
-  }}
-  style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
 />
 
-This page gives an overview of the key chat capabilities. Most features below link to a page with the details.
+Everything you do in a conversation lives inside the Open WebUI chat workspace. Compare models side by side, branch and edit replies, organize threads into project folders, run slash commands, render math and diagrams and open side tabs beside your chat.
 
 ## Core Chat Features
 
-![A new chat with the model selector and prompt suggestions](/images/features/chat/new-chat-placeholder.png)
+<MediaGallery cols={2}>
+  <MediaFrame
+    src="/images/features/chat/new-chat-placeholder.png"
+    alt="A new chat with the model selector and prompt suggestions"
+    caption="New chat with model selector and prompt suggestions"
+  />
+  <MediaFrame
+    src="/images/features/chat/chat-rich-answer.png"
+    alt="A response rendering LaTeX, a table and a mermaid diagram"
+    caption="Response rendering LaTeX math, tables and Mermaid diagrams"
+  />
+  <MediaFrame
+    src="/images/features/chat/chat-rich-answer-2.png"
+    alt="The same response continued, with a rendered mermaid diagram and a task list"
+    caption="Rendered Mermaid diagram and interactive task list"
+  />
+  <MediaFrame
+    src="/images/features/chat/chat-code-answer.png"
+    alt="A response with a syntax-highlighted code block"
+    caption="Syntax-highlighted code block with copy and edit controls"
+  />
+</MediaGallery>
 
-![A response rendering LaTeX, a table and a mermaid diagram](/images/features/chat/chat-rich-answer.png)
+<SectionHeader
+  title="Models, Output & Multimodal Chat"
+  subtitle="Control how models respond, think, speak and render output"
+/>
 
-![The same response continued, with a rendered mermaid diagram and a task list](/images/features/chat/chat-rich-answer-2.png)
+<CardGrid cols={3}>
+  <FeatureCard
+    title="Multi-Model Chats"
+    description="Run two or more models side by side in the same conversation and compare answers directly."
+    href="/features/chat-conversations/chat-features/multi-model-chats"
+    icon="layers"
+  />
+  <FeatureCard
+    title="Reasoning & Thinking Models"
+    description="Display collapsible chains of thought for models that emit reasoning blocks."
+    href="/features/chat-conversations/chat-features/reasoning-models"
+    icon="spark"
+  />
+  <FeatureCard
+    title="Code Execution & Artifacts"
+    description="Run Python in the browser, preview interactive HTML artifacts and render Mermaid diagrams."
+    href="/features/chat-conversations/chat-features/code-execution"
+    icon="code"
+  />
+  <FeatureCard
+    title="Visualizations"
+    description="Let models draw interactive charts, diagrams and calculators inline inside the chat."
+    href="/features/chat-conversations/chat-features/visualizations"
+    icon="image"
+  />
+  <FeatureCard
+    title="Voice Mode"
+    description="Hold hands-free voice conversations with speech engines or OpenAI-compatible realtime voice models, including a quick mute toggle."
+    href="/features/chat-conversations/chat-features/voice-mode"
+    icon="mic"
+  />
+  <FeatureCard
+    title="Chat Parameters"
+    description="Set system prompts, sampling controls, chat variables and model controls per chat, per account or per model."
+    href="/features/chat-conversations/chat-features/chat-params"
+    icon="sliders"
+  />
+</CardGrid>
 
-![A response with a syntax-highlighted code block](/images/features/chat/chat-code-answer.png)
+<SectionHeader
+  title="Organization, Sharing & Productivity"
+  subtitle="Keep conversations structured, searchable and fast to work in"
+/>
 
-- **[Folders & Projects](./conversation-organization.md)**: Transform folders into powerful project workspaces with [a default model](./conversation-organization.md#default-model), custom system prompts and attached knowledge bases. Each folder has a [page](./conversation-organization.md#the-folder-page) with an overview, its chats as a list or a board with statuses, tags and filters. It can also hold optional [Tasks](./conversation-organization.md#tasks).
+<CardGrid cols={3}>
+  <FeatureCard
+    title="Folders & Projects"
+    description="Turn folders into project workspaces with a default model, custom system prompts, knowledge bases, board views and Tasks."
+    href="/features/chat-conversations/chat-features/conversation-organization"
+    icon="folder"
+  />
+  <FeatureCard
+    title="History & Search"
+    description="Search past conversations in the UI or let models search your chat history autonomously with native tools."
+    href="/features/chat-conversations/chat-features/history-search"
+    icon="search"
+  />
+  <FeatureCard
+    title="Chat Sharing"
+    description="Share chats locally or via openwebui.com with privacy controls, cloning and optional Allow replies collaboration."
+    href="/features/chat-conversations/chat-features/chatshare"
+    icon="users"
+  />
+  <FeatureCard
+    title="Comments"
+    description="Discuss chats, notes and workspace items with anyone who has access, including comments on selected passages."
+    href="/features/chat-conversations/chat-features/comments"
+    icon="chat"
+  />
+  <FeatureCard
+    title="Message Queue"
+    description="Keep typing while the model responds so queued messages send automatically in order."
+    href="/features/chat-conversations/chat-features/message-queue"
+    icon="note"
+  />
+  <FeatureCard
+    title="Autocomplete"
+    description="Write prompts faster with inline text predictions generated by your system model."
+    href="/features/chat-conversations/chat-features/autocomplete"
+    icon="spark"
+  />
+  <FeatureCard
+    title="Follow-Up Prompts"
+    description="Get suggested follow-up questions and next steps after each assistant response."
+    href="/features/chat-conversations/chat-features/follow-up-prompts"
+    icon="chat"
+  />
+  <FeatureCard
+    title="Keyboard Shortcuts"
+    description="Trigger common chat and tab actions with rebindable shortcuts managed in Settings > Keyboard."
+    href="/features/chat-conversations/chat-features/keyboard-shortcuts"
+    icon="wrench"
+  />
+  <FeatureCard
+    title="URL Parameters"
+    description="Preselect models, prompts, tools and temporary chat mode directly through query parameters."
+    href="/features/chat-conversations/chat-features/url-params"
+    icon="globe"
+  />
+</CardGrid>
 
-- **Activity**: The home screen can show recent activity, with new items marked, so you can pick up where you left off. Open **More** to filter by type with **Show** or by who acted with **From**. Under **Sort by**, **Last activity** groups activity by item. A model's own prompt suggestions take its place.
+<SectionHeader
+  title="Agents, Automation & Alerts"
+  subtitle="Coordinate multi-step work, scheduled runs and notifications"
+/>
 
-- **[URL Parameters](./url-params.md)**: Configure chat sessions through URL parameters, enabling quick setup of models, tools, and other features.
+<CardGrid cols={3}>
+  <FeatureCard
+    title="Automations"
+    description="Run prompts or code automatically on schedules or webhooks, optionally saving output into a folder."
+    href="/features/chat-conversations/chat-features/automations"
+    icon="wrench"
+  />
+  <FeatureCard
+    title="To-dos"
+    description="Let agentic models maintain a structured checklist inside a chat for multi-step workflows and progress tracking."
+    href="/features/chat-conversations/chat-features/task-management"
+    icon="note"
+  />
+  <FeatureCard
+    title="Sub-agents"
+    description="Delegate focused work to parallel sub-agents that share the chat's tools and report back when finished."
+    href="/features/chat-conversations/chat-features/subagents"
+    icon="layers"
+  />
+  <FeatureCard
+    title="Timers"
+    description="Schedule one-shot timers that send a prompt back into the chat when they fire so a model can resume later."
+    href="/features/chat-conversations/chat-features/timers"
+    icon="calendar"
+  />
+  <FeatureCard
+    title="Temporal Awareness"
+    description="Give models accurate date and time context plus native tools for date and time calculations."
+    href="/features/chat-conversations/chat-features/temporal-awareness"
+    icon="calendar"
+  />
+  <FeatureCard
+    title="Notifications"
+    description="Send per-user webhook alerts when chats finish or fail, channel messages arrive, calendar alerts fire or a model calls notify."
+    href="/features/chat-conversations/chat-features/notifications"
+    icon="bell"
+  />
+</CardGrid>
 
-- **[Chat Parameters](./chat-params.md)**: Control system prompts and advanced parameters at different levels (per-chat, per-account or per-model), fill placeholders in a shared system prompt with chat or user variables and pick [model controls](/features/workspace/models#using-model-controls-in-chat).
+## Managing Conversations & Responses
 
-- **[Autocomplete](./autocomplete.md)**: AI-powered text prediction that helps you write prompts faster using a system model.
+- **Activity** shows recent items on the home screen with unread markers so you can pick up where you left off. Open **More** to filter by type with **Show** or by person with **From**. Under **Sort by**, **Last activity** groups events by item. A selected model's own prompt suggestions replace the Activity feed.
+- **Reference Chats** attaches another conversation to your current prompt so the model can work from what was discussed there. Pick one from **+ > Attachments > Reference Chats** for your own chats, or drag any chat you can read from the sidebar onto the message box, including a [shared chat](/features/chat-conversations/chat-features/chatshare#using-a-shared-chat-as-context) or a chat in a [shared folder](/features/chat-conversations/chat-features/conversation-organization#sharing-folders). The full conversation is injected as plain text with no chunking and no vector search.
+- **Fork a Chat** copies the conversation from the beginning up to any assistant response into a new chat titled `<original title> (fork)`, leaving the original untouched. Forking your own chat preserves its folder, pin, tags and chat variables. Shared and read-only chats can be forked too (see [Cloning or Forking a Shared Chat](/features/chat-conversations/chat-features/chatshare#cloning-or-forking-a-shared-chat)). Forking requires the [Chat Import](/features/authentication-access/rbac/permissions#3-chat-permissions) permission (`chat.import`, allowed by default, always granted to admins) and is unavailable while a response is streaming or in an unsaved temporary chat.
+- **Regenerate a Response** generates an alternative reply to the same prompt in a single-model chat. Use the arrows under the message to switch versions. Subsequent messages continue along the branch you are viewing and send only that branch's history.
+- **Chat Overview** opens a visual map of the whole conversation as a tab beside the chat from **Overview** in the **+** menu. Each message appears as a card, edited prompts and regenerated replies show as separate branches and clicking any card switches to that branch.
+- **Favorite Responses** lets you mark a reply on the Chat Overview map by resting the pointer on a model's card and clicking the heart. A filled red heart stays on the card until you click it again. Clicking the heart also switches to that branch and saves the mark with the chat, except in temporary chats. An Action plugin can toggle the same mark using the [`chat:message:favorite`](/features/extensibility/plugin/development/events#chatmessagefavorite) event.
+- **Default Upload Mode** in **Settings > Preferences > File** chooses how newly attached files behave before you change them. **Relevant passages** (the default) chunks and searches the file by relevance, while **Full text** injects the entire file content. Click any attached file to flip its **Full text** switch individually. See [Retrieval Modes](/features/workspace/knowledge#retrieval-modes).
+- **Response Auto-Scroll** follows streaming answers down the page automatically. Turn off **Response Auto-Scroll** in **Settings > Preferences** to hold your scroll position while reading earlier paragraphs of a long reply.
+- **Structured Response Editing** opens when you click the edit icon on an assistant reply containing tool calls, reasoning blocks or code-interpreter output. Each output item (text, thought, tool call, code block or search call) opens in its own collapsible field, and a **JSON** toggle exposes the underlying [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) payload for direct edits. Plain text replies open the standard textarea.
+- **Editing Code Blocks** lets you edit code blocks inside responses in your own chats. Click **Save** on the block, or press `Ctrl+S` or `Cmd+S`, to save the change into the response, or click **Copy** to take the code elsewhere. Edits in temporary chats last until the chat closes, and code blocks in chats owned by someone else stay read-only.
+- **Controls Hidden by the Admin** lets administrators hide individual chat controls, such as **Fork chat** or **Attach Files**, under [Visible controls](/features/administration/interface-defaults#hiding-controls). The underlying feature keeps working even when its button is hidden.
 
-- **[Chat Sharing](./chatshare.md)**: Share conversations locally or via the Open WebUI Community platform with controllable privacy settings. With [Allow replies](./chatshare.md#allowing-replies), the people you share a chat with can write into the same chat.
+## Sidebar & Navigation
 
-- **Response Auto-Scroll**: The view follows a response down the page as it is generated. Turn it off with **Response Auto-Scroll** in **Settings > Preferences** to keep the scroll position where you put it, which is useful when you want to read earlier parts of a long answer while the rest is still streaming.
+- **Sidebar Hover Previews** opens a small preview of a chat's latest messages and turn count when you rest the pointer on a sidebar row, letting you identify threads without opening them. Turn off **Chat Hover Previews** in **Settings > Preferences > Chat** for a quieter sidebar, screen sharing or slow connections. Previews require a pointer and do not appear on touchscreens.
+- **Reorder the Sidebar** lets you drag sections such as **Folders** or **Chats** by their header to rearrange them. On desktop, you can also drag **New Chat**, **Search** and pinned pages like **Notes** or **Workspace**. Your order saves to your account.
+- **Hide a Sidebar Section** removes sections such as **Notes** or **Channels** via the three-dot menu (⋯) on the section header and **Hide from sidebar**. Restore hidden sections from **Sidebar** in any section's three-dot menu or from the user menu.
+- **Swipe the Sidebar** works on phones and tablets. Drag right with one finger to open the sidebar and left to close it, and swipe left across the conversation on a phone to open the side panel or right to close it (directions reverse in right-to-left layouts). Every chat row keeps a visible three-dot menu (⋯) on touchscreens.
 
-- **Default Upload Mode**: How a file you attach in a chat is handled before you touch anything. **Settings > Preferences > File > Default Upload Mode** switches between **Relevant passages**, the default, where the file is chunked and searched by relevance, and **Full text**, where its whole content goes into the conversation. It sets the starting point for each new attachment, and you can change an individual file's **Full text** switch by clicking it after it is attached. See [Retrieval Modes](/features/workspace/knowledge#retrieval-modes) for what the two modes mean.
+## Message Input & Slash Commands
 
-- **Reference Chats**: Attach another conversation to the current one, so the model can work from what was said there. Pick it from **+ > Attachments > Reference Chats**, which lists your own chats, or drag a chat out of the sidebar and drop it on the message input, which also works for a chat that is not yours. The conversation goes in whole, as plain text, with no chunking and no vector search. Any chat you are allowed to read can be attached, including one [shared with you](./chatshare.md#using-a-shared-chat-as-context) and one sitting in a [folder shared with you](./conversation-organization.md#sharing-folders).
+- **Expand the Message Box** appears in the top right of the input box once your prompt spans a second line, opening **Input** as a full-height editor. Closing it keeps your draft in the message box.
+- **The + Menu** in the message box holds attachments and per-chat toggles such as **Web Search** and **Code Interpreter**. Voice recordings attach to your message as audio files.
+- **Compare Text** opens from **Compare text** in the **+** menu or with `/compare`. It places your current prompt next to an empty **Proposed revision** pane so you can paste a revised draft and click **Compare** to inspect changes side by side, then click **Use in prompt** to copy the right pane into the input box. The same diff view opens from **Compare revision** in the [skill](/features/workspace/skills#supporting-files), [prompt](/features/workspace/prompts#creating-a-prompt) and [model](/features/workspace/models#editor-layout) editors, where **Apply to draft** fills the editor for you to save.
+- **Skill Mentions** lets you type `$` in the message box to activate [Skills](/features/workspace/skills) on demand and inject their instructions into the chat.
 
-- **Fork a Chat**: Branch a conversation into an independent copy from any assistant response. The **Fork chat** action on a message copies the history from the start of the conversation up to that point into a new chat titled `<original title> (fork)`, so you can take a different direction without touching the original. A fork of your own chat keeps its folder, pin, tags and chat variables. Shared and read-only chats can be forked too; see [Cloning or Forking a Shared Chat](/features/chat-conversations/chat-features/chatshare#cloning-or-forking-a-shared-chat). Forking requires the [Chat Import](/features/authentication-access/rbac/permissions#3-chat-permissions) permission (`chat.import`, allowed by default; admins always pass). Without it the **Fork chat** action is not shown on a message at all. Forking is also unavailable while a response is still streaming, and in a temporary chat until it is saved.
+### Chat Input Triggers
 
-- **Regenerate a Response**: In a single-model chat, **Regenerate** creates another reply to the same prompt. Use the arrows under the reply to switch between versions. When you send your next message, the chat continues from the branch you are viewing. Only messages along that branch are included from the conversation history.
+Typing a trigger character in the message box opens a suggestion menu.
 
-- **Chat Overview**: A map of the whole conversation, opened as a tab beside the chat from **Overview** in the **+** menu. Each message is a card, and clicking a card switches the chat to that branch. Regenerated responses and edited prompts appear as branches of their own.
+<ConfigTable>
 
-- **Favorite Responses**: Mark a response so you can find it again on the Chat Overview map. Rest the pointer on a model's card and click the heart. A favorite keeps a filled red heart on its card. Click the heart again to remove the mark. Clicking the heart also switches the chat to that branch, like clicking the card, and the mark is saved with the chat, except in a temporary chat. An Action plugin can set the same mark with the [`chat:message:favorite`](/features/extensibility/plugin/development/events#chatmessagefavorite) event.
+| Trigger | Offers |
+| :--- | :--- |
+| `/` | Built-in commands below, plus your [Prompts](/features/workspace/prompts) and [Skills](/features/workspace/skills) |
+| `@` | Models to switch to, plus attachable context (folders, knowledge bases, knowledge files, terminal files and web or YouTube URLs) |
+| `#` | Attach folders, knowledge bases, knowledge files or a web or YouTube URL. See [Attaching knowledge and notes](/features/workspace/knowledge#attaching-knowledge-and-notes) |
+| `$` | Mention and activate skills |
+| `:` | Emoji |
 
+</ConfigTable>
 
-- **[History & Search](./history-search.mdx)**: Navigate and search your previous conversations, or allow models to search them autonomously via native tools.
+### Built-in Slash Commands
 
-- **Sidebar Hover Previews**: Resting the pointer on a chat in the sidebar opens a small preview of its most recent messages, scrolled to the end, so you can identify a conversation without opening it. Its header shows the number of turns. Only one preview is shown at a time, and moving to another row replaces it. Turn it off with **Chat Hover Previews** in **Settings > Preferences > Chat** if you want a quieter sidebar, are sharing your screen or are on a connection slow enough that the previews lag. Previews need a pointer, so they do not appear on a touchscreen.
+<ConfigTable>
 
-- **Reorder the Sidebar**: Drag a section of the sidebar, such as **Folders** or **Chats**, by its header to move it. The order is saved to your account. On a desktop, you can also drag **New Chat**, **Search** and the pages you pinned to the sidebar, such as **Notes** or **Workspace**, to change their order.
+| Command | What it does |
+| :--- | :--- |
+| `/compact` | Compacts the conversation immediately. Offered when [Context Compaction](/troubleshooting/context-window#the-built-in-option-context-compaction) is enabled |
+| `/status` | Opens the chat status panel showing **Context**, **Queued messages**, **To-dos** count and **Chat ID**. The top bar's **Status** button shows the same plus [sub-agents and timers](/features/chat-conversations/chat-features/subagents#following-sub-agents) |
+| `/fork` | Copies the conversation up to the current message into a new chat so you can branch off |
+| `/side` | Opens a [side chat](#tabs-side-panel) on the current conversation (`/btw` does the same). Text after the command becomes its first message |
+| `/comments` | Opens the chat's [Comments](/features/chat-conversations/chat-features/comments) tab in a saved chat when comments are enabled |
+| `/model` | Reports the active model (or all active models in a multi-model chat). Followed by a model id such as `/model gpt-5.1`, switches the chat to that model |
+| `/settings` | Opens the Settings dialog |
+| `/compare` | Opens **Compare text** for your current prompt |
+| `/skills:create` | Turns the conversation into a private [skill](/features/workspace/skills#from-a-chat-with-skillscreate) in your Skills workspace. Offered once the chat has messages, you hold [Skills Access](/features/authentication-access/rbac/permissions#1-workspace-permissions) and the model has the **Skills** built-in tool category enabled. Text after the command steers the skill |
+| `/temporary` | Toggles temporary chat **On** or **Off** before starting a conversation |
 
-- **Hide a Sidebar Section**: Open the three-dot menu (⋯) on a section's header, such as **Notes** or **Channels**, and choose **Hide from sidebar**. To bring a section back, open **Sidebar** in any section's three-dot menu or in the user menu and select it again. Hidden sections are saved to your account.
+</ConfigTable>
 
-- **Swipe the Sidebar**: On a phone or tablet, drag right with one finger to pull the sidebar in and left to push it away. Every chat row carries an always-visible three-dot menu (⋯) so its actions are reachable without a hover. On a phone, swipe left across the conversation to open the side panel, and right to close it. These directions reverse when the layout is right to left.
+`/compact`, `/status`, `/fork` and `/side` appear only after a chat has messages, and all except `/side` take no extra text. `/model`, `/settings` and `/compare` also appear in empty chats unless hidden by an administrator, and `/model` is the only one of those three that accepts an argument.
 
-- **[Visualizations](./visualizations.md)**: Models draw interactive charts, diagrams and calculators inline in the chat.
+`/temporary` appears **only before a chat exists**, because a conversation cannot switch between saved and temporary once messages are stored. It is also omitted when **Allow Temporary Chat** is withheld or **Enforce Temporary Chat** is active. Turning it on opens a new temporary chat and adds `?temporary-chat=true` to the URL.
 
-- **[Temporal Awareness](./temporal-awareness.mdx)**: How models understand time and date, including native tools for precise time calculations.
+`/fork` requires the **Chat Import** permission (`chat.import`, allowed by default, always granted to admins). Without it, `/fork` and **Fork chat** are omitted from menus, and typing `/fork` manually returns **Access prohibited**. Temporary chats and a [note's chat](/features/notes) cannot be forked.
 
-- **[Voice Mode](./voice-mode.mdx)**: Start a hands-free voice conversation with your model using the **Voice mode** button, either through the configured speech engines or as a [Realtime call](/features/chat-conversations/chat-features/voice-mode#realtime-calls) with an OpenAI-compatible realtime voice model. The overlay includes a mute/unmute toggle to temporarily silence your microphone without ending the session, useful in noisy or public environments.
+Choosing **Model** from the `/` menu opens the model picker with search focused on desktop. Typing an unknown model id reports `Model not found: <id>`.
 
-- **[Reasoning & Thinking Models](./reasoning-models.mdx)**: Specialized support for models that generate internal chains of thought using thinking tags.
+## Formatting, Math & Content Blocks
 
-- **[Follow-Up Prompts](./follow-up-prompts.md)**: Suggested follow-up messages, requests or questions, after each model response.
+### Link Rendering
 
-- **[Automations](./automations.mdx)**: Run prompts or code automatically on schedules or webhooks, optionally into a [folder](./automations.mdx#folders).
+Links in responses, citations and web search results are clickable only for `http`, `https`, `mailto`, `tel` and relative URLs. All other schemes, including `ftp:`, `sms:` and local app deep links such as `obsidian://` or `vscode://`, render as plain text with their label intact so a model cannot create a one-click jump into a local application.
 
-- **[To-dos](./task-management.mdx)**: Let agentic models keep a structured to-do list in a chat for multi-step workflows and transparent progress tracking. For shared project work, use [folder Tasks](./conversation-organization.md#tasks).
+### Math
 
-- **[Sub-agents](./subagents.mdx)**: Let a model delegate focused work to parallel sub-agents that run with the same tools, and report back.
+Assistant responses and your own messages render LaTeX math with KaTeX using these delimiters.
 
-- **[Timers](./timers.mdx)**: One-shot timers that send a prompt back into the chat when they fire, so a model can pick something up later.
+<ConfigTable>
 
-- **[Comments](./comments.mdx)**: Discuss chats, notes and workspace items with the people who can see them, including comments on a selected passage.
+| Write | Renders as |
+| :--- | :--- |
+| `$...$` or `\(...\)` | Inline math |
+| `$$...$$` | Display math |
+| `\[` or `\begin{equation}` on its own line, the formula, then `\]` or `\end{equation}` on its own line | Display math |
+| `\[...\]` or `\begin{equation}...\end{equation}` on one line | Inline math |
 
-- **[Notifications](./notifications.mdx)**: Per-user webhook targets that notify you when a chat finishes or fails, a channel message arrives, or a calendar alert triggers, plus a `notify` tool the model can call.
+</ConfigTable>
 
-- **[Keyboard Shortcuts](./keyboard-shortcuts.mdx)**: Rebindable shortcuts for the common actions, managed in **Settings > Keyboard**.
-- **Expand the Message Box**: When your prompt runs onto a second line, a button in the top right of the message box opens **Input**, a full-height editor for the whole prompt. Closing the editor keeps your text in the message box.
+The closing delimiter must be followed by a space, a line break, punctuation, a Chinese, Japanese or Korean character or the end of the message. As a result, `$x$th`, `costs$5$` and prices like `$5 and $10` stay as raw text. Write `\$` when a dollar sign must stay literal.
 
-- **The + Menu**: The **+** button in the message input holds attachments and per-chat switches, such as **Web Search** and **Code Interpreter**. A recording is attached to your message as an audio file.
+Math inside inline code or code blocks never renders. Wrap chemical formulas and units in dollar signs, such as `$\ce{H2O}$` and `$\pu{123 kJ}$`, because bare commands drop the macro and render as plain math. Click any rendered equation to copy its LaTeX source. Math requires **Render Markdown in Assistant Messages** (or **Render Markdown in User Messages** for your own messages) in **Settings > Preferences**.
 
-- **Compare Text**: **Compare text** in the chat input's **+** menu, or the `/compare` command, opens your current prompt next to an empty **Proposed revision** pane. Paste a revised version there, for example one a model wrote, and click **Compare** to see the two side by side with the changes marked. **Use in prompt** puts the right-hand pane into the message box. The same view opens from **Compare revision** in the [skill](/features/workspace/skills#supporting-files) and [prompt](/features/workspace/prompts#creating-a-prompt) editors and on the [model editor's](/features/workspace/models#editor-layout) system prompt, where **Apply to draft** puts the right-hand pane into the editor and you still save it yourself.
+To guide a model toward valid formatting, add this line to its system prompt.
 
-- **Controls Hidden by the Admin**: An admin can hide single chat controls, such as **Fork chat** or **Attach Files**, under [Visible controls](/features/administration/interface-defaults#hiding-controls). The feature behind a hidden control keeps working.
+`Write inline math as $...$ with a space or punctuation after the closing $, and display math with $$ on its own line before and after the formula. Never put math in code blocks.`
 
-- **Skill Mentions**: Use `$` in the chat input to mention and activate [Skills](/features/workspace/skills) on-the-fly, injecting their instructions into the conversation.
+### Writing & Content Blocks
 
-- **Chat Input Commands**: Typing a trigger character in the chat input opens a suggestion menu:
+Colon-fence blocks in model responses (such as `:::writing`, `:::code_execution` and `:::search_results`) render inside a styled container with a copy button.
 
-  | Trigger | Offers |
-  |---|---|
-  | `/` | Built-in commands (below), plus your [Prompts](/features/workspace/prompts) and [Skills](/features/workspace/skills) |
-  | `@` | Models to switch to, plus attachable context: folders, knowledge bases, files from knowledge bases, files from the chat's terminal, and web or YouTube URLs |
-  | `#` | Attach folders, knowledge bases, files from knowledge bases, or a web or YouTube URL. See [Attaching knowledge and notes](/features/workspace/knowledge#attaching-knowledge-and-notes) |
-  | `$` | Mention and activate skills |
-  | `:` | Emoji |
-
-- **Built-in Slash Commands**: these act on the chat or the interface:
-
-  | Command | What it does |
-  |---|---|
-  | `/compact` | Compacts the conversation now. Offered when [Context Compaction](/troubleshooting/context-window#the-built-in-option-context-compaction) is enabled. |
-  | `/status` | Opens a status panel for the chat showing **Context**, **Queued messages**, the number of **To-dos** on the chat's checklist, and the **Chat ID**. The **Status** button in the chat's top bar shows the same, plus the chat's [sub-agents and timers](/features/chat-conversations/chat-features/subagents#following-sub-agents). |
-  | `/fork` | Copies the conversation up to the current message into a new chat, so you can branch off without disturbing the original. |
-  | `/side` | Opens a [side chat](#tabs-side-panel) on the current conversation. `/btw` does the same. Text after the command becomes its first message. |
-  | `/comments` | Opens the chat's [Comments](./comments.mdx) tab. Offered in a saved chat when comments are turned on. |
-  | `/model` | On its own, reports which model the chat is on, listing all of them in a multi-model chat. Followed by a model id, `/model gpt-5.1` for example, it switches the chat to that model. |
-  | `/settings` | Opens the Settings dialog. |
-  | `/compare` | Opens **Compare text** for the current prompt, the same as the entry in the **+** menu. See **Compare Text** above. |
-  | `/skills:create` | Turns the conversation into a reusable [skill](/features/workspace/skills#from-a-chat-with-skillscreate), saved privately to your Skills workspace. Offered once the chat has content and you hold the [Skills Access](/features/authentication-access/rbac/permissions#1-workspace-permissions) permission; the model needs built-in tools with the **Skills** category switched on. Anything you type after it steers what the skill covers. |
-  | `/temporary` | Turns temporary chat on or off for the chat you are about to start. The menu entry shows the current state beside it, **On** or **Off**. |
-
-  `/compact`, `/status`, `/fork` and `/side` only show up once the chat has messages, and all but `/side` are typed on their own with nothing after them. `/model`, `/settings` and `/compare` are offered in an empty chat too, unless an admin has hidden them, and `/model` is the only one of these that takes anything after it.
-
-  `/temporary` is the mirror image. It appears **only before a chat exists**, since the setting cannot change once messages are saved. It is also left out when the **Temporary Chat** permission is withheld, and when an administrator has enforced temporary chat, because in that case there is nothing left to toggle. Turning it on switches you to a new temporary chat and marks the URL with `?temporary-chat=true`.
-
-  `/fork` requires the **Chat Import** permission (`chat.import`, allowed by default; admins always pass). Without it the command is left out of the `/` menu, alongside the **Fork chat** action on a message. Typing `/fork` out by hand and sending it still runs the built-in command, which reports **Access prohibited**. Temporary chats and a [note's chat](/features/notes) cannot be forked.
-
-  Choosing **Model** from the `/` menu opens the model picker with the search box focused on desktop. Typing a model's **id** switches the chat to that model, and a model you do not have reports `Model not found: <id>`.
-
-- **Link Rendering**: Links in responses, citations and web search results become clickable only for `http`, `https`, `mailto`, `tel` and relative URLs. Any other scheme, `ftp:`, `sms:` and application deep links such as `obsidian://` or `vscode://`, renders as plain text with its label intact, so a model cannot hand you a one-click jump into a local application.
-
-- **Math**: Responses and your own messages render LaTeX math with KaTeX. These delimiters are recognized:
-
-  | Write | Renders as |
-  |---|---|
-  | `$...$` or `\(...\)` | Inline math |
-  | `$$...$$` | Display math |
-  | `\[` or `\begin{equation}` on its own line, the formula, then `\]` or `\end{equation}` on its own line | Display math |
-  | `\[...\]` or `\begin{equation}...\end{equation}` on one line | Inline math |
-
-  The closing delimiter must be followed by a space, a line break, punctuation, a Chinese, Japanese or Korean character, or the end of the message. So `$x$th` and `costs$5$` show as raw text. Prices such as `$5 and $10` stay as text for the same reason: the second `$` is followed by `1`. Write `\$` for a dollar sign that must never start math.
-
-  Math inside inline code or a code block is never rendered. Write chemical formulas and units inside dollar signs, as `$\ce{H2O}$` and `$\pu{123 kJ}$`. A bare `\ce{H2O}` or `\pu{123 kJ}` drops the command and renders the letters as plain math. Click rendered math to copy its LaTeX source. Math renders only while **Render Markdown in Assistant Messages**, or **Render Markdown in User Messages** for your own messages, is on in **Settings > Preferences**. Turning it off shows the raw text.
-
-  To get math that renders, you can add a line like this to the model's system prompt: `Write inline math as $...$ with a space or punctuation after the closing $, and display math with $$ on its own line before and after the formula. Never put math in code blocks.`
-
-- **Writing & Content Blocks**: Responses from models that include colon-fence blocks (e.g., `:::writing`, `:::code_execution`, `:::search_results`) are automatically rendered as formatted content in a styled container with a copy button.
-
-  Each block is headed by its type (**Writing**, **Code Execution**), unless the model put attributes in braces on the opening line, as in `:::writing{variant="email" subject="Short question" recipient="mail@example.com"}`. Then `subject` becomes the heading and `recipient` follows it, so a chat holding several drafted emails shows each subject as its heading. A heading too wide for the row is cut short and shown in full when you rest the pointer on it. The recipient is shown as plain text.
-
-- **Structured Response Editing**: Clicking the edit icon on an assistant response that contains tool calls, reasoning blocks, or code-interpreter output opens a structured editor. Each output item (text, thought, tool call, code block, web/file/computer search) becomes its own collapsible field, and a **JSON** toggle exposes the underlying [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) payload for direct editing. Reasoning and thinking blocks are editable here too. Plain text-only responses open the normal textarea.
-
-- **Editing Code Blocks**: In your own chats, a code block in a response can be edited in place. Click **Save** on the block, or press `Ctrl+S` or `Cmd+S` while editing it, to write the new code into that response and save the chat. Use **Copy** to take the code elsewhere. Edits in a temporary chat last only until the chat closes. In a chat someone else owns, including one opened from a share link, the block is read-only.
+Each container shows its type (**Writing**, **Code Execution**) as its heading unless the opening line includes brace attributes such as `:::writing{variant="email" subject="Short question" recipient="mail@example.com"}`. When present, `subject` becomes the heading and `recipient` follows as plain text, so multiple drafted emails stay distinct. Long headings truncate to fit the row and display in full on hover.
 
 ## Tabs Side Panel
 
-The **Tabs** button (split panel icon) in the top bar opens the tabs. On a large screen the workspace is always full width and the chat is its first tab, which shows the chat title and its actions menu and cannot be closed. On a small screen the tabs open as a panel next to the chat.
+The **Tabs** button (split panel icon) in the top bar opens workspace tabs. On large screens, the workspace spans the full width with the chat locked as its first tab showing the title and actions menu. On smaller screens, tabs open in a panel beside the chat.
 
-The **+** menu opens most of these tabs and also holds **Overview**, the Chat Overview map described above. The panel holds these tabs when they apply: **Files** for the [Open Terminal](/features/open-terminal) or [Code Interpreter](./code-execution/python.md) files, **Artifacts**, **Preview** for embeds, opened citations and files you click in the chat, **Voice** for a running [voice call](./voice-mode.mdx) and **Comments** for a saved chat with [comments](./comments.mdx) turned on. An audio file, or a video that was transcribed when you uploaded it, plays in the **Preview** tab with its transcript below the player.
+Open most tabs from the **+** menu, which also holds **Overview** for the Chat Overview map. Available tabs include **Files** for [Open Terminal](/features/open-terminal) or [Code Interpreter](/features/chat-conversations/chat-features/code-execution/python), **Artifacts**, **Preview** for embeds, citations and clicked chat files, **Voice** for active [voice calls](/features/chat-conversations/chat-features/voice-mode) and **Comments** for saved chats with [comments](/features/chat-conversations/chat-features/comments) enabled. Uploaded audio files and transcribed videos play inside **Preview** with their transcript underneath.
 
-**New Chat** in the **+** menu, the **New Chat Tab** [shortcut](./keyboard-shortcuts.mdx#tab-shortcuts), or `/side` in the chat input opens a chat tab that starts from the current conversation, so you can ask something on the side without adding to the chat. Each use opens another numbered tab, so you can keep several open. It needs the [Allow Side Chat](/features/authentication-access/rbac/permissions#3-chat-permissions) permission, and `/side` also needs exactly one selected model. A side chat has the same message input, commands and features as the main chat. It starts with the model's default tools and features and uses the main chat's terminal, which it cannot change.
+**New Chat** in the **+** menu, the **New Chat Tab** [shortcut](/features/chat-conversations/chat-features/keyboard-shortcuts#tab-shortcuts) or `/side` opens a side chat branched from the current conversation so you can ask a side question without cluttering the main thread. Each use opens another numbered tab. Opening a side chat requires the [Allow Side Chat](/features/authentication-access/rbac/permissions#3-chat-permissions) permission, and `/side` also requires a single selected model. Side chats have the same input and commands as the main chat, start with the model's default tools and share the main chat's terminal.
 
-A side chat is saved when you send its first message. It is a branch of the parent chat with its own title and tags, listed in the chat list and kept in the parent's folder. The **Temporary Chat** toggle in the side chat, shown to users with [Allow Temporary Chat](/features/authentication-access/rbac/permissions#3-chat-permissions), makes it temporary instead: its messages disappear when you close the tab. Users with [Enforce Temporary Chat](/features/authentication-access/rbac/permissions#3-chat-permissions) always get temporary side chats.
+A side chat saves once you send its first message as a branch with its own title and tags inside the parent's folder. Users with [Allow Temporary Chat](/features/authentication-access/rbac/permissions#3-chat-permissions) see a **Temporary Chat** toggle in the side chat that discards messages on close. Users with [Enforce Temporary Chat](/features/authentication-access/rbac/permissions#3-chat-permissions) always receive temporary side chats.
 
-Drag a chat from the sidebar onto the chat area to open it as a chat tab. This needs the **Allow Side Chat** permission and is not available while **Enforce Temporary Chat** and **Allow Temporary Chat** are both on.
+You can drag a chat from the sidebar onto the chat area to open it as a tab when you have **Allow Side Chat** and temporary chat is not both allowed and enforced.
 
-Pages from the sidebar and the user menu open as tabs beside the chat: [Notes](/features/notes), [Channels](/features/channels), [Workspace](/features/workspace), [Automations](./automations.mdx), [Calendar](/features/calendar), [Tasks](./conversation-organization.md#tasks), the Playground and Home. Links in a chat message to one of these pages, such as a note or a channel, note cards and `#` channel mentions open the same way, as a tab beside the chat; links to a chat or a folder still open in its place. Opening a page as a tab adds an entry to the browser history, so the browser's Back and Forward buttons move between the chat and the pages you opened. Pinned models open as chat tabs. Drag one from the sidebar onto the chat area to place it in a pane. **New Chat** in the sidebar, including the one in a sidebar folder, keeps the open tabs. The **New Chat** button in the top bar on mobile and the temporary chat shortcut close them. Double-click the chat's tab to rename the chat. On a [folder page](./conversation-organization.md#the-folder-page) the same double-click renames the folder when you own it, are an admin or have write access to it.
+Sidebar and user-menu pages open as tabs beside the chat, including [Notes](/features/notes), [Channels](/features/channels), [Workspace](/features/workspace), [Automations](/features/chat-conversations/chat-features/automations), [Calendar](/features/calendar), [Tasks](/features/chat-conversations/chat-features/conversation-organization#tasks), Playground and Home. In-chat links to those pages, note cards and `#` channel mentions open as tabs too, while links to chats or folders open in place. Opening a page tab adds a browser history entry so Back and Forward navigate cleanly. Pinned models open as chat tabs, and dragging one onto the chat area places it in a pane. **New Chat** in the sidebar keeps open tabs, while the mobile top-bar **New Chat** button and the temporary chat shortcut close them. Double-click a chat tab to rename the chat, or double-click a [folder page](/features/chat-conversations/chat-features/conversation-organization#the-folder-page) tab to rename a folder you can edit.
 
-Without a machine selected, the **Files**, **New File**, **New Terminal**, **Browser**, **Desktop** and **Voice Note** entries in the **+** menu open a machine picker first. Search the list, pick a machine and the tab opens on it. With [Code Interpreter](./code-execution/python.md) on, **Files** opens the Code Interpreter files directly.
+Without a machine selected, **Files**, **New File**, **New Terminal**, **Browser**, **Desktop** and **Voice Note** in the **+** menu open a machine picker first. When [Code Interpreter](/features/chat-conversations/chat-features/code-execution/python) is enabled, **Files** opens its files directly.
 
-With a machine selected, the **+** menu adds **Files** for another [file browser](/features/open-terminal/file-browser#browsing) tab, **New File** for a file you write and store on the machine with **Save As** and **New Terminal** for another shell next to the ones already open. **Browser** and **Desktop** show on machines that support them, see [The Browser tab](/features/open-terminal/use-cases/web-development#the-browser-tab). **Git** shows when the machine supports it and the working folder is inside a repository, see [Git](/features/open-terminal/file-browser#git). A file opened from the file browser gets its own tab, with a dot for unsaved changes. Drag tabs to reorder them, or press Alt+Shift+Left/Right on a selected tab, and close one with its **x**.
+With a machine selected, the **+** menu offers **Files** for another [file browser](/features/open-terminal/file-browser#browsing) tab, **New File** to write and store a file on the machine via **Save As** and **New Terminal** for an additional shell. **Browser** and **Desktop** appear on machines that support them (see [The Browser tab](/features/open-terminal/use-cases/web-development#the-browser-tab)), and **Git** appears when the working folder is inside a repository (see [Git](/features/open-terminal/file-browser#git)). Files opened from the file browser get their own tab with an unsaved-changes dot. Drag tabs to reorder them, press `Alt+Shift+Left` or `Alt+Shift+Right` on a selected tab or close a tab with **x**.
 
-On a large screen the **Split screen** button splits the workspace into panes, or merges them again. You can also drag a tab, a chat from the sidebar or from a folder page, or a note from the Notes page to the edge of a pane to split the view side by side or stacked.
+On large screens, **Split screen** splits the workspace into panes or merges them back. You can also drag a tab, a chat from the sidebar or folder page or a note from Notes to any pane edge to split side by side or stacked.
 
-Each saved chat remembers its tabs and split layout, and restores them when you reopen the chat on any device. Terminal and Browser tabs reconnect to their session, or show **Session no longer available** once it has ended.
-
-Tabs have [keyboard shortcuts](./keyboard-shortcuts.mdx#tab-shortcuts) for opening, closing and switching them.
+Each saved chat remembers its open tabs and split layout across devices. Terminal and Browser tabs reconnect automatically or show **Session no longer available** after the session ends. Tabs also have dedicated [keyboard shortcuts](/features/chat-conversations/chat-features/keyboard-shortcuts#tab-shortcuts).

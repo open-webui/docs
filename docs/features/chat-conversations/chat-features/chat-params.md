@@ -1,6 +1,7 @@
 ---
 sidebar_position: 6
 title: "Chat Parameters"
+description: "Understand how per-chat, per-account and per-model system prompts and advanced parameters combine in Open WebUI."
 ---
 
 Within Open WebUI, there are three levels to setting a **System Prompt** and **Advanced Parameters**: per-chat basis, per-model basis and per-account basis. This hierarchical system allows for flexibility while maintaining structured administration and control.

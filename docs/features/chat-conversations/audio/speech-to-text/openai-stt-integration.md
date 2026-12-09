@@ -1,6 +1,7 @@
 ---
 sidebar_position: 0
 title: "OpenAI STT Integration"
+description: "Configure OpenAI's audio transcription API for speech-to-text in Open WebUI."
 ---
 
 # Using OpenAI for Speech-to-Text

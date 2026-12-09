@@ -1,6 +1,7 @@
 ---
 sidebar_position: 1
 title: "Teams"
+description: "Create shared team spaces to organize folders, models, knowledge bases, prompts, skills and tools for a group."
 ---
 
 # Teams

@@ -1,21 +1,22 @@
 ---
 sidebar_position: 2
-title: "Kokoro Web - Effortless TTS for Open WebUI"
+title: "Kokoro Web TTS"
+description: "Run Kokoro Web in Docker as an OpenAI-compatible text-to-speech server and connect it to Open WebUI."
 ---
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
+:::note
+This is a contributed guide. See the [Audio Troubleshooting Guide](/troubleshooting/audio) if voice playback fails.
 :::
 
 ## What is `Kokoro Web`?
 
-[Kokoro Web](https://github.com/eduardolat/kokoro-web) provides a lightweight, OpenAI-compatible API for the powerful [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) text-to-speech model, seamlessly integrating with Open WebUI to enhance your AI conversations with natural-sounding voices.
+[Kokoro Web](https://github.com/eduardolat/kokoro-web) provides an OpenAI-compatible API wrapper around the [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) text-to-speech model so Open WebUI can generate spoken replies using its built-in OpenAI TTS engine.
 
-## Two-Step Integration
+## Setup
 
-### 1. Deploy Kokoro Web API (One Command)
+### 1. Deploy Kokoro Web
+
+Create a `docker-compose.yml` file with the following service and start it with `docker compose up -d`.
 
 ```yaml
 services:
@@ -31,85 +32,68 @@ services:
     restart: unless-stopped
 ```
 
-Run with: `docker compose up -d`
+### 2. Connect Open WebUI
 
-### 2. Connect OpenWebUI (30 Seconds)
-
-1. In OpenWebUI, go to `Settings` → `Audio` (admin section)
-2. Configure:
-   - Text-to-Speech Engine: `OpenAI`
-   - API Base URL: `http://localhost:3000/api/v1`
-     (If using Docker: `http://host.docker.internal:3000/api/v1`)
-   - API Key: `your-api-key` (from step 1)
-   - TTS Model: `model_q8f16` (best balance of size/quality)
-   - TTS Voice: `af_heart` (default warm, natural english voice). You can change this to any other voice or formula from the [Kokoro Web Demo](https://voice-generator.pages.dev)
-
-**That's it! Your OpenWebUI now has AI voice capabilities.**
+1. In Open WebUI, go to **Settings** → **Audio** (admin section).
+2. Set **Text-to-Speech Engine** to `OpenAI`.
+3. Set **API Base URL** to `http://localhost:3000/api/v1` (or `http://host.docker.internal:3000/api/v1` when Open WebUI runs in Docker on the same host).
+4. Set **API Key** to `your-api-key` (matching `KW_SECRET_API_KEY` from step 1).
+5. Set **TTS Model** to `model_q8f16` for a balance of size and quality.
+6. Set **TTS Voice** to `af_heart`, or choose another voice or voice formula from the [Kokoro Web Demo](https://voice-generator.pages.dev).
+7. Click **Save**.
 
 ## Supported Languages
 
-Kokoro Web supports 8 languages with specific voices optimized for each:
+Kokoro Web supports 8 languages with dedicated voices for each.
 
-- English (US) - en-us
-- English (UK) - en-gb
-- Japanese - ja
-- Chinese - cmn
-- Spanish - es-419
-- Hindi - hi
-- Italian - it
-- Portuguese (Brazil) - pt-br
+- English (US) (`en-us`)
+- English (UK) (`en-gb`)
+- Japanese (`ja`)
+- Chinese (`cmn`)
+- Spanish (`es-419`)
+- Hindi (`hi`)
+- Italian (`it`)
+- Portuguese (Brazil) (`pt-br`)
 
-Each language has dedicated voices for optimal pronunciation and natural flow. See the [GitHub repository](https://github.com/eduardolat/kokoro-web) for the complete list of language-specific voices or use the [Kokoro Web Demo](https://voice-generator.pages.dev) to preview and create your own custom voices instantly.
+See the [Kokoro Web repository](https://github.com/eduardolat/kokoro-web) for the full voice list, or preview voices in the browser using the [Kokoro Web Demo](https://voice-generator.pages.dev).
 
-## Optimized Models for Any Hardware
+## Model Variants
 
-Choose the model that fits your hardware needs:
+<ConfigTable>
 
-| Model ID | Optimization | Size | Ideal For |
-|----------|-------------|------|-----------|
-| model_q8f16 | Mixed precision | 86 MB | **Recommended** - Best balance |
-| model_quantized | 8-bit | 92.4 MB | Good CPU performance |
-| model_uint8f16 | Mixed precision | 114 MB | Better quality on mid-range CPUs |
-| model_q4f16 | 4-bit & fp16 weights | 154 MB | Higher quality, still efficient |
-| model_fp16 | fp16 | 163 MB | Premium quality |
-| model_uint8 | 8-bit & mixed | 177 MB | Balanced option |
-| model_q4 | 4-bit matmul | 305 MB | High quality option |
-| model | fp32 | 326 MB | Maximum quality (slower) |
+| Model ID | Precision | Size | Notes |
+| :--- | :--- | :--- | :--- |
+| `model_q8f16` | Mixed precision | 86 MB | Recommended default balance |
+| `model_quantized` | 8-bit | 92.4 MB | Fast CPU inference |
+| `model_uint8f16` | Mixed precision | 114 MB | Higher quality on mid-range CPUs |
+| `model_q4f16` | 4-bit and fp16 weights | 154 MB | Higher quality with moderate size |
+| `model_fp16` | fp16 | 163 MB | High quality |
+| `model_uint8` | 8-bit and mixed | 177 MB | Balanced quality and speed |
+| `model_q4` | 4-bit matmul | 305 MB | High quality quantized |
+| `model` | fp32 | 326 MB | Full precision (slower) |
 
-## Try Before You Install
-
-Visit the [**Kokoro Web Demo**](https://voice-generator.pages.dev) to preview all voices instantly. This demo:
-
-- **Runs 100% in your browser** - No server required
-- **Free to use** - No usage limits or registration needed
-- **Zero installation** - Just visit the website and start creating
-- **All features included** - Test any voice or language immediately
-
-## Need More Help?
-
-For additional options, voice customization guides, and advanced settings, visit the [GitHub repository](https://github.com/eduardolat/kokoro-web).
+</ConfigTable>
 
 ## Troubleshooting
 
 ### Connection Issues
 
-If Open WebUI can't reach Kokoro Web:
+If Open WebUI cannot reach Kokoro Web, check the base URL for your container network.
 
-- **Docker Desktop (Windows/Mac):** Use `http://host.docker.internal:3000/api/v1`
-- **Docker Compose (same network):** Use `http://kokoro-web:3000/api/v1`
-- **Linux Docker:** Use your host machine's IP address
+- **Docker Desktop (Windows/Mac)** Use `http://host.docker.internal:3000/api/v1`.
+- **Docker Compose (same network)** Use `http://kokoro-web:3000/api/v1`.
+- **Linux Docker** Use your host machine's reachable IP address or add `--add-host=host.docker.internal:host-gateway`.
 
 ### Voice Not Working
 
-1. Verify the secret API key matches in both the Kokoro Web config and Open WebUI settings
-2. Test the API directly:
-   ```bash
-   curl -X POST http://localhost:3000/api/v1/audio/speech \
-     -H "Authorization: Bearer your-api-key" \
-     -H "Content-Type: application/json" \
-     -d '{"input": "Hello world", "voice": "af_heart"}'
-   ```
+1. Confirm `KW_SECRET_API_KEY` matches the **API Key** set in Open WebUI.
+2. Test the Kokoro Web endpoint directly.
 
-For more troubleshooting tips, see the [Audio Troubleshooting Guide](/troubleshooting/audio).
+```bash
+curl -X POST http://localhost:3000/api/v1/audio/speech \
+  -H "Authorization: Bearer your-api-key" \
+  -H "Content-Type: application/json" \
+  -d '{"input": "Hello world", "voice": "af_heart"}'
+```
 
-**Enjoy natural AI voices in your OpenWebUI conversations!**
+For general audio issues, see the [Audio Troubleshooting Guide](/troubleshooting/audio).

@@ -2,6 +2,7 @@
 sidebar_position: 6
 title: "Skills"
 sidebar_label: "Skills"
+description: "Build reusable markdown instruction sets that models load automatically or on demand in chat."
 ---
 
 import ThemedImage from '@theme/ThemedImage';

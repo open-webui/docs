@@ -1,5 +1,6 @@
 ---
 title: "Community Plugins"
+description: "Browse, import and publish Tools and Functions on Open WebUI Community, with a safety checklist for reviewing plugin code before installing."
 sidebar_position: 1
 slug: /features/extensibility/community
 ---
@@ -18,13 +19,13 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
   style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
 />
 
-The [Open WebUI Community site](https://openwebui.com/) hosts hundreds of community-built Tools and Functions you can import into your instance in one click.
+The [Open WebUI Community site](https://openwebui.com/) hosts hundreds of Tools and Functions published by the community that you can import into your instance in one click.
 
 :::danger Highlighted does not mean vetted
 
 Being highlighted on this page, or **featured, popular or listed on the Open WebUI Community site, is not an endorsement** and does **not** mean the code has been reviewed for security or quality. Listings are published by their authors and are unaudited.
 
-Tools and Functions execute **arbitrary Python on your server**. A plugin's star count or placement tells you nothing about what its code actually does. Read the source before you import, every time. See the full [Plugin Security Warning](/features/extensibility/plugin/).
+Tools and Functions execute **arbitrary Python on your server**. A plugin's star count or placement tells you nothing about what its code actually does. Read the source before you import, every time. See the full [Plugin Security Warning](/features/extensibility/plugin).
 
 :::
 
@@ -32,7 +33,7 @@ Tools and Functions execute **arbitrary Python on your server**. A plugin's star
 
 - **Browse** Tools and Functions at [openwebui.com](https://openwebui.com/), or [search](https://openwebui.com/search) by keyword.
 - **Import** with one click, by pasting the source into the built-in editor, or by giving Import a raw or GitHub file URL. The Get button opens your instance's create page with the code prefilled, and nothing is saved until you press Save. There is no `pip install` and no restart.
-- **Where they land:** imported **Tools** appear under **Workspace > Tools**, imported **Functions** under **Settings > Functions**. Functions are admin-only. Tools can also be created and edited by users who hold the `workspace.tools` or `workspace.tools_import` permission, while Import from URL is admin-only for both. For the difference between the two, see [Tools & Functions](/features/extensibility/plugin/).
+- **Manage imported plugins** under **Workspace > Tools** for Tools and **Settings > Functions** for Functions. See [Tools & Functions](/features/extensibility/plugin) for how each plugin type works and who can create or import them.
 
 ## Find a plugin by what you want to do
 
@@ -120,4 +121,4 @@ For the deeper version of what a plugin can reach once loaded (and the footguns 
 
 ## Sharing your own plugin
 
-Built something useful? Publish it to the community site so others can find and import it. The same caveat applies in reverse: a clear README and readable, auditable code are what earn trust, because no one is auditing it for you. Keep secrets in [Valves](/features/extensibility/plugin/development/valves), and write `async` handlers.
+Built something useful? Publish it to the community site so others can find and import it. A clear README and readable, auditable code earn trust because no one is auditing listings for you. Keep secrets in [Valves](/features/extensibility/plugin/development/valves), and write `async` handlers. See [Tools & Functions](/features/extensibility/plugin) when you are ready to build or structure a plugin.

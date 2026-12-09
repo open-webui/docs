@@ -81,6 +81,21 @@ const config: Config = {
 					editUrl: "https://github.com/open-webui/docs/blob/main",
 					exclude: ["**/tab-**/**", "**/_template.*"],
 					beforeDefaultRehypePlugins: [shikiPlugin],
+					async sidebarItemsGenerator({
+						defaultSidebarItemsGenerator,
+						...args
+					}) {
+						const items = await defaultSidebarItemsGenerator(args);
+						const indexId = `${args.item.dirName}/index`;
+						const idx = items.findIndex(
+							(item) => item.type === "doc" && item.id === indexId
+						);
+						if (idx > 0) {
+							const [indexItem] = items.splice(idx, 1);
+							items.unshift(indexItem);
+						}
+						return items;
+					},
 				},
 				// blog: false,
 				blog: {
@@ -109,6 +124,36 @@ const config: Config = {
 				srcDark: "images/favicon.png",
 			},
 			items: [
+				{
+					type: "docSidebar",
+					sidebarId: "gettingStartedSidebar",
+					position: "left",
+					label: "Get Started",
+				},
+				{
+					type: "docSidebar",
+					sidebarId: "featuresSidebar",
+					position: "left",
+					label: "Features",
+				},
+				{
+					type: "docSidebar",
+					sidebarId: "tutorialsSidebar",
+					position: "left",
+					label: "Tutorials",
+				},
+				{
+					type: "docSidebar",
+					sidebarId: "referenceSidebar",
+					position: "left",
+					label: "Reference",
+				},
+				{
+					type: "docSidebar",
+					sidebarId: "securitySidebar",
+					position: "left",
+					label: "Security",
+				},
 				{
 					href: "https://openwebui.com/blog",
 					label: "Blog",

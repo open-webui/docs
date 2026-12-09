@@ -1,6 +1,7 @@
 ---
 sidebar_position: 3
 title: "Chat Sharing"
+description: "Configure community chat sharing and control whether users can publish conversations from Open WebUI."
 ---
 
 ### Enabling Community Sharing
