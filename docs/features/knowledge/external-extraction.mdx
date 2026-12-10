@@ -102,3 +102,16 @@ if __name__ == "__main__":
 ```
 
 Install `fastapi` and `uvicorn`, run it, then set **Document Loader URL** to an address Open WebUI can reach, such as `http://localhost:5000` locally or `http://your-service:5000` on a shared Docker network, and enter any **API Key** your service accepts. Upload a file to a knowledge base and check its **Indexed text** for the placeholder.
+
+## Use a ready-made service
+
+[open-webui-nace](https://github.com/nace-ai/open-webui-nace) is an MIT-licensed service that implements this contract with the hosted Nace Document Intelligence parser. It returns one entry per page, with a 0-based `metadata.page` so citations name the right page, keeps plain text and code files local, and enforces its own deadline, because Open WebUI waits for the service with no timeout. Run it next to Open WebUI:
+
+```bash
+docker run -d -p 8000:8000 \
+  -e NACE_API_KEY=nace_sk_... \
+  -e ADAPTER_API_KEY=<adapter key> \
+  ghcr.io/nace-ai/open-webui-nace:0.2.0
+```
+
+Then set **Document Loader URL** to the service and **API Key** to the adapter key. Each file is sent to Nace and billed per page; the [README](https://github.com/nace-ai/open-webui-nace#readme) covers settings, timeouts and data retention.
