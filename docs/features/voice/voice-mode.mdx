@@ -144,7 +144,7 @@ The avatar is a rigged humanoid character in the VRM format, version 0.x or 1.0,
 
 | Requirement | Limit |
 | :--- | :--- |
-| **File size** | 25 MiB. The admin's [maximum upload size](/reference/env-configuration#rag_file_max_size) applies as well when it is lower |
+| **File size** | 25 MiB. The admin's [maximum upload size](/reference/env-configuration#file_max_size) applies as well when it is lower |
 | **Skeleton** | A VRM humanoid rig with hips, spine, head and both upper and lower arms. A plain GLB model without a VRM rig is refused |
 | **Textures** | Embedded in the file as PNG, JPEG or WebP, up to 32 textures of at most 4096 px per side and about 33 million pixels in total, for example eight 2048 × 2048 textures |
 | **Complexity** | At most 512 nodes. Very dense meshes are refused as too complex for a voice call |
@@ -161,7 +161,7 @@ Out of the box the character uses built-in movement: gentle breathing, a slight 
 
 **Preview** plays a state or gesture on the character in the dialog. During a call, a model with gestures gets a `play_animation` function listing each gesture's name and description, and plays a gesture when you ask for one or when it suits the moment. A new gesture replaces the one that is running, and interrupting the assistant stops it.
 
-In a Realtime call the voice model plays the gestures. The chat model is offered `play_animation` there too, and its calls return `unavailable`. In a Standard call the chat model gets `play_animation` as a [built-in tool](/reference/built-in-tools), which needs:
+In a Realtime call the voice model plays the gestures. The chat model is offered `play_animation` there too, and its calls return `unavailable`. In a Standard call the chat model gets `play_animation` as a [built-in tool](/features/tools/built-in-tools), which needs:
 
 - [native function calling](/features/tools#tool-calling-modes-default-vs-native) on the model, the default
 - the model's **Builtin Tools** capability turned on

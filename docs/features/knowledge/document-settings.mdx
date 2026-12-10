@@ -23,7 +23,7 @@ These settings sit under **Content Extraction** and apply to files processed aft
 
 | Setting | Default | What it does |
 |---|---|---|
-| **Text Splitter** | **Default (Character)** | How chunk size is measured. **Token (Tiktoken)** counts Tiktoken tokens. **Token (Transformers)** counts tokens with the Hugging Face tokenizer in **Tokenizer Model** (for example `bert-base-uncased`), so chunk boundaries match your embedding model's tokenizer. Not available on the slim image. Variables: [`TEXT_SPLITTER`](/reference/env-configuration#rag_text_splitter) and [`TOKENIZER_MODEL`](/reference/env-configuration#rag_tokenizer_model) (older names `RAG_TEXT_SPLITTER` and `RAG_TOKENIZER_MODEL` still work). |
+| **Text Splitter** | **Default (Character)** | How chunk size is measured. **Token (Tiktoken)** counts Tiktoken tokens. **Token (Transformers)** counts tokens with the Hugging Face tokenizer in **Tokenizer Model** (for example `bert-base-uncased`), so chunk boundaries match your embedding model's tokenizer. Not available on the slim image. Variables: [`TEXT_SPLITTER`](/reference/env-configuration#text_splitter) and [`TOKENIZER_MODEL`](/reference/env-configuration#tokenizer_model) (older names `RAG_TEXT_SPLITTER` and `RAG_TOKENIZER_MODEL` still work). |
 | **Markdown Header Text Splitter** | On | Splits documents at Markdown headings (H1 to H6) first, so a section stays together, then applies the text splitter. |
 | **Chunk Size** | `1024` | Maximum characters or tokens per chunk. |
 | **Chunk Overlap** | `100` | How much neighboring chunks share, so a sentence cut at a boundary is still found. |
@@ -35,7 +35,7 @@ New uploads use new chunk settings right away. Files already indexed keep their 
 
 ## Choose the embedding model {#embedding}
 
-**Embedding Model Engine** picks who computes embeddings: **Default (SentenceTransformers)** runs a model inside Open WebUI, or use **Ollama**, **OpenAI** or **Azure OpenAI**. The external engines show **API Base URL** and **API Key** fields, and Azure OpenAI also **Version** ([`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#rag_embedding_engine)).
+**Embedding Model Engine** picks who computes embeddings: **Default (SentenceTransformers)** runs a model inside Open WebUI, or use **Ollama**, **OpenAI** or **Azure OpenAI**. The external engines show **API Base URL** and **API Key** fields, and Azure OpenAI also **Version** ([`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#embedding_engine)).
 
 **Embedding Model** defaults to `sentence-transformers/all-MiniLM-L6-v2`, and switching to OpenAI or Azure OpenAI fills in `text-embedding-3-small`. With Ollama the field is required. With the default engine, the download button next to the field applies the model at once and downloads it from Hugging Face if needed. On the slim image the default engine is unavailable and an external one is required.
 
@@ -44,11 +44,11 @@ New uploads use new chunk settings right away. Files already indexed keep their 
 | **Embedding Batch Size** | `1` | Chunks per batch for the local model, or per request for an external engine. Raise it (for example to `32`) to embed large uploads faster on the local engine, at the cost of memory. With an external engine, raise it only if the provider accepts several inputs per request. |
 | **Async Embedding Processing** | On | External engines only. Sends embedding requests concurrently. |
 | **Embedding Concurrent Requests** | `0` (unlimited) | External engines only. Caps simultaneous requests. Set it to `5` or `10` if the provider answers with `429 Too Many Requests`. |
-| **Query Prefix**, **Content Prefix** | Empty | Under **Advanced**. For embedding models that expect one prefix on search queries and another on stored text. Include any trailing space the model expects. External engines get the prefix added to the text unless [`RAG_EMBEDDING_PREFIX_FIELD_NAME`](/reference/env-configuration#rag_embedding_prefix_field_name) sends it as a separate field. The default engine passes it to SentenceTransformers as the `prompt`. |
+| **Query Prefix**, **Content Prefix** | Empty | Under **Advanced**. For embedding models that expect one prefix on search queries and another on stored text. Include any trailing space the model expects. External engines get the prefix added to the text unless [`RAG_EMBEDDING_PREFIX_FIELD_NAME`](/reference/env-configuration#embedding_prefix_field_name) sends it as a separate field. The default engine passes it to SentenceTransformers as the `prompt`. |
 
 Embeddings from different models do not mix. After changing the embedding model or **Content Prefix**, [re-index](#re-index-after-changing-settings), or retrieval against the old vectors returns poor or meaningless results.
 
-The default engine embeds one chunk at a time by default, so a large CSV or many PDFs can sit in processing for a long time. Raise **Embedding Batch Size**, or move embedding to an external engine. When Ollama serves both embeddings and the chat model and they do not fit in memory together, replies start after a long pause while Ollama swaps models. Pick an embedding model small enough to stay loaded (check with `ollama ps`), or point [`RAG_OLLAMA_BASE_URL`](/reference/env-configuration#rag_ollama_base_url) at a separate Ollama.
+The default engine embeds one chunk at a time by default, so a large CSV or many PDFs can sit in processing for a long time. Raise **Embedding Batch Size**, or move embedding to an external engine. When Ollama serves both embeddings and the chat model and they do not fit in memory together, replies start after a long pause while Ollama swaps models. Pick an embedding model small enough to stay loaded (check with `ollama ps`), or point [`RAG_OLLAMA_BASE_URL`](/reference/env-configuration#embedding_ollama_base_url) at a separate Ollama.
 
 ## Tune retrieval {#retrieval-settings}
 
@@ -58,13 +58,13 @@ The **Retrieval** section decides how much of a document reaches the model:
 |---|---|---|
 | **Full Text Threshold Type** | **Default (Character)** | Whether the threshold below counts characters or Tiktoken tokens. |
 | **Full Text Threshold (Characters)** or **(Tokens)** | `50000` | A file whose extracted text fits within this is included in full instead of searched. Larger files switch to retrieval and are never truncated. `0` always uses retrieval. A user's own **Full text** switch still takes priority. |
-| **Always Use Full Text** | Off | Includes every document in full, whatever its size. Users see `Full text is always enabled by your administrator.` and the search settings below are hidden ([`RAG_FULL_CONTEXT`](/reference/env-configuration#rag_full_context)). |
-| **Hybrid Search** | Off | Combines BM25 keyword search with vector search and reranks the result ([`ENABLE_RAG_HYBRID_SEARCH`](/reference/env-configuration#enable_rag_hybrid_search)). |
+| **Always Use Full Text** | Off | Includes every document in full, whatever its size. Users see `Full text is always enabled by your administrator.` and the search settings below are hidden ([`RAG_FULL_CONTEXT`](/reference/env-configuration#retrieval_full_context)). |
+| **Hybrid Search** | Off | Combines BM25 keyword search with vector search and reranks the result ([`ENABLE_RAG_HYBRID_SEARCH`](/reference/env-configuration#enable_hybrid_search)). |
 | **Enrich Hybrid Search Text** | Off | With hybrid search. Adds file names, titles, sections and snippets to the keyword index to improve keyword matches. |
 | **Reranking Engine** | **Default (SentenceTransformers)** | With hybrid search. See the table below. |
 | **Reranking Model** | Empty | With hybrid search. The model that rescores results, for example `BAAI/bge-reranker-v2-m3`. Left empty, results are scored by cosine similarity instead. |
 | **Reranking Batch Size** | `32` | Query and passage pairs scored per batch by the local reranker. The external engine sends all results in one request. |
-| **Top K** | `10` | Chunks passed to the model. With hybrid search, also the candidates retrieved per query for the reranker ([`RAG_TOP_K`](/reference/env-configuration#rag_top_k)). |
+| **Top K** | `10` | Chunks passed to the model. With hybrid search, also the candidates retrieved per query for the reranker ([`RAG_TOP_K`](/reference/env-configuration#retrieval_top_k)). |
 | **Top K Reranker** | `10` | With hybrid search. Chunks kept per query after reranking and passed to the model. |
 | **Relevance Threshold** | `0.0` | With hybrid search. Drops results scored below it. Negative values are valid for rerankers that return raw scores. |
 | **BM25 Weight** | `0.5` | With hybrid search. Click **Default** to switch to **Custom** and slide between semantic (`0`) and lexical (`1`). |
@@ -81,11 +81,11 @@ The three reranking engines differ only in what they call:
 
 Hybrid search falls back to plain vector search on errors without telling the user, so if it seems to change nothing, check the log at `DEBUG` level ([Hybrid search or the reranker changes nothing](/troubleshooting/feature-not-working#hybrid-search-or-the-reranker-changes-nothing)).
 
-Two related settings live elsewhere. **Retrieval Query Generation**, in **Settings > System Model** (admin section), has the system model rewrite the conversation into search queries before retrieval ([`ENABLE_RETRIEVAL_QUERY_GENERATION`](/reference/env-configuration#enable_retrieval_query_generation)). [`RAG_SYSTEM_CONTEXT=True`](/reference/env-configuration#rag_system_context) puts retrieved context in the system message instead of the user message, so it stays at a fixed position and providers can reuse their prompt cache on follow-up questions.
+Two related settings live elsewhere. **Retrieval Query Generation**, in **Settings > System Model** (admin section), has the system model rewrite the conversation into search queries before retrieval ([`ENABLE_RETRIEVAL_QUERY_GENERATION`](/reference/env-configuration#enable_retrieval_query_generation)). [`RAG_SYSTEM_CONTEXT=True`](/reference/env-configuration#retrieval_system_context) puts retrieved context in the system message instead of the user message, so it stays at a fixed position and providers can reuse their prompt cache on follow-up questions.
 
 ## Edit the RAG template {#rag-template}
 
-**RAG Template**, at the end of **Retrieval**, is the prompt that wraps retrieved passages before your message. Leave it empty to use the default, which also tells the model how to cite paragraphs, so keep that instruction in a custom template ([`RAG_TEMPLATE`](/reference/env-configuration#rag_template)).
+**RAG Template**, at the end of **Retrieval**, is the prompt that wraps retrieved passages before your message. Leave it empty to use the default, which also tells the model how to cite paragraphs, so keep that instruction in a custom template ([`RAG_TEMPLATE`](/reference/env-configuration#retrieval_prompt_template)).
 
 Put `{{CONTEXT}}` (or the older `[context]`) where the retrieved passages go. Without it, the passages have nowhere to go. Several placeholders insert the context at each one. Leave out `{{QUERY}}` and `[query]`: the user's message is always appended after the template, so a query placeholder makes it appear twice.
 
@@ -95,9 +95,9 @@ The **Files** section limits what can be uploaded. Empty means no limit.
 
 | Setting | Applies to |
 |---|---|
-| **Allowed File Extensions** | Comma-separated extensions without the dot, such as `pdf, docx, txt`. Other uploads fail with `File type <extension> is not allowed`. Empty allows all ([`RAG_ALLOWED_FILE_EXTENSIONS`](/reference/env-configuration#rag_allowed_file_extensions)). |
-| **Max Upload Size** | Megabytes per file, in chats and knowledge bases ([`RAG_FILE_MAX_SIZE`](/reference/env-configuration#rag_file_max_size)). |
-| **Max Upload Count** | Files that can be used at once in a chat ([`RAG_FILE_MAX_COUNT`](/reference/env-configuration#rag_file_max_count)). |
+| **Allowed File Extensions** | Comma-separated extensions without the dot, such as `pdf, docx, txt`. Other uploads fail with `File type <extension> is not allowed`. Empty allows all ([`RAG_ALLOWED_FILE_EXTENSIONS`](/reference/env-configuration#allowed_file_extensions)). |
+| **Max Upload Size** | Megabytes per file, in chats and knowledge bases ([`RAG_FILE_MAX_SIZE`](/reference/env-configuration#file_max_size)). |
+| **Max Upload Count** | Files that can be used at once in a chat ([`RAG_FILE_MAX_COUNT`](/reference/env-configuration#file_max_count)). |
 | **Knowledge Batch Upload Limit** | Files per upload to a knowledge base ([`KNOWLEDGE_MAX_UPLOAD_COUNT`](/reference/env-configuration#knowledge_max_upload_count)). |
 | **Knowledge File Size Limit** | Megabytes per file in a knowledge base ([`KNOWLEDGE_MAX_FILE_SIZE`](/reference/env-configuration#knowledge_max_file_size)). |
 | **Knowledge File Count Limit** | Files per knowledge base ([`KNOWLEDGE_MAX_FILE_COUNT`](/reference/env-configuration#knowledge_max_file_count)). |

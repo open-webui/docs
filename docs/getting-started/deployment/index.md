@@ -34,6 +34,6 @@ The AWS, Azure and Google Cloud guides cover each platform's networking, secrets
 
 ## Plan for Production
 
-Before opening a deployment to users, configure authentication, persistence, backups and monitoring. Use the [hardening guide](/getting-started/advanced-topics/hardening), [scaling guide](/getting-started/advanced-topics/scaling) and [monitoring reference](/reference/monitoring) for the relevant configuration.
+Before opening a deployment to users, configure authentication, persistence, backups and monitoring. Use the [hardening guide](/getting-started/advanced-topics/hardening), [scaling guide](/getting-started/advanced-topics/scaling) and [monitoring reference](/getting-started/advanced-topics/monitoring) for the relevant configuration.
 
 Model inference is configured separately from the Open WebUI application. Connect an existing model server or hosted API using [Connect a provider](/getting-started/quick-start/connect-a-provider).

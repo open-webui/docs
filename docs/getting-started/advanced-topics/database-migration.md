@@ -1,5 +1,5 @@
 ---
-sidebar_position: 8
+sidebar_position: 9
 title: "Database Migration"
 description: Run Alembic database migrations by hand when Open WebUI's automatic migration fails, and recover from partial or failed migrations.
 keywords: [alembic, migration, database, troubleshooting, sqlite, postgresql, docker]

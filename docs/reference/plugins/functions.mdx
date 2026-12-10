@@ -1,0 +1,331 @@
+---
+title: "Functions"
+sidebar_position: 3
+---
+
+# Functions
+
+A Function is a Python file with one class named `Pipe`, `Filter`, `Action` or `Event`. Only admins create them, in **Settings > Functions**, where each has an **Enabled** switch and, in its **⋯** menu, a **Global** switch. Every hook is `async def` ([why](/reference/plugins#async-rules)), and the arguments each hook can ask for are in [Arguments & Valves](/reference/plugins/arguments-and-valves).
+
+## Pipe {#pipe}
+
+A Pipe adds a model to the selector whose answer comes from your code.
+
+```python
+from pydantic import BaseModel, Field
+
+
+class Pipe:
+    class Valves(BaseModel):
+        MODEL_ID: str = Field(default="")
+
+    def __init__(self):
+        self.valves = self.Valves()
+
+    async def pipe(self, body: dict, __user__: dict):
+        return f"Hello, {__user__['name']}!"
+```
+
+`body` is the chat completion request with `metadata` removed. When the user picked a workspace model built on the pipe, `body["model"]` is already the pipe's id and the workspace model's parameters and system prompt are merged in. `body["messages"]` can end with a hidden tool message after the user's turn, holding recalled memories, attached knowledge or skills, in Native mode with **Builtin Tools** on (see [Prompt Caching](/features/models/prompt-caching)). When sources are attached, the last user message is wrapped in the citation template; the unwrapped text is in `__metadata__["base_user_prompt"]`.
+
+### What can `pipe()` return?
+
+| Request | Return | Result |
+| :--- | :--- | :--- |
+| Streaming | `str` | Sent as one chunk |
+| Streaming | sync or async generator | Streamed item by item. A `dict` or Pydantic item is sent as JSON, a `str` starting with `data:` unchanged, any other `str` wrapped as a chat chunk. A `finish_reason: stop` chunk and `data: [DONE]` follow |
+| Streaming | `StreamingResponse` | Forwarded as is |
+| Streaming | `dict` | Sent as one line, nothing appended |
+| Non-streaming | `dict` or `StreamingResponse` | Returned as is |
+| Non-streaming | Pydantic model | Dumped to a dict |
+| Non-streaming | `str` or generator | Joined into one completion |
+
+An exception that escapes `pipe()` becomes `{"error": {"detail": str(e)}}` and shows as an error on the message; a returned `f"Error: {e}"` shows as ordinary text. Deliver the answer through the return value or `yield`: content sent only through `message` or `replace` events is overwritten when the reply is saved.
+
+### Several models from one pipe
+
+Define `pipes`, as an `async def` method or a plain list, returning `id` and `name` pairs:
+
+```python
+class Pipe:
+    async def pipes(self):
+        return [{"id": "fast", "name": "Fast"}, {"id": "smart", "name": "Smart"}]
+
+    async def pipe(self, body: dict):
+        sub_id = body["model"].split(".", 1)[1]
+        return f"{sub_id}: Hello!"
+```
+
+Each entry appears as the model `<function id>.<id>`; sub ids may contain dots, since the function id is split off at the first one. A `name` attribute on the class is prepended to every sub-model name. If `pipes()` raises, the function lists no models until it succeeds again. An entry missing `id` or `name` stops the list there.
+
+To proxy an OpenAI-compatible provider, have `pipes()` fetch `/models` with `httpx.AsyncClient`, and have `pipe()` strip the function id from `body["model"]`, post the body to `/chat/completions` and, for `body["stream"]`, return an async generator over `response.aiter_lines()`. Keep the API key in a Valve.
+
+### My pipe runs an agent with its own tools. Why does the answer repeat?
+
+Do not emit `delta.tool_calls`. Open WebUI reads them as a request to run those tools, runs its tool loop and calls your pipe again, up to [`CHAT_RESPONSE_MAX_TOOL_CALL_ITERATIONS`](/reference/env-configuration#chat_response_max_tool_call_iterations) times. Yield each finished internal tool run as the block Open WebUI renders itself:
+
+```python
+yield (
+    f'<details type="tool_calls" done="true" id="{call_id}" name="{name}" '
+    f'arguments="{html.escape(json.dumps(arguments))}">\n'
+    f"<summary>Tool Executed</summary>\n"
+    f"{html.escape(json.dumps(result, ensure_ascii=False))}\n</details>\n"
+)
+```
+
+### Calling another model from a pipe
+
+```python
+from open_webui.models.users import Users
+from open_webui.utils.chat import generate_chat_completion
+
+
+class Pipe:
+    async def pipe(self, body: dict, __user__: dict, __request__):
+        user = await Users.get_user_by_id(__user__["id"])
+        body["model"] = "qwen3.6:27b"
+        return await generate_chat_completion(__request__, body, user)
+```
+
+`open_webui.utils.chat.generate_chat_completion` goes straight to the target model's connection, skipping its filters, tools and knowledge, but still checks a `user` account's access unless [`BYPASS_MODEL_ACCESS_CONTROL`](/reference/env-configuration#bypass_model_access_control) is on. Do not import `generate_chat_completion` from `open_webui.main`: that is the `/api/chat/completions` route itself, which starts a separate background run when given a `session_id` and `chat_id`.
+
+A Pipe set as the [system model](/features/models/model-settings#system-model) also serves title, tag, follow-up and other background task calls, and reads which one from `__task__`. Filters never run on those calls.
+
+## Filter {#filter}
+
+A Filter changes what goes to a model and what comes back.
+
+```python
+class Filter:
+    async def inlet(self, body: dict) -> dict:
+        # once per user turn, before retrieval and the first model call
+        return body
+
+    async def request(self, body: dict) -> dict:
+        # before every call to the provider, including each tool-loop hop
+        return body
+
+    async def stream(self, event: dict) -> dict:
+        # each streamed chunk
+        return event
+
+    async def outlet(self, body: dict) -> dict:
+        # once, on the finished reply
+        return body
+```
+
+Every hook is optional. Always return the body: each filter's return value is the next filter's input, and `None` breaks the request. Each worker caches one instance per function id and reuses it, so keep per-request values in arguments or locals.
+
+### Which filters run, and in what order?
+
+| `is_active` | `is_global` | Filter is in scope for |
+| :--- | :--- | :--- |
+| on | on | every model |
+| on | off | models that select it in **Workspace > Models**, **Filters** row (saved to `meta.filterIds`) |
+| off | either | nothing |
+
+In-scope filters run in ascending order of a `priority` valve (missing counts as `0`), ties broken by function id. Filters run only on chat requests: background calls (titles, tags, follow-ups, queries, autocomplete, emoji, image prompts, context compaction, memory review, Legacy tool selection) run no Filter Function hooks, global ones included.
+
+### `inlet`: change what the user sent {#filter-inlet}
+
+A message's `content` is a string, or a list of parts when an image is attached. Handle both, or image prompts fail with `expected string or bytes-like object`:
+
+```python
+async def inlet(self, body: dict) -> dict:
+    for message in body.get("messages", []):
+        if message.get("role") != "user":
+            continue
+        content = message.get("content")
+        if isinstance(content, str):
+            message["content"] = scrub(content)
+        elif isinstance(content, list):
+            for part in content:
+                if isinstance(part, dict) and isinstance(part.get("text"), str):
+                    part["text"] = scrub(part["text"])
+    return body
+```
+
+- **Extra provider fields survive.** Only internal keys (`metadata`, `features`, `tool_ids`, `files`, `skill_ids` and the like) are removed, so a field such as `body["safety_identifier"]` reaches the provider. Outbound HTTP headers are set on the connection in **Settings > Connections**, not by filters.
+- **Tools can be added** by appending OpenAI-style entries to `body["tools"]`. In Native mode they join the server-resolved tools. If the incoming request already carried `tools`, server-side tool resolution is skipped. Executing a filter-added tool is up to you.
+- **The base model** of a workspace model is `__model__["info"]["base_model_id"]`.
+- At `inlet` time, attached files and knowledge are references only; the retrieved chunks do not exist yet.
+
+### `request`: enforce something on every provider call {#filter-request}
+
+A turn with tools makes several provider calls. `inlet` sees only the first; `request` runs before each one, including the call after a tool approval, before the approved tool executes. Use `inlet` for once-per-turn work (billing, rate limits, editing what the user typed) and `request` for whatever must be on every call (parameters, redaction).
+
+By the time `request` runs, `features`, `tool_ids`, `files`, `folder_id`, `skill_ids` and `machine_id` have been popped (read features from the `__features__` argument on the first call), and the retrieved `<source>` chunks, the resolved `tools` array, the chat and folder system prompts and web-search context have been added. The workspace model's own system prompt is added after `request`. In Native mode, recalled memories, skills and knowledge arrive as tool messages from the second call on. To rewrite retrieved chunk text, use `request`.
+
+Each hop passes the whole conversation through again, so changes must be idempotent. System messages are merged into one before each call, so check whether a system message *contains* your text:
+
+```python
+async def request(self, body: dict) -> dict:
+    marker = "Be concise."
+    if not any(m.get("role") == "system" and marker in str(m.get("content", "")) for m in body["messages"]):
+        body["messages"].insert(0, {"role": "system", "content": marker})
+    return body
+```
+
+### What happens when a hook raises?
+
+From `inlet`, or the first `request` of a turn, the turn aborts. From a later `request`, the tool loop ends with an error and what streamed stays. From `stream`, that one event is dropped in the web UI, but a direct API stream ends. From `outlet`, it is logged and ignored, except through `/api/chat/completed`, where it becomes HTTP 400. Catch and return the body unchanged if you prefer to degrade.
+
+### `stream`: edit chunks as they arrive {#filter-stream}
+
+```python
+async def stream(self, event: dict) -> dict:
+    for choice in event.get("choices") or []:
+        delta = choice.get("delta") or {}
+        if isinstance(delta.get("content"), str):
+            delta["content"] = delta["content"].replace(" [redacted]", "")
+    return event
+```
+
+- **Matches split across chunks.** Chunks are not joined first, so `" [redac"` and `"ted]"` can arrive separately. Buffer the tail per reply, keyed on `__metadata__["chat_id"]` and `["message_id"]`, and drop the buffer when the reply ends.
+- **Responses API connections** send typed events instead. The text repeats in `response.output_text.done`, `response.content_part.done`, `response.output_item.done` and `response.completed`, and Open WebUI rebuilds the message from them, so an edit to the deltas alone is undone on screen and in the saved message. Edit every event that carries the text. If `stream` raises on `response.completed`, the reply loses its usage figures and response id.
+- **Valves are read once per reply.** A valve edited mid-reply applies to the next one.
+- **The module is cached.** An edit to `stream` applies after another hook reloads the module or the server restarts.
+
+### `outlet`: the finished reply {#filter-outlet}
+
+`body` holds `messages`, `model`, `chat_id`, `session_id`, `filter_ids` and `id` (the reply's id). Each message carries `id`, `role`, `content`, `info`, `timestamp`, and `output`, `usage` and `sources` when present; the finished reply also has `finish_reason` (`stop`, `length`, `tool_calls`). Only changes to `content` and `output` are saved, and the chat renders from `output`, so edit both:
+
+```python
+async def outlet(self, body: dict) -> dict:
+    for message in body["messages"]:
+        if isinstance(message.get("content"), str):
+            message["content"] = redact(message["content"])
+        for item in message.get("output") or []:
+            if item.get("type") != "message":
+                continue
+            for part in item.get("content") or []:
+                if part.get("type") == "output_text":
+                    part["text"] = redact(part["text"])
+    return body
+```
+
+`__metadata__` is the same dict in `inlet` and `outlet` of one request, so you can stash a start time in one and read it in the other.
+
+### Let users switch a filter on and off {#filter-toggle}
+
+```python
+class Filter:
+    def __init__(self):
+        self.toggle = True
+        self.icon = "https://example.com/icons/web-search.svg"
+
+    async def inlet(self, body: dict) -> dict:
+        # runs only while the user has this filter selected
+        return body
+```
+
+With `self.toggle = True`, a filter in scope runs only when its id is in the request's `filter_ids`. An API call that omits `filter_ids` runs no toggleable filters. The flag gates dispatch; it is always `True` inside your hooks, so use [UserValves](/reference/plugins/arguments-and-valves#valves) for per-user settings.
+
+Users find the switch in the chat input's **+** menu, with your icon (a hosted URL keeps `/api/models` small; base64 bloats it), and as a chip beside it when **Show Input Selections** is on in **Settings > Preferences**. The selection is kept per chat in the browser's session storage. To have it on in new chats, edit the model in **Workspace > Models** and turn on **Start enabled in new chats** under the filter (saved to `meta.defaultFilterIds`).
+
+### Replace retrieval with `file_handler` {#filter-file-handler}
+
+Set `self.file_handler = True` (on the class or instance, not at module level). After your `inlet` returns, Open WebUI strips `body["files"]` and `body["metadata"]["files"]`, so the built-in RAG step finds nothing and the model gets what you injected. The flag is read only for `inlet`, and applies on every request the filter runs on, so to switch between your retrieval and the built-in one, make the filter toggleable.
+
+In `inlet`, read the references, retrieve with `open_webui.retrieval.utils.get_sources_from_items`, transform the chunks and insert them into `body["messages"]`. For clickable citations use Open WebUI's own format: `<source id="1" name="file.pdf" resource-id="<collection_id>" resource-type="collection">text</source>`.
+
+### Filters and direct API calls {#filter-api-requests}
+
+`inlet`, `request` and `stream` run for `/api/chat/completions` callers exactly as for the web UI. `outlet` also runs, on both streaming and non-streaming paths, unless [`ENABLE_API_OUTLET_FILTERS`](/reference/env-configuration#enable_api_outlet_filters) is `False`. Its side effects happen, but the HTTP response keeps the original text. To get the filtered reply, read the chat back, listen for the `chat:outlet` socket event, or `POST /api/chat/completed` with the full `messages`, the reply's `id`, `chat_id` and `session_id` (values may be empty; a toggleable filter runs only if its id is in `filter_ids`).
+
+For API callers `__event_emitter__` is a real callable that reaches no visible chat in `inlet` and the first `request`, and `None` in `stream` and `outlet`, so guard it there. A web UI request always has a `chat_id` and `session_id`; a plain API call has an empty `chat_id` and a `null` `session_id`.
+
+## Action {#action}
+
+An Action adds a button under assistant messages. Pressing it runs your code on the conversation up to that message.
+
+```python
+class Action:
+    async def action(self, body: dict, __event_call__=None):
+        ok = await __event_call__({
+            "type": "confirmation",
+            "data": {"title": "Rewrite?", "message": "Replace this reply?"},
+        })
+        if ok is not True:
+            return
+        text = body["messages"][-1]["content"]
+        return {"messages": [{"id": body["id"], "content": text.upper()}]}
+```
+
+`body` holds `model`, `messages` (the branch ending at the pressed message), `chat_id`, `session_id` and `id`, the pressed message. Attachments are not included. The action also receives `__user__`, `__model__`, `__event_emitter__`, `__event_call__`, `__request__` and `__id__`, nothing else.
+
+**Returns.** `{"messages": [...]}` overwrites the fields given on the messages with those ids; the browser applies it and saves the chat. An `HTMLResponse` with `Content-Disposition: inline` becomes a [Rich UI embed](/reference/plugins/events-and-ui#rich-ui-embeds). Anything else is dropped. An exception becomes HTTP 400, a toast and an error marker on the message.
+
+The action runs inside the HTTP request the button sends, with no task system behind it, so report progress with `status` events and put timeouts on external calls.
+
+### Several buttons from one function
+
+```python
+class Action:
+    actions = [
+        {"id": "summarize", "name": "Summarize", "icon_url": "https://example.com/sum.svg"},
+        {"id": "translate", "name": "Translate", "icon_url": "https://example.com/tr.svg"},
+    ]
+
+    async def action(self, body: dict, __id__=None):
+        if __id__ == "summarize":
+            ...
+```
+
+`actions` must be a class attribute or set on `self`. `__id__` is the sub-action id alone (`summarize`), so sub ids must not contain a dot. A sub-action without `name` shows as `<function name> (<sub id>)`.
+
+### Set the button's icon and order {#action-icon}
+
+The icon is the sub-action's `icon_url`, then the frontmatter `icon_url`, then an `icon_url` or `icon` attribute on the class. Use a hosted URL: icons are included in `/api/models` once per model that offers the action, so a 500 KB base64 icon on 20 models adds about 10 MB to every page load. Buttons sort by a `priority` valve, lower first, ties by function id.
+
+An action appears on every model when **Global**, otherwise on the models that select it. A non-admin can run it only on a model they can access and a chat they own.
+
+## Event {#event}
+
+An Event function runs for activity anywhere in Open WebUI: sign-ups, deleted chats, new models, startup.
+
+```python
+class Event:
+    async def event(self, event: dict, __event_name__: str = None, __id__: str = None, __app__=None, **kwargs):
+        if __event_name__ == "auth.signed_up":
+            print("new user:", (event.get("actor") or {}).get("email"))
+        elif __event_name__ == "system.startup.completed":
+            ...  # register routes, warm caches
+```
+
+Every active Event function is called for **every** event, so check `__event_name__`. It runs after the fact (the user already exists), in a background task, one function after another, without retry; an exception is logged and does not stop the others. Event functions get no `__user__`, `__event_emitter__` or `__event_call__`, and support `Valves` but not `UserValves`.
+
+### What is in `event`?
+
+The same envelope [event webhooks](/features/administration/webhooks#payload-format) send: `schema`, `version`, `id` (equal to `__event_id__`), `event` (the name), `resource` and `operation` (the name split at its last dot), `created_at`, `instance_id`, `source` (`api`, `system`, `oauth`, `ldap`, `scim`, `trusted_header`), `actor` (`id`, `name`, `email`, `role`, `created_at`, `updated_at`, `type`, or `None`), `subject` (`{"type", "id"}` or `None`) and `data`.
+
+Secret-looking keys (`password`, `token`, `api_key`, `secret`, `key`, `cookie`, anything ending in `_token`, `_secret` or `_key`, and similar) are removed from `actor`, `subject` and `data` at any depth, so read optional fields with `.get()`. Strings over 1,000 characters are cut.
+
+About 200 events exist, named `<area>.<action>`: `system.startup.completed`, `auth.signed_up`, `user.role_updated`, `chat.deleted`, `chat.response_completed`, `model.available`, `knowledge.file.added`, `function.valves_updated`, `config.updated` and more. The full list is in **Settings > General > Events**, where webhooks are configured.
+
+### How often does my handler run?
+
+Request-scoped events fire once, on the replica that handled the request. `system.startup.*` and `system.shutdown.*` fire on **every** replica, and `model.available` / `model.unavailable` on every replica that fetches the model list. Guard once-only side effects with a key built from `event["id"]` and the [Redis pattern](/reference/plugins#patterns).
+
+`function.enabling` and `function.disabling` fire before the toggle is written and, unlike other events, the toggle waits for them, so keep those handlers short. Every function hears every toggle: compare `event["subject"]["id"]` with your `__id__`. A function receives its own `function.enabling` while still inactive. Enabling and restarting are different events, so setup that must run in both cases handles both and is safe to run twice.
+
+### Post to a user's inbox
+
+```python
+from open_webui.internal.db import get_async_db
+from open_webui.models.notifications import emit_changes, insert_notifications
+
+async with get_async_db() as db:
+    notified = await insert_notifications(
+        recipients={admin_id: "system.announcement"},
+        event_key=f"signup:{event['id']}",
+        data={"message": "Someone signed up and is waiting for approval."},
+        db=db,
+    )
+    await db.commit()
+await emit_changes(notified)
+```
+
+Only `user` and `admin` accounts receive it. One entry per user per `event_key`, so repeats are harmless. `data` holds only `message` (1 to 2,000 characters), and an announcement cannot link to an item. `emit_changes` refreshes the recipients' open inboxes.
+
+Use an Event function when you need logic in-process. To send events to an external endpoint or a chat service without code, use [webhooks](/features/administration/webhooks).

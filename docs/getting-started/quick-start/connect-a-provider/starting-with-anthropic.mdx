@@ -11,7 +11,7 @@ Open WebUI supports **Anthropic's Claude models** natively through their OpenAI-
 Open WebUI detects Anthropic URLs (any URL containing `api.anthropic.com`) and handles model discovery for them. The native models list is paged with `x-api-key` and reshaped into the OpenAI list format. Chat requests themselves are sent unchanged to Anthropic's OpenAI-compatible `/v1/chat/completions` with Bearer auth.
 
 :::warning Anthropic's Compatibility Disclaimer
-Anthropic states that their OpenAI-compatible API is intended **for evaluation and testing** only. In practice, everything (including tool calling) works as intended, but be aware of this official stance. For full Claude-native features (PDF processing, citations, extended thinking, prompt caching), Anthropic recommends their native `/v1/messages` API, which can be accessed via a [pipe function](/reference/plugins/pipe) or a proxy like [LiteLLM](https://docs.litellm.ai/).
+Anthropic states that their OpenAI-compatible API is intended **for evaluation and testing** only. In practice, everything (including tool calling) works as intended, but be aware of this official stance. For full Claude-native features (PDF processing, citations, extended thinking, prompt caching), Anthropic recommends their native `/v1/messages` API, which can be accessed via a [pipe function](/reference/plugins/functions#pipe) or a proxy like [LiteLLM](https://docs.litellm.ai/).
 :::
 
 ---
@@ -73,4 +73,4 @@ You can **enable or disable** your Anthropic connection at any time using the to
 ## Learn More
 
 - **[OpenAI-Compatible Providers](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)**: Protocol design philosophy and setup for other providers.
-- **[Pipe Functions](/reference/plugins/pipe)**: Use Anthropic's native API with full feature support via a pipe function.
+- **[Pipe Functions](/reference/plugins/functions#pipe)**: Use Anthropic's native API with full feature support via a pipe function.

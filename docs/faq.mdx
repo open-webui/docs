@@ -46,7 +46,7 @@ A custom `WEBUI_NAME` is shown with an " (Open WebUI)" suffix.
 
 **A:** The **model provider** returns this error. The provider counts the tokens of everything you sent (system prompt + the *entire* chat history + attached files + tool calls + your new message) and rejects the request once it exceeds the model's context window. The "prompt" the model sees is the whole conversation, including every earlier message.
 
-Open WebUI includes an optional **Context Compaction** feature that summarizes older messages once a chat grows past a token threshold. An administrator enables it in **Settings > Features** (admin section). See [Context Compaction](/troubleshooting/slow-or-cut-off#the-built-in-option-context-compaction). Every model has a different tokenizer and context window, and deployments differ in the trimming policy they need (by tokens, by turns, by message count, file attachments first, per-model budgets, and so on). [Filter Functions](/reference/plugins/filter) cover those policies. `inlet()` receives the full `body["messages"]` on every request and can modify it freely (drop old turns, enforce a turn limit, summarize, trim attachments, etc.), so a filter covers any policy Context Compaction does not. Many published context filters are already available one-click on [openwebui.com](https://openwebui.com/), where you browse, install and tune the valves. If none fits, copy the closest one into **Settings > Functions** and edit it.
+Open WebUI includes an optional **Context Compaction** feature that summarizes older messages once a chat grows past a token threshold. An administrator enables it in **Settings > Features** (admin section). See [Context Compaction](/troubleshooting/slow-or-cut-off#the-built-in-option-context-compaction). Every model has a different tokenizer and context window, and deployments differ in the trimming policy they need (by tokens, by turns, by message count, file attachments first, per-model budgets, and so on). [Filter Functions](/reference/plugins/functions#filter) cover those policies. `inlet()` receives the full `body["messages"]` on every request and can modify it freely (drop old turns, enforce a turn limit, summarize, trim attachments, etc.), so a filter covers any policy Context Compaction does not. Many published context filters are already available one-click on [openwebui.com](https://openwebui.com/), where you browse, install and tune the valves. If none fits, copy the closest one into **Settings > Functions** and edit it.
 
 For the full write-up with examples, see [Context Window / Prompt Too Long](/troubleshooting/slow-or-cut-off#prompt-too-long).
 
@@ -121,15 +121,15 @@ For instructions on installing the official Docker package, see the [Install Doc
 
 ### Q: Why doesn't Speech-to-Text (STT) and Text-to-Speech (TTS) work in my deployment?
 
-**A:** The functionality of Speech-to-Text (STT) and Text-to-Speech (TTS) services in your deployment may require HTTPS to operate correctly. Browsers allow microphone access only on pages served over HTTPS or from `localhost`. Serving your deployment over HTTPS (see [HTTPS & Reverse Proxies](/reference/https)) enables voice input. See [Microphone Access Issues](/troubleshooting/feature-not-working#microphone-access-issues) for the details.
+**A:** The functionality of Speech-to-Text (STT) and Text-to-Speech (TTS) services in your deployment may require HTTPS to operate correctly. Browsers allow microphone access only on pages served over HTTPS or from `localhost`. Serving your deployment over HTTPS (see [HTTPS & Reverse Proxies](/getting-started/advanced-topics/https)) enables voice input. See [Microphone Access Issues](/troubleshooting/feature-not-working#microphone-access-issues) for the details.
 
 ### Q: Why doesn't Open WebUI include built-in HTTPS support?
 
-**A:** Run Open WebUI behind a reverse proxy that terminates HTTPS. The [HTTPS & Reverse Proxies](/reference/https) guide covers setups with Nginx, Caddy, HAProxy, Cloudflare Tunnel, ngrok and Tailscale.
+**A:** Run Open WebUI behind a reverse proxy that terminates HTTPS. The [HTTPS & Reverse Proxies](/getting-started/advanced-topics/https) guide covers setups with Nginx, Caddy, HAProxy, Cloudflare Tunnel, ngrok and Tailscale.
 
 ### Q: Can I serve Open WebUI under a subpath such as `example.com/openwebui/`?
 
-**A:** No. Open WebUI runs only at the root of a domain. The frontend is built with an empty base URL, so it always requests `/api/...`, `/ws/socket.io` and `/_app/...` from the root of the domain, and links it builds in the browser, such as a copied share link, start at the root too. For what `WEBUI_URL` is used for, see [Key configuration notes](/reference/https#key-configuration-notes). Give Open WebUI its own hostname, for example `chat.example.com`. Behind a proxy that maps a subpath, API calls can come back as a web page and the browser shows [`Unexpected token '<', "<!DOCTYPE "... is not valid JSON`](/troubleshooting/broken-page-or-replies#unexpected-token--doctype--is-not-valid-json).
+**A:** No. Open WebUI runs only at the root of a domain. The frontend is built with an empty base URL, so it always requests `/api/...`, `/ws/socket.io` and `/_app/...` from the root of the domain, and links it builds in the browser, such as a copied share link, start at the root too. For what `WEBUI_URL` is used for, see [Key configuration notes](/getting-started/advanced-topics/https/requirements#which-open-webui-settings-go-with-the-proxy). Give Open WebUI its own hostname, for example `chat.example.com`. Behind a proxy that maps a subpath, API calls can come back as a web page and the browser shows [`Unexpected token '<', "<!DOCTYPE "... is not valid JSON`](/troubleshooting/broken-page-or-replies#unexpected-token--doctype--is-not-valid-json).
 
 ### Q: I updated/restarted/installed some new software and now Open WebUI isn't working anymore!
 
@@ -196,7 +196,7 @@ def wait_for_processing(token, file_id):
         time.sleep(2)  # Wait before checking again
 ```
 
-For complete workflow examples, see the **[API Endpoints documentation](/reference/api-endpoints#checking-file-processing-status)** and the **[RAG Troubleshooting guide](/troubleshooting/feature-not-working#the-content-provided-is-empty)**.
+For complete workflow examples, see the **[API Endpoints documentation](/reference/api/files-and-knowledge#checking-file-processing-status)** and the **[RAG Troubleshooting guide](/troubleshooting/feature-not-working#the-content-provided-is-empty)**.
 
 ### Q: I asked the model what it is and it gave the wrong answer. Is Open WebUI routing to the wrong model?
 
@@ -250,7 +250,7 @@ For more optimization tips, see the **[Performance Tips Guide](/getting-started/
 
 ### Q: Why doesn't Open WebUI natively support [Provider X]'s proprietary API?
 
-**A:** Open WebUI is highly modular with a plugin system including tools, functions and most notably **[pipes](/reference/plugins/pipe)**. These modular pipes allow you to add support for virtually any provider you want. You can build your own or choose from the many community-built ones published on [openwebui.com](https://openwebui.com/).
+**A:** Open WebUI is highly modular with a plugin system including tools, functions and most notably **[pipes](/reference/plugins/functions#pipe)**. These modular pipes allow you to add support for virtually any provider you want. You can build your own or choose from the many community-built ones published on [openwebui.com](https://openwebui.com/).
 
 That said, Open WebUI's core is built around **universal protocols**. Our stance is to support standard, widely-adopted APIs like the **OpenAI Chat Completions protocol**. 
 

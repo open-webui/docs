@@ -41,7 +41,7 @@ Selected only sets the starting model. Users can switch to any model they have a
 
 For a new chat, Open WebUI takes the first of these that yields a model the user can actually use:
 
-1. A `model` or `models` [URL parameter](/reference/url-parameters).
+1. A `model` or `models` [URL parameter](/features/chat/url-parameters).
 2. The models bound to the folder the chat is started in, if any.
 3. The models selected in the last saved chat the user had open in the same browser tab. Open WebUI keeps them for that tab only and uses them for one new chat, then clears them, so this step wins over **Set as default** once.
 4. The user's own default model, saved from the model selector in a chat with **Set as default**.
@@ -82,7 +82,7 @@ Custom parameters are the ones added with **Add Custom Parameter**, stored under
 
 **Default Features** and **Builtin Tools** work as a whole row. Once a model saves its own choice in either row, that choice replaces the global row. A model can switch off any default feature that Model Defaults turns on, and a built-in tool that Model Defaults turns off stays on for a model that turns it on.
 
-Both layers only fill in what the request left out. A parameter sent in the body of a [chat completions](/reference/api-endpoints#chat-completions) request survives, so an integration that sends its own `temperature` or `max_tokens` gets the value it asked for rather than the model's saved one. The exception is **Stream Chat Response**, which still decides whether the reply streams no matter what the request asked for.
+Both layers only fill in what the request left out. A parameter sent in the body of a [chat completions](/reference/api/completions#chat-completions) request survives, so an integration that sends its own `temperature` or `max_tokens` gets the value it asked for rather than the model's saved one. The exception is **Stream Chat Response**, which still decides whether the reply streams no matter what the request asked for.
 
 If knowledge bases attached to models suddenly stop being used, check the default `function_calling`. Setting it to `native` here changes how **all** models handle attached knowledge: model-attached knowledge is no longer injected automatically, and the model has to call the builtin knowledge tools to retrieve it. See [Knowledge Base troubleshooting](/troubleshooting/feature-not-working#the-model-ignores-my-attached-knowledge-base).
 

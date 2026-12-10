@@ -145,7 +145,7 @@ Every pause in typing triggers a model call. On local hardware this competes wit
 
 **Regenerate** creates another reply to the same prompt in a single-model chat. Use the arrows under the reply to switch between versions. Your next message continues from the branch you are viewing, and only messages along that branch are sent as history.
 
-**Overview** in the **+** menu opens a map of the whole conversation as a tab beside the chat. Each message is a card, and clicking a card switches the chat to that branch. Regenerated replies and edited prompts appear as branches of their own. To mark a reply so you can find it again on the map, rest the pointer on a model's card and click the heart. A favorite keeps a filled red heart on its card, and clicking the heart again removes it. Clicking the heart also switches to that branch. The mark is saved with the chat, except in a temporary chat. An Action plugin can set the same mark with the [`chat:message:favorite`](/reference/plugins/events#chatmessagefavorite) event.
+**Overview** in the **+** menu opens a map of the whole conversation as a tab beside the chat. Each message is a card, and clicking a card switches the chat to that branch. Regenerated replies and edited prompts appear as branches of their own. To mark a reply so you can find it again on the map, rest the pointer on a model's card and click the heart. A favorite keeps a filled red heart on its card, and clicking the heart again removes it. Clicking the heart also switches to that branch. The mark is saved with the chat, except in a temporary chat. An Action plugin can set the same mark with the [`chat:message:favorite`](/reference/plugins/events-and-ui#event-types) event.
 
 **Edit** on a reply that contains tool calls, reasoning blocks or code-interpreter output opens a structured editor. Each output item (text, thought, tool call, code block, web, file or computer search) becomes its own collapsible field, and a **JSON** toggle exposes the underlying [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) payload for direct editing. A plain text reply opens the normal text box.
 
@@ -221,7 +221,7 @@ A temporary chat is not saved: it never appears in your chat list or search, and
 - Click the **Temporary Chat** button (a dotted chat bubble) in the top bar of a new chat.
 - Press **New Temporary Chat**, `Cmd+Shift+'` (`Ctrl+Shift+'` on Windows and Linux).
 - Type [`/temporary`](#slash-commands) in the message box.
-- Open a link with `?temporary-chat=true`, such as `https://your-instance/?temporary-chat=true`. See [URL Parameters](/reference/url-parameters).
+- Open a link with `?temporary-chat=true`, such as `https://your-instance/?temporary-chat=true`. See [URL Parameters](/features/chat/url-parameters).
 
 To make every new chat start as temporary, turn on **Temporary Chat by Default** in **Settings > Preferences** under **Chat**. The button still switches a single new chat back. A [side chat](#side-chats) can also be temporary, with the **Temporary Chat** toggle in its tab.
 
@@ -246,7 +246,7 @@ Some things work differently:
 - **Files and images stay inside the chat.** Images are kept as base64 data and other files as their extracted text, so **Download > Export chat (.json)** in the chat menu carries them, unlike the export of a saved chat. See [Document attachments in temporary chats](/features/knowledge/document-extraction#document-attachments-in-temporary-chats) for what the browser extracts and what goes to the backend.
 - **[Chat variables](/features/models/system-prompts-and-parameters#chat-variables)** travel with each request and last only as long as the chat.
 - **The [message queue](#send-while-a-reply-is-still-running)** is kept in the browser, so it is lost on reload.
-- **Questions and approvals are a dialog in the open tab.** A question from the [ask user tool](/reference/built-in-tools), or a tool call waiting under [**Ask for approval**](/features/tools#tool-approval), appears as a dialog in the browser tab. Nobody answering within about two minutes, leaving the chat or the tab losing its connection counts as a denial, and the temporary chat must be the one open in that tab or the request is cancelled at once. In a saved chat, a reload or dropped connection is not final: the question is sent again if you reopen the chat within 60 seconds and before its time to answer runs out.
+- **Questions and approvals are a dialog in the open tab.** A question from the [ask user tool](/features/tools/built-in-tools), or a tool call waiting under [**Ask for approval**](/features/tools#tool-approval), appears as a dialog in the browser tab. Nobody answering within about two minutes, leaving the chat or the tab losing its connection counts as a denial, and the temporary chat must be the one open in that tab or the request is cancelled at once. In a saved chat, a reload or dropped connection is not final: the question is sent again if you reopen the chat within 60 seconds and before its time to answer runs out.
 
 Chats in [channels](/features/channels) have the same limits as temporary chats, and the ask user tool is unavailable there too.
 
@@ -365,7 +365,7 @@ The bell button at the top of the sidebar opens your inbox, with a badge countin
 
 - Comments on your items, replies to your comments and mentions in comments.
 - Mentions and replies in channels. From a muted channel only mentions arrive.
-- Replies in which a model mentioned you through the `search_users` [built-in tool](/reference/built-in-tools). These open the chat at that reply.
+- Replies in which a model mentioned you through the `search_users` [built-in tool](/features/tools/built-in-tools). These open the chat at that reply.
 - Failed runs of your [automations](/features/automations/), which open the run.
 - [Tasks](/features/folders/#tasks) someone else assigned to you.
 - Your calendar alerts.

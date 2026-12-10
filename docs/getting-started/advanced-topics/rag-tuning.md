@@ -1,12 +1,12 @@
 ---
-sidebar_position: 7
+sidebar_position: 8
 title: "RAG Tuning"
 description: "Choose chunk size, Top K and an embedding model for document retrieval to match your models' context windows."
 ---
 
 The retrieval defaults are conservative so they work everywhere. Tune them to your models in **Settings > Documents**. If something is broken rather than slow or imprecise, see [Documents & Knowledge](/troubleshooting/feature-not-working#documents).
 
-If your models use native function calling, also set [`ENABLE_KB_EXEC=True`](/reference/env-configuration#enable_kb_exec). It gives the model a filesystem-style interface (`ls`, `tree`, `grep`, `cat`, read by line) over your knowledge that capable models chain more reliably than the individual search tools. It applies only in Native mode. See [Filesystem-style access](/reference/built-in-tools#knowledge).
+If your models use native function calling, also set [`ENABLE_KB_EXEC=True`](/reference/env-configuration#enable_kb_exec). It gives the model a filesystem-style interface (`ls`, `tree`, `grep`, `cat`, read by line) over your knowledge that capable models chain more reliably than the individual search tools. It applies only in Native mode. See [Filesystem-style access](/features/tools/built-in-tools#knowledge).
 
 ## Tune for local models with small context (8K tokens or less)
 

@@ -143,7 +143,7 @@ LOG_FORMAT=json
 GLOBAL_LOG_LEVEL=INFO
 ```
 
-For full monitoring setup details, see [Monitoring](/reference/monitoring) and [OpenTelemetry](/reference/monitoring/otel).
+For full monitoring setup details, see [Monitoring](/getting-started/advanced-topics/monitoring) and [OpenTelemetry](/getting-started/advanced-topics/monitoring/otel).
 
 ---
 

@@ -40,7 +40,7 @@ Settings that apply to every engine: **Search Result Count** (default `3`), **Co
 
 It depends on the model's **Function Calling** setting (**Advanced Parameters** in **Settings > Models**, admin section).
 
-- **Native** (default): the model gets the `search_web` and `fetch_url` tools and decides when to call them, so it can search, read a page, and search again. `search_web` returns links and snippets; `fetch_url` puts a whole page in context (cap it with **Fetch URL Content Length Limit**). Use a model that calls tools reliably. See [built-in tools](/reference/built-in-tools).
+- **Native** (default): the model gets the `search_web` and `fetch_url` tools and decides when to call them, so it can search, read a page, and search again. `search_web` returns links and snippets; `fetch_url` puts a whole page in context (cap it with **Fetch URL Content Length Limit**). Use a model that calls tools reliably. See [built-in tools](/features/tools/built-in-tools).
 - **Legacy**: Open WebUI generates queries, loads every result, and injects the most relevant chunks before the model answers. **Bypass Embedding and Retrieval** passes full pages instead; **Bypass Web Loader** passes only snippets.
 
 ## Which provider should I use? {#providers}
@@ -55,7 +55,7 @@ DDGS works with no key. [SearXNG](#searxng) is the usual self-hosted pick. For r
 | <Anchor id="brave" />Brave | `brave`, `brave_llm_context` | API key | Free tier: set **Concurrent Requests** to `1`. |
 | <Anchor id="ddgs" />DDGS | `duckduckgo` | Nothing | Built in. Value is `duckduckgo`, not `ddgs`. Not on the slim image. |
 | <Anchor id="exa" />Exa | `exa` | API key | Also a web loader. |
-| <Anchor id="external" />External | `external` | URL, optional API key | Your own service, see [External Search API](/reference/external-search-api). Sends user identity headers. |
+| <Anchor id="external" />External | `external` | URL, optional API key | Your own service, see [Search Provider](/reference/api/search-provider). Sends user identity headers. |
 | <Anchor id="firecrawl" />Firecrawl | `firecrawl` | API key | Also a web loader. Self-hostable via **Firecrawl API Base URL**. |
 | <Anchor id="google-pse" /><Anchor id="google-pse-status" />Google PSE | `google_pse` | API key, engine ID | Closed to new customers; existing ones until 1 January 2027. |
 | <Anchor id="jina" />Jina | `jina` | API key | Max 10 results; ignores **Domain Filter List**. |

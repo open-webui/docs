@@ -1,0 +1,8 @@
+{
+	"label": "Monitoring",
+	"position": 6,
+	"link": {
+		"type": "doc",
+		"id": "getting-started/advanced-topics/monitoring/index"
+	}
+}

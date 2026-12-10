@@ -107,7 +107,7 @@ Toggle what the model can do in the **Features** row and the two rows that follo
 | **Citations** | Show the sources behind a reply, from knowledge, file retrieval and the builtin tools that return them. On by default. With it off, no sources are shown. In Native mode, web search results are covered on [Web Search](/features/web-search#native-and-legacy-mode) |
 | **Status Updates** | Show the progress lines a reply emits while it works, web search steps for example. On by default |
 | **Memory** | Whether the user's stored memories are injected into this model's context (on by default). Turn it off for a model that should answer without personal context. Turning it off keeps the stored memories, and the separate **Memory** builtin tool category controls whether the model reads and writes memories itself |
-| **Builtin Tools** | The capability switches the built-in tools on as a whole. While it is on, a **Builtin Tools** row below **Features** controls which tool categories are available, see [Built-in Tools](/reference/built-in-tools). A category shows only while its feature is on, so **Tasks** appears once an admin has turned on [folder Tasks](/features/folders/#tasks). The **To-dos** category covers the per-chat [to-do list](/features/chat/agent-tools#to-dos) |
+| **Builtin Tools** | The capability switches the built-in tools on as a whole. While it is on, a **Builtin Tools** row below **Features** controls which tool categories are available, see [Built-in Tools](/features/tools/built-in-tools). A category shows only while its feature is on, so **Tasks** appears once an admin has turned on [folder Tasks](/features/folders/#tasks). The **To-dos** category covers the per-chat [to-do list](/features/chat/agent-tools#to-dos) |
 | **Sub-agents** | Shown while the **Sub-agents** builtin tool category is on. It sets the models this model can hand [sub-agent](/features/chat/agent-tools#sub-agents) work to. Users only get the listed models they have access to. Left empty, the default list from **Settings > Sub-agents** applies, and with none set sub-agents run on the current model |
 | **File Upload** | Whether files can be attached to a message at all. On by default. With it off, an upload in a chat using this model is refused, and **Preload files** disappears from this editor since there is nothing to extract |
 | **Preload files** | When enabled, attached files are processed via RAG and injected into the conversation. When disabled, nothing is injected and the model reads attached files with the builtin **Files** tools. Off by default with Native function calling and on with Legacy. The editor and **Model Defaults** show the effective value |
@@ -169,7 +169,7 @@ The icon is there whenever a selected model has controls, and for anyone allowed
 - **A removed option blocks the model until a new pick.** If an editor removes an option someone picked, that person's messages to the model fail with `Model control <key>: the selected option is no longer available.` until they pick another option or **Default**. A pick for a removed control is skipped.
 - **Automations use the defaults.** An [automation](/features/automations/#model-settings-used-by-a-run) uses each control's default option. A default of **None** leaves the underlying parameter settings in effect.
 
-API callers get the same controls. See [Chat Completions](/reference/api-endpoints#chat-completions) for how a request picks an option.
+API callers get the same controls. See [Completions](/reference/api/completions#chat-completions) for how a request picks an option.
 
 ### Prompt suggestions
 
@@ -242,7 +242,7 @@ To go ahead, bring the missing item back or get access to it, or pick another ve
 - **Export**: Download every custom model you can edit as a single `.json`, whatever the search box or filter shows. Admins get every custom model while `BYPASS_ADMIN_ACCESS_CONTROL` is on, which is the default.
 - **Discover**: Browse published models at the bottom of the page.
 
-A model's background image and picture travel with it. Export carries them inside the file, and import stores them on the target instance as fresh uploads, so a model moved between instances keeps them without you moving files by hand. See the [API endpoints reference](/reference/api-endpoints) for the export and import calls.
+A model's background image and picture travel with it. Export carries them inside the file, and import stores them on the target instance as fresh uploads, so a model moved between instances keeps them without you moving files by hand. See the [API endpoints reference](/reference/api) for the export and import calls.
 
 A model whose ID is already taken by a model you cannot edit stops the import with **Uh-oh! This model id is already registered. Please choose another model id string.** Models before it in the file are imported.
 

@@ -1,4 +1,5 @@
 {
 	"label": "Plugin Development",
-	"position": 90
+	"position": 3,
+	"link": { "type": "doc", "id": "reference/plugins/index" }
 }

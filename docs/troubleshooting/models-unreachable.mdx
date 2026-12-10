@@ -52,7 +52,7 @@ docker run -d --network=host -v open-webui:/app/backend/data -e OLLAMA_BASE_URL=
 Open WebUI is then at `http://localhost:8080`. With `--network=host`:
 
 - Docker ignores `-p` and `--publish` and prints `WARNING: Published ports are discarded when using host network mode.` ([Docker docs](https://docs.docker.com/engine/network/drivers/host/)). Open WebUI listens on the port in [`PORT`](/reference/env-configuration#port), `8080` by default. Add `-e PORT=3000` to move it.
-- On Docker Desktop, host networking works only from version 4.34 and only after you turn on **Settings > Resources > Network > Enable host networking**. Without it, the container shares the network of Docker Desktop's Linux VM and your browser cannot connect, as shown in [Network Diagrams](/reference/network-diagrams). Publish the port with `-p 3000:8080` and use `OLLAMA_BASE_URL=http://host.docker.internal:11434` instead.
+- On Docker Desktop, host networking works only from version 4.34 and only after you turn on **Settings > Resources > Network > Enable host networking**. Without it, the container shares the network of Docker Desktop's Linux VM and your browser cannot connect, as shown in [Network Diagrams](/getting-started/advanced-topics/network-diagrams). Publish the port with `-p 3000:8080` and use `OLLAMA_BASE_URL=http://host.docker.internal:11434` instead.
 - Other machines reach Open WebUI on that port of the host directly, so the host firewall must allow it.
 
 ### Podman on macOS can't reach Ollama {#podman-on-macos}

@@ -1,0 +1,170 @@
+---
+title: "Arguments & Valves"
+sidebar_position: 4
+---
+
+# Arguments & Valves
+
+Name an argument in your method's signature and Open WebUI fills it in. Arguments you do not name are not passed, and `**kwargs` receives none of them, except in Event functions.
+
+```python
+async def pipe(self, body: dict, __user__: dict, __event_emitter__=None, __metadata__: dict = None):
+    ...
+```
+
+## Which plugin type gets which argument? {#which-plugin-type-receives-which-argument}
+
+A dash means the argument is never passed, even when declared.
+
+| Argument | Tool | Pipe | Filter `inlet` / `request` | Filter `stream` | Filter `outlet` | Action | Event |
+|---|---|---|---|---|---|---|---|
+| `body` | model's arguments instead | yes | yes | `event` instead | yes | yes | `event` instead |
+| `__user__` | yes | yes | yes | yes | yes | yes | - |
+| `__metadata__` | yes | yes | yes | yes | yes | - | - |
+| `__model__` | yes | - | yes | yes | yes | yes | - |
+| `__messages__` | yes | - | - | - | - | - | - |
+| `__chat_id__`, `__message_id__` | yes | yes | yes | yes | - | - | - |
+| `__session_id__` | - | yes | - | - | - | - | - |
+| `__event_emitter__`, `__event_call__` | yes | yes | yes | yes | yes | yes | - |
+| `__files__` | yes | yes | - | - | - | - | - |
+| `__request__` | yes | yes | yes | yes | yes | yes | yes |
+| `__task__`, `__task_body__`, `__tools__` | - | yes | - | - | - | - | - |
+| `__oauth_token__` | yes | yes | yes | yes | - | - | - |
+| `__id__` | yes | - | yes | yes | yes | yes | yes |
+| `__body__` | - | - | - | yes, on chat requests | - | - | - |
+| `__features__` | yes | - | first `request` call only | - | - | - | - |
+| `event`, `__event__`, `__event_id__`, `__event_name__`, `__app__` | - | - | - | - | - | - | yes |
+
+Two exceptions: when an automation's code action calls a Tool, `__metadata__` holds only `automation_id`, `model_id` and `machine_id`, and the two event helpers are `None`. A Tool in the [Tool Sandbox](/reference/plugins/tools#writing-tools-for-the-tool-sandbox) gets no `__request__`.
+
+## What does each argument hold? {#reserved-arguments}
+
+**`body`** is mostly the payload for the model: `model`, `messages`, `stream`, `features` and, for Filters, `metadata` (the same dict as `__metadata__`) and `files`. Images are base64 data URLs inside `messages`. What a Filter sees depends on the hook; see [`request`](/reference/plugins/functions#filter-request). An Action's body is described under [Action](/reference/plugins/functions#action).
+
+**`__user__`** is the user record (`UserModel.model_dump()`): `id`, `email`, `username`, `name`, `role` (`user` or `admin`), `profile_image_url`, `bio`, `timezone`, `info`, `settings`, `oauth` and timestamps, without the user's `variables`. When the plugin defines `UserValves`, the instance is at `__user__["valves"]`.
+
+**`__metadata__`** is the request's context. Keys plugins use most:
+
+| Key | Holds |
+| :--- | :--- |
+| `user_id`, `chat_id`, `message_id`, `session_id` | Ids for this turn. A plain API call has an empty `chat_id` and a `None` `session_id` |
+| `model_id`, `model` | The model id and the same dict as `__model__` |
+| `user_message`, `base_user_prompt` | The latest user message, and its text before any citation wrap |
+| `files`, `sources`, `tool_ids`, `filter_ids`, `folder_id` | Attachments (`None` when none), resolved sources, selected tools, switched-on toggleable filters |
+| `features` | Feature toggles the client sent |
+| `variables`, `chat_variables` | Prompt variables such as `{{USER_NAME}}`, and variables stored on the chat |
+| `params` | `function_calling` (`"native"` unless `"legacy"` was chosen), `tool_approval_mode`, `stream_delta_chunk_size`, `reasoning_tags` and more |
+| `client_ip`, `user_agent` | The caller as the server saw it |
+| `internal`, `automation_id` | `true` for server-made requests (tasks, automations), and the automation that started the turn |
+| `task`, `task_body` | Set on background task calls |
+
+`__metadata__` is a live dict, so a Filter can store a value in `inlet` and read it in `outlet` of the same request.
+
+**`__model__`** is the model dict: `id`, `name`, `owned_by` (`openai`, `ollama`, `anthropic`, `router`, `unknown`) and `info` with `base_model_id`, `params` and `meta`. Pipes read `body["model"]` instead. For Tools it is the [system model](/features/models/model-settings#system-model) when one is set under **Settings > System Model**, and the chat model otherwise; the chat model is always `__metadata__["model"]`.
+
+**`__messages__`** (Tools) and **`__files__`** (Tools and Pipes) are refreshed before every tool call, so they include earlier tool calls of the same turn. `__files__` lists non-image attachments, `[]` when there are none. File bytes are not included, but `__files__[0]["file"]["path"]` is the stored path (a bucket URL on S3, GCS or Azure).
+
+**`__chat_id__`, `__message_id__`, `__session_id__`** are the ids from `__metadata__`. A Filter's `outlet` and an Action read them from `body` (`chat_id`, `id`, `session_id`).
+
+**`__event_emitter__`** and **`__event_call__`** send events to the open chat; see [Events & Rich UI](/reference/plugins/events-and-ui).
+
+**`__request__`** is the FastAPI `Request`. `__request__.app` is the live application.
+
+**`__task__`** names the background task when a Pipe serves one: `title_generation`, `follow_up_generation`, `tags_generation`, `emoji_generation`, `query_generation`, `image_prompt_generation`, `autocomplete_generation`, `function_calling`, `moa_response_generation`, `context_compaction`, `memory_review` or `decisions`. It is `None` on normal chat requests. **`__task_body__`** is that task's body.
+
+**`__tools__`** (Pipes) maps tool function names to `tool_id`, `callable` (await it to run the tool) and `spec` (the OpenAI function spec). Workspace Tool entries carry `metadata`, built-in and tool-server entries a `type` of `builtin` or `external`.
+
+**`__oauth_token__`** holds the user's OAuth tokens, refreshed when expired, or `None`. It comes from the browser's OAuth session, falling back to the user's latest stored session for automations and API calls. See the [example](/reference/plugins/tools#oauth-token).
+
+**`__id__`** is the plugin's own id; for a sub-action, only the sub-action id.
+
+**`__body__`** (Filter `stream`) is the payload of the model call being streamed, absent on the API passthrough path without a chat.
+
+**`__features__`** is the `features` dict after `inlet` filters ran (`web_search`, `image_generation`, `code_interpreter` and others).
+
+**Event function arguments:** `event` (the payload as a dict), `__event__` (the same as a Pydantic model), `__event_id__`, `__event_name__`, `__id__`, `__app__` (the FastAPI app) and `__request__` (for `system.*` events a placeholder with no user, so use `__app__`).
+
+## Valves {#valves}
+
+Valves are settings an admin sets for the plugin; UserValves are settings each user sets for themselves. Both are Pydantic models inside the plugin class, rendered as form controls.
+
+```python
+from typing import Literal
+from pydantic import BaseModel, Field
+
+
+class Filter:
+    class Valves(BaseModel):
+        threshold: int = Field(default=4, description="A number")
+        mode: Literal["fast", "careful"] = Field(default="fast", description="A dropdown")
+        priority: int = Field(default=0, description="Filters and Actions: lower runs first")
+
+    class UserValves(BaseModel):
+        verbose: bool = Field(default=False, description="A switch")
+
+    def __init__(self):
+        self.valves = self.Valves()  # required, or saved values never arrive
+
+    async def inlet(self, body: dict, __user__: dict) -> dict:
+        verbose = __user__["valves"].verbose  # a model, not a dict
+        return body
+```
+
+- **Who sets them.** Function Valves are admin-only. Tool Valves can also be edited by the tool's owner and anyone with write access, so treat them as visible to those people. UserValves are set from **Controls > Valves** in a chat, for enabled plugins, by admins and users with the **Allow Chat Valves** permission. Event functions have no UserValves.
+- **How they arrive.** Saved Valves are loaded into `self.valves` before each call, but only if `__init__` created it. `__user__["valves"]` is a Pydantic object: `__user__["valves"]["verbose"]` raises `TypeError`. When a user's saved values no longer validate, a Pipe gets the defaults while a Filter or Action gets no `valves` key, so use `__user__.get("valves")` there.
+- **When they change.** Saving publishes `function.valves_updated` or `tool.valves_updated` (with `data.scope = "user"` for UserValves), without the values.
+- **Labels** can be translated per language from the globe selector in the editor; see [Translations](/features/administration/translations#translating-valve-labels).
+
+### Changing Valves in existing code {#changing-valves-in-existing-code}
+
+Saving new code validates the stored Valve values against it. If one no longer fits, for example because a field's type or limits changed, the save is refused with `Current Valves are incompatible with this code: <field>: <message>` and the old code stays. Only stored fields are checked, setting an older version as Production runs the same check, and saved UserValves are not checked.
+
+### Encrypting Valve values at rest {#encrypting-valve-values-at-rest}
+
+Valve values, secrets included, are stored as plaintext JSON by default. [`ENABLE_VALVE_ENCRYPTION=true`](/reference/env-configuration#enable_valve_encryption) encrypts them with Fernet using a key derived from [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key). Changing that key makes encrypted values unreadable and they must be entered again. A key of exactly 44 characters is used verbatim and must be url-safe base64 of 32 bytes; any other length is hashed.
+
+:::tip Which control will my field get?
+The renderer checks in order: a `Literal` or `enum` field is a dropdown, a `bool` is a switch, a `multiselect` input is a checkbox dropdown, a `range` input is a slider, and any other non-string type is a plain text box. `password`, `select` and `color` therefore only work on plain `str` fields (not `Optional[str]`: use `str` with `default=""`). A `str` without `input` is a multi-line box, and an unknown `input.type`, or a `select` without options, renders nothing.
+:::
+
+## Valve input types {#input-types}
+
+Set the control with `json_schema_extra={"input": {...}}`:
+
+```python
+from pydantic import BaseModel, Field
+
+
+class Tools:
+    class Valves(BaseModel):
+        api_key: str = Field("", json_schema_extra={"input": {"type": "password"}})
+        color: str = Field("#3366ff", json_schema_extra={"input": {"type": "color"}})
+        level: str = Field("info", json_schema_extra={"input": {
+            "type": "select",
+            "options": [{"value": "debug", "label": "Debug"}, {"value": "info", "label": "Info"}],
+        }})
+        regions: list[str] = Field(["eu-west-1"], json_schema_extra={"input": {
+            "type": "multiselect", "options": ["eu-west-1", "us-east-1"],
+        }})
+        temperature: float = Field(0.7, ge=0, le=2, json_schema_extra={"input": {"type": "range", "step": 0.1}})
+        theme: str = Field("blue", json_schema_extra={"enum": ["blue", "warm", "plain"]})
+```
+
+| Type | Notes |
+| :--- | :--- |
+| `password` | Masks the value with a reveal button. Use it for every credential. It does not encrypt |
+| `select` | Options are strings or `value`/`label` pairs |
+| `multiselect` | On a `list` field. The value stays a real list; other list valves are edited as comma-separated text |
+| `range` | Slider with a number box. Set `ge` and `le`, or it runs 0 to 100; `step` defaults to 1 |
+| `enum` | A dropdown without `input`, and keeps users from typing other values |
+
+For options computed at runtime, give `options` the name of a class method instead of a list. It is called synchronously each time the dialog opens and must return a list; an `async def` method leaves the field empty. It may take `__user__` (or `user`) to receive the current user:
+
+```python
+class UserValves(BaseModel):
+    workspace: str = Field("", json_schema_extra={"input": {"type": "select", "options": "list_workspaces"}})
+
+    @classmethod
+    def list_workspaces(cls, __user__=None) -> list[dict]:
+        return [{"value": "ws-1", "label": "Personal"}] if __user__ else []
+```

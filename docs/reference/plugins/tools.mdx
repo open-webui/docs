@@ -1,0 +1,140 @@
+---
+title: "Tools"
+sidebar_position: 2
+---
+
+# Tools
+
+A Tool is a Python file with a `Tools` class. Every public method becomes a function the model can call, described to it by the method's docstring and type hints. Create one in **Workspace > Tools**.
+
+## Writing a custom toolkit {#writing-a-custom-toolkit}
+
+```python
+"""
+title: String Inverse
+description: Reverses a string
+version: 1.0.0
+"""
+
+from pydantic import BaseModel, Field
+
+
+class Tools:
+    class Valves(BaseModel):
+        api_key: str = Field("", description="Your API key")
+
+    def __init__(self):
+        self.valves = self.Valves()
+
+    async def reverse_string(self, string: str) -> str:
+        """
+        Reverses the input string.
+        :param string: The string to reverse
+        """
+        if not self.valves.api_key:
+            return "Set the API key in the tool's Valves first."
+        return string[::-1]
+
+    def _helper(self):
+        # Leading underscore: not exposed to the model
+        ...
+```
+
+Four rules follow from how the class is loaded:
+
+- **Every public callable is a tool.** Start helper names with `_`.
+- **Methods are `async def`.** A plain `def` is rewritten for you in most cases; see [the async rules](/reference/plugins#async-rules).
+- **`__init__` sets `self.valves = self.Valves()`.** Saved Valves are loaded only onto an instance that already has a `valves` attribute, so without that line the tool runs on the class defaults whatever the admin saved. Valves, UserValves and their input types are in [Arguments & Valves](/reference/plugins/arguments-and-valves#valves).
+- **Four import prefixes are rewritten.** `from utils`, `from apps`, `from main` and `from config` become `from open_webui.…` by plain substring replacement, so `from configparser import ConfigParser` breaks. Write `import configparser`. See [What does the loader give my code?](/reference/plugins#what-the-loader-gives-you)
+
+Click the image beside the tool name in the editor to upload a PNG, JPEG, WebP or GIF; it appears beside the tool in the chat tools menu.
+
+## How does the model learn what my tool does?
+
+From the docstring. The text above the first `:param` becomes the tool's description, and each `:param name:` becomes that argument's description in the JSON schema.
+
+```python
+async def search_docs(self, query: str, limit: int = 5) -> str:
+    """
+    Searches the internal documentation.
+
+    :param query: The phrase to search for.
+        Supports the AND and OR operators.
+
+        Wrap an exact phrase in double quotes.
+    :param limit: How many results to return.
+    :return: The matching passages.
+    """
+```
+
+A `:param` description runs over following lines until the next field; indentation is stripped and blank lines dropped. Text after `:return:` is not sent to the model. Only the reST `:param name:` form is read: a Google-style `Args:` block produces no parameter descriptions and ends up in the tool description instead.
+
+## What do the type hints do?
+
+They build the JSON schema the model fills in. Types may be nested (`list[tuple[str, int]]`). An argument without a hint is typed as a string. `Optional[X]` collapses to `X`, and a `None` default is dropped. Parameters starting with `__` are removed from the schema along with their `:param` lines, so the model never sees the [reserved arguments](/reference/plugins/arguments-and-valves).
+
+## What can a tool return?
+
+| Return | The model receives |
+| :--- | :--- |
+| `str` | The string |
+| `dict` | The dict as JSON |
+| `list` | `{"results": [...]}` as JSON |
+| A string starting with `data:image/` | `<name>: Image file read successfully.`, with the image attached |
+| `HTMLResponse` with `Content-Disposition: inline` | A note that an embed is visible, and the user sees a [Rich UI embed](/reference/plugins/events-and-ui#rich-ui-embeds) |
+| Anything else | `str(value)` |
+
+Return errors as strings the model can act on (`"No results for that query"`) rather than raising.
+
+## Which calling mode should I write for? {#native-mode}
+
+Native function calling, the default. A model with no **Function Calling** setting runs Native, and `__metadata__["params"]["function_calling"]` is `"native"` unless the model or the request chose `"legacy"`. The mode is set per model under **Settings > Models**, then **Advanced Params > Function Calling**, and a user can override it per chat under **Controls > Advanced Params**. See [Tool calling modes](/features/tools/#tool-calling-modes-default-vs-native).
+
+In Native mode the server builds the reply from the model's stream and keeps sending full content snapshots, which overwrite anything a tool wrote into the message content with an event. So:
+
+- `message` / `chat:message:delta` and `replace` / `chat:message` events are overwritten. Every other event type works.
+- Deliver the tool's output as its return value, which the model uses in its answer, and show progress with `status` events.
+- Setting `self.citation` does nothing. A Python tool's result never becomes a source in Native mode; emit a `source` event to add one.
+- A module-level `file_handler = True` (which drops the attached files from the request once the tool ran) is read only in Legacy mode.
+
+If you must branch, test for Legacy explicitly:
+
+```python
+def is_legacy(__metadata__) -> bool:
+    return (__metadata__ or {}).get("params", {}).get("function_calling") == "legacy"
+```
+
+## Calling an API as the user {#oauth-token}
+
+`__oauth_token__` holds the signed-in user's OAuth tokens (`access_token`, usually `id_token`), refreshed when expired, or `None` when the user did not sign in through OAuth. See [Authentication & Access](/features/authentication-access/) to set OAuth up.
+
+```python
+import httpx
+
+
+class Tools:
+    async def get_profile(self, __oauth_token__: dict | None = None) -> str:
+        """
+        Fetches the user's profile from the company API.
+        """
+        if not __oauth_token__ or "access_token" not in __oauth_token__:
+            return "The user is not signed in through OAuth."
+        async with httpx.AsyncClient() as client:
+            r = await client.get(
+                "https://api.example.com/v1/profile",
+                headers={"Authorization": f"Bearer {__oauth_token__['access_token']}"},
+            )
+        return r.text if r.is_success else f"API error {r.status_code}"
+```
+
+## Writing tools for the Tool Sandbox {#writing-tools-for-the-tool-sandbox}
+
+When an admin turns on the [Tool Sandbox](/features/tools/#tool-sandbox), every Workspace Tool runs in a separate worker. Its source is read but never executed on the server, so it has to stay within what the worker supports. Functions are not affected.
+
+- **Imports.** Only part of the standard library, such as `json`, `re`, `math`, `datetime` and `asyncio`. Modules like `urllib`, `uuid` and `statistics` are missing, packages like `httpx` do not work, and `requirements:` is rejected on save.
+- **Network.** `await http_request(method, url, params=None, headers=None, json=None, data=None)` returns `status`, `headers`, the body as `text` and the parsed `json` (or `None`). It follows the web fetch rules, including [`WEB_FETCH_FILTER_LIST`](/reference/env-configuration#web_fetch_filter_list) and [`ENABLE_LOCAL_WEB_FETCH`](/reference/env-configuration#enable_local_web_fetch), and refuses responses over the **Max Upload Size** in **Settings > Documents**.
+- **Valves.** Defaults must be plain literals, or `Field(...)` with literal arguments.
+- **Arguments.** JSON-friendly reserved arguments such as `__user__` and `__metadata__` arrive as plain data. `__event_emitter__` and `__event_call__` work. `__request__` is not passed.
+- **Output.** `print` goes to the server log.
+
+A tool that breaks these rules fails on save or load with an error saying what to change. A tool switched off after a load failure stays off until you switch it back on, even after the sandbox is turned off.

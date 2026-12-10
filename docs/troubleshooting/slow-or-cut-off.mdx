@@ -29,7 +29,7 @@ Open WebUI sends each text update to the chat as soon as the provider's line is 
 
 Without a cache, every page load asks each provider for its full model list. Turn on **Cache Base Model List** in **Settings > Models > Advanced**, or set [`ENABLE_BASE_MODELS_CACHE=True`](/reference/env-configuration#enable_base_models_cache); see [Cache the model list](/getting-started/advanced-topics/performance-tuning#cache-the-model-list) for how it refreshes.
 
-If the model list is still slow, check for actions or filters with base64-encoded icons. Icon data is embedded in `/api/models` for every model on every page load: a 500 KB icon on 3 actions across 20 models adds 30 MB to each response. Host icons as files and reference them by URL in `icon_url` / `self.icon` (see the [Action Function `icon_url` note](/reference/plugins/action#example-specifying-action-frontmatter)). For a selector that spins forever, see [The model selector spins](/troubleshooting/models-unreachable#model-list-loading-issues-slow-ui--unreachable-endpoints).
+If the model list is still slow, check for actions or filters with base64-encoded icons. Icon data is embedded in `/api/models` for every model on every page load: a 500 KB icon on 3 actions across 20 models adds 30 MB to each response. Host icons as files and reference them by URL in `icon_url` / `self.icon` (see the [Action Function `icon_url` note](/reference/plugins/functions#action-icon)). For a selector that spins forever, see [The model selector spins](/troubleshooting/models-unreachable#model-list-loading-issues-slow-ui--unreachable-endpoints).
 
 ## Slow pages and API timeouts on low-spec hardware {#slow-performance-or-timeouts-on-low-spec-hardware}
 
@@ -145,8 +145,8 @@ The default content extraction engine uses Python libraries including pypdf, whi
 
 Processing a document holds its chunks and embeddings in memory while they are written to the vector database.
 
-- [`RAG_EMBEDDING_BUFFER_SIZE`](/reference/env-configuration#rag_embedding_buffer_size) (default `1000`): chunks are embedded and saved in steps of this many. Lower it to cut the peak on small devices.
-- [`RAG_FILE_MAX_SIZE`](/reference/env-configuration#rag_file_max_size) (MB, unset by default): rejects larger uploads before extraction.
+- [`RAG_EMBEDDING_BUFFER_SIZE`](/reference/env-configuration#embedding_buffer_size) (default `1000`): chunks are embedded and saved in steps of this many. Lower it to cut the peak on small devices.
+- [`RAG_FILE_MAX_SIZE`](/reference/env-configuration#file_max_size) (MB, unset by default): rejects larger uploads before extraction.
 
 For large CSV, XLSX or multi-file uploads that are slow on the local embedding model, raise **Embedding Batch Size** (see [Offload embeddings](/getting-started/advanced-topics/performance-tuning#embedding-engine)).
 
@@ -195,7 +195,7 @@ In chat, `/status` shows the **Context** row against the threshold, and the **St
 
 ### Trim the history with a filter {#trim-the-history-with-a-filter}
 
-For any other policy, use a [filter Function](/reference/plugins/filter). Its `inlet()` receives the full `body`, including `body["messages"]`, before the request goes to the model. Common policies, simplest first: refuse when `len(body["messages"]) > N`; keep the system prompt and the newest N turns; trim oldest messages to a per-model token budget; summarize the oldest block into one message; or strip large file contents and tool results from old turns first.
+For any other policy, use a [filter Function](/reference/plugins/functions#filter). Its `inlet()` receives the full `body`, including `body["messages"]`, before the request goes to the model. Common policies, simplest first: refuse when `len(body["messages"]) > N`; keep the system prompt and the newest N turns; trim oldest messages to a per-model token budget; summarize the oldest block into one message; or strip large file contents and tool results from old turns first.
 
 For a real deployment, start from a tested context-management filter on the [Open WebUI Community](https://openwebui.com/), configure its valves, and copy it into **Settings > Functions** to edit if it doesn't quite fit. The examples below are minimal and show the one non-obvious part, tool-call repair: an `assistant` message that calls tools is paired with `tool` messages sharing its `tool_call_id`, and a cut between them makes the provider return `400`. The repair drops orphans so the window starts on a clean boundary.
 

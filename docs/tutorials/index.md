@@ -62,11 +62,3 @@ Keep your deployment healthy with backups, storage, offline mode and database ma
 | [S3 Storage](/tutorials/maintenance/s3-storage) | Store uploads in S3-compatible object storage | Admin · 20 min |
 
 [Browse all maintenance tutorials →](/tutorials/maintenance)
-
----
-
-## More
-
-| Page | Description |
-|------|------------|
-| [Community Guides & Videos →](/tutorials/community) | Deployment tutorials, reviews and walkthroughs from the community |

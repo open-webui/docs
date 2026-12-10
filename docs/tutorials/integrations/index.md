@@ -35,6 +35,7 @@ These contributed guides cover specific integration scenarios with step-by-step 
 | [Jupyter Notebooks](/tutorials/integrations/dev-tools/jupyter) | Run code and create notebooks via Open WebUI's code interpreter | Developer · 20 min |
 | [Firefox Sidebar](/tutorials/integrations/dev-tools/firefox-sidebar) | Pin Open WebUI in Firefox's built-in AI sidebar | User · 5 min |
 | [Browser Search Engine](/tutorials/integrations/dev-tools/browser-search-engine) | Add Open WebUI as a custom browser search engine | User · 5 min |
+| [Drive a Chat from Your Backend](/tutorials/integrations/backend-driven-chat) | Start chats, wait for replies and read results through the API | Developer · 20 min |
 
 ---
 

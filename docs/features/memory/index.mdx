@@ -54,7 +54,7 @@ With **Native** function calling they arrive as a hidden `recall_memories` tool 
 
 Memories are sorted alphabetically, path first, and text past a budget is cut off without a warning. With many **User** memories, the ones that sort last never reach the model.
 
-The match by meaning uses the **Relevance Threshold** from **Settings > Documents** (admin section), or [`RAG_RELEVANCE_THRESHOLD`](/reference/env-configuration#rag_relevance_threshold). Above `0`, weaker matches are dropped without a warning. No reranker runs on memories, and the threshold applies even while **Hybrid Search** is off, so a value tuned for a reranker's scores can stop every Context memory from matching. If Context memories never reach the model, lower the threshold or set it to `0`.
+The match by meaning uses the **Relevance Threshold** from **Settings > Documents** (admin section), or [`RAG_RELEVANCE_THRESHOLD`](/reference/env-configuration#retrieval_relevance_threshold). Above `0`, weaker matches are dropped without a warning. No reranker runs on memories, and the threshold applies even while **Hybrid Search** is off, so a value tuned for a reranker's scores can stop every Context memory from matching. If Context memories never reach the model, lower the threshold or set it to `0`.
 
 How well memories are saved and recalled depends on the model. Frontier models manage memory well; small local models may store or retrieve it inconsistently.
 
@@ -76,7 +76,7 @@ The tools need all of these:
 2. **Function Calling** set to **Native** for the model, the default. See [Tools](/features/tools/).
 3. The model's **Memory** capability, its **Builtin Tools** capability and the **Memory** category under **Builtin Tools**, all on by default, in **Settings > Models** (admin section) or **Workspace > Models** for your own model. See [Model settings](/features/models/model-settings).
 
-The model has to judge which facts are worth saving. A frontier model is not required: **GPT-5.6 Luna**, **Gemini 3.5 Flash-Lite**, **MiniMax M3**, or locally **Qwen 3.6 27B** or **Muse Glimmer 30B** are the minimum, and any recent model with solid tool calling works. Only very small models struggle. All built-in tools are listed in [Built-in Tools](/reference/built-in-tools).
+The model has to judge which facts are worth saving. A frontier model is not required: **GPT-5.6 Luna**, **Gemini 3.5 Flash-Lite**, **MiniMax M3**, or locally **Qwen 3.6 27B** or **Muse Glimmer 30B** are the minimum, and any recent model with solid tool calling works. Only very small models struggle. All built-in tools are listed in [Built-in Tools](/features/tools/built-in-tools).
 
 [Automations](/features/automations/) get the memory tools under the same conditions whenever memory is on for the user who owns them. That follows the owner's **Memory** switch; if they never set it, the default interface settings decide, and without those the instance-wide **Memories** setting.
 

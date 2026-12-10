@@ -1,142 +1,115 @@
 ---
-sidebar_position: 50
+sidebar_position: 4
 title: "Database Schema"
 ---
 
-## Open-WebUI Internal SQLite Database
+Every table Open WebUI keeps in its database, with each column's type, constraints and purpose.
 
-For Open WebUI, the SQLite database serves as the backbone for user management, chat history, file storage and various other core functionalities.
+## Which database does Open WebUI use?
 
-## Internal SQLite Location
+SQLite by default, in a file called `webui.db`. Set [`DATABASE_URL`](/reference/env-configuration#database_url) to use PostgreSQL instead. Both hold the same tables.
 
-You can find the SQLite database at `root` -> `data` -> `webui.db`
+## Where is the SQLite file?
 
-```txt
-Root (/)
-├── data
-│   ├── cache
-│   ├── uploads
-│   ├── vector_db
-│   └── webui.db
-├── dev.sh
-├── open_webui
-├── requirements.txt
-├── start.sh
-└── start_windows.bat
-```
+In the data directory, set by [`DATA_DIR`](/reference/env-configuration#data_dir):
 
-## Copy Database Locally
+- **Docker:** `/app/backend/data/webui.db`, inside the volume mounted at `/app/backend/data`.
+- **pip install:** the `data` folder of the installed `open_webui` package.
 
-If you want to copy the Open WebUI SQLite database running in the container to your local machine, you can use:
+The same directory holds `uploads/`, `cache/` and `vector_db/`.
+
+## How do I inspect it?
+
+Copy the file out of the container and open it with the `sqlite3` CLI or any SQLite browser:
 
 ```bash
 docker cp open-webui:/app/backend/data/webui.db ./webui.db
+sqlite3 webui.db ".tables"
+sqlite3 webui.db ".schema user"
 ```
 
-Alternatively, you can access the database within the container using:
+On PostgreSQL, use `psql` and `\dt` or `\d "user"` (`user` and `group` are reserved words, so quote them). Stop Open WebUI or work on a copy before writing to the database by hand.
 
-```bash
-docker exec -it open-webui /bin/sh
+## How are JSON columns stored?
+
+Columns of type `JSON` use the database's JSON type: `json` on PostgreSQL, text on SQLite. Columns of type `JSON (text)` are always stored as JSON-encoded text, on both databases. Either way Open WebUI reads and writes whole objects, so query inside them with `json_extract()` on SQLite or `->>` on PostgreSQL (cast `JSON (text)` columns to `json` first).
+
+## How do schema changes reach my database?
+
+Alembic migrations in `backend/open_webui/migrations/versions/` run at startup unless [`ENABLE_DB_MIGRATIONS`](/reference/env-configuration#enable_db_migrations) is off. The `alembic_version` table records the last one applied. To run or repair migrations by hand, see [Database Migration](/getting-started/advanced-topics/database-migration).
+
+The tables below are generated from the SQLAlchemy models, so they show the constraints the models declare. Migrations created the actual tables, and on some columns they are stricter than the model, for example `NOT NULL` on `skill.name` and `skill.content`, a foreign key on `api_key.user_id`, and a composite primary key (`id`, `user_id`) on `folder`. Run `.schema <table>` for the exact definition in your database.
+
+## Which tables are legacy?
+
+Older databases may still contain `chatidtag`, `document` and `migrate_history`. Nothing reads or writes them, and current code has no model for them. Chat tags moved to `resource_tag`, documents to `knowledge`, and migration history to `alembic_version`.
+
+## Can the database be encrypted?
+
+Not by Open WebUI. SQLCipher is not supported: the async database layer has no SQLCipher driver, so Open WebUI refuses to start when `DATABASE_TYPE=sqlite+sqlcipher` or a `sqlite+sqlcipher://` URL is set. For encryption at rest, put the data directory on an encrypted filesystem (LUKS on Linux, BitLocker on Windows, FileVault on macOS), or use PostgreSQL with encrypted storage.
+
+### How do I decrypt an existing SQLCipher database? {#upgrading-an-existing-sqlcipher-database}
+
+Decrypt it into a plain SQLite file with the `sqlcipher` CLI before starting Open WebUI:
+
+```sql
+-- run inside: sqlcipher webui.db
+PRAGMA key = 'your-secure-password';
+ATTACH DATABASE 'webui-plain.db' AS plaintext KEY '';
+SELECT sqlcipher_export('plaintext');
+DETACH DATABASE plaintext;
 ```
 
-## Table Overview
+Replace `webui.db` with `webui-plain.db`, then set `DATABASE_TYPE=sqlite` (or unset it) and remove `DATABASE_PASSWORD`.
 
-Here is a complete list of tables in Open WebUI's SQLite database. The tables are numbered for convenience.
+Pool size, SQLite pragmas and other database settings are in [Environment Variable Configuration](/reference/env-configuration#database).
 
-| **No.** | **Table Name**   | **Description**                                              |
-| ------- | ---------------- | ------------------------------------------------------------ |
-| 01      | access_grant     | Stores normalized access control grants for all resources    |
-| 02      | auth             | Stores user authentication credentials and login information |
-| 03      | calendar         | Stores user-owned calendars with access control              |
-| 04      | calendar_event   | Stores calendar events with recurrence (RRULE) support       |
-| 05      | calendar_event_attendee | Tracks attendee RSVPs for shared calendar events      |
-| 06      | channel          | Manages chat channels and their configurations               |
-| 07      | channel_file     | Links files to channels and messages                         |
-| 08      | channel_member   | Tracks user membership and permissions within channels       |
-| 09      | chat             | Stores chat sessions and their metadata                      |
-| 10      | chat_file        | Links files to chats and messages                            |
-| 11      | chatidtag        | **Legacy.** Pre-`tag` chat/tag mapping; data migrated to `chat` and no longer used (see note below) |
-| 12      | config           | Maintains system-wide configuration settings                 |
-| 13      | document         | **Legacy.** Pre-Knowledge documents table; data migrated to `knowledge` and no longer used (see note below) |
-| 14      | feedback         | Captures user feedback and ratings                           |
-| 15      | file             | Manages uploaded files and their metadata                    |
-| 16      | folder           | Organizes files and content into hierarchical structures     |
-| 17      | function         | Stores custom functions and their configurations             |
-| 18      | group            | Manages user groups and their permissions                    |
-| 19      | group_member     | Tracks user membership within groups                         |
-| 20      | knowledge        | Stores knowledge base entries and related information        |
-| 21      | knowledge_file   | Links files to knowledge bases                               |
-| 22      | memory           | Maintains chat history and context memory                    |
-| 23      | message          | Stores individual chat messages and their content            |
-| 24      | message_reaction | Records user reactions (emojis/responses) to messages        |
-| 25      | migrate_history  | **Legacy.** Migration record of the pre-Alembic migration system, unused by current code |
-| 26      | model            | Manages AI model configurations and settings                 |
-| 27      | note             | Stores user-created notes and annotations                    |
-| 28      | oauth_session    | Manages active OAuth sessions for users                      |
-| 29      | prompt           | Stores templates and configurations for AI prompts           |
-| 30      | prompt_history   | Tracks version history and snapshots for prompts             |
-| 31      | shared_chat      | Stores snapshots of shared chats for link sharing            |
-| 32      | skill            | Stores reusable markdown instruction sets (Skills)           |
-| 33      | tag              | Manages tags/labels for content categorization               |
-| 34      | tool             | Stores configurations for system tools and integrations      |
-| 35      | user             | Maintains user profiles and account information              |
-| 36      | automation       | Stores user-defined scheduled automations                    |
-| 37      | automation_run   | Stores execution history for automation runs                 |
-| 38      | pinned_note      | Tracks per-user note pins (each row = one user pinning one note) |
-| 39      | chat_message     | Normalized per-message store for chat conversations              |
-| 40      | api_key          | Stores per-user API keys                                     |
-| 41      | knowledge_directory | Nestable folders that organize files within a knowledge base |
-| 42      | channel_webhook  | Stores per-channel incoming webhooks for unauthenticated posting |
-| 43      | model_history    | Saved versions of workspace model configurations             |
-| 44      | tool_history     | Saved versions of tool source code and metadata              |
-| 45      | function_history | Saved versions of function source code and metadata          |
-| 46      | skill_history    | Saved versions of skills, including their supporting files   |
-| 47      | app              | Installed [Apps](/features/channels/apps) and their encrypted credentials |
-| 48      | auth_session     | Renewable sign-in sessions for native apps such as [Tether](/ecosystem/tether) |
-| 49      | comment          | Stores comments and replies on workspace items, notes and chats |
-| 50      | comment_reaction | Records emoji reactions to comments                          |
-| 51      | notification     | Stores each user's inbox notifications                       |
-| 52      | chat_view_state  | Stores each user's saved tab layout for a chat               |
-| 53      | resource_tag     | Links tags to the chats and notes that carry them            |
-| 54      | folder_view_state | Stores each user's saved tab layout for a folder            |
+## Tables
 
-Note: the `alembic_version` table records the applied migrations and is excluded from this list.
+One section per table, generated from the models. Timestamps are Unix epoch values.
 
-Note on the `document` table: it is a **legacy** table from before the Knowledge feature. Nothing writes to it, and older databases may still contain it. There is no backing model for it in current code.
+{/* BEGIN GENERATED: run scripts/gen-database-schema.py, do not edit by hand */}
 
-## Access Grant Table
+### access_grant
 
-| **Column Name** | **Data Type** | **Constraints**         | **Description**                                        |
-| --------------- | ------------- | ----------------------- | ------------------------------------------------------ |
-| id              | Text          | PRIMARY KEY             | Unique identifier                                      |
-| resource_type   | Text          | NOT NULL                | Type of resource (e.g., `model`, `knowledge`, `tool`)  |
-| resource_id     | Text          | NOT NULL                | ID of the specific resource                            |
-| principal_type  | Text          | NOT NULL                | Type of grantee: `user`, `group`, `team` or `anyone`   |
-| principal_id    | Text          | NOT NULL                | ID of the user, group or team (or `*` for public)      |
-| permission      | Text          | NOT NULL                | Permission level: `read` or `write`                    |
-| created_at      | BigInteger    | NOT NULL                | Grant creation timestamp                               |
+Stores normalized access control grants for all resources.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier |
+| resource_type | Text | not null | Type of resource (e.g., `model`, `knowledge`, `tool`) |
+| resource_id | Text | not null | ID of the specific resource |
+| principal_type | Text | not null | Type of grantee: `user`, `group`, `team` or `anyone` |
+| principal_id | Text | not null | ID of the user, group or team (or `*` for public) |
+| permission | Text | not null | Permission level: `read` or `write` |
+| created_at | BigInteger | not null | Grant creation timestamp |
+
+Keys and indexes: unique (resource_type, resource_id, principal_type, principal_id, permission).
 
 Things to know about the access_grant table:
 
-- Unique constraint on (`resource_type`, `resource_id`, `principal_type`, `principal_id`, `permission`) to prevent duplicate grants
 - Indexed on (`resource_type`, `resource_id`) and (`principal_type`, `principal_id`) for efficient lookups
 - `principal_type` of `user` with `principal_id` of `*` represents public access for every signed-in user
 - `principal_type` of `anyone` is the no-sign-in grant behind [open share links](/features/chat/sharing#open-links-no-sign-in). It is only ever stored as `anyone` / `*` / `read`. Any other combination is rejected. It is honoured only for the `shared_chat` resource type, and every other resource drops it
 - Supports user, group and team grants. A team grant applies to the team's members, and deleting a team deletes its grants
 - A group-level grant also applies to the members of that group's subgroups. Deleting a group deletes its grants, and deleting a user deletes the grants made to that user
 
-## API Key Table
+Model: `backend/open_webui/models/access_grants.py`
 
-| **Column Name** | **Data Type** | **Constraints**                        | **Description**                       |
-| --------------- | ------------- | -------------------------------------- | ------------------------------------- |
-| id              | Text          | PRIMARY KEY, UNIQUE                    | Unique identifier                     |
-| user_id         | Text          | FOREIGN KEY(user.id) CASCADE           | Owner of the key                      |
-| key             | Text          | UNIQUE, NOT NULL                       | The API key itself                    |
-| data            | JSON          | nullable                               | Extensible data payload               |
-| expires_at      | BigInteger    | nullable                               | Expiry timestamp                      |
-| last_used_at    | BigInteger    | nullable                               | Timestamp of the key's last use       |
-| created_at      | BigInteger    | NOT NULL                               | Creation timestamp                    |
-| updated_at      | BigInteger    | NOT NULL                               | Last update timestamp                 |
+### api_key
+
+Stores per-user API keys.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier |
+| user_id | Text | not null | Owner of the key |
+| key | Text | not null, unique | The API key itself |
+| data | JSON | nullable | Extensible data payload |
+| expires_at | BigInteger | nullable | Expiry timestamp |
+| last_used_at | BigInteger | nullable | Timestamp of the key's last use |
+| created_at | BigInteger | not null | Creation timestamp |
+| updated_at | BigInteger | not null | Last update timestamp |
 
 Things to know about the api_key table:
 
@@ -145,21 +118,23 @@ Things to know about the api_key table:
 - Key generation, retrieval and deletion all go through `/api/v1/auths/api_key`. All three are refused unless the `auth.enable_api_keys` config key is on, and non-admins additionally need the `features.api_keys` permission.
 - `data`, `expires_at` and `last_used_at` are present in the schema and no code path writes them. Key lookup joins on `key` alone and does not consult `expires_at`.
 
-## App Table
+Model: `backend/open_webui/models/users.py`
 
-The app table backs [Apps](/features/channels/apps).
+### app
 
-| **Column Name** | **Data Type** | **Constraints**              | **Description**                                    |
-| --------------- | ------------- | ---------------------------- | -------------------------------------------------- |
-| id              | Text          | PRIMARY KEY                  | Unique identifier (UUID), the `app_id` sent to the app |
-| slug            | Text          | UNIQUE, NOT NULL             | The app handle chosen at install                   |
-| name            | Text          | NOT NULL                     | Display name                                       |
-| user_id         | Text          | nullable                     | Admin who installed the app                        |
-| is_active       | Boolean       | NOT NULL, server_default=false | Whether the app is enabled                       |
-| data            | JSON          | NOT NULL                     | App URL, manifest, granted scopes, settings, installation ID and the encrypted connection credential |
-| api_key         | Text          | nullable                     | The app's API key, encrypted                       |
-| created_at      | BigInteger    | NOT NULL                     | Creation timestamp (nanoseconds)                   |
-| updated_at      | BigInteger    | NOT NULL                     | Last update timestamp (nanoseconds)                |
+Installed [Apps](/features/channels/apps) and their encrypted credentials. The app table backs [Apps](/features/channels/apps).
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID), the `app_id` sent to the app |
+| slug | Text | not null, unique | The app handle chosen at install |
+| name | Text | not null | Display name |
+| user_id | Text | nullable | Admin who installed the app |
+| is_active | Boolean | not null, default `false` | Whether the app is enabled |
+| data | JSON | not null | App URL, manifest, granted scopes, settings, installation ID and the encrypted connection credential |
+| api_key | Text | nullable | The app's API key, encrypted |
+| created_at | BigInteger | not null | Creation timestamp (nanoseconds) |
+| updated_at | BigInteger | not null | Last update timestamp (nanoseconds) |
 
 Things to know about the app table:
 
@@ -167,16 +142,20 @@ Things to know about the app table:
 - Uninstalling an app keeps the row and its `slug`. It clears `api_key`, the connection credential and the installation ID, sets `is_active` to false and deactivates the app's channel memberships.
 - Who can use an app is stored in the `access_grant` table with `resource_type = 'app'`.
 
-## Auth Table
+Model: `backend/open_webui/models/apps.py`
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**   |
-| --------------- | ------------- | --------------- | ----------------- |
-| id              | String        | PRIMARY KEY     | Unique identifier |
-| email           | String        | -               | User's email      |
-| password        | Text          | -               | Hashed password   |
-| active          | Boolean       | -               | Account status    |
-| mfa             | JSON          | nullable        | Two-factor sign-in state: encrypted authenticator secret, hashed recovery codes, pending sign-in steps and attempt counters |
-| session_stamp   | Text          | nullable        | Marker carried by every session token; replacing it signs the account out of every device |
+### auth
+
+Stores user authentication credentials and login information.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | String | primary key | Unique identifier |
+| email | String | nullable | User's email |
+| password | Text | nullable | Hashed password |
+| active | Boolean | nullable | Account status |
+| mfa | JSON | nullable | Two-factor sign-in state: encrypted authenticator secret, hashed recovery codes, pending sign-in steps and attempt counters |
+| session_stamp | Text | nullable | Marker carried by every session token; replacing it signs the account out of every device |
 
 Things to know about the auth table:
 
@@ -184,45 +163,188 @@ Things to know about the auth table:
 - One-to-One relationship with the `user` table (shared id)
 - Some accounts have an auth row with an empty `password`, which never matches a login.
 
-## Auth Session Table
+Model: `backend/open_webui/models/auths.py`
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**                                                                    |
-| --------------- | ------------- | --------------- | ---------------------------------------------------------------------------------- |
-| id              | Text          | PRIMARY KEY     | Unique session identifier (UUID)                                                   |
-| user_id         | Text          | nullable        | The signed-in user; empty while a browser sign-in request waits for approval       |
-| refresh_token_id | Text         | nullable        | Identifier of the current refresh token; empty until the sign-in is completed      |
-| data            | JSON          | NOT NULL        | The app's name and the state of a pending sign-in request                          |
-| created_at      | BigInteger    | NOT NULL        | Session creation timestamp                                                         |
-| updated_at      | BigInteger    | NOT NULL        | Session last update timestamp                                                      |
-| expires_at      | BigInteger    | NOT NULL        | Expiration timestamp                                                               |
+### auth_session
+
+Renewable sign-in sessions for native apps such as [Tether](/ecosystem/tether).
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique session identifier (UUID) |
+| user_id | Text | nullable | The signed-in user; empty while a browser sign-in request waits for approval |
+| refresh_token_id | Text | nullable | Identifier of the current refresh token; empty until the sign-in is completed |
+| data | JSON | not null | The app's name and the state of a pending sign-in request |
+| created_at | BigInteger | not null | Session creation timestamp |
+| updated_at | BigInteger | not null | Session last update timestamp |
+| expires_at | BigInteger | not null | Expiration timestamp |
+
+Keys and indexes: index `idx_auth_session_user` on (user_id); index `idx_auth_session_expires` on (expires_at).
 
 Things to know about the auth_session table:
 
-- A row is either a session created by a signed-in user or a pending sign-in request that becomes a session once the app completes the sign-in. See [Tether Client Protocol](/reference/tether-client-protocol) for the sign-in flow.
+- A row is either a session created by a signed-in user or a pending sign-in request that becomes a session once the app completes the sign-in. See [native client sign-in](/reference/api/users#native-clients) for the sign-in flow.
 - `user_id` carries no foreign key. The relationship to `user` is one-to-many. A user can hold several sessions, one per signed-in app.
-- Indexed on `user_id` and on `expires_at` (`idx_auth_session_user`, `idx_auth_session_expires`).
 - `expires_at` of a pending request is 10 minutes after its creation. Of a session it is [`SESSION_EXPIRES_IN`](/reference/env-configuration#session_expires_in) after its creation or last token refresh. Expired rows are deleted whenever a new row is created.
 - Signing out and deleting the session through the API remove the row.
 
-## Channel Table
+Model: `backend/open_webui/models/auth_sessions.py`
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**                     |
-| --------------- | ------------- | --------------- | ----------------------------------- |
-| id              | Text          | PRIMARY KEY     | Unique identifier (UUID)            |
-| user_id         | Text          | -               | Owner/creator of channel            |
-| type            | Text          | nullable        | Channel type                        |
-| name            | Text          | -               | Channel name                        |
-| description     | Text          | nullable        | Channel description                 |
-| is_private      | Boolean       | nullable        | Private flag for `group` type channels |
-| data            | JSON          | nullable        | Flexible data storage               |
-| meta            | JSON          | nullable        | Channel metadata                    |
-| created_at      | BigInteger    | -               | Creation timestamp (nanoseconds)    |
-| updated_at      | BigInteger    | -               | Last update timestamp (nanoseconds) |
-| updated_by      | Text          | nullable        | User who last updated the channel   |
-| archived_at     | BigInteger    | nullable        | Archive timestamp (nanoseconds)     |
-| archived_by     | Text          | nullable        | User who archived the channel       |
-| deleted_at      | BigInteger    | nullable        | Deletion timestamp (nanoseconds)    |
-| deleted_by      | Text          | nullable        | User who deleted the channel        |
+### automation
+
+Stores user-defined scheduled automations.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | not null | Owner of the automation |
+| folder_id | Text | nullable | Folder the runs' chats are created in |
+| name | Text | not null | Automation display name |
+| data | JSON | not null | Automation payload holding `triggers` (schedules and a webhook) and one `action` (a prompt or code) |
+| state | JSON | nullable | What a code action keeps between runs |
+| meta | JSON | nullable | Optional metadata |
+| is_active | Boolean | not null, default `true` | Active/paused state |
+| last_run_at | BigInteger | nullable | Last execution time |
+| next_run_at | BigInteger | nullable | Next scheduled execution time |
+| expires_at | BigInteger | nullable | Time after which the automation stops running |
+| created_at | BigInteger | not null | Creation timestamp |
+| updated_at | BigInteger | not null | Last update timestamp |
+
+Keys and indexes: index `ix_automation_next_run` on (next_run_at); index `ix_automation_user_folder` on (user_id, folder_id).
+
+Things to know about the automation table:
+
+- The `rrule` of each schedule in `data.triggers` defines recurrence and drives scheduler calculations.
+- `folder_id` lets an owner list automations per folder, through a (`user_id`, `folder_id`) index. It has no foreign key, so deleting a folder clears the column on that owner's automations and keeps them. A run whose folder has disappeared in the meantime clears the column and files its chat outside any folder.
+
+Model: `backend/open_webui/models/automations.py`
+
+### automation_run
+
+Stores execution history for automation runs.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| automation_id | Text | not null | Reference to automation |
+| chat_id | Text | nullable | Chat created by this run (if available) |
+| status | Text | not null | Run status (`success` / `error`) |
+| error | Text | nullable | Error details when status is `error` |
+| output | Text | nullable | What a code run printed and returned |
+| created_at | BigInteger | not null | Execution record timestamp |
+
+Keys and indexes: index `ix_automation_run_automation_id` on (automation_id); index `ix_automation_run_aid_created` on (automation_id, created_at).
+
+Things to know about the automation_run table:
+
+- Rows are deleted when an automation is deleted.
+
+Model: `backend/open_webui/models/automations.py`
+
+### calendar
+
+Stores user-owned calendars with access control.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | not null | Owner of the calendar |
+| name | Text | not null | Calendar display name |
+| color | Text | nullable | Display color (hex, e.g. `#3b82f6`) |
+| is_default | Boolean | not null, default `false` | Whether this is the user's default calendar |
+| data | JSON | nullable | Extensible data payload |
+| meta | JSON | nullable | Optional metadata |
+| created_at | BigInteger | not null | Creation timestamp |
+| updated_at | BigInteger | not null | Last update timestamp |
+
+Keys and indexes: index `ix_calendar_user` on (user_id).
+
+Things to know about the calendar table:
+
+- A default "Personal" calendar is auto-created on first access.
+- The "Scheduled Tasks" calendar is **virtual**. It is not stored in this table. Instead, the API synthesizes it at response time (with constant ID `__scheduled_tasks__`) for users who have Automations access. Automation RRULE future runs and past execution records are rendered as virtual events on this calendar.
+- Access control is managed via the `access_grant` table with `resource_type = 'calendar'`, enabling calendar sharing between users and groups.
+- A user can only delete non-default calendars. Deleting a calendar cascades to all its events, attendees, and access grants.
+
+Model: `backend/open_webui/models/calendar.py`
+
+### calendar_event
+
+Stores calendar events with recurrence (RRULE) support.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| calendar_id | Text | not null | Reference to parent calendar |
+| user_id | Text | not null | User who created the event |
+| title | Text | not null | Event title |
+| description | Text | nullable | Event description |
+| start_at | BigInteger | not null | Start time (epoch nanoseconds) |
+| end_at | BigInteger | nullable | End time (epoch nanoseconds) |
+| all_day | Boolean | not null, default `false` | Whether this is an all-day event |
+| rrule | Text | nullable | iCalendar RRULE for recurrence |
+| color | Text | nullable | Per-event color override |
+| location | Text | nullable | Event location |
+| data | JSON | nullable | Extensible data payload |
+| meta | JSON | nullable | Optional metadata (e.g. `automation_id`) |
+| is_cancelled | Boolean | not null, default `false` | Soft-cancel flag |
+| alert_at | BigInteger | nullable | When the event reminder is due (nanoseconds); null once sent or when there is no reminder |
+| created_at | BigInteger | not null | Creation timestamp |
+| updated_at | BigInteger | not null | Last update timestamp |
+
+Keys and indexes: index `ix_calendar_event_calendar` on (calendar_id, start_at); index `ix_calendar_event_user_date` on (user_id, start_at); index `ix_calendar_event_alert_at` on (alert_at).
+
+Things to know about the calendar_event table:
+
+- Recurring events store an `rrule` string and are expanded into individual instances at query time (server-side Python expansion using `dateutil`). Expansion runs in the user's time zone, so every instance keeps the local clock time of the stored `start_at`, including across daylight saving changes. Accounts with no usable time zone fall back to the server's.
+- Cancelled events (`is_cancelled = True`) are excluded from range queries but retained in the database.
+
+Model: `backend/open_webui/models/calendar.py`
+
+### calendar_event_attendee
+
+Tracks attendee RSVPs for shared calendar events.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| event_id | Text | not null | Reference to the calendar event |
+| user_id | Text | not null | User invited to the event |
+| status | Text | not null, default `'pending'` | RSVP status: `pending`, `accepted`, `declined`, `tentative` |
+| meta | JSON | nullable | Optional metadata |
+| created_at | BigInteger | not null | Creation timestamp |
+| updated_at | BigInteger | not null | Last update timestamp |
+
+Keys and indexes: unique (event_id, user_id); index `ix_calendar_event_attendee_user` on (user_id, status).
+
+Things to know about the calendar_event_attendee table:
+
+- Attendees are replaced in bulk when an event is updated with a new attendee list.
+- Deleting an event cascades to delete all attendee records.
+
+Model: `backend/open_webui/models/calendar.py`
+
+### channel
+
+Manages chat channels and their configurations.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | nullable | Owner/creator of channel |
+| type | Text | nullable | Channel type |
+| name | Text | nullable | Channel name |
+| description | Text | nullable | Channel description |
+| is_private | Boolean | nullable | Private flag for `group` type channels |
+| data | JSON | nullable | Flexible data storage |
+| meta | JSON | nullable | Channel metadata |
+| created_at | BigInteger | nullable | Creation timestamp (nanoseconds) |
+| updated_at | BigInteger | nullable | Last update timestamp (nanoseconds) |
+| updated_by | Text | nullable | User who last updated the channel |
+| archived_at | BigInteger | nullable | Archive timestamp (nanoseconds) |
+| archived_by | Text | nullable | User who archived the channel |
+| deleted_at | BigInteger | nullable | Deletion timestamp (nanoseconds) |
+| deleted_by | Text | nullable | User who deleted the channel |
 
 Things to know about the channel table:
 
@@ -232,28 +354,57 @@ Things to know about the channel table:
 - No code path writes `archived_at`, `archived_by`, `deleted_at`, `deleted_by` or `updated_by`. Deleting a channel removes the row outright, so a deleted channel leaves nothing behind for the `deleted_at` filter to exclude. Anyone querying this table directly will find those five columns null on every row.
 - Channel access is managed through the `access_grant` table with `resource_type = 'channel'`.
 
-## Channel Member Table
+Model: `backend/open_webui/models/channels.py`
 
-| **Column Name**   | **Data Type** | **Constraints**                 | **Description**                              |
-| ----------------- | ------------- | ------------------------------- | -------------------------------------------- |
-| id                | Text          | PRIMARY KEY, UNIQUE             | Unique identifier for the channel membership |
-| channel_id        | Text          | NOT NULL                        | Reference to the channel                     |
-| user_id           | Text          | nullable                        | Reference to the user                        |
-| app_id            | Text          | nullable                        | Reference to the app, for app memberships    |
-| role              | Text          | nullable                        | Member's role within the channel             |
-| status            | Text          | nullable                        | Membership status: `joined` or `left`        |
-| is_active         | Boolean       | NOT NULL, server_default=true   | Whether the membership is live               |
-| is_channel_muted  | Boolean       | NOT NULL, server_default=false  | Per-member mute flag                         |
-| is_channel_pinned | Boolean       | NOT NULL, server_default=false  | Per-member pin flag                          |
-| data              | JSON          | nullable                        | Extensible data payload                      |
-| meta              | JSON          | nullable                        | Optional metadata                            |
-| invited_at        | BigInteger    | nullable                        | Invitation timestamp (nanoseconds)           |
-| invited_by        | Text          | nullable                        | User who added this member                   |
-| joined_at         | BigInteger    | NOT NULL                        | Join timestamp (nanoseconds)                 |
-| left_at           | BigInteger    | nullable                        | Leave timestamp (nanoseconds)                |
-| last_read_at      | BigInteger    | nullable                        | Last read timestamp, drives unread state     |
-| created_at        | BigInteger    | -                               | Timestamp when membership was created        |
-| updated_at        | BigInteger    | nullable                        | Last update timestamp (nanoseconds)          |
+### channel_file
+
+Links files to channels and messages.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | not null | Owner of the relationship |
+| channel_id | Text | not null, FK `channel.id`, on delete cascade | Reference to the channel |
+| message_id | Text | nullable, FK `message.id`, on delete cascade | Reference to associated message |
+| file_id | Text | not null, FK `file.id`, on delete cascade | Reference to the file |
+| created_at | BigInteger | not null | Creation timestamp |
+| updated_at | BigInteger | not null | Last update timestamp |
+
+Keys and indexes: unique (channel_id, file_id).
+
+Things to know about the channel_file table:
+
+- All three foreign keys cascade on delete, `message_id` included, so deleting the message a file was attached to removes the row here as well as deleting the channel or the file
+- Indexed on `channel_id`, `file_id` and `user_id` for performance
+
+Model: `backend/open_webui/models/channels.py`
+
+### channel_member
+
+Tracks user membership and permissions within channels.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier for the channel membership |
+| channel_id | Text | not null | Reference to the channel |
+| user_id | Text | nullable | Reference to the user |
+| app_id | Text | nullable | Reference to the app, for app memberships |
+| role | Text | nullable | Member's role within the channel |
+| status | Text | nullable | Membership status: `joined` or `left` |
+| is_active | Boolean | not null, default `true` | Whether the membership is live |
+| is_channel_muted | Boolean | not null, default `false` | Per-member mute flag |
+| is_channel_pinned | Boolean | not null, default `false` | Per-member pin flag |
+| data | JSON | nullable | Extensible data payload |
+| meta | JSON | nullable | Optional metadata |
+| invited_at | BigInteger | nullable | Invitation timestamp (nanoseconds) |
+| invited_by | Text | nullable | User who added this member |
+| joined_at | BigInteger | nullable | Join timestamp (nanoseconds) |
+| left_at | BigInteger | nullable | Leave timestamp (nanoseconds) |
+| last_read_at | BigInteger | nullable | Last read timestamp, drives unread state |
+| created_at | BigInteger | nullable | Timestamp when membership was created |
+| updated_at | BigInteger | nullable | Last update timestamp (nanoseconds) |
+
+Keys and indexes: unique (channel_id, app_id).
 
 Things to know about the channel_member table:
 
@@ -267,69 +418,60 @@ Things to know about the channel_member table:
 - A check constraint requires exactly one of the two on every row, and (`channel_id`, `app_id`) is unique.
 - Deleting a user account leaves their `channel_member` rows in place. Member listings skip rows whose user no longer exists.
 
-## Channel Webhook Table
+Model: `backend/open_webui/models/channels.py`
 
-Incoming webhooks that post messages into one channel without a signed-in user.
+### channel_webhook
 
-| **Column Name**   | **Data Type** | **Constraints**                             | **Description**                    |
-| ----------------- | ------------- | ------------------------------------------- | ---------------------------------- |
-| id                | Text          | PRIMARY KEY, UNIQUE                         | Unique identifier (UUID)           |
-| channel_id        | Text          | FOREIGN KEY(channel.id) CASCADE, NOT NULL   | Channel the webhook posts into     |
-| user_id           | Text          | NOT NULL                                    | User who created the webhook       |
-| name              | Text          | NOT NULL                                    | Display name shown on its messages |
-| profile_image_url | Text          | nullable                                    | Avatar shown on its messages       |
-| token             | Text          | NOT NULL                                    | Secret used to authorize posting   |
-| last_used_at      | BigInteger    | nullable                                    | Timestamp of the last post         |
-| created_at        | BigInteger    | NOT NULL                                    | Creation timestamp                 |
-| updated_at        | BigInteger    | NOT NULL                                    | Last update timestamp              |
+Stores per-channel incoming webhooks for unauthenticated posting. Incoming webhooks that post messages into one channel without a signed-in user.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| channel_id | Text | not null | Channel the webhook posts into |
+| user_id | Text | not null | User who created the webhook |
+| name | Text | not null | Display name shown on its messages |
+| profile_image_url | Text | nullable | Avatar shown on its messages |
+| token | Text | not null | Secret used to authorize posting |
+| last_used_at | BigInteger | nullable | Timestamp of the last post |
+| created_at | BigInteger | not null | Creation timestamp |
+| updated_at | BigInteger | not null | Last update timestamp |
 
 Things to know about the channel_webhook table:
 
 - Deleting a channel cascades to delete its webhooks.
 - `token` is a URL-safe random token carrying 32 bytes of entropy, generated with `secrets.token_urlsafe(32)`, stored in plain text and carried in the request path. `POST /api/v1/channels/webhooks/{webhook_id}/{token}` takes no authentication and matches the `id` and `token` pair against this table, so anyone holding the pair can post to the channel.
 - `last_used_at` is stamped on each accepted post.
-- Listing and creating webhooks require the caller to be an instance admin or the channel's own creator. See the `role` note on the [Channel Member Table](#channel-member-table) for why the membership-based manager branch of that check never matches.
+- Listing and creating webhooks require the caller to be an instance admin or the channel's own creator. See the `role` note on the [Channel Member Table](#channel_member) for why the membership-based manager branch of that check never matches.
 - The webhook's `id` is stored in the posted message's `meta.webhook`, and the interface labels the message with the name **Webhook**.
 
-## Channel File Table
+Model: `backend/open_webui/models/channels.py`
 
-| **Column Name** | **Data Type** | **Constraints**                    | **Description**                   |
-| --------------- | ------------- | ---------------------------------- | --------------------------------- |
-| id              | Text          | PRIMARY KEY                        | Unique identifier (UUID)          |
-| user_id         | Text          | NOT NULL                           | Owner of the relationship         |
-| channel_id      | Text          | FOREIGN KEY(channel.id) CASCADE, NOT NULL | Reference to the channel   |
-| file_id         | Text          | FOREIGN KEY(file.id) CASCADE, NOT NULL | Reference to the file         |
-| message_id      | Text          | FOREIGN KEY(message.id) CASCADE, nullable | Reference to associated message |
-| created_at      | BigInteger    | NOT NULL                           | Creation timestamp                |
-| updated_at      | BigInteger    | NOT NULL                           | Last update timestamp             |
+### chat
 
-Things to know about the channel_file table:
+Stores chat sessions and their metadata.
 
-- Unique constraint on (`channel_id`, `file_id`) to prevent duplicate entries
-- All three foreign keys cascade on delete, `message_id` included, so deleting the message a file was attached to removes the row here as well as deleting the channel or the file
-- Indexed on `channel_id`, `file_id` and `user_id` for performance
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | String | primary key | Unique identifier (UUID) |
+| user_id | String | nullable, indexed | Owner of the chat |
+| title | Text | nullable | Chat title |
+| chat | JSON | nullable | Chat settings such as the models and parameters, with the messages in `chat_message` |
+| created_at | BigInteger | nullable, indexed | Creation timestamp |
+| updated_at | BigInteger | nullable, indexed | Last update timestamp |
+| share_id | Text | nullable, unique | Sharing identifier |
+| archived | Boolean | nullable, default `false` | Archive status |
+| pinned | Boolean | nullable, default `false` | Pin status |
+| meta | JSON | nullable, default `'{}'` | Metadata |
+| variables | JSON | nullable | Values filled in for the model's chat variables |
+| folder_id | Text | nullable | Parent folder ID |
+| task_id | Text | nullable | The task this chat was started from, if any |
+| todos | JSON | nullable | Chat-level task/todo list used by agentic workflows |
+| summary | Text | nullable | Optional chat summary text |
+| current_message_id | Text | nullable | Current (active leaf) message of the chat's history |
+| last_read_at | BigInteger | nullable | Last read timestamp used for unread indicators |
+| timer_at | BigInteger | nullable | Due time in nanoseconds, set only while a timer chat waits to be claimed |
 
-## Chat Table
-
-| **Column Name** | **Data Type** | **Constraints**         | **Description**          |
-| --------------- | ------------- | ----------------------- | ------------------------ |
-| id              | String        | PRIMARY KEY             | Unique identifier (UUID) |
-| user_id         | String        | -                       | Owner of the chat        |
-| title           | Text          | -                       | Chat title               |
-| chat            | JSON          | -                       | Chat settings such as the models and parameters, with the messages in `chat_message` |
-| created_at      | BigInteger    | -                       | Creation timestamp       |
-| updated_at      | BigInteger    | -                       | Last update timestamp    |
-| share_id        | Text          | UNIQUE, nullable        | Sharing identifier       |
-| archived        | Boolean       | default=False           | Archive status           |
-| pinned          | Boolean       | default=False, nullable | Pin status               |
-| meta            | JSON          | server_default="{}"     | Metadata                 |
-| folder_id       | Text          | nullable                | Parent folder ID         |
-| tasks           | JSON          | nullable                | Chat-level task/todo list used by agentic workflows |
-| summary         | Text          | nullable                | Optional chat summary text |
-| last_read_at    | BigInteger    | nullable                | Last read timestamp used for unread indicators |
-| current_message_id | Text       | nullable                | Current (active leaf) message of the chat's history |
-| variables       | JSON          | nullable                | Values filled in for the model's chat variables |
-| timer_at        | BigInteger    | nullable                | Due time in nanoseconds, set only while a timer chat waits to be claimed |
+Keys and indexes: index `folder_id_idx` on (folder_id); index `ix_chat_task_id` on (task_id); index `user_id_pinned_idx` on (user_id, pinned); index `user_id_archived_idx` on (user_id, archived); index `updated_at_user_id_idx` on (updated_at, user_id); index `folder_id_user_id_idx` on (folder_id, user_id); index `user_id_updated_at_id_idx` on (user_id, updated_at DESC, id); index `timer_at_idx` on (timer_at) (partial); index `user_id_timer_at_idx` on (user_id, timer_at) (partial); index `user_id_folder_unread_idx` on (user_id, folder_id, archived, updated_at, last_read_at, id).
 
 Things to know about the chat table:
 
@@ -338,295 +480,187 @@ Things to know about the chat table:
 - `current_message_id` records the chat's current message, the leaf of the active branch that a new reply continues from. Context compaction and context-usage resolution read it so they work on the active branch only.
 - `variables` holds the values a user filled in for the [chat variables](/features/models/system-prompts-and-parameters#chat-variables) declared by the model's system prompt, as a flat map keyed by variable name, and is copied along when the chat's owner forks or clones it. A copy made by anyone else starts with an empty map. Temporary chats keep their values in the request only, so nothing is stored.
 
-## Shared Chat Table
+Model: `backend/open_webui/models/chats.py`
 
-| **Column Name** | **Data Type** | **Constraints**                  | **Description**                    |
-| --------------- | ------------- | -------------------------------- | ---------------------------------- |
-| id              | Text          | PRIMARY KEY                      | Share token (UUID) used in `/s/{id}` URLs |
-| chat_id         | Text          | FOREIGN KEY(chat.id) CASCADE, NOT NULL | Reference to the original chat |
-| user_id         | Text          | NOT NULL                         | User who created the share         |
-| title           | Text          | nullable                         | Chat title at time of sharing      |
-| chat            | JSON          | nullable                         | Snapshot of chat content at share time |
-| created_at      | BigInteger    | nullable                         | Share creation timestamp           |
-| updated_at      | BigInteger    | nullable                         | Last re-snapshot timestamp         |
+### chat_file
 
-Things to know about the shared_chat table:
+Links files to chats and messages.
 
-- Each row is an immutable snapshot of the original chat at the time of sharing (or last re-share). The snapshot is updated when the user clicks "Update and Copy Link".
-- Deleting the original chat cascades to delete the shared snapshot.
-- Access control for shared chats is managed via the `access_grant` table with `resource_type = 'shared_chat'`.
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | not null | User associated with the file |
+| chat_id | Text | not null, FK `chat.id`, on delete cascade | Reference to the chat |
+| message_id | Text | nullable | Reference to associated message |
+| file_id | Text | not null, FK `file.id`, on delete cascade | Reference to the file |
+| created_at | BigInteger | not null | Creation timestamp |
+| updated_at | BigInteger | not null | Last update timestamp |
 
-## Chat Message Table
+Keys and indexes: unique (chat_id, file_id).
 
-The `chat_message` table holds the messages of every chat, one row per message, distinct from the channel [Message Table](#message-table) (which holds channel and thread messages).
+Things to know about the chat_file table:
 
-| **Column Name** | **Data Type** | **Constraints**                          | **Description**                                          |
-| --------------- | ------------- | ---------------------------------------- | -------------------------------------------------------- |
-| id              | Text          | PRIMARY KEY                              | Unique identifier (UUID)                                 |
-| chat_id         | Text          | FOREIGN KEY(chat.id) CASCADE, NOT NULL   | Parent chat                                              |
-| user_id         | Text          | indexed                                  | Author of the message                                   |
-| role            | Text          | NOT NULL                                 | Message role: `user`, `assistant`, or `system`           |
-| parent_id       | Text          | nullable                                 | Parent message id (for branched conversations)           |
-| content         | JSON          | nullable                                 | Message content (a string or a list of content blocks)   |
-| output          | JSON          | nullable                                 | Generated output payload                                 |
-| model_id        | Text          | nullable, indexed                        | Model that produced the message                          |
-| files           | JSON          | nullable                                 | Attached files                                           |
-| sources         | JSON          | nullable                                 | Retrieval/citation sources                              |
-| embeds          | JSON          | nullable                                 | Embedded artifacts                                       |
-| meta            | JSON          | nullable                                 | Message metadata; marks internal sub-agent and timer messages |
-| done            | Boolean       | default=True                             | Whether generation completed                             |
-| status_history  | JSON          | nullable                                 | Streamed status updates during generation                |
-| error           | JSON          | nullable                                 | Error payload when generation failed                     |
-| usage           | JSON          | nullable                                 | Token/usage statistics                                   |
-| context_summary | Text          | nullable                                 | Per-message context summary           |
-| data            | JSON          | nullable                                 | Other message fields that have no column of their own    |
-| created_at      | BigInteger    | indexed                                  | Creation timestamp                                       |
-| updated_at      | BigInteger    | -                                        | Last update timestamp                                    |
+- Foreign key relationships with CASCADE delete
+- Indexed on `chat_id`, `file_id`, `message_id` and `user_id` for performance
+
+Model: `backend/open_webui/models/chats.py`
+
+### chat_message
+
+Normalized per-message store for chat conversations. The `chat_message` table holds the messages of every chat, one row per message, distinct from the channel [Message Table](#message) (which holds channel and thread messages).
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| chat_id | Text | not null, indexed, FK `chat.id`, on delete cascade | Parent chat |
+| user_id | Text | nullable, indexed | Author of the message |
+| role | Text | not null | Message role: `user`, `assistant`, or `system` |
+| parent_id | Text | nullable | Parent message id (for branched conversations) |
+| content | JSON | nullable | Message content (a string or a list of content blocks) |
+| output | JSON | nullable | Generated output payload |
+| model_id | Text | nullable, indexed | Model that produced the message |
+| files | JSON | nullable | Attached files |
+| sources | JSON | nullable | Retrieval/citation sources |
+| embeds | JSON | nullable | Embedded artifacts |
+| meta | JSON | nullable | Message metadata; marks internal sub-agent and timer messages |
+| done | Boolean | nullable | Whether generation completed |
+| status_history | JSON | nullable | Streamed status updates during generation |
+| error | JSON | nullable | Error payload when generation failed |
+| usage | JSON | nullable | Token/usage statistics |
+| context_summary | Text | nullable | Per-message context summary |
+| data | JSON | nullable | Other message fields that have no column of their own |
+| created_at | BigInteger | nullable, indexed | Creation timestamp |
+| updated_at | BigInteger | nullable | Last update timestamp |
+
+Keys and indexes: index `chat_message_chat_parent_idx` on (chat_id, parent_id); index `chat_message_model_created_idx` on (model_id, created_at); index `chat_message_user_created_idx` on (user_id, created_at); index `chat_message_chat_role_done_idx` on (chat_id, role, done).
 
 Things to know about the chat_message table:
 
 - Deleting a chat cascades to delete its messages (`chat_id` foreign key with `ON DELETE CASCADE`).
-- Composite indexes back the common access patterns: (`chat_id`, `parent_id`), (`model_id`, `created_at`), (`user_id`, `created_at`) and (`chat_id`, `role`, `done`).
 - `context_summary` stores a summary of the message's context.
 - `meta` carries per-message metadata and is what marks the messages Open WebUI injects on a user's behalf, such as a [sub-agent](/features/chat/agent-tools#sub-agents) result or a fired [timer](/features/chat/agent-tools#timers), so the interface can render them differently from a message the user typed.
 - [Chat search](/features/chat/) matches the text in `chat_message.content` and the chat titles.
 
-## Chat View State Table
+Model: `backend/open_webui/models/chat_messages.py`
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**                                              |
-| --------------- | ------------- | --------------- | ------------------------------------------------------------ |
-| user_id         | Text          | PRIMARY KEY     | User the view belongs to                                     |
-| chat_id         | Text          | PRIMARY KEY, indexed | Chat the view belongs to                                |
-| state           | JSON          | NOT NULL        | Open tabs, split layout and selected terminal                |
-| updated_at      | BigInteger    | NOT NULL        | Last update timestamp (seconds)                              |
+### chat_view_state
+
+Stores each user's saved tab layout for a chat.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| user_id | Text | primary key | User the view belongs to |
+| chat_id | Text | primary key, indexed | Chat the view belongs to |
+| state | JSON | not null | Open tabs, split layout and selected terminal |
+| updated_at | BigInteger | not null | Last update timestamp (seconds) |
 
 Things to know about the chat_view_state table:
 
-- The primary key is (`user_id`, `chat_id`), with an index on `chat_id` (`ix_chat_view_state_chat_id`).
 - It holds the tabs a user had open in a chat, so they are restored when the chat is reopened, on any device. `GET` and `POST /api/v1/chats/{id}/view` read and save it for any user who can read the chat.
 - Each row is private to its user, even for shared chats. The endpoints only read and write the signed-in user's own row. A saved view is limited to 1 MiB.
 - Deleting a chat deletes its rows, and deleting a user deletes that user's rows.
 
-## Automation Table
+Model: `backend/open_webui/models/chat_views.py`
 
-| **Column Name** | **Data Type** | **Constraints**         | **Description** |
-| --------------- | ------------- | ----------------------- | --------------- |
-| id              | Text          | PRIMARY KEY             | Unique identifier (UUID) |
-| user_id         | Text          | NOT NULL                | Owner of the automation |
-| folder_id       | Text          | nullable                | Folder the runs' chats are created in |
-| name            | Text          | NOT NULL                | Automation display name |
-| data            | JSON          | NOT NULL                | Automation payload holding `triggers` (schedules and a webhook) and one `action` (a prompt or code) |
-| state           | JSON          | nullable                | What a code action keeps between runs |
-| meta            | JSON          | nullable                | Optional metadata |
-| is_active       | Boolean       | NOT NULL, default=True  | Active/paused state |
-| last_run_at     | BigInteger    | nullable                | Last execution time |
-| next_run_at     | BigInteger    | nullable                | Next scheduled execution time |
-| expires_at      | BigInteger    | nullable                | Time after which the automation stops running |
-| created_at      | BigInteger    | NOT NULL                | Creation timestamp |
-| updated_at      | BigInteger    | NOT NULL                | Last update timestamp |
+### comment
 
-Things to know about the automation table:
+Stores comments and replies on workspace items, notes and chats.
 
-- `next_run_at` is indexed for efficient due-run polling.
-- The `rrule` of each schedule in `data.triggers` defines recurrence and drives scheduler calculations.
-- `folder_id` lets an owner list automations per folder, through a (`user_id`, `folder_id`) index. It has no foreign key, so deleting a folder clears the column on that owner's automations and keeps them. A run whose folder has disappeared in the meantime clears the column and files its chat outside any folder.
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | nullable | Author; empty once the comment is deleted |
+| resource_type | Text | not null | Type of the commented item: `model`, `knowledge`, `prompt`, `skill`, `tool`, `note` or `chat` |
+| resource_id | Text | not null | ID of the commented item |
+| parent_id | Text | nullable | Top-level comment of the thread; empty on a top-level comment |
+| reply_to_id | Text | nullable | Comment this reply answers |
+| content | Text | not null | Comment text |
+| target_type | Text | nullable | Part of the item the comment points at: `note_page` or `chat_message` |
+| target_id | Text | nullable | ID of that part |
+| meta | JSON | nullable | The quoted text range (`anchor`) of a comment on selected text |
+| created_at | BigInteger | not null | Creation timestamp (nanoseconds) |
+| updated_at | BigInteger | not null | Last update timestamp (nanoseconds) |
+| deleted_at | BigInteger | nullable | Deletion timestamp (nanoseconds) |
 
-## Automation Run Table
-
-| **Column Name** | **Data Type** | **Constraints** | **Description** |
-| --------------- | ------------- | --------------- | --------------- |
-| id              | Text          | PRIMARY KEY     | Unique identifier (UUID) |
-| automation_id   | Text          | NOT NULL        | Reference to automation |
-| chat_id         | Text          | nullable        | Chat created by this run (if available) |
-| status          | Text          | NOT NULL        | Run status (`success` / `error`) |
-| error           | Text          | nullable        | Error details when status is `error` |
-| output          | Text          | nullable        | What a code run printed and returned |
-| created_at      | BigInteger    | NOT NULL        | Execution record timestamp |
-
-Things to know about the automation_run table:
-
-- Indexed by `automation_id` for fast per-automation run history queries.
-- Rows are deleted when an automation is deleted.
-
-## Calendar Table
-
-| **Column Name** | **Data Type** | **Constraints**         | **Description**                    |
-| --------------- | ------------- | ----------------------- | ---------------------------------- |
-| id              | Text          | PRIMARY KEY             | Unique identifier (UUID)           |
-| user_id         | Text          | NOT NULL                | Owner of the calendar              |
-| name            | Text          | NOT NULL                | Calendar display name              |
-| color           | Text          | nullable                | Display color (hex, e.g. `#3b82f6`) |
-| is_default      | Boolean       | NOT NULL, default=False | Whether this is the user's default calendar |
-| data            | JSON          | nullable                | Extensible data payload            |
-| meta            | JSON          | nullable                | Optional metadata                  |
-| created_at      | BigInteger    | NOT NULL                | Creation timestamp                 |
-| updated_at      | BigInteger    | NOT NULL                | Last update timestamp              |
-
-Things to know about the calendar table:
-
-- Indexed on `user_id` for efficient per-user calendar listing.
-- A default "Personal" calendar is auto-created on first access.
-- The "Scheduled Tasks" calendar is **virtual**. It is not stored in this table. Instead, the API synthesizes it at response time (with constant ID `__scheduled_tasks__`) for users who have Automations access. Automation RRULE future runs and past execution records are rendered as virtual events on this calendar.
-- Access control is managed via the `access_grant` table with `resource_type = 'calendar'`, enabling calendar sharing between users and groups.
-- A user can only delete non-default calendars. Deleting a calendar cascades to all its events, attendees, and access grants.
-
-## Calendar Event Table
-
-| **Column Name** | **Data Type** | **Constraints**         | **Description**                    |
-| --------------- | ------------- | ----------------------- | ---------------------------------- |
-| id              | Text          | PRIMARY KEY             | Unique identifier (UUID)           |
-| calendar_id     | Text          | NOT NULL                | Reference to parent calendar       |
-| user_id         | Text          | NOT NULL                | User who created the event         |
-| title           | Text          | NOT NULL                | Event title                        |
-| description     | Text          | nullable                | Event description                  |
-| start_at        | BigInteger    | NOT NULL                | Start time (epoch nanoseconds)     |
-| end_at          | BigInteger    | nullable                | End time (epoch nanoseconds)       |
-| all_day         | Boolean       | NOT NULL, default=False | Whether this is an all-day event   |
-| rrule           | Text          | nullable                | iCalendar RRULE for recurrence     |
-| color           | Text          | nullable                | Per-event color override           |
-| location        | Text          | nullable                | Event location                     |
-| data            | JSON          | nullable                | Extensible data payload            |
-| meta            | JSON          | nullable                | Optional metadata (e.g. `automation_id`) |
-| is_cancelled    | Boolean       | NOT NULL, default=False | Soft-cancel flag                   |
-| created_at      | BigInteger    | NOT NULL                | Creation timestamp                 |
-| updated_at      | BigInteger    | NOT NULL                | Last update timestamp              |
-
-Things to know about the calendar_event table:
-
-- Composite index on (`calendar_id`, `start_at`) for efficient range queries within a calendar.
-- Composite index on (`user_id`, `start_at`) for efficient per-user date range queries.
-- Recurring events store an `rrule` string and are expanded into individual instances at query time (server-side Python expansion using `dateutil`). Expansion runs in the user's time zone, so every instance keeps the local clock time of the stored `start_at`, including across daylight saving changes. Accounts with no usable time zone fall back to the server's.
-- Cancelled events (`is_cancelled = True`) are excluded from range queries but retained in the database.
-
-## Calendar Event Attendee Table
-
-| **Column Name** | **Data Type** | **Constraints**                    | **Description**                    |
-| --------------- | ------------- | ---------------------------------- | ---------------------------------- |
-| id              | Text          | PRIMARY KEY                        | Unique identifier (UUID)           |
-| event_id        | Text          | NOT NULL                           | Reference to the calendar event    |
-| user_id         | Text          | NOT NULL                           | User invited to the event          |
-| status          | Text          | NOT NULL, default='pending'        | RSVP status: `pending`, `accepted`, `declined`, `tentative` |
-| meta            | JSON          | nullable                           | Optional metadata                  |
-| created_at      | BigInteger    | NOT NULL                           | Creation timestamp                 |
-| updated_at      | BigInteger    | NOT NULL                           | Last update timestamp              |
-
-Things to know about the calendar_event_attendee table:
-
-- Unique constraint on (`event_id`, `user_id`) to prevent duplicate attendee entries.
-- Indexed on (`user_id`, `status`) for efficient lookups of events a user is invited to.
-- Attendees are replaced in bulk when an event is updated with a new attendee list.
-- Deleting an event cascades to delete all attendee records.
-
-## Chat File Table
-
-| **Column Name** | **Data Type** | **Constraints**                  | **Description**                   |
-| --------------- | ------------- | -------------------------------- | --------------------------------- |
-| id              | Text          | PRIMARY KEY                      | Unique identifier (UUID)          |
-| user_id         | Text          | NOT NULL                         | User associated with the file     |
-| chat_id         | Text          | FOREIGN KEY(chat.id), NOT NULL   | Reference to the chat             |
-| file_id         | Text          | FOREIGN KEY(file.id), NOT NULL   | Reference to the file             |
-| message_id      | Text          | nullable                         | Reference to associated message   |
-| created_at      | BigInteger    | NOT NULL                         | Creation timestamp                |
-| updated_at      | BigInteger    | NOT NULL                         | Last update timestamp             |
-
-Things to know about the chat_file table:
-
-- Unique constraint on (`chat_id`, `file_id`) to prevent duplicate entries
-- Foreign key relationships with CASCADE delete
-- Indexed on `chat_id`, `file_id`, `message_id` and `user_id` for performance
-
-## Chat ID Tag Table
-
-| **Column Name** | **Data Type** | **Constraints** | **Description**    |
-| --------------- | ------------- | --------------- | ------------------ |
-| id              | String        | PRIMARY KEY     | Unique identifier  |
-| tag_name        | String        | nullable        | Name of the tag    |
-| chat_id         | String        | nullable        | Reference to chat  |
-| user_id         | String        | nullable        | Reference to user  |
-| timestamp       | BigInteger    | nullable        | Creation timestamp |
-
-Note on the `chatidtag` table: it is a **legacy** table. Nothing writes to it, and older databases may still hold rows in it. There is no backing model for it in current code. Tags on chats and notes are linked through the [Resource Tag Table](#resource-tag-table).
-
-## Comment Table
-
-| **Column Name** | **Data Type** | **Constraints** | **Description**                                                          |
-| --------------- | ------------- | --------------- | ------------------------------------------------------------------------ |
-| id              | Text          | PRIMARY KEY     | Unique identifier (UUID)                                                 |
-| user_id         | Text          | nullable        | Author; empty once the comment is deleted                                |
-| resource_type   | Text          | NOT NULL        | Type of the commented item: `model`, `knowledge`, `prompt`, `skill`, `tool`, `note` or `chat` |
-| resource_id     | Text          | NOT NULL        | ID of the commented item                                                 |
-| parent_id       | Text          | nullable        | Top-level comment of the thread; empty on a top-level comment            |
-| reply_to_id     | Text          | nullable        | Comment this reply answers                                               |
-| content         | Text          | NOT NULL        | Comment text                                                             |
-| target_type     | Text          | nullable        | Part of the item the comment points at: `note_page` or `chat_message`    |
-| target_id       | Text          | nullable        | ID of that part                                                          |
-| meta            | JSON          | nullable        | The quoted text range (`anchor`) of a comment on selected text           |
-| created_at      | BigInteger    | NOT NULL        | Creation timestamp (nanoseconds)                                         |
-| updated_at      | BigInteger    | NOT NULL        | Last update timestamp (nanoseconds)                                      |
-| deleted_at      | BigInteger    | nullable        | Deletion timestamp (nanoseconds)                                         |
+Keys and indexes: index `ix_comment_resource` on (resource_type, resource_id, parent_id, created_at, id); index `ix_comment_parent` on (parent_id, created_at, id); index `ix_comment_target` on (resource_type, resource_id, target_type, target_id).
 
 Things to know about the comment table:
 
-- Indexed on (`resource_type`, `resource_id`, `parent_id`, `created_at`, `id`), on (`parent_id`, `created_at`, `id`) and on (`resource_type`, `resource_id`, `target_type`, `target_id`).
 - Deleting a comment keeps its row so threads and quoted replies stay intact. `content` is emptied, `user_id` and `meta` are cleared and `deleted_at` is set.
 - Deleting the commented item deletes its comments and their reactions.
 
-## Comment Reaction Table
+Model: `backend/open_webui/models/comments.py`
 
-| **Column Name** | **Data Type** | **Constraints**              | **Description**              |
-| --------------- | ------------- | ---------------------------- | ---------------------------- |
-| id              | Text          | PRIMARY KEY                  | Unique identifier (UUID)     |
-| user_id         | Text          | NOT NULL                     | User who reacted             |
-| comment_id      | Text          | NOT NULL, INDEX              | Reference to the comment     |
-| name            | Text          | NOT NULL                     | Reaction (emoji) name        |
-| created_at      | BigInteger    | NOT NULL                     | Creation timestamp           |
+### comment_reaction
+
+Records emoji reactions to comments.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | not null | User who reacted |
+| comment_id | Text | not null, indexed | Reference to the comment |
+| name | Text | not null | Reaction (emoji) name |
+| created_at | BigInteger | not null | Creation timestamp |
+
+Keys and indexes: unique (comment_id, user_id, name).
 
 Things to know about the comment_reaction table:
 
-- Unique constraint on (`comment_id`, `user_id`, `name`). A user can add each reaction to a comment once.
+- A user can add each reaction to a comment once.
 
-## Config
+Model: `backend/open_webui/models/comments.py`
 
-The config table is **per-key**. Every setting is its own row, keyed by a dot-notation path.
+### config
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**                                          |
-| --------------- | ------------- | --------------- | -------------------------------------------------------- |
-| key             | Text          | PRIMARY KEY     | Config key in dot notation (e.g. `audio.stt.engine`)     |
-| value           | JSON          | NOT NULL        | The stored value for this key                            |
-| updated_at      | BigInteger    | nullable        | Last update timestamp (epoch)                            |
+Maintains system-wide configuration settings. The config table is **per-key**. Every setting is its own row, keyed by a dot-notation path.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| key | Text | primary key | Config key in dot notation (e.g. `audio.stt.engine`) |
+| value | JSON | not null | The stored value for this key |
+| updated_at | BigInteger | nullable | Last update timestamp (epoch) |
 
 Things to know about the config table:
 
 - The old table is kept as **`config_old`** and is not used at runtime.
 - Reads/writes go through individual keys, which avoids rewriting the entire configuration blob on every change.
 
-## Feedback Table
+Model: `backend/open_webui/models/config.py`
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**                 |
-| --------------- | ------------- | --------------- | ------------------------------- |
-| id              | Text          | PRIMARY KEY     | Unique identifier (UUID)        |
-| user_id         | Text          | -               | User who provided feedback      |
-| version         | BigInteger    | default=0       | Feedback version number         |
-| type            | Text          | -               | Type of feedback                |
-| data            | JSON          | nullable        | Feedback data including ratings |
-| meta            | JSON          | nullable        | Metadata (chat_id, etc)         |
-| snapshot        | JSON          | nullable        | Associated chat snapshot        |
-| created_at      | BigInteger    | -               | Creation timestamp              |
-| updated_at      | BigInteger    | -               | Last update timestamp           |
+### feedback
 
-## File Table
+Captures user feedback and ratings.
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**       |
-| --------------- | ------------- | --------------- | --------------------- |
-| id              | String        | PRIMARY KEY     | Unique identifier     |
-| user_id         | String        | -               | Owner of the file     |
-| hash            | Text          | nullable        | File hash/checksum    |
-| filename        | Text          | -               | Name of the file      |
-| path            | Text          | nullable        | File system path      |
-| data            | JSON          | nullable        | File-related data     |
-| meta            | JSON          | nullable        | File metadata         |
-| created_at      | BigInteger    | -               | Creation timestamp    |
-| updated_at      | BigInteger    | -               | Last update timestamp |
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | nullable | User who provided feedback |
+| version | BigInteger | nullable, default `0` | Feedback version number |
+| type | Text | nullable | Type of feedback |
+| data | JSON | nullable | Feedback data including ratings |
+| meta | JSON | nullable | Metadata (chat_id, etc) |
+| snapshot | JSON | nullable | Associated chat snapshot |
+| created_at | BigInteger | nullable | Creation timestamp |
+| updated_at | BigInteger | nullable | Last update timestamp |
+
+Model: `backend/open_webui/models/feedbacks.py`
+
+### file
+
+Manages uploaded files and their metadata.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | String | primary key | Unique identifier |
+| user_id | String | nullable, indexed | Owner of the file |
+| hash | Text | nullable | File hash/checksum |
+| filename | Text | nullable | Name of the file |
+| path | Text | nullable | File system path |
+| data | JSON | nullable | File-related data |
+| meta | JSON | nullable | File metadata |
+| created_at | BigInteger | nullable, indexed | Creation timestamp |
+| updated_at | BigInteger | nullable | Last update timestamp |
 
 The `meta` field's expected structure:
 
@@ -641,20 +675,25 @@ The `meta` field's expected structure:
 
 - On PostgreSQL, the partial index `file_pending_knowledge_idx` covers files whose `data.status` is `pending` or `processing`, keyed on the knowledge base id in `meta.data.knowledge_id`. Opening a knowledge base uses it to find files still being processed with a short index lookup. SQLite has no such index.
 
-## Folder Table
+Model: `backend/open_webui/models/files.py`
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**                |
-| --------------- | ------------- | --------------- | ------------------------------ |
-| id              | Text          | PK (composite)  | Unique identifier (UUID)       |
-| parent_id       | Text          | nullable        | Parent folder ID for hierarchy |
-| user_id         | Text          | PK (composite)  | Owner of the folder            |
-| name            | Text          | -               | Folder name                    |
-| items           | JSON          | nullable        | Folder contents                |
-| data            | JSON          | nullable        | Additional folder data         |
-| meta            | JSON          | nullable        | Folder metadata                |
-| is_expanded     | Boolean       | default=False   | UI expansion state             |
-| created_at      | BigInteger    | -               | Creation timestamp             |
-| updated_at      | BigInteger    | -               | Last update timestamp          |
+### folder
+
+Organizes files and content into hierarchical structures.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| parent_id | Text | nullable | Parent folder ID for hierarchy |
+| user_id | Text | nullable | Owner of the folder |
+| name | Text | nullable | Folder name |
+| items | JSON | nullable | Folder contents |
+| meta | JSON | nullable | Folder metadata |
+| data | JSON | nullable | Additional folder data |
+| is_expanded | Boolean | nullable, default `false` | UI expansion state |
+| task_counter | BigInteger | not null, default `'0'` | Last task number issued in this folder; the next task gets the following number |
+| created_at | BigInteger | nullable | Creation timestamp |
+| updated_at | BigInteger | nullable | Last update timestamp |
 
 Things to know about the folder table:
 
@@ -663,73 +702,90 @@ Things to know about the folder table:
 - Root folders have null `parent_id`
 - Folder names must be unique within the same parent
 
-## Folder View State Table
+Model: `backend/open_webui/models/folders.py`
 
-| **Column Name** | **Data Type** | **Constraints**      | **Description**                                              |
-| --------------- | ------------- | -------------------- | ------------------------------------------------------------ |
-| user_id         | Text          | PRIMARY KEY          | User the view belongs to                                     |
-| folder_id       | Text          | PRIMARY KEY, indexed | Folder the view belongs to                                   |
-| state           | JSON          | NOT NULL             | Open tabs, split layout and selected terminal                |
-| revision        | BigInteger    | NOT NULL             | Save counter. A save over an out-of-date revision is refused |
-| updated_at      | BigInteger    | NOT NULL             | Last update timestamp (seconds)                              |
+### folder_view_state
+
+Stores each user's saved tab layout for a folder.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| user_id | Text | primary key | User the view belongs to |
+| folder_id | Text | primary key, indexed | Folder the view belongs to |
+| state | JSON | not null | Open tabs, split layout and selected terminal |
+| revision | BigInteger | not null | Save counter. A save over an out-of-date revision is refused |
+| updated_at | BigInteger | not null | Last update timestamp (seconds) |
 
 Things to know about the folder_view_state table:
 
-- The primary key is (`user_id`, `folder_id`), with an index on `folder_id` (`ix_folder_view_state_folder_id`).
 - It holds the tabs a user had open in a folder, so they are restored when the folder is reopened, on any device. Each row is private to its user, even for shared folders.
 - Deleting a folder deletes its rows, and deleting a user deletes that user's rows.
 
-## Function Table
+Model: `backend/open_webui/models/folder_views.py`
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**           |
-| --------------- | ------------- | --------------- | ------------------------- |
-| id              | String        | PRIMARY KEY     | Unique identifier         |
-| user_id         | String        | -               | Owner of the function     |
-| name            | Text          | -               | Function name             |
-| type            | Text          | -               | Function type             |
-| content         | Text          | -               | Function content/code     |
-| meta            | JSON          | -               | Function metadata         |
-| valves          | JSON          | -               | Function control settings |
-| is_active       | Boolean       | -               | Function active status    |
-| is_global       | Boolean       | -               | Global availability flag  |
-| version_id      | Text          | nullable        | Production version (`function_history.id`) |
-| created_at      | BigInteger    | -               | Creation timestamp        |
-| updated_at      | BigInteger    | -               | Last update timestamp     |
+### function
+
+Stores custom functions and their configurations.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | String | primary key | Unique identifier |
+| version_id | Text | nullable | Production version (`function_history.id`) |
+| user_id | String | nullable, indexed | Owner of the function |
+| name | Text | not null | Function name |
+| type | Text | not null | Function type |
+| content | Text | nullable | Function content/code |
+| meta | JSON (text) | nullable | Function metadata |
+| valves | JSON (text) | nullable | Function control settings |
+| is_active | Boolean | nullable, default `false` | Function active status |
+| is_global | Boolean | nullable | Global availability flag |
+| updated_at | BigInteger | nullable | Last update timestamp |
+| created_at | BigInteger | nullable | Creation timestamp |
+
+Keys and indexes: index `is_global_idx` on (is_global).
 
 Things to know about the function table:
 
 - `type` is one of: `pipe`, `filter`, `action`, `event`. The type is auto-detected from the top-level class name in the function's source code.
 
-## Function History Table
+Model: `backend/open_webui/models/functions.py`
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**                        |
-| --------------- | ------------- | --------------- | -------------------------------------- |
-| id              | Text          | PRIMARY KEY     | Unique identifier (UUID)               |
-| function_id     | Text          | NOT NULL, INDEX | Function the version belongs to        |
-| parent_id       | Text          | nullable        | Version this one was saved on top of   |
-| snapshot        | JSON          | NOT NULL        | Saved name, source code and metadata   |
-| user_id         | Text          | NOT NULL        | User who saved the version             |
-| commit_message  | Text          | nullable        | Description entered when saving        |
-| created_at      | BigInteger    | NOT NULL        | Creation timestamp                     |
+### function_history
+
+Saved versions of function source code and metadata.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| function_id | Text | not null, indexed | Function the version belongs to |
+| parent_id | Text | nullable | Version this one was saved on top of |
+| snapshot | JSON | not null | Saved name, source code and metadata |
+| user_id | Text | not null | User who saved the version |
+| commit_message | Text | nullable | Description entered when saving |
+| created_at | BigInteger | not null | Creation timestamp |
 
 Things to know about the function history table:
 
 - The snapshot holds the name, the source code and the description and translations from `meta`. Valves, the active and global switches and the detected type stay on the `function` row.
 
-## Group Table
+Model: `backend/open_webui/models/function_history.py`
 
-| **Column Name** | **Data Type** | **Constraints**     | **Description**          |
-| --------------- | ------------- | ------------------- | ------------------------ |
-| id              | Text          | PRIMARY KEY, UNIQUE | Unique identifier (UUID) |
-| parent_group_id | Text          | FOREIGN KEY(group.id), nullable, indexed | Parent group for [nested groups](/features/authentication-access/rbac/groups#nested-groups), `NULL` for a top-level group |
-| user_id         | Text          | -                   | Group owner/creator      |
-| name            | Text          | -                   | Group name               |
-| description     | Text          | -                   | Group description        |
-| data            | JSON          | nullable            | Additional group data    |
-| meta            | JSON          | nullable            | Group metadata           |
-| permissions     | JSON          | nullable            | Permission configuration |
-| created_at      | BigInteger    | -                   | Creation timestamp       |
-| updated_at      | BigInteger    | -                   | Last update timestamp    |
+### group
+
+Manages user groups and their permissions.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| parent_group_id | Text | nullable, indexed, FK `group.id`, on delete set null | Parent group for [nested groups](/features/authentication-access/rbac/groups#nested-groups), `NULL` for a top-level group |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | nullable | Group owner/creator |
+| name | Text | nullable | Group name |
+| description | Text | nullable | Group description |
+| data | JSON | nullable | Additional group data |
+| meta | JSON | nullable | Group metadata |
+| permissions | JSON | nullable | Permission configuration |
+| created_at | BigInteger | nullable | Creation timestamp |
+| updated_at | BigInteger | nullable | Last update timestamp |
 
 Things to know about the group table:
 
@@ -737,115 +793,143 @@ Things to know about the group table:
 - Deleting a group moves its subgroups up to its own parent and deletes its memberships and its access grants
 - `data.config.default_models` holds the group's [default models](/features/authentication-access/rbac/groups#default-models-per-group) as a list of model IDs, and `data.config.share` holds the **Who can share to this group** setting
 
-## Group Member Table
+Model: `backend/open_webui/models/groups.py`
 
-| **Column Name** | **Data Type** | **Constraints**                  | **Description**                   |
-| --------------- | ------------- | -------------------------------- | --------------------------------- |
-| id              | Text          | PRIMARY KEY, UNIQUE              | Unique identifier (UUID)          |
-| group_id        | Text          | FOREIGN KEY(group.id), NOT NULL  | Reference to the group            |
-| user_id         | Text          | FOREIGN KEY(user.id), NOT NULL, indexed | Reference to the user      |
-| created_at      | BigInteger    | nullable                         | Creation timestamp                |
-| updated_at      | BigInteger    | nullable                         | Last update timestamp             |
+### group_member
+
+Tracks user membership within groups.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| group_id | Text | not null, FK `group.id`, on delete cascade | Reference to the group |
+| user_id | Text | not null | Reference to the user |
+| created_at | BigInteger | nullable | Creation timestamp |
+| updated_at | BigInteger | nullable | Last update timestamp |
+
+Keys and indexes: index `ix_group_member_user_id_group_id` on (user_id, group_id).
 
 Things to know about the group_member table:
 
 - Unique constraint on (`group_id`, `user_id`) to prevent duplicate memberships, which also serves lookups that start from a group
-- Indexed on (`user_id`, `group_id`) for lookups of the groups a user belongs to.
 - Foreign key relationships with CASCADE delete to group and user tables
 
-## Knowledge Table
+Model: `backend/open_webui/models/groups.py`
 
-| **Column Name** | **Data Type** | **Constraints**     | **Description**            |
-| --------------- | ------------- | ------------------- | -------------------------- |
-| id              | Text          | PRIMARY KEY, UNIQUE | Unique identifier (UUID)   |
-| user_id         | Text          | -                   | Knowledge base owner       |
-| name            | Text          | -                   | Knowledge base name        |
-| description     | Text          | -                   | Knowledge base description |
-| meta            | JSON          | nullable            | Additional metadata        |
-| created_at      | BigInteger    | -                   | Creation timestamp         |
-| updated_at      | BigInteger    | -                   | Last update timestamp      |
+### knowledge
 
-## Knowledge Directory Table
+Stores knowledge base entries and related information.
 
-Nestable folders that organize the files inside one knowledge base. The `directory_id` column on the [Knowledge File Table](#knowledge-file-table) links files to them.
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | nullable | Knowledge base owner |
+| name | Text | nullable | Knowledge base name |
+| description | Text | nullable | Knowledge base description |
+| meta | JSON | nullable | Additional metadata |
+| created_at | BigInteger | nullable | Creation timestamp |
+| updated_at | BigInteger | nullable | Last update timestamp |
 
-| **Column Name** | **Data Type** | **Constraints**                                          | **Description**                 |
-| --------------- | ------------- | -------------------------------------------------------- | ------------------------------- |
-| id              | Text          | PRIMARY KEY                                              | Unique identifier (UUID)        |
-| knowledge_id    | Text          | FOREIGN KEY(knowledge.id) CASCADE, NOT NULL              | Parent knowledge base           |
-| parent_id       | Text          | FOREIGN KEY(knowledge_directory.id) CASCADE, nullable    | Parent directory for nesting    |
-| name            | Text          | NOT NULL                                                 | Directory name                  |
-| user_id         | Text          | NOT NULL                                                 | User who created the directory  |
-| created_at      | BigInteger    | NOT NULL                                                 | Creation timestamp              |
-| updated_at      | BigInteger    | NOT NULL                                                 | Last update timestamp           |
+Model: `backend/open_webui/models/knowledge.py`
+
+### knowledge_directory
+
+Nestable folders that organize files within a knowledge base. Nestable folders that organize the files inside one knowledge base. The `directory_id` column on the [Knowledge File Table](#knowledge_file) links files to them.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| knowledge_id | Text | not null, FK `knowledge.id`, on delete cascade | Parent knowledge base |
+| parent_id | Text | nullable, FK `knowledge_directory.id`, on delete cascade | Parent directory for nesting |
+| name | Text | not null | Directory name |
+| user_id | Text | not null | User who created the directory |
+| created_at | BigInteger | not null | Creation timestamp |
+| updated_at | BigInteger | not null | Last update timestamp |
+
+Keys and indexes: unique (knowledge_id, parent_id, name); index `ix_knowledge_directory_knowledge_id` on (knowledge_id); index `ix_knowledge_directory_parent_id` on (parent_id).
 
 Things to know about the knowledge_directory table:
 
 - Directories nest through the self-referencing `parent_id`. Root directories have a null `parent_id`.
-- Unique constraint on (`knowledge_id`, `parent_id`, `name`) (`uq_knowledge_directory_knowledge_parent_name`), so directory names are unique among siblings within one knowledge base.
-- Indexed on `knowledge_id` and on `parent_id` (`ix_knowledge_directory_knowledge_id`, `ix_knowledge_directory_parent_id`).
+- Directory names are unique among siblings within one knowledge base.
 - Deleting a knowledge base cascades to its directories. Deleting a directory cascades to the directories nested inside it.
 
-## Knowledge File Table
+Model: `backend/open_webui/models/knowledge.py`
 
-| **Column Name** | **Data Type** | **Constraints**                                            | **Description**                   |
-| --------------- | ------------- | ---------------------------------------------------------- | --------------------------------- |
-| id              | Text          | PRIMARY KEY                                                | Unique identifier (UUID)          |
-| user_id         | Text          | NOT NULL                                                   | Owner of the relationship         |
-| knowledge_id    | Text          | FOREIGN KEY(knowledge.id), NOT NULL                        | Reference to the knowledge base   |
-| file_id         | Text          | FOREIGN KEY(file.id), NOT NULL                             | Reference to the file             |
-| directory_id    | Text          | FOREIGN KEY(knowledge_directory.id) SET NULL, nullable, indexed | Directory holding the file   |
-| created_at      | BigInteger    | NOT NULL                                                   | Creation timestamp                |
-| updated_at      | BigInteger    | NOT NULL                                                   | Last update timestamp             |
+### knowledge_file
+
+Links files to knowledge bases.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| knowledge_id | Text | not null, FK `knowledge.id`, on delete cascade | Reference to the knowledge base |
+| file_id | Text | not null, FK `file.id`, on delete cascade | Reference to the file |
+| directory_id | Text | nullable, FK `knowledge_directory.id`, on delete set null | Directory holding the file |
+| user_id | Text | not null | Owner of the relationship |
+| created_at | BigInteger | not null | Creation timestamp |
+| updated_at | BigInteger | not null | Last update timestamp |
+
+Keys and indexes: unique (knowledge_id, file_id); index `ix_knowledge_file_directory_id` on (directory_id).
 
 Things to know about the knowledge_file table:
 
-- Unique constraint on (`knowledge_id`, `file_id`) to prevent duplicate entries
 - Foreign key relationships with CASCADE delete
 - Indexed on `knowledge_id`, `file_id` and `user_id` for performance
-- `directory_id` has an index, `ix_knowledge_file_directory_id`. It is the one foreign key here that sets null on delete while the others cascade. Deleting a directory keeps its files and sets their `directory_id` to null, which puts them at the root of their knowledge base.
+- `directory_id` is the one foreign key here that sets null on delete while the others cascade. Deleting a directory keeps its files and sets their `directory_id` to null, which puts them at the root of their knowledge base.
 
-Access control for resources (models, knowledge bases, tools, prompts, notes, files, channels) is managed through the `access_grant` table. Each grant entry specifies a resource, a principal (user or group), and a permission level (read or write). See the [Access Grant Table](#access-grant-table) section above for details.
+Access control for resources (models, knowledge bases, tools, prompts, notes, files, channels) is managed through the `access_grant` table. Each grant entry specifies a resource, a principal (user or group), and a permission level (read or write). See the [Access Grant Table](#access_grant) section above for details.
 
-## Memory Table
+Model: `backend/open_webui/models/knowledge.py`
 
-| **Column Name** | **Data Type** | **Constraints**            | **Description**          |
-| --------------- | ------------- | -------------------------- | ------------------------ |
-| id              | String        | PRIMARY KEY                | Unique identifier (UUID) |
-| user_id         | String        | indexed                    | Memory owner             |
-| type            | String        | default `context`, indexed | Memory type: `user` or `context` |
-| path            | Text          | nullable                   | Optional path for organizing memories into a hierarchy |
-| folder_id       | Text          | nullable                   | Folder the memory is scoped to, null for every chat |
-| content         | Text          | -                          | Memory content           |
-| meta            | JSON          | nullable                   | Optional metadata |
-| created_at      | BigInteger    | -                          | Creation timestamp       |
-| updated_at      | BigInteger    | -                          | Last update timestamp    |
+### memory
+
+Maintains chat history and context memory.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | String | primary key | Unique identifier (UUID) |
+| user_id | String | nullable, indexed | Memory owner |
+| type | String | nullable, indexed, default `'context'` | Memory type: `user` or `context` |
+| path | Text | nullable | Optional path for organizing memories into a hierarchy |
+| folder_id | Text | nullable | Folder the memory is scoped to, null for every chat |
+| content | Text | nullable | Memory content |
+| meta | JSON | nullable | Optional metadata |
+| updated_at | BigInteger | nullable | Last update timestamp |
+| created_at | BigInteger | nullable | Creation timestamp |
+
+Keys and indexes: index `ix_memory_id_user_id` on (id, user_id); index `ix_memory_user_id_folder_id` on (user_id, folder_id).
 
 Things to know about the memory table:
 
 - `type` distinguishes `user` memories (explicit, user-curated facts) from `context` memories (learned from conversation). It is indexed for per-type lookups.
 - `path` and `meta` back the expanded builtin memory tools, which let the model organize memories under paths and attach structured metadata.
-- A covering index on `(id, user_id)` speeds up per-user memory lookups.
 - The index `ix_memory_user_id_folder_id` on `(user_id, folder_id)` speeds up folder memory lookups. `folder_id` is not a foreign key. Deleting a folder deletes the memories that carry its ID.
 
-## Message Table
+Model: `backend/open_webui/models/memories.py`
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**                     |
-| --------------- | ------------- | --------------- | ----------------------------------- |
-| id              | Text          | PRIMARY KEY     | Unique identifier (UUID)            |
-| user_id         | Text          | -               | Message author                      |
-| app_id          | Text          | nullable        | App that posted the message         |
-| channel_id      | Text          | nullable        | Associated channel                  |
-| reply_to_id     | Text          | nullable        | Message this one quotes in its reply |
-| parent_id       | Text          | nullable        | Thread root for threaded replies    |
-| is_pinned       | Boolean       | NOT NULL, server_default=false | Whether the message is pinned in its channel |
-| pinned_at       | BigInteger    | nullable        | Pin timestamp (nanoseconds)         |
-| pinned_by       | Text          | nullable        | User who pinned the message         |
-| content         | Text          | -               | Message content                     |
-| data            | JSON          | nullable        | Additional message data             |
-| meta            | JSON          | nullable        | Message metadata                    |
-| created_at      | BigInteger    | -               | Creation timestamp (nanoseconds)    |
-| updated_at      | BigInteger    | -               | Last update timestamp (nanoseconds) |
+### message
+
+Stores individual chat messages and their content.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | nullable | Message author |
+| app_id | Text | nullable | App that posted the message |
+| channel_id | Text | nullable | Associated channel |
+| reply_to_id | Text | nullable | Message this one quotes in its reply |
+| parent_id | Text | nullable, indexed | Thread root for threaded replies |
+| is_pinned | Boolean | not null, default `false` | Whether the message is pinned in its channel |
+| pinned_at | BigInteger | nullable | Pin timestamp (nanoseconds) |
+| pinned_by | Text | nullable | User who pinned the message |
+| content | Text | nullable | Message content |
+| data | JSON | nullable | Additional message data |
+| meta | JSON | nullable | Message metadata |
+| created_at | BigInteger | nullable | Creation timestamp (nanoseconds) |
+| updated_at | BigInteger | nullable | Last update timestamp (nanoseconds) |
+
+Keys and indexes: index `ix_message_channel_parent_created` on (channel_id, parent_id, created_at).
 
 Things to know about the message table:
 
@@ -853,103 +937,113 @@ Things to know about the message table:
 - `parent_id` and `reply_to_id` do different jobs. `parent_id` is the thread root. A channel's message list selects rows with a null `parent_id`, and a thread is read by selecting rows whose `parent_id` is the root message. `reply_to_id` points at a single message that the reply quotes, and the quoted message is fetched and attached when a message is served.
 - `is_pinned`, `pinned_at` and `pinned_by` are written together by `POST /api/v1/channels/{id}/messages/{message_id}/pin`. Unpinning clears `pinned_at` and `pinned_by` back to null. `GET /api/v1/channels/{id}/messages/pinned` reads them.
 - Messages posted by an app carry its `app_id` and a null `user_id`, and keep their buttons and cards in `data` under `app` (`actions` and `embeds`).
-- `meta` carries the webhook identity for messages posted through a [channel webhook](#channel-webhook-table), under a `webhook` key, which is what lets those messages render with the webhook's name and image. A model's reply carries the model's ID and name there, plus `done` once the reply is complete. Both messages an automation posts carry its `automation_id`. Open WebUI writes `meta` itself, and a `meta` sent with a request to post or edit a message is ignored.
+- `meta` carries the webhook identity for messages posted through a [channel webhook](#channel_webhook), under a `webhook` key, which is what lets those messages render with the webhook's name and image. A model's reply carries the model's ID and name there, plus `done` once the reply is complete. Both messages an automation posts carry its `automation_id`. Open WebUI writes `meta` itself, and a `meta` sent with a request to post or edit a message is ignored.
 
-## Message Reaction Table
+Model: `backend/open_webui/models/messages.py`
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**          |
-| --------------- | ------------- | --------------- | ------------------------ |
-| id              | Text          | PRIMARY KEY, UNIQUE | Unique identifier (UUID) |
-| user_id         | Text          | NOT NULL        | User who reacted         |
-| message_id      | Text          | NOT NULL        | Associated message       |
-| name            | Text          | NOT NULL        | Reaction name/emoji      |
-| created_at      | BigInteger    | nullable        | Reaction timestamp       |
+### message_reaction
+
+Records user reactions (emojis/responses) to messages.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | nullable | User who reacted |
+| message_id | Text | nullable, indexed | Associated message |
+| name | Text | nullable | Reaction name/emoji |
+| created_at | BigInteger | nullable | Reaction timestamp |
 
 Things to know about the message_reaction table:
 
 - `user_id`, `message_id` and `name` are NOT NULL in the database while the SQLAlchemy model declares them without the flag. The database constraint is the one that applies.
-- Indexed on `message_id` (`ix_message_reaction_message_id`).
 
-## Model Table
+Model: `backend/open_webui/models/messages.py`
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**        |
-| --------------- | ------------- | --------------- | ---------------------- |
-| id              | Text          | PRIMARY KEY     | Model identifier       |
-| user_id         | Text          | -               | Model owner            |
-| base_model_id   | Text          | nullable        | Parent model reference |
-| name            | Text          | -               | Display name           |
-| params          | JSON          | -               | Model parameters       |
-| meta            | JSON          | -               | Model metadata         |
-| version_id      | Text          | nullable        | Production version (`model_history.id`) |
-| is_active       | Boolean       | default=True    | Active status          |
-| created_at      | BigInteger    | -               | Creation timestamp     |
-| updated_at      | BigInteger    | -               | Last update timestamp  |
+### model
 
-## Model History Table
+Manages AI model configurations and settings.
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**                        |
-| --------------- | ------------- | --------------- | -------------------------------------- |
-| id              | Text          | PRIMARY KEY     | Unique identifier (UUID)               |
-| model_id        | Text          | NOT NULL, INDEX | Model the version belongs to           |
-| parent_id       | Text          | nullable        | Version this one was saved on top of   |
-| snapshot        | JSON          | NOT NULL        | Saved name, base model, params and meta |
-| user_id         | Text          | NOT NULL        | User who saved the version             |
-| commit_message  | Text          | nullable        | Description entered when saving        |
-| created_at      | BigInteger    | NOT NULL        | Creation timestamp                     |
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Model identifier |
+| user_id | Text | nullable | Model owner |
+| base_model_id | Text | nullable | Parent model reference |
+| name | Text | nullable | Display name |
+| params | JSON (text) | nullable | Model parameters |
+| meta | JSON (text) | nullable | Model metadata |
+| version_id | Text | nullable | Production version (`model_history.id`) |
+| is_active | Boolean | nullable, default `true` | Active status |
+| updated_at | BigInteger | nullable | Last update timestamp |
+| created_at | BigInteger | nullable | Creation timestamp |
+
+Model: `backend/open_webui/models/models.py`
+
+### model_history
+
+Saved versions of workspace model configurations.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| model_id | Text | not null, indexed | Model the version belongs to |
+| parent_id | Text | nullable | Version this one was saved on top of |
+| snapshot | JSON | not null | Saved name, base model, params and meta |
+| user_id | Text | not null | User who saved the version |
+| commit_message | Text | nullable | Description entered when saving |
+| created_at | BigInteger | not null | Creation timestamp |
 
 Things to know about the model history table:
 
 - The snapshot holds `name`, `base_model_id`, `params` and `meta`. The hidden flag, the enabled switch and the access grants stay on the live model.
 
-## Note Table
+Model: `backend/open_webui/models/model_history.py`
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**            |
-| --------------- | ------------- | --------------- | -------------------------- |
-| id              | Text          | PRIMARY KEY     | Unique identifier          |
-| user_id         | Text          | nullable        | Owner of the note          |
-| title           | Text          | nullable        | Note title                 |
-| data            | JSON          | nullable        | Note content and data      |
-| meta            | JSON          | nullable        | Note metadata              |
-| created_at      | BigInteger    | nullable        | Creation timestamp         |
-| updated_at      | BigInteger    | nullable        | Last update timestamp      |
-| folder_id       | Text          | nullable, INDEX | Parent folder ID           |
+### note
+
+Stores user-created notes and annotations.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier |
+| user_id | Text | nullable | Owner of the note |
+| title | Text | nullable | Note title |
+| data | JSON | nullable | Note content and data |
+| meta | JSON | nullable | Note metadata |
+| folder_id | Text | nullable | Parent folder ID |
+| created_at | BigInteger | nullable | Creation timestamp |
+| updated_at | BigInteger | nullable | Last update timestamp |
+
+Keys and indexes: index `ix_note_folder_id` on (folder_id).
 
 The note body lives in `data` under `content.md` and is markdown text. Some rows hold an object or an array there, because a model can pass structured data to the note tools. Open WebUI shows that content as a fenced `json` code block and rewrites the row the next time the note is saved.
 
-Pin state is stored in the [Pinned Note Table](#pinned-note-table). The API shows `is_pinned` as a per-request join against the calling user's rows.
+Pin state is stored in the [Pinned Note Table](#pinned_note). The API shows `is_pinned` as a per-request join against the calling user's rows.
 
-## Pinned Note Table
+Model: `backend/open_webui/models/notes.py`
 
-Per-user note pins. Each row records that one user has pinned one note for their own sidebar. Pinning is private. A pin changes only the sidebar of the user who pinned the note.
+### notification
 
-| **Column Name** | **Data Type** | **Constraints**                                      | **Description**                                  |
-| --------------- | ------------- | ---------------------------------------------------- | ------------------------------------------------ |
-| id              | Text          | PRIMARY KEY                                          | Unique identifier (UUID)                         |
-| user_id         | Text          | NOT NULL                                             | The user who pinned the note                     |
-| note_id         | Text          | NOT NULL, FOREIGN KEY(note.id) ON DELETE CASCADE     | The pinned note                                  |
-| created_at      | BigInteger    | NOT NULL                                             | Pin creation timestamp (used for ordering)       |
+Stores each user's inbox notifications.
 
-A `UNIQUE(user_id, note_id)` constraint prevents duplicate pins for the same user/note pair. The pinned-note list is ordered by `created_at DESC` per user, so the most recently pinned note appears first. Deleting a note cascades through this table. Toggling a pin only writes to this table.
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | not null | Recipient |
+| event_type | Text | not null | Kind of notification, such as `comment.replied`, `channel.mentioned`, `calendar.alert_triggered`, `automation.run_failed` or `system.announcement` |
+| event_key | Text | not null | Identifier of the occurrence that caused it |
+| actor_type | Text | not null | `user` or `system` |
+| actor_id | Text | nullable | User who caused it; empty for `system` |
+| resource_type | Text | nullable | Type of the item it belongs to |
+| resource_id | Text | nullable | ID of that item |
+| object_type | Text | nullable | Type of the specific object, such as `comment` |
+| object_id | Text | nullable | ID of that object |
+| data | JSON | not null | Event details shown in the inbox |
+| seen_at | BigInteger | nullable | When the user saw it in the inbox (nanoseconds) |
+| read_at | BigInteger | nullable | When the user read it (nanoseconds) |
+| created_at | BigInteger | not null | Creation timestamp (nanoseconds) |
+| updated_at | BigInteger | not null | Last update timestamp (nanoseconds) |
 
-## Notification Table
-
-| **Column Name** | **Data Type** | **Constraints** | **Description**                                                   |
-| --------------- | ------------- | --------------- | ----------------------------------------------------------------- |
-| id              | Text          | PRIMARY KEY     | Unique identifier (UUID)                                          |
-| user_id         | Text          | NOT NULL        | Recipient                                                         |
-| event_type      | Text          | NOT NULL        | Kind of notification, such as `comment.replied`, `channel.mentioned`, `calendar.alert_triggered`, `automation.run_failed` or `system.announcement` |
-| event_key       | Text          | NOT NULL        | Identifier of the occurrence that caused it                       |
-| actor_type      | Text          | NOT NULL        | `user` or `system`                                                |
-| actor_id        | Text          | nullable        | User who caused it; empty for `system`                            |
-| resource_type   | Text          | nullable        | Type of the item it belongs to                                    |
-| resource_id     | Text          | nullable        | ID of that item                                                   |
-| object_type     | Text          | nullable        | Type of the specific object, such as `comment`                    |
-| object_id       | Text          | nullable        | ID of that object                                                 |
-| data            | JSON          | NOT NULL        | Event details shown in the inbox                                  |
-| seen_at         | BigInteger    | nullable        | When the user saw it in the inbox (nanoseconds)                   |
-| read_at         | BigInteger    | nullable        | When the user read it (nanoseconds)                               |
-| created_at      | BigInteger    | NOT NULL        | Creation timestamp (nanoseconds)                                  |
-| updated_at      | BigInteger    | NOT NULL        | Last update timestamp (nanoseconds)                               |
+Keys and indexes: unique (user_id, event_key); index `ix_notification_user_created` on (user_id, created_at, id); index `ix_notification_unseen` on (user_id, created_at, id) (partial); index `ix_notification_resource` on (resource_type, resource_id); index `ix_notification_object` on (object_type, object_id).
 
 Things to know about the notification table:
 
@@ -958,69 +1052,146 @@ Things to know about the notification table:
 - Rows are created only while the notifications setting is on.
 - Indexed on (`user_id`, `created_at`, `id`), on the same columns for unseen rows only, on (`resource_type`, `resource_id`) and on (`object_type`, `object_id`).
 
-## OAuth Session Table
+Model: `backend/open_webui/models/notifications.py`
 
-| **Column Name** | **Data Type** | **Constraints**                            | **Description**                   |
-| --------------- | ------------- | ------------------------------------------ | --------------------------------- |
-| id              | Text          | PRIMARY KEY, UNIQUE                        | Unique session identifier         |
-| user_id         | Text          | FOREIGN KEY(user.id) CASCADE, NOT NULL     | Associated user                   |
-| provider        | Text          | NOT NULL                                   | OAuth provider (e.g., 'google')   |
-| token           | Text          | NOT NULL                                   | Encrypted OAuth token set         |
-| expires_at      | BigInteger    | NOT NULL                                   | Token expiration timestamp        |
-| created_at      | BigInteger    | NOT NULL                                   | Session creation timestamp        |
-| updated_at      | BigInteger    | NOT NULL                                   | Session last update timestamp     |
+### oauth_session
+
+Manages active OAuth sessions for users.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique session identifier |
+| user_id | Text | not null | Associated user |
+| provider | Text | not null | OAuth provider (e.g., 'google') |
+| token | Text | not null | Encrypted OAuth token set |
+| expires_at | BigInteger | not null | Token expiration timestamp |
+| created_at | BigInteger | not null | Session creation timestamp |
+| updated_at | BigInteger | not null | Session last update timestamp |
+
+Keys and indexes: index `idx_oauth_session_user_id` on (user_id); index `idx_oauth_session_expires_at` on (expires_at); index `idx_oauth_session_user_provider` on (user_id, provider).
 
 Things to know about the oauth_session table:
 
 - The relationship to `user` is one-to-many. Each sign-in inserts a new row, so several rows can exist for the same user and the same provider. `OAUTH_MAX_SESSIONS_PER_USER` (default 10) caps how many a user may hold per provider. On sign-in the oldest rows above the cap, by last sign-in or token refresh, are deleted.
-- Indexed on `user_id`, on `expires_at` and on (`user_id`, `provider`) (`idx_oauth_session_user_id`, `idx_oauth_session_expires_at`, `idx_oauth_session_user_provider`).
 - Deleting a user cascades to delete their sessions.
 - `token` holds the provider's token set (access token, ID token and refresh token) as JSON, encrypted at rest with Fernet before it is written and decrypted on read. The key comes from `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY`, which falls back to `WEBUI_SECRET_KEY`. A key that is not already 44 characters is hashed with SHA-256 and base64-encoded to the length Fernet requires.
 
-## Prompt Table
+Model: `backend/open_webui/models/oauth_sessions.py`
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**                     |
-| --------------- | ------------- | --------------- | ----------------------------------- |
-| id              | Text          | PRIMARY KEY     | Unique identifier (UUID)            |
-| command         | String        | UNIQUE, INDEX   | Unique command identifier           |
-| user_id         | String        | NOT NULL        | Owner of the prompt                 |
-| name            | Text          | NOT NULL        | Display name of the prompt          |
-| content         | Text          | NOT NULL        | Prompt content/template             |
-| data            | JSON          | nullable        | Additional prompt data              |
-| meta            | JSON          | nullable        | Prompt metadata                     |
-| is_active       | Boolean       | default=True    | Active status                       |
-| version_id      | Text          | nullable        | Current version identifier          |
-| tags            | JSON          | nullable        | Associated tags                     |
-| created_at      | BigInteger    | NOT NULL        | Creation timestamp                  |
-| updated_at      | BigInteger    | NOT NULL        | Last update timestamp               |
+### pinned_note
 
-## Prompt History Table
+Tracks per-user note pins (each row = one user pinning one note). Per-user note pins. Each row records that one user has pinned one note for their own sidebar. Pinning is private. A pin changes only the sidebar of the user who pinned the note.
 
-| **Column Name** | **Data Type** | **Constraints**                | **Description**                   |
-| --------------- | ------------- | ------------------------------ | --------------------------------- |
-| id              | Text          | PRIMARY KEY                    | Unique identifier (UUID)          |
-| prompt_id       | Text          | FOREIGN KEY(prompt.id), INDEX  | Reference to the prompt           |
-| parent_id       | Text          | nullable                       | Reference to the parent version   |
-| snapshot        | JSON          | NOT NULL                       | Snapshot of the prompt at version |
-| user_id         | Text          | NOT NULL                       | User who created the version      |
-| commit_message  | Text          | nullable                       | Version commit message            |
-| created_at      | BigInteger    | NOT NULL                       | Creation timestamp                |
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | not null | The user who pinned the note |
+| note_id | Text | not null, FK `note.id`, on delete cascade | The pinned note |
+| created_at | BigInteger | not null | Pin creation timestamp (used for ordering) |
 
-## Skill Table
+A `UNIQUE(user_id, note_id)` constraint prevents duplicate pins for the same user/note pair. The pinned-note list is ordered by `created_at DESC` per user, so the most recently pinned note appears first. Deleting a note cascades through this table. Toggling a pin only writes to this table.
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**                    |
-| --------------- | ------------- | --------------- | ---------------------------------- |
-| id              | String        | PRIMARY KEY     | Unique identifier (UUID)           |
-| user_id         | String        | -               | Owner/creator of the skill         |
-| name            | Text          | NOT NULL        | Display name of the skill          |
-| description     | Text          | nullable        | Short description (used in manifest) |
-| content         | Text          | NOT NULL        | Full skill instructions (Markdown) |
-| data            | JSON          | nullable        | Skill files: `SKILL.md` and its supporting files |
-| version_id      | Text          | nullable        | Production version (`skill_history.id`) |
-| meta            | JSON          | nullable        | Skill metadata                     |
-| is_active       | Boolean       | default=True    | Active status                      |
-| created_at      | BigInteger    | NOT NULL        | Creation timestamp                 |
-| updated_at      | BigInteger    | NOT NULL        | Last update timestamp              |
+Model: `backend/open_webui/models/notes.py`
+
+### prompt
+
+Stores templates and configurations for AI prompts.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| command | String | nullable, unique, indexed | Unique command identifier |
+| user_id | String | nullable, indexed | Owner of the prompt |
+| name | Text | nullable | Display name of the prompt |
+| content | Text | nullable | Prompt content/template |
+| data | JSON | nullable | Additional prompt data |
+| meta | JSON | nullable | Prompt metadata |
+| tags | JSON | nullable | Associated tags |
+| is_active | Boolean | nullable, default `true` | Active status |
+| version_id | Text | nullable | Current version identifier |
+| created_at | BigInteger | nullable | Creation timestamp |
+| updated_at | BigInteger | nullable | Last update timestamp |
+
+Model: `backend/open_webui/models/prompts.py`
+
+### prompt_history
+
+Tracks version history and snapshots for prompts.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| prompt_id | Text | not null, indexed | Reference to the prompt |
+| parent_id | Text | nullable | Reference to the parent version |
+| snapshot | JSON | not null | Snapshot of the prompt at version |
+| user_id | Text | not null | User who created the version |
+| commit_message | Text | nullable | Version commit message |
+| created_at | BigInteger | not null | Creation timestamp |
+
+Model: `backend/open_webui/models/prompt_history.py`
+
+### resource_tag
+
+Links tags to the chats and notes that carry them. Links a tag to each chat and note that carries it.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| resource_type | Text | not null | `chat` or `note` |
+| resource_id | Text | not null | ID of the chat or note |
+| tag_id | Text | not null | Normalized tag identifier, as in the `tag` table |
+| user_id | Text | not null | Owner of the chat or note, whose tag this is |
+| created_at | BigInteger | not null | Creation timestamp, which keeps the tags in order |
+
+Keys and indexes: unique (resource_type, resource_id, tag_id); index `ix_resource_tag_user_id_tag_id` on (user_id, tag_id).
+
+Things to know about the resource tag table:
+
+- A tag can be linked to the same chat or note only once.
+- The tags of a chat or note are stored in this table.
+- Deleting a chat or note removes its links here.
+
+Model: `backend/open_webui/models/tags.py`
+
+### shared_chat
+
+Stores snapshots of shared chats for link sharing.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Share token (UUID) used in `/s/{id}` URLs |
+| chat_id | Text | not null, FK `chat.id`, on delete cascade | Reference to the original chat |
+| user_id | Text | not null | User who created the share |
+| title | Text | nullable | Chat title at time of sharing |
+| chat | JSON | nullable | Snapshot of chat content at share time |
+| created_at | BigInteger | nullable | Share creation timestamp |
+| updated_at | BigInteger | nullable | Last re-snapshot timestamp |
+
+Things to know about the shared_chat table:
+
+- Each row is an immutable snapshot of the original chat at the time of sharing (or last re-share). The snapshot is updated when the user clicks "Update and Copy Link".
+- Deleting the original chat cascades to delete the shared snapshot.
+- Access control for shared chats is managed via the `access_grant` table with `resource_type = 'shared_chat'`.
+
+Model: `backend/open_webui/models/shared_chats.py`
+
+### skill
+
+Stores reusable markdown instruction sets (Skills).
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | String | primary key | Unique identifier (UUID) |
+| user_id | String | nullable | Owner/creator of the skill |
+| name | Text | nullable, unique | Display name of the skill |
+| description | Text | nullable | Short description (used in manifest) |
+| content | Text | nullable | Full skill instructions (Markdown) |
+| data | JSON | nullable | Skill files: `SKILL.md` and its supporting files |
+| version_id | Text | nullable | Production version (`skill_history.id`) |
+| meta | JSON | nullable | Skill metadata |
+| is_active | Boolean | nullable, default `true` | Active status |
+| updated_at | BigInteger | nullable | Last update timestamp |
+| created_at | BigInteger | nullable | Creation timestamp |
 
 Things to know about the skill table:
 
@@ -1028,110 +1199,225 @@ Things to know about the skill table:
 - Access control is managed through the `access_grant` table (resource_type `skill`)
 - `description` is listed in the hidden `list_available_skills` result. `content` is loaded on demand via the `view_skill` builtin tool
 
-## Skill History Table
+Model: `backend/open_webui/models/skills.py`
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**                        |
-| --------------- | ------------- | --------------- | -------------------------------------- |
-| id              | Text          | PRIMARY KEY     | Unique identifier (UUID)               |
-| skill_id        | Text          | NOT NULL, INDEX | Skill the version belongs to           |
-| parent_id       | Text          | nullable        | Version this one was saved on top of   |
-| snapshot        | JSON          | NOT NULL        | Saved skill content and its files      |
-| user_id         | Text          | NOT NULL        | User who saved the version             |
-| commit_message  | Text          | nullable        | Description entered when saving        |
-| created_at      | BigInteger    | NOT NULL        | Creation timestamp                     |
+### skill_history
 
-## Tag Table
+Saved versions of skills, including their supporting files.
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**           |
-| --------------- | ------------- | --------------- | ------------------------- |
-| id              | String        | PK (composite)  | Normalized tag identifier |
-| name            | String        | -               | Display name              |
-| user_id         | String        | PK (composite)  | Tag owner                 |
-| meta            | JSON          | nullable        | Tag metadata              |
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| skill_id | Text | not null, indexed | Skill the version belongs to |
+| parent_id | Text | nullable | Version this one was saved on top of |
+| snapshot | JSON | not null | Saved skill content and its files |
+| user_id | Text | not null | User who saved the version |
+| commit_message | Text | nullable | Description entered when saving |
+| created_at | BigInteger | not null | Creation timestamp |
+
+Model: `backend/open_webui/models/skill_history.py`
+
+### tag
+
+Manages tags/labels for content categorization.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | String | nullable | Normalized tag identifier |
+| name | String | nullable, indexed | Display name |
+| user_id | String | nullable, indexed | Tag owner |
+| meta | JSON | nullable | Tag metadata |
+
+Keys and indexes: primary key (id, user_id).
 
 Things to know about the tag table:
 
-- Primary key is composite (id, user_id)
 - A tag row belongs to one user and is shared by that user's chats and notes. It is deleted once no chat or note carries it any more.
 
-## Resource Tag Table
+Model: `backend/open_webui/models/tags.py`
 
-Links a tag to each chat and note that carries it.
+### task
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**                                   |
-| --------------- | ------------- | --------------- | ------------------------------------------------- |
-| id              | Text          | PRIMARY KEY     | Unique identifier (UUID)                          |
-| resource_type   | Text          | NOT NULL        | `chat` or `note`                                  |
-| resource_id     | Text          | NOT NULL        | ID of the chat or note                            |
-| tag_id          | Text          | NOT NULL        | Normalized tag identifier, as in the `tag` table  |
-| user_id         | Text          | NOT NULL        | Owner of the chat or note, whose tag this is      |
-| created_at      | BigInteger    | NOT NULL        | Creation timestamp, which keeps the tags in order |
+Stores tasks tracked inside a folder.
 
-Things to know about the resource tag table:
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| folder_id | Text | not null | Folder the task belongs to |
+| number | BigInteger | not null | Task number, unique within the folder (from `folder.task_counter`) |
+| user_id | Text | not null | User who created the task |
+| title | Text | not null | Task title |
+| description | Text | nullable | Task description |
+| status | Text | not null | ID of one of the folder's statuses |
+| priority | Text | nullable | `urgent`, `high`, `medium` or `low`; null when unset |
+| assignee_id | Text | nullable | Assigned user |
+| due_date | Text | nullable | Due date as an ISO date string |
+| status_at | BigInteger | not null | When the current status began |
+| status_durations | JSON | nullable | Seconds spent in each earlier status, keyed by status ID |
+| started_at | BigInteger | nullable | When the task first entered a started status |
+| completed_at | BigInteger | nullable | When the task was completed |
+| canceled_at | BigInteger | nullable | When the task was canceled |
+| data | JSON | nullable | Flexible data storage |
+| meta | JSON | nullable | Task metadata |
+| created_at | BigInteger | not null | Creation timestamp |
+| updated_at | BigInteger | not null | Last update timestamp |
 
-- A `UNIQUE(resource_type, resource_id, tag_id)` constraint keeps a tag from being linked twice to the same chat or note, and an index on (`user_id`, `tag_id`) serves tag lookups and filters.
-- The tags of a chat or note are stored in this table.
-- Deleting a chat or note removes its links here.
+Keys and indexes: unique (folder_id, number); index `ix_task_assignee_id` on (assignee_id); index `ix_task_user_id` on (user_id).
 
-## Tool Table
+Things to know about the task table:
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**       |
-| --------------- | ------------- | --------------- | --------------------- |
-| id              | String        | PRIMARY KEY     | Unique identifier     |
-| user_id         | String        | -               | Tool owner            |
-| name            | Text          | -               | Tool name             |
-| content         | Text          | -               | Tool content/code     |
-| specs           | JSON          | -               | Tool specifications   |
-| meta            | JSON          | -               | Tool metadata         |
-| valves          | JSON          | -               | Tool control settings |
-| version_id      | Text          | nullable        | Production version (`tool_history.id`) |
-| is_active       | Boolean       | NOT NULL, default=True | Whether the tool is enabled |
-| created_at      | BigInteger    | -               | Creation timestamp    |
-| updated_at      | BigInteger    | -               | Last update timestamp |
+- A folder's statuses live in its `meta.statuses`. A folder without its own uses the default workflow: Backlog, To do, In progress, Done and Canceled.
+- `folder_id` and `assignee_id` carry no foreign key. Chats started from a task point back to it through `chat.task_id`.
 
-## Tool History Table
+Model: `backend/open_webui/models/tasks.py`
 
-| **Column Name** | **Data Type** | **Constraints** | **Description**                        |
-| --------------- | ------------- | --------------- | -------------------------------------- |
-| id              | Text          | PRIMARY KEY     | Unique identifier (UUID)               |
-| tool_id         | Text          | NOT NULL, INDEX | Tool the version belongs to            |
-| parent_id       | Text          | nullable        | Version this one was saved on top of   |
-| snapshot        | JSON          | NOT NULL        | Saved name, source code and metadata   |
-| user_id         | Text          | NOT NULL        | User who saved the version             |
-| commit_message  | Text          | nullable        | Description entered when saving        |
-| created_at      | BigInteger    | NOT NULL        | Creation timestamp                     |
+### task_history
+
+Records each change to a task, one row per changed field.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier |
+| task_id | Text | not null, FK `task.id`, on delete cascade | The task that changed |
+| user_id | Text | nullable | User who made the change |
+| field | Text | not null | Name of the changed column |
+| old_value | Text | nullable | Previous value |
+| new_value | Text | nullable | New value |
+| old_name | Text | nullable | Previous display name when the value is an ID (a status, person or folder) |
+| new_name | Text | nullable | New display name when the value is an ID |
+| created_at | BigInteger | not null | When the change was made |
+
+Keys and indexes: index `ix_task_history_task_id_created_at` on (task_id, created_at).
+
+Things to know about the task_history table:
+
+- Edits that the task's creator makes in the task's first three minutes are left out of its history.
+
+Model: `backend/open_webui/models/tasks.py`
+
+### team
+
+Stores teams, which group users around shared work and can be nested.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| parent_id | Text | nullable, indexed, FK `team.id`, on delete set null | Parent team; null for a top-level team. Set to null when the parent is deleted |
+| user_id | Text | not null | User who created the team |
+| name | Text | not null | Team name |
+| identifier | Text | nullable, unique | Short key such as `OWUI`, unique across teams |
+| description | Text | nullable | Team description |
+| is_private | Boolean | not null, default `true` | A private team is invite-only; a public one can be found and joined |
+| permissions | JSON | nullable | Lowest team role allowed for each action that owners can open to members |
+| data | JSON | nullable | Flexible data storage |
+| meta | JSON | nullable | Team metadata |
+| created_at | BigInteger | not null | Creation timestamp |
+| updated_at | BigInteger | not null | Last update timestamp |
+| archived_at | BigInteger | nullable | Archive timestamp; an archived team is read-only and hidden from team lists until restored |
+| archived_by | Text | nullable | User who archived the team |
+| deleted_at | BigInteger | nullable | Deletion timestamp, reserved for a future grace period |
+| deleted_by | Text | nullable | User who deleted the team |
+
+Things to know about the team table:
+
+- Deleting a team removes the row right away, so `deleted_at` and `deleted_by` stay null.
+- Access to resources shared with a team is stored in the `access_grant` table with `principal_type = 'team'`.
+
+Model: `backend/open_webui/models/teams.py`
+
+### team_member
+
+Tracks user membership and roles within teams.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier |
+| team_id | Text | not null, FK `team.id`, on delete cascade | The team |
+| user_id | Text | not null | The member |
+| role | Text | not null, default `'member'` | `member` or `owner` |
+| status | Text | nullable, default `'joined'` | `joined` or `invited`. Every write currently sets `joined` |
+| invited_at | BigInteger | nullable | Invitation timestamp |
+| invited_by | Text | nullable | User who sent the invitation |
+| created_at | BigInteger | not null | Creation timestamp |
+| updated_at | BigInteger | not null | Last update timestamp |
+
+Keys and indexes: unique (team_id, user_id); index `ix_team_member_user_id_team_id` on (user_id, team_id).
+
+Things to know about the team_member table:
+
+- Rows with status `invited` never count for access, roles, lists or member counts.
+
+Model: `backend/open_webui/models/teams.py`
+
+### tool
+
+Stores configurations for system tools and integrations.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | String | primary key | Unique identifier |
+| version_id | Text | nullable | Production version (`tool_history.id`) |
+| user_id | String | nullable, indexed | Tool owner |
+| name | Text | nullable | Tool name |
+| content | Text | nullable | Tool content/code |
+| specs | JSON (text) | nullable | Tool specifications |
+| meta | JSON (text) | nullable | Tool metadata |
+| valves | JSON (text) | nullable | Tool control settings |
+| is_active | Boolean | not null, default `true` | Whether the tool is enabled |
+| updated_at | BigInteger | not null | Last update timestamp |
+| created_at | BigInteger | nullable, indexed | Creation timestamp |
+
+Model: `backend/open_webui/models/tools.py`
+
+### tool_history
+
+Saved versions of tool source code and metadata.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| tool_id | Text | not null, indexed | Tool the version belongs to |
+| parent_id | Text | nullable | Version this one was saved on top of |
+| snapshot | JSON | not null | Saved name, source code and metadata |
+| user_id | Text | not null | User who saved the version |
+| commit_message | Text | nullable | Description entered when saving |
+| created_at | BigInteger | not null | Creation timestamp |
 
 Things to know about the tool history table:
 
 - The snapshot holds the name, the source code and the description and translations from `meta`. Valves and access grants stay on the `tool` row.
 
-## User Table
+Model: `backend/open_webui/models/tool_history.py`
 
-| **Column Name**          | **Data Type** | **Constraints**   | **Description**            |
-| ------------------------ | ------------- | ----------------- | -------------------------- |
-| id                       | String        | PRIMARY KEY       | Unique identifier          |
-| username                 | String(50)    | nullable          | User's handle              |
-| name                     | String        | NOT NULL          | User's name                |
-| email                    | String        | -                 | User's email               |
-| role                     | String        | default='pending' | User's role                |
-| profile_image_url        | Text          | -                 | Profile image path         |
-| profile_banner_image_url | Text          | nullable          | Profile banner image path  |
-| bio                      | Text          | nullable          | User's biography           |
-| gender                   | Text          | nullable          | User's gender              |
-| date_of_birth            | Date          | nullable          | User's date of birth       |
-| timezone                 | String        | nullable          | IANA time zone name        |
-| presence_state           | String        | nullable          | Presence state             |
-| status_emoji             | String        | nullable          | Emoji shown with status    |
-| status_message           | Text          | nullable          | Status text                |
-| status_expires_at        | BigInteger    | nullable          | Status expiry timestamp    |
-| last_active_at           | BigInteger    | -                 | Last activity timestamp    |
-| updated_at               | BigInteger    | -                 | Last update timestamp      |
-| created_at               | BigInteger    | -                 | Creation timestamp         |
-| settings                 | JSON          | nullable          | User preferences           |
-| info                     | JSON          | nullable          | Additional user info       |
-| variables                | JSON          | nullable          | User variables substituted into system prompts |
-| oauth                    | JSON          | nullable          | Identity provider subjects, keyed by provider |
-| scim                     | JSON          | nullable          | SCIM provisioning data     |
+### user
+
+Maintains user profiles and account information.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | String | primary key | Unique identifier |
+| email | String | nullable, unique | User's email |
+| username | String(50) | nullable | User's handle |
+| role | String | nullable, default `'pending'` | User's role |
+| name | String | not null | User's name |
+| profile_image_url | Text | nullable | Profile image path |
+| profile_banner_image_url | Text | nullable | Profile banner image path |
+| bio | Text | nullable | User's biography |
+| gender | Text | nullable | User's gender |
+| date_of_birth | Date | nullable | User's date of birth |
+| timezone | String | nullable | IANA time zone name |
+| presence_state | String | nullable | Presence state |
+| status_emoji | String | nullable | Emoji shown with status |
+| status_message | Text | nullable | Status text |
+| status_expires_at | BigInteger | nullable | Status expiry timestamp |
+| info | JSON | nullable | Additional user info |
+| variables | JSON | nullable | User variables substituted into system prompts |
+| settings | JSON | nullable | User preferences |
+| oauth | JSON | nullable | Identity provider subjects, keyed by provider |
+| scim | JSON | nullable | SCIM provisioning data |
+| last_active_at | BigInteger | nullable | Last activity timestamp |
+| updated_at | BigInteger | nullable | Last update timestamp |
+| created_at | BigInteger | nullable | Creation timestamp |
 
 Things to know about the user table:
 
@@ -1141,7 +1427,7 @@ Things to know about the user table:
 - `email` is unique case-insensitively, enforced by the partial unique index `uq_user_email_lower` on `lower(email)` where `email` is not null. Duplicate emails are covered in [Duplicate Emails](/getting-started/advanced-topics/database-migration#duplicate-emails-migration-failure).
 - `variables` holds the user's own [user variables](/features/models/system-prompts-and-parameters#user-variables) as a flat map of string keys to string values, substituted into system prompts at request time. It is excluded from user API responses and is read through its own endpoints instead.
 - `oauth` holds one subject per identity provider, so one account can hold a subject from several providers at once. It stores `{"<provider>": {"sub": "<subject>"}}`.
-- API keys are rows in the [API Key Table](#api-key-table).
+- API keys are rows in the [API Key Table](#api_key).
 - `timezone` holds an IANA zone name (for example `Europe/Vienna`), written by `POST /api/v1/auths/update/timezone`. Calendar recurrence expansion, automation scheduling and the per-user usage statistics read it. An unset or unrecognised value falls back to the server's zone for calendars and automations, and to UTC for usage statistics.
 - `status_emoji`, `status_message` and `status_expires_at` hold the status a user sets for themselves. They are written through `POST /api/v1/users/user/status/update`, which is refused unless the `users.enable_status` config key is on, and they are returned with the signin response and with channel member listings.
 - `presence_state` is returned in channel member listings and in the socket session payload.
@@ -1166,583 +1452,6 @@ The `scim` field's expected structure:
 - **Multi-provider support**: The per-provider key structure allows a single user to be provisioned from multiple identity providers simultaneously, each storing their own `externalId`.
 - **OAuth fallback**: When looking up a user by `externalId`, the system falls back to matching it against the subject stored in the `oauth` field for the same provider if no `scim` entry is found, enabling seamless linking of SCIM-provisioned and OAuth-authenticated accounts.
 
-## Entity Relationship Diagram
+Model: `backend/open_webui/models/users.py`
 
-To help visualize the relationship between the tables, refer to the below Entity Relationship Diagram (ERD) generated with Mermaid.
-
-```mermaid
-erDiagram
-    %% User and Authentication
-    user ||--o{ auth : "has"
-    user ||--o{ chat : "owns"
-    user ||--o{ shared_chat : "shares"
-    user ||--o{ calendar : "owns"
-    user ||--o{ calendar_event : "creates"
-    user ||--o{ channel : "owns"
-    user ||--o{ message : "creates"
-    user ||--o{ folder : "owns"
-    user ||--o{ file : "owns"
-    user ||--o{ feedback : "provides"
-    user ||--o{ function : "manages"
-    user ||--o{ group : "manages"
-    user ||--o{ knowledge : "manages"
-    user ||--o{ memory : "owns"
-    user ||--o{ model : "manages"
-    user ||--o{ prompt : "creates"
-    user ||--o{ prompt_history : "creates"
-    prompt ||--o{ prompt_history : "has"
-    user ||--o{ tag : "creates"
-    user ||--o{ skill : "manages"
-    skill ||--o{ skill_history : "has"
-    user ||--o{ tool : "manages"
-    model ||--o{ model_history : "has"
-    tool ||--o{ tool_history : "has"
-    function ||--o{ function_history : "has"
-    user ||--o{ note : "owns"
-    user ||--o{ pinned_note : "pins"
-    note ||--o{ pinned_note : "pinned_by"
-    user ||--o{ oauth_session : "has"
-    user ||--o{ auth_session : "signs_in"
-    user ||--o{ api_key : "holds"
-    user ||--o{ comment : "writes"
-    comment ||--o{ comment_reaction : "has"
-    user ||--o{ notification : "receives"
-
-    %% Content Relationships
-    message ||--o{ message_reaction : "has"
-    chat ||--o{ resource_tag : "tagged_with"
-    note ||--o{ resource_tag : "tagged_with"
-    tag ||--o{ resource_tag : "linked_by"
-    chat ||--o{ chat_message : "contains"
-    chat ||--o{ shared_chat : "shared_via"
-    chat ||--o{ chat_view_state : "viewed_as"
-    user ||--o{ chat_view_state : "saves"
-    chat }|--|| folder : "organized_in"
-    folder ||--o{ folder_view_state : "viewed_as"
-    user ||--o{ folder_view_state : "saves"
-    calendar ||--o{ calendar_event : "contains"
-    calendar_event ||--o{ calendar_event_attendee : "has"
-    channel ||--o{ message : "contains"
-    channel ||--o{ channel_member : "has"
-    channel ||--o{ channel_webhook : "has"
-    user ||--o{ channel_member : "joins"
-    message ||--o{ message : "replies"
-    knowledge ||--o{ knowledge_directory : "contains"
-    knowledge_directory ||--o{ knowledge_directory : "nests"
-    knowledge_directory ||--o{ knowledge_file : "holds"
-
-    user {
-        string id PK
-        string username
-        string name
-        string email
-        string role
-        text profile_image_url
-        text profile_banner_image_url
-        text bio
-        text gender
-        date date_of_birth
-        string timezone
-        string presence_state
-        string status_emoji
-        text status_message
-        bigint status_expires_at
-        bigint last_active_at
-        json settings
-        json info
-        json variables
-        json oauth
-        json scim
-    }
-
-    auth {
-        string id PK
-        string email
-        text password
-        boolean active
-    }
-
-    chat {
-        string id PK
-        string user_id FK
-        string title
-        json chat
-        text share_id
-        boolean archived
-        boolean pinned
-        json meta
-        text folder_id FK
-        bigint timer_at
-    }
-
-    shared_chat {
-        text id PK
-        text chat_id FK
-        text user_id FK
-        text title
-        json chat
-        bigint created_at
-        bigint updated_at
-    }
-
-    chat_message {
-        text id PK
-        text chat_id FK
-        text user_id FK
-        text role
-        text parent_id FK
-        json content
-        json output
-        text model_id
-        json files
-        json sources
-        boolean done
-        json usage
-        text context_summary
-    }
-
-    chat_view_state {
-        text user_id PK
-        text chat_id PK
-        json state
-        bigint updated_at
-    }
-
-    folder_view_state {
-        text user_id PK
-        text folder_id PK
-        json state
-        bigint revision
-        bigint updated_at
-    }
-
-    calendar {
-        text id PK
-        text user_id FK
-        text name
-        text color
-        boolean is_default
-        json data
-        json meta
-    }
-
-    calendar_event {
-        text id PK
-        text calendar_id FK
-        text user_id FK
-        text title
-        text description
-        bigint start_at
-        bigint end_at
-        boolean all_day
-        text rrule
-        text color
-        text location
-        json data
-        json meta
-        boolean is_cancelled
-    }
-
-    calendar_event_attendee {
-        text id PK
-        text event_id FK
-        text user_id FK
-        text status
-        json meta
-    }
-
-    channel {
-        text id PK
-        text user_id FK
-        text type
-        text name
-        text description
-        boolean is_private
-        json data
-        json meta
-        text updated_by
-        bigint archived_at
-        text archived_by
-        bigint deleted_at
-        text deleted_by
-    }
-
-    channel_member {
-        text id PK
-        text channel_id FK
-        text user_id FK
-        text role
-        text status
-        boolean is_active
-        boolean is_channel_muted
-        boolean is_channel_pinned
-        json data
-        json meta
-        bigint invited_at
-        text invited_by
-        bigint joined_at
-        bigint left_at
-        bigint last_read_at
-    }
-
-    channel_webhook {
-        text id PK
-        text channel_id FK
-        text user_id FK
-        text name
-        text profile_image_url
-        text token
-        bigint last_used_at
-    }
-
-    message {
-        text id PK
-        text user_id FK
-        text channel_id FK
-        text reply_to_id FK
-        text parent_id FK
-        boolean is_pinned
-        bigint pinned_at
-        text pinned_by
-        text content
-        json data
-        json meta
-    }
-
-    message_reaction {
-        text id PK
-        text user_id FK
-        text message_id FK
-        text name
-    }
-
-    feedback {
-        text id PK
-        text user_id FK
-        bigint version
-        text type
-        json data
-        json meta
-        json snapshot
-    }
-
-    file {
-        string id PK
-        string user_id FK
-        text hash
-        text filename
-        text path
-        json data
-        json meta
-    }
-
-    folder {
-        text id PK "composite"
-        text user_id PK "composite"
-        text parent_id FK
-        text name
-        json items
-        json data
-        json meta
-        boolean is_expanded
-    }
-
-    function {
-        string id PK
-        string user_id FK
-        text name
-        text content
-        json meta
-        json valves
-        boolean is_active
-        boolean is_global
-        text version_id
-    }
-
-    function_history {
-        text id PK
-        text function_id FK
-        text parent_id FK
-        json snapshot
-        text user_id FK
-        text commit_message
-    }
-
-    group {
-        text id PK
-        text user_id FK
-        text name
-        text description
-        json data
-        json meta
-        json permissions
-    }
-
-    knowledge {
-        text id PK
-        text user_id FK
-        text name
-        text description
-        json data
-        json meta
-    }
-
-    knowledge_directory {
-        text id PK
-        text knowledge_id FK
-        text parent_id FK
-        text name
-        text user_id FK
-        bigint created_at
-        bigint updated_at
-    }
-
-    knowledge_file {
-        text id PK
-        text knowledge_id FK
-        text file_id FK
-        text directory_id FK
-        text user_id FK
-        bigint created_at
-        bigint updated_at
-    }
-
-    memory {
-        string id PK
-        string user_id FK
-        string type
-        text path
-        text folder_id
-        text content
-        json meta
-        text folder_id
-    }
-
-    model {
-        text id PK
-        text user_id FK
-        text base_model_id FK
-        text name
-        json params
-        json meta
-        text version_id
-        boolean is_active
-    }
-
-    model_history {
-        text id PK
-        text model_id FK
-        text parent_id FK
-        json snapshot
-        text user_id FK
-        text commit_message
-    }
-
-    note {
-        text id PK
-        text user_id FK
-        text title
-        json data
-        json meta
-    }
-
-    pinned_note {
-        text id PK
-        text user_id FK
-        text note_id FK
-        bigint created_at
-    }
-
-    oauth_session {
-        text id PK
-        text user_id FK
-        text provider
-        text token
-        bigint expires_at
-    }
-
-    auth_session {
-        text id PK
-        text user_id
-        text refresh_token_id
-        json data
-        bigint created_at
-        bigint updated_at
-        bigint expires_at
-    }
-
-    comment {
-        text id PK
-        text user_id FK
-        text resource_type
-        text resource_id
-        text parent_id FK
-        text reply_to_id FK
-        text content
-        text target_type
-        text target_id
-        json meta
-        bigint created_at
-        bigint updated_at
-        bigint deleted_at
-    }
-
-    comment_reaction {
-        text id PK
-        text user_id FK
-        text comment_id FK
-        text name
-        bigint created_at
-    }
-
-    notification {
-        text id PK
-        text user_id FK
-        text event_type
-        text event_key
-        text actor_type
-        text actor_id FK
-        text resource_type
-        text resource_id
-        text object_type
-        text object_id
-        json data
-        bigint seen_at
-        bigint read_at
-        bigint created_at
-        bigint updated_at
-    }
-
-    api_key {
-        text id PK
-        text user_id FK
-        text key
-        json data
-        bigint expires_at
-        bigint last_used_at
-    }
-
-    prompt {
-        text id PK
-        string command
-        string user_id FK
-        text name
-        text content
-        json data
-        json meta
-        boolean is_active
-        text version_id
-        json tags
-    }
-
-    prompt_history {
-        text id PK
-        text prompt_id FK
-        text parent_id FK
-        json snapshot
-        text user_id FK
-        text commit_message
-    }
-
-    tag {
-        string id PK "composite"
-        string user_id PK "composite"
-        string name
-        json meta
-    }
-
-    resource_tag {
-        text id PK
-        text resource_type
-        text resource_id
-        text tag_id FK
-        text user_id FK
-        bigint created_at
-    }
-
-    skill {
-        text id PK
-        text user_id FK
-        text name
-        text description
-        text content
-        json data
-        json meta
-        boolean is_active
-        text version_id
-    }
-
-    skill_history {
-        text id PK
-        text skill_id FK
-        text parent_id FK
-        json snapshot
-        text user_id FK
-        text commit_message
-    }
-
-    tool {
-        string id PK
-        string user_id FK
-        text name
-        text content
-        json specs
-        json meta
-        json valves
-        text version_id
-        boolean is_active
-    }
-
-    tool_history {
-        text id PK
-        text tool_id FK
-        text parent_id FK
-        json snapshot
-        text user_id FK
-        text commit_message
-    }
-```
-
----
-
-## Database Encryption with SQLCipher
-
-:::danger Not supported
-
-SQLCipher is not supported. The async database layer has no SQLCipher driver, so Open WebUI refuses to start when `DATABASE_TYPE=sqlite+sqlcipher` or a `sqlite+sqlcipher://` URL is set.
-
-:::
-
-For encryption at rest, put the data directory on an encrypted filesystem (LUKS on Linux, BitLocker on Windows, FileVault on macOS), or use PostgreSQL with encrypted storage.
-
-### Upgrading an Existing SQLCipher Database
-
-Decrypt the database into a plain SQLite file with the `sqlcipher` CLI before starting Open WebUI:
-
-```sql
--- run inside: sqlcipher webui.db
-PRAGMA key = 'your-secure-password';
-ATTACH DATABASE 'webui-plain.db' AS plaintext KEY '';
-SELECT sqlcipher_export('plaintext');
-DETACH DATABASE plaintext;
-```
-
-Replace `webui.db` with `webui-plain.db`, then set `DATABASE_TYPE=sqlite` (or unset it) and remove `DATABASE_PASSWORD`.
-
-### Related Database Environment Variables
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `DATABASE_ENABLE_SQLITE_WAL` | `True` | Enable Write-Ahead Logging for better performance |
-| `DATABASE_SQLITE_PRAGMA_SYNCHRONOUS` | `NORMAL` | SQLite sync mode (safe with WAL, avoids fsync per txn) |
-| `DATABASE_SQLITE_PRAGMA_BUSY_TIMEOUT` | `5000` | Write-lock wait time in milliseconds |
-| `DATABASE_SQLITE_PRAGMA_CACHE_SIZE` | `-65536` | Page cache size (negative = KiB; ≈ 64 MB) |
-| `DATABASE_SQLITE_PRAGMA_TEMP_STORE` | `MEMORY` | Temp table storage (`MEMORY` keeps temps in RAM) |
-| `DATABASE_SQLITE_PRAGMA_MMAP_SIZE` | `268435456` | Memory-mapped I/O size in bytes (≈ 256 MB) |
-| `DATABASE_SQLITE_PRAGMA_JOURNAL_SIZE_LIMIT` | `67108864` | Max WAL file size after checkpoint (≈ 64 MB) |
-| `DATABASE_POOL_SIZE` | `None` | Database connection pool size |
-| `DATABASE_POOL_MAX_OVERFLOW` | `0` | Extra connections allowed beyond the pool size |
-| `DATABASE_POOL_TIMEOUT` | `30` | Pool connection timeout in seconds |
-| `DATABASE_POOL_RECYCLE` | `3600` | Pool connection recycle time in seconds |
-
-For more details, see the [Environment Variable Configuration](/reference/env-configuration) documentation.
+{/* END GENERATED */}

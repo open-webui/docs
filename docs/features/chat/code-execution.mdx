@@ -54,7 +54,7 @@ In **Native** function calling mode, the default, the code interpreter is the bu
 2. **Code Interpreter** on under **Features** in the model editor.
 3. The model in Native mode, which matters only if it was switched to **Legacy** in its advanced params. See [Native or Legacy tool calling?](/features/tools#tool-calling-modes-default-vs-native)
 
-In Legacy function calling mode the model is taught to wrap code in `<code_interpreter>` tags instead, and only there are the tags acted on. In Native mode a tag block the model writes on its own is shown as text, because the code is supposed to come through the tool call. Native mode works with current models, at minimum GPT-5.6 Luna, Gemini 3.5 Flash-Lite, MiniMax M3, or Muse Glimmer 30B locally. See [Built-in Tools](/reference/built-in-tools#code-interpreter).
+In Legacy function calling mode the model is taught to wrap code in `<code_interpreter>` tags instead, and only there are the tags acted on. In Native mode a tag block the model writes on its own is shown as text, because the code is supposed to come through the tool call. Native mode works with current models, at minimum GPT-5.6 Luna, Gemini 3.5 Flash-Lite, MiniMax M3, or Muse Glimmer 30B locally. See [Built-in Tools](/features/tools/built-in-tools#code-interpreter).
 
 With the Pyodide engine, Open WebUI appends instructions about the Pyodide environment and the `/mnt/uploads/` folder to the code interpreter prompt, so a custom prompt template does not need them. With Jupyter nothing is appended, because Jupyter has its own filesystem.
 

@@ -341,7 +341,7 @@ This disables migrations on all replicas, applies the desired replica count and 
 
 Configure your controller for WebSockets, streamed responses without buffering, suitable request/idle timeouts and your required upload size. Socket.IO is served under `/ws/socket.io/`, so a path-based ingress must forward that prefix with upgrade headers. See [connection troubleshooting](/troubleshooting/broken-page-or-replies).
 
-Open WebUI enforces a size limit only when **Max Upload Size** (`RAG_FILE_MAX_SIZE`) or a knowledge base file limit is set. Its own `413` carries the message `Oops! The file you're trying to upload is too large.` Any other `413` on a knowledge upload comes from the ingress controller or another proxy in front of it, such as a service mesh or CDN. Raise its body size limit as described under [Key configuration notes](/reference/https#key-configuration-notes). On the NGINX Ingress Controller, that is the [`nginx.ingress.kubernetes.io/proxy-body-size`](https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-max-body-size) annotation, or `proxy-body-size` in its ConfigMap for all Ingress rules.
+Open WebUI enforces a size limit only when **Max Upload Size** (`RAG_FILE_MAX_SIZE`) or a knowledge base file limit is set. Its own `413` carries the message `Oops! The file you're trying to upload is too large.` Any other `413` on a knowledge upload comes from the ingress controller or another proxy in front of it, such as a service mesh or CDN. Raise its body size limit as described under [Key configuration notes](/getting-started/advanced-topics/https/requirements#which-open-webui-settings-go-with-the-proxy). On the NGINX Ingress Controller, that is the [`nginx.ingress.kubernetes.io/proxy-body-size`](https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-max-body-size) annotation, or `proxy-body-size` in its ConfigMap for all Ingress rules.
 
 Session affinity is optional with WebSockets on and required with [`ENABLE_WEBSOCKET_SUPPORT=false`](/reference/env-configuration#enable_websocket_support). See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). On the NGINX Ingress Controller, add these annotations to the Ingress resource:
 
@@ -361,7 +361,7 @@ metadata:
 - **Production documents:** Upload a small document containing a distinctive fact. Confirm indexing finishes and a question about that fact retrieves the correct source. Check that the uploaded object exists in the bucket.
 - **Multiple replicas:** Port-forward two different pods on different local ports, sign in to each and verify that both can access the same saved conversation and uploaded file. Also test through ingress. A stream on a replaced pod may need to be retried.
 
-A ready pod has reached its database and Redis. Model APIs, storage and licensing need the checks above. Many application settings persist after first startup, so later environment changes may not override them. See [configuration persistence](/reference/env-configuration#important-note-on-configvar-environment-variables).
+A ready pod has reached its database and Redis. Model APIs, storage and licensing need the checks above. Many application settings persist after first startup, so later environment changes may not override them. See [configuration persistence](/reference/env-configuration).
 
 ## Enterprise Licensing and Branding
 

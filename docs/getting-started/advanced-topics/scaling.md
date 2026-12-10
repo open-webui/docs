@@ -396,7 +396,7 @@ ENABLE_OTEL_METRICS=true
 OTEL_EXPORTER_OTLP_ENDPOINT=http://your-collector:4317
 ```
 
-For the full setup, see [OpenTelemetry Monitoring](/reference/monitoring/otel). For log levels, see [Logging Open WebUI](/getting-started/advanced-topics/logging). For structured logging and the audit log, see [Observability](/getting-started/advanced-topics/hardening#observability) and [Audit Logging](/getting-started/advanced-topics/hardening#audit-logging) in the Hardening guide.
+For the full setup, see [OpenTelemetry Monitoring](/getting-started/advanced-topics/monitoring/otel). For log levels, see [Logging Open WebUI](/getting-started/advanced-topics/logging). For structured logging and the audit log, see [Observability](/getting-started/advanced-topics/hardening#observability) and [Audit Logging](/getting-started/advanced-topics/hardening#audit-logging) in the Hardening guide.
 
 ---
 

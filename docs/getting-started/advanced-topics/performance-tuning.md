@@ -1,5 +1,5 @@
 ---
-sidebar_position: 6
+sidebar_position: 7
 title: "Performance Tuning"
 ---
 
@@ -103,7 +103,7 @@ VECTOR_DB=milvus
 ENABLE_MILVUS_MULTITENANCY_MODE=True
 ```
 
-Leave `MILVUS_URI` unset. The default already points at the embedded database in your data directory, and setting it to that path stops startup; see [`MILVUS_URI`](/reference/env-configuration#milvus_uri-required). With multitenancy, users share one set of collections partitioned per user; without it, every user and knowledge base gets its own collection. Milvus Lite is a file held by one process, so adding replicas requires a Milvus server.
+Leave `MILVUS_URI` unset. The default already points at the embedded database in your data directory, and setting it to that path stops startup; see [`MILVUS_URI`](/reference/env-configuration#milvus_uri). With multitenancy, users share one set of collections partitioned per user; without it, every user and knowledge base gets its own collection. Milvus Lite is a file held by one process, so adding replicas requires a Milvus server.
 
 :::danger Not for bulk document ingestion
 
@@ -134,9 +134,9 @@ The default extractor uses Python libraries including pypdf that leak memory dur
 
 ## Offload embeddings {#embedding-engine}
 
-The default SentenceTransformers engine (all-MiniLM-L6-v2) loads PyTorch and the model into every replica at startup. Fine for personal use; for multi-user deployments set [`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#rag_embedding_engine) to `openai`, `azure_openai` or `ollama` (for example with `nomic-embed-text`), and no embedding model is loaded in Open WebUI. On a Raspberry Pi, the default is still lighter than running a full Ollama on the same device. This is set in **Settings > Documents** under **Embedding Model Engine**.
+The default SentenceTransformers engine (all-MiniLM-L6-v2) loads PyTorch and the model into every replica at startup. Fine for personal use; for multi-user deployments set [`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#embedding_engine) to `openai`, `azure_openai` or `ollama` (for example with `nomic-embed-text`), and no embedding model is loaded in Open WebUI. On a Raspberry Pi, the default is still lighter than running a full Ollama on the same device. This is set in **Settings > Documents** under **Embedding Model Engine**.
 
-If you keep the local engine, raise **Embedding Batch Size** in **Settings > Documents** or [`RAG_EMBEDDING_BATCH_SIZE`](/reference/env-configuration#rag_embedding_batch_size). The default `1` embeds one chunk at a time, which makes large CSV, XLSX and multi-file uploads slow. Larger batches use more memory.
+If you keep the local engine, raise **Embedding Batch Size** in **Settings > Documents** or [`RAG_EMBEDDING_BATCH_SIZE`](/reference/env-configuration#embedding_batch_size). The default `1` embeds one chunk at a time, which makes large CSV, XLSX and multi-file uploads slow. Larger batches use more memory.
 
 ## Chunk documents well {#document-chunking}
 
@@ -148,7 +148,7 @@ For hundreds of users, run several replicas behind a load balancer with Docker C
 
 - **Redis** is required with multiple replicas for WebSockets and session sync. See [Redis Integration](/tutorials/integrations/redis).
 - **Load balancing**: plain round-robin works.
-- **Cache static assets** at the proxy (nginx, Caddy, Cloudflare). See [nginx](/reference/https/nginx) or [Caddy](/reference/https/caddy).
+- **Cache static assets** at the proxy (nginx, Caddy, Cloudflare). See [nginx](/getting-started/advanced-topics/https/nginx) or [Caddy](/getting-started/advanced-topics/https/caddy).
 - **Turn off proxy buffering** for streaming (`proxy_buffering off;` and `proxy_cache off;` in nginx), or replies come back garbled and slow. See [Replies come back garbled](/troubleshooting/broken-page-or-replies#garbled-markdown--streaming-response-corruption).
 
 ## Tune for many simultaneous users {#high-concurrency--network-optimization}
@@ -251,7 +251,7 @@ The tiktoken encoding downloads on first use of the `token` text splitter (cache
 ### Keep models out of the process on the standard image {#offload-auxiliary-models}
 
 - **Speech-to-text**: local Whisper, the default, loads on first transcription and stays. Use the browser with **Settings > Audio > Speech-to-Text Engine** or [`AUDIO_STT_ENGINE=web`](/reference/env-configuration#audio_stt_engine). With an external STT engine (OpenAI, Deepgram, Azure, Mistral) that accepts raw audio, [`BYPASS_PYDUB_PREPROCESSING=true`](/reference/env-configuration#bypass_pydub_preprocessing) skips the CPU-heavy pydub conversion, compression and splitting. Only use it if the provider handles unprocessed audio.
-- **Reranking**: with hybrid search on (`ENABLE_RAG_HYBRID_SEARCH=True`) and a local `RAG_RERANKING_MODEL`, every worker loads the reranker at startup. Use [`RAG_RERANKING_ENGINE=external`](/reference/env-configuration#rag_reranking_engine) or leave the model empty.
+- **Reranking**: with hybrid search on (`ENABLE_RAG_HYBRID_SEARCH=True`) and a local `RAG_RERANKING_MODEL`, every worker loads the reranker at startup. Use [`RAG_RERANKING_ENGINE=external`](/reference/env-configuration#reranking_engine) or leave the model empty.
 - **Text-to-speech**: `AUDIO_TTS_ENGINE=transformers` loads a speech model on first use. Pick an external engine.
 
 Image generation and the code interpreter run externally or in the browser and hold no model in server memory.

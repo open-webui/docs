@@ -158,7 +158,7 @@ Because the diff is by content hash, an unchanged repository re-syncs almost ins
 
 Transient server errors (HTTP 5xx) during upload are retried up to three times with exponential backoff. Uploads run sequentially by default; pass `--concurrency N` (or set `concurrency:` per entry) to upload N files in parallel for large syncs.
 
-The matching server-side behaviour and the same two endpoints exposed for your own scripts are documented under [Knowledge → Syncing a local directory](/features/knowledge/knowledge-bases#keep-a-knowledge-base-in-sync-with-a-folder) and [Knowledge → API access](/reference/api-endpoints#knowledge). oikb is the maintained client that implements the full loop and adds scheduling, webhooks and 44 connectors on top.
+The matching server-side behaviour and the same two endpoints exposed for your own scripts are documented under [Knowledge → Syncing a local directory](/features/knowledge/knowledge-bases#keep-a-knowledge-base-in-sync-with-a-folder) and [Knowledge → API access](/reference/api/files-and-knowledge). oikb is the maintained client that implements the full loop and adds scheduling, webhooks and 44 connectors on top.
 
 ---
 
@@ -373,5 +373,5 @@ oikb uploads fast, but Open WebUI extracts and embeds each new file asynchronous
 ## See also
 
 - **[Running the daemon →](/ecosystem/knowledge-base-sync/daemon)**: scheduled sync, webhooks, the HTTP API, observability, deployment and letting a model trigger syncs.
-- **[Knowledge](/features/knowledge/knowledge-bases)**: the Knowledge Base feature oikb feeds, including the server-side [sync endpoints](/reference/api-endpoints#knowledge).
+- **[Knowledge](/features/knowledge/knowledge-bases)**: the Knowledge Base feature oikb feeds, including the server-side [sync endpoints](/reference/api/files-and-knowledge).
 - **[OpenAPI / MCP tool servers](/features/tools/mcp)**: how the daemon plugs in as a tool the model can call.

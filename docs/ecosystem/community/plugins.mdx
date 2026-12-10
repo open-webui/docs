@@ -40,12 +40,12 @@ The plugin *type* is not always obvious from the name, so start from the goal. S
 | I want to... | Plugin type | Search the community site for |
 | :--- | :--- | :--- |
 | Give the model **live web search** or real-time data | [Tool](/features/tools) | `web search`, `weather`, `search` |
-| **Add a model provider** (Anthropic, Gemini, a router, a local engine) | [Pipe](/reference/plugins/pipe) | `pipe`, the provider name |
-| **Track or limit per-user cost / usage** | [Filter](/reference/plugins/filter) | `cost`, `usage`, `budget`, `rate limit` |
-| **Redact PII** or moderate message content | [Filter](/reference/plugins/filter) | `pii`, `redact`, `moderation` |
-| **Summarize or compact** long conversations | [Filter](/reference/plugins/filter) | `context`, `memory`, `compaction` |
-| Add a **button on a message** (export, re-run, translate) | [Action](/reference/plugins/action) | `action`, the task name |
-| **React to system events** (audit logging, signup gating, provisioning) | [Event](/reference/plugins/event) | `event`, `webhook`, `audit` |
+| **Add a model provider** (Anthropic, Gemini, a router, a local engine) | [Pipe](/reference/plugins/functions#pipe) | `pipe`, the provider name |
+| **Track or limit per-user cost / usage** | [Filter](/reference/plugins/functions#filter) | `cost`, `usage`, `budget`, `rate limit` |
+| **Redact PII** or moderate message content | [Filter](/reference/plugins/functions#filter) | `pii`, `redact`, `moderation` |
+| **Summarize or compact** long conversations | [Filter](/reference/plugins/functions#filter) | `context`, `memory`, `compaction` |
+| Add a **button on a message** (export, re-run, translate) | [Action](/reference/plugins/functions#action) | `action`, the task name |
+| **React to system events** (audit logging, signup gating, provisioning) | [Event](/reference/plugins/functions#event) | `event`, `webhook`, `audit` |
 | Connect an **existing HTTP service** | [OpenAPI / MCP server](/features/tools/mcp) | n/a (point Open WebUI at the spec) |
 
 Not sure which type fits? The [Which Extension Do I Need?](/features/tools#which-extension-do-i-need) table walks through it.
@@ -70,7 +70,7 @@ A hand-picked set to show what is possible, grouped by plugin type. **Highlighti
 
 ### Actions
 
-[Actions](/reference/plugins/action) add buttons to the message toolbar.
+[Actions](/reference/plugins/functions#action) add buttons to the message toolbar.
 
 | Plugin | What it does |
 | :--- | :--- |
@@ -86,7 +86,7 @@ A hand-picked set to show what is possible, grouped by plugin type. **Highlighti
 
 ### Filters
 
-[Filters](/reference/plugins/filter) transform messages on the way in or on the way out.
+[Filters](/reference/plugins/functions#filter) transform messages on the way in or on the way out.
 
 | Plugin | What it does |
 | :--- | :--- |
@@ -98,7 +98,7 @@ A hand-picked set to show what is possible, grouped by plugin type. **Highlighti
 
 ### Event Functions
 
-[Event Functions](/reference/plugins/event) run your own Python in response to system-wide events.
+[Event Functions](/reference/plugins/functions#event) run your own Python in response to system-wide events.
 
 | Plugin | What it does |
 | :--- | :--- |
@@ -115,8 +115,8 @@ A community plugin runs with the same access as the rest of the server. Treat in
 4. **Try it on a non-production instance first**, then promote it once you trust it.
 5. **Restrict who can import.** Only trusted administrators should create or import plugins. Regular users should not have Workspace access unless they need it.
 
-For the deeper version of what a plugin can reach once loaded (and the footguns that come with it), see [Under the Hood](/reference/plugins/under-the-hood).
+For the deeper version of what a plugin can reach once loaded (and the footguns that come with it), see [Under the Hood](/reference/plugins#what-the-loader-gives-you).
 
 ## Sharing your own plugin
 
-Built something useful? Publish it to the community site so others can find and import it. The same caveat applies in reverse: a clear README and readable, auditable code are what earn trust, because no one is auditing it for you. Keep secrets in [Valves](/reference/plugins/valves), and write `async` handlers.
+Built something useful? Publish it to the community site so others can find and import it. The same caveat applies in reverse: a clear README and readable, auditable code are what earn trust, because no one is auditing it for you. Keep secrets in [Valves](/reference/plugins/arguments-and-valves#valves), and write `async` handlers.

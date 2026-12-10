@@ -77,14 +77,14 @@ docker run --rm --entrypoint python ghcr.io/open-webui/open-webui:main \
 
 ## Startup stops after the banner while Hugging Face is slow or blocked {#startup-stops-after-the-banner-while-hugging-face-is-slow-or-blocked}
 
-The banner prints, then nothing for minutes, and `Application startup complete.` never appears. With the default SentenceTransformers engine, every start loads [`RAG_EMBEDDING_MODEL`](/reference/env-configuration#rag_embedding_model) (`sentence-transformers/all-MiniLM-L6-v2`) before accepting connections, and while [`RAG_EMBEDDING_MODEL_AUTO_UPDATE`](/reference/env-configuration#rag_embedding_model_auto_update) is `True` (the default) it contacts Hugging Face even when the model is cached. With hybrid search on, the reranking model does the same under `RAG_RERANKING_MODEL_AUTO_UPDATE`. An uncached model whose download fails logs `Cannot determine model snapshot path`.
+The banner prints, then nothing for minutes, and `Application startup complete.` never appears. With the default SentenceTransformers engine, every start loads [`RAG_EMBEDDING_MODEL`](/reference/env-configuration#embedding_model) (`sentence-transformers/all-MiniLM-L6-v2`) before accepting connections, and while [`RAG_EMBEDDING_MODEL_AUTO_UPDATE`](/reference/env-configuration#embedding_model_auto_update) is `True` (the default) it contacts Hugging Face even when the model is cached. With hybrid search on, the reranking model does the same under `RAG_RERANKING_MODEL_AUTO_UPDATE`. An uncached model whose download fails logs `Cannot determine model snapshot path`.
 
 Pick one:
 
 - Model already cached: set `RAG_EMBEDDING_MODEL_AUTO_UPDATE=false`. If it is not cached yet, the first start still needs the network.
 - Fully offline: set [`OFFLINE_MODE=true`](/reference/env-configuration#offline_mode), which also sets `HF_HUB_OFFLINE=1` and turns both auto-update variables off. The model must already be cached (next section).
 - Behind a proxy: set `HTTPS_PROXY` (or `https_proxy`) and `NO_PROXY` in the Open WebUI process environment, for example with `-e` on `docker run`.
-- Use an external engine: set **Embedding Model Engine** in **Settings > Documents** to **Ollama**, **OpenAI** or **Azure OpenAI**, or set [`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#rag_embedding_engine). No local model loads then.
+- Use an external engine: set **Embedding Model Engine** in **Settings > Documents** to **Ollama**, **OpenAI** or **Azure OpenAI**, or set [`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#embedding_engine). No local model loads then.
 
 ## `ValueError: No embedding model is loaded` with offline mode on a fresh install {#valueerror-no-embedding-model-is-loaded-with-offline-mode-on-a-fresh-install}
 
@@ -100,7 +100,7 @@ SentenceTransformer model name, or configure an external RAG_EMBEDDING_ENGINE
 [`OFFLINE_MODE=true`](/reference/env-configuration#offline_mode) or [`HF_HUB_OFFLINE=1`](/reference/env-configuration#hf_hub_offline) was set before the local embedding model was ever downloaded, so there is nothing to load. The error surfaces on the first upload or RAG query.
 
 - Start once without offline mode so the model caches, then turn offline mode back on.
-- Or set [`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#rag_embedding_engine) to `ollama` (with a pulled `RAG_EMBEDDING_MODEL`), `openai` or `azure_openai`.
+- Or set [`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#embedding_engine) to `ollama` (with a pulled `RAG_EMBEDDING_MODEL`), `openai` or `azure_openai`.
 - For air-gapped installs, bake or mount the model cache into the image or volume. See [Offline Mode](/tutorials/maintenance/offline-mode).
 
 ## `WEBUI_SECRET_KEY is not set` on a fresh Windows install {#webui_secret_key-is-not-set-on-a-fresh-windows-install}
@@ -133,7 +133,7 @@ FROM ghcr.io/open-webui/open-webui:main
 RUN pip install --no-cache-dir python-docx requests beautifulsoup4
 ```
 
-See [External Packages](/reference/plugins/writing-tools#external-packages).
+See [External Packages](/reference/plugins#external-packages).
 
 ## Schema errors after upgrading several replicas at once (several replicas) {#updates-and-migrations}
 

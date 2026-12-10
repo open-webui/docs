@@ -62,7 +62,7 @@ Full text sends everything, so a large document on a model with a small context 
 Two model capabilities and the model's **Function Calling** mode decide this. Both capabilities are in the model editor ([Models](/features/models/)):
 
 - **Preload files** decides whether Open WebUI retrieves from attached files itself and puts the result in the conversation before the model answers. It is off by default with Default and Native function calling and on with Legacy. The model editor and **Model Defaults** show the effective value, and the switch only appears while **File Upload** is on. API requests that do not come from a chat in the web UI preload unless the model saves a value, so files sent in the `files` field reach the model.
-- **Builtin Tools** gives the model tools to search and read files itself, in Default and Native mode only. Its **Knowledge Base** category covers knowledge bases, **Files** covers the chat's own uploads, and **Notes** covers your notes. The full list is in the [built-in tools reference](/reference/built-in-tools#knowledge).
+- **Builtin Tools** gives the model tools to search and read files itself, in Default and Native mode only. Its **Knowledge Base** category covers knowledge bases, **Files** covers the chat's own uploads, and **Notes** covers your notes. The full list is in the [built-in tools reference](/features/tools/built-in-tools#knowledge).
 
 For files and knowledge bases attached **in the chat**, on a model set to Default or Native:
 
@@ -91,7 +91,7 @@ When an answer draws on a file, numbered markers in the text point to the source
 - A marker such as `[1#4]` cites one paragraph of source 1. Clicking it opens the file at that paragraph and highlights the sentences that match the answer. A plain `[1]` cites the source as a whole. Files the model reads with its file tools are numbered the same way.
 - In a saved chat, a source keeps its number for the whole conversation: a document cited as `[3]` is still `[3]` in later answers, and a new source takes the next free number.
 
-Page numbers come from the extraction engine. The default PDF reader cites `(page N)` in its default **Page** mode. Admins can pass more chunk metadata to the model with [`RAG_SOURCE_METADATA_KEYS`](/reference/env-configuration#rag_source_metadata_keys), and the default [RAG template](/features/knowledge/document-settings#rag-template) is what tells the model how to cite paragraphs.
+Page numbers come from the extraction engine. The default PDF reader cites `(page N)` in its default **Page** mode. Admins can pass more chunk metadata to the model with [`RAG_SOURCE_METADATA_KEYS`](/reference/env-configuration#retrieval_source_metadata_keys), and the default [RAG template](/features/knowledge/document-settings#rag-template) is what tells the model how to cite paragraphs.
 
 ## Ask about a web page or a YouTube video
 
@@ -105,7 +105,7 @@ A YouTube video is attached as its transcript, so a video without a usable trans
 
 A CSV file is read as its rows and nothing else. With **Relevant passages**, a question such as "how many orders are in this file?" is answered from whichever rows were retrieved, so attach the file with **Full text** or use [Open Terminal](/features/open-terminal/use-cases/file-analysis) for anything that needs the whole table.
 
-Admins can set [`ENABLE_CSV_SUMMARY=true`](/reference/env-configuration#enable_rag_csv_summary) (older name `ENABLE_RAG_CSV_SUMMARY`; off by default, restart required) to put one line in front of every CSV naming its row count, its data row count and its column names. The External, Tika and Docling extraction engines parse CSV files themselves and get no summary. Only files parsed after the setting is on get one, so [re-index](/features/knowledge/document-settings#re-index-after-changing-settings) to add it to CSVs already in a knowledge base.
+Admins can set [`ENABLE_CSV_SUMMARY=true`](/reference/env-configuration#enable_csv_summary) (older name `ENABLE_RAG_CSV_SUMMARY`; off by default, restart required) to put one line in front of every CSV naming its row count, its data row count and its column names. The External, Tika and Docling extraction engines parse CSV files themselves and get no summary. Only files parsed after the setting is on get one, so [re-index](/features/knowledge/document-settings#re-index-after-changing-settings) to add it to CSVs already in a knowledge base.
 
 Excel workbooks (`.xls`, `.xlsx`, `.xlsm`) are read sheet by sheet with the default extractor. A password-protected workbook fails with `XLSX file is password protected.`
 

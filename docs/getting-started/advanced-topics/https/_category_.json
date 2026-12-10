@@ -1,0 +1,8 @@
+{
+	"label": "HTTPS & Reverse Proxies",
+	"position": 3,
+	"link": {
+		"type": "doc",
+		"id": "getting-started/advanced-topics/https/index"
+	}
+}

@@ -80,7 +80,7 @@ What Open WebUI needs from the spec:
 - **Clear descriptions and parameter schemas.** The model chooses tools and fills arguments from them. Arguments an operation does not declare are dropped.
 - **Your own auth.** Secure the server with an API key, OAuth 2.0, JWT or basic auth declared in `securitySchemes`, and serve it over HTTPS in production.
 
-One server can expose many related operations, or you can run one server per tool. Responses arrive as one complete result, with no streaming. A server can post status updates and notifications to the chat through the [event endpoint](/reference/plugins/events#external-tool-events) when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is on, which forwards `X-OpenWebUI-Chat-Id` and `X-OpenWebUI-Message-Id` (off by default). Interactive events that wait for the user, such as confirmations and input prompts, are only available to [Python tools](/reference/plugins/writing-tools).
+One server can expose many related operations, or you can run one server per tool. Responses arrive as one complete result, with no streaming. A server can post status updates and notifications to the chat through the [event endpoint](/reference/plugins/events-and-ui#external-tool-events) when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is on, which forwards `X-OpenWebUI-Chat-Id` and `X-OpenWebUI-Message-Id` (off by default). Interactive events that wait for the user, such as confirmations and input prompts, are only available to [Python tools](/reference/plugins/tools).
 
 ## Troubleshooting {#troubleshooting}
 

@@ -23,7 +23,7 @@ Explore our official partners and their setup guides:
 
 ## Protocol-Oriented Design
 
-Open WebUI is built around standard protocols, mainly the **OpenAI Chat Completions Protocol**, and also supports **[Open Responses](https://www.openresponses.org/)**. For a provider that follows neither, use a [pipe](/reference/plugins/pipe) or a middleware proxy like LiteLLM or OpenRouter to bridge it.
+Open WebUI is built around standard protocols, mainly the **OpenAI Chat Completions Protocol**, and also supports **[Open Responses](https://www.openresponses.org/)**. For a provider that follows neither, use a [pipe](/reference/plugins/functions#pipe) or a middleware proxy like LiteLLM or OpenRouter to bridge it.
 
 For a detailed explanation of this architectural decision, see our **[FAQ on protocol support](/faq#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api)**.
 
@@ -697,7 +697,7 @@ Every OpenAI-Compatible connection has a **Provider** dropdown, hidden behind **
 | **llama.cpp** | Unlocks the [model management panel](#managing-local-models-from-open-webui), the green **Loaded** marker and the admin **Eject** button in the model selector, and the extra model details on the model rows. The option names the request format, so hosted servers that speak it, such as DeepSeek's API (whose thinking mode needs the reasoning sent back), use it too. When you click **Continue Response**, Open WebUI adds `continue_final_message: true` and `add_generation_prompt: false` to the request so the server continues the last reply. If **Continue Response** on a llama.cpp server repeats earlier text or starts a fresh reply, set this option. See the [llama.cpp guide](/getting-started/quick-start/connect-a-provider/starting-with-llama-cpp) and [reasoning models](/features/models/reasoning-models). |
 | **LM Studio** | Unlocks the same [model management panel](#managing-local-models-from-open-webui), loaded markers and model details, minus deleting models and minus the **Eject** button. |
 | **vLLM** and **OpenRouter** | Stored reasoning is sent back to the model on later turns. See [reasoning models](/features/models/reasoning-models#how-reasoning-is-sent-back). |
-| **LiteLLM** | Requests arriving at Open WebUI's own [Anthropic Messages endpoint](/reference/api-endpoints#anthropic-messages-api) are forwarded to LiteLLM as-is, without conversion to Chat Completions and back, so they skip the Open WebUI chat pipeline and filters, tools and knowledge do not run on them. Nothing changes for chats started inside Open WebUI. |
+| **LiteLLM** | Requests arriving at Open WebUI's own [Anthropic Messages endpoint](/reference/api/completions#anthropic) are forwarded to LiteLLM as-is, without conversion to Chat Completions and back, so they skip the Open WebUI chat pipeline and filters, tools and knowledge do not run on them. Nothing changes for chats started inside Open WebUI. |
 
 :::info Where the dropdown is not shown
 The **Provider** dropdown belongs to OpenAI-Compatible connections only. Ollama connections are recognised on their own, and the [connections users add in Tether](/ecosystem/tether#bring-your-own-models-and-tools) do not offer it.

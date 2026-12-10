@@ -85,4 +85,4 @@ A tool on your computer can return at most 16 MiB. A larger result, such as a bi
 
 </details>
 
-[GitHub](https://github.com/open-webui/tether) · [Client protocol reference](/reference/tether-client-protocol) · [Report an issue](https://github.com/open-webui/tether/issues)
+[GitHub](https://github.com/open-webui/tether) · [Client protocol reference](/reference/api/users#native-clients) · [Report an issue](https://github.com/open-webui/tether/issues)

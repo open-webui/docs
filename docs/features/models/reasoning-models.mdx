@@ -87,7 +87,7 @@ Set **Provider** under **Settings > Connections > OpenAI > Advanced** (admin sec
 | vLLM and OpenRouter (*Provider* `vLLM` or `OpenRouter`) | Sent back as `reasoning` |
 | OpenAI Responses API | Stored reasoning items sent back. With [`ENABLE_RESPONSES_API_STATEFUL`](/reference/env-configuration#enable_responses_api_stateful) on, `previous_response_id` carries the state |
 | OpenAI / Azure / Vertex AI (Chat Completions, *Provider* `Default`) | Left out, because most Chat Completions APIs reject unknown fields on assistant messages. A pipe or filter can add it back in a provider-specific shape |
-| Anthropic (extended thinking) | Not supported natively. Use a [pipe function](/reference/plugins/pipe) |
+| Anthropic (extended thinking) | Not supported natively. Use a [pipe function](/reference/plugins/functions#pipe) |
 
 The same rules apply within a turn and across turns. With **Stream Chat Response** off, `<think>` tags a model writes inside its reply are stored as reply text, so they go back to the model with it.
 

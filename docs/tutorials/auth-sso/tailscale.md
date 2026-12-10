@@ -88,7 +88,7 @@ Tailscale can provision trusted Let's Encrypt certificates for your tailnet host
 
 For the full step-by-step HTTPS setup (certificate generation, `tailscale serve`, configuring `WEBUI_URL`), see the dedicated reference guide:
 
-[**HTTPS using Tailscale**](/reference/https/tailscale)
+[**HTTPS using Tailscale**](/getting-started/advanced-topics/https/tailscale)
 
 The short version:
 
@@ -217,6 +217,6 @@ Funnel makes your Open WebUI accessible to **anyone on the internet**. Make sure
 
 ## Related Pages
 
-- [HTTPS using Tailscale](/reference/https/tailscale) - focused HTTPS/TLS reference
+- [HTTPS using Tailscale](/getting-started/advanced-topics/https/tailscale) - focused HTTPS/TLS reference
 - [SSO (Trusted Header)](/features/authentication-access/auth/sso#tailscale-serve) - generic trusted header configuration
 - [Sharing Open WebUI](/getting-started/sharing) - overview of all sharing approaches

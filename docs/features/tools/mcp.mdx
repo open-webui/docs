@@ -99,7 +99,7 @@ Each MCP tool is offered as `<Connection ID>_<tool name>`. Some providers, such 
 
 ### What an MCP tool receives
 
-Open WebUI sends the server the tool name and the arguments the model wrote, nothing else. The [reserved arguments](/reference/plugins/reserved-args) Python tools get, such as `__user__`, `__metadata__` and `__files__`, never reach an MCP tool, so files attached to the chat do not either. OpenAPI tools are treated the same way: undeclared arguments are dropped and the rest go out as path, query and body parameters.
+Open WebUI sends the server the tool name and the arguments the model wrote, nothing else. The [reserved arguments](/reference/plugins/arguments-and-valves) Python tools get, such as `__user__`, `__metadata__` and `__files__`, never reach an MCP tool, so files attached to the chat do not either. OpenAPI tools are treated the same way: undeclared arguments are dropped and the rest go out as path, query and body parameters.
 
 The server learns who is calling from the request headers:
 
@@ -158,7 +158,7 @@ Add each argument of your server's command as its own `command` list item. The s
 
 When mcpo serves several servers from a config file, each is mounted under its own path, such as `http://localhost:8000/time` and `http://localhost:8000/memory`. Add each path as its own OpenAPI connection. The root URL alone does not work.
 
-Tools behind mcpo can still post status and notification events through the [event endpoint](/reference/plugins/events#external-tool-events) when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is on, which forwards the chat and message IDs. Interactive events that wait for user input are only available to Python tools.
+Tools behind mcpo can still post status and notification events through the [event endpoint](/reference/plugins/events-and-ui#external-tool-events) when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is on, which forwards the chat and message IDs. Interactive events that wait for user input are only available to Python tools.
 
 ## MCP or OpenAPI?
 
@@ -185,7 +185,7 @@ The browser lands on `/oauth/clients/mcp:<Connection ID>/callback` showing only 
 
 ### "Maximum tools limit reached"
 
-`Maximum tools limit reached. <n> tools have been provided but the maximum is <m>` comes from the model provider or a proxy in front of it. Open WebUI sends every tool of each enabled server that passes its [Function Name Filter List](#function-name-filter-list), plus the built-in tools in Native mode. Turn on [Tool Search](/features/tools/#tool-search) (set **Deferral Threshold** to `0` to defer every tool), list only the tools you need in the filter, enable fewer servers, or turn off the [built-in tool categories](/reference/built-in-tools#what-turns-a-built-in-tool-on) the model does not need.
+`Maximum tools limit reached. <n> tools have been provided but the maximum is <m>` comes from the model provider or a proxy in front of it. Open WebUI sends every tool of each enabled server that passes its [Function Name Filter List](#function-name-filter-list), plus the built-in tools in Native mode. Turn on [Tool Search](/features/tools/#tool-search) (set **Deferral Threshold** to `0` to defer every tool), list only the tools you need in the filter, enable fewer servers, or turn off the [built-in tool categories](/features/tools/built-in-tools#what-turns-a-built-in-tool-on) the model does not need.
 
 ### The model ignores the tools or calls them wrong
 

@@ -124,7 +124,7 @@ The same switch is **Require an authenticator for all users** in the **Multi-fac
 
 ### Cookie settings
 
-When serving Open WebUI over HTTPS (see [HTTPS Configuration](/reference/https)), configure cookies accordingly:
+When serving Open WebUI over HTTPS (see [HTTPS Configuration](/getting-started/advanced-topics/https)), configure cookies accordingly:
 
 ```bash
 WEBUI_SESSION_COOKIE_SECURE=true
@@ -148,7 +148,7 @@ JWT_EXPIRES_IN=24h
 
 Setting `JWT_EXPIRES_IN=-1` disables token expiration entirely. Open WebUI will log a warning if this is set.
 
-Native apps such as [Tether](/ecosystem/tether) use renewable sessions instead, which end after [`SESSION_EXPIRES_IN`](/reference/env-configuration#session_expires_in) without use (default `90d`). Signing out of the app, deleting the session through the [Session API](/reference/tether-client-protocol#session-api) and every account-wide sign-out below revoke such a session at once, with or without Redis.
+Native apps such as [Tether](/ecosystem/tether) use renewable sessions instead, which end after [`SESSION_EXPIRES_IN`](/reference/env-configuration#session_expires_in) without use (default `90d`). Signing out of the app, deleting the session through the [Session API](/reference/api/users#session-api) and every account-wide sign-out below revoke such a session at once, with or without Redis.
 
 ### Token revocation
 
@@ -265,7 +265,7 @@ Setting `CROSS_ORIGIN_EMBEDDER_POLICY=require-corp` and `CROSS_ORIGIN_OPENER_POL
 
 ## HTTPS and TLS
 
-Run Open WebUI behind a reverse proxy (Nginx, Caddy, HAProxy) that handles HTTPS. See the [HTTPS Reference](/reference/https) for step-by-step proxy configurations.
+Run Open WebUI behind a reverse proxy (Nginx, Caddy, HAProxy) that handles HTTPS. See the [HTTPS Reference](/getting-started/advanced-topics/https) for step-by-step proxy configurations.
 
 Once HTTPS is in place:
 
@@ -769,7 +769,7 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://your-collector:4317
 OTEL_SERVICE_NAME=open-webui
 ```
 
-For complete setup, see [Monitoring](/reference/monitoring) and [Logging Open WebUI](/getting-started/advanced-topics/logging).
+For complete setup, see [Monitoring](/getting-started/advanced-topics/monitoring) and [Logging Open WebUI](/getting-started/advanced-topics/logging).
 
 ---
 

@@ -70,7 +70,7 @@ Every resource a chat can carry has builtin tools, all of which need **Native** 
 | Notes | `search_notes`, `view_note` | **Notes** |
 | The user's chats | `search_chats`, `view_chat` | **Chat History** |
 
-Each tool re-resolves and access-checks the resource on every call, so no content enters the context unless the model asks for it, and an attachment the user can no longer open is skipped. See [Built-in Tools](/reference/built-in-tools) and [Knowledge](/features/knowledge/).
+Each tool re-resolves and access-checks the resource on every call, so no content enters the context unless the model asks for it, and an attachment the user can no longer open is skipped. See [Built-in Tools](/features/tools/built-in-tools) and [Knowledge](/features/knowledge/).
 
 With Preload files off, knowledge bases and notes attached to the chat go through the knowledge tools, which then search only the attached knowledge. A **chat folder** attached with `#` or dragged into the input only reaches the model through Preload files. Attach the folder's knowledge bases and files with `#` directly instead, or start the chat inside the folder, where its knowledge goes through the knowledge tools.
 

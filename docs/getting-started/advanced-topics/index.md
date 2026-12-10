@@ -5,33 +5,18 @@ title: "Advanced Topics"
 
 # Advanced Topics
 
-**Go beyond the defaults. Scale, debug and develop Open WebUI for production and contribution.**
+Running Open WebUI for a team or in production? Start here.
 
-Open WebUI works out of the box for personal use, but real-world deployments need more: production databases, horizontal scaling, structured logging, observability. This section covers everything between "it runs on my laptop" and "it serves my entire organization."
-
----
-
-## Why Advanced Topics?
-
-### Scale beyond a single container
-
-The default SQLite database and single-worker setup top out at small-team usage. Learn how to swap in PostgreSQL, add Redis for shared state, run multiple replicas behind a load balancer and choose an external vector database, all without re-architecting your deployment.
-
-### Debug with confidence
-
-When something goes wrong at scale, the first question is always "what do the logs say?" Configure log levels, enable structured JSON output for log aggregators and connect OpenTelemetry for end-to-end traces across your entire stack.
-
-### Contribute to the project
-
-Set up a local development environment with hot-reloading frontend and backend, understand the contribution workflow and start shipping pull requests.
-
----
-
-## What's Covered
-
-| | |
+| To | Go to |
 | :--- | :--- |
-| **[Scaling Open WebUI](./scaling.md)** | Move from SQLite to PostgreSQL, add Redis, run multiple replicas, configure external vector databases and set up shared storage and observability |
-| **[Logging Open WebUI](./logging.md)** | Configure log levels, enable debug output and switch to structured JSON logging for production log aggregators |
-| **[Developing Open WebUI](./development.md)** | Clone the repo, run the frontend and backend side by side, test on other devices and submit pull requests |
-| **[Hardening Open WebUI](./hardening.md)** | Lock down authentication, secrets, CORS, security headers, audit logging and network access for production deployments |
+| Move to PostgreSQL, add Redis and run several replicas | [Scaling](/getting-started/advanced-topics/scaling) |
+| Serve it over HTTPS or reach it from your phone | [HTTPS & Reverse Proxies](/getting-started/advanced-topics/https) |
+| Lock down sign-in, secrets, CORS and security headers | [Hardening](/getting-started/advanced-topics/hardening) |
+| Change log levels or switch to JSON logs | [Logging](/getting-started/advanced-topics/logging) |
+| Get alerted when it or a model goes down, or export traces | [Monitoring](/getting-started/advanced-topics/monitoring) |
+| Make it faster under load | [Performance Tuning](/getting-started/advanced-topics/performance-tuning) |
+| Improve answers from documents and knowledge bases | [RAG Tuning](/getting-started/advanced-topics/rag-tuning) |
+| Run database migrations by hand or recover from a failed one | [Database Migration](/getting-started/advanced-topics/database-migration) |
+| Run from source and contribute | [Development](/getting-started/advanced-topics/development) |
+| Check what a proxy in front of it must do | [Reverse Proxy Requirements](/getting-started/advanced-topics/https/requirements) |
+| See how Open WebUI, Ollama and Docker reach each other | [Network Diagrams](/getting-started/advanced-topics/network-diagrams) |

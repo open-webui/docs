@@ -131,7 +131,7 @@ Open the approved HTTPS hostname and sign in with the initial administrator cred
 - Replace an application instance and confirm the same account, conversation and uploaded file remain available.
 - With multiple instances, test repeated requests and WebSocket reconnection through the real ingress, checking for login loops and inconsistent state.
 
-The initial administrator environment variables only create an account when the database has no users. Changing them later does not reset its password. Rotate the initial password in the application after setup. Many application settings persist after first launch. Review [configuration persistence](/reference/env-configuration#important-note-on-configvar-environment-variables) before expecting an environment change to replace a saved setting.
+The initial administrator environment variables only create an account when the database has no users. Changing them later does not reset its password. Rotate the initial password in the application after setup. Many application settings persist after first launch. Review [configuration persistence](/reference/env-configuration) before expecting an environment change to replace a saved setting.
 
 For enterprise deployments, verify license status separately from service health. For the application settings and license network requirements, see [licensing and branding](./kubernetes#enterprise-licensing-and-branding). Inject the key through this platform's secret mechanism, such as Secret Manager.
 

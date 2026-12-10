@@ -27,7 +27,7 @@ Notes needs the **Notes** switch in **Settings > Features** (admin section), whi
 
 - **+** (**New Note**) at the top of the Notes list, then **New Note**.
 - **Import txt/md** in the same menu, or drag one or more `.md` and `.txt` files onto the Notes list. Each file becomes a note named after it, and any other file type is skipped with an error.
-- Go to `/notes/new` for a note titled with today's date. Add [query parameters](/reference/url-parameters#new-note) to prefill it: `/notes/new?title=My%20Title&content=Initial%20text`.
+- Go to `/notes/new` for a note titled with today's date. Add [query parameters](/features/chat/url-parameters#new-note) to prefill it: `/notes/new?title=My%20Title&content=Initial%20text`.
 - In the search window (`Cmd+K` / `Ctrl+K`), open its **Actions** menu (`Cmd+K` / `Ctrl+K` again) and select **Create a new note**. The search text becomes the note's content.
 
 The last two open a **Create a new note** dialog showing the title and content, and the note is created once you confirm.
@@ -88,7 +88,7 @@ The title at the top left of the expanded conversation is a dropdown listing eve
 These chats are kept apart from your chat history. They are per user: on a shared note each collaborator has their own conversations and cannot see anyone else's. Read access on the note is enough to open one. The non-image files on the open page are added as context to every message you send from this chat.
 
 :::info The model reaches the note through tools
-The note's chat carries the note's id, each message names the open page, and the model reads the page with `view_note` and edits it with `manage_note`. A model that cannot call tools does not see the note's content at all. In this chat the note tools load even when the model's **Notes** tool category is off (Notes must still be on and you need the Notes permission), and the built-in tools are switched on even for models configured without them. See [Built-in tools](/reference/built-in-tools#notes).
+The note's chat carries the note's id, each message names the open page, and the model reads the page with `view_note` and edits it with `manage_note`. A model that cannot call tools does not see the note's content at all. In this chat the note tools load even when the model's **Notes** tool category is off (Notes must still be on and you need the Notes permission), and the built-in tools are switched on even for models configured without them. See [Built-in tools](/features/tools/built-in-tools#notes).
 :::
 
 ## Use a note in another chat
@@ -114,7 +114,7 @@ With [native function calling](/features/tools#tool-calling-modes-default-vs-nat
 | `view_note` | Reads one page, or the whole note with its list of pages |
 | `manage_note` | Creates a private note, or replaces or edits part of one page |
 
-They reach every note you can read, and editing needs write access. Ask for partial edits explicitly ("add a section", "change these lines") so the model edits in place instead of rewriting the whole page. Parameters, edit modes and error codes are in the [built-in tools reference](/reference/built-in-tools#notes). Turn the **Notes** category off under the model's **Builtin Tools** to limit it to the notes you attach.
+They reach every note you can read, and editing needs write access. Ask for partial edits explicitly ("add a section", "change these lines") so the model edits in place instead of rewriting the whole page. Parameters, edit modes and error codes are in the [built-in tools reference](/features/tools/built-in-tools#notes). Turn the **Notes** category off under the model's **Builtin Tools** to limit it to the notes you attach.
 
 **Getting back text the model replaced.** **Undo**/**Redo** covers your own edits and insertions in the editor. The model reads a page with `view_note` before editing it, so the old text is in that tool result: expand the tool call in the chat message to copy it back. If the model edits a page you have open, or someone deletes it, a banner also offers your previous text as a download.
 

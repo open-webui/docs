@@ -102,7 +102,7 @@ HTML files render in a **sandboxed** iframe. Scripts and downloads work, but the
 
 That isolation is the point. A previewed file is untrusted content, and giving it your origin would let it act as you. A page that needs same-origin behaviour fails quietly, with no error. That is usually the explanation when a preview looks broken but the file is fine.
 
-If you understand the risk and need it, the per-user **Settings > Preferences > iframe Sandbox Allow Same Origin** toggle grants it. It is **off by default** and also applies to embeds shown from tool results and messages, to artifacts and to HTML in a citation popup. See [Rich UI](/reference/plugins/rich-ui#sandbox-and-security) for the full trade-off.
+If you understand the risk and need it, the per-user **Settings > Preferences > iframe Sandbox Allow Same Origin** toggle grants it. It is **off by default** and also applies to embeds shown from tool results and messages, to artifacts and to HTML in a citation popup. See [Rich UI](/reference/plugins/events-and-ui#sandbox-and-security) for the full trade-off.
 
 ---
 

@@ -34,7 +34,7 @@ Deleting a file removes it from the system entirely: from every knowledge base t
 
 Deleting a chat does **not** delete its files. Its messages, comments, view state and share links go, but files uploaded to it and images generated in it stay in this list until you delete them here.
 
-No limit applies to the number of files by default. An admin can set a maximum upload size in MB ([`RAG_FILE_MAX_SIZE`](/reference/env-configuration#rag_file_max_size), checked on upload) and a [chat attachment limit](/reference/env-configuration#rag_file_max_count) (`RAG_FILE_MAX_COUNT`) in **Settings > Documents** (admin section). When you send a message, the attachment limit also counts attachments the chat already holds. Beyond that, capacity depends on your storage (disk or S3) and vector database.
+No limit applies to the number of files by default. An admin can set a maximum upload size in MB ([`RAG_FILE_MAX_SIZE`](/reference/env-configuration#file_max_size), checked on upload) and a [chat attachment limit](/reference/env-configuration#file_max_count) (`RAG_FILE_MAX_COUNT`) in **Settings > Documents** (admin section). When you send a message, the attachment limit also counts attachments the chat already holds. Beyond that, capacity depends on your storage (disk or S3) and vector database.
 
 ## Download one chat
 
@@ -48,7 +48,7 @@ Downloading needs the **Allow Chat Export** [permission](/features/authenticatio
 
 ## Back up all your chats
 
-Click **Export** on the **Export Chats** row in **Settings > Data Controls** to download all your conversations as one JSON file, with every message and its metadata, the models used, timestamps and the branch structure. Export before major updates or migrations. The format is documented in [Chat Export Format](/reference/chat-export-format).
+Click **Export** on the **Export Chats** row in **Settings > Data Controls** to download all your conversations as one JSON file, with every message and its metadata, the models used, timestamps and the branch structure. Export before major updates or migrations. The format is documented in [Chat Export Format](/features/chat/chat-export-format).
 
 :::warning Images and attached files are not in the export
 In a saved chat, images and other files you attach are uploaded to the server as files, and the chat (so the export) keeps only each file's ID and name. Import the chat on another instance and those images do not load and those files cannot be opened, because that instance has no file with that ID. Keep the original files if you need them after a migration. A [temporary chat](/features/chat/#temporary-chat) is the exception: its images stay inside it as base64 data and other files as their extracted text, so its **Export chat (.json)** carries them.
@@ -60,7 +60,7 @@ Click **Import** on the **Import Chats** row and select a JSON file. You can als
 
 - its own exports
 - ChatGPT exports, detected and converted automatically
-- any JSON file in the [Chat Export Format](/reference/chat-export-format), which is how to bring in chats from other platforms
+- any JSON file in the [Chat Export Format](/features/chat/chat-export-format), which is how to bring in chats from other platforms
 
 Imported chats are added next to your existing ones, never replacing them. Each gets a new ID, so importing the same file twice creates duplicates. Tags your account does not have yet are created from the file. An export stores each tag in lowercase with underscores, so a tag named Import Test comes back as `import_test`. There is no fixed size limit, but very large files take longer, depending on server memory.
 

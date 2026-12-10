@@ -75,7 +75,7 @@ snapshot_download(
 )
 ```
 
-Copy the contents of that cache directory to `/app/backend/data/cache/embedding/models/` in the target deployment, preserving its structure. Set [`RAG_EMBEDDING_MODEL`](/reference/env-configuration#rag_embedding_model) to the matching model identifier. If you use a separate local embedding service, prepare its model cache according to that service's instructions instead. Prepare any enabled reranking or extraction models in the same way using their service's cache requirements.
+Copy the contents of that cache directory to `/app/backend/data/cache/embedding/models/` in the target deployment, preserving its structure. Set [`RAG_EMBEDDING_MODEL`](/reference/env-configuration#embedding_model) to the matching model identifier. If you use a separate local embedding service, prepare its model cache according to that service's instructions instead. Prepare any enabled reranking or extraction models in the same way using their service's cache requirements.
 
 ## Enable offline settings {#how-to-enable-offline-mode}
 

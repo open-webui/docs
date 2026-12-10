@@ -43,7 +43,7 @@ Then decide where it applies:
 
 - **Pipes** appear in the model selector as soon as they are on.
 - **Filters and actions** apply to the models they are attached to. Edit a model in **Workspace > Models** and pick them in its **Filters** or **Actions** section, for example to moderate only public-facing models. To apply one to every model, open its **⋯** menu in **Settings > Functions** and turn on **Global**.
-- **Toggleable filters** (written with `self.toggle = True`) show a switch in the message input so each user can turn them on or off per chat. Other filters always run while they are on. See [Toggleable filters](/reference/plugins/filter#toggleable-filters-making-filters-user-controllable-selftoggle).
+- **Toggleable filters** (written with `self.toggle = True`) show a switch in the message input so each user can turn them on or off per chat. Other filters always run while they are on. See [Toggleable filters](/reference/plugins/functions#filter-toggle).
 - **Events** receive every event while they are on.
 
 The **⋯** menu also has **Edit**, **Clone**, **Share**, **Export** and **Delete**. A `funding_url` in the code adds a **Support** button to the row.
@@ -62,7 +62,7 @@ Both toggles flip, so call one only when the current value differs from the one 
 
 ## Configure a function with Valves
 
-Functions are configured through Valves. The gear icon (**Valves**) on a function's row opens the admin settings its author defined, such as API keys, endpoints or thresholds, stored in the database and applied to every user. Pipes, filters and actions can also define **UserValves**, which each user sets for themselves under **Controls** in the chat's **Model controls** menu (their language, output format or a personal API key). Event functions have admin Valves only, since they run without a user. Secret Valves can be [encrypted at rest](/reference/plugins/valves#encrypting-valve-values-at-rest). See [Valves](/reference/plugins/valves) to define them.
+Functions are configured through Valves. The gear icon (**Valves**) on a function's row opens the admin settings its author defined, such as API keys, endpoints or thresholds, stored in the database and applied to every user. Pipes, filters and actions can also define **UserValves**, which each user sets for themselves under **Controls** in the chat's **Model controls** menu (their language, output format or a personal API key). Event functions have admin Valves only, since they run without a user. Secret Valves can be [encrypted at rest](/reference/plugins/arguments-and-valves#encrypting-valve-values-at-rest). See [Valves](/reference/plugins/arguments-and-valves#valves) to define them.
 
 ## Roll back, translate, or fix a function that stopped {#version-history}
 
@@ -70,4 +70,4 @@ Functions are configured through Valves. The gear icon (**Valves**) on a functio
 
 **Translations:** the globe selector in the function editor stores a name, a description, valve labels and per-action labels for each language, so an action button reads in the user's language. See [Translations](/features/administration/translations).
 
-**A function that switched itself off** failed to load, usually after a restart: a syntax error, a failed `import`, an exception while the class is built, or a package installed by hand in the container instead of through `requirements`. Open WebUI turns it off so it does not fail on every request, and logs `Error loading module: <function id>: <the error>`. Fix the code, then switch it back on. Saving in the editor runs the new code first, so a save that would fail to load is refused with the Python error and the saved version keeps running. See [When a plugin fails to load](/reference/plugins/#when-a-plugin-fails-to-load).
+**A function that switched itself off** failed to load, usually after a restart: a syntax error, a failed `import`, an exception while the class is built, or a package installed by hand in the container instead of through `requirements`. Open WebUI turns it off so it does not fail on every request, and logs `Error loading module: <function id>: <the error>`. Fix the code, then switch it back on. Saving in the editor runs the new code first, so a save that would fail to load is refused with the Python error and the saved version keeps running. See [When a plugin fails to load](/reference/plugins#when-a-plugin-fails-to-load).

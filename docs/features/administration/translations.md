@@ -58,7 +58,7 @@ Translated text shows wherever the resource is named, including pickers, menus, 
 
 ## Translating valve labels
 
-Tools and functions carry [valves](/reference/plugins/valves), the settings an admin or a user fills in. Their labels can be translated too, which matters most for user valves, since those are the ones ordinary users see under **Model controls > Controls** in the chat.
+Tools and functions carry [valves](/reference/plugins/arguments-and-valves#valves), the settings an admin or a user fills in. Their labels can be translated too, which matters most for user valves, since those are the ones ordinary users see under **Model controls > Controls** in the chat.
 
 Pick a language in a tool or function editor and the code editor is replaced by a translation table listing every label the plugin exposes, both admin valves and user valves.
 

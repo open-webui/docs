@@ -101,7 +101,7 @@ Controls the features available to the user inside the chat interface.
 | Permission | Description |
 | :--- | :--- |
 | **Allow Chat Controls** | **(Parent)** Access to advanced chat settings. When disabled, **Controls** in the chat's **Model controls** menu and the **System Prompt** and **Advanced Parameters** sections in **Settings > Profile > Advanced** are hidden. [Model controls](/features/models#using-model-controls-in-chat) stay available, so admins can offer choices such as a thinking level without the full **Controls** section. |
-| **Allow Chat Valves** | *(Requires Allow Chat Controls)* Access to [valves](/reference/plugins/valves) ([`USER_PERMISSIONS_CHAT_VALVES`](/reference/env-configuration#user_permissions_chat_valves)), including a pipe model's **Valves** button in the chat input. |
+| **Allow Chat Valves** | *(Requires Allow Chat Controls)* Access to [valves](/reference/plugins/arguments-and-valves#valves) ([`USER_PERMISSIONS_CHAT_VALVES`](/reference/env-configuration#user_permissions_chat_valves)), including a pipe model's **Valves** button in the chat input. |
 | **Allow Chat System Prompt** | *(Requires Allow Chat Controls)* Ability to edit the system prompt for a conversation. |
 | **Allow Chat Params** | *(Requires Allow Chat Controls)* Ability to adjust LLM parameters (e.g., temperature, top_k). When disabled, the **Advanced Params** sections in the chat and in **Settings > Profile > Advanced** are hidden. The panels are hidden, while parameters stay settable through the API and admins can still offer [model controls](/features/models#using-model-controls-in-chat). |
 | **Allow File Upload** | Ability to upload files to the chat. |

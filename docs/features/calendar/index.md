@@ -102,7 +102,7 @@ With [native function calling](/features/tools#tool-calling-modes-default-vs-nat
 >
 > **You:** Move tomorrow's design review to 3pm and add Building A as the location.
 
-A change to a repeating event applies to the whole series, and deletion is permanent. The model needs Calendar on for the instance and your **Calendar** permission. Tools and parameters are in the [built-in tools reference](/reference/built-in-tools#calendar).
+A change to a repeating event applies to the whole series, and deletion is permanent. The model needs Calendar on for the instance and your **Calendar** permission. Tools and parameters are in the [built-in tools reference](/features/tools/built-in-tools#calendar).
 
 ## Share a calendar
 

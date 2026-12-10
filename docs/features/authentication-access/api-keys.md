@@ -124,7 +124,7 @@ print(response.json())
 
 Keys are issued in the form `sk-` followed by 32 hex characters.
 
-For the full endpoint reference (chat completions, Ollama proxy, RAG, file management and more), see [API Endpoints](/reference/api-endpoints).
+For the full endpoint reference (chat completions, Ollama proxy, RAG, file management and more), see [API Endpoints](/reference/api).
 
 ### Behind a reverse proxy that consumes `Authorization`?
 

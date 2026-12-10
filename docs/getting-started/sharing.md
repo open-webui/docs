@@ -77,9 +77,9 @@ For remote teams that don't need public internet exposure. Overlay networks and 
 
 | | |
 | :--- | :--- |
-| **[Tailscale](/reference/https/tailscale)** | Private mesh network with MagicDNS (`https://open-webui.tailnet-name.ts.net`) |
-| **[Cloudflare Tunnels](/reference/https/cloudflare-tunnel)** | Expose via Cloudflare's edge, protected by Cloudflare Access (Zero Trust) |
-| **[ngrok](/reference/https/ngrok)** | Quick temporary sharing for development or testing |
+| **[Tailscale](/getting-started/advanced-topics/https/tailscale)** | Private mesh network with MagicDNS (`https://open-webui.tailnet-name.ts.net`) |
+| **[Cloudflare Tunnels](/getting-started/advanced-topics/https/cloudflare-tunnel)** | Expose via Cloudflare's edge, protected by Cloudflare Access (Zero Trust) |
+| **[ngrok](/getting-started/advanced-topics/https/ngrok)** | Quick temporary sharing for development or testing |
 
 ### 3. Public HTTPS (Reverse Proxy)
 
@@ -87,9 +87,9 @@ For production deployments, place Open WebUI behind a reverse proxy for SSL/TLS 
 
 | | |
 | :--- | :--- |
-| **[Nginx](/reference/https/nginx)** | Industry standard web server and reverse proxy |
-| **[Caddy](/reference/https/caddy)** | Automatic HTTPS with minimal configuration |
-| **[HAProxy](/reference/https/haproxy)** | High-performance load balancing and proxying |
+| **[Nginx](/getting-started/advanced-topics/https/nginx)** | Industry standard web server and reverse proxy |
+| **[Caddy](/getting-started/advanced-topics/https/caddy)** | Automatic HTTPS with minimal configuration |
+| **[HAProxy](/getting-started/advanced-topics/https/haproxy)** | High-performance load balancing and proxying |
 
 ---
 
