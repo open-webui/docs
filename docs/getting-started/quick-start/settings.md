@@ -27,7 +27,7 @@ The admin section controls everything about the Open WebUI instance itself, incl
 
 - Connections to Ollama, OpenAI, and other providers
 - Enabling or disabling web search, image generation, and code execution
-- [Selected and pinned models](/features/workspace/models#selected-and-pinned-models-admin) and parameter presets
+- [Selected and pinned models](/features/models/model-settings#set-a-default-model-for-everyone) and parameter presets
 - RBAC policies, SSO configuration, and signup restrictions
 
 ---
@@ -113,7 +113,7 @@ Settings > Connections (admin section). These are instance-wide and shared by al
 Connections added in the Tether app keep the keys on your computer, see [Bring Your Own Models and Tools](/ecosystem/tether#bring-your-own-models-and-tools). An admin can add shared connections under **Settings > Connections** (admin section).
 
 **"I set a system prompt but my admin's model settings override it."**
-Open WebUI combines the Workspace model's system prompt, the folder's prompt if present, and the chat's prompt or your account prompt, in that order. The account prompt is used when the chat has no prompt of its own. See [Chat Parameters](/features/chat-conversations/chat-features/chat-params#how-system-prompts-combine).
+Open WebUI combines the Workspace model's system prompt, the folder's prompt if present, and the chat's prompt or your account prompt, in that order. The account prompt is used when the chat has no prompt of its own. See [System Prompts & Parameters](/features/models/system-prompts-and-parameters#how-system-prompts-combine).
 
 **"A switch in Settings > Preferences has Default written next to it. What does that mean?"**
 It means you have never changed that option, so it is following the instance-wide [Default Interface Settings](/features/administration/interface-defaults) your admin configured. Change it and it becomes yours. Set it back to the current default and it goes back to following.

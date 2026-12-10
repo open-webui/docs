@@ -1,0 +1,141 @@
+---
+sidebar_position: 4
+title: "Reasoning & Thinking Models"
+sidebar_label: "Reasoning Models"
+---
+
+# Reasoning & Thinking Models
+
+Models such as DeepSeek R1, Qwen3 or OpenAI's o-series think before they answer. Open WebUI shows that thinking in a collapsible **Thought** block above the answer, so the chat stays readable and the reasoning is one click away.
+
+Open WebUI picks the reasoning up in two ways:
+
+- **From a separate field.** Ollama (with `think` on), and providers that send `reasoning_content`, `reasoning` or `thinking` fields, deliver the reasoning apart from the answer.
+- **From tags in the text.** A model that writes its reasoning inline, inside tags such as `<think>...</think>`, has the tagged text detected in the stream, extracted and moved into the block.
+
+If the thinking shows up as plain text in the answer instead, see [Reasoning & Thinking Models troubleshooting](/troubleshooting/feature-not-working#reasoning-models).
+
+## Where the reasoning settings live
+
+All the settings below are under **Advanced Params**, at three levels:
+
+- **For one chat:** **Model controls > Controls > Advanced Params**, next to the message box.
+- **For a model you created:** **Workspace > Models**, edit the model, **Advanced Params**. Any user with access to the Models workspace can do this for their own models.
+- **For any model (admins):** **Settings > Models** (admin section), select a model, **Advanced Params**.
+
+See [System Prompts & Parameters](/features/models/system-prompts-and-parameters) for which level wins.
+
+## Which tags are detected? {#reasoning-tags}
+
+The **Reasoning Tags** setting decides how tags in the text are parsed:
+
+| Option | What it does |
+|---|---|
+| **Default** | Detects every tag pair in the list below |
+| **Enabled** | The same as **Default**: detects every tag pair in the list below |
+| **Disabled** | Turns tag detection off. Tagged text stays in the answer |
+| **Custom** | Detects only the **Start Tag** and **End Tag** you enter, in place of the list below |
+
+The built-in list is:
+
+- `<think>`, `</think>`
+- `<thinking>`, `</thinking>`
+- `<reason>`, `</reason>`
+- `<reasoning>`, `</reasoning>`
+- `<thought>`, `</thought>`
+- `<Thought>`, `</Thought>`
+- `<|begin_of_thought|>`, `<|end_of_thought|>`
+- `◁think▷`, `◁/think▷`
+
+Use **Custom** for a model with localized tags (for example `[思考]...[/思考]`) or a fine-tune with its own markers. Because **Custom** replaces the list, a model that also writes `<think>` needs `<think>` entered as its custom pair.
+
+The setting is stored as the `reasoning_tags` parameter. It is an Open WebUI control and is stripped from the request before it reaches the provider, so providers that reject unknown parameters are not affected. When a chat is saved or exported, reasoning blocks may appear as HTML `<details type="reasoning">` tags.
+
+## Turn thinking on or off
+
+### Ollama: `think (Ollama)`
+
+`think (Ollama)` in **Advanced Params** takes `true`, `false` or a level such as `low`, `medium` or `high`. Without a value, Ollama decides, which turns thinking on for models that support it. GPT-OSS accepts only a level, never `true`. Ollama returns the trace in a separate `thinking` field, so no tag parsing or server flag is involved.
+
+### Reasoning Effort
+
+For providers that support variable reasoning depth, **Reasoning Effort** sets how hard the model thinks. Common values are `low`, `medium` and `high`, and some providers accept numbers. `none` turns reasoning off where the provider supports it. It only applies to providers that accept the `reasoning_effort` parameter. On native Ollama connections, `think` covers the same ground, while Ollama added as an OpenAI connection does accept `reasoning_effort`. [Agents](/features/open-terminal/agents#options) in Open Terminal receive the setting too.
+
+### vLLM and llama.cpp: `chat_template_kwargs`
+
+Models served by vLLM or llama.cpp `llama-server` often switch thinking on or off through their chat template, which reads `chat_template_kwargs` from the request. Open WebUI has no setting for it, so send it as a custom parameter on an OpenAI connection:
+
+1. Go to **Workspace > Models** and edit the model.
+2. Expand **Advanced Params**.
+3. At the bottom, click **Add Custom Parameter** and set **Name** to `chat_template_kwargs` and **Value** to `{"enable_thinking": false}`.
+4. Save the model.
+
+Open WebUI parses the value as JSON and adds it to the top level of the request body. The key the template reads depends on the model: Qwen3 uses `enable_thinking`, some other models read `thinking`. Check the model card, the [vLLM reasoning outputs page](https://docs.vllm.ai/en/latest/features/reasoning_outputs.html) or `chat_template_kwargs` in the [llama.cpp server README](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md). To turn thinking off for every request, vLLM also accepts `--default-chat-template-kwargs` at startup.
+
+## Does the model see its own earlier thinking?
+
+It depends on the connection. Reasoning is always kept in the chat history and stored separately from the answer, whether it came as tags or as a separate field. When a message is replayed, inside a tool-call loop or on the next turn, the reasoning is sent back in the format of the connection's **Provider** setting.
+
+### How Reasoning Is Sent Back
+
+Set **Provider** under **Settings > Connections > OpenAI > Advanced** (admin section), see [The Provider Setting](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#the-provider-setting). Ollama connections are detected automatically.
+
+| Provider | Reasoning on replay |
+| :--- | :--- |
+| Ollama | Sent back in the `thinking` field |
+| llama.cpp (*Provider* `llama.cpp`) | Sent back as `reasoning_content`. DeepSeek thinking mode needs this setting |
+| vLLM and OpenRouter (*Provider* `vLLM` or `OpenRouter`) | Sent back as `reasoning` |
+| OpenAI Responses API | Stored reasoning items sent back. With [`ENABLE_RESPONSES_API_STATEFUL`](/reference/env-configuration#enable_responses_api_stateful) on, `previous_response_id` carries the state |
+| OpenAI / Azure / Vertex AI (Chat Completions, *Provider* `Default`) | Left out, because most Chat Completions APIs reject unknown fields on assistant messages. A pipe or filter can add it back in a provider-specific shape |
+| Anthropic (extended thinking) | Not supported natively. Use a [pipe function](/reference/plugins/pipe) |
+
+The same rules apply within a turn and across turns. With **Stream Chat Response** off, `<think>` tags a model writes inside its reply are stored as reply text, so they go back to the model with it.
+
+Reasoning details that a provider returns in a `reasoning_details` field (as OpenRouter does) are sent back unchanged in that field, within a tool-call loop and on later turns. On connections that use the Responses API, encrypted reasoning that the provider returns is sent back the same way, so the model keeps its earlier reasoning. Both are dropped when another model continues the chat.
+
+Models that keep their reasoning internal, such as GPT-5.6, do not return it. Open WebUI can only send back what the model returned, so a model that returns a reasoning summary gets that summary back.
+
+### Thinking between tool calls
+
+When a model uses native function calling, Open WebUI keeps the reasoning from each step of a turn and sends it back on the next call within the same turn: the model reasons and calls a tool, the tool runs, and the model receives the original messages plus its earlier reasoning, the tool call and the result, then keeps reasoning. Reasoning is captured from `<think>`-style tags or from `reasoning_content`, `reasoning` or `thinking` fields, and sent back in the format the table above gives.
+
+### Keep encrypted reasoning with OpenAI
+
+OpenAI returns encrypted reasoning only when the request asks for it, unless the organization uses Zero Data Retention. To turn it on for a model:
+
+1. Go to **Workspace > Models** and edit the model.
+2. Expand **Advanced Params**.
+3. At the bottom, click **Add Custom Parameter** and set **Name** to `include` and **Value** to `["reasoning.encrypted_content"]`.
+4. Save the model.
+
+To turn it on for every model, add the same parameter under **Model Defaults** in **Settings > Models** (admin section).
+
+Behind a [LiteLLM](https://docs.litellm.ai/) proxy, set `include` once per model in its `litellm_params` and leave the custom parameter out of Open WebUI. A custom parameter sent by Open WebUI replaces LiteLLM's value, so if you set both, keep `reasoning.encrypted_content` in it.
+
+```yaml
+- model_name: gpt-5.5
+  litellm_params:
+    model: openai/gpt-5.5
+    api_key: os.environ/OPENAI_API_KEY
+    include: ["reasoning.encrypted_content"]
+```
+
+Anthropic models reached through LiteLLM's Responses endpoint need no setting. LiteLLM returns their thinking as encrypted reasoning by default.
+
+## Streaming or not
+
+With streaming on (`stream: true`, the default), tokens are processed as they arrive and reasoning blocks are detected in real time. Providers that send reasoning metadata alongside the answer are handled too: reasoning that arrives after the answer has started goes into the thinking block above it, and metadata without reasoning text opens no block.
+
+:::tip Prefer streaming for reasoning models
+With `stream: false` the whole reply arrives at once and is shown as-is. The thinking is separated only if its tags are detected in the finished text, or if the backend returns the reasoning as its own field. Most parsing problems happen here, so use `"stream": true` when calling the API too.
+:::
+
+```json
+{
+  "model": "qwen3.6:27b",
+  "messages": [
+    {"role": "user", "content": "Solve: What is 234 * 567?"}
+  ],
+  "stream": true
+}
+```

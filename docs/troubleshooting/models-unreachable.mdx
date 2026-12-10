@@ -1,0 +1,239 @@
+---
+sidebar_position: 3
+title: "Can't Reach My Models"
+---
+
+Open WebUI talks to Ollama and OpenAI-compatible providers from its backend, never from the browser. Every fix on this page is about what the Open WebUI server or container can reach, not what your own computer can reach.
+
+## Open WebUI can't connect to Ollama {#connection-to-ollama-server}
+
+### Ollama listens only on `127.0.0.1` {#accessing-ollama-from-open-webui}
+
+Ollama binds `127.0.0.1` port `11434` by default ([Ollama FAQ](https://github.com/ollama/ollama/blob/main/docs/faq.mdx#how-can-i-expose-ollama-on-my-network)), so nothing outside that machine, including a container, can reach it.
+
+Set `OLLAMA_HOST=0.0.0.0` where Ollama runs (systemd service, Docker, shell profile) and restart Ollama. Then check which address port `11434` listens on, on the machine that runs Ollama:
+
+```bash
+ss -tlnp | grep 11434
+```
+
+On Windows:
+
+```powershell
+netstat -an | findstr 11434
+```
+
+`127.0.0.1:11434` means the new `OLLAMA_HOST` did not apply. `0.0.0.0:11434`, `*:11434` or `[::]:11434` means it listens on all interfaces. When the setting did not apply, compare your steps with [Ollama's FAQ](https://github.com/ollama/ollama/blob/main/docs/faq.mdx#how-do-i-configure-ollama-server):
+
+- **Linux with systemd:** run `systemctl edit ollama.service` and put `Environment="OLLAMA_HOST=0.0.0.0:11434"` on a line under `[Service]`. Then run `systemctl daemon-reload` and `systemctl restart ollama`. A missing `[Service]` line, a skipped `daemon-reload` or a skipped restart are the usual reasons the address stays at `127.0.0.1`.
+- **Windows:** quit Ollama from the taskbar, set `OLLAMA_HOST` in your user environment variables, then start Ollama again from the Start menu.
+- **macOS app:** run `launchctl setenv OLLAMA_HOST "0.0.0.0:11434"`, then restart the Ollama application.
+
+:::warning Keep port 11434 off your network
+Your users' browsers never need to reach port `11434`. Ollama's local API does not require authentication ([Ollama API docs](https://github.com/ollama/ollama/blob/main/docs/api/authentication.mdx)), so with `OLLAMA_HOST=0.0.0.0` any device that can reach the host on port `11434` can use it. Block port `11434` at the host firewall for everything except the Open WebUI host, or run Ollama in the same Docker network as Open WebUI without publishing its port. The repository's [`docker-compose.yaml`](https://github.com/open-webui/open-webui/blob/main/docker-compose.yaml) does the latter: the `ollama` service has no `ports` entry, and Open WebUI reaches it at `OLLAMA_BASE_URL=http://ollama:11434`.
+:::
+
+### Open WebUI in Docker can't reach Ollama on the host {#docker-connection-error}
+
+Inside a container, `localhost` is the container itself. With bridge networking, set the Ollama URL to `http://host.docker.internal:11434` and test it from the Open WebUI container (use your container name if it differs):
+
+```bash
+docker exec open-webui curl --fail --show-error --silent --max-time 5 http://host.docker.internal:11434/api/version
+```
+
+A version response confirms the container can reach Ollama. If the hostname does not resolve on Linux Docker Engine, add `--add-host=host.docker.internal:host-gateway` when creating the container, or the equivalent [`extra_hosts` entry in Compose](https://docs.docker.com/compose/how-tos/networking/#custom-dns-with-extra_hosts). If it resolves but the request fails, check the Ollama listener as above and whether the host firewall allows traffic from the Docker network to port `11434`.
+
+Alternatively, share the host's network:
+
+```bash
+docker run -d --network=host -v open-webui:/app/backend/data -e OLLAMA_BASE_URL=http://127.0.0.1:11434 --name open-webui --restart always ghcr.io/open-webui/open-webui:main
+```
+
+Open WebUI is then at `http://localhost:8080`. With `--network=host`:
+
+- Docker ignores `-p` and `--publish` and prints `WARNING: Published ports are discarded when using host network mode.` ([Docker docs](https://docs.docker.com/engine/network/drivers/host/)). Open WebUI listens on the port in [`PORT`](/reference/env-configuration#port), `8080` by default. Add `-e PORT=3000` to move it.
+- On Docker Desktop, host networking works only from version 4.34 and only after you turn on **Settings > Resources > Network > Enable host networking**. Without it, the container shares the network of Docker Desktop's Linux VM and your browser cannot connect, as shown in [Network Diagrams](/reference/network-diagrams). Publish the port with `-p 3000:8080` and use `OLLAMA_BASE_URL=http://host.docker.internal:11434` instead.
+- Other machines reach Open WebUI on that port of the host directly, so the host firewall must allow it.
+
+### Podman on macOS can't reach Ollama {#podman-on-macos}
+
+Set `OLLAMA_BASE_URL` to `http://host.containers.internal:11434`. Podman 5.0+ uses **pasta** by default, which allows host loopback. On older versions, add `--network slirp4netns:allow_host_loopback=true`.
+
+```bash
+podman run -d -p 3000:8080 -e OLLAMA_BASE_URL=http://host.containers.internal:11434 -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:main
+```
+
+## `Ollama: Network Problem` or `OpenAI: Network Problem` when you verify a connection {#network-problem-when-you-verify-a-connection-url}
+
+**Verify Connection** in **Settings > Connections** failed and no models from that URL appear. Open WebUI removes one trailing slash from the URL and appends a fixed path: `<url>/api/version` to verify an Ollama connection and `<url>/models` for an OpenAI connection. Chats go to `<url>/api/chat` and `<url>/chat/completions`. Azure and Anthropic URLs follow their own rules. A failed Ollama check shows `Ollama:` followed by the backend's error, or `Ollama: Network Problem` when there is none. A failed OpenAI check shows `OpenAI: Network Problem`, or `OpenAI:` followed by the provider's message when it answers with a JSON error.
+
+| You entered | What Open WebUI requests to verify | Enter instead |
+| :--- | :--- | :--- |
+| `192.168.1.5:11434` | Nothing: the request fails before it is sent, since the URL has no `http://` | `http://192.168.1.5:11434` |
+| `http://192.168.1.5` | Port `80`, the default for `http://` | `http://192.168.1.5:11434` |
+| `http://localhost:11434/api` | `http://localhost:11434/api/api/version` | `http://localhost:11434` |
+| `https://api.openai.com/v1/chat/completions` | `https://api.openai.com/v1/chat/completions/models` | `https://api.openai.com/v1` |
+| `https://api.openai.com` | `https://api.openai.com/models` | `https://api.openai.com/v1` |
+
+An Ollama URL is `http://host:port` with nothing after the port. An OpenAI-compatible URL is the base URL that comes before `/models` and `/chat/completions`. For most providers it ends in `/v1`, as in the suggestions the **URL** field offers.
+
+## `502 Bad Gateway` or `Connect call failed ('127.0.0.1', ...)` on a URL that works elsewhere {#frontend-vs-backend-connections-localhost-confusion}
+
+The same URL can work in [Tether](/ecosystem/tether#bring-your-own-models-and-tools) and fail as an admin connection, because they are resolved on different machines:
+
+| Request origin | What `localhost` means | Who uses this |
+| :--- | :--- | :--- |
+| **Backend (server-side)** | The machine or container running Open WebUI | Global tool servers, admin-configured terminals, Ollama and OpenAI connections |
+| **Tether (your computer)** | The computer running the Tether app | Connections added in Tether |
+
+Inside a Docker container, a public hostname such as `myserver.com` may resolve to `127.0.0.1` and bypass your reverse proxy, giving `502 Bad Gateway`, `Connect call failed ('127.0.0.1', ...)` in the backend logs or timeouts on global tool servers. For admin connections, use a URL the backend can reach: a Docker service name (`http://open-terminal:8000`), `host.docker.internal`, or an internal IP (`http://192.168.1.50:8000`). This applies to [tool server connections](/features/tools/openapi-servers#1-tool-servers-added-by-an-admin), [Open Terminal admin connections](/features/open-terminal#enterprise-multi-user) and Ollama/OpenAI endpoints alike.
+
+## The model list is missing models or differs from `ollama list` {#models-missing-or-different-from-ollama-list}
+
+Open WebUI lists only the models that the Ollama URLs in **Settings > Connections** return. It asks every enabled URL for `/api/tags` and merges the answers. A URL that does not answer adds no models and logs `Connection error:`. Usually Open WebUI and your terminal are talking to different Ollama servers or different model storage:
+
+- **Two Ollama installs**, such as a native install plus an Ollama container, or one in WSL plus one on Windows. Each has its own models. Run `ollama list` inside the install the URL points to, for example `docker exec ollama ollama list`.
+- **A renamed or missing Docker volume.** Ollama keeps models in the volume mounted at `/root/.ollama`. A container started with a different volume name starts empty.
+- **The bundled `:ollama` image run without `-v ollama:/root/.ollama`.** Models pulled into it are gone after the container is recreated.
+
+If models disappeared after switching between `docker run` and Compose or renaming the Compose project, inspect the mount (use `open-webui` for the bundled image):
+
+```bash
+docker inspect --type container --format '{{json .Mounts}}' ollama
+```
+
+Find the entry with `Destination` set to `/root/.ollama`. For a named volume, compare its `Name` with the old setup: Compose prefixes the volume name with the project name, so `myproject_ollama` and `ollama` are separate volumes. For a bind mount, compare `Source`. If the old volume still exists, mount that exact volume; in Compose, use an [external volume with its existing name](https://docs.docker.com/reference/compose-file/volumes/#external).
+
+To spot a stale second server, open **Settings > About**. **Ollama Version** shows the lowest version reported by all enabled Ollama connections, so a version older than the one you installed means one URL points to a different server.
+
+## Two connections offer the same model ID, and only one is used {#duplicate-openai-model-ids}
+
+When two OpenAI-compatible connections expose the same model ID, Open WebUI keeps the first entry when it merges their lists, and chats for that ID go to that connection. Edit each connection in **Settings > Connections** and set a different **Prefix ID** under **Advanced**. With prefixes `local` and `hosted`, `example-model` becomes `local.example-model` and `hosted.example-model`. Open WebUI strips the prefix before sending the ID to the provider. If a workspace model used the old ID, reselect its **Base Model** and save.
+
+## The model selector spins, or `/api/models` returns `500 Internal Server Error` {#model-list-loading-issues-slow-ui--unreachable-endpoints}
+
+An Ollama or OpenAI URL in your connections is unreachable or slow. Open WebUI fetches models from every enabled URL and waits up to 10 seconds for each (concurrently, so the wait is the slowest one). The logs show `Connection error: Cannot connect to host...`, opening Settings can hang, and if the server has no model list loaded when you click **Send**, it fetches one first, so the first message pauses even when your model is on a working connection.
+
+1. Remove or correct the unreachable URL in **Settings > Connections**.
+2. Fail faster on unreachable endpoints with [`AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST`](/reference/env-configuration#aiohttp_client_timeout_model_list), for example `AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST=3`. Raise it instead for slow providers that list hundreds of models.
+
+If the bad URL is saved and you can no longer open Settings, the value in the database takes precedence over environment variables. Recover with one of:
+
+- [`RESET_CONFIG_ON_START=true`](/reference/env-configuration#reset_config_on_start): environment variables override database values on the next start.
+- [`ENABLE_PERSISTENT_CONFIG=false`](/reference/env-configuration#enable_persistent_config): environment variables always win, and UI changes don't persist across restarts.
+- As a last resort, with SQLite, back up the database, stop the container and run:
+
+  ```bash
+  sqlite3 webui.db "DELETE FROM config WHERE key IN ('ollama.base_urls','openai.api_base_urls');"
+  ```
+
+## `Model not found` for a model that worked a moment ago, or `ClientConnectorDNSError` {#intermittent-name-lookup-failures-often-reported-as-model-not-found}
+
+Name lookups are failing. Symptoms: chats fail with `Model not found` and later work again, the Ollama model list empties by itself until a restart, logs show `ClientConnectorDNSError` or `Cannot connect to host ...` for a hostname that resolves fine from a shell in the same container, or on some Windows hosts every request to an external provider fails from the first start. A name that will not resolve looks the same as a provider that has no such model.
+
+The cause is the optional c-ares resolver, [`AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER`](/reference/env-configuration#aiohttp_client_async_dns_resolver). On some Windows hosts it finds no usable nameserver; in Docker it can intermittently stop resolving container names while Docker's DNS still answers. Turn it off (the default):
+
+```bash
+AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER=false
+```
+
+Lookups then go through the operating system, so container names, `host.docker.internal`, Compose `extra_hosts` and Kubernetes `hostAliases` behave like the rest of the host. If you keep c-ares on for its speed on a busy instance (see [Performance Tuning](/getting-started/advanced-topics/performance-tuning#use-the-c-ares-dns-resolver)), test your models, web search and internal services, and expect names served from outside `/etc/resolv.conf` or the hosts file (`.local` via avahi/mDNS, NIS or LDAP, Windows NBNS) to stop resolving.
+
+## `does not support tools` from an Ollama model {#ollama-does-not-support-tools}
+
+Every chat fails with `registry.ollama.ai/library/<model> does not support tools`. With **Function Calling** on Native and the model's **Builtin Tools** capability on (both defaults), Open WebUI adds its built-in tools to every chat request, even when you turned on no tool.
+
+1. In **Settings > Models**, open the model's **Advanced Params** and set **Function Calling** to **Legacy**. Built-in tools are not sent in Legacy mode.
+2. Or disable the **Builtin Tools** capability in the model editor. Workspace or MCP tools you enable for a chat are still sent in Native mode and cause the same error.
+3. Or use a model that supports tool calling.
+
+## Chat with an Ollama model fails, but Verify Connection works {#ollama-model-fails-to-load}
+
+Neither check runs a model: **Verify Connection** requests `/api/version` and the model list comes from `/api/tags`. Only `/api/chat` asks Ollama to load the model. Open WebUI shows Ollama's error text in the chat and logs `Error processing chat payload: <text>`, or shows `Open WebUI: Server Connection Error` when Ollama's error has no message.
+
+1. On the Ollama machine, run `ollama run <model>` (or `docker exec -it ollama ollama run <model>`). If it fails there too, the problem is in Ollama.
+2. Read Ollama's server log. [Ollama's troubleshooting page](https://github.com/ollama/ollama/blob/main/docs/troubleshooting.mdx) lists where it is, such as `journalctl -u ollama` or `docker logs <container-name>`.
+3. If the error mentions memory, the model does not fit in free RAM or VRAM. Try a smaller model or variant. `ollama ps` shows loaded models and whether each runs on GPU or CPU ([Ollama FAQ](https://github.com/ollama/ollama/blob/main/docs/faq.mdx#how-can-i-tell-if-my-model-was-loaded-onto-the-gpu)).
+
+## `[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed` {#ssl-certificate-issues-with-internal-tools}
+
+A model connection, tool server, Tika, Ollama embeddings or an external reranker uses a self-signed certificate or one from a private CA, or your network intercepts HTTPS (common on corporate networks). Document ingestion, embedding or reranking then fails with this error.
+
+### Trust your CA for model connections and tool servers {#trust-a-private-or-self-signed-ca-instead}
+
+Give Open WebUI the path to a PEM CA bundle inside the container, and verification stays on:
+
+| Variable | Connections it covers | Values |
+| :--- | :--- | :--- |
+| [`AIOHTTP_CLIENT_SSL_CERT_FILE`](/reference/env-configuration#aiohttp_client_ssl_cert_file) | Every connection below whose own variable is `true` | Path to a CA bundle file. Unset by default |
+| [`AIOHTTP_CLIENT_SESSION_SSL`](/reference/env-configuration#aiohttp_client_session_ssl) | Ollama and OpenAI-compatible connections (model lists, connection checks and chat), Ollama embeddings, speech-to-text and text-to-speech, image generation and the OAuth 2.1 discovery, registration and token refresh requests of MCP tool servers | `true` (default), `false`, or a path to a CA bundle file |
+| [`AIOHTTP_CLIENT_SESSION_TOOL_SERVER_SSL`](/reference/env-configuration#aiohttp_client_session_tool_server_ssl) | OpenAPI tool servers (loading the spec and calling tools) and MCP tool server traffic | `true` (default), `false`, or a path to a CA bundle file |
+
+`true` and `false` are not case sensitive. Any other value is read as a file path and wins over `AIOHTTP_CLIENT_SSL_CERT_FILE` for that variable's connections. To cover everything, set only `AIOHTTP_CLIENT_SSL_CERT_FILE`.
+
+A bundle replaces the default trust store for those connections ([Python `ssl.create_default_context`](https://docs.python.org/3/library/ssl.html#ssl.create_default_context)). If they also reach public endpoints such as `api.openai.com`, put your CA and the public roots in one file, for example a copy of the container's `/etc/ssl/certs/ca-certificates.crt` with your CA appended. If the file does not exist, Open WebUI logs `SSL CA bundle path does not exist: '<path>', ignoring` and falls back to `AIOHTTP_CLIENT_SSL_CERT_FILE` or the default trust store. These variables are read at startup, so restart after changing them.
+
+For Milvus over TLS, point [`MILVUS_SERVER_PEM_PATH`](/reference/env-configuration#milvus_server_pem_path) at the CA or server certificate.
+
+### Add your CA to the container's trust store {#custom-ca-store}
+
+To make everything in the container (including Python's own requests) trust a CA, for example behind a TLS-intercepting corporate proxy, mount the host's full CA bundle and point Python at it. Mount the full bundle, since a single certificate would remove every public root:
+
+```yaml
+services:
+  openwebui:
+    image: ghcr.io/open-webui/open-webui:main
+    volumes:
+      - open-webui:/app/backend/data
+      - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
+    environment:
+      - SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+```
+
+With `docker run`, pass `--volume=/etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro` and `-e SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt`. The `ro` flag keeps the container from changing your host CA store.
+
+When you build the image yourself, add the certificate in both build stages of the `Dockerfile`. Frontend (`build` stage):
+
+```dockerfile
+COPY package.json package-lock.json <YourRootCert>.crt ./
+ENV NODE_EXTRA_CA_CERTS=/app/<YourRootCert>.crt
+RUN npm ci --force
+```
+
+Backend (`base` stage):
+
+```dockerfile
+COPY <CorporateSSL.crt> /usr/local/share/ca-certificates/
+RUN update-ca-certificates
+ENV PIP_CERT=/etc/ssl/certs/ca-certificates.crt
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
+    REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+```
+
+### Turn verification off for trusted internal services
+
+Only on a network you trust: [`REQUESTS_VERIFY=false`](/reference/env-configuration#requests_verify) for synchronous requests (Tika, external reranker) and [`AIOHTTP_CLIENT_SESSION_SSL=false`](/reference/env-configuration#aiohttp_client_session_ssl) for asynchronous ones (Ollama embeddings and the connections listed above).
+
+### SSL errors while web search loads pages {#ssl-tls-errors-with-web-search}
+
+`[SSL: CERTIFICATE_VERIFY_FAILED]` while fetching search results comes from the web loader. Set [`ENABLE_WEB_LOADER_SSL_VERIFICATION=false`](/reference/env-configuration#enable_web_loader_ssl_verification) to skip verification for fetched pages only.
+
+`SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING]'))` or `Max retries exceeded with url: /v1/web-search` from a search provider (Bocha, Tavily, etc.), while the same call works in a standalone Python script, means an HTTP proxy is set for HTTPS traffic: `https_proxy` (or `HTTPS_PROXY`) is an `http://...` URL and the proxy drops the TLS handshake. The service inherits its proxy variables from systemd, Docker or your shell profile, which is why a script run by hand behaves differently. Use a proxy that supports CONNECT tunneling, unset the proxy variables if you don't need them, or bypass it for the providers:
+
+```bash
+NO_PROXY=api.bochaai.com,api.tavily.com,api.search.brave.com
+```
+
+### SSL error downloading from Hugging Face {#ssl-connection-issue-with-hugging-face}
+
+Check Hugging Face's status for an outage. If it is down, switch to a mirror with `HF_ENDPOINT`:
+
+```bash
+docker run -d -p 3000:8080 -e HF_ENDPOINT=https://hf-mirror.com/ --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:main
+```
+
+## `Model not found` on some requests but not others (several replicas) {#model-not-found}
+
+Settings live in the shared database and reach every replica, but the model list is held per replica unless `WEBSOCKET_MANAGER=redis` shares it. Set `REDIS_URL` and `WEBSOCKET_MANAGER=redis` on every replica (see [Step 2](/getting-started/advanced-topics/scaling#step-2-add-redis)).
+
+For Ollama, a chat to a model the replica does not know makes it re-read the model list first, so a model pulled while a replica had a stale list works on the next request.

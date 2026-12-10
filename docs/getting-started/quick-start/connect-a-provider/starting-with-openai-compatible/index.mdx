@@ -23,7 +23,7 @@ Explore our official partners and their setup guides:
 
 ## Protocol-Oriented Design
 
-Open WebUI is built around standard protocols, mainly the **OpenAI Chat Completions Protocol**, and also supports **[Open Responses](https://www.openresponses.org/)**. For a provider that follows neither, use a [pipe](/features/extensibility/plugin/functions/pipe) or a middleware proxy like LiteLLM or OpenRouter to bridge it.
+Open WebUI is built around standard protocols, mainly the **OpenAI Chat Completions Protocol**, and also supports **[Open Responses](https://www.openresponses.org/)**. For a provider that follows neither, use a [pipe](/reference/plugins/pipe) or a middleware proxy like LiteLLM or OpenRouter to bridge it.
 
 For a detailed explanation of this architectural decision, see our **[FAQ on protocol support](/faq#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api)**.
 
@@ -120,7 +120,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   - Turn the **builtin tools** capability off for the model if you only want plain chat.
   - For working native tool calling, put a gateway in front that translates to Google's own API, such as LiteLLM or OpenRouter, or use a pipe that calls `generateContent` directly.
 
-  This is a deviation on Google's side. [Blank Replies When the Model Uses a Tool](/troubleshooting/connection-error#blank-replies-when-the-model-uses-a-tool) covers the symptom in full, including how to test any other provider for it. Reported in [#28492](https://github.com/open-webui/open-webui/issues/28492).
+  This is a deviation on Google's side. [Blank Replies When the Model Uses a Tool](/troubleshooting/broken-page-or-replies#blank-replies-when-the-model-uses-a-tool) covers the symptom in full, including how to test any other provider for it. Reported in [#28492](https://github.com/open-webui/open-webui/issues/28492).
   :::
 
   </TabItem>
@@ -274,7 +274,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   :::tip
   OpenRouter exposes **thousands of models**, which will clutter your model selector and slow down Settings. We **strongly recommend**:
   1. **Use an allowlist**: add only the specific model IDs you need (e.g., `anthropic/claude-sonnet-5`, `google/gemini-3.6-flash`).
-  2. **Enable model caching** via `Settings > Models > Advanced > Cache Base Model List` (admin section) or `ENABLE_BASE_MODELS_CACHE=True`. Without caching, page loads can take 10-15+ seconds. See the [Performance Guide](/troubleshooting/performance) for more details.
+  2. **Enable model caching** via `Settings > Models > Advanced > Cache Base Model List` (admin section) or `ENABLE_BASE_MODELS_CACHE=True`. Without caching, page loads can take 10-15+ seconds. See the [Performance Guide](/troubleshooting/slow-or-cut-off) for more details.
   :::
 
   </TabItem>
@@ -423,7 +423,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   RAG_EMBEDDING_MODEL=cohere.embed-v4:0
   ```
 
-  For image generation and editing, in **Settings** > **Images & Videos** (admin section), add an **OpenAI compatible** [image connection](/features/chat-conversations/image-generation-and-editing#set-up-a-connection) with the URL `YOUR_STDAPI_URL/v1` and your stdapi.ai key. Under **Model IDs**, add `stability.stable-image-core-v1:1` for generation and `stability.stable-image-control-structure-v1:0` for editing. Both models sit on one connection, so pick `stability.stable-image-control-structure-v1:0` as **Default Edit Model** under **Default Models**.
+  For image generation and editing, in **Settings** > **Images & Videos** (admin section), add an **OpenAI compatible** [image connection](/features/images#set-up-a-connection) with the URL `YOUR_STDAPI_URL/v1` and your stdapi.ai key. Under **Model IDs**, add `stability.stable-image-core-v1:1` for generation and `stability.stable-image-control-structure-v1:0` for editing. Both models sit on one connection, so pick `stability.stable-image-control-structure-v1:0` as **Default Edit Model** under **Default Models**.
 
   Speech to text (STT):
 
@@ -664,7 +664,7 @@ If your server is slow to start or you're connecting over a high-latency network
 AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST=30
 ```
 
-If you've saved an unreachable URL and the UI becomes unresponsive, see the [Model List Loading Issues](/troubleshooting/connection-error#model-list-loading-issues-slow-ui--unreachable-endpoints) troubleshooting guide for recovery options.
+If you've saved an unreachable URL and the UI becomes unresponsive, see the [Model List Loading Issues](/troubleshooting/models-unreachable#model-list-loading-issues-slow-ui--unreachable-endpoints) troubleshooting guide for recovery options.
 
 :::
 
@@ -694,9 +694,9 @@ Every OpenAI-Compatible connection has a **Provider** dropdown, hidden behind **
 | :--- | :--- |
 | **Default** | Nothing. The connection is treated as a plain OpenAI-compatible endpoint. |
 | **Azure OpenAI** | Requests are rewritten into Azure's deployment-based URL form with an `api-version` parameter, so the connection needs an **API Version** and the deployment names listed under **Model IDs**. Also switched on automatically for Azure-looking URLs, see the Azure OpenAI tab under [Cloud Providers](#cloud-providers). |
-| **llama.cpp** | Unlocks the [model management panel](#managing-local-models-from-open-webui), the green **Loaded** marker and the admin **Eject** button in the model selector, and the extra model details on the model rows. The option names the request format, so hosted servers that speak it, such as DeepSeek's API (whose thinking mode needs the reasoning sent back), use it too. When you click **Continue Response**, Open WebUI adds `continue_final_message: true` and `add_generation_prompt: false` to the request so the server continues the last reply. If **Continue Response** on a llama.cpp server repeats earlier text or starts a fresh reply, set this option. See the [llama.cpp guide](/getting-started/quick-start/connect-a-provider/starting-with-llama-cpp) and [reasoning models](/features/chat-conversations/chat-features/reasoning-models). |
+| **llama.cpp** | Unlocks the [model management panel](#managing-local-models-from-open-webui), the green **Loaded** marker and the admin **Eject** button in the model selector, and the extra model details on the model rows. The option names the request format, so hosted servers that speak it, such as DeepSeek's API (whose thinking mode needs the reasoning sent back), use it too. When you click **Continue Response**, Open WebUI adds `continue_final_message: true` and `add_generation_prompt: false` to the request so the server continues the last reply. If **Continue Response** on a llama.cpp server repeats earlier text or starts a fresh reply, set this option. See the [llama.cpp guide](/getting-started/quick-start/connect-a-provider/starting-with-llama-cpp) and [reasoning models](/features/models/reasoning-models). |
 | **LM Studio** | Unlocks the same [model management panel](#managing-local-models-from-open-webui), loaded markers and model details, minus deleting models and minus the **Eject** button. |
-| **vLLM** and **OpenRouter** | Stored reasoning is sent back to the model on later turns. See [reasoning models](/features/chat-conversations/chat-features/reasoning-models#how-reasoning-is-sent-back). |
+| **vLLM** and **OpenRouter** | Stored reasoning is sent back to the model on later turns. See [reasoning models](/features/models/reasoning-models#how-reasoning-is-sent-back). |
 | **LiteLLM** | Requests arriving at Open WebUI's own [Anthropic Messages endpoint](/reference/api-endpoints#anthropic-messages-api) are forwarded to LiteLLM as-is, without conversion to Chat Completions and back, so they skip the Open WebUI chat pipeline and filters, tools and knowledge do not run on them. Nothing changes for chats started inside Open WebUI. |
 
 :::info Where the dropdown is not shown

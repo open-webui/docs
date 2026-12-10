@@ -111,7 +111,7 @@ Failure to set WEBUI_URL before using OAuth/SSO will result in failure to log in
 
 - Type: `bool`
 - Default: `True`
-- Description: When enabled, **outlet** [filter functions](/features/extensibility/plugin/functions/filter) also run for completions requested directly through the API (both streaming and non-streaming), as well as for chats made from the Open WebUI interface. Disable to skip outlet filters on direct API traffic. Inlet filters and other pipeline stages are unaffected.
+- Description: When enabled, **outlet** [filter functions](/reference/plugins/filter) also run for completions requested directly through the API (both streaming and non-streaming), as well as for chats made from the Open WebUI interface. Disable to skip outlet filters on direct API traffic. Inlet filters and other pipeline stages are unaffected.
 - Persistence: Set via environment variable; applied at startup (not a `ConfigVar`).
 
 #### `ENABLE_SIGNUP`
@@ -224,7 +224,7 @@ is also being used and set to `True`. **Never disable this if OAUTH/SSO is not b
 
 - Type: `str`
 - Default: Unset (`None`)
-- Description: Sets a default Language Model. Accepts several IDs separated by commas, which pre-selects that set of models on a new chat. Models that no longer exist, or that are hidden, are dropped from a new chat's selection and replaced by these defaults, so a user whose last-used model has been removed still starts on a working model. A user's own default model, and a `model` or `models` [URL parameter](/features/chat-conversations/chat-features/url-params), both take precedence and are left alone. [Default models set on a group](/features/authentication-access/rbac/groups#default-models-per-group) replace this list for the group's members. In the interface this list is managed per model as **Set as Selected Model** in **Settings > Models** (admin section), see [Selected and Pinned Models](/features/workspace/models#selected-and-pinned-models-admin).
+- Description: Sets a default Language Model. Accepts several IDs separated by commas, which pre-selects that set of models on a new chat. Models that no longer exist, or that are hidden, are dropped from a new chat's selection and replaced by these defaults, so a user whose last-used model has been removed still starts on a working model. A user's own default model, and a `model` or `models` [URL parameter](/reference/url-parameters), both take precedence and are left alone. [Default models set on a group](/features/authentication-access/rbac/groups#default-models-per-group) replace this list for the group's members. In the interface this list is managed per model as **Set as Selected Model** in **Settings > Models** (admin section), see [Selected and Pinned Models](/features/models/model-settings#set-a-default-model-for-everyone).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `MODEL_ORDER_LIST`
@@ -238,7 +238,7 @@ is also being used and set to `True`. **Never disable this if OAUTH/SSO is not b
 
 - Type: `str`
 - Default: Unset (`None`)
-- Description: Comma-separated list of model IDs to pin by default for users who have never pinned, unpinned or reordered a model. This gives new accounts a ready-made set of model shortcuts in the sidebar. Those users follow the list as it changes. The first time a user pins, unpins or reorders a model, the current list is saved as their own and later changes to this setting no longer reach them. In the interface this list is managed per model as **Set as Pinned Model** in **Settings > Models** (admin section), see [Selected and Pinned Models](/features/workspace/models#selected-and-pinned-models-admin).
+- Description: Comma-separated list of model IDs to pin by default for users who have never pinned, unpinned or reordered a model. This gives new accounts a ready-made set of model shortcuts in the sidebar. Those users follow the list as it changes. The first time a user pins, unpins or reorders a model, the current list is saved as their own and later changes to this setting no longer reach them. In the interface this list is managed per model as **Set as Pinned Model** in **Settings > Models** (admin section), see [Selected and Pinned Models](/features/models/model-settings#set-a-default-model-for-everyone).
 - Example: `gpt-5.6-sol,claude-opus-5,muse-glimmer:30b-q4_K_M`
 - Persistence: This environment variable is a `ConfigVar` variable.
 
@@ -530,14 +530,14 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 
 - Type: `bool`
 - Default: `False`
-- Description: Lists the skills selected for a chat, including model skills, in the skill manifest, so the model loads them only when needed. A skill mentioned with `$` is still sent with every message. Needs the skill tools. See [Skills](/features/workspace/skills#loading-selected-skills-on-demand).
+- Description: Lists the skills selected for a chat, including model skills, in the skill manifest, so the model loads them only when needed. A skill mentioned with `$` is still sent with every message. Needs the skill tools. See [Skills](/features/skills#load-selected-skills-on-demand).
 - Persistence: This environment variable is a `ConfigVar` variable. It can be configured in **Settings > Features > Load selected skills on demand** (admin section).
 
 #### `SKILL_CONTENT_MAX_CHARS`
 
 - Type: `int`
 - Default: empty, which uses `20000`
-- Description: The most characters of a skill's text the model gets in one read. A longer `SKILL.md` is sent as a preview of `SKILL_PREVIEW_MAX_CHARS` characters. Must be a positive integer, or Open WebUI stops at startup. See [Skills](/features/workspace/skills).
+- Description: The most characters of a skill's text the model gets in one read. A longer `SKILL.md` is sent as a preview of `SKILL_PREVIEW_MAX_CHARS` characters. Must be a positive integer, or Open WebUI stops at startup. See [Skills](/features/skills).
 - Persistence: This environment variable is a `ConfigVar` variable. It can be configured in **Settings > Features > Skill Read Limit** (admin section). Leave the field empty to use the default.
 
 #### `SKILL_PREVIEW_MAX_CHARS`
@@ -551,21 +551,21 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 
 - Type: `int`
 - Default: empty, which means no limit
-- Description: The most characters of message text the `view_chat` tool returns when a model reads a previous chat. The newest messages are kept, and the result tells the model it was cut and how many messages it holds. Must be a positive integer, or Open WebUI stops at startup. See [Built-in System Tools](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode).
+- Description: The most characters of message text the `view_chat` tool returns when a model reads a previous chat. The newest messages are kept, and the result tells the model it was cut and how many messages it holds. Must be a positive integer, or Open WebUI stops at startup. See [Built-in System Tools](/reference/built-in-tools).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chats.view_max_chars`. It can be configured in **Settings > Features > Chat Read Limit** (admin section). Leave the field empty for no limit.
 
 #### `TOOL_OUTPUT_MAX_CHARS`
 
 - Type: `int`
 - Default: `100000`
-- Description: The most characters of a tool result that reach the model, see [Tools](/features/extensibility/plugin/tools). `0` means no limit. A negative value makes Open WebUI stop at startup.
+- Description: The most characters of a tool result that reach the model, see [Tools](/features/tools). `0` means no limit. A negative value makes Open WebUI stop at startup.
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `tools.output_max_chars`. It can be configured in **Settings > Features > Tool Output Limit** (admin section). Leave the field empty for no limit. The field accepts only positive numbers.
 
 #### `ENABLE_TOOL_SANDBOX`
 
 - Type: `bool`
 - Default: `False`
-- Description: Runs workspace tools in a sandbox, outside the server process. A sandboxed tool can import only part of the standard library, such as `json`, `re`, `math` and `datetime`, and a tool that needs other packages stops working. A tool that lists requirements in its frontmatter is rejected. Network requests use `http_request`. See [Tools](/features/extensibility/plugin/tools).
+- Description: Runs workspace tools in a sandbox, outside the server process. A sandboxed tool can import only part of the standard library, such as `json`, `re`, `math` and `datetime`, and a tool that needs other packages stops working. A tool that lists requirements in its frontmatter is rejected. Network requests use `http_request`. See [Tools](/features/tools).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `tools.sandbox.enable`. It can be configured in **Settings > Features > Tool Sandbox** (admin section).
 
 #### `TOOL_SANDBOX_ENGINE`
@@ -580,7 +580,7 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 
 - Type: `str`
 - Default: Empty string, which falls back to the built-in instructions.
-- Description: The instructions the model receives for the `render_visualization` tool, which decide when and how it draws. See [Visualizations](/features/chat-conversations/chat-features/visualizations).
+- Description: The instructions the model receives for the `render_visualization` tool, which decide when and how it draws. See [Visualizations](/features/chat/code-execution#visualizations).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.visualizations.prompt_template`. It can be configured in **Settings > Features > Visualization Prompt** (admin section).
 
 #### `ENABLE_AUTOMATIONS`
@@ -626,7 +626,7 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 
 - Type: `bool`
 - Default: `True`
-- Description: Allows automations to be started by a webhook URL. Anyone with the URL can start the automation and send it text. When disabled, existing webhook URLs stop working. See [Webhooks](/features/chat-conversations/chat-features/automations#webhooks). Can also be set with **Automation Webhooks** in **Settings > Features** (admin section).
+- Description: Allows automations to be started by a webhook URL. Anyone with the URL can start the automation and send it text. When disabled, existing webhook URLs stop working. See [Webhooks](/features/automations/#webhooks). Can also be set with **Automation Webhooks** in **Settings > Features** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `AUTOMATION_AUTH_TOKEN_EXPIRES_IN`
@@ -640,14 +640,14 @@ The `chat.selected_*` indicators show only while the user has **Show Input Selec
 
 - Type: `int`
 - Default: `30`
-- Description: Maximum number of seconds a [code action](/features/chat-conversations/chat-features/automations#code-actions) may compute per run, not counting the time it waits on tools. Can also be set with **Automation Code Timeout** in **Settings > Features** (admin section), where an empty field keeps the current value.
+- Description: Maximum number of seconds a [code action](/features/automations/#code-actions) may compute per run, not counting the time it waits on tools. Can also be set with **Automation Code Timeout** in **Settings > Features** (admin section), where an empty field keeps the current value.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_SUBAGENTS`
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables **sub-agents**, letting a model delegate a focused task to a parallel sub-agent through the `delegate_task` builtin tool. The sub-agent runs a full chat completion of its own using the same tools and skills, and returns its final answer to the parent chat. Also gates the `timer` and `send_message` tools. Can be set in **Settings > Sub-agents** (admin section). See [Sub-agents](/features/chat-conversations/chat-features/subagents).
+- Description: Enables **sub-agents**, letting a model delegate a focused task to a parallel sub-agent through the `delegate_task` builtin tool. The sub-agent runs a full chat completion of its own using the same tools and skills, and returns its final answer to the parent chat. Also gates the `timer` and `send_message` tools. Can be set in **Settings > Sub-agents** (admin section). See [Sub-agents](/features/chat/agent-tools#sub-agents).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `SUBAGENTS_MAX_CONCURRENT`
@@ -728,28 +728,28 @@ Changing it in Settings or the environment has **no effect until Open WebUI rest
 
 - Type: `bool`
 - Default: `False`
-- Description: Turns on [comments](/features/chat-conversations/chat-features/comments). Also set in **Settings > Features > Comments** (admin section).
+- Description: Turns on [comments](/features/chat/sharing#comments). Also set in **Settings > Features > Comments** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_NOTIFICATIONS`
 
 - Type: `bool`
 - Default: `True`
-- Description: Turns on the [notification inbox](/features/chat-conversations/chat-features/notifications#inbox) for all users. Also set in **Settings > Features > Notifications** (admin section).
+- Description: Turns on the [notification inbox](/features/chat/#inbox) for all users. Also set in **Settings > Features > Notifications** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_MEMORIES`
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables the [memory feature](/features/chat-conversations/memory), allowing models to store and retrieve long-term information about users.
+- Description: Enables or disables the [memory feature](/features/memory), allowing models to store and retrieve long-term information about users.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_MEMORY_SYSTEM_CONTEXT`
 
 - Type: `bool`
 - Default: `True`
-- Description: When the [memory feature](/features/chat-conversations/memory) is on, controls whether stored memories are injected into the model's system context. Set to `False` to keep the memory tools available (the model can still add, update and delete memories) while no longer adding remembered context to the prompt. Injection additionally requires the user to hold the `features.memories` permission ([`USER_PERMISSIONS_FEATURES_MEMORIES`](#user_permissions_features_memories), and admins are exempt). Surfaced as the "Memory System Context" toggle under **Settings > Features** (admin section) when Memories is enabled.
+- Description: When the [memory feature](/features/memory) is on, controls whether stored memories are injected into the model's system context. Set to `False` to keep the memory tools available (the model can still add, update and delete memories) while no longer adding remembered context to the prompt. Injection additionally requires the user to hold the `features.memories` permission ([`USER_PERMISSIONS_FEATURES_MEMORIES`](#user_permissions_features_memories), and admins are exempt). Surfaced as the "Memory System Context" toggle under **Settings > Features** (admin section) when Memories is enabled.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `WEBHOOK_URL`
@@ -789,9 +789,9 @@ Read anything in this cluster as a rule for *what the admin sees and does in the
 
 - Type: `bool`
 - Default: `True`
-- Description: Controls whether admins can open other users' chats inside Open WebUI. It hides chats in the product only. See [Chat Data Privacy](/security/chat-data-privacy-and-encryption#admin-users). When enabled, an admin can read any user's chat, which opens read-only. Through the API the admin can also edit or delete its messages, delete the chat, change its share settings and clone it. Replying, regenerating, stopping replies and approving tool calls stay with the owner and anyone the chat is shared with through [Allow replies](/features/chat-conversations/chat-features/chatshare#allowing-replies). When disabled, the admin settings hide other users' chats, the **Sessions** view and the **Chats** tab of a model in [Analytics](/features/administration/analytics) are hidden and their endpoints return `403`, and the chat endpoints give an admin only what a share gives them. The admin-only run endpoints still list and cancel any running reply, whatever this setting says. If you disable this, consider also disabling `ENABLE_ADMIN_EXPORT` (especially on SQLite), since exports include user chats.
+- Description: Controls whether admins can open other users' chats inside Open WebUI. It hides chats in the product only. See [Chat Data Privacy](/security/chat-data-privacy-and-encryption#admin-users). When enabled, an admin can read any user's chat, which opens read-only. Through the API the admin can also edit or delete its messages, delete the chat, change its share settings and clone it. Replying, regenerating, stopping replies and approving tool calls stay with the owner and anyone the chat is shared with through [Allow replies](/features/chat/sharing#allowing-replies). When disabled, the admin settings hide other users' chats, the **Sessions** view and the **Chats** tab of a model in [Analytics](/features/analytics/) are hidden and their endpoints return `403`, and the chat endpoints give an admin only what a share gives them. The admin-only run endpoints still list and cancel any running reply, whatever this setting says. If you disable this, consider also disabling `ENABLE_ADMIN_EXPORT` (especially on SQLite), since exports include user chats.
 
-  **Internal chats** are the ones Open WebUI creates on a user's behalf: [sub-agent](/features/chat-conversations/chat-features/subagents) chats, [timer](/features/chat-conversations/chat-features/timers) chats and note-attached chats. They follow this setting like every other chat. They are **left out of the chat listing surfaces**, meaning chat lists, search, counts, exports and the admin chat list. Apart from the **Sessions** view in Analytics, which lists them with every other chat, an admin reaches one only by id.
+  **Internal chats** are the ones Open WebUI creates on a user's behalf: [sub-agent](/features/chat/agent-tools#sub-agents) chats, [timer](/features/chat/agent-tools#timers) chats and note-attached chats. They follow this setting like every other chat. They are **left out of the chat listing surfaces**, meaning chat lists, search, counts, exports and the admin chat list. Apart from the **Sessions** view in Analytics, which lists them with every other chat, an admin reaches one only by id.
 
   This matters for auditing. A sub-agent chat holds real model work, done with the user's model and tools and counted against your quota, and it is missing from an export and the admin chat list. While sub-agents or timers are in use, a complete record needs the database.
 
@@ -843,7 +843,7 @@ What the setting covers:
 - **Only the text in the clipboard.** The line is added at copy time. The model never sees it, and anyone can delete it after pasting.
 - **Nothing inside the generated text.** Some model providers embed a statistical watermark in the text their model writes, such as SynthID Text. It lives in the model's word choice, and this setting leaves it as the provider set it.
 
-To show a notice inside the chat itself, a [Filter function](/features/extensibility/plugin/functions/filter) can append it to every reply in its `outlet()` and strip it again in its `inlet()`, so the model does not see it in the history.
+To show a notice inside the chat itself, a [Filter function](/reference/plugins/filter) can append it to every reply in its `outlet()` and strip it again in its `inlet()`, so the model does not see it in the history.
 
 Whether a deployment has to mark or disclose AI-generated content, and in what form, depends on who operates it, for whom and for what purpose. This page describes what the setting does. For your own obligations, consult your legal counsel.
 
@@ -877,7 +877,7 @@ On weak hardware (Raspberry Pi, tiny VPS, containers capped at about 250m CPU or
 
 - Type: `int` (bytes)
 - Default: `1048576` (1 MB)
-- Description: On Linux with glibc, memory blocks of this size and larger go back to the system as soon as they are freed. Smaller blocks stay in the process for fast reuse. A lower value returns more memory and makes requests slower. In tests the default made requests about 5% slower on a chat load and about 9% slower on an upload-heavy load. `131072` (128 KB) returned about twice as much memory for about 12% slower requests, so it suits hosts with very little memory. The maximum is `33554432` (32 MB). `0` turns it off. While it is on, it overrides glibc's own `MALLOC_MMAP_THRESHOLD_` and `MALLOC_TRIM_THRESHOLD_` and the matching `GLIBC_TUNABLES`, so set it to `0` to tune glibc directly. Alpine-based images, macOS and Windows ignore it. See [Memory That Keeps Growing With a Large Thread Pool](/troubleshooting/performance#7-memory-that-keeps-growing-with-a-large-thread-pool).
+- Description: On Linux with glibc, memory blocks of this size and larger go back to the system as soon as they are freed. Smaller blocks stay in the process for fast reuse. A lower value returns more memory and makes requests slower. In tests the default made requests about 5% slower on a chat load and about 9% slower on an upload-heavy load. `131072` (128 KB) returned about twice as much memory for about 12% slower requests, so it suits hosts with very little memory. The maximum is `33554432` (32 MB). `0` turns it off. While it is on, it overrides glibc's own `MALLOC_MMAP_THRESHOLD_` and `MALLOC_TRIM_THRESHOLD_` and the matching `GLIBC_TUNABLES`, so set it to `0` to tune glibc directly. Alpine-based images, macOS and Windows ignore it. See [Memory That Keeps Growing With a Large Thread Pool](/troubleshooting/slow-or-cut-off#memory-that-keeps-growing-with-a-large-thread-pool).
 
 #### `MALLOC_TRIM_INTERVAL`
 
@@ -1020,7 +1020,7 @@ With `*`, any client that reaches the backend directly can set its own address i
 
 - Type: `bool`
 - Default: `False`
-- Description: Lets the text of a streamed response grow in place as chunks arrive. The text the user sees is the same either way, and the setting lowers peak memory on busy instances with long answers. See [Scaling](/getting-started/advanced-topics/scaling) and [Performance](/troubleshooting/performance#high-concurrency--network-optimization).
+- Description: Lets the text of a streamed response grow in place as chunks arrive. The text the user sees is the same either way, and the setting lowers peak memory on busy instances with long answers. See [Scaling](/getting-started/advanced-topics/scaling) and [Performance](/getting-started/advanced-topics/performance-tuning#high-concurrency--network-optimization).
 - Downside: if an append fails part way, that one message is left empty.
 - Persistence: Set via environment variable; applied at startup (not a `ConfigVar`).
 
@@ -1052,7 +1052,7 @@ With `*`, any client that reaches the backend directly can set its own address i
 
 - Type: `int`
 - Default: `1`
-- Description: Sets a system-wide minimum for how many streamed text updates are batched together before they are sent to the client. This lets an administrator prevent very small batches, which can cause high CPU load. A model's **Stream Delta Chunk Size** replaces the per-chat value, and the larger of this variable and that value is used. The default is 1, which applies no minimum batching at the global level. See [Replies Arrive in Bursts or Only When Finished](/troubleshooting/performance#replies-arrive-in-bursts-or-only-when-finished).
+- Description: Sets a system-wide minimum for how many streamed text updates are batched together before they are sent to the client. This lets an administrator prevent very small batches, which can cause high CPU load. A model's **Stream Delta Chunk Size** replaces the per-chat value, and the larger of this variable and that value is used. The default is 1, which applies no minimum batching at the global level. See [Replies Arrive in Bursts or Only When Finished](/troubleshooting/slow-or-cut-off#replies-arrive-in-bursts-or-only-when-finished).
 
 #### `CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE`
 
@@ -1227,19 +1227,19 @@ If a reverse proxy, load balancer, ingress, or CDN (Nginx, Caddy, Traefik, Cloud
 - Type: `bool`
 - Default: `True`
 - Description: Swaps the application-wide JSON encoder and decoder from the standard library's `json` module to [orjson](https://pypi.org/project/orjson/). Requests that orjson cannot handle fall back to the standard library automatically. Set it to `False` to go back to the standard library. Read once at startup, so a restart is required.
-- Details: [Multi-Replica → Use the Faster JSON Encoder](/troubleshooting/multi-replica#use-the-faster-json-encoder) for the full behaviour and trade-offs, [Scaling](/getting-started/advanced-topics/scaling#switch-the-json-encoder-to-orjson) for where it sits in a scaled rollout, and [Performance & RAM](/troubleshooting/performance#json-encoder) for how it compares to the other tuning knobs.
+- Details: [Multi-Replica → Use the Faster JSON Encoder](/troubleshooting/slow-or-cut-off#use-the-faster-json-encoder) for the full behaviour and trade-offs, [Scaling](/getting-started/advanced-topics/scaling#switch-the-json-encoder-to-orjson) for where it sits in a scaled rollout, and [Performance & RAM](/getting-started/advanced-topics/performance-tuning#json-encoder) for how it compares to the other tuning knobs.
 
 #### `DEFAULT_PROMPT_SUGGESTIONS`
 
 - Type: `list` of `dict`
 - Default: `null` (unset, which shows the built-in prompt suggestions)
-- Description: Sets global default prompt suggestions shown to users when starting a new chat. These apply when no model-specific prompt suggestions are configured and the user has no chats yet. A user with chats sees their recent chats there. Leave it unset (or set it to `null`) to show the built-in suggestions; set it to `[]` to turn suggestions off. Prompt suggestions can also be configured per-model via the Model Editor (see [Prompt Suggestions](/features/workspace/models#prompt-suggestions)), or globally for all models using the [Global Model Defaults](/features/workspace/models#global-model-defaults-admin) feature. The format is:
+- Description: Sets global default prompt suggestions shown to users when starting a new chat. These apply when no model-specific prompt suggestions are configured and the user has no chats yet. A user with chats sees their recent chats there. Leave it unset (or set it to `null`) to show the built-in suggestions; set it to `[]` to turn suggestions off. Prompt suggestions can also be configured per-model via the Model Editor (see [Prompt Suggestions](/features/models#prompt-suggestions)), or globally for all models using the [Global Model Defaults](/features/models/model-settings#set-defaults-for-every-model) feature. The format is:
 
 ```json
 [{"title": ["Title part 1", "Title part 2"], "content": "prompt"}]
 ```
 
-  Per-language versions of these suggestions are set in Settings, under **Settings > Models > Model Defaults** (admin section). See [Translations](/features/workspace/models#translations).
+  Per-language versions of these suggestions are set in Settings, under **Settings > Models > Model Defaults** (admin section). See [Translations](/features/models#translations).
 
 - Persistence: This environment variable is a `ConfigVar` variable.
 
@@ -1296,7 +1296,7 @@ Connection URLs configured via the Settings UI are **persisted in the database**
 - `RESET_CONFIG_ON_START=true`: Clears saved database settings on startup. See [reset order](#reset_config_on_start) if your data directory has a legacy `config.json`
 - `ENABLE_PERSISTENT_CONFIG=false`: Always use environment variables (UI changes won't persist)
 
-See the [Model List Loading Issues](/troubleshooting/connection-error#model-list-loading-issues-slow-ui--unreachable-endpoints) troubleshooting guide for detailed recovery steps.
+See the [Model List Loading Issues](/troubleshooting/models-unreachable#model-list-loading-issues-slow-ui--unreachable-endpoints) troubleshooting guide for detailed recovery steps.
 
 :::
 
@@ -1676,7 +1676,7 @@ when the chat model comes from any other connection, including OpenAI-compatible
 
 - Type: `dict` (JSON object)
 - Default: `{}`
-- Description: The generation parameters sent with background task requests, taking the same keys as a model's advanced parameters. Left empty, title generation stops at the system model's `max_tokens` (1000 if it has none) and the other tasks send no parameters. Setting anything here drops the title limit, so include `max_tokens` yourself if you still want one. Context compaction summaries have no output limit unless `max_tokens` is set here. Can also be set in **Settings > System Model** (admin section), under **Model**. See [System Models](/features/administration/task-models).
+- Description: The generation parameters sent with background task requests, taking the same keys as a model's advanced parameters. Left empty, title generation stops at the system model's `max_tokens` (1000 if it has none) and the other tasks send no parameters. Setting anything here drops the title limit, so include `max_tokens` yourself if you still want one. Context compaction summaries have no output limit unless `max_tokens` is set here. Can also be set in **Settings > System Model** (admin section), under **Model**. See [System Models](/features/models/model-settings#system-model).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `system_model.params`.
 
 :::info
@@ -1691,35 +1691,35 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `bool`
 - Default: `False`
-- Description: In Native function calling mode, asks the model to write a short running and completed label for each tool call in the user's language, which the chat shows in place of the default tool call text. Each tool gets an extra required `__labels__` argument that Open WebUI removes before the tool runs. Hidden tools and tools whose parameters are not a plain JSON object are skipped. See [Tool call labels](/features/extensibility/plugin/tools#tool-call-labels). Can also be toggled in **Settings > Features > Tool Call Labels** (admin section).
+- Description: In Native function calling mode, asks the model to write a short running and completed label for each tool call in the user's language, which the chat shows in place of the default tool call text. Each tool gets an extra required `__labels__` argument that Open WebUI removes before the tool runs. Hidden tools and tools whose parameters are not a plain JSON object are skipped. See [Tool call labels](/features/tools#tool-call-labels). Can also be toggled in **Settings > Features > Tool Call Labels** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_call_labels.enable`.
 
 #### `ENABLE_TOOL_PERMISSIONS`
 
 - Type: `bool`
 - Default: `False`
-- Description: Adds a **Tool Permissions** entry to the chat input's **+** menu, where users choose whether tool calls run without asking or wait for approval. Experimental. See [Tool Approval](/features/extensibility/plugin/tools#tool-approval). Can also be toggled in **Settings > Features** (admin section).
+- Description: Adds a **Tool Permissions** entry to the chat input's **+** menu, where users choose whether tool calls run without asking or wait for approval. Experimental. See [Tool Approval](/features/tools#tool-approval). Can also be toggled in **Settings > Features** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.enable`.
 
 #### `ENABLE_TOOL_PERMISSIONS_AUTO`
 
 - Type: `bool`
 - Default: `False`
-- Description: Adds **Auto** next to **Full access** and **Ask for approval** in the **Tool Permissions** entry when [`ENABLE_TOOL_PERMISSIONS`](#enable_tool_permissions) is on. In **Auto**, the engine set by [`TOOL_PERMISSIONS_AUTO_ENGINE`](#tool_permissions_auto_engine) decides for each tool call whether it runs or waits for approval. Users who have not chosen a mode get **Auto**. Not available in channel chats. See [Tool Approval](/features/extensibility/plugin/tools#tool-approval). Can also be toggled in **Settings > Features** (admin section) (**Auto permissions**).
+- Description: Adds **Auto** next to **Full access** and **Ask for approval** in the **Tool Permissions** entry when [`ENABLE_TOOL_PERMISSIONS`](#enable_tool_permissions) is on. In **Auto**, the engine set by [`TOOL_PERMISSIONS_AUTO_ENGINE`](#tool_permissions_auto_engine) decides for each tool call whether it runs or waits for approval. Users who have not chosen a mode get **Auto**. Not available in channel chats. See [Tool Approval](/features/tools#tool-approval). Can also be toggled in **Settings > Features** (admin section) (**Auto permissions**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.enable`.
 
 #### `TOOL_PERMISSIONS_AUTO_ENGINE`
 
 - Type: `str` (empty or `decisions`)
 - Default: Empty string
-- Description: What decides which tool calls need approval in **Auto**. Empty lets the chat model decide. Open WebUI adds the approval policy to the system prompt and a required `__approval__` argument to each tool. `decisions` sends each tool call to the Decisions API at [`TOOL_PERMISSIONS_AUTO_DECISIONS_API_BASE_URL`](#tool_permissions_auto_decisions_api_base_url). Any other value makes every call in **Auto** ask for approval. See [Auto](/features/extensibility/plugin/tools#auto). Can also be set in **Settings > Features** (admin section) (**Engine**, set to **Default** or **Decisions API**).
+- Description: What decides which tool calls need approval in **Auto**. Empty lets the chat model decide. Open WebUI adds the approval policy to the system prompt and a required `__approval__` argument to each tool. `decisions` sends each tool call to the Decisions API at [`TOOL_PERMISSIONS_AUTO_DECISIONS_API_BASE_URL`](#tool_permissions_auto_decisions_api_base_url). Any other value makes every call in **Auto** ask for approval. See [Auto](/features/tools#auto). Can also be set in **Settings > Features** (admin section) (**Engine**, set to **Default** or **Decisions API**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.engine`.
 
 #### `TOOL_PERMISSIONS_AUTO_PROMPT`
 
 - Type: `str`
 - Default: Empty string (use the built-in approval policy)
-- Description: Approval policy that describes which tool calls need approval in **Auto**. Used by both engines. An empty or whitespace-only value uses the built-in policy. A custom value replaces the built-in policy in full. See [Auto](/features/extensibility/plugin/tools#auto) for the built-in text and how each engine uses it. Can also be set in **Settings > Features** (admin section) (**Approval policy prompt**, shown once **Auto permissions** is on).
+- Description: Approval policy that describes which tool calls need approval in **Auto**. Used by both engines. An empty or whitespace-only value uses the built-in policy. A custom value replaces the built-in policy in full. See [Auto](/features/tools#auto) for the built-in text and how each engine uses it. Can also be set in **Settings > Features** (admin section) (**Approval policy prompt**, shown once **Auto permissions** is on).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_permissions.auto.prompt`.
 
 #### `TOOL_PERMISSIONS_AUTO_DECISIONS_API_BASE_URL`
@@ -1754,7 +1754,7 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables automatic [context compaction](/troubleshooting/context-window#the-built-in-option-context-compaction). When a chat's estimated context exceeds `CONTEXT_COMPACTION_TOKEN_THRESHOLD`, older messages are summarized into a checkpoint and dropped from what is sent to the model, while recent messages are kept, so long conversations stay within the model's context window. Can also be toggled in **Settings > Features** (admin section).
+- Description: Enables automatic [context compaction](/troubleshooting/slow-or-cut-off#the-built-in-option-context-compaction). When a chat's estimated context exceeds `CONTEXT_COMPACTION_TOKEN_THRESHOLD`, older messages are summarized into a checkpoint and dropped from what is sent to the model, while recent messages are kept, so long conversations stay within the model's context window. Can also be toggled in **Settings > Features** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `CONTEXT_COMPACTION_MODEL`
@@ -1796,14 +1796,14 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables [Tool Search](/features/extensibility/plugin/tools#tool-search) for chats in Native Mode. Tools with large definitions are left out of the request, and the model loads the ones it needs with the built-in `search_tools` tool and runs them through the built-in `call_tool` tool. Experimental. Can also be toggled in **Settings > Features** (admin section) (**Tool Search**).
+- Description: Enables [Tool Search](/features/tools#tool-search) for chats in Native Mode. Tools with large definitions are left out of the request, and the model loads the ones it needs with the built-in `search_tools` tool and runs them through the built-in `call_tool` tool. Experimental. Can also be toggled in **Settings > Features** (admin section) (**Tool Search**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.enable`.
 
 #### `TOOL_SEARCH_ENGINE`
 
 - Type: `str` (`bm25`, `embeddings`, `decisions` or `structured_outputs`)
 - Default: `bm25`
-- Description: How [Tool Search](/features/extensibility/plugin/tools#tool-search) matches a search to deferred tools. `bm25` ranks by keywords, `embeddings` uses the Documents embedding model and `decisions` asks the [Decisions API](/features/extensibility/plugin/tools#search-engines) and `structured_outputs` asks the connected model chosen in [`TOOL_SEARCH_STRUCTURED_OUTPUTS_MODEL`](#tool_search_structured_outputs_model). Only the selected engine runs. Can also be set in **Settings > Features** (admin section) (**Search engine**).
+- Description: How [Tool Search](/features/tools#tool-search) matches a search to deferred tools. `bm25` ranks by keywords, `embeddings` uses the Documents embedding model and `decisions` asks the [Decisions API](/features/tools#search-engines) and `structured_outputs` asks the connected model chosen in [`TOOL_SEARCH_STRUCTURED_OUTPUTS_MODEL`](#tool_search_structured_outputs_model). Only the selected engine runs. Can also be set in **Settings > Features** (admin section) (**Search engine**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.engine`.
 
 #### `TOOL_SEARCH_DECISIONS_API_BASE_URL`
@@ -1866,21 +1866,21 @@ Several parameters have no effect on background requests wherever you set them: 
 
 - Type: `bool`
 - Default: `True`
-- Description: Lists the name and a short description of every deferred tool in the system prompt, so the model knows what to search for with [Tool Search](/features/extensibility/plugin/tools#tool-search). See [Prompt Caching](/features/chat-conversations/prompt-caching) for the effect on the provider's cache. Can also be toggled in **Settings > Features** (admin section) (**List Deferred Tools**).
+- Description: Lists the name and a short description of every deferred tool in the system prompt, so the model knows what to search for with [Tool Search](/features/tools#tool-search). See [Prompt Caching](/features/models/prompt-caching) for the effect on the provider's cache. Can also be toggled in **Settings > Features** (admin section) (**List Deferred Tools**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.list_tools`.
 
 #### `TOOL_SEARCH_DEFER_BUILTIN_TOOLS`
 
 - Type: `bool`
 - Default: `True`
-- Description: Lets [Tool Search](/features/extensibility/plugin/tools#tool-search) defer built-in tools like any other tool. Set it to `False` to always send built-in tools in full. Can also be toggled in **Settings > Features** (admin section) (**Defer Built-in Tools**).
+- Description: Lets [Tool Search](/features/tools#tool-search) defer built-in tools like any other tool. Set it to `False` to always send built-in tools in full. Can also be toggled in **Settings > Features** (admin section) (**Defer Built-in Tools**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.tool_search.defer_builtin_tools`.
 
 #### `ENABLE_PROGRAMMATIC_TOOL_CALLING`
 
 - Type: `bool`
 - Default: `False`
-- Description: Gives the model the `run_program` built-in tool, which runs a short Python program that calls its other tools and returns what the program prints or returns. See [Programmatic Tool Calling](/features/extensibility/plugin/tools#programmatic-tool-calling). Can also be toggled in **Settings > Features** (admin section) (**Programmatic Tool Calling**).
+- Description: Gives the model the `run_program` built-in tool, which runs a short Python program that calls its other tools and returns what the program prints or returns. See [Programmatic Tool Calling](/features/tools#programmatic-tool-calling). Can also be toggled in **Settings > Features** (admin section) (**Programmatic Tool Calling**).
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `chat.programmatic_tool_calling.enable`.
 
 #### `PROGRAMMATIC_TOOL_CALLING_TIMEOUT`
@@ -1970,7 +1970,7 @@ With the built-in template, the chat history it receives is the first user messa
 #### `TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`
 
 - Type: `str`
-- Description: System prompt for the tool-selection request that [Legacy Mode](/features/extensibility/plugin/tools#how-legacy-mode-picks-tools) sends to the system model before each reply. Not used in Native Mode. `{{TOOLS}}` is replaced with the JSON list of the chat's tool definitions, and no other placeholder is filled. The reply must contain a JSON object with a `tool_calls` array of `{"name": ..., "parameters": {...}}` entries. Can also be set in **Settings > System Model** (admin section) (**Tools Function Calling Prompt**, under **Prompts**).
+- Description: System prompt for the tool-selection request that [Legacy Mode](/features/tools#how-legacy-mode-picks-tools) sends to the system model before each reply. Not used in Native Mode. `{{TOOLS}}` is replaced with the JSON list of the chat's tool definitions, and no other placeholder is filled. The reply must contain a JSON object with a `tool_calls` array of `{"name": ..., "parameters": {...}}` entries. Can also be set in **Settings > System Model** (admin section) (**Tools Function Calling Prompt**, under **Prompts**).
 - Default: Empty string, which falls back to the built-in template shown below.
 
 `DEFAULT_TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE`:
@@ -2341,7 +2341,7 @@ Output:
 
 - Type: `str` (JSON)
 - Default: `[]`
-- Description: Defines [router models](/features/administration/router-models) as a JSON list, mirroring what can be set under **Settings > Models** (admin section). The JSON shape is shown in [Set them up from the environment](/features/administration/router-models#set-them-up-from-the-environment). The value can hold a Decisions API key, so treat it as a secret. For conditions scored by a connected model, set `engine` to `structured_outputs` and `model_id` to that model's ID inside `decisions`.
+- Description: Defines [router models](/features/models/router-models) as a JSON list, mirroring what can be set under **Settings > Models** (admin section). The JSON shape is shown in [Set them up from the environment](/features/models/router-models#set-them-up-from-the-environment). The value can hold a Decisions API key, so treat it as a secret. For conditions scored by a connected model, set `engine` to `structured_outputs` and `model_id` to that model's ID inside `decisions`.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `AUXILIARY_EMBEDDING_MODEL`
@@ -2365,7 +2365,7 @@ Output:
   - **Prompts Workspace**: "Made by Open WebUI Community" section with a link to discover community prompts, and a "Share" button in the prompt menu dropdown
   - **Tools Workspace**: "Made by Open WebUI Community" section with a link to discover community tools, and a "Share" button in the tool menu dropdown
   - **Models Workspace**: "Made by Open WebUI Community" section with a link to discover community model presets, and a "Share" button in the model menu dropdown
-  - **Skills Workspace**: **Discover a skill** and **Share** in the skill menu (see [Community skills](/features/workspace/skills#community-skills))
+  - **Skills Workspace**: **Discover a skill** and **Share** in the skill menu (see [Community skills](/features/skills#community-skills))
   - **Functions Admin**: "Made by Open WebUI Community" section with a link to discover community functions, and a "Share" button in the function menu dropdown
   - **Share Chat Modal**: "Share to Open WebUI Community" button when sharing a chat conversation
   - **Sync Usage Stats**: Enables syncing usage statistics with the community
@@ -2621,12 +2621,12 @@ The four **user-info** headers are forwarded to nearly every outbound backend. T
 
 | Header | Forwarded to |
 |---|---|
-| `X-OpenWebUI-User-Name`, `X-OpenWebUI-User-Id`, `X-OpenWebUI-User-Email`, `X-OpenWebUI-User-Role` | OpenAI, Ollama and Anthropic model connections, tool servers (OpenAPI and MCP), plus external embedding, reranking, web-search, audio, image and document-loader services (including Mistral OCR) and the connection of a [Realtime voice call](/features/chat-conversations/chat-features/voice-mode#realtime-calls) to the realtime provider |
+| `X-OpenWebUI-User-Name`, `X-OpenWebUI-User-Id`, `X-OpenWebUI-User-Email`, `X-OpenWebUI-User-Role` | OpenAI, Ollama and Anthropic model connections, tool servers (OpenAPI and MCP), plus external embedding, reranking, web-search, audio, image and document-loader services (including Mistral OCR) and the connection of a [Realtime voice call](/features/voice/realtime-voice) to the realtime provider |
 | `X-OpenWebUI-Chat-Id` | OpenAI and Ollama model connections, and tool servers (not Anthropic) |
 | `X-OpenWebUI-Message-Id` | Tool servers only (OpenAPI and MCP) |
 | `X-OpenWebUI-Auth-Type` | OpenAI and Ollama model connections only, on model listing and chat requests |
 
-So an OpenAI, Ollama or Pipelines request receives **five** of the six headers (the four user headers plus `X-OpenWebUI-Chat-Id`). Only `X-OpenWebUI-Message-Id` is tool-server-specific, since it is what powers [external tool event emitting](/features/extensibility/plugin/development/events#external-tool-events).
+So an OpenAI, Ollama or Pipelines request receives **five** of the six headers (the four user headers plus `X-OpenWebUI-Chat-Id`). Only `X-OpenWebUI-Message-Id` is tool-server-specific, since it is what powers [external tool event emitting](/reference/plugins/events#external-tool-events).
 
 `X-OpenWebUI-Auth-Type` says how the caller authenticated to Open WebUI: `jwt` for a browser session, `api_key` for a request made with an API key. An upstream can use it to treat automation differently from a person at the keyboard, refusing a key-driven request to an expensive model, for example. Rename it with [`FORWARD_USER_INFO_HEADER_AUTH_TYPE`](#forward_user_info_header_auth_type).
 
@@ -2676,7 +2676,7 @@ To forward **arbitrary custom headers**, including per-request values such as th
 
 - Type: `str`
 - Default: `X-OpenWebUI-Message-Id`
-- Description: Customizes the header name used to forward the current message ID. This header is required for [external tool event emitting](/features/extensibility/plugin/development/events#external-tool-events).
+- Description: Customizes the header name used to forward the current message ID. This header is required for [external tool event emitting](/reference/plugins/events#external-tool-events).
 
 :::tip Custom Header Prefix
 Use these variables when integrating with services that require specific header naming conventions. For example, AWS Bedrock AgentCore requires headers prefixed with `X-Amzn-Bedrock-AgentCore-Runtime-Custom-`:
@@ -2779,7 +2779,7 @@ When `ENABLE_OAUTH_SIGNUP` is enabled, setting `WEBUI_SESSION_COOKIE_SAME_SITE` 
 
 However, a `strict` session cookie is not sent with the callback request, leading to potential login issues. If you experience this problem, use the default `lax` value instead.
 
-The same session cookie carries the authorization when a user [connects their account to an OAuth 2.1 MCP tool server](/features/extensibility/mcp#connecting-an-account), so `strict` breaks that as well. The provider's redirect arrives without the cookie, and the connection fails with `OAuth callback failed: OAuth callback state is invalid or expired`.
+The same session cookie carries the authorization when a user [connects their account to an OAuth 2.1 MCP tool server](/features/tools/mcp#connecting-an-account), so `strict` breaks that as well. The provider's redirect arrives without the cookie, and the connection fails with `OAuth callback failed: OAuth callback state is invalid or expired`.
 
 :::
 
@@ -3039,7 +3039,7 @@ If `OFFLINE_MODE` is enabled, this `ENABLE_VERSION_UPDATE_CHECK` flag is always 
 
 - Automatic version update checks (see flag `ENABLE_VERSION_UPDATE_CHECK`)
 - Downloads of embedding models from Hugging Face Hub
-  - If you did not download an embedding model prior to activating `OFFLINE_MODE` any RAG, web search and document analysis functionality may not work properly. On a **fresh install** the container starts, and the first document upload or RAG query then fails with `No embedding model is loaded`, see [Startup & Docker Failures](/troubleshooting/startup#valueerror-no-embedding-model-is-loaded-with-offline-mode-on-a-fresh-install) for the fix.
+  - If you did not download an embedding model prior to activating `OFFLINE_MODE` any RAG, web search and document analysis functionality may not work properly. On a **fresh install** the container starts, and the first document upload or RAG query then fails with `No embedding model is loaded`, see [Startup & Docker Failures](/troubleshooting/wont-start#valueerror-no-embedding-model-is-loaded-with-offline-mode-on-a-fresh-install) for the fix.
 - Update notifications in the UI (see flag `ENABLE_VERSION_UPDATE_CHECK`)
 - Automatic updates of the embedding, reranking and Whisper models
 - Installation of Python packages declared in function and tool `requirements` frontmatter, regardless of [`ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS`](#enable_pip_install_frontmatter_requirements). A plugin whose dependencies are not already present fails with `ModuleNotFoundError` when it loads, and the skip is only recorded in the logs, so pre-install the packages in your image.
@@ -3161,7 +3161,7 @@ Each variable below adds one HTTP security header to every response Open WebUI s
 
 - Type: `bool`
 - Default: `True`
-- Description: Toggles automatic update of the Sentence-Transformer model. While `True`, every start with the **Default (SentenceTransformers)** embedding engine contacts Hugging Face to check [`RAG_EMBEDDING_MODEL`](#rag_embedding_model) and download missing files, even when a copy is cached, and the server does not accept connections until that finishes. With Hugging Face slow or blocked, startup looks frozen, see [Startup & Docker Failures](/troubleshooting/startup#startup-stops-after-the-banner-while-hugging-face-is-slow-or-blocked). Set to `False`, Open WebUI loads the cached copy without contacting Hugging Face. A model that is not cached yet is still loaded from Hugging Face by name. Forced to `False` when [`OFFLINE_MODE`](#offline_mode) is `True`.
+- Description: Toggles automatic update of the Sentence-Transformer model. While `True`, every start with the **Default (SentenceTransformers)** embedding engine contacts Hugging Face to check [`RAG_EMBEDDING_MODEL`](#rag_embedding_model) and download missing files, even when a copy is cached, and the server does not accept connections until that finishes. With Hugging Face slow or blocked, startup looks frozen, see [Startup & Docker Failures](/troubleshooting/wont-start#startup-stops-after-the-banner-while-hugging-face-is-slow-or-blocked). Set to `False`, Open WebUI loads the cached copy without contacting Hugging Face. A model that is not cached yet is still loaded from Hugging Face by name. Forced to `False` when [`OFFLINE_MODE`](#offline_mode) is `True`.
 
 #### `RAG_RERANKING_MODEL_AUTO_UPDATE`
 
@@ -3187,7 +3187,7 @@ If you need multiple replicas, you **must** either:
 1. **Switch to a client-server vector database** such as [PGVector](/reference/env-configuration#pgvector_db_url), [MariaDB Vector](/reference/env-configuration#mariadb_vector_db_url), Milvus, or Qdrant (recommended).
 2. **Run ChromaDB as a separate HTTP server** and configure [`CHROMA_HTTP_HOST`](/reference/env-configuration#chroma_http_host) / [`CHROMA_HTTP_PORT`](/reference/env-configuration#chroma_http_port) so that Open WebUI uses an `HttpClient`.
 
-See the [Scaling & HA guide](/troubleshooting/multi-replica) for full details.
+See the [Scaling & HA guide](/troubleshooting/broken-page-or-replies#several-replicas) for full details.
 
 :::
 
@@ -3360,7 +3360,7 @@ Milvus Lite is embedded, so the file is held by a single process. A second proce
 :::
 
 :::danger Milvus Lite is not suitable for bulk document ingestion
-Open WebUI checks a file's content hash against the collection before storing it, and Milvus Lite keeps no index on metadata, so that check reads the whole collection every time. Uploading a large corpus therefore gets slower with every file already stored. Keep the default ChromaDB or use a Milvus server for that. See [Swap ChromaDB for Milvus Lite](/troubleshooting/performance#4-swap-chromadb-for-milvus-lite-small-deployments) for the measurements.
+Open WebUI checks a file's content hash against the collection before storing it, and Milvus Lite keeps no index on metadata, so that check reads the whole collection every time. Uploading a large corpus therefore gets slower with every file already stored. Keep the default ChromaDB or use a Milvus server for that. See [Swap ChromaDB for Milvus Lite](/getting-started/advanced-topics/performance-tuning#swap-chromadb-for-milvus-lite) for the measurements.
 :::
 
 #### `MILVUS_DB`
@@ -4188,7 +4188,7 @@ Open WebUI's connections report the library name `GlidePySync(open-webui)` in `C
   - `datalab_marker`: Use Datalab Marker engine
   - `mineru`: Use MinerU engine
   - `paddleocr_vl`: Use a PaddleOCR-vl server (requires `PADDLEOCR_VL_TOKEN`; see below)
-- Description: Sets the content extraction engine to use for document ingestion. See [Document Extraction](/features/chat-conversations/rag/document-extraction) for setup steps per engine, and [External Document Extraction](/features/chat-conversations/rag/document-extraction/external) for the `external` HTTP contract.
+- Description: Sets the content extraction engine to use for document ingestion. See [Document Extraction](/features/knowledge/document-extraction) for setup steps per engine, and [External Document Extraction](/features/knowledge/external-extraction) for the `external` HTTP contract.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `CONTENT_EXTRACTION_SUPPORTED_MEDIA_MIME_TYPES`
@@ -4230,7 +4230,7 @@ Open WebUI's connections report the library name `GlidePySync(open-webui)` in `C
 
 - Type: `str`
 - Default: `None`
-- Description: Sets the URL for the external document loader service. See [External Document Extraction](/features/chat-conversations/rag/document-extraction/external) for the request/response contract your service needs to implement.
+- Description: Sets the URL for the external document loader service. See [External Document Extraction](/features/knowledge/external-extraction) for the request/response contract your service needs to implement.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `EXTERNAL_DOCUMENT_LOADER_API_KEY`
@@ -4558,7 +4558,7 @@ Of the files it does receive, images are dispatched with `fileType=1` and PDFs w
 
 - Type: `float`
 - Default: `0.0`
-- Description: Sets the relevance threshold to consider for documents when used with reranking. Only chunks scoring at or above this value are kept. `0` means no threshold. Negative values are valid for rerankers that return raw scores outside the 0 to 1 range. A value above `0` also filters [Context memories](/features/chat-conversations/memory#1-manual-management-settings) by their vector similarity score, without a reranker and even while hybrid search is off, so a value tuned for reranker scores can stop them from reaching the model.
+- Description: Sets the relevance threshold to consider for documents when used with reranking. Only chunks scoring at or above this value are kept. `0` means no threshold. Negative values are valid for rerankers that return raw scores outside the 0 to 1 range. A value above `0` also filters [Context memories](/features/memory#turn-on-memory-and-manage-your-memories) by their vector similarity score, without a reranker and even while hybrid search is off, so a value tuned for reranker scores can stop them from reaching the model.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_RAG_HYBRID_SEARCH`
@@ -4579,7 +4579,7 @@ Of the files it does receive, images are dispatched with `fileType=1` and PDFs w
   - `view_note`, when notes are attached to the model
   - `query_knowledge_bases` and `search_knowledge_bases`, when no knowledge is attached, so the model can still discover KBs by name/description
 
-  **Recommended for an enhanced, agentic RAG experience.** The shell-style interface lets a capable model explore a knowledge base (list, grep, read by line range) the way it would a local filesystem, which it tends to chain more reliably than a fan-out of separate search tools, so it lands on the right passage more often. It applies only with **native function calling** (the default, where it is a native-mode builtin tool). Still experimental, and best paired with capable frontier models that handle shell-style tool chaining well. See [Filesystem-style access](/features/workspace/knowledge#filesystem-style-access-kb_exec).
+  **Recommended for an enhanced, agentic RAG experience.** The shell-style interface lets a capable model explore a knowledge base (list, grep, read by line range) the way it would a local filesystem, which it tends to chain more reliably than a fan-out of separate search tools, so it lands on the right passage more often. It applies only with **native function calling** (the default, where it is a native-mode builtin tool). Still experimental, and best paired with capable frontier models that handle shell-style tool chaining well. See [Filesystem-style access](/reference/built-in-tools#knowledge).
 
 #### `KB_EXEC_MAX_OUTPUT_CHARS`
 
@@ -4656,7 +4656,7 @@ If the sources don't contain the answer, say so, then answer from your own knowl
 </context>
 ```
 
-- Description: Template to use when injecting RAG documents into chat completion. The template wraps the retrieved context (use the `{{CONTEXT}}` placeholder). The user's query is appended automatically, so do **not** add a `{{QUERY}}` / `[query]` placeholder or the query will appear twice in the final prompt. See [RAG Template Customization](/features/chat-conversations/rag#rag-template-customization).
+- Description: Template to use when injecting RAG documents into chat completion. The template wraps the retrieved context (use the `{{CONTEXT}}` placeholder). The user's query is appended automatically, so do **not** add a `{{QUERY}}` / `[query]` placeholder or the query will appear twice in the final prompt. See [RAG Template Customization](/features/knowledge/document-settings#rag-template).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 ### Document Processing
@@ -4686,7 +4686,7 @@ If the sources don't contain the answer, say so, then answer from your own knowl
 
 - Type: `int`
 - Default: `0`
-- Description: Chunks smaller than this threshold will be intelligently merged with neighboring chunks when possible. This helps prevent tiny, low-quality fragments that can hurt retrieval performance and waste embedding resources. This feature only works when `ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER` is enabled. Set to `0` to disable merging. For more information on the benefits and configuration, see the [RAG guide](/features/chat-conversations/rag#chunking-configuration).
+- Description: Chunks smaller than this threshold will be intelligently merged with neighboring chunks when possible. This helps prevent tiny, low-quality fragments that can hurt retrieval performance and waste embedding resources. This feature only works when `ENABLE_MARKDOWN_HEADER_TEXT_SPLITTER` is enabled. Set to `0` to disable merging. For more information on the benefits and configuration, see the [RAG guide](/features/knowledge/document-settings#chunking).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `RAG_TEXT_SPLITTER`
@@ -4755,7 +4755,7 @@ If the sources don't contain the answer, say so, then answer from your own knowl
 
 - Type: `bool`
 - Default: `False`
-- Description: Puts one line in front of every parsed `.csv` file naming its row count, its data row count and its column names, so a question about the size of the table is not answered from whichever rows happened to be retrieved. No summary is added when `CONTENT_EXTRACTION_ENGINE` is `external`, `tika` or `docling`, which parse `.csv` files themselves. Only files parsed after you turn it on get one, so re-index to add it to the CSVs already in a knowledge base. See the [RAG guide](/features/chat-conversations/rag#csv-table-summary).
+- Description: Puts one line in front of every parsed `.csv` file naming its row count, its data row count and its column names, so a question about the size of the table is not answered from whichever rows happened to be retrieved. No summary is added when `CONTENT_EXTRACTION_ENGINE` is `external`, `tika` or `docling`, which parse `.csv` files themselves. Only files parsed after you turn it on get one, so re-index to add it to the CSVs already in a knowledge base. See the [RAG guide](/features/knowledge/#spreadsheets-and-csv-files).
 - Persistence: Set via environment variable; changing it requires a restart (not a `ConfigVar`).
 
 #### `RAG_FILE_MAX_SIZE`
@@ -4783,21 +4783,21 @@ If the sources don't contain the answer, say so, then answer from your own knowl
 
 - Type: `int`
 - Default: unset (no limit)
-- Description: Sets the maximum total number of files in each knowledge base. A knowledge base can set a lower limit of its own; see [File limits](/features/workspace/knowledge#file-limits). Must be a positive integer. `0` or a negative value stops Open WebUI at startup. Also set in **Settings > Documents > Knowledge File Count Limit** (admin section).
+- Description: Sets the maximum total number of files in each knowledge base. A knowledge base can set a lower limit of its own; see [File limits](/features/knowledge/knowledge-bases#file-limits). Must be a positive integer. `0` or a negative value stops Open WebUI at startup. Also set in **Settings > Documents > Knowledge File Count Limit** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `KNOWLEDGE_MAX_FILE_SIZE`
 
 - Type: `int`
 - Default: unset (no limit)
-- Description: Sets the maximum size in megabytes of a file added to a knowledge base. [`RAG_FILE_MAX_SIZE`](#rag_file_max_size) applies as well, and a knowledge base can set a lower limit of its own; see [File limits](/features/workspace/knowledge#file-limits). Must be a positive integer. `0` or a negative value stops Open WebUI at startup. Also set in **Settings > Documents > Knowledge File Size Limit** (admin section).
+- Description: Sets the maximum size in megabytes of a file added to a knowledge base. [`RAG_FILE_MAX_SIZE`](#rag_file_max_size) applies as well, and a knowledge base can set a lower limit of its own; see [File limits](/features/knowledge/knowledge-bases#file-limits). Must be a positive integer. `0` or a negative value stops Open WebUI at startup. Also set in **Settings > Documents > Knowledge File Size Limit** (admin section).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `RAG_FILE_CONTENT_SEARCH_MAX_CHARS`
 
 - Type: `int`
 - Default: `67108864` (64 MiB)
-- Description: Caps how many characters of a file's extracted content are scanned during [content search](/features/workspace/knowledge#browsing-and-previewing-files). Guards against a single very large document making search slow or memory-heavy.
+- Description: Caps how many characters of a file's extracted content are scanned during [content search](/features/knowledge/knowledge-bases#browse-preview-and-correct-files). Guards against a single very large document making search slow or memory-heavy.
 - Persistence: Set via environment variable; applied at startup (not a `ConfigVar`).
 
 #### `FILE_IMAGE_COMPRESSION_WIDTH`
@@ -5062,7 +5062,7 @@ For the `external` engine, provide the full URL, including the endpoint path (fo
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables retrieval query generation. Also set as **Retrieval Query Generation** in **Settings > System Model** (admin section). When on, the system model writes the search queries for attached files and knowledge bases from the conversation, so the same question can retrieve different sources between runs. When off, the last user message is used as the query as written. See [The Same Question Retrieves Different Sources Each Time](/troubleshooting/rag#19-the-same-question-retrieves-different-sources-each-time).
+- Description: Enables or disables retrieval query generation. Also set as **Retrieval Query Generation** in **Settings > System Model** (admin section). When on, the system model writes the search queries for attached files and knowledge bases from the conversation, so the same question can retrieve different sources between runs. When off, the last user message is used as the query as written. See [The Same Question Retrieves Different Sources Each Time](/troubleshooting/feature-not-working#the-same-question-retrieves-different-sources-each-time).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `ENABLE_QUERIES_CACHE`
@@ -5176,7 +5176,7 @@ Older name of [`RAG_FULL_TEXT_THRESHOLD`](#rag_full_text_threshold).
 
 - Type: `str` (comma-separated)
 - Default: Empty string (`""`)
-- Description: Chunk metadata keys the model gets to see next to the retrieved text. For each retrieved chunk, every listed key that has a value is added as an attribute on the chunk's `<source>` tag in the RAG context, and as a field in the results of the built-in `query_knowledge_files` and `query_chat_files` tools. When empty, the chunk text reaches the model with the fixed source details only, such as its name and ID. Chunk metadata also holds internal bookkeeping such as file hashes, collection names and scores, so list only the keys you want the model to read. Example: `page,page_label` lets the model [cite page numbers](/features/chat-conversations/rag#citations-in-rag-feature) from PDFs.
+- Description: Chunk metadata keys the model gets to see next to the retrieved text. For each retrieved chunk, every listed key that has a value is added as an attribute on the chunk's `<source>` tag in the RAG context, and as a field in the results of the built-in `query_knowledge_files` and `query_chat_files` tools. When empty, the chunk text reaches the model with the fixed source details only, such as its name and ID. Chunk metadata also holds internal bookkeeping such as file hashes, collection names and scores, so list only the keys you want the model to read. Example: `page,page_label` lets the model [cite page numbers](/features/knowledge/#read-the-citations) from PDFs.
 - Persistence: Set via environment variable; applied at startup (not a `ConfigVar`).
 
 #### `ENABLE_LOCAL_WEB_FETCH`
@@ -5190,7 +5190,7 @@ Older name of [`RAG_FULL_TEXT_THRESHOLD`](#rag_full_text_threshold).
 
 - Type: `bool`
 - Default: `False`
-- Description: Deprecated alias of [`ENABLE_LOCAL_WEB_FETCH`](#enable_local_web_fetch), still honored when the new name is unset. Controls whether outbound fetches can access URLs that resolve to addresses that are not globally routable, such as private, loopback and link-local addresses. The same SSRF gate also covers other caller-influenced fetch surfaces, including user and automation **webhooks**, admin event webhooks, retrieval, remote image loading, OAuth profile-picture fetches and skill [**Import from URL**](/features/workspace/skills#importing-from-a-url).
+- Description: Deprecated alias of [`ENABLE_LOCAL_WEB_FETCH`](#enable_local_web_fetch), still honored when the new name is unset. Controls whether outbound fetches can access URLs that resolve to addresses that are not globally routable, such as private, loopback and link-local addresses. The same SSRF gate also covers other caller-influenced fetch surfaces, including user and automation **webhooks**, admin event webhooks, retrieval, remote image loading, OAuth profile-picture fetches and skill [**Import from URL**](/features/skills#importing-from-a-url).
 - Persistence: Set via environment variable; applied at startup (not a `ConfigVar`).
 
 When disabled (default), Open WebUI blocks web fetch requests to URLs that resolve to any address that is not globally routable, and logs `Blocked non-global address:`. This includes the shared address range `100.64.0.0/10`, which Tailscale uses, as well as:
@@ -5361,7 +5361,7 @@ Allow only specific domains: WEB_FETCH_FILTER_LIST="example.com,trusted-site.org
 
 - Type: `list` of `str` (JSON array in the environment variable)
 - Default: `[]` (no filtering)
-- Description: Filters results from search engines that support the list, such as SearXNG. Use bare domain names to match a domain and its subdomains. URL paths such as `example.com/news` are unsupported. Entries prefixed with `!` exclude matching results. If you include any unprefixed entries, a result must match at least one of them, and exclusions still take precedence. [Jina](/features/chat-conversations/web-search/providers/jina#limits) does not apply this list.
+- Description: Filters results from search engines that support the list, such as SearXNG. Use bare domain names to match a domain and its subdomains. URL paths such as `example.com/news` are unsupported. Entries prefixed with `!` exclude matching results. If you include any unprefixed entries, a result must match at least one of them, and exclusions still take precedence. [Jina](/features/web-search/#jina) does not apply this list.
 - Example: `WEB_SEARCH_DOMAIN_FILTER_LIST='["example.com","!archive.example.com"]'`
 - Persistence: This environment variable is a `ConfigVar` variable.
 
@@ -5420,7 +5420,7 @@ In **Settings > Web Search** (admin section), turn on **Web Search** to see **Do
   - `yacy`
   - `yandex`: Uses the [Yandex Search API](https://yandex.cloud/en/docs/search-api/api-ref/WebSearch/search).
   - `youcom`: Uses the [You.com](https://you.com/) YDC Index API for web search.
-  - `staan`: Uses [Staan](/features/chat-conversations/web-search/providers/staan). Requires `STAAN_API_KEY`.
+  - `staan`: Uses [Staan](/features/web-search/#staan). Requires `STAAN_API_KEY`.
   - `openserp`: Uses a self-hosted [OpenSERP](https://github.com/karust/openserp) instance. Requires `OPENSERP_BASE_URL`. No API key is needed.
   - `firecrawl`: Uses [Firecrawl](https://firecrawl.dev/) for search. Requires `FIRECRAWL_API_KEY`. `FIRECRAWL_API_BASE_URL` points at a self-hosted instance.
   - `external`: Uses your own search endpoint. Requires `EXTERNAL_WEB_SEARCH_URL`. `EXTERNAL_WEB_SEARCH_API_KEY` authenticates the call.
@@ -5452,7 +5452,7 @@ In **Settings > Web Search** (admin section), turn on **Web Search** to see **Do
 
 - Type: `str`
 - Default: `http://localhost:7000`
-- Description: Base URL of a self-hosted [OpenSERP](https://github.com/karust/openserp) instance, used when the web search engine is set to `openserp`. Open WebUI calls its `/mega/search` endpoint, which returns results from Google, Bing, Yandex, Baidu, DuckDuckGo and Ecosia together. No API key is involved, the base URL is the only required setting. See the [OpenSERP provider guide](/features/chat-conversations/web-search/providers/openserp).
+- Description: Base URL of a self-hosted [OpenSERP](https://github.com/karust/openserp) instance, used when the web search engine is set to `openserp`. Open WebUI calls its `/mega/search` endpoint, which returns results from Google, Bing, Yandex, Baidu, DuckDuckGo and Ecosia together. No API key is involved, the base URL is the only required setting. See the [OpenSERP provider guide](/features/web-search/#openserp).
 - Persistence: This environment variable is a `ConfigVar` variable. It can be configured in the **Settings > Web Search > OpenSERP URL** (admin section) when `openserp` is selected as the search engine.
 
 #### `SEARXNG_QUERY_URL`
@@ -5507,7 +5507,7 @@ Both paths must be readable inside the container, so mount them in (for example 
 
 :::info
 
-Brave's free tier enforces a rate limit of 1 request per second. Open WebUI automatically retries requests that receive HTTP 429 rate limit errors after a 1-second delay. For free tier users, set `WEB_SEARCH_CONCURRENT_REQUESTS` to `1` to ensure sequential request processing. See the [Brave web search documentation](/features/chat-conversations/web-search/providers/brave) for more details.
+Brave's free tier enforces a rate limit of 1 request per second. Open WebUI automatically retries requests that receive HTTP 429 rate limit errors after a 1-second delay. For free tier users, set `WEB_SEARCH_CONCURRENT_REQUESTS` to `1` to ensure sequential request processing. See the [Brave web search documentation](/features/web-search/#brave) for more details.
 
 :::
 
@@ -5571,7 +5571,7 @@ Brave's free tier enforces a rate limit of 1 request per second. Open WebUI auto
 
 - Type: `str`
 - Default: `` (empty string)
-- Description: Sets the API key for [Staan](/features/chat-conversations/web-search/providers/staan), a web search API that keeps its data in the EU.
+- Description: Sets the API key for [Staan](/features/web-search/#staan), a web search API that keeps its data in the EU.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `STAAN_MARKET`
@@ -5652,7 +5652,7 @@ Brave's free tier enforces a rate limit of 1 request per second. Open WebUI auto
 
 - Type: `str`
 - Default: `None`
-- Description: Sets the API key for [Exa](/features/chat-conversations/web-search/providers/exa). The same key is used by the Exa search engine (`WEB_SEARCH_ENGINE=exa`) and the Exa web loader ([`WEB_LOADER_ENGINE=exa`](#web_loader_engine)). When Exa is the web loader but another search engine is selected, the web loader settings in **Settings > Web Search** (admin section) show their own **Exa API Key** field, which sets this same key.
+- Description: Sets the API key for [Exa](/features/web-search/#exa). The same key is used by the Exa search engine (`WEB_SEARCH_ENGINE=exa`) and the Exa web loader ([`WEB_LOADER_ENGINE=exa`](#web_loader_engine)). When Exa is the web loader but another search engine is selected, the web loader settings in **Settings > Web Search** (admin section) show their own **Exa API Key** field, which sets this same key.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `EXA_MAX_CONTENT_LENGTH`
@@ -5728,7 +5728,7 @@ The setting is named **Ollama Cloud API Key** in the admin UI, and the config AP
 
 - Type: `str`
 - Default: `basic`
-- Description: Specifies the extract depth for Tavily search results. Set under **Tavily Extract Depth** in **Settings > Web Search** (admin section) when **Web Loader Engine** is `tavily`. See [Tavily as the web loader](/features/chat-conversations/web-search/providers/tavily#optional-configurations) for the accepted values and the errors it logs.
+- Description: Specifies the extract depth for Tavily search results. Set under **Tavily Extract Depth** in **Settings > Web Search** (admin section) when **Web Loader Engine** is `tavily`. See [Tavily as the web loader](/features/web-search/#tavily) for the accepted values and the errors it logs.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `TAVILY_SEARCH_DEPTH`
@@ -5736,7 +5736,7 @@ The setting is named **Ollama Cloud API Key** in the admin UI, and the config AP
 - Type: `str`
 - Default: `basic`
 - Options: `ultra-fast`, `fast`, `basic`, `advanced`
-- Description: Sets the `search_depth` sent with every [Tavily](/features/chat-conversations/web-search/providers/tavily#optional-configurations) search, from `ultra-fast` (quickest) to `advanced` (most thorough). Also set under **Tavily Search Depth** in **Settings > Web Search** (admin section). It is separate from `TAVILY_EXTRACT_DEPTH`, so search and extraction depth can be set independently.
+- Description: Sets the `search_depth` sent with every [Tavily](/features/web-search/#tavily) search, from `ultra-fast` (quickest) to `advanced` (most thorough). Also set under **Tavily Search Depth** in **Settings > Web Search** (admin section). It is separate from `TAVILY_EXTRACT_DEPTH`, so search and extraction depth can be set independently.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `YACY_QUERY_URL`
@@ -5772,13 +5772,13 @@ The setting is named **Ollama Cloud API Key** in the admin UI, and the config AP
 #### `EXTERNAL_WEB_LOADER_URL`
 - Type: `str`
 - Default: Empty string (' ')
-- Description: Specifies the URL of an external web content loader service for fetching and processing web pages. Set under **External Web Loader URL** in **Settings > Web Search** (admin section) when **Web Loader Engine** is `external`. See [Playwright and External loader settings](/features/chat-conversations/web-search#playwright-and-external-loader-settings) for the request and response format the service must use.
+- Description: Specifies the URL of an external web content loader service for fetching and processing web pages. Set under **External Web Loader URL** in **Settings > Web Search** (admin section) when **Web Loader Engine** is `external`. See [Playwright and External loader settings](/troubleshooting/feature-not-working#playwright-and-external-loader-settings) for the request and response format the service must use.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `EXTERNAL_WEB_LOADER_API_KEY`
 - Type: `str`
 - Default: Empty string (' ')
-- Description: Sets the API key for authenticating with the external web loader service. Set under **External Web Loader API Key** in **Settings > Web Search** (admin section). See [Playwright and External loader settings](/features/chat-conversations/web-search#playwright-and-external-loader-settings) for how it is sent.
+- Description: Sets the API key for authenticating with the external web loader service. Set under **External Web Loader API Key** in **Settings > Web Search** (admin section). See [Playwright and External loader settings](/troubleshooting/feature-not-working#playwright-and-external-loader-settings) for how it is sent.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `YANDEX_WEB_SEARCH_URL`
@@ -5913,7 +5913,7 @@ If you use `perplexity`, this variable is not relevant to you.
   - `playwright`: Uses Playwright for rendering pages with JavaScript support. The loaded text includes definition lists and figures with their captions.
   - `firecrawl`: Uses Firecrawl service.
   - `tavily`: Uses Tavily service.
-  - `exa`: Uses the [Exa](/features/chat-conversations/web-search/providers/exa#4-optional-use-exa-to-read-pages) Contents API with [`EXA_API_KEY`](#exa_api_key). Exa fetches the pages and returns their text and title. Requests time out after [`WEB_LOADER_TIMEOUT`](#web_loader_timeout) seconds, or 60 seconds when that is unset. A rejected key or a billing problem stops the load with an error. Pages Exa cannot read are skipped. Exa returns the full page text, and the `fetch_url` tool still cuts it to [`WEB_FETCH_MAX_CONTENT_LENGTH`](#web_fetch_max_content_length). [`EXA_MAX_CONTENT_LENGTH`](#exa_max_content_length) applies to search results only.
+  - `exa`: Uses the [Exa](/features/web-search/#exa) Contents API with [`EXA_API_KEY`](#exa_api_key). Exa fetches the pages and returns their text and title. Requests time out after [`WEB_LOADER_TIMEOUT`](#web_loader_timeout) seconds, or 60 seconds when that is unset. A rejected key or a billing problem stops the load with an error. Pages Exa cannot read are skipped. Exa returns the full page text, and the `fetch_url` tool still cuts it to [`WEB_FETCH_MAX_CONTENT_LENGTH`](#web_fetch_max_content_length). [`EXA_MAX_CONTENT_LENGTH`](#exa_max_content_length) applies to search results only.
   - `microsoft_web_iq`: Uses the Microsoft Web IQ fetch API, configured by [`MICROSOFT_WEB_IQ_API_BASE_URL`](#microsoft_web_iq_api_base_url), [`MICROSOFT_WEB_IQ_API_KEY`](#microsoft_web_iq_api_key) and [`MICROSOFT_WEB_IQ_LANGUAGE`](#microsoft_web_iq_language).
   - `external`: Uses an external web loader API.
 - Persistence: This environment variable is a `ConfigVar` variable.
@@ -5931,7 +5931,7 @@ When using `playwright`, you have two options:
 
 - Type: `str`
 - Default: `None`
-- Description: Specifies the WebSocket URI of a remote Playwright browser instance. When set, Open WebUI uses this remote browser and skips installing browser dependencies locally. Example: `ws://playwright:3000`. Set under **Playwright WebSocket URL** in **Settings > Web Search** (admin section) when **Web Loader Engine** is `playwright`. See [Playwright and External loader settings](/features/chat-conversations/web-search#playwright-and-external-loader-settings) for when the container installs Chromium itself.
+- Description: Specifies the WebSocket URI of a remote Playwright browser instance. When set, Open WebUI uses this remote browser and skips installing browser dependencies locally. Example: `ws://playwright:3000`. Set under **Playwright WebSocket URL** in **Settings > Web Search** (admin section) when **Web Loader Engine** is `playwright`. See [Playwright and External loader settings](/troubleshooting/feature-not-working#playwright-and-external-loader-settings) for when the container installs Chromium itself.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 :::tip
@@ -5962,14 +5962,14 @@ Using a remote Playwright browser via `PLAYWRIGHT_WS_URL` can be beneficial for:
 
 - Type: `int`
 - Default: `None`
-- Description: Timeout in seconds for Firecrawl requests. Open WebUI sends it to Firecrawl in milliseconds, kept between 1 and 300 seconds, and waits 10 seconds longer itself. If not set or not a positive number, no timeout is sent and Open WebUI waits 70 seconds. See the [Firecrawl page](/features/chat-conversations/web-search/providers/firecrawl) for retries.
+- Description: Timeout in seconds for Firecrawl requests. Open WebUI sends it to Firecrawl in milliseconds, kept between 1 and 300 seconds, and waits 10 seconds longer itself. If not set or not a positive number, no timeout is sent and Open WebUI waits 70 seconds. See the [Firecrawl page](/features/web-search/#firecrawl) for retries.
 - Persistence: This environment variable is a `ConfigVar` variable. It can be configured in **Settings > Web Search > Firecrawl Timeout (s)** (admin section).
 
 #### `PLAYWRIGHT_TIMEOUT`
 
 - Type: `int`
 - Default: `10000` (milliseconds)
-- Description: Specifies the timeout for Playwright requests. Set under **Playwright Timeout (ms)** in **Settings > Web Search** (admin section) when **Web Loader Engine** is `playwright`. See [Playwright and External loader settings](/features/chat-conversations/web-search#playwright-and-external-loader-settings) for what it limits and the errors a timeout produces.
+- Description: Specifies the timeout for Playwright requests. Set under **Playwright Timeout (ms)** in **Settings > Web Search** (admin section) when **Web Loader Engine** is `playwright`. See [Playwright and External loader settings](/troubleshooting/feature-not-working#playwright-and-external-loader-settings) for what it limits and the errors a timeout produces.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `WEB_LOADER_TIMEOUT`
@@ -6206,7 +6206,7 @@ Note: If none of the specified languages are available and `en` was not in your 
 - Options:
   - `""` (empty string): **Disables backend TTS.** When empty, TTS requests do not reach the backend. All TTS is handled client-side using the browser's Web Speech API or the user-configurable "Kokoro.js (Browser)" option under **Settings > Audio**.
   - `openai`: Uses an OpenAI-compatible API for Text-to-Speech.
-  - `openai-realtime`: Uses an OpenAI-compatible Realtime API to turn text into speech, with the `AUDIO_TTS_OPENAI_API_BASE_URL` and `AUDIO_TTS_OPENAI_API_KEY` connection. Returns WAV audio. See [Using the OpenAI Realtime Engine](/features/chat-conversations/audio/text-to-speech/openai-tts-integration#using-the-openai-realtime-engine).
+  - `openai-realtime`: Uses an OpenAI-compatible Realtime API to turn text into speech, with the `AUDIO_TTS_OPENAI_API_BASE_URL` and `AUDIO_TTS_OPENAI_API_KEY` connection. Returns WAV audio. See [Using the OpenAI Realtime Engine](/features/voice/text-to-speech#openai-realtime).
   - `mistral`: Uses Mistral's Text-to-Speech API.
   - `elevenlabs`: Uses ElevenLabs engine for Text-to-Speech.
   - `azure`: Uses Azure Cognitive Services for Text-to-Speech.
@@ -6274,7 +6274,7 @@ Note: If none of the specified languages are available and `en` was not in your 
 
 ### Realtime Voice Calls
 
-These variables configure **Realtime** call mode for [Voice Mode](/features/chat-conversations/chat-features/voice-mode#realtime-calls), set in **Settings > Audio > Voice calls** (admin section).
+These variables configure **Realtime** call mode for [Voice Mode](/features/voice/realtime-voice), set in **Settings > Audio > Voice calls** (admin section).
 
 #### `AUDIO_REALTIME_ENABLED`
 
@@ -6288,7 +6288,7 @@ These variables configure **Realtime** call mode for [Voice Mode](/features/chat
 - Type: `str`
 - Options:
   - `openai`: OpenAI or another OpenAI-compatible Realtime API (**OpenAI / compatible**).
-  - `azure`: An Azure OpenAI resource (**Azure OpenAI**). `AUDIO_REALTIME_OPENAI_API_BASE_URL` is then the Azure endpoint and `AUDIO_REALTIME_MODEL` the deployment name. See [Using Azure OpenAI](/features/chat-conversations/chat-features/voice-mode#using-azure-openai).
+  - `azure`: An Azure OpenAI resource (**Azure OpenAI**). `AUDIO_REALTIME_OPENAI_API_BASE_URL` is then the Azure endpoint and `AUDIO_REALTIME_MODEL` the deployment name. See [Using Azure OpenAI](/features/voice/realtime-voice#using-azure-openai).
 - Default: `openai`
 - Description: Sets the **Provider** for Realtime calls.
 - Persistence: This environment variable is a `ConfigVar` variable.
@@ -6342,7 +6342,7 @@ These variables configure **Realtime** call mode for [Voice Mode](/features/chat
 
 - Type: `str` (JSON object)
 - Default: Empty
-- Description: Sets **Input Parameters**, extra settings merged into the audio input settings of every Realtime session. A key set here replaces Open WebUI's own value for it. The provider's noise reduction stays off until it is set here. The browser's own noise suppression is always on. Invalid JSON, or JSON that is not an object, is ignored. See [Input Parameters](/features/chat-conversations/chat-features/voice-mode#input-parameters).
+- Description: Sets **Input Parameters**, extra settings merged into the audio input settings of every Realtime session. A key set here replaces Open WebUI's own value for it. The provider's noise reduction stays off until it is set here. The browser's own noise suppression is always on. Invalid JSON, or JSON that is not an object, is ignored. See [Input Parameters](/features/voice/realtime-voice#input-parameters).
 - Example: `{"noise_reduction": {"type": "near_field"}}`
 - Persistence: This environment variable is a `ConfigVar` variable.
 
@@ -6350,7 +6350,7 @@ These variables configure **Realtime** call mode for [Voice Mode](/features/chat
 
 - Type: `str`
 - Default: Empty string, which falls back to the built-in realtime call prompt.
-- Description: Sets the instructions for the realtime voice model. A custom template replaces the built-in prompt completely and is used as written. For a model with [avatar gestures](/features/chat-conversations/chat-features/voice-mode#animations-and-gestures), Open WebUI appends short instructions for playing them. The template should still tell the voice model to call `generate_chat_completion` for real questions and tasks. That function is how the voice model reaches the chat's selected model.
+- Description: Sets the instructions for the realtime voice model. A custom template replaces the built-in prompt completely and is used as written. For a model with [avatar gestures](/features/voice/voice-mode#animations-and-gestures), Open WebUI appends short instructions for playing them. The template should still tell the voice model to call `generate_chat_completion` for real questions and tasks. That function is how the voice model reaches the chat's selected model.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 ### OpenAI Text-to-Speech
@@ -6381,7 +6381,7 @@ These variables configure **Realtime** call mode for [Voice Mode](/features/chat
 
 - Type: `str`
 - Default: Empty string, which falls back to the built-in prompt that tells the model to read the text aloud word for word.
-- Description: Sets the instructions given to the model when `AUDIO_TTS_ENGINE` is [`openai-realtime`](/features/chat-conversations/audio/text-to-speech/openai-tts-integration#using-the-openai-realtime-engine). Leave empty to use the built-in prompt.
+- Description: Sets the instructions given to the model when `AUDIO_TTS_ENGINE` is [`openai-realtime`](/features/voice/text-to-speech#openai-realtime). Leave empty to use the built-in prompt.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 ### Mistral Text-to-Speech
@@ -6467,7 +6467,7 @@ Strictly return in JSON format:
 
 ### Image Creation
 
-Image backends are image connections in **Settings > Images & Videos** (admin section), see [Image Generation and Editing](/features/chat-conversations/image-generation-and-editing#set-up-a-connection).
+Image backends are image connections in **Settings > Images & Videos** (admin section), see [Image Generation and Editing](/features/images#set-up-a-connection).
 
 #### `IMAGE_AUTO_SIZE_MODELS_REGEX_PATTERN`
 
@@ -6503,25 +6503,25 @@ Image backends are image connections in **Settings > Images & Videos** (admin se
 
 ### OpenAI DALL-E
 
-Set up as an OpenAI compatible image connection, see [OpenAI](/features/chat-conversations/image-generation-and-editing/openai).
+Set up as an OpenAI compatible image connection, see [OpenAI](/features/images/openai-compatible#openai).
 
 ---
 
 ### Gemini
 
-Set up as a Gemini image connection, see [Gemini Image Generation Guide](/features/chat-conversations/image-generation-and-editing/gemini).
+Set up as a Gemini image connection, see [Gemini Image Generation Guide](/features/images/gemini).
 
 ---
 
 ### ComfyUI
 
-Set up as a ComfyUI image connection, see [ComfyUI](/features/chat-conversations/image-generation-and-editing/comfyui).
+Set up as a ComfyUI image connection, see [ComfyUI](/features/images/comfyui).
 
 ---
 
 ### AUTOMATIC1111
 
-Set up as an AUTOMATIC1111 image connection, see [AUTOMATIC1111](/features/chat-conversations/image-generation-and-editing/automatic1111).
+Set up as an AUTOMATIC1111 image connection, see [AUTOMATIC1111](/features/images#automatic1111).
 
 ---
 
@@ -7429,7 +7429,7 @@ If you set both `OAUTH_AUDIENCE` and `OAUTH_AUTHORIZE_PARAMS` containing an `aud
 
 - Type: `bool`
 - Default: `True`
-- Description: Acts as a master switch for the **Controls** section of the **Model controls** menu next to the message input, which holds chat files, valves, system prompt and advanced parameters. **If this is set to False, users will not see Controls, and the granular permissions below will have no effect**. It also hides the **System Prompt** and **Advanced Parameters** sections in the user's **Settings > Profile > Advanced**. [Model controls](/features/workspace/models#using-model-controls-in-chat) stay available to anyone with access to the model. Configurable per-group as **Allow Chat Controls**.
+- Description: Acts as a master switch for the **Controls** section of the **Model controls** menu next to the message input, which holds chat files, valves, system prompt and advanced parameters. **If this is set to False, users will not see Controls, and the granular permissions below will have no effect**. It also hides the **System Prompt** and **Advanced Parameters** sections in the user's **Settings > Profile > Advanced**. [Model controls](/features/models#using-model-controls-in-chat) stay available to anyone with access to the model. Configurable per-group as **Allow Chat Controls**.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_CHAT_VALVES`
@@ -7485,7 +7485,7 @@ If you set both `OAUTH_AUDIENCE` and `OAUTH_AUTHORIZE_PARAMS` containing an `aud
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables user permission to [share chats](/features/chat-conversations/chat-features/chatshare). When `False`, non-admins no longer see the **Share** option in the chat menu or the sidebar, and creating or refreshing a share link is refused. Changing the access list or share mode of a share that already exists is not gated by this permission. The public and open sharing permissions below still apply to those changes. It is the parent of [`USER_PERMISSIONS_CHAT_ALLOW_PUBLIC_SHARING`](#user_permissions_chat_allow_public_sharing) and [`USER_PERMISSIONS_CHAT_ALLOW_OPEN_SHARING`](#user_permissions_chat_allow_open_sharing), whose toggles appear only while this one is on. Admins are exempt. Configurable per-group as **Allow Chat Share**.
+- Description: Enables or disables user permission to [share chats](/features/chat/sharing). When `False`, non-admins no longer see the **Share** option in the chat menu or the sidebar, and creating or refreshing a share link is refused. Changing the access list or share mode of a share that already exists is not gated by this permission. The public and open sharing permissions below still apply to those changes. It is the parent of [`USER_PERMISSIONS_CHAT_ALLOW_PUBLIC_SHARING`](#user_permissions_chat_allow_public_sharing) and [`USER_PERMISSIONS_CHAT_ALLOW_OPEN_SHARING`](#user_permissions_chat_allow_open_sharing), whose toggles appear only while this one is on. Admins are exempt. Configurable per-group as **Allow Chat Share**.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_CHAT_EXPORT`
@@ -7499,7 +7499,7 @@ If you set both `OAUTH_AUDIENCE` and `OAUTH_AUTHORIZE_PARAMS` containing an `aud
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables user permission to import chats, and to fork or [clone](/features/chat-conversations/chat-features/chatshare#cloning-or-forking-a-shared-chat) one, which copies an existing conversation into a new one. When `False`, non-admins cannot import or clone, and the **Clone Chat** button, the **Fork chat** action and the `/fork` command are hidden from them. Configurable per-group as **Allow Chat Import**.
+- Description: Enables or disables user permission to import chats, and to fork or [clone](/features/chat/sharing#cloning-or-forking-a-shared-chat) one, which copies an existing conversation into a new one. When `False`, non-admins cannot import or clone, and the **Clone Chat** button, the **Fork chat** action and the `/fork` command are hidden from them. Configurable per-group as **Allow Chat Import**.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_CHAT_DELETE_MESSAGE`
@@ -7544,7 +7544,7 @@ If you set both `OAUTH_AUDIENCE` and `OAUTH_AUTHORIZE_PARAMS` containing an `aud
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables user permission to start [Voice Mode](/features/chat-conversations/chat-features/voice-mode#permissions) calls, in Standard and Realtime call mode. The **Audio** settings tab shows to non-admins who hold at least one of [`USER_PERMISSIONS_CHAT_STT`](#user_permissions_chat_stt), [`USER_PERMISSIONS_CHAT_TTS`](#user_permissions_chat_tts) and [`USER_PERMISSIONS_CHAT_CALL`](#user_permissions_chat_call).
+- Description: Enables or disables user permission to start [Voice Mode](/features/voice/voice-mode#permissions) calls, in Standard and Realtime call mode. The **Audio** settings tab shows to non-admins who hold at least one of [`USER_PERMISSIONS_CHAT_STT`](#user_permissions_chat_stt), [`USER_PERMISSIONS_CHAT_TTS`](#user_permissions_chat_tts) and [`USER_PERMISSIONS_CHAT_CALL`](#user_permissions_chat_call).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_CHAT_MULTIPLE_MODELS`
@@ -7565,7 +7565,7 @@ If you set both `OAUTH_AUDIENCE` and `OAUTH_AUTHORIZE_PARAMS` containing an `aud
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables or disables user permission to open [side chats](/features/chat-conversations/chat-features/#tabs-side-panel). Administrators always have it.
+- Description: Enables or disables user permission to open [side chats](/features/chat/#tabs-side-panel). Administrators always have it.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_CHAT_TEMPORARY_ENFORCED`
@@ -7609,7 +7609,7 @@ If you set both `OAUTH_AUDIENCE` and `OAUTH_AUTHORIZE_PARAMS` containing an `aud
 
 - Type: `bool`
 - Default: `True`
-- Description: Enables or disables user permission to use the [memory feature](/features/chat-conversations/memory). When `False`, the affected users lose the **Personalization** settings tab, the memory endpoints answer them with `403`, the model is not given the memory tools and their stored memories no longer reach the system context. Admins are exempt.
+- Description: Enables or disables user permission to use the [memory feature](/features/memory). When `False`, the affected users lose the **Personalization** settings tab, the memory endpoints answer them with `403`, the model is not given the memory tools and their stored memories no longer reach the system context. Admins are exempt.
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_FEATURES_AUTOMATIONS`
@@ -7659,7 +7659,7 @@ See [Permissions](/features/authentication-access/rbac/permissions#4-features-pe
 
 This setting maps to **Features > Sub-agents** in RBAC permissions. The switch shows while [`ENABLE_SUBAGENTS`](#enable_subagents) is on, and admin users are exempt from this permission check.
 
-See [Sub-agents](/features/chat-conversations/chat-features/subagents#enable-sub-agents) for details.
+See [Sub-agents](/features/chat/agent-tools#enable-sub-agents) for details.
 
 :::
 
@@ -7763,14 +7763,14 @@ For API Key creation (and the API keys themselves):
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables or disables user permission to **import** skills into the Skills workspace. See [Required permissions](/features/workspace/skills#required-permissions).
+- Description: Enables or disables user permission to **import** skills into the Skills workspace. See [Required permissions](/features/skills#required-permissions).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_WORKSPACE_SKILLS_EXPORT`
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables or disables user permission to **export** skills from the Skills workspace. See [Required permissions](/features/workspace/skills#required-permissions).
+- Description: Enables or disables user permission to **export** skills from the Skills workspace. See [Required permissions](/features/skills#required-permissions).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 ### Sharing (Private)
@@ -7818,7 +7818,7 @@ A sharing change the user may not make is refused with `403`. Admins are exempt,
 
 - Type: `bool`
 - Default: `False`
-- Description: Lets non-admins share automations with specific users or groups. See [Sharing](/features/chat-conversations/chat-features/automations#sharing).
+- Description: Lets non-admins share automations with specific users or groups. See [Sharing](/features/automations/#sharing).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_NOTES_ALLOW_SHARING`
@@ -7832,7 +7832,7 @@ A sharing change the user may not make is refused with `403`. Admins are exempt,
 
 - Type: `bool`
 - Default: `False`
-- Description: Lets non-admins share chat folders with specific users or groups. Folders can never be public. See [Sharing Folders](/features/chat-conversations/chat-features/conversation-organization#sharing-folders).
+- Description: Lets non-admins share chat folders with specific users or groups. Folders can never be public. See [Sharing Folders](/features/folders/#sharing-folders).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 ### Sharing (Public)
@@ -7892,7 +7892,7 @@ These settings control whether users can share workspace items **publicly**. All
 
 - Type: `bool`
 - Default: `False`
-- Description: Allows non-admin users to mark a chat share link **Open**, readable by anyone holding the link with no account and no sign-in. This is the only sharing setting that exposes content beyond the instance's own users, so leave it disabled unless publishing conversations to the internet is intended. Read only. Requires `USER_PERMISSIONS_CHAT_SHARE`. Admins are exempt. Configurable per-group as **Chats Open Sharing**. See [Open links](/features/chat-conversations/chat-features/chatshare#open-links-no-sign-in).
+- Description: Allows non-admin users to mark a chat share link **Open**, readable by anyone holding the link with no account and no sign-in. This is the only sharing setting that exposes content beyond the instance's own users, so leave it disabled unless publishing conversations to the internet is intended. Read only. Requires `USER_PERMISSIONS_CHAT_SHARE`. Admins are exempt. Configurable per-group as **Chats Open Sharing**. See [Open links](/features/chat/sharing#open-links-no-sign-in).
 - Persistence: This environment variable is a `ConfigVar` variable.
 
 #### `USER_PERMISSIONS_CALENDAR_ALLOW_PUBLIC_SHARING`
@@ -8265,7 +8265,7 @@ pip install opentelemetry-api opentelemetry-sdk opentelemetry-exporter-otlp
 
 **For PostgreSQL support, install with `pip install open-webui[all]`, which includes the PostgreSQL driver.**
 Supports SQLite and Postgres.
-**Changing the URL points Open WebUI at a different database, which starts empty. To move existing data, follow [Manual Database Migration](/troubleshooting/manual-database-migration).**
+**Changing the URL points Open WebUI at a different database, which starts empty. To move existing data, follow [Manual Database Migration](/getting-started/advanced-topics/database-migration).**
 
 Documentation on the URL scheme is available [here](https://docs.sqlalchemy.org/en/20/core/engines.html#database-urls).
 
@@ -8288,7 +8288,7 @@ Running SQLite on **NFS, CIFS/SMB, Azure Files, GlusterFS, CephFS, or any Kubern
 DATABASE_URL=postgresql://user:password@host:5432/openwebui
 ```
 
-See [Performance → Disk I/O Latency](/troubleshooting/performance#disk-io-latency-sqlite--storage) for the full mechanism (fsync + async pool saturation) and [Scaling → Step 1](/getting-started/advanced-topics/scaling#step-1-switch-to-postgresql) for migration guidance.
+See [Performance → Disk I/O Latency](/troubleshooting/slow-or-cut-off#disk-io-latency-sqlite--storage) for the full mechanism (fsync + async pool saturation) and [Scaling → Step 1](/getting-started/advanced-topics/scaling#step-1-switch-to-postgresql) for migration guidance.
 :::
 
 :::warning Multi-replica deployments REQUIRE PostgreSQL
@@ -8299,7 +8299,7 @@ For multi-replica or high-availability deployments (Kubernetes, Docker Swarm), y
 
 - Type: `bool`
 - Default: `True`
-- Description: Controls whether database migrations are automatically run on startup. In multi-replica deployments, set this to `False` on all pods except one to designate a "master" pod responsible for migrations, preventing race conditions or schema corruption. It only decides **which** instance migrates. A release that changes the schema has to reach every pod at the same time. See [Updates and Migrations](/troubleshooting/multi-replica#updates-and-migrations).
+- Description: Controls whether database migrations are automatically run on startup. In multi-replica deployments, set this to `False` on all pods except one to designate a "master" pod responsible for migrations, preventing race conditions or schema corruption. It only decides **which** instance migrates. A release that changes the schema has to reach every pod at the same time. See [Updates and Migrations](/troubleshooting/wont-start#updates-and-migrations).
 
 :::caution One migrating process, nothing else running
 
@@ -8431,7 +8431,7 @@ SQLCipher is not supported. The async database layer has no SQLCipher driver, so
   - **SQLite**: a positive value sets the pool size; unset or `0` uses 512. SQLite always allows 10 overflow connections.
 
 :::warning SQLite pool size and memory
-Each SQLite connection carries its own page cache (`DATABASE_SQLITE_PRAGMA_CACHE_SIZE`, ~64 MB by default) and mmap window (`DATABASE_SQLITE_PRAGMA_MMAP_SIZE`, ~256 MB by default), so peak memory scales with the number of simultaneously active connections. On a memory-constrained container this can OOM-kill the process during connection-heavy workflows (for example editing model or knowledge-base permissions and reloading a long model list). On small / low-spec deployments set this explicitly to a small value (e.g. `DATABASE_POOL_SIZE=8`) and lower the two PRAGMAs below. See [Performance → SQLite Memory Footprint on Constrained Containers](/troubleshooting/performance#5-sqlite-memory-footprint-on-constrained-containers).
+Each SQLite connection carries its own page cache (`DATABASE_SQLITE_PRAGMA_CACHE_SIZE`, ~64 MB by default) and mmap window (`DATABASE_SQLITE_PRAGMA_MMAP_SIZE`, ~256 MB by default), so peak memory scales with the number of simultaneously active connections. On a memory-constrained container this can OOM-kill the process during connection-heavy workflows (for example editing model or knowledge-base permissions and reloading a long model list). On small / low-spec deployments set this explicitly to a small value (e.g. `DATABASE_POOL_SIZE=8`) and lower the two PRAGMAs below. See [Performance → SQLite Memory Footprint on Constrained Containers](/troubleshooting/slow-or-cut-off#sqlite-memory-footprint-on-constrained-containers).
 :::
 
 :::tip High-Concurrency Deployments
@@ -8456,7 +8456,7 @@ The only real fixes are:
 2. Move `webui.db` to a locally-attached SSD/NVMe.
 3. Temporary workaround: `DATABASE_POOL_SIZE=1` + `DATABASE_SQLITE_PRAGMA_BUSY_TIMEOUT=30000`, serializes DB access, not a supported long-term config.
 
-See [Performance → Disk I/O Latency](/troubleshooting/performance#disk-io-latency-sqlite--storage) for the mechanism, and [Scaling → Step 1](/getting-started/advanced-topics/scaling#step-1-switch-to-postgresql) for migration guidance.
+See [Performance → Disk I/O Latency](/troubleshooting/slow-or-cut-off#disk-io-latency-sqlite--storage) for the mechanism, and [Scaling → Step 1](/getting-started/advanced-topics/scaling#step-1-switch-to-postgresql) for migration guidance.
 :::
 
 #### `DATABASE_POOL_MAX_OVERFLOW`
@@ -8520,7 +8520,7 @@ More information about this setting can be found [here](https://docs.sqlalchemy.
 - Description: Sets the SQLite `PRAGMA cache_size` value. Negative values specify the cache size in KiB. The default `-65536` allocates approximately 64 MB of page cache. Larger caches reduce disk I/O for read-heavy workloads. Set to an empty string to skip this PRAGMA entirely. **This setting only applies to SQLite databases.**
 
 :::warning This cache is per connection
-SQLite's page cache is allocated **per connection**, so the real worst case is `cache_size` times the number of simultaneously active pooled connections, not a single 64 MB allocation. With the default SQLite pool fallback (`DATABASE_POOL_SIZE` unset, see above) that multiplier can be large enough to OOM a memory-constrained container. On small / low-spec deployments lower this (e.g. `DATABASE_SQLITE_PRAGMA_CACHE_SIZE=-2000` for ~2 MB per connection) and cap `DATABASE_POOL_SIZE`. See [Performance → SQLite Memory Footprint on Constrained Containers](/troubleshooting/performance#5-sqlite-memory-footprint-on-constrained-containers).
+SQLite's page cache is allocated **per connection**, so the real worst case is `cache_size` times the number of simultaneously active pooled connections, not a single 64 MB allocation. With the default SQLite pool fallback (`DATABASE_POOL_SIZE` unset, see above) that multiplier can be large enough to OOM a memory-constrained container. On small / low-spec deployments lower this (e.g. `DATABASE_SQLITE_PRAGMA_CACHE_SIZE=-2000` for ~2 MB per connection) and cap `DATABASE_POOL_SIZE`. See [Performance → SQLite Memory Footprint on Constrained Containers](/troubleshooting/slow-or-cut-off#sqlite-memory-footprint-on-constrained-containers).
 :::
 
 #### `DATABASE_SQLITE_PRAGMA_TEMP_STORE`
@@ -8536,7 +8536,7 @@ SQLite's page cache is allocated **per connection**, so the real worst case is `
 - Description: Sets the SQLite `PRAGMA mmap_size` value in bytes. The default `268435456` enables approximately 256 MB of memory-mapped I/O, which can significantly improve read performance by avoiding syscall overhead. Set to `0` to disable mmap, or to an empty string to skip this PRAGMA entirely. **This setting only applies to SQLite databases.**
 
 :::note Also per connection
-Like the page cache above, the mmap window is established **per connection**. It is mostly virtual, file-backed memory, but it inflates the process `total-vm` substantially and the resident portion still counts toward a cgroup memory limit. On memory-constrained containers set `DATABASE_SQLITE_PRAGMA_MMAP_SIZE=0` and cap `DATABASE_POOL_SIZE`. See [Performance → SQLite Memory Footprint on Constrained Containers](/troubleshooting/performance#5-sqlite-memory-footprint-on-constrained-containers).
+Like the page cache above, the mmap window is established **per connection**. It is mostly virtual, file-backed memory, but it inflates the process `total-vm` substantially and the resident portion still counts toward a cgroup memory limit. On memory-constrained containers set `DATABASE_SQLITE_PRAGMA_MMAP_SIZE=0` and cap `DATABASE_POOL_SIZE`. See [Performance → SQLite Memory Footprint on Constrained Containers](/troubleshooting/slow-or-cut-off#sqlite-memory-footprint-on-constrained-containers).
 :::
 
 #### `DATABASE_SQLITE_PRAGMA_JOURNAL_SIZE_LIMIT`
@@ -8930,7 +8930,7 @@ When this variable is left empty (default), `REDIS_SOCKET_CONNECT_TIMEOUT` is au
 
 - Type: `int`
 - Default: unset, meaning no timeout
-- Description: How long the server waits for someone to answer an interactive prompt, form or dropdown raised by a tool or action. Left unset it waits indefinitely, so a prompt nobody answers holds that call open. On timeout the call returns an `error` key to the calling plugin and does not raise, so check the returned value. A try/except does not catch it. A value that is not a whole number falls back to `300`. The browser session is untouched, so a tab that is simply unattended stays connected and can be prompted again. It also caps the wait on [MCP input requests](/features/extensibility/mcp#requests-for-your-input) and, in temporary chats, on **Ask User** questions and [tool approval](/features/extensibility/plugin/tools#tool-approval) prompts, which otherwise give up after 120 seconds. See [Interactive Events](/features/extensibility/plugin/development/events#interactive-events).
+- Description: How long the server waits for someone to answer an interactive prompt, form or dropdown raised by a tool or action. Left unset it waits indefinitely, so a prompt nobody answers holds that call open. On timeout the call returns an `error` key to the calling plugin and does not raise, so check the returned value. A try/except does not catch it. A value that is not a whole number falls back to `300`. The browser session is untouched, so a tab that is simply unattended stays connected and can be prompted again. It also caps the wait on [MCP input requests](/features/tools/mcp#requests-for-your-input) and, in temporary chats, on **Ask User** questions and [tool approval](/features/tools#tool-approval) prompts, which otherwise give up after 120 seconds. See [Interactive Events](/reference/plugins/events#interactive-events).
 
 #### `ENABLE_STAR_SESSIONS_MIDDLEWARE`
 
@@ -9026,26 +9026,26 @@ bypassed when accessing documents from MIT.
 - Type: `bool`
 - Default: `True`
 - Description: Master switch for everything that runs code or tools from outside Open WebUI's own code. Set to `False`, it turns off [`ENABLE_TOOLS`](#enable_tools), [`ENABLE_FUNCTIONS`](#enable_functions) and [`ENABLE_TOOL_SERVERS`](#enable_tool_servers) together, whatever those are set to: workspace Tools, Functions (filters, actions, pipes), OpenAPI and MCP tool servers, Open Terminal machines, Tether machines and Tether tool servers all stop. Plugin dependency installs at startup are skipped too. Read once at startup, so changing it needs a restart.
-- Keeps working: the [built-in tools](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) (memory, knowledge, web search, sub-agents and the rest) and the code interpreter, since those are part of Open WebUI itself.
+- Keeps working: the [built-in tools](/reference/built-in-tools) (memory, knowledge, web search, sub-agents and the rest) and the code interpreter, since those are part of Open WebUI itself.
 - Note: this decides whether plugins and tool servers *run*. Some management endpoints stay reachable while it is off, for example deleting a tool or function and saving the tool server list, so treat it as an execution switch, and keep the permission to create Tools and Functions limited to people you trust.
 
 #### `ENABLE_TOOLS`
 
 - Type: `bool`
 - Default: `True`
-- Description: Turns workspace [**Tools**](/features/extensibility/plugin/tools) (the Python tools users write or import) on or off. Set to `False`, tools stop loading, their pages, permissions and valves are hidden and the **Tool Creation** builtin tool is removed. Tool servers are covered by [`ENABLE_TOOL_SERVERS`](#enable_tool_servers). Forced off when [`ENABLE_PLUGINS`](#enable_plugins) is `False`. Read once at startup, so changing it needs a restart.
+- Description: Turns workspace [**Tools**](/features/tools) (the Python tools users write or import) on or off. Set to `False`, tools stop loading, their pages, permissions and valves are hidden and the **Tool Creation** builtin tool is removed. Tool servers are covered by [`ENABLE_TOOL_SERVERS`](#enable_tool_servers). Forced off when [`ENABLE_PLUGINS`](#enable_plugins) is `False`. Read once at startup, so changing it needs a restart.
 
 #### `ENABLE_FUNCTIONS`
 
 - Type: `bool`
 - Default: `True`
-- Description: Turns [**Functions**](/features/extensibility/plugin/functions) on or off: filters, actions, pipes and event functions. Set to `False`, filters are skipped, actions and pipe models disappear, and the **Functions** page and function valves are hidden. Forced off when [`ENABLE_PLUGINS`](#enable_plugins) is `False`. Read once at startup, so changing it needs a restart.
+- Description: Turns [**Functions**](/features/functions) on or off: filters, actions, pipes and event functions. Set to `False`, filters are skipped, actions and pipe models disappear, and the **Functions** page and function valves are hidden. Forced off when [`ENABLE_PLUGINS`](#enable_plugins) is `False`. Read once at startup, so changing it needs a restart.
 
 #### `ENABLE_TOOL_SERVERS`
 
 - Type: `bool`
 - Default: `True`
-- Description: Turns every external tool connection on or off: OpenAPI and [MCP](/features/extensibility/mcp) tool servers configured by an admin, [Open Terminal](/features/open-terminal) connections and the terminals and tool servers (OpenAPI and MCP) users add through [Tether](/ecosystem/tether). Set to `False`, none of them is loaded or called, the **Tools** and **Machines** sections of **Settings > Integrations** (admin section) are greyed out and the terminal picker leaves the chat. Forced off when [`ENABLE_PLUGINS`](#enable_plugins) is `False`. Read once at startup, so changing it needs a restart.
+- Description: Turns every external tool connection on or off: OpenAPI and [MCP](/features/tools/mcp) tool servers configured by an admin, [Open Terminal](/features/open-terminal) connections and the terminals and tool servers (OpenAPI and MCP) users add through [Tether](/ecosystem/tether). Set to `False`, none of them is loaded or called, the **Tools** and **Machines** sections of **Settings > Integrations** (admin section) are greyed out and the terminal picker leaves the chat. Forced off when [`ENABLE_PLUGINS`](#enable_plugins) is `False`. Read once at startup, so changing it needs a restart.
 
 ### Install Required Python Packages
 

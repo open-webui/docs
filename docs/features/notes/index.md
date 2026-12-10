@@ -17,302 +17,158 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
   style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
 />
 
-**Write, think, and refine with AI by your side.**
+A note is a document that lives outside any chat: a draft, a cheat sheet, a project brief. Open **Notes** from the sidebar or the **User Menu**. Each note can hold several pages, has its own chat docked at the bottom for AI help, and can be attached to any other chat, where the model gets its full text rather than search results.
 
-You search, you discover, you synthesize. Notes is where that becomes lasting knowledge. It's a dedicated workspace for content that lives outside of any single conversation: drafts, cheat sheets, research findings, project briefs. Things you build up over time, refine with AI, and inject into future chats as context.
-
-Unlike standard chats, which are linear and ephemeral, Notes are persistent documents you can return to, edit, and share. Unlike [knowledge bases](/features/workspace/knowledge), which use vector search to find relevant chunks, a note reaches the model as its full text, giving you precise control over what the AI sees.
-
----
-
-## Why Notes?
+Notes needs the **Notes** switch in **Settings > Features** (admin section), which is on by default, and for non-admins the **Notes** permission under **Features**. See [Turn Notes on or off](#turn-notes-on-or-off).
 
 ![The notes list](/images/features/notes/notes-list.png)
 
-### AI-assisted writing, built in
+## Create a note {#quick-creation}
 
-Use the chat docked at the bottom of the note to brainstorm, critique, expand or rewrite your content without leaving the editor. It is the full chat interface, so you keep the model picker, tools and attachments, and you can hold several separate conversations per note. Highlight a passage first and the model rewrites just that part, in place.
+- **+** (**New Note**) at the top of the Notes list, then **New Note**.
+- **Import txt/md** in the same menu, or drag one or more `.md` and `.txt` files onto the Notes list. Each file becomes a note named after it, and any other file type is skipped with an error.
+- Go to `/notes/new` for a note titled with today's date. Add [query parameters](/reference/url-parameters#new-note) to prefill it: `/notes/new?title=My%20Title&content=Initial%20text`.
+- In the search window (`Cmd+K` / `Ctrl+K`), open its **Actions** menu (`Cmd+K` / `Ctrl+K` again) and select **Create a new note**. The search text becomes the note's content.
 
-### Precise context injection
+The last two open a **Create a new note** dialog showing the title and content, and the note is created once you confirm.
 
-When you attach a Note to a chat, the AI reads the entire document, word for word. No chunking, no vector search, no guessing. You control exactly what the model sees.
+To have a model name the note, click the title, then the sparkle **Generate** button next to it. Only the owner or an admin can change the title in the editor.
 
-### Persistent, not disposable
+## Write and format
 
-Notes exist outside of chats. Write a coding reference, refine it over weeks, and attach it to any conversation whenever you need it.
+The editor formats Markdown as you type, with a floating toolbar:
 
-### AI can read and write your notes
+- Click on empty space to start a heading, a list or a task list.
+- Double-click text for bold, italic, underline, strikethrough or inline code.
+- Drag list items to reorder them. Drag the handle (⋮⋮) beside a top-level block to move it, or click it for **Move up** and **Move down**.
 
-With [native function calling](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native) enabled, models can search, read, create, and update your notes autonomously, turning Notes into a dynamic long-term memory.
+The top bar shows the word and character counts and **Undo**/**Redo**. In the **More (...)** menu at the top right:
 
----
+- **Formatting** decides whether the editor formats as you type and paste. It is on, and needs write access to change. Turned off, Markdown characters stay as characters, a pasted URL stays plain text, and pasting brings plain text without the source's styling. What is already formatted stays formatted.
+- **Markdown** switches the page to its Markdown source for editing as plain text.
 
-## Key Features
+**Files.** Drop or paste a file into the editor, or pick **Upload files** in the **More (...)** menu, and it lands at the cursor. Images show inline. Other files become a file block that you can drag, click to open or remove with its **✕**. Adding and removing files needs write access. Anyone with read access to a shared note can open the files attached to it, and those files stay read-only for them.
 
-| | |
-| :--- | :--- |
-| **Rich editor** | Markdown and Rich Text with a floating formatting toolbar |
-| **AI Enhance** | Ask the note's chat to rewrite or improve selected text in place |
-| **Docked chat** | The full chat interface at the bottom of the note, with as many conversations per note as you want |
-| **Context injection** | Attach notes to any chat for full-fidelity context |
-| **Pages** | Split a note into pages and subpages |
-| **Attachments** | Files sit as blocks inside the page where you added them |
-| **Tags** | Tag notes in the notes list with the same tags as your chats, then filter the list by tag or show untagged notes |
-| **Folders** | Keep notes in a [folder](/features/chat-conversations/chat-features/conversation-organization#notes) next to that project's chats |
-| **Pin to sidebar** | Pin frequently used notes for quick access from the sidebar |
-| **Agentic access** | Models can search, read, and update notes autonomously |
-| **Export** | Download as `.txt`, `.md`, or `.pdf` |
+**Audio.** The microphone in the note's chat input records audio as it does in the [chat input](/features/chat/). With write access, the recording is saved to the note as soon as it is uploaded, and its transcription finishes on the server.
 
----
+The same editor is used for the chat message box while **Rich Text Input for Chat** is on in **Settings > Preferences** (the default), and **Show Formatting Toolbar** there adds the toolbar.
 
-## The Editor
-
-Notes uses a context-aware **floating toolbar** for formatting:
-
-* **Click on empty space** to start new headers, lists, or task lists
-* **Double-click text** to apply bold, italic, underline, strikethrough, or inline code
-* **Drag-and-drop** list items to reorder
-* **Drag the handle** (⋮⋮) beside any top-level block to move it, or click it for **Move up** and **Move down**
-
-The top bar shows real-time **word and character counts**. The note's chat input records audio like the [chat input](/features/chat-conversations/chat-features). If you can edit the note, the recording is saved to it as soon as it is uploaded, and its transcription finishes on the server.
-
-:::info Rich Text in Chats
-This editor can also be enabled for standard chats: **Settings > Preferences > Rich Text Input for Chat** and **Show Formatting Toolbar**.
-:::
-
----
-
-## Pages
+## Split a note into pages
 
 A note holds pages, and each page can hold subpages. Click the open page's title at the top of the editor to show the **Pages** panel. On screens at least 768 px wide it opens beside the note, and on narrower ones over it.
 
-* **Add page** adds a top-level page, and the **+** next to a page adds a subpage
-* Drag a page to reorder it or to nest it inside another page
-* Each page's **⋯** menu holds the subpage, move, copy, download and delete actions.
+- **Add page** adds a top-level page, and the **+** next to a page adds a subpage.
+- Drag a page to reorder it or to nest it inside another page.
+- Each page's **⋯** menu holds **Add subpage**, **Rename page**, **Move up**, **Move down**, **Move page…**, **Copy page link**, **Download page** and **Delete page**.
 
 Deleting a page moves its subpages up one level. The first page cannot be moved or deleted. A page link opens the note on that page, and search results and note links open the page that matches.
 
----
+## Get AI help inside a note
 
-## AI Integration
+The note's chat is docked at the bottom of the note, and its input is always there. Everything the AI does to the note runs through that chat, on the page you have open.
 
-The note's chat is docked at the bottom of the note, and its input is always there. Everything the AI does to a note runs through that chat, and it works on the page you have open.
+Collapsed, it shows the chat input with the conversation's title above it (**Chat** until the note has a conversation). Click the title, or send a message, to expand the conversation over the lower part of the note, up to 60% of the window's height. The **Collapse** arrow at its top right shrinks it back. A note always opens with its chat collapsed.
 
-### Enhance
+It is the same chat as anywhere else, with the model picker, tools, skills, file attachments and web search. **Voice mode** and forking are not available here: a note's chat has no `/fork` command or **Fork chat** action. Dictation still works from the microphone button.
 
-Rewriting happens in the chat, there is no separate **Enhance** button. Select the passage you want reworked, then either say what you want in the chat input or expand the chat and use the **Rewrite the selected text.** suggestion. The model rewrites the note in place through `manage_note`, and the change appears in the editor as it happens. Leave nothing selected to talk about the whole note.
+### Rewrite or enhance part of a note
 
-### Docked Chat
+There is no separate **Enhance** button. Select the passage you want reworked and say what you want in the chat input, or expand an empty conversation and pick one of its four suggestions: **Enhance this note and update it.**, **Summarize this note.**, **Extract action items from this note.** and **Rewrite the selected text.**
 
-The chat sits at the bottom center of the note on every screen size. Collapsed, it shows only the chat input, with a small arrow and the conversation's title above it (**Chat** while the note has no conversation yet). Click that title to expand the conversation. It opens above the input and covers the lower part of the note, up to 60% of the window's height. Sending a message expands it too. The **Collapse** arrow at the top right of the conversation shrinks it back to the input. A note always opens with its chat collapsed.
+Whatever you have selected is appended to your message as the target of the rewrite. With nothing selected the model works on the whole page. The model edits the note in place and the change appears in the editor as it happens. **Undo**/**Redo** (top right) reverts it.
 
-It is the same component as a normal chat, so you get the model picker, tool and skill selection, file attachments, web search and the rest of the chat input. Ask the AI to summarize, extract data, critique or rewrite specific sections.
+### Put a reply into the note
 
-**Voice mode** and forking work in normal chats only. Use a normal chat for a hands-free voice conversation. A note's chat does not offer the `/fork` command or the **Fork chat** action. Dictation still works, from the microphone button in the chat input.
+With write access, every assistant reply carries an **Insert into note** button that drops it into the note at the cursor. Only users with write access see the button.
 
-**Insert a response into the note.** With write access on the note, every assistant response carries an **Insert into note** button that drops that response into the note at the cursor. Only users with write access see the button. **Undo/Redo** (top right) reverts it.
+### Keep several conversations on one note
 
-**Several conversations per note.** The title at the top left of the expanded conversation is a dropdown listing every chat attached to this note. Use it to switch between them, start a new one or delete one. A new conversation is only stored once you send its first message, so opening one and walking away leaves nothing behind. Deleting the last remaining chat leaves a new, empty conversation in its place.
+The title at the top left of the expanded conversation is a dropdown listing every chat on this note. Use it to switch, start a new one or delete one. A new conversation is only stored once you send its first message. Deleting the last one leaves a new, empty conversation in its place.
 
-**Suggested prompts.** While an expanded conversation is still empty, four prompts are offered: enhance the note and update it, summarize it, extract action items, rewrite the selected text. They disappear as soon as the conversation has messages.
+These chats are kept apart from your chat history. They are per user: on a shared note each collaborator has their own conversations and cannot see anyone else's. Read access on the note is enough to open one. The non-image files on the open page are added as context to every message you send from this chat.
 
-**Selected text is passed along.** If you have text selected in the note, that selection is appended to whatever you send as the target for a rewrite. Selecting nothing sends the message on its own.
-
-:::info How the model actually sees the note
-
-The model reaches the note through tools. The chat carries a system prompt with the note's id, each message names the page you have open, and the model reads the page with `view_note` and edits it with `manage_note`. Edits land in the editor as the model makes them, without a reload.
-
-Two consequences. A model that cannot call tools will not see the note content at all. And builtin tools behave differently in this chat than anywhere else: the note tools are injected even for models whose **Notes** category is off (Notes must still be enabled and the user needs the Notes permission), and the whole builtin-tool surface is force-enabled even for models an administrator configured without it. See [Builtin tools in a note-attached chat](/features/extensibility/plugin/tools#tool-reference).
-
-
+:::info The model reaches the note through tools
+The note's chat carries the note's id, each message names the open page, and the model reads the page with `view_note` and edits it with `manage_note`. A model that cannot call tools does not see the note's content at all. In this chat the note tools load even when the model's **Notes** tool category is off (Notes must still be on and you need the Notes permission), and the built-in tools are switched on even for models configured without them. See [Built-in tools](/reference/built-in-tools#notes).
 :::
 
-:::info Note chats are separate from your chat history
+## Use a note in another chat
 
-Chats opened from a note are internal chats, kept apart from your chat history. They are per user: on a shared note, each collaborator has their own set of conversations and cannot see anyone else's. Read access on the note is enough to open one.
+In the chat input, click **+**, open **Attachments** and select **Attach Notes**, then choose one or more notes. You can also drag a note from the sidebar into the chat. **Attach Notes** needs Notes on and the **Notes** permission.
 
-:::
+What the model gets depends on the model's **Preload files** capability:
 
-All AI changes are tracked by **Undo/Redo** (top right), so you can always revert.
+- **On**: the full Markdown of every page of the note is added to the conversation, word for word, with no chunking or vector search. It is read from the note when the message is sent.
+- **Off** (the default with native function calling): the model reads the note with its knowledge tools, which then search only the attached knowledge. See [Which knowledge can the model search?](/features/knowledge/knowledge-bases#which-knowledge-can-the-model-search).
 
----
+Attaching a note does not let the model change it. Only the [note tools](#agentic-note-management) can edit notes. A very large note on a model with a small context window can push earlier messages out of the context.
 
-## Using Notes in Chat
+A note can also go in the **Knowledge** field of a model or a folder, next to knowledge bases and files. See [Use a knowledge base in a chat or a model](/features/knowledge/knowledge-bases#use-a-knowledge-base).
 
-1. Go to the **Chat Input** bar
-2. Click the **+ (More)** button
-3. Open **Attachments** and select **Attach Notes**
-4. Choose the note(s) to attach
+## Let models search and edit your notes {#agentic-note-management}
 
-**Attach Notes** needs Notes enabled and the **Notes** permission.
-
-With the model's **Preload files** capability on, the full content of the note is injected into the conversation. With it off (the default with native function calling), the model reads the note with its knowledge tools, which then search only the attached knowledge. [Scoped access](/features/workspace/knowledge#scoped-access-keeps-things-organized) explains this.
-
-You can also **drag a note straight from the sidebar into the chat** to attach it as a context reference, without opening the menu. The same drag-and-drop works for **chats**, **folders** and **models** from the sidebar.
-
-A note can also go in the **Knowledge** field of a model or a folder, next to knowledge bases and files. See [Attaching knowledge and notes](/features/workspace/knowledge#attaching-knowledge-and-notes).
-
----
-
-## Agentic Note Management
-
-With [**native function calling**](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native) enabled, models can work with your notes autonomously. When Notes is enabled for you, these tools come with the model's **Notes** builtin tool category. They are offered in every chat whatever knowledge is attached, and reach every note you can read:
+With [native function calling](/features/tools#tool-calling-modes-default-vs-native), the model's **Notes** built-in tool category (on by default) gives it three tools in every chat, whatever is attached:
 
 | Tool | What it does |
 |------|-------------|
-| `search_notes` | Search your notes by title and content |
-| `view_note` | Read one page, or the whole note with its list of pages |
-| `manage_note` | Create a private note or update one page by replacing its content or editing part of it in place |
+| `search_notes` | Searches your notes by title and content |
+| `view_note` | Reads one page, or the whole note with its list of pages |
+| `manage_note` | Creates a private note, or replaces or edits part of one page |
 
-> **You:** Search my "Project X" notes and find the database schema.
->
-> **You:** Add a new task to my "Weekly Todo" note to review the PR.
+They reach every note you can read, and editing needs write access. Ask for partial edits explicitly ("add a section", "change these lines") so the model edits in place instead of rewriting the whole page. Parameters, edit modes and error codes are in the [built-in tools reference](/reference/built-in-tools#notes). Turn the **Notes** category off under the model's **Builtin Tools** to limit it to the notes you attach.
 
----
+**Getting back text the model replaced.** **Undo**/**Redo** covers your own edits and insertions in the editor. The model reads a page with `view_note` before editing it, so the old text is in that tool result: expand the tool call in the chat message to copy it back. If the model edits a page you have open, or someone deletes it, a banner also offers your previous text as a download.
 
-## Pinning Notes
+## How is a note different from a knowledge base?
 
-Pin important notes to the sidebar for quick access. Pinned notes appear in a dedicated **Notes** folder in the sidebar, just like pinned chats.
+| | Note | [Knowledge base](/features/knowledge/knowledge-bases) |
+|---|---|---|
+| What it holds | Text you write and edit, in pages | Uploaded files, webpages and text, extracted and indexed |
+| How the model reads it | The full text, word for word (with **Preload files** on), or through the note tools | Searched with its knowledge tools, returning the matching passages |
+| Best for | Context that must arrive complete: a brief, a spec, a few functions of code | Large document collections where only some passages matter |
+| Editing | In the editor, by you, collaborators or the model | Files are replaced or corrected, not written in place |
 
-### How to pin
+Use a note when the model must see every line, and a knowledge base when there is too much to send whole.
 
-* From the **Notes list**: click the **⋯** menu on any note and select **Pin to Sidebar**
-* From the **Note editor**: click the **⋯** menu in the top right and select **Pin to Sidebar**
+## Organize, find and pin notes
 
-### How to unpin
+- **Folders.** Keep notes in a [folder](/features/folders/#notes) next to that project's chats. The owner moves a note with **Move** in its **⋯** menu (**Move > No folder** takes it out).
+- **Tags.** Tag notes in the Notes list with the same tags as your chats, then filter by tag or show untagged notes.
+- **Search.** **Search Notes** at the top of the list, or the `/` key, searches titles and text, showing the words around a match. The search window finds your notes and the notes shared with you as well.
+- **Filter and display.** The **Filter** menu, or the `f` key, narrows the list by owner, access or tag. **Display options** sets the layout (**List** or **Grid**) and the ordering.
+- **Rename.** **Rename** in a note's **⋯** menu renames it when you can edit it.
+- **Pin to Sidebar.** In the **⋯** menu of a note in the list or the editor. Pinned notes appear in a **Notes** folder in the sidebar, newest pin first, which shows only while at least one note is pinned. Unpin with the **✕** on hover in the sidebar or **Unpin** in the menu. Pins are personal: collaborators pin and unpin independently, and pinning leaves the note's "Updated" time unchanged.
 
-* From the **sidebar**: hover over the pinned note and click the **✕** button
-* From the **Notes list** or **editor**: click the **⋯** menu and select **Unpin**
+## Share a note and edit it together
 
-The sidebar Notes folder only appears when at least one note is pinned and the Notes feature is enabled.
+The **Access** button at the top right of the editor, or **Access** in a note's **⋯** menu in the list, opens the **Access Control** panel. Set the note's visibility and share it with people and groups at:
 
-:::info Pins are personal
+- **Read**: they can open the note and start chats from it, while the editor stays read-only.
+- **Write**: they can also edit the pages and their files, and delete the note.
 
-Pinning a note only affects **your** sidebar. Collaborators with access to the same note can pin or unpin it independently without changing what you see. Pinned notes are listed in pin-time order, newest first. Toggling a pin leaves the note's "Updated" timestamp unchanged.
+Only the owner or an admin can change sharing, and non-admins need the **Notes Sharing** permission (with **Notes Public Sharing** for public access). The list works as it does [everywhere else](/features/authentication-access/rbac/groups#resource-access-rbac). Saving a note never changes who it is shared with.
 
-:::
+A note in a [shared folder](/features/folders/#sharing-folders) is also open to everyone the folder is shared with, at their folder access.
 
----
+**Share** in the **More (...)** menu offers **Copy link** and **Copy to clipboard** (the open page's content). A copied link opens the note only for someone who already has access.
 
-## Management and Sharing
+People with access edit at the same time and see each other's changes as they type, with each person's name above their cursor. The avatars in the top bar show who else has the note open; click one to jump to their page and cursor. With [comments](/features/chat/sharing#comments) on, anyone with access can discuss the note or a passage in it.
 
-Access management options via the **More (...)** menu in the top right corner.
+### Why did my typing stop being saved or shared?
 
-### Export
+- **Too many open pages.** Each user can have up to 20 note pages open for live editing at once, counted across all browser tabs and devices, read-only pages included. A page you can edit, opened past the limit, shows an empty editor and ignores what you type. Switching pages, downloading or leaving shows `Tab is not connected. Reconnect before leaving this tab.` Close notes in other tabs or devices, then reload. The server log records `is at the open-document limit. Rejecting join.`
+- **Too much edit history.** Live editing on one page holds at most 16 MiB of edit history. Past that your edits still save, but others with the page open stop receiving them as you type, and the server log shows `is invalid or over the size limit. Rejecting update.` Have everyone close the page: the history is cleared when the last person leaves, and the page reopens from the saved note.
 
-* **Plain text (.txt)** or **Plain text (.md)** for raw content
-* **PDF document (.pdf)** with the note's text as plain body text and the images pasted into the note (dark mode detected automatically). The `.md` file keeps the formatting as Markdown
+## Export, back up or delete notes
 
-**Download** in the **More (...)** menu exports the whole note, with each page under its own heading. **Download page** in a page's **⋯** menu exports that page alone.
+**Download** in the **More (...)** menu exports the whole note, each page under its own heading, as **Plain text (.txt)**, **Plain text (.md)** (keeps the formatting as Markdown) or **PDF document (.pdf)** (the text as plain body text plus the images pasted into the note, dark mode detected automatically). **Download page** in a page's **⋯** menu exports that page alone.
 
-### Sharing
+**Where notes are stored.** Notes live in the Open WebUI database (the `note` table), including images pasted into them, which are stored inline in the note. Other attached files are uploaded to Open WebUI's file storage like any chat upload. There is no bulk export of notes: download them one at a time, or back up the database. On SQLite, an admin can download the whole database with **Database** in **Settings > Database** (admin section), available while [`ENABLE_ADMIN_EXPORT`](/reference/env-configuration#enable_admin_export) is on.
 
-**Share** in the **More (...)** menu offers **Copy link** and **Copy to clipboard**. A copied link opens the note only for someone who can already reach it.
+**Deleting a note** is permanent. It also deletes every chat opened from it (every collaborator's), its comments, tags and pins. The owner, an admin or anyone with write access can delete it, from the **More (...)** menu after a confirmation. In the Notes list, holding **Shift** turns each note's **⋯** button into a delete button that deletes straight away, with no confirmation, in both layouts. Release **Shift** and the menu button comes back.
 
-Granting that reach is the **Access** button, at the top right beside the **More (...)** menu. It opens the **Access Control** panel, where you set the note's visibility and share it with people and groups at either **Read**, which opens the note and lets them start chats from it while the editor stays read-only, or **Write**, which also allows editing the body and its files. The button needs write access and the **Notes Sharing** permission, and only the owner or an admin can change sharing. The list works the same as [anywhere else in Open WebUI](/features/authentication-access/rbac/groups#resource-access-rbac).
+## Turn Notes on or off {#turn-notes-on-or-off}
 
-The same panel opens from the **⋯** menu of a note in the Notes list.
-
-Saving a note never changes who it is shared with.
-
-A note in a [shared folder](/features/chat-conversations/chat-features/conversation-organization#sharing-folders) is also open to everyone the folder is shared with, at their folder access. **Read** on the folder lets them read the note, and **Write** lets them edit it.
-
-People with access can work on a note at the same time and see each other's edits as they type, with each person's name shown above their cursor. The top bar shows the avatars of others who have the note open. Click one to jump to their page and cursor. Each user can have up to 20 note pages open for live editing at once, counted across all their browser tabs and devices. With [comments](/features/chat-conversations/chat-features/comments) on, anyone with access can discuss the note or a passage in it.
-
-Pages you open with read access count toward the 20 as well. A page you can edit, opened past the limit, shows an empty editor, and anything you type in it is ignored, so none of it is saved. Switching pages, downloading the note or leaving the page shows `Tab is not connected. Reconnect before leaving this tab.` Close notes you have open in other tabs or on other devices, then reload the page. The server log records `is at the open-document limit. Rejecting join.` for each refused page.
-
-Live editing on one page holds at most 16 MiB of edit history. Past that, your edits still save to the note, but other people with the page open stop receiving them as you type. The server log shows `is invalid or over the size limit. Rejecting update.` To start over, have everyone close the page. The history is cleared when the last person leaves, and the page reopens from the saved note.
-
-Administrators can control sharing via environment variables or Settings:
-
-* [`USER_PERMISSIONS_NOTES_ALLOW_SHARING`](/reference/env-configuration#user_permissions_notes_allow_sharing) shows the **Access** button and menu entry, and the access list in the **Access Control** panel (default `False`)
-* [`USER_PERMISSIONS_NOTES_ALLOW_PUBLIC_SHARING`](/reference/env-configuration#user_permissions_notes_allow_public_sharing) for public links (default `False`)
-
-These can also be configured in **Settings > Groups**, as **Notes Sharing** and **Notes Public Sharing**. Both start off, and the public toggle is only shown once **Notes Sharing** is on. Admins can share notes publicly regardless. See [Permissions](/features/authentication-access/rbac/permissions#2-sharing-permissions).
-
-### Attachments
-
-Files live inside the page where you add them. Drop or paste a file into the editor, or pick **Upload files** in the **More (...)** menu, and it lands at the cursor. Images show inline. Other files become a file block that you can drag, click to open or remove with its **✕**. Adding and removing files needs write access on the note. Anyone with read access to a shared note can open the files attached to it, and the note's chat uses them too. This applies to files the note's owner uploaded, and those files stay read-only for them.
-
-The non-image files on the open page are added as retrieval context on every message you send in a chat opened from this note.
-
-### Formatting
-
-**Formatting** in the **More (...)** menu decides whether the editor formats as you type and paste. It is on, and needs write access to change.
-
-Turn it off and Markdown characters stay as characters, a pasted URL stays plain text, and pasting brings the plain text without the source's styling. Anything already formatted in the note stays formatted, so this only changes what happens next.
-
-### Quick creation
-
-* Navigate to `/notes/new` to create a note titled with today's date
-* Add [query parameters](/features/chat-conversations/chat-features/url-params#12-new-note): `/notes/new?title=My%20Title&content=Initial%20text`
-* Create from the [search window](/features/chat-conversations/chat-features/history-search#searching-your-history) (`Cmd+K` / `Ctrl+K`). Open its **Actions** menu (`Cmd+K` / `Ctrl+K` again) and select **Create a new note**, which uses the search text as the note's content
-* Import `.md` and `.txt` files by dragging one or more of them onto the Notes list. Each file becomes a note named after it, and any other file type is skipped with an error
-
-The first three open a **Create a new note** dialog showing the title and content, and the note is created once you confirm.
-
-### View options
-
-**Search Notes** at the top of the list, or the `/` key, searches note titles and text. A match in the text shows the words around it next to the title.
-
-The **Filter** menu, or the `f` key, narrows the list by owner, access or tag. **Display options** sets the layout and the ordering.
-
-**Rename** in a note's **⋯** menu renames it in the list when you can edit it.
-
-The [search window](/features/chat-conversations/chat-features/history-search#searching-your-history) also finds your notes and the notes shared with you, by title and content.
-
-### Quick delete
-
-Hold **Shift** while the Notes list is open and every note's **⋯** menu button turns into a delete button. Clicking it deletes that note straight away, with no menu and no confirmation prompt. It works in both **List** and **Grid** layouts, and holding Shift closes any note menu that is already open. Release Shift, or click away from the window, and the menu button comes back. Without Shift nothing changes: delete still goes through the menu and asks you to confirm.
-
-:::info Admin Visibility
-Notes are workspace items. By default (`BYPASS_ADMIN_ACCESS_CONTROL=True`), administrators can see all users' notes. Set `BYPASS_ADMIN_ACCESS_CONTROL` to `False` to restrict this. See [Environment Configuration](/reference/env-configuration#bypass_admin_access_control) for details. To turn Notes off for the whole instance, see [`ENABLE_NOTES`](/reference/env-configuration#enable_notes).
-:::
-
----
-
-## Use Cases
-
-### Living drafts
-
-Draft something in Notes, select the bullet points and ask the note's chat to expand them into paragraphs, then keep a second conversation open for brainstorming titles. The note is the final product.
-
-### High-fidelity code context
-
-RAG uses vector search, which is probabilistic and might miss a crucial line. Paste specific functions into a Note and attach it so the model sees 100% of your code, exactly as arranged.
-
-### Data sanitization
-
-Paste server logs containing sensitive data into a Note, redact the keys (or ask the note's chat to anonymize the text), then attach the sanitized Note to a chat. This prevents leaking sensitive data into your chat history.
-
----
-
-## Limitations
-
-### Context window usage
-
-A note reaches the model as its full text. A very large note attached to a model with a small context window may cause the model to lose earlier conversation context.
-
-### Write access
-
-When manually attached, notes are **read-only**. In **Native Mode** with the `manage_note` tool enabled, models can modify your notes. Review changes and use **Undo/Redo** if needed.
-
-The tool edits one page. The model must read the page with `view_note` first, and an edit to a page that changed since that read is refused.
-
-The tool has two modes. Passing whole `content` replaces the entire page, so anything the model leaves out is gone. Passing `replace_text` operations changes only part of the page and leaves the rest untouched. Each operation names the text to change in one of two ways:
-
-- **By text.** `find` holds the exact text to replace. The match is literal and case sensitive. If the text appears more than once, `occurrence` picks one match (counting from 0) and `replace_all: true` replaces every match. With neither set, nothing changes and the model gets the positions of all matches to choose from.
-- **By position.** `start` and `end` are zero-based character offsets into the original Markdown returned by `view_note`. The end is exclusive and the ranges in one request must not overlap. Use the original offsets for every operation, even if an earlier replacement changes the text length. An optional `expected` field holds the current text of that range, and a mismatch rejects the edit.
-
-For example, to change `red blue` to `green navy`, send these two operations in one request:
-
-```json
-[
-  {"action": "replace_text", "start": 0, "end": 3, "expected": "red", "content": "green"},
-  {"action": "replace_text", "start": 4, "end": 8, "expected": "blue", "content": "navy"}
-]
-```
-
-Ask for partial edits explicitly (add a section, change these lines) so the model reaches for these operations.
-
-**Undo/Redo** covers your own edits and insertions in the editor. The previous text is still in the chat. The model reads the note with `view_note` before editing, and that tool result stays in the chat message. Expand the tool call in that message to copy the old content back. If the model edits a page you have open, or someone deletes it, a banner also offers your previous text as a download.
+- **For the instance:** **Notes** in **Settings > Features** (admin section), or [`ENABLE_NOTES`](/reference/env-configuration#enable_notes).
+- **Per user or group:** the **Notes** permission under **Features** in **Settings > Groups** (default on, [`USER_PERMISSIONS_FEATURES_NOTES`](/reference/env-configuration#user_permissions_features_notes)). It also gates **Attach Notes** and the note tools. See [Permissions](/features/authentication-access/rbac/permissions#4-features-permissions).
+- **Sharing:** **Notes Sharing** and **Notes Public Sharing** in **Settings > Groups**, both off by default ([`USER_PERMISSIONS_NOTES_ALLOW_SHARING`](/reference/env-configuration#user_permissions_notes_allow_sharing), [`USER_PERMISSIONS_NOTES_ALLOW_PUBLIC_SHARING`](/reference/env-configuration#user_permissions_notes_allow_public_sharing)). The public toggle appears only once **Notes Sharing** is on, and admins can always share. See [Sharing permissions](/features/authentication-access/rbac/permissions#2-sharing-permissions).
+- **Admin visibility:** with [`BYPASS_ADMIN_ACCESS_CONTROL`](/reference/env-configuration#bypass_admin_access_control) at its default `True`, admins can see every user's notes. Set it to `False` to limit admins to notes they own or were given.

@@ -1,0 +1,112 @@
+---
+title: "Web Search"
+sidebar_position: 0
+---
+
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import Anchor from '@site/src/components/Anchor';
+
+# Web Search
+
+<ThemedImage
+  alt="Web Search: a square lens over a field of tiles, the tile beneath it raised"
+  sources={{
+    light: useBaseUrl('/images/banners/chat-conversations-websearch-light.svg'),
+    dark: useBaseUrl('/images/banners/chat-conversations-websearch-dark.svg'),
+  }}
+  style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
+/>
+
+Web search lets the model look things up online and read the pages it finds before it answers.
+
+## Turn on web search in a chat
+
+Open the **+** menu in the message input and switch on **Web Search**. It applies to that chat only. To search on every message, set **Web Search in Chat** to **Always** in **Settings > Preferences**.
+
+![The + menu with the Web Search and Code Interpreter switches](/images/web_search_toggle.png)
+
+If the switch is missing, an admin has not turned web search on, your group lacks the **Web Search** permission, or the selected model has its **Web Search** capability off. A **Use Web Search?** dialog means your admin turned on **Web Search Confirmation**; one **Continue** covers the rest of the chat.
+
+## Set up web search (admins)
+
+1. In **Settings > Web Search** (admin section), turn on **Web Search**.
+2. Pick a **Web Search Engine** from the [providers](#providers) below, fill in the key or URL that appears, and save.
+3. To have new chats start with search on, check **Web Search** under the model's **Default Features** in **Settings > Models** (admin section).
+
+Settings that apply to every engine: **Search Result Count** (default `3`), **Concurrent Requests** (default `0`, unlimited; set `1` for rate-limited free tiers) and **Domain Filter List**. The **Web Loader Engine** reads the pages that search finds: leave it at **Default**, and switch to `playwright` only when pages come back empty. Each setting has an environment variable; once saved in **Settings**, the saved value wins.
+
+## How does the model search? {#native-and-legacy-mode}
+
+It depends on the model's **Function Calling** setting (**Advanced Parameters** in **Settings > Models**, admin section).
+
+- **Native** (default): the model gets the `search_web` and `fetch_url` tools and decides when to call them, so it can search, read a page, and search again. `search_web` returns links and snippets; `fetch_url` puts a whole page in context (cap it with **Fetch URL Content Length Limit**). Use a model that calls tools reliably. See [built-in tools](/reference/built-in-tools).
+- **Legacy**: Open WebUI generates queries, loads every result, and injects the most relevant chunks before the model answers. **Bypass Embedding and Retrieval** passes full pages instead; **Bypass Web Loader** passes only snippets.
+
+## Which provider should I use? {#providers}
+
+DDGS works with no key. [SearXNG](#searxng) is the usual self-hosted pick. For reliability, use a paid API such as Tavily, Brave or Exa.
+
+| Provider | Engine value | What you need | Notes |
+| --- | --- | --- | --- |
+| <Anchor id="azure" /><Anchor id="azure-ai-search" />Azure AI Search | `azure` | API key, endpoint, index name | Searches your own index, not the web. Environment variables only. |
+| <Anchor id="bing" /><Anchor id="bing-retired" />Bing | `bing` | Subscription key | Retired by Microsoft in August 2025. |
+| <Anchor id="bocha" />Bocha | `bocha` | API key | |
+| <Anchor id="brave" />Brave | `brave`, `brave_llm_context` | API key | Free tier: set **Concurrent Requests** to `1`. |
+| <Anchor id="ddgs" />DDGS | `duckduckgo` | Nothing | Built in. Value is `duckduckgo`, not `ddgs`. Not on the slim image. |
+| <Anchor id="exa" />Exa | `exa` | API key | Also a web loader. |
+| <Anchor id="external" />External | `external` | URL, optional API key | Your own service, see [External Search API](/reference/external-search-api). Sends user identity headers. |
+| <Anchor id="firecrawl" />Firecrawl | `firecrawl` | API key | Also a web loader. Self-hostable via **Firecrawl API Base URL**. |
+| <Anchor id="google-pse" /><Anchor id="google-pse-status" />Google PSE | `google_pse` | API key, engine ID | Closed to new customers; existing ones until 1 January 2027. |
+| <Anchor id="jina" />Jina | `jina` | API key | Max 10 results; ignores **Domain Filter List**. |
+| <Anchor id="kagi" />Kagi | `kagi` | API key | Billed separately from Kagi plans. |
+| <Anchor id="linkup" />Linkup | `linkup` | API key | |
+| <Anchor id="microsoft-web-iq" />Microsoft Web IQ | `microsoft_web_iq` | API key | Also a web loader. Sends user identity headers. |
+| <Anchor id="mojeek" />Mojeek | `mojeek` | API key | Independent index. |
+| <Anchor id="ollama-cloud" />Ollama Cloud | `ollama_cloud` | API key | Variable is `OLLAMA_CLOUD_API_KEY`. Needs internet. |
+| OpenSERP | `openserp` | URL of your instance | Self-hosted, no key. [Setup](#openserp). |
+| <Anchor id="perplexity" />Perplexity | `perplexity` | API key | A Perplexity model answers; its citations become results. |
+| <Anchor id="perplexity-search" />Perplexity Search | `perplexity_search` | API key | Plain results. Sends user identity headers. |
+| <Anchor id="searchapi" /><Anchor id="searchapi-and-serpapi" />SearchApi | `searchapi` | API key | |
+| SearXNG | `searxng` | URL of your instance | Self-hosted, no key. [Setup](#searxng). |
+| <Anchor id="serpapi" />SerpApi | `serpapi` | API key | |
+| <Anchor id="serper" />Serper | `serper` | API key | |
+| <Anchor id="serphouse" />SERPHouse | `serphouse` | API key | |
+| <Anchor id="serply" />Serply | `serply` | API key | Paste the key without `X-Api-Key:`. |
+| <Anchor id="serpstack" />Serpstack | `serpstack` | API key | |
+| <Anchor id="sougou" />Sougou | `sougou` | Tencent Cloud SecretId and SecretKey | Needs the `tencentcloud-sdk-python` package, not in the image. |
+| <Anchor id="staan" />Staan | `staan` | API key | Data stays in the EU. |
+| <Anchor id="tavily" />Tavily | `tavily` | API key | Also a web loader. |
+| <Anchor id="yacy" />YaCy | `yacy` | Instance URL, username | Self-hosted. Username required by the form even without auth. |
+| <Anchor id="yandex" />Yandex | `yandex` | API key | Sends user identity headers. |
+| <Anchor id="youcom" />You.com | `youcom` | API key | |
+
+"Sends user identity headers" means each search carries the user's name, ID, email and role (`X-OpenWebUI-User-*`).
+
+## How do I run SearXNG? {#searxng}
+
+Start SearXNG once so it writes its default settings:
+
+```bash
+docker run -d --name searxng -p 8080:8080 -v "$(pwd)/searxng:/etc/searxng" searxng/searxng:latest
+```
+
+In `searxng/settings.yml`, add `json` under `search: formats:` (next to `html`), then `docker restart searxng`. Without it, searches fail with `403 Forbidden`.
+
+Set **Web Search Engine** to `searxng` and **Searxng Query URL** to the `/search` endpoint as Open WebUI's server sees it: `http://searxng:8080/search` on a shared Docker network, `http://host.docker.internal:8080/search` if SearXNG publishes its port on the host. Test from the Open WebUI container, quoting the URL:
+
+```bash
+docker exec -it open-webui curl "http://host.docker.internal:8080/search?q=test&format=json"
+```
+
+A JSON `results` list means it works. An empty list usually means SearXNG's upstream engines are rate-limiting it.
+
+## How do I run OpenSERP? {#openserp}
+
+```bash
+docker run -d --name openserp -p 7000:7000 karust/openserp serve -a 0.0.0.0 -p 7000
+```
+
+Set **Web Search Engine** to `openserp` and **OpenSERP URL** to `http://host.docker.internal:7000` (or `http://localhost:7000` when Open WebUI is not in a container).
+
+If searches fail, see [Troubleshoot Web Search](/troubleshooting/feature-not-working#web-search). Every variable is in the [configuration reference](/reference/env-configuration).

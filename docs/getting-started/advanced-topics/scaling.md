@@ -7,7 +7,7 @@ title: "Scaling Open WebUI"
 
 Open WebUI scales from a single user to organization-wide rollouts. It follows a **stateless, container-first architecture**, so scaling it works like scaling any modern web application: move state into shared services, then add instances behind a load balancer.
 
-This guide covers the steps at a high level. For exact variable details, see the [Environment Variable Reference](/reference/env-configuration). For tuning a single instance, see [Optimization, Performance & RAM Usage](/troubleshooting/performance). When something breaks in a scaled deployment, see [Scaling & HA Troubleshooting](/troubleshooting/multi-replica).
+This guide covers the steps at a high level. For exact variable details, see the [Environment Variable Reference](/reference/env-configuration). For tuning a single instance, see [Optimization, Performance & RAM Usage](/troubleshooting/slow-or-cut-off). When something breaks in a scaled deployment, see [Scaling & HA Troubleshooting](/troubleshooting/broken-page-or-replies#several-replicas).
 
 ---
 
@@ -55,7 +55,7 @@ Use a plain `postgresql://` URL. Open WebUI picks the async driver (psycopg 3) i
 - Open WebUI does **not** migrate data between databases, so plan this before you have production data in SQLite.
 - **Connection pool.** With [`DATABASE_POOL_SIZE`](/reference/env-configuration#database_pool_size) unset, each process uses SQLAlchemy's default of 5 connections plus 10 overflow. Once you set `DATABASE_POOL_SIZE`, the overflow default drops to `0`, so set [`DATABASE_POOL_MAX_OVERFLOW`](/reference/env-configuration#database_pool_max_overflow) too. `DATABASE_POOL_SIZE=0` disables pooling. `DATABASE_POOL_SIZE=15` with `DATABASE_POOL_MAX_OVERFLOW=20` is a good start for busy instances.
 - **Budget connections per database server.** With PostgreSQL pooling enabled, each worker has a synchronous and an asynchronous application pool. With `VECTOR_DB=pgvector`, an unset `PGVECTOR_DB_URL` defaults to `DATABASE_URL`. pgvector creates a separate engine for that URL even though it targets the same server. Count the pools that connect to each server and multiply by the total number of workers across replicas. See [PostgreSQL pool sizing](/reference/env-configuration#database_pool_size) for an example.
-- For single-instance pool tuning, see [Connection Pool Sizing](/troubleshooting/performance#connection-pool-sizing).
+- For single-instance pool tuning, see [Connection Pool Sizing](/getting-started/advanced-topics/performance-tuning#connection-pool-sizing).
 
 For credential handling and encryption at rest, see the [Database section of the Hardening guide](/getting-started/advanced-topics/hardening#database).
 
@@ -63,7 +63,7 @@ For credential handling and encryption at rest, see the [Database section of the
 
 SQLite on NFS, CephFS, Azure Files or a network-backed Kubernetes PVC works at low load and then fails under concurrency: connection pool timeouts, `database is locked` and simple queries that stall for seconds or minutes. Every commit waits on a slow network `fsync`, and SQLite's file locking is [unreliable over network filesystems](https://www.sqlite.org/faq.html#q5). A bigger pool makes it worse.
 
-No setting fixes this while SQLite stays on network storage. Switch to PostgreSQL (this step), or move `webui.db` to a local SSD/NVMe for a single-node deployment. Uploads and RAG files can stay on the shared filesystem. For the mechanism, see [Disk I/O Latency](/troubleshooting/performance#disk-io-latency-sqlite--storage). For symptoms and a stopgap, see [Database Corruption / "Locked" Errors](/troubleshooting/multi-replica#4-database-corruption--locked-errors).
+No setting fixes this while SQLite stays on network storage. Switch to PostgreSQL (this step), or move `webui.db` to a local SSD/NVMe for a single-node deployment. Uploads and RAG files can stay on the shared filesystem. For the mechanism, see [Disk I/O Latency](/troubleshooting/slow-or-cut-off#disk-io-latency-sqlite--storage). For symptoms and a stopgap, see [Database Corruption / "Locked" Errors](/troubleshooting/slow-or-cut-off#database-is-locked).
 
 ---
 
@@ -98,9 +98,9 @@ Open WebUI uses ordinary Redis commands, so a Redis-protocol server such as [**V
 - Set the Redis server `timeout` (for example `1800`) and a high enough `maxclients` (10000+) to prevent connection exhaustion.
 - For heavy streaming, raise Redis's Pub/Sub output buffer limits. See [WebSocket Pub/Sub Buffer Limits](/tutorials/integrations/redis#websocket-pubsub-buffer-limits).
 - All instances must use the same [`WEBSOCKET_REDIS_ROOM_CHANNELS`](/reference/env-configuration#websocket_redis_room_channels) value. See [Per-Room Redis Channels](#per-room-redis-channels).
-- A **single Redis instance** is enough for the vast majority of deployments, even with thousands of users. Before reaching for Redis Cluster, check for fixable configuration issues (see [Common Anti-Patterns](/troubleshooting/performance#common-anti-patterns)).
+- A **single Redis instance** is enough for the vast majority of deployments, even with thousands of users. Before reaching for Redis Cluster, check for fixable configuration issues (see [Common Anti-Patterns](/getting-started/advanced-topics/performance-tuning#common-anti-patterns)).
 
-For a full Redis setup (Docker Compose, Sentinel, Cluster, verification), see the [Redis WebSocket Support](/tutorials/integrations/redis) tutorial. For WebSocket and CORS issues behind reverse proxies, see [Connection Errors](/troubleshooting/connection-error#https-tls-cors--websocket-issues).
+For a full Redis setup (Docker Compose, Sentinel, Cluster, verification), see the [Redis WebSocket Support](/tutorials/integrations/redis) tutorial. For WebSocket and CORS issues behind reverse proxies, see [Connection Errors](/troubleshooting/broken-page-or-replies#https-tls-cors--websocket-issues).
 
 ---
 
@@ -111,15 +111,15 @@ For a full Redis setup (Docker Compose, Sentinel, Cluster, verification), see th
 With shared state in place, run as many identical instances as you need behind a **load balancer**.
 
 :::warning
-Complete **Steps 1, 2, 4 and 5** first. All replicas also need the same `WEBUI_SECRET_KEY`, or users get [login loops and 401 errors](/troubleshooting/multi-replica#1-login-loops--401-unauthorized-errors). For generating, storing and rotating it (plus `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY`), see [Secret Key](/getting-started/advanced-topics/hardening#secret-key). For a pre-flight list, see the [Core Requirements Checklist](/troubleshooting/multi-replica#core-requirements-checklist).
+Complete **Steps 1, 2, 4 and 5** first. All replicas also need the same `WEBUI_SECRET_KEY`, or users get [login loops and 401 errors](/troubleshooting/sign-in#login-loops-or-401-unauthorized-across-replicas). For generating, storing and rotating it (plus `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY`), see [Secret Key](/getting-started/advanced-topics/hardening#secret-key). For a pre-flight list, see the [Core Requirements Checklist](/troubleshooting/broken-page-or-replies#several-replicas).
 :::
 
 Keep one worker per instance ([`UVICORN_WORKERS=1`](/reference/env-configuration#uvicorn_workers), the default) and scale by changing the number of replicas. Each replica then has its own memory limit and can be restarted on its own.
 
-- **Docker Compose** (one host): set `deploy.replicas` on the Open WebUI service, or run `docker compose up -d --scale open-webui=3`. Remove the fixed host port mapping (such as `3000:8080`) from that service, because only one container can bind a host port. Put a reverse proxy (Nginx, Traefik or Caddy) in the same Compose project and point it at `open-webui:8080`; Docker's DNS returns every replica for the service name, and the proxy spreads requests across them round-robin. With WebSockets on (the default), plain round-robin works. See [Session Affinity](/troubleshooting/multi-replica#session-affinity-sticky-sessions) for when sticky sessions help. Nginx resolves that name only at startup, so reload it after changing the replica count.
+- **Docker Compose** (one host): set `deploy.replicas` on the Open WebUI service, or run `docker compose up -d --scale open-webui=3`. Remove the fixed host port mapping (such as `3000:8080`) from that service, because only one container can bind a host port. Put a reverse proxy (Nginx, Traefik or Caddy) in the same Compose project and point it at `open-webui:8080`; Docker's DNS returns every replica for the service name, and the proxy spreads requests across them round-robin. With WebSockets on (the default), plain round-robin works. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions) for when sticky sessions help. Nginx resolves that name only at startup, so reload it after changing the replica count.
 - **Docker Swarm** or **Kubernetes** (several hosts): set the replica count of the service or Deployment, or let an autoscaler manage it. See [Docker Swarm](/deployment/docker-swarm) and [Kubernetes](/deployment/kubernetes).
 
-Let only one process run database migrations. See [Updates and Migrations](/troubleshooting/multi-replica#updates-and-migrations). Compose gives every replica the same settings, so `ENABLE_DB_MIGRATIONS` cannot pick one of them. Upgrade by scaling down to one replica (`docker compose up -d --scale open-webui=1`), wait until it is healthy, then scale back up.
+Let only one process run database migrations. See [Updates and Migrations](/troubleshooting/wont-start#updates-and-migrations). Compose gives every replica the same settings, so `ENABLE_DB_MIGRATIONS` cannot pick one of them. Upgrade by scaling down to one replica (`docker compose up -d --scale open-webui=1`), wait until it is healthy, then scale back up.
 
 ### Offload HTTP Compression to the Load Balancer
 
@@ -141,7 +141,7 @@ Chat responses stream as one small frame per token, so compressing each frame co
 
 Two more settings matter at size:
 
-- **Heartbeats.** [`WEBSOCKET_HEARTBEAT_INTERVAL=60`](/reference/env-configuration#websocket_heartbeat_interval) halves the heartbeat traffic of every open tab (default every 30 seconds). See [WebSocket Heartbeats](/troubleshooting/performance#websocket-heartbeats) for the cost.
+- **Heartbeats.** [`WEBSOCKET_HEARTBEAT_INTERVAL=60`](/reference/env-configuration#websocket_heartbeat_interval) halves the heartbeat traffic of every open tab (default every 30 seconds). See [WebSocket Heartbeats](/getting-started/advanced-topics/performance-tuning#websocket-heartbeats) for the cost.
 - **Leftover streams.** A streamed response is kept in Redis so a reconnecting browser can resume it, and deleted when it finishes. [`REDIS_RESPONSE_STREAM_TTL`](/reference/env-configuration#redis_response_stream_ttl) (default `3600` seconds) expires entries left by replicas killed mid-stream.
 
 #### Pair It with Static Asset Caching at the Proxy
@@ -177,7 +177,7 @@ location ^~ /_app/immutable/ {
 
 ### Switch the JSON Encoder to orjson
 
-With several instances, every live update crosses Redis and is encoded and decoded as JSON. [`ENABLE_ORJSON`](/reference/env-configuration#enable_orjson) (default `True`) uses the much faster [orjson](https://pypi.org/project/orjson/) library for this and for the rest of the app. Keep it on. For the behaviour differences, see [Use the Faster JSON Encoder](/troubleshooting/multi-replica#use-the-faster-json-encoder).
+With several instances, every live update crosses Redis and is encoded and decoded as JSON. [`ENABLE_ORJSON`](/reference/env-configuration#enable_orjson) (default `True`) uses the much faster [orjson](https://pypi.org/project/orjson/) library for this and for the rest of the app. Keep it on. For the behaviour differences, see [Use the Faster JSON Encoder](/troubleshooting/slow-or-cut-off#use-the-faster-json-encoder).
 
 ### Per-Room Redis Channels
 
@@ -205,7 +205,7 @@ Hostname lookups queue behind each other under load, delaying the request each o
 AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER=True
 ```
 
-It is opt-in because c-ares reads fewer name sources than the operating system does. See [DNS Resolver](/troubleshooting/performance#dns-resolver) for what to test afterwards.
+It is opt-in because c-ares reads fewer name sources than the operating system does. See [DNS Resolver](/getting-started/advanced-topics/performance-tuning#use-the-c-ares-dns-resolver) for what to test afterwards.
 
 ---
 
@@ -224,7 +224,7 @@ INFO:     Child process [pid] died
 
 With [`GLOBAL_LOG_LEVEL`](/reference/env-configuration#global_log_level) set to `DEBUG`, an `adding to collection file-id` line from `save_docs_to_vector_db` comes just before them.
 
-See [Worker Crashes During Document Upload](/troubleshooting/multi-replica#6-worker-crashes-during-document-upload-chromadb--multi-worker).
+See [Worker Crashes During Document Upload](/troubleshooting/feature-not-working#the-worker-dies-during-document-upload).
 
 :::
 
@@ -267,7 +267,7 @@ The slim image supports only PGVector, its default `VECTOR_DB`.
 
 **When:** You're running multiple instances. **Shared access to uploaded files is required** for attachments, knowledge documents and generated images to work across replicas.
 
-By default, Open WebUI stores uploaded files under `DATA_DIR` (typically `/app/backend/data`). Every instance needs access to the same files, or [uploaded files and RAG knowledge become inaccessible](/troubleshooting/multi-replica#5-uploaded-files-or-rag-knowledge-inaccessible) when requests hit different replicas.
+By default, Open WebUI stores uploaded files under `DATA_DIR` (typically `/app/backend/data`). Every instance needs access to the same files, or [uploaded files and RAG knowledge become inaccessible](/troubleshooting/broken-page-or-replies#files-missing-across-replicas) when requests hit different replicas.
 
 ### Do I need cloud storage (S3)?
 
@@ -365,7 +365,7 @@ CONTENT_EXTRACTION_ENGINE=tika
 TIKA_SERVER_URL=http://tika:9998
 ```
 
-To route different file types to different backends, run your own service and set `CONTENT_EXTRACTION_ENGINE=external`. See [External Document Extraction](/features/chat-conversations/rag/document-extraction/external).
+To route different file types to different backends, run your own service and set `CONTENT_EXTRACTION_ENGINE=external`. See [External Document Extraction](/features/knowledge/external-extraction).
 
 2. **Switch the embedding engine** to an external provider:
 
@@ -377,7 +377,7 @@ RAG_EMBEDDING_ENGINE=ollama
 
 **Key things to know:**
 
-- For details and options, see [Content Extraction Engine](/troubleshooting/performance#content-extraction-engine) and [Embedding Engine](/troubleshooting/performance#embedding-engine).
+- For details and options, see [Content Extraction Engine](/getting-started/advanced-topics/performance-tuning#content-extraction-engine) and [Embedding Engine](/getting-started/advanced-topics/performance-tuning#embedding-engine).
 - The slim image has no local embedding or reranking models, so it requires an external embedding engine.
 - External Tika, Docling or embedding endpoints are new outbound destinations. Reach them over the internal network only, and review [Network and outbound requests](/getting-started/advanced-topics/hardening#network-and-outbound-requests) in the Hardening guide (`AIOHTTP_CLIENT_ALLOW_REDIRECTS=false`, `WEB_FETCH_FILTER_LIST`).
 
@@ -442,7 +442,7 @@ flowchart TD
     Storage -.-> StoreNote
 ```
 
-**Running into issues?** See [Scaling & HA Troubleshooting](/troubleshooting/multi-replica) for login loops, WebSocket failures, database locks and crashes during uploads.
+**Running into issues?** See [Scaling & HA Troubleshooting](/troubleshooting/broken-page-or-replies#several-replicas) for login loops, WebSocket failures, database locks and crashes during uploads.
 
 ### Minimum Environment Variables for Scaled Deployments
 
@@ -501,7 +501,7 @@ AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER=True
 ```
 
 :::warning Don't skip THREAD_POOL_SIZE
-Open WebUI runs blocking work (database calls, file I/O, sync handlers) in a thread pool limited to **40** concurrent operations by default. Once 40 are in flight, further requests queue and the app appears to freeze while CPU and RAM look fine. `THREAD_POOL_SIZE` raises that limit. Start with `500` and raise it if requests still queue. See [Thread Pool Size](/troubleshooting/performance#thread-pool-size).
+Open WebUI runs blocking work (database calls, file I/O, sync handlers) in a thread pool limited to **40** concurrent operations by default. Once 40 are in flight, further requests queue and the app appears to freeze while CPU and RAM look fine. `THREAD_POOL_SIZE` raises that limit. Start with `500` and raise it if requests still queue. See [Thread Pool Size](/troubleshooting/slow-or-cut-off#thread-pool-size).
 :::
 
 ### Security defaults to revisit at scale

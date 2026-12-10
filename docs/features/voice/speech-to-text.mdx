@@ -1,0 +1,207 @@
+---
+title: "Speech-to-Text Engines"
+sidebar_position: 4
+---
+
+# Speech-to-Text Engines
+
+The speech-to-text engine turns dictation and Standard voice calls into text. Pick it in **Settings > Audio** (admin section) under **Speech-to-Text Engine**, fill in the fields that appear and click **Save**. The variable is [`AUDIO_STT_ENGINE`](/reference/env-configuration#audio_stt_engine). For a quick comparison, see [Which speech-to-text engine?](/features/voice#which-stt-engine)
+
+![The Speech-to-Text section of the admin Audio settings with the OpenAI engine](/images/tutorials/stt/stt-config.png)
+
+## Whisper (Local) {#whisper-local}
+
+The default (`AUDIO_STT_ENGINE` empty). Open WebUI transcribes on its own server with [faster-whisper](https://github.com/SYSTRAN/faster-whisper), so audio never leaves your machine and nothing is billed. The slim image does not include it.
+
+| Setting | Value |
+| :--- | :--- |
+| **STT Model** | The Whisper model size: `tiny`, `base` (default), `small`, `medium` or `large`. Larger models are more accurate and slower. Click the download button next to the field to load a new model. |
+
+Tune it with environment variables:
+
+- [`WHISPER_MODEL`](/reference/env-configuration#whisper_model): the starting model, `base` by default. Model files go to [`WHISPER_MODEL_DIR`](/reference/env-configuration#whisper_model_dir).
+- [`WHISPER_COMPUTE_TYPE`](/reference/env-configuration#whisper_compute_type): `int8` by default on every image, the `:cuda` image included. On a GPU, set `float16` (or `int8_float16`). `float32` is the slowest and works everywhere.
+- [`WHISPER_LANGUAGE`](/reference/env-configuration#whisper_language): forces one ISO 639-1 language, such as `en`. It also applies to the OpenAI and Deepgram engines and overrides each user's **Language**.
+- [`WHISPER_MULTILINGUAL`](/reference/env-configuration#whisper_multilingual): `false` by default, which uses the English-only variant of the model. Set `true` for other languages.
+- [`WHISPER_VAD_FILTER`](/reference/env-configuration#whisper_vad_filter): turns on voice activity detection to skip silence.
+- [`WHISPER_MODEL_AUTO_UPDATE`](/reference/env-configuration#whisper_model_auto_update): downloads model updates automatically. Off in offline mode.
+
+For smaller models, CPU transcription is often as fast as GPU without the compatibility issues. Compute type errors on older GPUs are covered in [Audio troubleshooting](/troubleshooting/feature-not-working#whisper-stt-not-working--compute-type-error).
+
+## OpenAI {#openai}
+
+Hosted transcription with no local model.
+
+| Setting | Value |
+| :--- | :--- |
+| **Speech-to-Text Engine** | **OpenAI** |
+| **API Base URL** | `https://api.openai.com/v1` |
+| **API Key** | Your OpenAI API key. If unset, it starts as the `OPENAI_API_KEY` paired with `https://api.openai.com/v1`. |
+| **Request Format** | **Multipart Upload** (default) |
+| **STT Model** | `gpt-transcribe` |
+
+`AUDIO_STT_MODEL` is empty by default, so always set the model. OpenAI's transcription models:
+
+| Model | Notes |
+| :--- | :--- |
+| `gpt-transcribe` | Current model, recommended. Roughly half the word error rate of `whisper-1`. |
+| `gpt-live-transcribe` | Low-latency streaming transcription |
+| `whisper-1` | Legacy Whisper large-v2. Offered as a suggestion in the field, but retiring (see below). |
+
+OpenAI removes `whisper-1`, `gpt-4o-transcribe`, `gpt-4o-mini-transcribe` and `gpt-4o-transcribe-diarize` from its API on 2027-02-26. If **STT Model** is one of them, switch to `gpt-transcribe` before then. See [OpenAI's deprecations page](https://developers.openai.com/api/docs/deprecations).
+
+Open WebUI sends the user's **Language** (or `WHISPER_LANGUAGE`) with the request, and retries without a language if the request fails. Leave both empty to let OpenAI detect the language. Variables: [`AUDIO_STT_OPENAI_API_BASE_URL`](/reference/env-configuration#audio_stt_openai_api_base_url), [`AUDIO_STT_OPENAI_API_KEY`](/reference/env-configuration#audio_stt_openai_api_key), [`AUDIO_STT_MODEL`](/reference/env-configuration#audio_stt_model).
+
+```yaml
+environment:
+  - AUDIO_STT_ENGINE=openai
+  - AUDIO_STT_OPENAI_API_KEY=sk-...
+  - AUDIO_STT_MODEL=gpt-transcribe
+```
+
+## Self-hosted OpenAI-compatible server {#self-hosted}
+
+The **OpenAI** engine works with any server that implements `/v1/audio/transcriptions`. The engine choice only picks the API protocol: no OpenAI account is involved. This example uses [LocalAI](https://localai.io/docs/installation/) with the stock Whisper base model.
+
+Start an authenticated LocalAI server on port 8081 (FFmpeg must be installed on that machine):
+
+```bash
+mkdir -p models backends
+local-ai backends install whisper --backends-path ./backends
+local-ai models install whisper-1 --models-path ./models --backends-path ./backends
+
+export LOCALAI_API_KEY='replace-with-your-own-secret'
+local-ai run --address 127.0.0.1:8081 --models-path ./models --backends-path ./backends
+```
+
+LocalAI's `whisper-1` gallery entry is the Whisper base model through `whisper.cpp`. The name is only a local identifier. Test it before connecting Open WebUI:
+
+```bash
+curl --fail-with-body http://127.0.0.1:8081/v1/audio/transcriptions \
+  -H "Authorization: Bearer $LOCALAI_API_KEY" \
+  -F model=whisper-1 \
+  -F file=@recording.wav \
+  -F response_format=json
+```
+
+The response should contain a `text` field. Then set:
+
+| Setting | Value |
+| :--- | :--- |
+| **Speech-to-Text Engine** | **OpenAI** |
+| **API Base URL** | An address the Open WebUI **backend** can reach, ending in `/v1` (see below) |
+| **API Key** | The key you set in `LOCALAI_API_KEY` |
+| **Request Format** | **Multipart Upload** |
+| **STT Model** | The name the server serves, here `whisper-1` |
+
+Users leave their personal **Speech-to-Text Engine** on **Default** so recordings go to this server.
+
+The backend makes the request, so `127.0.0.1` inside a container means that container:
+
+| Deployment | API Base URL |
+| :--- | :--- |
+| Both run directly on the same host | `http://127.0.0.1:8081/v1` |
+| Both containers on one Docker network, LocalAI listening on 8080 as service `localai` | `http://localai:8080/v1` |
+| Open WebUI in Docker Desktop, LocalAI on a reachable host interface at 8081 | `http://host.docker.internal:8081/v1` |
+
+A host service bound only to `127.0.0.1` may not be reachable from a container. Keep authentication on when you make LocalAI reachable from other hosts.
+
+| Symptom | Fix |
+| :--- | :--- |
+| Connection refused or timeout | Check the address from the Open WebUI backend's host or container, and that LocalAI listens on a reachable interface and port. |
+| 401 or 403 | The saved **API Key** must match LocalAI's key. |
+| Model not found | List the installed names with `GET /v1/models`, using the same authorization header. |
+| 404 | End the base URL in `/v1`. Open WebUI appends `/audio/transcriptions` itself. |
+| Audio decoding error | Make sure FFmpeg is available to LocalAI and try a WAV file with `curl`. For browser recordings, check that the [accepted types](#accepted-audio) include what the browser sends. |
+| Error mentions `response_format` | A proxy in between added it. See [OpenAI-compatible STT fails behind a proxy](/troubleshooting/feature-not-working#openai-compatible-stt-fails-behind-a-proxy). |
+
+**Request Format** decides how audio is sent: **Multipart Upload** posts a form with `model`, `language` (when set) and `file`. **JSON Base64** posts a JSON body with `model`, `language` and `input_audio` holding the base64 audio and its `format`. The variable is [`AUDIO_STT_OPENAI_API_REQUEST_FORMAT`](/reference/env-configuration#audio_stt_openai_api_request_format) (`multipart` or `json`). Open WebUI never sends `response_format` and reads only the `text` field of the reply. See [LocalAI's transcription documentation](https://localai.io/docs/features/audio-to-text/) for backend-specific options.
+
+## Azure AI Speech {#azure}
+
+Open WebUI sends each recording to Azure's [fast transcription API](https://learn.microsoft.com/azure/ai-services/speech-service/fast-transcription-create). You need an Azure Speech resource (also called a Foundry resource for Speech) in a region whose **Fast transcription** column is ticked in Microsoft's [Speech service regions table](https://learn.microsoft.com/azure/ai-services/speech-service/regions?tabs=stt). Microsoft lists fast transcription as unsupported in Azure Government, so this engine cannot be used there.
+
+| Setting | Value |
+| :--- | :--- |
+| **Speech-to-Text Engine** | **Azure AI Speech** |
+| **API Key** | Either key from **Resource Management > Keys and Endpoint** in the Azure portal |
+| **Azure Region** | The resource's region identifier, such as `westus` or `westeurope`. Blank uses `eastus`. Keys are region-scoped, so a key used with another region fails to authenticate. |
+| **Language Locales** | The languages your users speak, separated by commas with no spaces, for example `en-US,de-DE` |
+| **Endpoint URL** | Leave blank, unless you use your resource's own endpoint (see below) |
+| **Max Speakers** | Leave blank for `3` |
+
+**Language Locales.** Azure picks one main language per recording from the locales Open WebUI sends. Left blank, Open WebUI sends `en-US`, `es-ES`, `es-MX`, `fr-FR`, `hi-IN`, `it-IT`, `de-DE`, `en-GB`, `en-IN`, `ja-JP`, `ko-KR`, `pt-BR` and `zh-CN`. A smaller, accurate list improves detection, and if none of the listed languages is in the audio, Azure tries to identify it itself. Each locale is sent exactly as typed, so `en-US, de-DE` sends `" de-DE"` with a leading space. The user's personal **Language** has no effect on this engine. See Microsoft's [language support](https://learn.microsoft.com/azure/ai-services/speech-service/language-support?tabs=stt).
+
+**Endpoint URL.** By default requests go to `https://<region>.api.cognitive.microsoft.com`. **Endpoint URL** replaces that address, and Open WebUI adds `/speechtotext/transcriptions:transcribe?api-version=2024-11-15`. Enter only the scheme and host, for example your resource's `https://<resource-name>.cognitiveservices.azure.com`, without the trailing `/` Azure shows.
+
+**Max Speakers.** Open WebUI always asks Azure to separate speakers, with this as the upper limit. The text it keeps is the combined transcript, without speaker labels.
+
+**Long recordings.** Audio over 20 MB is split into pieces (see [accepted audio](#accepted-audio)), each sent as its own request with its own language detection. With preprocessing bypassed, files are sent whole: Open WebUI rejects files over 200 MB, and Microsoft limits audio for API version `2024-11-15` to under 2 hours.
+
+Variables: [`AUDIO_STT_AZURE_API_KEY`](/reference/env-configuration#audio_stt_azure_api_key), [`AUDIO_STT_AZURE_REGION`](/reference/env-configuration#audio_stt_azure_region), [`AUDIO_STT_AZURE_LOCALES`](/reference/env-configuration#audio_stt_azure_locales), [`AUDIO_STT_AZURE_BASE_URL`](/reference/env-configuration#audio_stt_azure_base_url), [`AUDIO_STT_AZURE_MAX_SPEAKERS`](/reference/env-configuration#audio_stt_azure_max_speakers).
+
+If it fails:
+
+- **"Azure API key and region are required for Azure STT"**: no key is saved.
+- **"External: Access denied due to invalid subscription key or wrong API endpoint"**: check the key, that **Azure Region** is the resource's region, and that **Endpoint URL** has no path.
+- **"External: Resource not found"**: **Endpoint URL** has a path after the host.
+- **Language could not be identified**: Azure's own message. Set **Language Locales** to the languages actually spoken.
+- **"An error occurred during transcription."**: other Azure errors. The code and message are in the server log, in a line containing `Azure STT error`.
+- **A message starting with "Failed to parse Azure response:"**: Azure answered without transcript text.
+- **A message starting with "Error transcribing chunk:"**: the request never reached Azure, for example because the region is mistyped.
+
+If the key and region are correct and transcription still fails, confirm that your region offers fast transcription. Microsoft's [quotas and limits](https://learn.microsoft.com/azure/ai-services/speech-service/speech-services-quotas-and-limits) list fast transcription limits for the Standard (S0) tier only.
+
+## Mistral (Voxtral) {#mistral}
+
+| Setting | Value |
+| :--- | :--- |
+| **Speech-to-Text Engine** | **MistralAI** |
+| **API Base URL** | `https://api.mistral.ai/v1` (default) |
+| **API Key** | Your Mistral API key |
+| **STT Model** | `voxtral-mini-2602` (Voxtral Mini Transcribe 2) |
+| **Use Chat Completions API** | Off |
+
+Set the model explicitly. Left empty, Open WebUI falls back to `voxtral-mini-latest`, and Mistral no longer publishes `-latest` alias names. Use a dated ID from the [Mistral models overview](https://docs.mistral.ai/getting-started/models/models_overview/). Recordings over 20 MB are rejected by this engine.
+
+**Use Chat Completions API** (shown only with **MistralAI**) posts to `<API Base URL>/chat/completions` instead of the transcription endpoint. The request sends the **STT Model** and one user message with the audio as base64 `input_audio` and the instruction `Transcribe this audio exactly as spoken in its original language. Do not translate it to another language.` When the user has a **Language** set, it becomes `Transcribe this audio exactly as spoken in <language>. Do not translate it.` The reply's message content becomes the transcript, so set **STT Model** to a Mistral model that accepts audio on chat completions. FLAC and MP3 are sent as they are, and every other codec is converted to MP3 first, unless [`BYPASS_PYDUB_PREPROCESSING`](/reference/env-configuration#bypass_pydub_preprocessing) is on, which slim images always have.
+
+Variables: [`AUDIO_STT_MISTRAL_API_KEY`](/reference/env-configuration#audio_stt_mistral_api_key), [`AUDIO_STT_MISTRAL_API_BASE_URL`](/reference/env-configuration#audio_stt_mistral_api_base_url), [`AUDIO_STT_MISTRAL_USE_CHAT_COMPLETIONS`](/reference/env-configuration#audio_stt_mistral_use_chat_completions), [`AUDIO_STT_MODEL`](/reference/env-configuration#audio_stt_model).
+
+If it fails:
+
+- **"Mistral API key is required for Mistral STT"**: no key is saved.
+- **"Failed to parse Mistral response: Empty transcript in response"**: the reply had no text. With **Use Chat Completions API** on, try another **STT Model** or turn it off.
+- **"Audio conversion failed. Chat completions API requires mp3 or wav format."**: FFmpeg is missing or the file is broken. Record in WAV or MP3, or switch the toggle off.
+- **"Mistral chat transcription requires MP3 or WAV in slim; local conversion is unavailable."**: the slim image cannot convert, so only `.mp3` and `.wav` files work with the toggle on.
+
+## Deepgram {#deepgram}
+
+| Setting | Value |
+| :--- | :--- |
+| **Speech-to-Text Engine** | **Deepgram** |
+| **API Key** | Your Deepgram API key |
+| **STT Model** | Optional. A Deepgram model name from [Deepgram's model list](https://developers.deepgram.com/docs/models). Empty uses Deepgram's default model. |
+
+Open WebUI posts the audio to `https://api.deepgram.com/v1/listen` with smart formatting on, the model if set, and the user's **Language** (or `WHISPER_LANGUAGE`) if set, retrying without a language if the first request fails. The endpoint is fixed. Errors show as `External:` followed by Deepgram's message. Variables: [`DEEPGRAM_API_KEY`](/reference/env-configuration#deepgram_api_key), [`AUDIO_STT_MODEL`](/reference/env-configuration#audio_stt_model).
+
+## Web API (browser) {#web-api}
+
+With **Web API** (`AUDIO_STT_ENGINE=web`) every user's browser transcribes with its own speech recognition, and no recording is sent to the server. Recognition quality and language support depend on the browser. Standard voice calls need server transcription, so they are unavailable with this engine. Realtime calls still work.
+
+Users can also choose **Web API** for their own dictation in **Settings > Audio** while the admin engine is something else.
+
+## Which audio files are accepted {#accepted-audio}
+
+Recordings and uploaded audio pass two checks before transcription:
+
+- **MIME type.** **Supported MIME Types** (shown for every engine except **Web API**), or [`AUDIO_STT_SUPPORTED_CONTENT_TYPES`](/reference/env-configuration#audio_stt_supported_content_types), takes a comma-separated list such as `audio/wav,audio/mpeg,video/*`. Left empty (the default), Open WebUI accepts `audio/*` and `video/webm`.
+- **File extension.** [`AUDIO_STT_ALLOWED_EXTENSIONS`](/reference/env-configuration#audio_stt_allowed_extensions) defaults to `mp3,wav,m4a,webm,ogg,flac,mp4,mpga,mpeg`. Other extensions are rejected with `400 Invalid audio file extension`. Set it empty to skip the check. It has no field in the admin settings.
+
+Then Open WebUI prepares the audio for every engine: formats outside its supported list are converted to MP3, audio over 20 MB is re-encoded to a smaller MP3 and, if still too large, split into pieces of up to 20 MB that are transcribed separately and joined. This needs FFmpeg, which the standard Docker image includes. [`BYPASS_PYDUB_PREPROCESSING`](/reference/env-configuration#bypass_pydub_preprocessing) skips this step and sends files as they are. The slim image always skips it.
+
+## Recordings kept on the server {#server-side-recording-storage}
+
+When a recording reaches the transcription endpoint, the server writes the original audio to `DATA_DIR/cache/audio/transcriptions` before sending it to the engine, and keeps that file after processing. Include this directory when deciding what audio to retain and how to protect the data volume and its backups. Browser speech recognition (**Web API**) does not send recordings through this endpoint.
+
+For other problems, such as microphone access, missing FFmpeg or poor recognition, see [Audio troubleshooting](/troubleshooting/feature-not-working#speech-to-text-stt-issues).

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 1200
+sidebar_position: 2300
 title: "FAQ"
 ---
 
@@ -46,9 +46,9 @@ A custom `WEBUI_NAME` is shown with an " (Open WebUI)" suffix.
 
 **A:** The **model provider** returns this error. The provider counts the tokens of everything you sent (system prompt + the *entire* chat history + attached files + tool calls + your new message) and rejects the request once it exceeds the model's context window. The "prompt" the model sees is the whole conversation, including every earlier message.
 
-Open WebUI includes an optional **Context Compaction** feature that summarizes older messages once a chat grows past a token threshold. An administrator enables it in **Settings > Features** (admin section). See [Context Compaction](/troubleshooting/context-window#the-built-in-option-context-compaction). Every model has a different tokenizer and context window, and deployments differ in the trimming policy they need (by tokens, by turns, by message count, file attachments first, per-model budgets, and so on). [Filter Functions](/features/extensibility/plugin/functions/filter) cover those policies. `inlet()` receives the full `body["messages"]` on every request and can modify it freely (drop old turns, enforce a turn limit, summarize, trim attachments, etc.), so a filter covers any policy Context Compaction does not. Many published context filters are already available one-click on [openwebui.com](https://openwebui.com/), where you browse, install and tune the valves. If none fits, copy the closest one into **Settings > Functions** and edit it.
+Open WebUI includes an optional **Context Compaction** feature that summarizes older messages once a chat grows past a token threshold. An administrator enables it in **Settings > Features** (admin section). See [Context Compaction](/troubleshooting/slow-or-cut-off#the-built-in-option-context-compaction). Every model has a different tokenizer and context window, and deployments differ in the trimming policy they need (by tokens, by turns, by message count, file attachments first, per-model budgets, and so on). [Filter Functions](/reference/plugins/filter) cover those policies. `inlet()` receives the full `body["messages"]` on every request and can modify it freely (drop old turns, enforce a turn limit, summarize, trim attachments, etc.), so a filter covers any policy Context Compaction does not. Many published context filters are already available one-click on [openwebui.com](https://openwebui.com/), where you browse, install and tune the valves. If none fits, copy the closest one into **Settings > Functions** and edit it.
 
-For the full write-up with examples, see [Context Window / Prompt Too Long](/troubleshooting/context-window).
+For the full write-up with examples, see [Context Window / Prompt Too Long](/troubleshooting/slow-or-cut-off#prompt-too-long).
 
 ### Q: Can I use Open WebUI offline, in air-gapped networks, or in extreme environments like outer space?
 
@@ -121,7 +121,7 @@ For instructions on installing the official Docker package, see the [Install Doc
 
 ### Q: Why doesn't Speech-to-Text (STT) and Text-to-Speech (TTS) work in my deployment?
 
-**A:** The functionality of Speech-to-Text (STT) and Text-to-Speech (TTS) services in your deployment may require HTTPS to operate correctly. Browsers allow microphone access only on pages served over HTTPS or from `localhost`. Serving your deployment over HTTPS (see [HTTPS & Reverse Proxies](/reference/https)) enables voice input. See [Microphone Access Issues](/troubleshooting/audio#microphone-access-issues) for the details.
+**A:** The functionality of Speech-to-Text (STT) and Text-to-Speech (TTS) services in your deployment may require HTTPS to operate correctly. Browsers allow microphone access only on pages served over HTTPS or from `localhost`. Serving your deployment over HTTPS (see [HTTPS & Reverse Proxies](/reference/https)) enables voice input. See [Microphone Access Issues](/troubleshooting/feature-not-working#microphone-access-issues) for the details.
 
 ### Q: Why doesn't Open WebUI include built-in HTTPS support?
 
@@ -129,7 +129,7 @@ For instructions on installing the official Docker package, see the [Install Doc
 
 ### Q: Can I serve Open WebUI under a subpath such as `example.com/openwebui/`?
 
-**A:** No. Open WebUI runs only at the root of a domain. The frontend is built with an empty base URL, so it always requests `/api/...`, `/ws/socket.io` and `/_app/...` from the root of the domain, and links it builds in the browser, such as a copied share link, start at the root too. For what `WEBUI_URL` is used for, see [Key configuration notes](/reference/https#key-configuration-notes). Give Open WebUI its own hostname, for example `chat.example.com`. Behind a proxy that maps a subpath, API calls can come back as a web page and the browser shows [`Unexpected token '<', "<!DOCTYPE "... is not valid JSON`](/troubleshooting/connection-error#unexpected-token--doctype--is-not-valid-json).
+**A:** No. Open WebUI runs only at the root of a domain. The frontend is built with an empty base URL, so it always requests `/api/...`, `/ws/socket.io` and `/_app/...` from the root of the domain, and links it builds in the browser, such as a copied share link, start at the root too. For what `WEBUI_URL` is used for, see [Key configuration notes](/reference/https#key-configuration-notes). Give Open WebUI its own hostname, for example `chat.example.com`. Behind a proxy that maps a subpath, API calls can come back as a web page and the browser shows [`Unexpected token '<', "<!DOCTYPE "... is not valid JSON`](/troubleshooting/broken-page-or-replies#unexpected-token--doctype--is-not-valid-json).
 
 ### Q: I updated/restarted/installed some new software and now Open WebUI isn't working anymore!
 
@@ -149,7 +149,7 @@ For instructions on installing the official Docker package, see the [Install Doc
 
 ### Q: I tried to login and couldn't, made a new account and now I'm being told my account needs to be activated by an admin.
 
-**A:** This situation occurs when you forget the password for the initial admin account created during the first setup. The first account is automatically designated as the admin account. Creating a new account without access to the admin account will result in the need for admin activation. Avoiding the loss of the initial admin account credentials is crucial for seamless access and management of Open WebUI. See the [Resetting the Admin Password](troubleshooting/password-reset) guide for instructions on recovering the admin account.
+**A:** This situation occurs when you forget the password for the initial admin account created during the first setup. The first account is automatically designated as the admin account. Creating a new account without access to the admin account will result in the need for admin activation. Avoiding the loss of the initial admin account credentials is crucial for seamless access and management of Open WebUI. See the [Resetting the Admin Password](/troubleshooting/sign-in#reset-the-admin-password) guide for instructions on recovering the admin account.
 
 ### Q: Why can't Open WebUI start with an SSL error?
 
@@ -161,7 +161,7 @@ docker run -d -p 3000:8080 -e HF_ENDPOINT=https://hf-mirror.com/ --add-host=host
 
 ### Q: Why do my reasoning model's thinking blocks show up as raw text?
 
-**A:** This happens if the model's thinking tags are not recognized by Open WebUI. You can customize the tags in the model's Advanced Parameters. For more details, see the **[Reasoning & Thinking Models](/features/chat-conversations/chat-features/reasoning-models)** guide.
+**A:** This happens if the model's thinking tags are not recognized by Open WebUI. You can customize the tags in the model's Advanced Parameters. For more details, see the **[Reasoning & Thinking Models](/features/models/reasoning-models)** guide.
 
 ### Q: RAG with Open WebUI is very bad or not working at all. Why?
 
@@ -196,7 +196,7 @@ def wait_for_processing(token, file_id):
         time.sleep(2)  # Wait before checking again
 ```
 
-For complete workflow examples, see the **[API Endpoints documentation](/reference/api-endpoints#checking-file-processing-status)** and the **[RAG Troubleshooting guide](/troubleshooting/rag#9-api-file-upload-the-content-provided-is-empty-error)**.
+For complete workflow examples, see the **[API Endpoints documentation](/reference/api-endpoints#checking-file-processing-status)** and the **[RAG Troubleshooting guide](/troubleshooting/feature-not-working#the-content-provided-is-empty)**.
 
 ### Q: I asked the model what it is and it gave the wrong answer. Is Open WebUI routing to the wrong model?
 
@@ -236,13 +236,13 @@ This is also why the same model accessed through different interfaces might give
 
 By default, these tasks use the **same model** you're chatting with. If you're using an expensive API model (like GPT-6.2 Sol or Claude Opus 5.5), this can significantly increase your costs.
 
-**To reduce API costs**, set a smaller, cheaper **System Model** under **Settings > System Model** (admin section). See [System Models](/features/administration/task-models), including how to cap output with `max_tokens`. You can also turn off the background features you do not need, such as auto-title and auto-tags.
+**To reduce API costs**, set a smaller, cheaper **System Model** under **Settings > System Model** (admin section). See [System Models](/features/models/model-settings#system-model), including how to cap output with `max_tokens`. You can also turn off the background features you do not need, such as auto-title and auto-tags.
 
 :::tip Cost-Saving Recommendation
 Set your System Model to a fast, inexpensive model (or a local model via Ollama) while keeping your primary chat model as a more capable one. This gives you the best of both worlds, with smart responses for your conversations and cheap or free processing for background tasks.
 :::
 
-For more optimization tips, see the **[Performance Tips Guide](troubleshooting/performance)**.
+For more optimization tips, see the **[Performance Tips Guide](/getting-started/advanced-topics/performance-tuning)**.
 
 ### Q: Is MCP (Model Context Protocol) supported in Open WebUI?
 
@@ -250,7 +250,7 @@ For more optimization tips, see the **[Performance Tips Guide](troubleshooting/p
 
 ### Q: Why doesn't Open WebUI natively support [Provider X]'s proprietary API?
 
-**A:** Open WebUI is highly modular with a plugin system including tools, functions and most notably **[pipes](/features/extensibility/plugin/functions/pipe)**. These modular pipes allow you to add support for virtually any provider you want. You can build your own or choose from the many community-built ones published on [openwebui.com](https://openwebui.com/).
+**A:** Open WebUI is highly modular with a plugin system including tools, functions and most notably **[pipes](/reference/plugins/pipe)**. These modular pipes allow you to add support for virtually any provider you want. You can build your own or choose from the many community-built ones published on [openwebui.com](https://openwebui.com/).
 
 That said, Open WebUI's core is built around **universal protocols**. Our stance is to support standard, widely-adopted APIs like the **OpenAI Chat Completions protocol**. 
 

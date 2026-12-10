@@ -1,0 +1,191 @@
+---
+title: "Voice Mode"
+sidebar_position: 2
+---
+
+# Voice Mode
+
+Voice Mode turns a chat into a spoken conversation. You talk, Open WebUI turns what you said into your message, and the model's reply is read back to you as it is written. The conversation stays an ordinary chat, so every turn is saved as text you can read and continue later.
+
+## Start a voice call
+
+1. Open a chat with **one** model selected. Voice Mode talks to a single model at a time.
+2. Leave the message box empty. While it is empty and nothing is attached, the **Voice mode** button takes the place of the send button.
+3. Click **Voice mode** and allow microphone access when the browser asks.
+
+On a large screen, Voice Mode opens as the **Voice** tab in the side panel. On a phone or a narrow window, it fills the screen. Your screen is kept awake for the whole call, where the browser supports it, and can sleep again once the call ends.
+
+To end it, click **End call**. That also turns off the microphone and any camera or screen share.
+
+You can also start Voice Mode from a link by adding `?call=true` (or `?voice=true`) to a chat URL. Opening the link asks whether to start a voice call using the microphone, and the call starts once you confirm.
+
+Your admin decides how calls work, under **Settings > Audio > Voice calls** (admin section). **Standard** (the default) uses the instance's [speech-to-text](/features/voice/speech-to-text) and [text-to-speech](/features/voice/text-to-speech) engines. **Realtime** connects the call to a speech-to-speech model, see [Realtime calls](#realtime-calls) below.
+
+## Talk with the model
+
+- **Speak, then pause.** Voice Mode starts recording when it hears you and sends what you said after about two seconds of silence.
+- **The reply is spoken as it streams.** Each sentence is read aloud as soon as it is complete, so a long answer starts playing before the model has finished writing it. Reasoning and tool-call details are not read aloud.
+- **Tap to interrupt.** While the model is speaking, tap its picture or the status line to stop it. If the reply is still being written, that stops the reply as well.
+- **Or talk over it.** With **Allow Voice Interruption in Call** turned on (see [Voice Mode settings](#your-voice-mode-settings)), starting to speak cuts the model off the same way. With it off, the microphone ignores everything while the model is speaking.
+- **Mute.** Click the microphone button, or press **M** on a keyboard. Muting in the middle of a sentence discards that whole sentence. If you mute while the model is speaking, the microphone turns back on when it finishes.
+
+The status line under the model's picture shows what Voice Mode is doing:
+
+| Status | What it means |
+| :--- | :--- |
+| **Listening...** | Waiting for you to speak, or recording you |
+| **Thinking...** | Transcribing what you said and sending it |
+| **Tap to interrupt** | The model is speaking |
+| **Muted** | Your microphone is muted |
+
+If it keeps listening and never sends, steady background noise is keeping the recording open. Mute while it is noisy, or move somewhere quieter. Other problems are covered in [Audio troubleshooting](/troubleshooting/feature-not-working#voice-mode).
+
+## Show the model what you see
+
+Click **Camera** to add video to the conversation. While video is on, each time you finish speaking, a still frame from the camera is attached to your message, so a model that can read images can answer questions about what it sees. The frames are saved with the chat like any other attached image.
+
+**Switch camera** lists your cameras and, where the browser supports it, **Screen Share**, which sends frames of a screen or window instead. Click **Stop camera** in the corner of the video to turn it off.
+
+Camera and screen share work in Standard calls only.
+
+## Change the voice and speed
+
+In a Standard call the reply is spoken in the model's own **TTS Voice** if it has one, otherwise in the voice you picked under **Set Voice** in **Settings > Audio**, otherwise in your admin's default. The full rule is in [Which voice is used](/features/voice#voice-priority). **Speech Playback Speed** in **Settings > Audio** sets how fast replies are read.
+
+The speech comes from the text-to-speech engine your admin chose. If the admin leaves it on **Web API**, your browser's built-in voices are used. You can also pick **Kokoro.js (Browser)** as your **Text-to-Speech Engine** in **Settings > Audio** to generate speech in your browser.
+
+The admin's [**Response Splitting**](/features/voice#response-splitting) setting decides how much of the reply is spoken at once:
+
+| Response Splitting | What Voice Mode does |
+| :--- | :--- |
+| **Punctuation** (default) | Speaks one sentence at a time as the reply streams |
+| **Paragraphs** | Speaks one paragraph at a time |
+| **None** | Waits for the whole reply, then speaks it |
+
+In a Standard call, what you say is always transcribed on the server with the admin's speech-to-text engine, even if you chose **Web API** for dictation in your own settings. The **Language** in **Settings > Audio** is passed along with it. If the admin's speech-to-text engine is **Web API**, Standard calls are not available.
+
+## Your Voice Mode settings {#your-voice-mode-settings}
+
+Two options in **Settings > Preferences**, under **Voice**, apply only to Standard calls. Both are off by default. The section needs the **Allow Call** permission.
+
+| Setting | What it does |
+| :--- | :--- |
+| **Allow Voice Interruption in Call** | Lets you interrupt the model by speaking while it talks |
+| **Display Emoji in Call** | Shows an emoji matching each spoken sentence in place of the model's picture. Each emoji is picked by the [system model](/features/models/model-settings#system-model), one request per sentence |
+
+## Realtime calls {#realtime-calls}
+
+When your admin sets **Call mode** to **Realtime**, a realtime voice model holds the spoken conversation. It hears your voice directly, answers greetings and small talk itself, and passes every real question or task to the model selected in the chat. That model answers with its own system prompt, knowledge, tools and the chat history. The full answer is written into the chat and the voice model reads it back to you. Replies start quickly and you can cut in at any moment. Admin setup is on [Realtime Voice](/features/voice/realtime-voice).
+
+The call screen centres on an animated voice orb, or on the model's character when it has a [voice avatar](#voice-avatars). When the connection drops the screen reads **Call disconnected** and shows a **Retry** button. **Mute** and **End call** sit below the orb.
+
+- **Talk over it.** When you start speaking, the reply pauses. It stops once your words are transcribed. When the sound gives no transcript, as with wind or background noise, the reply continues where it paused. Tapping the orb while it speaks stops the reply straight away.
+- **Mute.** Click the microphone button, or press **M** on a keyboard.
+- **Stop.** While the chat model is still working on an answer, the chat's regular **Stop** button cancels that request. Anything a tool already did stays done.
+- **Ask something new.** A new request while the previous one is still running stops the previous one and starts the new one.
+- **Approvals and questions.** When a tool needs your approval, or the model asks you a question, the assistant asks you to answer in the chat. Only the controls in the chat window approve a tool or answer the question.
+- **Steps in the chat.** When a message needs something done in the chat first, such as filling in chat variables, confirming a web search, waiting for an upload or waiting for a reply that is still being written, the assistant asks you to finish that in the chat and try again.
+- **Switching models.** Changing the selected model, or its **Realtime Voice**, reconnects the call with the new settings as soon as the assistant is idle.
+- **Closing the panel.** Closing the tabs panel on a small screen keeps the call running, and closing the **Voice** tab ends it. While a call runs in the background, the **Voice mode** button glows and shows **Call in progress**. Click it to bring the call back. Opening another chat or starting a new one ends the call.
+- **Time limit.** A call lasts at most one hour, the provider's session limit. It also ends when your session ends, Realtime mode is turned off, or you lose the **Allow Call** permission.
+
+Camera and screen share, **Display Emoji in Call**, **Allow Voice Interruption in Call**, Response Splitting and your personal voice choice belong to Standard calls.
+
+### What a Realtime call saves in the chat {#what-is-saved-in-the-chat}
+
+- **Your words** become user messages holding the transcript.
+- **Answers from the chat model** are ordinary assistant messages. What the voice model actually said about them is stored with the message as a transcript.
+- **The voice model's own replies**, such as greetings, become assistant messages labelled with the voice model's name, for example `gpt-realtime-2.1-mini`.
+
+Open WebUI keeps text transcripts of the call. The audio itself is streamed and played back only. A call started on a new chat creates the chat with your first spoken message, and calls in a temporary chat follow the usual temporary chat rules. A new chat gets a generated title and tags right away, following your **Title Auto-Generation** and **Chat Tags Auto-Generation** settings in **Settings > Preferences** and the admin's [**Title Generation** and **Tags Generation**](/features/models/model-settings#turn-individual-tasks-off) switches. Without a generated title, the chat is named after the first 100 characters of your first message.
+
+![A Realtime call with a voice avatar beside the chat: the voice model answered the greeting itself, and the chat model's answer to the dinner question is still being written while the avatar speaks](/images/features/audio/realtime-call-answer-streaming.webp)
+
+## The Voice Mode prompt (admins) {#the-voice-mode-prompt}
+
+While Voice Mode is on, Open WebUI adds voice instructions to the start of the system prompt. The built-in instructions tell the model it is in a live voice call and ask for short, warm, conversational answers that are easy to follow by ear.
+
+Admins can turn this off, or replace the instructions with their own, under **Settings > System Model > Voice Mode Prompt** (admin section). The same settings are available as [`ENABLE_VOICE_MODE_PROMPT`](/reference/env-configuration#enable_voice_mode_prompt) and [`VOICE_MODE_PROMPT_TEMPLATE`](/reference/env-configuration#voice_mode_prompt_template). An empty template uses the built-in instructions.
+
+The prompt applies in both call modes. In a Realtime call, the chat model gets it with every message while the call is connected, including messages you type during the call, and the voice model speaks the answer.
+
+## Who can start a call {#permissions}
+
+The **Allow Call** permission controls Voice Mode, in both call modes. Set it under **Settings > Groups** (admin section) in the **Everyone** group's **Permissions**, or per group in that group's **Permissions** tab. The variable is [`USER_PERMISSIONS_CHAT_CALL`](/reference/env-configuration#user_permissions_chat_call) (default `True`). See [Chat Permissions](/features/authentication-access/rbac/permissions#3-chat-permissions).
+
+The **Voice mode** button shows only when a call can work:
+
+- Admins always pass the permission checks. Other users need **Allow Call**.
+- In Standard mode, the server must transcribe speech, so the admin **Speech-to-Text Engine** must be something other than **Web API**, and the user needs **Allow Speech to Text**.
+- In Realtime mode, Open WebUI checks the permission again when the call connects and every minute during the call.
+
+A `?call=true` link or the desktop app's call shortcut follows the same checks.
+
+## Voice avatars {#voice-avatars}
+
+A model can show up in voice calls as an animated 3D character. The character moves its mouth with the assistant's voice, blinks, shifts its pose as it listens and speaks, and can perform short gestures that the model picks during the conversation. Avatars work in Standard and Realtime calls.
+
+### Set up an avatar {#setting-up-an-avatar}
+
+Open the model in [**Workspace > Models**](/features/models#voice-avatar). The **Voice** row has a **Voice avatar** setting, reading **Default** or **Custom avatar**. Click **Configure** to open **Avatar setup**:
+
+1. Click **Upload VRM** and choose the character file. A live preview of the character appears in the dialog. **Replace avatar** swaps in a different file, and **Use orb** removes the avatar together with all its animations.
+2. Click **Idle**, **Listening** or **Speaking** under the preview to watch how the character moves in each state. The preview is silent. During a call the mouth follows the assistant's audio.
+3. Optionally add state animations and named gestures, described below.
+4. Click **Apply**, then **Save & Update**. The files are uploaded when the model is saved, and Open WebUI checks each of them again on the server.
+
+![The Avatar setup dialog with a character loaded, the Idle, Listening and Speaking preview buttons, built-in state animations and three named gestures, wave, clap and think, each with a description](/images/features/audio/voice-avatar-setup.webp)
+
+Anyone who can edit the model can give it an avatar. The avatar and its animations are stored like other uploaded files, in the configured file storage, and the model keeps a reference to each of them. Everyone the model is shared with can load these files, so every user who calls the model sees the same character.
+
+### File requirements {#file-requirements}
+
+The avatar is a rigged humanoid character in the VRM format, version 0.x or 1.0, saved as a single `.vrm` file. Only upload a character you have permission to use.
+
+| Requirement | Limit |
+| :--- | :--- |
+| **File size** | 25 MiB. The admin's [maximum upload size](/reference/env-configuration#rag_file_max_size) applies as well when it is lower |
+| **Skeleton** | A VRM humanoid rig with hips, spine, head and both upper and lower arms. A plain GLB model without a VRM rig is refused |
+| **Textures** | Embedded in the file as PNG, JPEG or WebP, up to 32 textures of at most 4096 px per side and about 33 million pixels in total, for example eight 2048 × 2048 textures |
+| **Complexity** | At most 512 nodes. Very dense meshes are refused as too complex for a voice call |
+| **Self-contained** | All buffers and textures inside the file. Links to external resources are refused |
+
+The mouth moves through the character's built-in "aa" mouth expression and blinking through its blink expressions. **Avatar setup** warns when a character has no mouth or no blink expressions. A character without a mouth expression speaks through body movement alone.
+
+### Animations and gestures {#animations-and-gestures}
+
+Out of the box the character uses built-in movement: gentle breathing, a slight sway and small head movements that change as it listens and speaks. Two kinds of optional clips add authored motion. Both use the VRM animation format (`.vrma`, VRMA 1.0) and share these limits: at most 10 MiB and 60 seconds, one animation per file, and baked keyframes of body motion only, without meshes or textures. Clips play in place, and the mouth, blinking and gaze stay automatic while they run.
+
+- **State animations.** One clip each for **Idle**, **Listening** and **Speaking**, set with **Upload**, **Replace** and **Remove**. A clip loops while the character is in its state. A state without a clip keeps the built-in movement.
+- **Named gestures.** Up to 16, added with **Add gesture**. Each gesture needs a clip, a name and a description. The name uses lowercase letters, numbers and underscores, starts with a letter, is at most 48 characters long and is unique within the model, for example `wave`. The description, up to 500 characters, tells the model when to use the gesture.
+
+**Preview** plays a state or gesture on the character in the dialog. During a call, a model with gestures gets a `play_animation` function listing each gesture's name and description, and plays a gesture when you ask for one or when it suits the moment. A new gesture replaces the one that is running, and interrupting the assistant stops it.
+
+In a Realtime call the voice model plays the gestures. The chat model is offered `play_animation` there too, and its calls return `unavailable`. In a Standard call the chat model gets `play_animation` as a [built-in tool](/reference/built-in-tools), which needs:
+
+- [native function calling](/features/tools#tool-calling-modes-default-vs-native) on the model, the default
+- the model's **Builtin Tools** capability turned on
+- the **Allow Call** permission, which admins always have
+
+When one of them is missing, the character speaks and moves without gestures.
+
+### What users see {#what-users-see}
+
+On the call screen the character takes the place of the orb in a Realtime call, and of the model's picture and the **Display Emoji in Call** emoji in a Standard call, with the same status line and controls. While the camera or screen share is on in a Standard call, the video takes its place. A spinner shows while the character loads. Its mouth follows the assistant's audio, it moves between idle, listening and speaking poses as the call goes on, and tapping it while the assistant speaks interrupts the reply. Switching to another model in the chat switches to that model's avatar. When a Standard call speaks through the browser's built-in voices (**Web API**), the mouth stays closed while the character still takes its speaking pose.
+
+You can move the view around the character, in calls and in the **Avatar setup** preview:
+
+| Action | Mouse | Touch |
+| :--- | :--- | :--- |
+| **Turn** | Drag. A quick flick keeps it turning for a moment | Drag with one finger |
+| **Pan** | Right drag, middle drag or Shift drag | Drag with two fingers |
+| **Zoom** | Mouse wheel | Pinch |
+| **Reset** | Double click | Double tap |
+
+In a call, a tap without dragging still interrupts the reply, so a double tap to reset the view while the assistant speaks interrupts it too.
+
+![A Realtime call with a voice avatar on the right. The chat shows the spoken greeting, the small talk reply labelled with the voice model's name, the spoken question and the chat model's full answer under its own name](/images/features/audio/realtime-call-avatar.webp)
+
+The character is drawn with WebGL, so the browser needs WebGL turned on. When the avatar file cannot be loaded or the browser's graphics stop working, the call carries on with the orb, or the model's picture in a Standard call.
+
+With the reduce motion accessibility setting of the operating system or browser turned on, the character holds a still pose: built-in movement, state animations and gestures stop, while the mouth and blinking keep following the call.

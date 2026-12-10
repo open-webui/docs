@@ -16,7 +16,7 @@ An existing environment keeps its own interpreter. If the version is wrong, crea
 :::
 
 :::info System packages
-A pip install needs ffmpeg from your system. The standard Docker image already includes it. Install it with your operating system's package manager and make sure `ffmpeg` is on the `PATH` of the shell that runs `open-webui serve`. Speech-to-text uses it to convert, compress and split audio, and text-to-speech uses it to convert replies from an OpenAI-compatible engine that are not MP3. Without it the server log shows `Couldn't find ffmpeg or avconv` and those steps fail. See [Audio Troubleshooting](/troubleshooting/audio#ffmpeg-missing-on-a-pip-install).
+A pip install needs ffmpeg from your system. The standard Docker image already includes it. Install it with your operating system's package manager and make sure `ffmpeg` is on the `PATH` of the shell that runs `open-webui serve`. Speech-to-text uses it to convert, compress and split audio, and text-to-speech uses it to convert replies from an OpenAI-compatible engine that are not MP3. Without it the server log shows `Couldn't find ffmpeg or avconv` and those steps fail. See [Audio Troubleshooting](/troubleshooting/feature-not-working#ffmpeg-missing-on-a-pip-install).
 :::
 
 :::tip No NVIDIA GPU?

@@ -1,0 +1,90 @@
+---
+title: "Document Extraction"
+sidebar_position: 4
+---
+
+import Anchor from '@site/src/components/Anchor';
+
+Document extraction turns an uploaded file into the text that gets chunked, embedded and searched. Pick the engine in **Settings > Documents** (admin section) under **Content Extraction Engine**, fill in the fields that appear below it, and click **Save** ([`CONTENT_EXTRACTION_ENGINE`](/reference/env-configuration#content_extraction_engine)).
+
+The engine applies to files processed after you save. To extract files already in knowledge bases again, run [**Reindex Vectors**](/features/knowledge/document-settings#re-index-after-changing-settings).
+
+## Every engine Open WebUI supports
+
+| Engine | Value | What you need | Files it reads | Good at | Notes |
+|---|---|---|---|---|---|
+| <Anchor id="default" />**Default** | empty | Nothing | PDF, Office, EPUB, ODT, Outlook `.msg`, HTML, CSV, Markdown and plain text | Text-based documents, with no extra service | PDFs are read with pypdf from their text layer. **PDF Extract Images (OCR)** runs RapidOCR on images inside PDFs ([`RAPIDOCR_PARAMS`](/reference/env-configuration#rapidocr_params)). See [PDF pages and OCR](#pdf-pages-and-ocr-with-the-default-engine). On the slim image this option is **Basic text only**. |
+| <Anchor id="tika" />**Tika** | `tika` | A Tika server. **Tika Server URL** (default `http://tika:9998`) and **Tika Server Version** | Over a thousand formats, including legacy `.doc` and `.ppt` | Broad format coverage, self-hosted | Set the version to match your server: **Tika 3.x** (default) or **Tika 4.x**. They expose different endpoints, so a mismatch fails against a working server. Tika 4.x returns Markdown, which keeps headings, lists and tables. Plain text and code files are still read locally. See [Run Apache Tika](#run-apache-tika). |
+| <Anchor id="docling" />**Docling** | `docling` | A docling-serve server. **Docling Server URL** (default `http://docling:5001`), optional **API Key**, **API Timeout**, **Parameters** | PDF, Office, HTML, images | Layout, tables, OCR and picture descriptions, self-hosted, optional GPU | Plain text and code files are still read locally. Setup: [Docling](/features/knowledge/docling). |
+| <Anchor id="datalab-marker" />**Datalab Marker API** | `datalab_marker` | **API Key** from Datalab. **API Base URL** defaults to `https://www.datalab.to/api/v1/marker` when empty | `pdf`, `xls`, `xlsx`, `ods`, `doc`, `docx`, `odt`, `ppt`, `pptx`, `odp`, `html`, `epub`, `png`, `jpeg`, `jpg`, `webp`, `gif`, `tiff` | Complex layouts, math and forms, hosted | Switches for **Use LLM**, **Skip Cache**, **Force OCR**, **Paginate**, **Strip Existing OCR**, **Disable Image Extraction** and **Format Lines**, an **Output Format** of Markdown (default), JSON or HTML, and **Additional Config** as JSON ([`DATALAB_MARKER_API_KEY`](/reference/env-configuration#datalab_marker_api_key)). |
+| <Anchor id="document-intelligence" />**Document Intelligence** | `document_intelligence` | An Azure AI Document Intelligence **Endpoint**. **Key** is optional | `pdf`, `docx`, `ppt`, `pptx` | Scans and forms, in Azure | Without a key, Open WebUI signs in with the Azure default credential chain (managed identity, environment). **Document Intelligence Model** defaults to `prebuilt-layout` ([`DOCUMENT_INTELLIGENCE_ENDPOINT`](/reference/env-configuration#document_intelligence_endpoint)). |
+| <Anchor id="mistral-ocr" />**Mistral OCR** | `mistral_ocr` | **API Key** from the Mistral console. **API Base URL** defaults to `https://api.mistral.ai/v1` | PDF only | Scanned and image-based PDFs, hosted | See [Set up Mistral OCR](#set-up-mistral-ocr). |
+| <Anchor id="paddleocr-vl" />**PaddleOCR-vl** | `paddleocr_vl` | A PaddleOCR-VL server. **API Base URL** (default `http://localhost:8080`) and **API Token**, both required | `pdf`, `png`, `jpg`, `jpeg`, `bmp`, `tiff`, `webp` | OCR of scans and images, self-hosted | ([`PADDLEOCR_VL_BASE_URL`](/reference/env-configuration#paddleocr_vl_base_url)) |
+| <Anchor id="mineru" />**MinerU** | `mineru` | **API Mode** `local` with a self-hosted server (default `http://localhost:8000`), or `cloud` (`https://mineru.net/api/v4`) with an **API Key** | The extensions in **File Extensions**, `pdf` by default | PDFs with formulas and tables | **API Timeout** defaults to 300 seconds. **Parameters** takes JSON such as `enable_ocr`, `enable_formula`, `enable_table`, `language`, `model_version` and `page_ranges`. What each covers differs between MinerU 3.x, 4.x and the cloud service ([`MINERU_PARAMS`](/reference/env-configuration#mineru_params), [`MINERU_API_TIMEOUT`](/reference/env-configuration#mineru_api_timeout)). |
+| <Anchor id="external" />**External** | `external` | Your own HTTP service. **Document Loader URL** and **API Key**, both required, optional **Headers** | Whatever your service accepts, including images and video by default | Custom routing, proprietary OCR, redaction, per-user logic | Contract and example: [External Extraction API](/features/knowledge/external-extraction). |
+
+A file the selected engine does not take, such as a `.docx` with Mistral OCR, or a file left out of MinerU's **File Extensions**, goes through the default loaders instead. So does every file when a required field is empty: Tika, Docling or Document Intelligence without a URL, and Datalab Marker, Mistral OCR, PaddleOCR-vl or External without their key or token. **Save** refuses a missing URL and a missing Mistral OCR key (or MinerU key in cloud mode), but not a missing External API key, Datalab Marker key or PaddleOCR-vl token, so those engines silently fall back to the default loaders.
+
+## Which engine should I use?
+
+- **Text-based PDFs and Office files**: keep **Default**. It needs nothing else and handles most documents.
+- **Scanned PDFs, self-hosted**: **Docling** for layout and tables, **PaddleOCR-vl** or **MinerU** for OCR-heavy or formula-heavy material. Turning on **PDF Extract Images (OCR)** with the default engine is the lightest option for occasional scans.
+- **Scanned PDFs, hosted**: **Mistral OCR**, **Datalab Marker API** or Azure **Document Intelligence**, depending on which provider you already use.
+- **Many file formats, including legacy `.doc` and `.ppt`**: **Tika**.
+- **Anything the engines do not do**: **External**, with your own service.
+
+Hosted engines send each document to the provider. [Chat Data Privacy & Encryption](/security/chat-data-privacy-and-encryption) lists where content goes.
+
+## Run Apache Tika
+
+Start Tika next to Open WebUI, on the same Docker network:
+
+```bash
+docker run -d --name tika -p 9998:9998 --restart unless-stopped apache/tika:latest-full
+```
+
+Add `--network <your network>` to put it on Open WebUI's network, or add the same image as a `tika` service in your Compose file. Check that it answers with `curl http://localhost:9998/tika`, which returns `This is Tika Server. Please PUT`.
+
+In **Settings > Documents** (admin section), set **Content Extraction Engine** to **Tika**, **Tika Server URL** to the address the Open WebUI container can reach, and **Tika Server Version** to your server's major version. On a shared Compose network that is `http://tika:9998`. On Docker Desktop with Tika published on the host, it is `http://host.docker.internal:9998`. A `Connection refused` on upload, while `curl` from the host works, means the URL is reachable from the host but not from the container.
+
+To verify, upload a PDF with selectable text to a knowledge base and look for a sentence you know in the file's **Indexed text** view. Use a PDF: plain text files are read locally even with Tika selected. If selectable text comes through but scanned pages do not, check Tika's logs and its OCR setup.
+
+## Set up Mistral OCR
+
+Create a key under **API Keys** in the [Mistral console](https://console.mistral.ai/api-keys). In **Settings > Documents** (admin section), set **Content Extraction Engine** to **Mistral OCR** and paste the key into **API Key**. Leave **API Base URL** unless you route through a proxy or a regional endpoint.
+
+- By default, Open WebUI uploads the PDF to Mistral's file store and then runs OCR on it. **Use Base64** ([`MISTRAL_OCR_USE_BASE64`](/reference/env-configuration#mistral_ocr_use_base64)) sends the PDF inline as a base64 data URL in one request instead, which helps behind proxies, in restricted networks or when the upload step fails, at the cost of a larger request.
+- **Parameters** ([`MISTRAL_OCR_PARAMS`](/reference/env-configuration#mistral_ocr_params)) takes a JSON object merged into every OCR request. `{"model": "mistral-ocr-2512"}` replaces the default `mistral-ocr-latest`.
+- A failed OCR call still lets the upload finish. The file is indexed as one chunk reading `Error during processing: ...`, so check the file's **Indexed text** when a document looks processed but answers nothing.
+
+## PDF pages and OCR with the default engine
+
+With **Default**, **PDF Loader Mode** ([`PDF_LOADER_MODE`](/reference/env-configuration#pdf_loader_mode)) decides how pages become text. Other engines ignore it.
+
+| | **Page** (default) | **Single** |
+|---|---|---|
+| Text | One document per page | All pages joined into one document |
+| Chunks | Never span a page break | Can run across page breaks |
+| Citations | Show `(page N)` and open the PDF at that page | Show no page number |
+
+Pick **Single** when sentences or tables often continue onto the next page and you can do without page numbers in citations.
+
+**PDF Extract Images (OCR)** is off by default, so scanned pages produce no text. If every page is empty, the upload fails with `The content provided is empty. Please ensure that there is text or data present before proceeding.` If some pages have text, the upload succeeds and the scanned pages are silently missing from search. With OCR on, an image the extractor cannot decode is skipped with `Skipping unreadable PDF image` in the log. OCR uses one processor thread per upload; on an idle many-core server, raise `EngineConfig.onnxruntime.intra_op_num_threads` in `RAPIDOCR_PARAMS`.
+
+## Which file types work with the default engine?
+
+The default engine reads `.epub`, `.odt`, `.msg` (without the message's attachments), `.docx`, `.pptx` and Excel files with loaders that ship with Open WebUI, so no system package is needed. The slim image has none of these loaders and needs one of the other engines for them. On slim, a file without a local reader fails with `This file type requires an external document extractor in slim. Configure one that supports it.`
+
+Legacy `.doc` and `.ppt` files need another engine. Without one they fail with `Save the .doc file as .docx, or configure a document extractor that supports .doc.` (or the `.ppt` equivalent).
+
+A file whose extension has no loader of its own is read as plain text. That is how source code and configuration files (`.py`, `.js`, `.go`, `.sql`, `.json`, `.yaml`, `.toml` and similar) work. A binary format with no loader, such as `.ods` or `.odp`, is read the same way and produces garbage that retrieval returns as noise. To accept only formats that extract well, list them in **Allowed File Extensions** ([limit uploads](/features/knowledge/document-settings#limit-uploads)). Preview in the knowledge base depends on the file viewer, not on the engine.
+
+## Can the engine read images and video?
+
+Uploaded images and videos are normally stored as they are, for vision models to look at. To have an engine extract text from them, list their types in **Supported Media MIME Types**, for example `image/*` for an OCR engine ([`CONTENT_EXTRACTION_SUPPORTED_MEDIA_MIME_TYPES`](/reference/env-configuration#content_extraction_supported_media_mime_types)). Matching uploads are then extracted by any engine other than **Default**. While the field has never been set, only **External** receives media. Saving it empty, or setting the variable to an empty string, turns media extraction off for every engine, **External** included. Without it, an image uploaded to a knowledge base shows `File type image/png is not supported for processing` (with its own type).
+
+An image attached in a chat is sent to the model as an image and never goes through extraction, whatever this setting says.
+
+## What happens to documents in a temporary chat? {#document-attachments-in-temporary-chats}
+
+In a [temporary chat](/features/chat/#temporary-chat), your browser extracts a local document's text without uploading the original as an Open WebUI file, and the text goes to the server with your message. The browser uses its own parsers: PDF extraction reads the text layer without OCR and joins text items with spaces, so scanned pages may yield nothing and table layout may be lost, and DOCX extraction returns plain text. Use a standard chat when you need the configured engine.

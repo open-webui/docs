@@ -1,0 +1,27 @@
+---
+title: "OpenAI-Compatible Image APIs"
+sidebar_position: 2
+---
+
+import Anchor from '@site/src/components/Anchor';
+
+# OpenAI-Compatible Image APIs
+
+OpenAI, Azure OpenAI, LiteLLM, Image Router, Lumenfall and any other server with an OpenAI style images API all use one connection type. In **Settings > Images & Videos** (admin section), add a connection with **Connection Type** **OpenAI compatible**, then fill in the row for your provider below. Finish with **Access** and **Save**, as in [Set up a connection](/features/images/#set-up-a-connection).
+
+| Provider | URL | Key | Model IDs | Notes |
+| --- | --- | --- | --- | --- |
+| <Anchor id="openai" />OpenAI | `https://api.openai.com/v1` | An [OpenAI API key](https://platform.openai.com/api-keys) | Empty uses `gpt-image-2`. Add others such as `gpt-image-1.5` to offer them. | GPT-Image models accept **Image Size** `auto`, `1024x1024`, `1536x1024` or `1024x1536`. |
+| <Anchor id="azure-openai" />Azure OpenAI | `https://<resource>.openai.azure.com/openai/deployments/<deployment>/` or `https://<instance-id>.cognitiveservices.azure.com/openai/deployments/<model>/`, from the Azure AI Foundry | The key from the Azure AI Foundry, or set **Auth** to **Entra ID** | The name of your deployed model, for example `gpt-image-1.5` | Set **API Version** under **Advanced** to the value the Foundry shows, for example `2025-04-01-preview`. You can copy the deployment's Target URI and delete everything after the deployment name: `https://test.openai.azure.com/openai/deployments/gpt-image-1/images/generations?api-version=2025-04-01-preview` becomes `https://test.openai.azure.com/openai/deployments/gpt-image-1/`. For `gpt-image-1.5`, **Image Size** `1024x1024` works. |
+| <Anchor id="litellm" />LiteLLM | `https://<your-litellm-url>:<port>/v1` | Your LiteLLM API key | Empty lists every image model on your LiteLLM server, live. Add IDs only to offer a subset. | Leave **API Version** empty. The URL and key are the same as in your LiteLLM model connection under **Settings > Connections** (admin section). A LiteLLM proxy is also the way to reach Gemini or Imagen models through this connection type. |
+| <Anchor id="image-router" />Image Router | `https://api.imagerouter.io/v1/openai` | An [Image Router API key](https://imagerouter.io/api-keys) | Type the models you want from [the model list](https://imagerouter.io/models). Empty falls back to `gpt-image-2`. | [Open source](https://github.com/DaWe35/image-router) proxy that puts many image models behind one API. |
+| <Anchor id="lumenfall" />Lumenfall | `https://api.lumenfall.ai/openai/v1` | A key from your [Lumenfall dashboard](https://lumenfall.ai/app/api_keys) (free account) | The models you want, for example `gemini-3.1-flash-image`, `gpt-image-2` or `flux.2-max`, from [lumenfall.ai/models](https://lumenfall.ai/models) | Media gateway for image models from many providers, with free models. Supported **Image Size** values depend on the model. Edits work on models that support them, such as `gpt-image-2`. See the [Lumenfall guide](https://docs.lumenfall.ai/integrations/openwebui). |
+| <Anchor id="other" />Any other server | Its base URL, up to and including the version path (`/v1`) | Whatever its **Auth** needs: key, session or OAuth forwarding, Entra ID or none | The image model names the server accepts | Open WebUI calls `<URL>/images/generations` and `<URL>/images/edits`. Add custom **Headers** under **Advanced** if the server needs them. |
+
+## What gets sent
+
+Generation posts the prompt, model and size to `<URL>/images/generations`, plus everything in **Additional Parameters** (a JSON object under **Advanced**, for example `{"quality": "high"}`). **Additional Parameters** are not sent with edits. Edits post the images as a multipart upload to `<URL>/images/edits`, with **Edit Image Size** as the size when set.
+
+Two patterns decide how `gpt-image` style models are handled. Models matching [`IMAGE_AUTO_SIZE_MODELS_REGEX_PATTERN`](/reference/env-configuration#image_auto_size_models_regex_pattern) (default `^gpt-image`) get `auto` instead of the old `512x512` default size, which they reject. Models matching [`IMAGE_URL_RESPONSE_MODELS_REGEX_PATTERN`](/reference/env-configuration#image_url_response_models_regex_pattern) (same default) are not asked for `response_format: b64_json`. Change these if a server rejects one of those fields for other model names.
+
+Before an edit, JPEG and MPO images with an EXIF rotation, several frames or an unusual colour mode are re-encoded so the API accepts them. [`ENABLE_OPENAI_IMAGE_EDIT_NORMALIZATION`](/reference/env-configuration#enable_openai_image_edit_normalization) turns that off.

@@ -1,0 +1,126 @@
+---
+title: "Knowledge & Documents"
+sidebar_position: 1
+---
+
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
+# Knowledge & Documents
+
+<ThemedImage
+  alt="Knowledge: books in a tray, one pulled half out"
+  sources={{
+    light: useBaseUrl('/images/banners/knowledge-light.svg'),
+    dark: useBaseUrl('/images/banners/knowledge-dark.svg'),
+  }}
+  style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
+/>
+
+Drag a file onto the message box, or click **+** > **Upload Files**, wait for it to finish processing, then ask your question. Open WebUI extracts the file's text and gives the model the passages that match your question, with citations back to the file.
+
+For a set of documents you use again and again, put them in a [knowledge base](/features/knowledge/knowledge-bases) instead of uploading them to each chat. Admins configure extraction, embedding and retrieval in [Document Settings](/features/knowledge/document-settings).
+
+## Attach files and other sources to a chat
+
+The **+** button in the message box holds everything you can attach:
+
+| Entry | What it attaches |
+|---|---|
+| **Upload Files** | Files from your computer. Dragging files onto the message box does the same. |
+| **Capture** | An audio recording, or a screenshot (a camera photo on mobile). |
+| **Attachments > Attach Files** | A file you uploaded before. |
+| **Attachments > Attach Knowledge** | A whole [knowledge base](/features/knowledge/knowledge-bases), or single files from one with **Show Files**. |
+| **Attachments > Attach Notes** | One of your [notes](/features/notes), as its full text. |
+| **Attachments > Attach Webpage** | A web page or a YouTube video. See [Ask about a web page or a YouTube video](#ask-about-a-web-page-or-a-youtube-video). |
+| **Attachments > Reference Chats** | Another of your chats, as plain text. |
+| **Attachments > Google Drive**, **Microsoft OneDrive** | Files picked from those services, when an admin has [turned the pickers on](/features/knowledge/document-settings#let-users-pick-files-from-google-drive-or-onedrive). |
+
+Typing `#` in the message box opens the same choices as a list: folders, knowledge bases, single files from knowledge bases, and any web or YouTube URL you paste.
+
+If **Upload Files** is unavailable with `Model(s) do not support file upload`, the selected model has its **File Upload** capability turned off. `You do not have permission to upload files.` means your group lacks the upload permission. An admin can change either.
+
+To analyze a spreadsheet or create files with code rather than ask about their text, use [Open Terminal](/features/open-terminal/use-cases/file-analysis).
+
+## Relevant passages or full text? {#retrieval-modes}
+
+Each attached file reaches the model in one of two ways:
+
+- **Relevant passages** (the default). The file is split into chunks, and the chunks closest to your question are added to the conversation. This keeps long documents and large knowledge bases within the model's context window, but the model only sees what retrieval found.
+- **Full text**. The file's whole extracted text is added, with no chunking or search. Use it for a short document the model must read end to end, such as a contract to summarize or a style guide to follow.
+
+Click an attached file to switch it with its **Full text** switch. To change the starting point for every file you attach, set **Settings > Preferences > File > Default Upload Mode** to **Full text** or **Relevant passages**.
+
+A knowledge base attached in the chat opens in a tab beside the conversation when you click it. While it is still attached to the message you are writing, its **Full text** switch sits at the top of that tab. **Search Files** in the tab filters its files, and clicking a file opens it in its own tab.
+
+Two admin settings in [Document Settings](/features/knowledge/document-settings#retrieval-settings) can decide for you. A file whose text fits within the **Full Text Threshold** (50,000 characters by default) is included in full automatically, and its switch is replaced by the note `This attachment fits within the full text threshold, so its entire text is included automatically.` With **Always Use Full Text** on, every file is included in full and the note reads `Full text is always enabled by your administrator.`
+
+Full text sends everything, so a large document on a model with a small context window crowds out the conversation or is cut off. Ollama picks a model's default context length from GPU memory, and below 24 GiB that is 4096 tokens ([Ollama's context length documentation](https://docs.ollama.com/context-length)). Raise the context length in the model's **Advanced Params** before sending long documents to an Ollama model.
+
+## How do attached files reach the model? {#how-files-reach-the-model}
+
+Two model capabilities and the model's **Function Calling** mode decide this. Both capabilities are in the model editor ([Models](/features/models/)):
+
+- **Preload files** decides whether Open WebUI retrieves from attached files itself and puts the result in the conversation before the model answers. It is off by default with Default and Native function calling and on with Legacy. The model editor and **Model Defaults** show the effective value, and the switch only appears while **File Upload** is on. API requests that do not come from a chat in the web UI preload unless the model saves a value, so files sent in the `files` field reach the model.
+- **Builtin Tools** gives the model tools to search and read files itself, in Default and Native mode only. Its **Knowledge Base** category covers knowledge bases, **Files** covers the chat's own uploads, and **Notes** covers your notes. The full list is in the [built-in tools reference](/reference/built-in-tools#knowledge).
+
+For files and knowledge bases attached **in the chat**, on a model set to Default or Native:
+
+| Preload files | Builtin Tools | What the model gets |
+|---|---|---|
+| On | On | The retrieved passages up front, plus tools to search further. |
+| On | Off | The retrieved passages up front and nothing else. Classic retrieval. |
+| Off | On | No content up front. The model sees a list of the attached files and reads them with the **Files** tools (`list_chat_files`, `query_chat_files`, `grep_chat_files`, `view_file`, `display_file`), which need the **Files** category, the model's **File Upload** capability and your upload permission. Knowledge bases and notes attached in the chat [limit the knowledge tools to them](/features/knowledge/knowledge-bases#which-knowledge-can-the-model-search). This is also the [prompt-caching](/features/models/prompt-caching) optimum. |
+| Off | Off | Nothing. The attachments are ignored. |
+
+On Legacy, the model never gets these tools, so **Preload files** alone decides: on, the passages are added up front; off, nothing reaches the model. The **Full text** switch on a chat attachment applies whatever the mode, as long as **Preload files** is on.
+
+Knowledge attached to a **model** or to a **folder** follows the function calling mode instead of the table:
+
+- **Legacy**: it is retrieved and added up front when **Preload files** is on, and its **Full text** switch applies. With **Preload files** off, nothing is added.
+- **Default and Native**: nothing is added, whatever **Preload files** says. The model reaches the knowledge only by calling its knowledge tools, so it can decide not to.
+
+That leaves one configuration that silently does nothing: **Builtin Tools** off on a model left on Default function calling, with knowledge attached to the model or its folder. Nothing is added and the model has no tool to search. Turn **Builtin Tools** back on, set the model to Legacy, or attach the knowledge in the chat. If a model has its tools but still ignores attached knowledge, tell it in the system prompt to search the attached knowledge before answering, and see [The model ignores my attached knowledge base](/troubleshooting/feature-not-working#the-model-ignores-my-attached-knowledge-base).
+
+## Read the citations
+
+When an answer draws on a file, numbered markers in the text point to the sources listed under the answer.
+
+- Rest the pointer on a marker to see the source's title, its address or page number and the start of the cited passage. When one marker cites several sources, the left and right arrow keys move between them.
+- Click a marker to open the file beside the chat at the cited page, when the page is known. A source in the list under the answer opens at the start of the file.
+- A marker such as `[1#4]` cites one paragraph of source 1. Clicking it opens the file at that paragraph and highlights the sentences that match the answer. A plain `[1]` cites the source as a whole. Files the model reads with its file tools are numbered the same way.
+- In a saved chat, a source keeps its number for the whole conversation: a document cited as `[3]` is still `[3]` in later answers, and a new source takes the next free number.
+
+Page numbers come from the extraction engine. The default PDF reader cites `(page N)` in its default **Page** mode. Admins can pass more chunk metadata to the model with [`RAG_SOURCE_METADATA_KEYS`](/reference/env-configuration#rag_source_metadata_keys), and the default [RAG template](/features/knowledge/document-settings#rag-template) is what tells the model how to cite paragraphs.
+
+## Ask about a web page or a YouTube video
+
+Type `#` followed by the URL and click the link that appears above the message box, or use **+** > **Attachments** > **Attach Webpage**. Open WebUI fetches the page and attaches its text. A link to a file, such as a PDF, is read with document extraction. Pages often carry navigation and footers, so a raw or reader-friendly version of the page gives better answers.
+
+If a page cannot be read, the error names the link and nothing is attached. Private and loopback addresses, such as an intranet wiki, are refused unless an admin sets [`ENABLE_LOCAL_WEB_FETCH`](/reference/env-configuration#enable_local_web_fetch). See [Attaching a link or a YouTube video fails](/troubleshooting/feature-not-working#attaching-a-link-or-a-youtube-video-fails) for blocked sites, proxies and filters.
+
+A YouTube video is attached as its transcript, so a video without a usable transcript cannot be attached. The error names the cause when captions are disabled by the uploader, the video is age restricted or unavailable, YouTube blocks the request because of the server address, or the video needs additional verification. Admins set the transcript languages to try in **Settings > Web Search > Youtube Language** (admin section, [`YOUTUBE_LOADER_LANGUAGE`](/reference/env-configuration#youtube_loader_language)) and route blocked requests through **Youtube Proxy URL** on the same tab ([`YOUTUBE_LOADER_PROXY_URL`](/reference/env-configuration#youtube_loader_proxy_url)).
+
+## Spreadsheets and CSV files
+
+A CSV file is read as its rows and nothing else. With **Relevant passages**, a question such as "how many orders are in this file?" is answered from whichever rows were retrieved, so attach the file with **Full text** or use [Open Terminal](/features/open-terminal/use-cases/file-analysis) for anything that needs the whole table.
+
+Admins can set [`ENABLE_CSV_SUMMARY=true`](/reference/env-configuration#enable_rag_csv_summary) (older name `ENABLE_RAG_CSV_SUMMARY`; off by default, restart required) to put one line in front of every CSV naming its row count, its data row count and its column names. The External, Tika and Docling extraction engines parse CSV files themselves and get no summary. Only files parsed after the setting is on get one, so [re-index](/features/knowledge/document-settings#re-index-after-changing-settings) to add it to CSVs already in a knowledge base.
+
+Excel workbooks (`.xls`, `.xlsx`, `.xlsm`) are read sheet by sheet with the default extractor. A password-protected workbook fails with `XLSX file is password protected.`
+
+## Which files can I attach?
+
+With the default extractor, these work without extra setup:
+
+- PDFs with a text layer. Scanned pages yield no text unless an admin turns on OCR or picks an [extraction engine](/features/knowledge/document-extraction) that reads scans.
+- Word (`.docx`), PowerPoint (`.pptx`), Excel, EPUB, OpenDocument text (`.odt`), Outlook messages (`.msg`, without their attachments), HTML, Markdown and CSV.
+- Source code and configuration files such as `.py`, `.ts`, `.sql`, `.json` or `.yaml`, read as plain text.
+
+Legacy `.doc` and `.ppt` files fail with `Save the .doc file as .docx, or configure a document extractor that supports .doc.` (or the `.ppt` equivalent). Save them in the newer format, or ask an admin for an extraction engine that reads them.
+
+An image attached in a chat is sent to the model as an image, not read with OCR, so only a model with the **Vision** capability can read the text in it. A model with **Vision** off refuses it with `Selected model(s) do not support image inputs`.
+
+In a [temporary chat](/features/chat/#temporary-chat), your browser extracts the text of local documents itself, without the server's extraction engine. See [Document attachments in temporary chats](/features/knowledge/document-extraction#document-attachments-in-temporary-chats).
+
+Admins can restrict uploads to a list of extensions and set size and count limits in [Document Settings](/features/knowledge/document-settings#limit-uploads). Uploaded files are listed, and can be deleted with their search index, in [Settings > Data Controls > Manage Files](/features/chat/files-import-export#manage-your-files).

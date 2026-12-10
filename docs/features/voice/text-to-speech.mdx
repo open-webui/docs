@@ -1,0 +1,175 @@
+---
+title: "Text-to-Speech Engines"
+sidebar_position: 5
+---
+
+# Text-to-Speech Engines
+
+The text-to-speech engine speaks replies for **Read Aloud**, **Auto-Playback Response** and Standard voice calls. Pick it in **Settings > Audio** (admin section) under **Text-to-Speech Engine**, fill in the fields that appear and click **Save**. The variable is [`AUDIO_TTS_ENGINE`](/reference/env-configuration#audio_tts_engine). For a quick comparison, see [Which text-to-speech engine?](/features/voice#which-tts-engine) Voice priority, response splitting and text cleanup work the same for every engine and are described on [Voice & Audio](/features/voice#how-replies-are-spoken).
+
+Choosing an engine saves right away and resets **TTS Voice** and **TTS Model**: **OpenAI** fills in `alloy` and `tts-1`, **OpenAI Realtime** fills in `marin` and `gpt-realtime-2.1-mini`, **MistralAI** fills in `voxtral-mini-tts-2603`, and every other engine clears both. The voice and model lists are fetched when the Audio tab opens, so after entering a key, save, switch to another settings tab and back to see them. **TTS Voice** and **TTS Model** also accept typed values. The shared variables are [`AUDIO_TTS_VOICE`](/reference/env-configuration#audio_tts_voice) (default `alloy`) and [`AUDIO_TTS_MODEL`](/reference/env-configuration#audio_tts_model) (default `tts-1`), so set both when you configure another engine with variables.
+
+## Web API (browser) {#web-api}
+
+The default (`AUDIO_TTS_ENGINE` empty). Each user's browser speaks with its own built-in voices, so there is nothing to set up and no server call. **TTS Voice** lists the voices of the admin's own browser, and a user whose browser lacks that voice hears the browser default. Users pick their own voice under **Set Voice**, with **Allow non-local voices** to include voices the browser reports as not local.
+
+With this engine, **Read Aloud** passes the whole response to the browser without [cleanup or splitting](/features/voice#text-cleanup). Users who want better voices without a server engine can pick **Kokoro.js (Browser)** as their personal **Text-to-Speech Engine**.
+
+## OpenAI Realtime {#openai-realtime}
+
+Speech from OpenAI's realtime voice models, the same models [Realtime calls](/features/voice/realtime-voice) use. For each piece of text, Open WebUI opens a short WebSocket session to `<API Base URL>/realtime`, asks the model to read the text aloud and saves the result as a 24 kHz WAV clip. It serves **Read Aloud** and Standard voice calls like any other engine. This is the way to keep OpenAI voices after OpenAI retires its Speech API models (see [OpenAI](#openai)).
+
+| Setting | Value |
+| :--- | :--- |
+| **Text-to-Speech Engine** | **OpenAI Realtime** |
+| **API Base URL** | `https://api.openai.com/v1` |
+| **API Key** | Your OpenAI API key (required) |
+| **TTS Model** | `gpt-realtime-2.1-mini` (default) or `gpt-realtime-2.1` |
+| **TTS Voice** | `alloy`, `ash`, `ballad`, `coral`, `echo`, `sage`, `shimmer`, `verse`, `marin` (default) or `cedar` |
+| **Prompt Template** | Optional instructions for the model. Empty uses the built-in prompt, which tells the model to read the text aloud word for word, in its original language, without answering, summarizing or adding commentary. |
+
+**API Base URL** and **API Key** are the same fields the **OpenAI** engine uses. The base URL must start with `http://` or `https://` and contain no query string, user name or password. Each finished clip is cached, so the same text with the same model, voice and prompt plays from the cache next time.
+
+```yaml
+environment:
+  - AUDIO_TTS_ENGINE=openai-realtime
+  - AUDIO_TTS_OPENAI_API_KEY=sk-...
+  - AUDIO_TTS_MODEL=gpt-realtime-2.1-mini
+  - AUDIO_TTS_VOICE=marin
+```
+
+The prompt variable is [`REALTIME_TTS_PROMPT_TEMPLATE`](/reference/env-configuration#realtime_tts_prompt_template). Errors you may see:
+
+- **"Configure an OpenAI Realtime API key."**: **API Key** is empty.
+- **"Configure the OpenAI Realtime model, voice, and API base URL."**: one of them is empty.
+- **"OpenAI Realtime requires an HTTP(S) API base URL without credentials or a query."**: fix **API Base URL**.
+- **"OpenAI Realtime connection rejected (HTTP ...)"** or **"OpenAI Realtime rejected synthesis. Check the model, voice, and key."**: the provider refused the key, model or voice.
+- **"OpenAI Realtime speech synthesis timed out."**: no finished audio within two minutes.
+
+## OpenAI {#openai}
+
+The **OpenAI** engine posts to `<API Base URL>/audio/speech`, the OpenAI Speech API. Use it for [self-hosted TTS servers](/features/voice/self-hosted-tts), [OpenRouter](#openrouter) and any other service with that endpoint.
+
+| Setting | Value |
+| :--- | :--- |
+| **Text-to-Speech Engine** | **OpenAI** |
+| **API Base URL** | The service's base URL, ending before `/audio/speech`, for example `http://kokoro:8880/v1` |
+| **API Key** | The service's key. If unset, it starts as the `OPENAI_API_KEY` paired with `https://api.openai.com/v1`. |
+| **TTS Voice** | A voice the service offers |
+| **TTS Model** | A model the service offers |
+| **Additional Parameters** | Optional JSON merged into every request, for example `{"response_format": "mp3"}` |
+
+For a base URL other than OpenAI's, Open WebUI asks the service for its models at `/audio/models`, then `/models`, and for its voices at `/audio/voices`. When the service does not answer, it suggests `tts-1` and `tts-1-hd` and the six names `alloy`, `echo`, `fable`, `onyx`, `nova` and `shimmer`. Replace those with values the service supports, or no audio plays. Replies in formats other than MP3 are converted to MP3 with FFmpeg. In the slim image they are passed through instead, and a format the browser cannot play fails with **"TTS returned unsupported format ..."**.
+
+**With OpenAI's own API:** OpenAI removes all of its Speech API models, `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts`, on 2027-01-06. Its replacement, `gpt-realtime-2.1-mini`, works only through the realtime endpoint, so use the [OpenAI Realtime](#openai-realtime) engine instead. Open WebUI still fills in `tts-1` and `alloy` when you pick **OpenAI**, and those remain the variable defaults. Until the shutdown, the voice field suggests six voices, but OpenAI's Speech API accepts more (`tts-1` and `tts-1-hd` also take `ash`, `coral` and `sage`), and you can type any of them. See [OpenAI's deprecations page](https://developers.openai.com/api/docs/deprecations).
+
+Variables: [`AUDIO_TTS_OPENAI_API_BASE_URL`](/reference/env-configuration#audio_tts_openai_api_base_url), [`AUDIO_TTS_OPENAI_API_KEY`](/reference/env-configuration#audio_tts_openai_api_key), [`AUDIO_TTS_OPENAI_PARAMS`](/reference/env-configuration#audio_tts_openai_params).
+
+### OpenRouter {#openrouter}
+
+OpenRouter's [`/audio/speech` endpoint](https://openrouter.ai/docs/guides/overview/multimodal/tts) returns raw PCM when `response_format` is missing, and Open WebUI does not send one, so requests fail with a 400 error until you ask for MP3.
+
+| Setting | Value |
+| :--- | :--- |
+| **Text-to-Speech Engine** | **OpenAI** |
+| **API Base URL** | `https://openrouter.ai/api/v1` |
+| **API Key** | Your OpenRouter key (`sk-or-...`) |
+| **TTS Model** | An OpenRouter TTS model ID |
+| **TTS Voice** | A voice that model supports |
+| **Additional Parameters** | `{"response_format": "mp3"}` |
+
+OpenRouter offers `mp3` and `pcm`. PCM is meant for realtime streaming pipelines. With variables, set `AUDIO_TTS_OPENAI_PARAMS={"response_format":"mp3"}`.
+
+## ElevenLabs {#elevenlabs}
+
+| Setting | Value |
+| :--- | :--- |
+| **Text-to-Speech Engine** | **ElevenLabs** |
+| **API Key** | Your ElevenLabs API key |
+| **TTS Voice** | A voice from your ElevenLabs account. The list shows names, and the value saved is the voice ID, such as `EXAVITQu4vr4xnSDxMaL` (the ID is also in the voice settings of the ElevenLabs dashboard). |
+| **TTS Model** | A model from the list, for example `eleven_multilingual_v2` |
+
+Open WebUI loads both lists from your account. A voice that is empty or not in your account fails with **"Invalid voice id"**. Requests use fixed voice settings (stability and similarity boost of `0.5`). For EU data residency or another regional ElevenLabs endpoint, set [`ELEVENLABS_API_BASE_URL`](/reference/env-configuration#elevenlabs_api_base_url) (default `https://api.elevenlabs.io`). It is read at startup and has no admin field.
+
+```yaml
+environment:
+  - AUDIO_TTS_ENGINE=elevenlabs
+  - AUDIO_TTS_API_KEY=sk_...
+  - AUDIO_TTS_VOICE=EXAVITQu4vr4xnSDxMaL
+  - AUDIO_TTS_MODEL=eleven_multilingual_v2
+```
+
+The key variable [`AUDIO_TTS_API_KEY`](/reference/env-configuration#audio_tts_api_key) is shared with the Azure engine.
+
+## Azure AI Speech {#azure}
+
+Open WebUI sends text to Azure's [text to speech REST API](https://learn.microsoft.com/azure/ai-services/speech-service/rest-text-to-speech). You need an Azure Speech resource in a region that offers text to speech (see Microsoft's [regions table](https://learn.microsoft.com/azure/ai-services/speech-service/regions?tabs=tts)) and either of its keys from **Resource Management > Keys and Endpoint**.
+
+1. Set **Text-to-Speech Engine** to **Azure AI Speech**, then fill in **API Key**, **Azure Region** (an identifier such as `westus` or `westeurope`) and, only for a sovereign cloud, **Endpoint URL**.
+2. Click **Save**, switch to another settings tab and back to **Audio** so the voice list loads with your key.
+3. In **TTS Voice**, type part of a voice name or a language such as `en-GB` and pick a voice, for example `en-US-JennyNeural`.
+4. Leave **Output format** at `audio-24khz-160kbitrate-mono-mp3`, or pick another MP3 format from Microsoft's [audio outputs list](https://learn.microsoft.com/azure/ai-services/speech-service/rest-text-to-speech#audio-outputs). Click **Save**.
+
+Always set **Azure Region**. Keys are region-scoped, so a key used with another region fails with a 401. With both region and **Endpoint URL** blank, speech is still requested from `eastus`, but the voice list does not load at all.
+
+**Voices.** The value sent is the voice's full name, and Open WebUI takes the speech language from its first two parts (`en-US` from `en-US-JennyNeural`), so typed voices must use the full name. The variable default `alloy` is an OpenAI voice, so set `AUDIO_TTS_VOICE` too. All voices and languages are in Microsoft's [language and voice support](https://learn.microsoft.com/azure/ai-services/speech-service/language-support?tabs=tts).
+
+**Endpoint URL.** By default requests go to `https://<region>.tts.speech.microsoft.com`. **Endpoint URL** replaces that address, and Open WebUI adds `/cognitiveservices/v1` for speech and `/cognitiveservices/voices/list` for the voice list, so enter only the scheme and host. Do not use the resource endpoint from **Keys and Endpoint** here (unlike [speech-to-text](/features/voice/speech-to-text#azure)): Microsoft serves the voice list at `/tts/cognitiveservices/voices/list` on that address, so the list would not load. For sovereign clouds, Microsoft documents:
+
+| Cloud | Endpoint URL |
+| :--- | :--- |
+| Azure Government | `https://<region>.tts.speech.azure.us` |
+| Azure operated by 21Vianet | `https://<region>.tts.speech.azure.cn` |
+
+See [Speech service in sovereign clouds](https://learn.microsoft.com/azure/ai-services/speech-service/sovereign-clouds) for the region identifiers.
+
+```yaml
+environment:
+  - AUDIO_TTS_ENGINE=azure
+  - AUDIO_TTS_API_KEY=your-speech-resource-key
+  - AUDIO_TTS_AZURE_SPEECH_REGION=westeurope
+  - AUDIO_TTS_VOICE=en-US-JennyNeural
+```
+
+Variables: [`AUDIO_TTS_AZURE_SPEECH_REGION`](/reference/env-configuration#audio_tts_azure_speech_region), [`AUDIO_TTS_AZURE_SPEECH_BASE_URL`](/reference/env-configuration#audio_tts_azure_speech_base_url), [`AUDIO_TTS_AZURE_SPEECH_OUTPUT_FORMAT`](/reference/env-configuration#audio_tts_azure_speech_output_format).
+
+If it fails: no voices in the list means the key or region is missing or wrong (the server log shows `Error fetching Azure voices`). A 401 means Azure rejected the key for that region. Other errors usually mean **TTS Voice** is not a full Azure voice name or **Output format** is not a valid MP3 value.
+
+## MistralAI {#mistral}
+
+| Setting | Value |
+| :--- | :--- |
+| **Text-to-Speech Engine** | **MistralAI** |
+| **API Base URL** | `https://api.mistral.ai/v1` (default) |
+| **API Key** | Your Mistral API key |
+| **TTS Model** | `voxtral-mini-tts-2603` (filled in when you pick the engine, and used when the model is empty) |
+| **TTS Voice** | A voice from the list, which Open WebUI loads from Mistral's `/audio/voices` |
+
+With variables, set `AUDIO_TTS_MODEL` (its default `tts-1` belongs to the OpenAI engine) and a Mistral voice ID in `AUDIO_TTS_VOICE`, or the request goes out with `alloy`:
+
+```yaml
+environment:
+  - AUDIO_TTS_ENGINE=mistral
+  - AUDIO_TTS_MISTRAL_API_KEY=your-mistral-api-key
+  - AUDIO_TTS_MODEL=voxtral-mini-tts-2603
+  - AUDIO_TTS_VOICE=<voice-id>
+```
+
+Variables: [`AUDIO_TTS_MISTRAL_API_KEY`](/reference/env-configuration#audio_tts_mistral_api_key), [`AUDIO_TTS_MISTRAL_API_BASE_URL`](/reference/env-configuration#audio_tts_mistral_api_base_url).
+
+If it fails: **"Mistral API key is required for Mistral TTS"** means no key is saved. An empty voice list means the key is invalid, lacks audio access, or the base URL is not reachable from the Open WebUI server (the log shows `Error fetching Mistral voices`). If a request fails, set the model explicitly and try another voice from the list.
+
+## Transformers (Local) {#transformers}
+
+Speech generated on the Open WebUI server with Microsoft's [SpeechT5](https://github.com/microsoft/SpeechT5) (`microsoft/speecht5_tts`), fully offline once the model is downloaded. Not available in the slim image.
+
+| Setting | Value |
+| :--- | :--- |
+| **Text-to-Speech Engine** | **Transformers (Local)** |
+| **TTS Model** | The speaker: a full value from the `filename` column of the [CMU ARCTIC speaker embeddings](https://huggingface.co/datasets/Matthijs/cmu-arctic-xvectors), for example `cmu_us_awb_arctic-wav-arctic_a0001` |
+
+A value that does not match a filename, including short names such as `bdl` or `slt` and the default `tts-1`, falls back to the same default speaker. Users keep their personal engine on **Default** to hear it. If speech loads forever with a `Dataset scripts are no longer supported` error, see [Audio troubleshooting](/troubleshooting/feature-not-working#1-hugging-face-dataset-library-conflict-local-transformers-tts).
+
+## Kokoro.js (Browser) {#kokoro-js}
+
+Not an admin engine: each user can pick **Kokoro.js (Browser)** as their **Text-to-Speech Engine** in **Settings > Audio**. The browser downloads the Kokoro model (`onnx-community/Kokoro-82M-v1.0-ONNX`) and generates speech locally, on the GPU through WebGPU when available, otherwise on the CPU. Setup is on [Your audio settings](/features/voice#your-audio-settings), and a stuck **Loading Kokoro.js...** is covered in [Audio troubleshooting](/troubleshooting/feature-not-working#kokorojs-browser-stuck-on-loading-kokorojs).

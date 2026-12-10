@@ -1,0 +1,613 @@
+---
+sidebar_position: 6
+title: "A Feature Isn't Working"
+description: "Fix problems with documents and knowledge, web search, audio, image generation and reasoning models in Open WebUI."
+---
+
+# A Feature Isn't Working
+
+Find the feature, then the symptom. Every heading is the symptom or the exact error message.
+
+## Documents & Knowledge {#documents}
+
+Find the symptom you see. Each section gives the cause and the fix, shortest fix first. Document settings live in **Settings > Documents**. To tune chunk size, Top K and the embedding model for your models, see [RAG Tuning](/getting-started/advanced-topics/rag-tuning).
+
+### The model ignores my attached knowledge base {#the-model-ignores-my-attached-knowledge-base}
+
+You attached a knowledge base to a model in **Settings > Models > Edit** (or **Workspace > Models** for your own model), but the model answers as if it has never seen it.
+
+With **Native** function calling (the default) the model must call a knowledge tool itself; attaching knowledge only limits what it can search. How attachments, **Preload files** and **Builtin Tools** interact is explained once in [How files reach the model](/features/knowledge/#how-files-reach-the-model).
+
+Check in this order:
+
+1. **Builtin Tools**: in **Settings > Models > Edit**, under **Builtin Tools**, the **Knowledge Base** category must be on (it is by default). Without it the model cannot query anything. Turning off only that category is also how you stop a model from reading any knowledge base while keeping web search, memory and notes. See [Granular Builtin Tool Categories](/reference/built-in-tools#what-turns-a-built-in-tool-on).
+2. **Function Calling**: in **Settings > Models > Model Defaults > Model Parameters**, check **Function Calling**. A per-model value in **Settings > Models > Edit > Advanced Params** overrides it; a model without its own `function_calling` value inherits the default. Keep the effective value `native` and use a model that supports tool calling. **Preload files** under **Features** controls file processing, not knowledge-tool access.
+3. **System prompt**: some models need a nudge, for example "When users ask about attached documents, use the available knowledge tools to search those documents before answering, and cite the relevant passage."
+4. **Processing and access**: confirm the file finished processing and the user can access the knowledge base. Then try a model with reliable tool calling and ask about one fact you can verify.
+5. **Full text, for a small document**: attach the knowledge base in the chat, click it and turn on **Full text**, with the model's **Preload files** capability on. The whole extracted text is sent, so it must fit the context window. On a model-attached knowledge base the toggle only works with Legacy function calling.
+
+![Builtin Tools categories in the Model Editor](/images/features/plugin/tools/builtin_tools.png)
+
+If your models use native function calling, [`ENABLE_KB_EXEC=True`](/reference/env-configuration#enable_kb_exec) gives them a filesystem-style interface (`ls`, `tree`, `grep`, `cat`, read by line) over knowledge that capable models use more reliably. See [Filesystem-style access](/reference/built-in-tools#knowledge), [Agentic knowledge tools](/reference/built-in-tools#knowledge) and [How files reach the model](/features/knowledge/#how-files-reach-the-model).
+
+### The answer ignores what is in the document
+
+The model never received the content because extraction produced little or nothing. Preview the extracted text of an uploaded file. If it is blank or missing sections, change **Content Extraction Engine** in **Settings > Documents** to **Apache Tika**, **Docling** or an extractor suited to your file types.
+
+If extraction is fine, the retriever may be pulling the wrong chunks because the embedding model is weak. Choose a better one in **Settings > Documents** (see [RAG Tuning](/getting-started/advanced-topics/rag-tuning#choose-an-embedding-model)), then reindex all documents so the new embeddings take effect.
+
+### Only part of the document is used
+
+Only the Top K retrieved chunks (default `10`) reach the model, and a small context window can cut even those. Ollama picks a model's default context length from available VRAM: 4096 tokens below 24 GiB, 32768 from 24 to 48 GiB, 262144 at 48 GiB and above (see [Ollama's context length documentation](https://docs.ollama.com/context-length)).
+
+- **Raise the context length** for Ollama models: **Settings > Models**, click the pencil (**Edit**) on the model, open **Advanced Params** and raise the context length, at least 8192 and ideally 16384 or more. Hosted models (OpenAI and others) have fixed limits; pick one with enough context.
+- **Send the whole document**: turn on **Always Use Full Text** or **Bypass Embedding and Retrieval** in **Settings > Documents**, or the **Full text** switch on one attachment. Content beyond the model's context is still truncated.
+
+Web pages need more context than most documents: after cleanup a single page often takes 4,000 to 8,000 tokens, so a 4096-token window drops the later half. To check whether context is the bottleneck, compare with a large-context hosted model.
+
+### `400: 'NoneType' object has no attribute 'encode'` {#400-nonetype-object-has-no-attribute-encode}
+
+No valid embedding model is loaded: it is not set, did not finish downloading, or the external embedding service is unreachable. Open **Settings > Documents > Embedding Model** and save the model again, even if it is already selected; this forces a recheck and download. For a remote embedding engine, make sure it is running and reachable from Open WebUI. Then re-embed a document and check the logs for errors.
+
+### `400: The content provided is empty. Please ensure that there is text or data present before proceeding.` {#the-content-provided-is-empty}
+
+**Uploading through the API and adding the file to a knowledge base right away.** Uploads are processed in the background: the endpoint returns a file ID before extraction and embedding finish. Poll the status endpoint until processing completes before adding the file:
+
+```python
+import requests
+import time
+
+def wait_for_processing(token, file_id, timeout=300):
+    url = f'http://localhost:3000/api/v1/files/{file_id}/process/status'
+    headers = {'Authorization': f'Bearer {token}'}
+    
+    start_time = time.time()
+    while time.time() - start_time < timeout:
+        response = requests.get(url, headers=headers)
+        status = response.json().get('status')
+        
+        if status == 'completed':
+            return True
+        elif status == 'failed':
+            raise Exception(f"Processing failed: {response.json().get('error')}")
+        
+        time.sleep(2)  # Poll every 2 seconds
+    
+    raise TimeoutError("File processing timed out")
+```
+
+| Status | Meaning |
+|--------|---------|
+| `pending` | Waiting to be processed |
+| `processing` | Content extraction and embedding are running |
+| `completed` | Processing finished, including any knowledge base link |
+| `failed` | Processing failed (check the `error` field) |
+
+Full workflow examples are in the [API Endpoints documentation](/reference/api-endpoints#checking-file-processing-status).
+
+**Uploading a scanned PDF.** See the next section.
+
+### Text in scanned PDFs is missing {#text-in-scanned-pdfs-is-missing}
+
+The default pypdf extractor reads only each page's text layer, and **PDF Extract Images (OCR)** is off by default, so scanned pages produce no text. If every page is empty, the upload fails with the `The content provided is empty` error above. If at least one page has text, the upload succeeds and the scanned pages are silently absent from search results.
+
+1. Turn on **PDF Extract Images (OCR)** in **Settings > Documents**. OCR uses one processor thread per upload; on an idle many-core server, raise `EngineConfig.onnxruntime.intra_op_num_threads` in [`RAPIDOCR_PARAMS`](/reference/env-configuration#rapidocr_params) to OCR one upload faster.
+2. If the log shows `Skipping unreadable PDF image` followed by the image name and error, the default extractor could not decode that image (the rest of the file is still processed). Switch **Content Extraction Engine** to **Apache Tika** or **Docling**, which bring their own OCR.
+3. With the default engine, update Open WebUI: each release pins its pypdf version, and pypdf 6.0.0+ handles more PDF formats.
+4. Check that the PDF opens correctly in a normal viewer.
+
+### Text in an attached image is not read
+
+An image attached in a chat goes to the model as an image. It never passes through the extraction engine, so no OCR runs on it, and only a vision model can read it.
+
+- If every selected model has **Vision** off, Open WebUI refuses the image with `Selected model(s) do not support image inputs`.
+- A model with no capabilities set counts as vision capable, so the image is sent and a model server that cannot take images returns its own error, such as `Multimodal data provided, but model does not support multimodal requests.`
+
+Use a vision model, and turn off **Vision** in **Settings > Models > Edit** for models that cannot take images so users get the Open WebUI message. To OCR the image instead, upload it to a knowledge base with **Content Extraction Engine** set to something other than **Default** and **Supported Media MIME Types** listing the type (for example `image/*`). The **External** engine also accepts images while that field has never been set. Otherwise the upload warns `File type image/png is not supported for processing`, with the image's own type.
+
+### Uploads are refused or capped
+
+These limits apply per upload method:
+
+- **Chat uploads**: [`RAG_FILE_MAX_SIZE`](/reference/env-configuration#rag_file_max_size), [`RAG_FILE_MAX_COUNT`](/reference/env-configuration#rag_file_max_count) and [`RAG_ALLOWED_FILE_EXTENSIONS`](/reference/env-configuration#rag_allowed_file_extensions) (all unlimited by default), set in **Settings > Documents > Files** as **Max Upload Size**, **Max Upload Count** and **Allowed File Extensions**.
+- **Office and EPUB files** are archives, so they are also checked by unpacked size. One that unpacks to far more than its own size is refused with a message about the archive being too large after decompression. A genuine document rarely trips this; one that does is corrupt or built to exhaust memory.
+- **Folder uploads**: [`FOLDER_MAX_FILE_COUNT`](/reference/env-configuration#folder_max_file_count) caps the files directly in a folder. No limit by default, and only the browser enforces it.
+- **Knowledge base uploads**: `RAG_FILE_MAX_SIZE` plus the knowledge base [file limits](/features/knowledge/knowledge-bases#file-limits). **Bypass Embedding and Retrieval** skips vector indexing for chat and knowledge uploads alike; text is still extracted and stored. In full-text mode a file-backed knowledge base can send the text of every file, so check the total against the model's context.
+
+### The worker dies during document upload {#the-worker-dies-during-document-upload}
+
+```
+INFO:     Waiting for child process [12]
+INFO:     Child process [12] died
+```
+
+The default embedded ChromaDB keeps its data in local SQLite files that only one process may write. With `UVICORN_WORKERS` above 1 or several replicas, concurrent writes crash the worker, usually within the same second. With [`GLOBAL_LOG_LEVEL=DEBUG`](/reference/env-configuration#global_log_level), an `adding to collection file-id` line from `save_docs_to_vector_db` comes just before.
+
+Set [`UVICORN_WORKERS=1`](/reference/env-configuration#uvicorn_workers) and scale with replicas. With more than one replica, move off embedded ChromaDB: set [`VECTOR_DB`](/reference/env-configuration#vector_db) to `pgvector`, `mariadb-vector`, `milvus` or `qdrant`, or run ChromaDB as an HTTP server and set [`CHROMA_HTTP_HOST`](/reference/env-configuration#chroma_http_host) and [`CHROMA_HTTP_PORT`](/reference/env-configuration#chroma_http_port). If the worker dies only after a long upload, it may be a health-check timeout: update Open WebUI or raise `--timeout-worker-healthcheck`. See [Multiple replicas](/troubleshooting/broken-page-or-replies#several-replicas).
+
+### `CUDA out of memory` during embedding {#cuda-out-of-memory-during-embedding}
+
+```
+CUDA out of memory. Tried to allocate X MiB. GPU has a total capacity of Y GiB of which Z MiB is free.
+```
+
+The embedding model competes with the chat model for GPU memory, PyTorch memory fragments over repeated allocations, or a large document spikes usage. Try, in order:
+
+- Lower [`RAG_EMBEDDING_BATCH_SIZE`](/reference/env-configuration#rag_embedding_batch_size) if you raised it from the default `1`.
+- Set `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` to reduce fragmentation.
+- Pin embedding to another GPU with `CUDA_VISIBLE_DEVICES`.
+- Restart the container between large ingestion jobs to clear CUDA contexts.
+- Keep the chat model unloaded during bulk ingestion, or ingest with a lighter embedding model.
+
+### `429, message='Too Many Requests'` during embedding
+
+```
+aiohttp.client_exceptions.ClientResponseError: 429, message='Too Many Requests', url='https://api.openai.com/v1/embeddings'
+```
+
+With [`ENABLE_ASYNC_EMBEDDING`](/reference/env-configuration#enable_async_embedding) on, Open WebUI sends embedding requests to a remote provider concurrently and can exceed its rate limit during bulk ingestion.
+
+1. Cap concurrency with [`RAG_EMBEDDING_CONCURRENT_REQUESTS`](/reference/env-configuration#rag_embedding_concurrent_requests), for example `5`, or **Embedding Concurrent Requests** in **Settings > Documents** (shown for the Ollama, OpenAI and Azure OpenAI engines). The default `0` is unlimited.
+2. Lower [`RAG_EMBEDDING_BATCH_SIZE`](/reference/env-configuration#rag_embedding_batch_size) to send fewer texts per call.
+3. Set `ENABLE_ASYNC_EMBEDDING=False` to embed sequentially.
+
+### Large uploads take a long time to embed
+
+A large CSV or XLSX, or many PDFs at once, stays in processing on the **Default (SentenceTransformers)** engine. **Embedding Batch Size** ([`RAG_EMBEDDING_BATCH_SIZE`](/reference/env-configuration#rag_embedding_batch_size)) defaults to `1`, so the local engine embeds one chunk at a time.
+
+1. Raise **Embedding Batch Size** in **Settings > Documents**, for example to `32`. If you then hit `CUDA out of memory`, lower it (see [above](#cuda-out-of-memory-during-embedding)).
+2. Set **Embedding Model Engine** ([`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#rag_embedding_engine)) to **Ollama**, **OpenAI** or **Azure OpenAI**. The batch size then sets chunks per request, so raise it only if the provider accepts several inputs. With **Ollama**, uploads and searches call `/api/embed`; if the embedding and chat models do not fit in memory together, replies stall while Ollama reloads them. Pick an embedding model small enough to stay loaded (check `ollama ps` lists both), or point [`RAG_OLLAMA_BASE_URL`](/reference/env-configuration#rag_ollama_base_url) at a separate Ollama (see [System model parameters](/features/models/model-settings#system-model-parameters)).
+3. Turn on **Bypass Embedding and Retrieval** ([`BYPASS_EMBEDDING_AND_RETRIEVAL`](/reference/env-configuration#bypass_embedding_and_retrieval)). Files are stored as text without embeddings and sent whole, so each must fit the context window.
+
+### Follow-up replies get slower and slower
+
+Retrieved context is injected into the **user message** by default, so each new turn shifts it and the model server (Ollama, llama.cpp, vLLM) or provider (OpenAI, Vertex AI) reprocesses the whole prompt. Set [`RAG_SYSTEM_CONTEXT=True`](/reference/env-configuration#rag_system_context) to put it in the system message, which stays fixed and lets KV prefix caching or prompt caching work.
+
+### Retrieval returns tiny, useless fragments
+
+The **Markdown Header Text Splitter** can produce chunks holding only a heading or a table of contents line, too small to embed well. Raise **Chunk Min Size Target** in **Settings > Documents** to about 50 to 60% of **Chunk Size** (for example `1000` with a Chunk Size of `2000`) to merge them with their neighbors.
+
+### Hybrid search or the reranker changes nothing
+
+Hybrid search falls back silently:
+
+- A failing hybrid query falls back to vector search and logs `Hybrid search failed, falling back to vector search:` only at `DEBUG`.
+- A knowledge base whose hybrid query fails is dropped while the others are searched; the log shows `query_collection_with_hybrid_search: <n> collection(s) had failing queries:` and the names at `ERROR`.
+- A failed external rerank, or one with no `results`, logs `Error in external reranking:` or `No results found in external reranking response`, then `No valid scores found, check your reranking function. Returning original documents.`
+- A local reranking model that fails to load when you save logs `Error loading reranking model:` and turns **Hybrid Search** off again.
+
+Set [`GLOBAL_LOG_LEVEL=DEBUG`](/reference/env-configuration#global_log_level), restart, ask about a document and look for those lines. With **Reranking Engine** set to **Default (SentenceTransformers)**, **Reranking Model** must be a Hugging Face model ID such as `BAAI/bge-reranker-v2-m3` or a local path; it loads as a CrossEncoder, so an Ollama tag does not work. With **External**, **API Base URL** must be the full rerank endpoint: Open WebUI posts `model`, `query`, `documents` and `top_n` and reads `results[].index` and `results[].relevance_score`, which chat or embeddings endpoints do not return. Turning **Hybrid Search** off isolates the problem.
+
+### The same question retrieves different sources each time {#the-same-question-retrieves-different-sources-each-time}
+
+With **Retrieval Query Generation** on (the default), the system model writes the search queries, and they can differ between runs. They appear as chips under **Querying** in each response's status history. If the system model's reply has no JSON object, the whole reply becomes one query. If generation fails or is off, your last message is searched as written.
+
+Turn off **Retrieval Query Generation** in **Settings > System Model** under **Search**, or set [`ENABLE_RETRIEVAL_QUERY_GENERATION=False`](/reference/env-configuration#enable_retrieval_query_generation). The same message then searches the same way, but a follow-up like "what about the second one?" is searched with those words alone. To keep generation, change **Local System Model** or **External System Model** on the same page.
+
+### Attaching a single file returns no sources
+
+Attaching one file with `#` finds nothing, while attaching its knowledge base works. A knowledge base file is indexed twice, with the knowledge base and on its own, and its own index can go missing after a vector database migration, partial reset or direct deletion. Click **Reindex** next to **Reindex Vectors** in **Settings > Documents**; this re-extracts and re-embeds every knowledge base, file and user memory, so allow for the time and any embedding cost. If the file still returns nothing, re-upload it.
+
+Docling citations that point to the wrong page have their own fix: [re-index or re-upload the file](/features/knowledge/docling#citations-point-to-the-wrong-page).
+
+### Attaching a link or a YouTube video fails {#attaching-a-link-or-a-youtube-video-fails}
+
+The error toast names the step that failed: an unreadable link, the reason YouTube refused a transcript, or a knowledge base message when the content was read but saving failed.
+
+`[ERROR: Could not read content from <url>]` means nothing was attached. Causes:
+
+- The site blocks the request or renders only with JavaScript: set [`WEB_LOADER_ENGINE=playwright`](/reference/env-configuration#web_loader_engine).
+- Open WebUI is not using your proxy: see [`WEB_SEARCH_TRUST_ENV`](/reference/env-configuration#web_search_trust_env).
+- The address is refused on purpose. Cloud metadata endpoints and anything in [`WEB_FETCH_FILTER_LIST`](/reference/env-configuration#web_fetch_filter_list) are never requested (log: `Blocked by filter list:`). Private, loopback, link-local and other non-global addresses are refused by default (log: `Blocked non-global address:` and the address). To attach intranet pages, set [`ENABLE_LOCAL_WEB_FETCH=True`](/reference/env-configuration#enable_local_web_fetch) (the older `ENABLE_RAG_LOCAL_WEB_FETCH` still works) and restart. Every user who can chat can then make the server request internal addresses, so enable it only if you trust them all. The filter list and metadata endpoints stay blocked.
+
+A YouTube attachment is the video's transcript, so a video without one cannot be attached. If YouTube blocked your server's address (common for cloud ranges), set [`YOUTUBE_LOADER_PROXY_URL`](/reference/env-configuration#youtube_loader_proxy_url). If the message is `No transcript found for the YouTube video <id> in these languages: <list>.`, add your languages to [`YOUTUBE_LOADER_LANGUAGE`](/reference/env-configuration#youtube_loader_language) or **Youtube Language** in **Settings > Web Search**, as comma-separated codes such as `de,fr` (no spaces in the env var; only the admin field trims them). Open WebUI tries them in order and appends `en` if missing, preferring manual transcripts over generated ones. Captions turned off by the uploader, age restriction and unavailable videos cannot be worked around.
+
+## Web Search {#web-search}
+
+A web search has two steps: the search engine returns result links, then Open WebUI fetches the pages. First work out which step failed. Web search settings live in **Settings > Web Search**.
+
+### Results are found but pages fail to load behind a proxy
+
+The search engine (for example SearXNG) answers, but fetching the pages fails with `[Errno -3] Temporary failure in name resolution`, `Connection timeout to host` or `None of the web search results could be loaded`.
+
+The page loader is ignoring your `http_proxy` and `https_proxy` variables. Proxy trust is on by default ([`WEB_SEARCH_TRUST_ENV`](/reference/env-configuration#web_search_trust_env)), so on a default install **Trust Proxy Environment** was turned off and saved in **Settings > Web Search**, where the saved value wins over the variable. Turn it on and save.
+
+Every result URL is also resolved locally before it is fetched. If only the proxy can resolve names, the log shows `Could not resolve host`; then also set [`ENABLE_LOCAL_WEB_FETCH=True`](/reference/env-configuration#enable_local_web_fetch), which allows fetching private network addresses.
+
+### SearXNG returns `403 Forbidden`
+
+The log shows `403` `Forbidden` (`403 Client Error: Forbidden` in older releases) because SearXNG's JSON format is off. Add `json` to the formats in SearXNG's `settings.yml` and restart SearXNG:
+
+```yaml
+search:
+  formats:
+    - html
+    - json
+```
+
+The [SearXNG setup](/features/web-search/#searxng) covers the full configuration.
+
+### SearXNG returns no results and no error
+
+The upstream engines SearXNG queries can block the instance with CAPTCHAs or rate limits, and SearXNG then answers with an empty list. Open WebUI reads only the `results` list, so this looks like a search that found nothing. With **Legacy** function calling the status shows `No results found from web search`; with **Native** or **Default** the `search_web` tool returns an empty list and the model may say it found nothing.
+
+Check the SearXNG log for CAPTCHAs, timeouts or access denials, run the query in SearXNG's own web interface, and turn off failing engines (or enable others) in `settings.yml`, then restart SearXNG.
+
+### Search results come back empty or poor
+
+- **Context too small**: a web page often takes 4,000 to 8,000 tokens after cleanup. Ollama runs at a 4096-token default on GPUs under 24 GiB. Raise the context length to 16384 or more in **Settings > Models > Edit > Advanced Params**. See [Documents & Knowledge](/troubleshooting/feature-not-working#only-part-of-the-document-is-used).
+- **Bot detection**: Wikipedia, Cloudflare-protected sites and large publishers filter the default Python `requests`/`aiohttp` User-Agent, so pages come back empty or as 403s in the log. Set [`USER_AGENT`](/reference/env-configuration#user_agent) to a browser-like string such as `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36`. It applies to search result fetching, the `fetch_url` tool and pages attached with `#`, including the check whether a link points to a file such as a PDF.
+- **JavaScript-heavy sites**: set [`WEB_LOADER_ENGINE`](/reference/env-configuration#web_loader_engine) to `playwright`, or `firecrawl` or `tavily` for better extraction.
+- **Too few results**: [`WEB_SEARCH_RESULT_COUNT`](/reference/env-configuration#web_search_result_count) sets how many are fetched. In Native mode it is the default when the model omits `count` for `search_web`, and the cap when it sets one.
+- **Results on your own network are dropped**: a URL resolving to a private, loopback or other non-global address is skipped and the log shows `Blocked non-global address:` and the address. To search an intranet, set [`ENABLE_LOCAL_WEB_FETCH=True`](/reference/env-configuration#enable_local_web_fetch), which lets every user who can chat reach internal addresses through the server.
+- **`The server answered with a compressed response, which is not accepted.`**: Open WebUI asks for uncompressed content and refuses compressed answers. A host that always compresses a file, such as an S3 or MinIO object uploaded with a `Content-Encoding` header, cannot be read. Upload it again without that header.
+
+### Web search pushes the prompt over the context limit
+
+In Native mode, check whether the chat called `fetch_url`: it returns the page's extracted text and can send a long page in one result. Set **Fetch URL Content Length Limit** in **Settings > Web Search** to a positive number of characters and retry in a new chat, leaving room for the conversation, other tool results and the answer. The limit applies per `fetch_url` result.
+
+In Legacy mode, check **Bypass Embedding and Retrieval** in **Settings > Web Search**. With it on, page text goes straight into the prompt. Turn it off to retrieve only relevant chunks, or turn on **Bypass Web Loader** to use search snippets. See [`BYPASS_WEB_SEARCH_EMBEDDING_AND_RETRIEVAL`](/reference/env-configuration#bypass_web_search_embedding_and_retrieval).
+
+### The model never calls `search_web`
+
+The engine works (for example DDGS with DuckDuckGo), Web Search is on for the model and in the chat, yet the model answers without searching. In Native mode the model must decide to call `search_web` and produce a valid tool call; older, smaller or weaker local models miss it or produce malformed calls even when every setting is right.
+
+- **Use a strong tool-calling model**: frontier or large recent open-weight models. See [Tool Calling Modes](/features/tools#tool-calling-modes-default-vs-native).
+- **Check Function Calling is Native** in **Settings > Models > Edit > Advanced Params > Function Calling**. The built-in web search tools are Native tools.
+- **Check all five gates**: Web Search on globally, on for the model, the Web Search category in the model's Builtin Tools, the chat's Web Search toggle on, and the `features.web_search` permission for the user's group.
+- **Switch to Legacy** if the model keeps saying things like "I don't have real-time access". Set **Function Calling** to **Legacy**: Open WebUI then searches before the model answers whenever the chat toggle is on, with queries written by the system model. An empty query list skips the search with the status `No search query generated`. If **Web Search Query Generation** is off in **Settings > System Model**, or generation fails, your message is searched as written. Legacy is unsupported and has no built-in tools, so `fetch_url` and the other Native tools are unavailable.
+- **DDGS**: if the log shows DDGS returning results while the model never calls `search_web`, switch models. Check the provider itself with the [DDGS section](/features/web-search/#ddgs).
+
+### Web searches time out
+
+- Set [`WEB_SEARCH_CONCURRENT_REQUESTS=1`](/reference/env-configuration#web_search_concurrent_requests) for sequential searches. Recommended for the Brave free tier; the Brave client already retries once after a 429.
+- Lower [`WEB_LOADER_CONCURRENT_REQUESTS`](/reference/env-configuration#web_loader_concurrent_requests) (default `10`) when fetching many pages.
+- Check that Open WebUI can reach both the search engine and the result URLs.
+
+### Playwright or the external web loader fails {#playwright-and-external-loader-settings}
+
+Choosing `playwright` or `external` as **Web Loader Engine** shows extra fields in the **Loader** section.
+
+- **Playwright WebSocket URL** ([`PLAYWRIGHT_WS_URL`](/reference/env-configuration#playwright_ws_url)): Open WebUI connects to Chromium at this address. The container installs Chromium at startup when the environment sets `WEB_LOADER_ENGINE=playwright` and leaves `PLAYWRIGHT_WS_URL` empty. To get a browser, set that variable and restart, or enter a WebSocket URL in the field.
+- **`428 Precondition Required`** from a remote Playwright server means client and server versions differ. Match the server's major and minor versions to the client in your Open WebUI release; the [Playwright Compose file](https://github.com/open-webui/open-webui/blob/main/docker-compose.playwright.yaml) pins the matching version. See [Playwright connection requirements](https://playwright.dev/python/docs/api/class-browsertype#browser-type-connect).
+- **Playwright Timeout (ms)** ([`PLAYWRIGHT_TIMEOUT`](/reference/env-configuration#playwright_timeout), default `10000`) applies to each page and each request it makes while loading. A page that runs out is skipped and logged as `Error loading <url>:` with Playwright's error. If no page loads, web search fails with `[ERROR: None of the web search results could be loaded]` (unless **Bypass Embedding and Retrieval** is on), and a link attached with `#` fails with `[ERROR: Could not read content from <url>]`.
+- **External Web Loader URL** ([`EXTERNAL_WEB_LOADER_URL`](/reference/env-configuration#external_web_loader_url)): Open WebUI sends `POST` with `{"urls": [...]}`, up to 20 URLs per request, and `Authorization: Bearer <External Web Loader API Key>`. The service must return a JSON array of objects with `page_content` and `metadata`, where `metadata.source` is the URL the text came from. Web search keeps only results whose link matches a returned `source`. An error status or any other shape skips the whole batch, logged as `Error extracting content from batch <urls>: <error>`. There is no timeout on this request, so a service that never answers holds up the search.
+
+### A setting I changed has no effect
+
+The web search variables (`WEB_SEARCH_TRUST_ENV`, `WEB_SEARCH_RESULT_COUNT`, `WEB_SEARCH_CONCURRENT_REQUESTS`, `WEB_LOADER_CONCURRENT_REQUESTS`, `WEB_LOADER_ENGINE` and the rest in the [environment reference](/reference/env-configuration#web-search)) only seed the initial value. Once saved in **Settings > Web Search**, the saved value wins. The page fetcher reads proxy trust, loader concurrency and SSL verification from the saved configuration on each search, so a saved change applies to the next search without a restart.
+
+In that tab, **Search Result Count** has a **Concurrent Requests** field beside it for the search engine (`0` is unlimited), and the **Loader** section has its own **Concurrent Requests** for page fetches. **Web Search Engine** is required only while **Web Search** is on, so **Loader** settings save without one. While **Web Search** is off, search-only settings are hidden but keep their saved values.
+
+## Audio {#audio}
+
+Find the symptom you see. Server-wide audio is set in **Settings > Audio** under **Capabilities** (engines, models, voices, API keys, **Call mode**). Each user has their own **Settings > Audio** under **Personal** (engine, language, voice, auto-playback, speed). User settings override the admin defaults, and a model's own voice overrides both (see [Which voice is used](/features/voice#voice-priority)), so check both places. Engine setup is on [Speech-to-Text Engines](/features/voice/speech-to-text), [Text-to-Speech Engines](/features/voice/text-to-speech) and [Self-Hosted Text-to-Speech](/features/voice/self-hosted-tts).
+
+### Nothing is set up yet and I don't know which engine to pick
+
+Start from [Which speech-to-text engine?](/features/voice#which-stt-engine) and [Which text-to-speech engine?](/features/voice#which-tts-engine). Common starting points:
+
+- **OpenAI**: [OpenAI speech-to-text](/features/voice/speech-to-text#openai) with `gpt-transcribe`, and [OpenAI Realtime](/features/voice/text-to-speech#openai-realtime) for speech, since OpenAI retires its Speech API models (`tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`) on 2027-01-06.
+- **Mistral**: [Voxtral speech-to-text](/features/voice/speech-to-text#mistral) and [Mistral text-to-speech](/features/voice/text-to-speech#mistral).
+- **Free and self-hosted**: [Whisper (Local)](/features/voice/speech-to-text#whisper-local) with [openai-edge-tts](/features/voice/self-hosted-tts#openai-edge-tts) or [Kokoro-FastAPI](/features/voice/self-hosted-tts#kokoro-fastapi).
+- **Browser only**: users pick **Web API** for speech-to-text and **Kokoro.js (Browser)** for text-to-speech, or keep **Default** while the admin engine is **Web API**. With the admin **Text-to-Speech Engine** on **Web API** ([`AUDIO_TTS_ENGINE`](/reference/env-configuration#audio_tts_engine) empty, the default), the server generates no speech at all.
+
+### The Voice mode button or the Audio settings tab is missing
+
+The **Voice mode** button shows only when a call can work: **Call mode** is **Realtime**, a call is already running, or the admin **Speech-to-Text Engine** is not **Web API** and the user has **Allow Speech to Text**. Users also need **Allow Call**. Admins always pass permission checks. A `?call=true` link or the desktop app's call shortcut follows the same checks.
+
+The personal **Settings > Audio** tab shows only to users allowed at least one of **Allow Speech to Text**, **Allow Text to Speech** or **Allow Call** (admins always see it). Ask your admin about these [chat permissions](/features/authentication-access/rbac/permissions). All personal options are described in [Your audio settings](/features/voice#your-audio-settings).
+
+### `Permission denied when accessing media devices` {#microphone-access-issues}
+
+Browsers (Chrome, Brave, Edge, Opera, Vivaldi, Firefox) allow the microphone only on HTTPS or `localhost`. Opening Open WebUI by IP address from another device, such as a phone on the same network, triggers this.
+
+The fix is HTTPS: put a reverse proxy such as Nginx or Caddy with Let's Encrypt certificates in front of Open WebUI.
+
+For development only, you can make the browser treat one address as secure:
+
+- **Chromium-based**: open `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, enter the address (for example `http://192.168.1.35:3000`) and restart the browser.
+- **Firefox-based**: in `about:config`, set (or create) the string `dom.securecontext.allowlist` to your addresses separated by commas (for example `http://127.0.0.1:8080`).
+
+:::warning
+Browser flags bypass security checks and can expose your device and data. Do not rely on them in production.
+:::
+
+If the microphone still does nothing on HTTPS, check the site's microphone permission in the browser, the browser's microphone permission in Windows or macOS settings, and try another browser (Chrome has the best web audio support).
+
+### Voice Mode fails to start or never sends {#voice-mode}
+
+- **`Permission denied when accessing media devices`**: see [above](#microphone-access-issues).
+- **`Select only one model to call`**: remove the other selected models.
+- **`Call feature is not supported when using Web STT engine`**: a call link or the desktop call shortcut was used while the admin speech-to-text engine is **Web API**. An admin must choose a server-side engine in **Settings > Audio**.
+- **It keeps listening and never sends**: Voice Mode sends after about two seconds of silence, so steady background noise keeps it recording. Mute while it is noisy, or move somewhere quieter.
+- **No sound from the model**: see [Replies are never read aloud](#text-to-speech-tts-issues).
+
+### A Realtime call shows an error {#realtime-call-errors}
+
+Setup is on [Realtime Voice](/features/voice/realtime-voice). Fields below are in **Settings > Audio > Voice calls**.
+
+- **`Configure the Realtime model, voice, and transcription model`**: **Voice Model**, **Voice** or **Input Transcription Model** is empty.
+- **`Configure the Realtime API key`**: **API Key** is empty while the call signs in with a key.
+- **`Invalid Realtime provider URL`**: **API Base URL** (**Azure OpenAI API Base URL** with Azure) must start with `http://` or `https://` and contain no query string, user name or password.
+- **`Realtime provider authentication rejected. Check the credentials and access.`**: the provider answered 401 or 403. The key is wrong, or with Microsoft Entra ID the server's identity has no access to the Azure OpenAI resource.
+- **`Realtime endpoint not found. Check the API base URL and deployment name.`**: the provider answered 404. The base URL path is wrong, or no Azure OpenAI deployment of that name exists.
+- **`Unable to obtain a Microsoft Entra ID token for Realtime calls`**: the server has no Azure credentials to sign in with. See [Use Azure OpenAI](/features/voice/realtime-voice#using-azure-openai).
+- **`Microsoft Entra ID requires the Azure OpenAI Realtime provider`**: [`AUDIO_REALTIME_AUTH_TYPE`](/reference/env-configuration#audio_realtime_auth_type) is `microsoft_entra_id` while [`AUDIO_REALTIME_PROVIDER`](/reference/env-configuration#audio_realtime_provider) is `openai`.
+- **`Unsupported Realtime provider or authentication method`**: one of those two variables holds an unlisted value. Values are lowercase.
+- **`Voice connection failed`** right after starting: the browser could not open the call connection, most often because a reverse proxy drops WebSocket upgrades on `/api/` (see [What the provider must support](/features/voice/realtime-voice#requirements-and-providers)), or the provider was unreachable or refused with another error.
+- **`Voice connection timed out`**: the provider did not answer in time, for example because the server cannot reach it.
+- **`Provider rejected voice configuration. Check model, voice, and transcription model.`**: the key was accepted but **Voice Model**, **Voice** or **Input Transcription Model** was not.
+- **`Select one chat model or agent.`** or **`Bridge requires a server-configured chat model`**: select a single model or agent provided by this server.
+- **`Call permission denied`** or **`Chat model access denied`**: the user lacks **Allow Call** or access to the model.
+- **`Call session expired. Start a new call.`**: the call hit the one-hour limit.
+- **`A voice segment could not be transcribed. Please try again.`**: part of what was said could not be transcribed. The call continues; say it again. The failed segment is removed from the voice model's conversation.
+- **`This browser cannot use 24 kHz AudioWorklet audio. Use Standard call mode.`**: use a browser with AudioWorklet support, or have the admin switch to Standard mode.
+
+### Replies are never read aloud {#text-to-speech-tts-issues}
+
+Clicking play loads forever or produces no sound. Check that the engine in **Settings > Audio** is set, that the voice exists for that engine, and that an external service's API Base URL is reachable from the Open WebUI container. Then check the container logs (`docker logs open-webui -f`) and the browser console (F12, **Console**). The sections below cover specific errors.
+
+From inside Docker, `localhost` is the container itself. Use `host.docker.internal` (Docker Desktop), the container name on a shared network (for example `http://openai-edge-tts:5050/v1`), or the host's IP. Test the service directly:
+
+```bash
+curl -X POST http://localhost:5050/v1/audio/speech \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer your_api_key_here" \
+  -d '{"input": "Hello, this is a test.", "voice": "alloy"}' \
+  --output test.mp3
+```
+
+An external TTS service is usually more reliable than local Transformers TTS. Example with `openai-edge-tts`:
+
+```yaml
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    environment:
+      - AUDIO_TTS_ENGINE=openai
+      - AUDIO_TTS_OPENAI_API_KEY=your-api-key-here
+      - AUDIO_TTS_OPENAI_API_BASE_URL=http://openai-edge-tts:5050/v1
+    depends_on:
+      - openai-edge-tts
+
+  openai-edge-tts:
+    image: travisvn/openai-edge-tts:latest
+    ports:
+      - "5050:5050"
+    environment:
+      - API_KEY=your-api-key-here
+    restart: unless-stopped
+```
+
+### `RuntimeError: Dataset scripts are no longer supported, but found cmu-arctic-xvectors.py` {#1-hugging-face-dataset-library-conflict-local-transformers-tts}
+
+With local Transformers TTS (`AUDIO_TTS_ENGINE=transformers`), TTS loads forever. The `datasets` library comes in unpinned through `transformers`, and newer versions dropped the dataset loading scripts used for speaker embeddings. Pin `datasets` to 3.6.0.
+
+Until the next container restart:
+
+```bash
+docker exec open-webui bash -lc "pip install datasets==3.6.0" && docker restart open-webui
+```
+
+Permanently, build and run a derived image:
+
+```dockerfile
+FROM ghcr.io/open-webui/open-webui:main
+RUN pip install datasets==3.6.0
+```
+
+Check with `docker exec open-webui bash -lc "pip show datasets"`. Or avoid the conflict by switching to [openai-edge-tts](/features/voice/self-hosted-tts#openai-edge-tts) or [Kokoro-FastAPI](/features/voice/self-hosted-tts#kokoro-fastapi).
+
+### Kokoro.js (Browser) is stuck on `Loading Kokoro.js...` {#kokorojs-browser-stuck-on-loading-kokorojs}
+
+The download reaches 100% but no voice list appears. Open WebUI runs Kokoro.js on WebGPU whenever the browser reports a WebGPU adapter and does not retry on WebAssembly if that fails; the error shows only in the browser console. Choose another **Kokoro.js Dtype** in the same section (each change reloads the model), use another browser, or turn WebGPU off in the browser so Kokoro.js loads on WebAssembly.
+
+### The SpeechT5 voice never changes
+
+Local Transformers TTS uses the default speaker when the configured value is not a speaker embedding filename, so short names like `bdl` and `slt` sound the same. With **Transformers (Local)** as the **Text-to-Speech Engine**, copy a full value from the `filename` column of the [CMU ARCTIC speaker embeddings dataset](https://huggingface.co/datasets/Matthijs/cmu-arctic-xvectors), such as `cmu_us_awb_arctic-wav-arctic_a0001`, into **TTS Model** and save. To hear the server's voice, leave your personal **Text-to-Speech Engine** on **Default**.
+
+### ElevenLabs returns `Invalid voice id`
+
+**TTS Voice** is empty or not a voice in your ElevenLabs account. Save the API key in **Settings > Audio**, then pick a voice from the list. Setup is in [ElevenLabs](/features/voice/text-to-speech#elevenlabs).
+
+### `Requested int8 compute type, but the target device or backend do not support efficient int8 computation` {#whisper-stt-not-working--compute-type-error}
+
+Shown as `Error transcribing chunk: ...`, with a spinning or red error toast. [`WHISPER_COMPUTE_TYPE`](/reference/env-configuration#whisper_compute_type) defaults to `int8` on every image, the `:cuda` image included, and older NVIDIA GPUs (Maxwell, Pascal) do not support it. On a GPU, set:
+
+```yaml
+environment:
+  - WHISPER_COMPUTE_TYPE=float16
+```
+
+| Compute type | Best for | Notes |
+|--------------|----------|-------|
+| `int8` | CPU (default) | Fastest, but fails on older GPUs |
+| `float16` | CUDA GPU (recommended) | Best balance on GPUs |
+| `int8_float16` | GPU, hybrid precision | int8 weights, float16 computation |
+| `float32` | Any hardware | Slowest |
+
+If the GPU is very old, switch from `ghcr.io/open-webui/open-webui:cuda` to `ghcr.io/open-webui/open-webui:main`. Small Whisper models run well on CPU; the CUDA image mainly speeds up embedding, reranking and Whisper.
+
+### `open() got an unexpected keyword argument 'metadata_errors'`
+
+Every local transcription fails on a pip install because PyAV (`av`) is version 19 or newer, which local Whisper cannot use. Open WebUI pins `av` to 14.0.1 and the Docker images ship it. In Open WebUI's Python environment run `pip install av==14.0.1` and restart.
+
+### `Couldn't find ffmpeg or avconv - defaulting to ffmpeg, but may not work` {#ffmpeg-missing-on-a-pip-install}
+
+Speech-to-text, and text-to-speech replies from an OpenAI-compatible engine that are not MP3, need ffmpeg to convert, compress and split audio. The Docker image includes it; other installs do not. Install ffmpeg with your package manager, make sure `ffmpeg` is on the `PATH` of the Open WebUI process, and restart. Or set [`BYPASS_PYDUB_PREPROCESSING=True`](/reference/env-configuration#bypass_pydub_preprocessing) to send audio to the engine unconverted.
+
+### Transcription starts with `Error transcribing chunk: External:` and names `response_format` {#openai-compatible-stt-fails-behind-a-proxy}
+
+With the **OpenAI** speech-to-text engine, Open WebUI posts to `<API Base URL>/audio/transcriptions` and never sends `response_format`:
+
+- **Multipart Upload** (default **Request Format**): fields `model` (the **STT Model**), `language` when set, and `file`.
+- **JSON Base64**: `model`, `language` when set, and `input_audio` with the base64 audio and its `format`.
+
+It reads only `text` from the JSON reply. A proxy in between, such as LiteLLM, added `response_format`. Configure it to request `json` (in LiteLLM, `response_format: json` in the model's `litellm_params`), or point **API Base URL** straight at the transcription server.
+
+OpenAI-compatible speech-to-text and text-to-speech each have their own base URL and key in **Settings > Audio**; a provider under **Connections** configures chat only. Enter the base URL before the suffix Open WebUI appends (`/audio/transcriptions` or `/audio/speech`), such as `https://provider.example/v1`, and check the server supports that endpoint. Audio support in chat is not enough.
+
+### Speech is transcribed badly {#speech-to-text-stt-issues}
+
+- Set [`WHISPER_LANGUAGE`](/reference/env-configuration#whisper_language) to an ISO 639-1 code such as `en` (empty means auto-detect).
+- Use a larger [`WHISPER_MODEL`](/reference/env-configuration#whisper_model) (`tiny`, `base` (default), `small`, `medium`, `large`) for accuracy at the cost of speed.
+- Check microphone permissions (see [above](#microphone-access-issues)).
+- Try your browser's recognition: in your personal **Settings > Audio**, set **Speech-to-Text Engine** to **Web API**.
+
+### `SSLCertVerificationError` or `certificate verify failed` from the audio engine
+
+The STT or TTS engine uses a self-signed certificate or internal CA. Install the CA into the container's trust store, or set [`AIOHTTP_CLIENT_SESSION_SSL=False`](/reference/env-configuration#aiohttp_client_session_ssl), which disables verification for both STT and TTS calls and removes protection against interception on those connections.
+
+The full list of audio variables is in the [environment reference](/reference/env-configuration#audio). If nothing here helps, search GitHub issues and discussions, then open an issue with your Open WebUI version, image, complete logs, detailed steps to reproduce, and OS and GPU.
+
+## Image Generation {#image-generation}
+
+Image connections live in **Settings > Images & Videos**. Each engine is its own connection type; see [Image Generation and Editing](/features/images#set-up-a-connection). The switches can also be set with `ENABLE_IMAGE_GENERATION` and `ENABLE_IMAGE_EDIT` (see the [environment reference](/reference/env-configuration)).
+
+### Asking for an image produces no image {#general-issues}
+
+Check each gate in turn:
+
+1. **Image Generation** is on in **Settings > Images & Videos**.
+2. The **Image** toggle is on in the **+** menu of the message input.
+3. The model has the **Image Generation** capability in **Workspace > Models > Edit**, and your role has the **Image Generation** feature permission.
+4. The connection's **URL** and key are right: open it and click the verify icon next to the URL.
+5. The connection is enabled, has **Generate** on, and its **Access Control** includes the user. Non-admins see a connection's models only when its access list includes them.
+6. The selected model is loaded in the backend (watch the ComfyUI or AUTOMATIC1111 console for activity).
+
+### `[ERROR: azure-openai error: Unknown parameter: 'response_format'.]`
+
+Use Azure OpenAI API version `2025-04-01-preview` or later.
+
+### A connection refuses to save
+
+- `URL is required`: fill in **URL** and save again.
+- `Invalid JSON format for Parameters` or `Headers must be a valid JSON object`: fix or clear **Additional Parameters** or **Headers**.
+
+### Image connections are not listed
+
+If **Settings > Images & Videos** shows only the **Image Generation** and **Image Edit** switches, turn one on. **Manage Image Connections** appears while either is on, **Default Generation Model** with **Image Generation**, and **Default Edit Model** with **Image Edit**.
+
+### Only one image model is offered, or the wrong one is used
+
+A connection with empty **Model IDs** offers every model an OpenAI-compatible server labels as an image model (LiteLLM does), and one default model otherwise: `gpt-image-2` on OpenAI, the loaded checkpoint on AUTOMATIC1111, the workflow's model on ComfyUI, and `imagen-3.0-generate-002` on Gemini. Add the model IDs you want to offer. **Default Generation Model** and **Default Edit Model** apply when the chat does not pick one; users pick from the **Image** entry in the **+** menu.
+
+### "Image unavailable" appears in place of a picture
+
+A small dashed box with a photo icon means the browser could not load the image from the address stored on the message, for any image in a chat, uploaded or generated. Usually the file is gone, deleted in **Settings > Data Controls > Manage Files** or wiped with the data directory; it cannot be brought back, so the placeholder stays. Only an image that loads opens in full-screen preview, and if the message later points to a different address the image is loaded again.
+
+If you run several replicas and the placeholder comes and goes, check that `/app/backend/data` is shared between them. See [Multiple replicas](/troubleshooting/broken-page-or-replies#several-replicas).
+
+### Only one input image reaches an OpenAI-compatible edit model
+
+Open WebUI sends an image list to `/images/edits` as multipart form data with one `image[]` part per file; a single image given as a string uses the `image` field. Configure the provider's or proxy's multipart parser to collect all `image[]` values. Test with two small images and check the field names and part count; a manual test with repeated `image` fields exercises a different request shape.
+
+### `Invalid JSON format for ComfyUI Workflow.`
+
+Open WebUI needs the workflow in **API Format**. In ComfyUI, open **Settings** (gear icon), turn on **Enable Dev mode Options**, then use **Save (API Format)**. The normal **Save** button and JSON export do not work.
+
+### ComfyUI generation or editing shows an error
+
+The server log names the failed node as `ComfyUI <node type> failed: <message>`. Fix that node in the workflow.
+
+### ComfyUI editing fails while text-to-image works
+
+The edit workflow needs a node that takes an input image, usually `LoadImage`. Check that the connection has an **Edit Workflow** uploaded with the **Image** and **Prompt** nodes mapped, and **Edit** on under **Capabilities**.
+
+### ComfyUI on a private address fails after the workflow runs
+
+With ComfyUI on `10.x`, `192.168.x`, `172.16-31.x` or `localhost`, Open WebUI's SSRF protection trusts image URLs only when they match the connection's **URL** origin exactly (scheme, host and port). Set **URL** to the exact origin ComfyUI serves images from. Images returned on another host or port are still validated and may be blocked.
+
+### AUTOMATIC1111 returns connection refused or `Api Not Found`
+
+Start AUTOMATIC1111 with the `--api` flag.
+
+If Open WebUI runs in Docker and AUTOMATIC1111 on the host, `localhost` points at the container. Use `http://host.docker.internal:7860` as the connection's **URL**, and make sure `host.docker.internal` resolves (add `--add-host=host.docker.internal:host-gateway` to `docker run`).
+
+## Reasoning Models {#reasoning-models}
+
+For how reasoning display and replay work, see [Reasoning & Thinking Models](/features/models/reasoning-models).
+
+### The thinking shows up in the answer
+
+The whole reply, `<think>...</think>` block included, appears as the answer with no collapsible thinking section:
+
+```text
+<think>
+Okay, the user wants a code snippet for a sticky header using CSS and JavaScript.
+Let me think about how to approach this.
+...
+I think that's a solid approach. Let me write the code now.
+</think>
+
+Here's a complete code snippet that demonstrates a sticky header using CSS and JavaScript...
+```
+
+1. **Check the tags.** Tags outside the [built-in list](/features/models/reasoning-models#reasoning-tags) are plain text. Set **Reasoning Tags** to **Custom** and enter the model's start and end tags in **Model controls > Controls > Advanced Params** or the model's **Advanced Params**. Make sure **Reasoning Tags** is not **Disabled**.
+2. **Turn streaming on.** Without streaming, thinking is separated only if the tags are found in the finished text. In **Model controls > Controls > Advanced Params**, make sure **Stream Chat Response** is not off (streaming is the default).
+3. **Check what the model writes.** Run it from the Ollama CLI and look for `<think>` tags:
+
+   ```bash
+   ollama run your-model:tag "Explain step by step: What is 15 + 27?"
+   ```
+
+   With no tags, the model may need a specific system prompt to think. Check its documentation for its tags and how thinking is turned on.
+4. **Update Open WebUI.** Reasoning support keeps improving:
+
+   ```bash
+   docker pull ghcr.io/open-webui/open-webui:main
+   ```
+
+### The thinking shows up in the answer on Ollama
+
+Ollama splits thinking from the answer itself once the `think` parameter is on, and Open WebUI shows that split without server setup. The `--reasoning-parser` flag some guides mention belongs to vLLM.
+
+1. Check `ollama --version`: thinking needs v0.9.0 or newer.
+2. In **Model controls > Controls > Advanced Params** (or the model's **Advanced Params**), set **think (Ollama)** to `true`, or to `low`, `medium` or `high` for models such as GPT-OSS that accept only a level. Without a value, Ollama decides, which turns thinking on for supported models.
+3. Check that Ollama separates the thinking; a supported model prints the trace and the answer as two parts:
+
+   ```bash
+   ollama run your-model:tag --think "Explain step by step: What is 15 + 27?"
+   ```
+
+   If Ollama says the model does not support thinking, Open WebUI can only pick up tags the model writes into the text.
+4. In a new chat, ask something that needs reasoning, such as a math problem. The thinking should appear in a collapsible section above the answer.
+
+### The model forgets its reasoning after a tool call
+
+The reasoning did not arrive in a form Open WebUI captures (`reasoning_content`, `reasoning` or `thinking` fields, or detected text tags), or the connection does not send it back. Check that the model emits one of those and that tag detection is not disabled. Then check the connection's **Provider** setting against [How Reasoning Is Sent Back](/features/models/reasoning-models#how-reasoning-is-sent-back): with **Provider** at **Default**, Chat Completions connections do not get reasoning back.
+
+### ``The `reasoning_content` in the thinking mode must be passed back to the API.``
+
+A DeepSeek model in thinking mode fails, sometimes on a chat's first message. DeepSeek wants earlier reasoning sent back, and with **Provider** at **Default** Open WebUI leaves it out. Available skills, attached knowledge and recalled memories reach the model as tool calls in the history, so a chat using any of them has tool-call turns even if you never called a tool.
+
+1. Edit the DeepSeek connection in **Settings > Connections**, open **Advanced** and set **Provider** to **llama.cpp**. Open WebUI then sends stored reasoning back as `reasoning_content`, and an empty `reasoning_content` on tool-call turns without reasoning.
+2. If the error remains, for example through another service, set **Reasoning Effort** to `none` in the model's **Advanced Params**. Open WebUI forwards it as `reasoning_effort: "none"`.
+
+On a connection with **API Type** set to **Responses**, the same requirement reads ``The `reasoning_text` in the thinking mode must be passed back to the API.`` Switch **API Type** to **Chat Completions** and **Provider** to **llama.cpp**, or set **Reasoning Effort** to `none`.
+
+### `Your request contains encrypted reasoning or compaction content that was produced under a different model.`
+
+Through OpenRouter or another service that returns `reasoning_details`, Open WebUI sends those details back on later turns whatever the **Provider** setting. It strips them from replies written by another model, telling models apart by Open WebUI model ID. A model ID that now reaches a different upstream model, such as a workspace model whose base model changed, still gets the earlier details. Start a new chat, or continue with the upstream model that wrote the earlier replies.
+
+### ``Expected `thinking` or `redacted_thinking`, but found `text`.``
+
+With extended thinking on, Claude models fail on tool calls:
+
+```
+Expected `thinking` or `redacted_thinking`, but found `text`. When `thinking` is enabled,
+a final `assistant` message must start with a thinking block.
+```
+
+Open WebUI follows the OpenAI Chat Completions standard, which has no `{"type": "thinking"}` or `{"type": "redacted_thinking"}` content blocks, so it does not send Anthropic-style thinking blocks back. This happens only when extended thinking and tool calls are combined through the Anthropic API; each works alone. See the [FAQ on protocol support](/faq#q-why-doesnt-open-webui-natively-support-provider-xs-proprietary-api).
+
+Use a [pipe function](/reference/plugins/pipe) that converts Open WebUI's text-based thinking into Anthropic's structured blocks, or turn extended thinking off for tool-calling work.
+
+## Code Execution {#code-execution}
+
+Code runs in the browser with Pyodide unless an admin switches it to Jupyter. Setup is on [Code Execution](/features/chat/code-execution).
+
+### Microsoft Edge: Pyodide crashes with `STATUS_ACCESS_VIOLATION` {#edge-pyodide-crash}
+
+Edge's **Enhance your security on the web** setting (`edge://settings/privacy/security`) is incompatible with WebAssembly runtimes, so the same crash happens on the official Pyodide console. Turn that setting off, or use Chrome or Firefox. To avoid the browser runtime entirely, run code on Jupyter: set [`CODE_EXECUTION_ENGINE=jupyter`](/reference/env-configuration#code_execution_engine) for the **Run** button and [`CODE_INTERPRETER_ENGINE=jupyter`](/reference/env-configuration#code_interpreter_engine) for the Code Interpreter.

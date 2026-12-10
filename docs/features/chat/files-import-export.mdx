@@ -1,0 +1,71 @@
+---
+sidebar_position: 4
+title: "Files, Import & Export"
+sidebar_label: "Files & Export"
+---
+
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
+# Files, Import & Export
+
+<ThemedImage
+  alt="Data: ascending bars, the tallest one marked"
+  sources={{
+    light: useBaseUrl('/images/banners/chat-conversations-data-light.svg'),
+    dark: useBaseUrl('/images/banners/chat-conversations-data-dark.svg'),
+  }}
+  style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
+/>
+
+Your files, chat backups and share links are managed in **Settings > Data Controls**: **Manage Files**, **Import Chats**, **Export Chats** and **Shared Chats**. A single chat is downloaded from its own menu. [Archive and delete-all](/features/chat/) and [shared links](/features/chat/sharing#update-or-delete-a-share-link) are covered on their own pages.
+
+## Manage your files {#manage-your-files}
+
+Open **Settings > Data Controls** and click **Manage** on the **Manage Files** row. The list holds every file you have uploaded, to a chat or to a [knowledge base](/features/knowledge/knowledge-bases). It lists only your own files, for admins too.
+
+- **Search and sort.** Search by file name, and sort by **Filename** or **Created at**. Each file shows its size and upload date.
+- **Open a file.** Clicking a file opens the file viewer with its metadata. Word documents, presentations, spreadsheets, PDFs, audio, code and Markdown open on a **Content** tab with the extracted text, and the **Preview** tab renders the file itself. The same viewer opens for files attached to a note. A file attached in a chat opens in the **Preview** tab beside the conversation instead.
+- **Select.** Tick files, or use **Select all matching files** to select everything that matches the search.
+- **Download.** **Download** in a file's menu, or in the **Actions** menu for a selection. Several files download as one `files.zip`.
+- **Delete.** From a file's menu, or **Actions** for a selection, after a confirmation. Shift-click **Delete** to skip it. **Stop** ends a running delete or download.
+
+Deleting a file removes it from the system entirely: from every knowledge base that held it, with its vector embeddings. Chats that used it through retrieval can no longer draw on it, and an image shown in a message is replaced by a small **Image unavailable** placeholder that cannot be clicked open.
+
+Deleting a chat does **not** delete its files. Its messages, comments, view state and share links go, but files uploaded to it and images generated in it stay in this list until you delete them here.
+
+No limit applies to the number of files by default. An admin can set a maximum upload size in MB ([`RAG_FILE_MAX_SIZE`](/reference/env-configuration#rag_file_max_size), checked on upload) and a [chat attachment limit](/reference/env-configuration#rag_file_max_count) (`RAG_FILE_MAX_COUNT`) in **Settings > Documents** (admin section). When you send a message, the attachment limit also counts attachments the chat already holds. Beyond that, capacity depends on your storage (disk or S3) and vector database.
+
+## Download one chat
+
+Open the chat's three-dot menu, at the top of the chat or beside an editable chat in the sidebar, and choose **Download**: JSON (**Export chat (.json)**), plain text (**.txt**) or **PDF document (.pdf)**.
+
+**Stylized PDF Export** in **Settings > Preferences**, on by default, captures the rendered conversation as page images. If the PDF is blank or too large, or you need selectable text, turn it off and export again. The text-based PDF contains the active branch's message text without the rendered layout or inline images.
+
+A folder's three-dot menu has **Export** too, which downloads all of its chats.
+
+Downloading needs the **Allow Chat Export** [permission](/features/authentication-access/rbac/permissions#3-chat-permissions), on by default. Without it the **Download** menu is hidden. Admins always have it.
+
+## Back up all your chats
+
+Click **Export** on the **Export Chats** row in **Settings > Data Controls** to download all your conversations as one JSON file, with every message and its metadata, the models used, timestamps and the branch structure. Export before major updates or migrations. The format is documented in [Chat Export Format](/reference/chat-export-format).
+
+:::warning Images and attached files are not in the export
+In a saved chat, images and other files you attach are uploaded to the server as files, and the chat (so the export) keeps only each file's ID and name. Import the chat on another instance and those images do not load and those files cannot be opened, because that instance has no file with that ID. Keep the original files if you need them after a migration. A [temporary chat](/features/chat/#temporary-chat) is the exception: its images stay inside it as base64 data and other files as their extracted text, so its **Export chat (.json)** carries them.
+:::
+
+## Import chats
+
+Click **Import** on the **Import Chats** row and select a JSON file. You can also drag a JSON export onto the sidebar. Open WebUI imports:
+
+- its own exports
+- ChatGPT exports, detected and converted automatically
+- any JSON file in the [Chat Export Format](/reference/chat-export-format), which is how to bring in chats from other platforms
+
+Imported chats are added next to your existing ones, never replacing them. Each gets a new ID, so importing the same file twice creates duplicates. Tags your account does not have yet are created from the file. An export stores each tag in lowercase with underscores, so a tag named Import Test comes back as `import_test`. There is no fixed size limit, but very large files take longer, depending on server memory.
+
+Importing needs the [**Allow Chat Import**](/features/authentication-access/rbac/permissions#3-chat-permissions) permission, on by default. The same permission gates [forking](/features/chat#fork-a-chat), so without it the **Import Chats** row, **Fork chat** and `/fork` are all hidden. Admins are always exempt.
+
+### Moving chats to another instance
+
+Chat exports, including a folder's **Export**, contain conversations only. Importing them does not create folders or restore folder settings such as system prompts. Open WebUI keeps an exported folder ID only if that exact folder exists on the destination and you can write to it. Otherwise the chat is imported outside any folder. Recreate the folders and their settings on the destination, then move the imported chats into them.

@@ -5,7 +5,7 @@ title: "File Browser"
 
 # The File Browser
 
-When Open Terminal is connected, the **Files** tab of the [**Tabs**](/features/chat-conversations/chat-features/#tabs-side-panel) holds a **file browser**. It works like the file explorer on your computer. You can browse folders, open files, upload things and download results. Everything the AI creates shows up here automatically.
+When Open Terminal is connected, the **Files** tab of the [**Tabs**](/features/chat/#tabs-side-panel) holds a **file browser**. It works like the file explorer on your computer. You can browse folders, open files, upload things and download results. Everything the AI creates shows up here automatically.
 
 ![A new chat with the Files tab open](/images/open-terminal-file-browser.png)
 
@@ -102,7 +102,7 @@ HTML files render in a **sandboxed** iframe. Scripts and downloads work, but the
 
 That isolation is the point. A previewed file is untrusted content, and giving it your origin would let it act as you. A page that needs same-origin behaviour fails quietly, with no error. That is usually the explanation when a preview looks broken but the file is fine.
 
-If you understand the risk and need it, the per-user **Settings > Preferences > iframe Sandbox Allow Same Origin** toggle grants it. It is **off by default** and also applies to embeds shown from tool results and messages, to artifacts and to HTML in a citation popup. See [Rich UI](/features/extensibility/plugin/development/rich-ui#sandbox-and-security) for the full trade-off.
+If you understand the risk and need it, the per-user **Settings > Preferences > iframe Sandbox Allow Same Origin** toggle grants it. It is **off by default** and also applies to embeds shown from tool results and messages, to artifacts and to HTML in a citation popup. See [Rich UI](/reference/plugins/rich-ui#sandbox-and-security) for the full trade-off.
 
 ---
 
@@ -220,7 +220,7 @@ With a machine selected, the **Working Directory** button (folder icon) next to 
 
 ### Cloning a repository
 
-When the machine supports Git, the **Open folder** dialog and the folder picker in the [folder settings](/features/chat-conversations/chat-features/conversation-organization#default-machine-and-working-directory) have **Clone repository**. Enter an HTTP(S) or SSH repository URL and it is cloned into a new folder named after the repository, inside the folder you are in, which then becomes the chosen folder. The clone runs `git clone` on the terminal, so the terminal needs Git, network access to the remote and, for a private repository, credentials already set up on the terminal. Git runs without prompts, so an SSH host must already be in the terminal's known hosts.
+When the machine supports Git, the **Open folder** dialog and the folder picker in the [folder settings](/features/folders/#default-machine-and-working-directory) have **Clone repository**. Enter an HTTP(S) or SSH repository URL and it is cloned into a new folder named after the repository, inside the folder you are in, which then becomes the chosen folder. The clone runs `git clone` on the terminal, so the terminal needs Git, network access to the remote and, for a private repository, credentials already set up on the terminal. Git runs without prompts, so an SSH host must already be in the terminal's known hosts.
 
 ---
 

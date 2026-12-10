@@ -1,0 +1,132 @@
+---
+sidebar_position: 3
+title: "Sharing & Comments"
+---
+
+# Sharing & Comments
+
+Share a chat with people on your instance as a link, let them reply in the same chat, or publish a snapshot to the Open WebUI Community. Comments let people discuss a chat, note or workspace item right next to it.
+
+## Share a chat
+
+1. Open the three-dot menu of the chat, in the sidebar (on hover, or always shown on a touchscreen) or at the top of the chat, and choose **Share**.
+2. In the **Share Chat** dialog, pick who can open the link under access control: specific users and groups, **Public** or **Open**. A new link starts private ("Your link is private until you choose who can view it"), and giving someone access creates the link if the chat does not have one yet.
+3. Click **Copy Link** and send it.
+
+Creating any share link needs the **Allow Chat Share** permission ([`USER_PERMISSIONS_CHAT_SHARE`](/reference/env-configuration#user_permissions_chat_share), on by default). Admins always have every option.
+
+| Who can open it | What it means | Permission for non-admins |
+|---|---|---|
+| Specific users and groups | Those people, signed in to this instance | **Allow Chat Share** |
+| **Public** | Any signed-in user of this instance. A visitor who is not logged in is sent to the login page | **Chats Public Sharing** ([`USER_PERMISSIONS_CHAT_ALLOW_PUBLIC_SHARING`](/reference/env-configuration#user_permissions_chat_allow_public_sharing), off by default) |
+| **Open** | Anyone on the internet with the link, no account needed | **Chats Open Sharing** ([`USER_PERMISSIONS_CHAT_ALLOW_OPEN_SHARING`](/reference/env-configuration#user_permissions_chat_allow_open_sharing), off by default) |
+
+Without the public or open permission, the option is not offered and the server refuses such grants. See [RBAC Permissions](/features/authentication-access/rbac/permissions).
+
+A link shows a **snapshot**: the messages that existed when it was created or last updated. To include newer messages, open **Share** again and click **Update and Copy Link**. With [Allow replies](#allowing-replies), people see the live chat instead.
+
+### Open links (no sign-in) {#open-links-no-sign-in}
+
+**Open** is the only setting that makes a chat readable without an Open WebUI account.
+
+- It is read-only. Open access exists only as a read grant, so the write toggle is not offered and a write grant is rejected.
+- It applies to chats only.
+- Copying the conversation into an account still requires signing in and the **Allow Chat Import** permission.
+- The page asks search engines not to index it (`noindex,nofollow`). That is a request to well-behaved crawlers only, and the link works for anyone who receives it.
+
+:::warning An open link is public to the internet
+The URL is the only protection, and it cannot be revoked for one person. If it leaks, [delete the share link](#update-or-delete-a-share-link) or switch the chat back to private. Anything in the conversation at the time of the snapshot stays visible, including file contents, names or internal details quoted in the messages.
+:::
+
+## Let people reply in the same chat {#allowing-replies}
+
+Once at least one person or group has access, the **Share Chat** dialog shows a **Sharing mode**:
+
+- **Clone only** (default): people see the snapshot. To continue it, they [clone or fork](#cloning-or-forking-a-shared-chat) it into their own chats.
+- **Allow replies**: everyone with access by name, through a group or through **Public** can write into the same chat. Opening the link takes them to the live conversation, and everyone sees new messages and replies as they arrive. People who can reply may get access to the chat's machine and files.
+
+![The Share Chat dialog with Sharing mode set to Allow replies and the Engineering group in the access list](/images/features/chat/share-allow-replies.webp)
+
+In a chat with replies allowed:
+
+- In the bubble layout, other people's messages sit on the left with their name and picture, and yours on the right. With **Chat Bubble UI** off in **Settings > Preferences**, every message shows its sender.
+- A line above the message box shows who is typing, and the top bar shows who has the chat open. Click there for the **Collaborators** list.
+- Anyone who can write into the chat and has **Allow Regenerate Response** can **Regenerate** any reply. The new version belongs to whoever generated it, and each person continues, stops and rates only their own versions.
+- Anyone who can write and has [**Allow Chat Edit**](/features/authentication-access/rbac/permissions#3-chat-permissions) can edit any prompt. **Send** adds the edited prompt as a new branch with a new reply and leaves the original. Others stay on the branch they had selected.
+- Only the owner can save an edit in place, and only on their own messages and the reply versions they generated. On someone else's message the editor offers **Send** on a prompt and **Save As Copy** on a reply. **Delete** on a reply shows only to the owner, on versions the owner generated, once the reply has more than one version.
+- Anyone who can write can change and save the chat's model, terminal and working folder, and use the chat's own terminal.
+- Only the owner's messages generate titles and tags or change the chat's attached files and chat variables. Other people's turns run without the chat's variables.
+- Someone who reaches the chat only through an **Open** link sees the snapshot.
+- When someone loses access, the chat closes for them at once.
+
+![The chat owner's view of a chat with replies allowed: another member's message with their name and picture, the model's answer to it, and a line above the input saying that member is typing](/images/features/chat/shared-chat-replies-live.webp)
+
+Switching back to **Clone only** refreshes the snapshot behind the link, replies included. [Shared folders](/features/folders/#sharing-folders) have the same **Sharing mode** for the chats directly in them.
+
+## Open a chat shared with you
+
+Sign in to the instance where the chat was shared (not needed for an **Open** link) and open the link. Without **Allow replies** the chat is read-only. With it, you are in the chat itself and can write into it.
+
+A chat that belongs to someone else is shown under its author, with each message carrying the sender's name and picture, whether you opened it through a link, a [shared folder](/features/folders/#sharing-folders) or, as an admin, **Settings > Users**. You get the conversation only: the owner's advanced parameters, selected tools, tool servers, filters, chat variables and per-message settings stay with the owner. With **Clone only**, the page shows messages but no artifacts. Clone or fork the chat to see them.
+
+### Clone or fork a shared chat {#cloning-or-forking-a-shared-chat}
+
+- **Clone Chat**, the button at the bottom of a read-only chat, copies the whole conversation into your own chats, outside any folder. In a chat with replies allowed, use **Fork chat** instead.
+- **Fork chat**, under each finished reply, copies the conversation up to that reply into a new chat. See [Fork a chat](/features/chat#fork-a-chat).
+
+Both need you to be signed in with the [**Allow Chat Import**](/features/authentication-access/rbac/permissions#3-chat-permissions) permission. A copy made from a share link holds only what the link shows. In the copy, the original owner's prompts and replies become yours, so you can edit them and use **Regenerate** and **Continue Response**. Messages other people wrote into a chat with replies allowed keep their authors.
+
+### Using a shared chat as context {#using-a-shared-chat-as-context}
+
+Read access to a chat, by name, through a group, through **Public** or through a shared folder, also lets you attach it to a chat of your own from **Reference Chats** or by dragging it onto the message box. The model receives the conversation as it stands now, verbatim, so messages added since the link was generated are included even though the link still serves the older snapshot. Only the branch the conversation currently follows is passed along.
+
+## Update or delete a share link {#update-or-delete-a-share-link}
+
+Open **Share** on the chat again. For a chat that is already shared, the dialog offers:
+
+- **before**, which opens the current snapshot in a new tab.
+- **delete this link**, which deletes the link and starts over. The old URL stops working.
+- **Update and Copy Link**, which refreshes the snapshot and copies the link.
+
+To see every link you have shared, open **Settings > Data Controls** and click **Manage** on the **Shared Chats** row. The list can be searched by title and sorted by **Updated At** (the default) or **Title**, and more entries load as you scroll.
+
+- The **clipboard** icon copies a link again.
+- The **unshare** icon (a slashed link) deactivates it at once. Visitors are sent to the home page, or to the login page when signed out. For a chat shared with **Allow replies**, the people you shared with also lose access to the chat itself. To share again, create a new link from the chat.
+- **Unshare All Shared Chats** at the bottom revokes every link, after a confirmation.
+
+Unsharing never deletes the chat itself. Deleting a chat, including together with its folder, deletes its share links too.
+
+## Share to the Open WebUI Community {#sharing-to-open-webui-community}
+
+**Share to Open WebUI Community** in the **Share Chat** dialog opens a new tab on openwebui.com with the chat ready to upload as a snapshot. There you choose who can see it:
+
+- **Private**: only you.
+- **Public**: anyone on the internet can see the messages in the snapshot.
+- **Public, Full History**: anyone can also see the full regeneration history.
+
+Community-shared chats cannot be found through search on the site. They are not managed from **Shared Chats** in your instance, and they cannot be deleted. To change who can see one:
+
+1. Sign in to your account on openwebui.com.
+2. Click your username at the top right, then **Chats**.
+3. Open the chat, scroll to the bottom and set its permission level.
+4. Click **Update Chat**.
+
+The option is controlled by **Community Sharing** in **Settings > Features** (admin section), which is **on** by default ([`ENABLE_COMMUNITY_SHARING`](/reference/env-configuration#enable_community_sharing)). Turning it off hides **Share to Open WebUI Community** for everyone, admins included, and also hides the openwebui.com author link on imported models.
+
+## Comments {#comments}
+
+Comments let people discuss a chat, note, model, knowledge base, prompt, skill or tool right next to it. They are off by default. An admin turns them on with **Comments** in **Settings > Features** (admin section) or [`ENABLE_COMMENTS`](/reference/env-configuration#enable_comments).
+
+Anyone who can read an item can read its comments and add their own. Comments on a note also need the [notes feature](/features/notes). A temporary chat has no comments. A model that comes straight from a connection and has never been saved with its own settings can only be commented on by admins.
+
+Where to find them:
+
+- **Chats:** the **Comments** [tab](/features/chat#tabs-side-panel), from **Comments** in the **+** menu of the tab bar, or `/comments`.
+- **Notes:** the **Comments** button in the note's top bar.
+- **Models:** **Comments** in a model's menu in the model picker.
+- **Workspace:** the comment button on each item, and a comment count in each list.
+- **Tasks:** under **Activity** on the [task's](/features/folders/#tasks) page.
+
+Reply to a comment, react with an emoji or `@mention` someone. The mention list only offers people who can see the item, and mentions reach their [inbox](/features/chat#inbox). To comment on a passage, select it in a chat message or a note and click **Comment** (in an editable note, the **Comment** button in the formatting toolbar). The passage stays highlighted, and hovering it previews its comments. If the text changed meanwhile, select the passage again.
+
+You can edit your own comments. A comment can be deleted by its author, the item's owner or an admin. Deleting an item deletes its comments. When a user account is deleted, its comments keep their text and lose their author.

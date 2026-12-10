@@ -52,7 +52,7 @@ To add custom prompts, follow these steps:
 
 ## URL Parameters for Open WebUI
 
-Open WebUI reads URL parameters such as `model`, `tools` and `q` to set up a chat. The full list is on the [URL parameters](/features/chat-conversations/chat-features/url-params) page. The [document attachments in temporary chats](/features/chat-conversations/rag/document-extraction#document-attachments-in-temporary-chats) section explains what the browser extracts and what goes to the backend when you use `temporary-chat`.
+Open WebUI reads URL parameters such as `model`, `tools` and `q` to set up a chat. The full list is on the [URL parameters](/reference/url-parameters) page. The [document attachments in temporary chats](/features/knowledge/document-extraction#document-attachments-in-temporary-chats) section explains what the browser extracts and what goes to the backend when you use `temporary-chat`.
 
 ## Accessing the AI Chatbot Sidebar
 

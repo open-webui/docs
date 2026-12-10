@@ -131,7 +131,7 @@ Checks:
 - The frontend requests `/api/...`, `/ws/socket.io` and `/_app/...` from the domain root, so a subpath such as `/openwebui` fails. Serve Open WebUI on a subdomain or at the root.
 - Set `WEBUI_URL` to that public URL without a trailing slash, for example `WEBUI_URL=https://ai.example.com`. It sets the URL used for OAuth redirects and links. On an install that has already started, change **WebUI URL** in Settings > General (admin section), because the environment variable only sets it on the first start.
 
-For broader reverse-proxy debugging, see [Connection Errors](/troubleshooting/connection-error).
+For broader reverse-proxy debugging, see [Connection Errors](/troubleshooting/broken-page-or-replies).
 
 ### Data Missing After Update/Redo
 

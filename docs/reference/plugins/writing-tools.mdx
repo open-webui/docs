@@ -1,0 +1,241 @@
+---
+title: "Writing Tools"
+sidebar_position: 2
+---
+
+A Tool is a Python file with a metadata docstring and a `Tools` class. Every public method of the class becomes a function the model can call. Workspace Tools run arbitrary Python on your server unless the [Tool Sandbox](/features/tools/#tool-sandbox) is on; read [Security](/features/tools/#security) before letting anyone create or import them.
+
+## Writing a custom toolkit
+
+```python
+"""
+title: String Inverse
+author: Your Name
+author_url: https://website.com
+git_url: https://github.com/username/string-reverse.git
+description: This tool calculates the inverse of a string
+required_open_webui_version: 0.4.0
+requirements: langchain-openai, langgraph, ollama, langchain_ollama
+version: 0.4.0
+licence: MIT
+"""
+
+from pydantic import BaseModel, Field
+
+
+class Tools:
+    def __init__(self):
+        """Initialize the Tool."""
+        self.valves = self.Valves()
+
+    class Valves(BaseModel):
+        api_key: str = Field("", description="Your API key here")
+
+    async def reverse_string(self, string: str) -> str:
+        """
+        Reverses the input string.
+        :param string: The string to reverse
+        """
+        if self.valves.api_key != "42":
+            return "Wrong API key"
+        return string[::-1]
+```
+
+Two rules follow from how the class is loaded. Every public callable on the instance is exposed to the model as a tool, so helper methods must start with `_`. And `__init__` has to set `self.valves = self.Valves()`: stored admin valves only load onto an instance that already has a `valves` attribute, so without that line the tool runs on the class defaults, whatever the admin saved.
+
+When you create a new tool (or function, or skill), the editor reads the docstring as you paste or type and fills the **Name**, **ID** and **Description** fields from `title` and `description` if they are still empty. It never overwrites a value you entered and does not re-derive fields when you edit an existing item. Click the image beside the tool name to upload a PNG, JPEG, WebP or GIF; it appears beside the tool in the chat tools menu.
+
+### Write every tool method with `async def`
+
+Every public method of `Tools` is an `async def`. The same applies to the function hooks `pipe`, `pipes`, `inlet`, `request`, `outlet`, `stream`, `action` and `event`. `__init__`, the `Valves` classes and helpers whose names start with an underscore can stay plain `def`.
+
+When a tool or function is saved, imported, synced or loaded, Open WebUI rewrites a plain `def` method of those kinds as `async def` for you. It leaves a method alone when it has a decorator or is called as `self.name()` somewhere in the class, because a plain call would then receive a coroutine. If the file has a syntax error, or a generator uses `yield from` or returns a value, no method in the file is converted. The save or load then fails with `Methods must be defined with async def` followed by the method names; make those methods and their callers async yourself. A tool or function that fails to load is switched off, including an existing one; switch it back on after fixing the code.
+
+A blocking call inside an `async def` method still runs on Open WebUI's event loop. While it runs, that worker serves no other request, so every user's chats on it stall. A tool that calls Open WebUI's own HTTP API with `requests` can end up waiting on the worker it blocks, and the call hangs until it times out.
+
+- Use an async HTTP client such as `httpx.AsyncClient` or `aiohttp` instead of `requests`. Both ship with Open WebUI.
+- Run blocking work you cannot avoid in a worker thread with `await anyio.to_thread.run_sync(...)`. See [Third-party libraries that don't yet support async](/reference/plugins/migrating-to-0-9-0#7-third-party-libraries-that-dont-yet-support-async).
+- To read or change Open WebUI data, call the internal models, such as `from open_webui.models.chats import Chats`, instead of the HTTP API.
+
+### Method docstrings
+
+The docstring of each method is what the model reads before deciding to call it. The text above the first `:param` becomes the tool's description, and each `:param name:` becomes the description of that argument in the JSON schema.
+
+A parameter description can run over several lines. Every following line belongs to it until the next `:param` or another field such as `:return:`. Indentation is stripped and blank lines are dropped:
+
+```python
+async def search_docs(self, query: str, limit: int = 5) -> str:
+    """
+    Searches the internal documentation.
+
+    :param query: The phrase to search for.
+        Supports the AND and OR operators.
+
+        Wrap an exact phrase in double quotes.
+    :param limit: How many results to return.
+    :return: The matching passages.
+    """
+```
+
+Here the model is told about the operators and the quoting rule as well as the first line. The text after `:return:` is not sent to the model, so put anything the model needs into the description or a `:param`. Only the reST `:param name:` form is read. A Google-style `Args:` block produces no parameter descriptions and lands in the tool's own description instead.
+
+### Type hints
+
+Each argument needs a type hint. Types may be nested, such as `queries_and_docs: list[tuple[str, int]]`, and are used to build the JSON schema sent to the model. An argument without a type hint is typed as a string, so the model always sends a string. `Optional[X]` collapses to `X`, and a `None` default is dropped. Parameters whose names start with `__` are stripped from the schema along with their `:param` lines, so the model never sees the reserved arguments.
+
+### Return values
+
+A tool may return a `str`, a `dict` or a `list`. A `dict` is JSON-encoded for the model, a bare `list` is wrapped as `{"results": [...]}`, and anything else is converted with `str()`. A string that starts with `data:image/` is detached as an image attachment, and the model is told `<name>: Image file read successfully.` instead. A tool can also return HTML that renders as an interactive embed in the chat; see [Rich UI embedding](/reference/plugins/rich-ui).
+
+### Valves and UserValves
+
+Valves are settings for the tool that an admin sets; UserValves are settings each user sets. See [Valves](/reference/plugins/valves). Secrets stored in Valves, such as API keys, can be [encrypted at rest](/reference/plugins/valves#encrypting-valve-values-at-rest).
+
+### Reserved arguments
+
+Add any of these to a method's signature and Open WebUI fills it in:
+
+- `__event_emitter__`: send events to the chat (see [Events](/reference/plugins/events)).
+- `__event_call__`: send an event and wait for the browser's answer. It waits with no timeout unless [`WEBSOCKET_EVENT_CALLER_TIMEOUT`](/reference/env-configuration#websocket_event_caller_timeout) is set to a number of seconds.
+- `__user__`: the user record, with the `UserValves` instance at `__user__["valves"]`.
+- `__metadata__`: chat metadata.
+- `__messages__`: the conversation's messages.
+- `__files__`: attached files (an empty list when there are none).
+- `__model__`: model information. For workspace tools this is the system model when one is configured under **Settings > System Model** (admin section), and the chat model otherwise. Read `__metadata__["model"]` for the model the user is chatting with.
+- `__features__`: the feature toggles of the request.
+- `__id__`: the tool's own id.
+- `__chat_id__` and `__message_id__`: the current chat and message ids.
+- `__request__`: the FastAPI request.
+- `__oauth_token__`: the user's OAuth token payload, refreshed automatically when it has expired.
+
+`__messages__` and `__files__` are refreshed before every tool call; the others are fixed when the request starts. Types, examples and which plugin type gets what are in [Reserved arguments](/reference/plugins/reserved-args).
+
+#### `file_handler`
+
+A module-level `file_handler = True` tells Open WebUI to drop the attached files from the request once the tool has run, so the retrieval pipeline does not inject them as well. Only the Legacy function-calling path reads the flag; the Native loop ignores it.
+
+#### Using the OAuth token in a tool
+
+`__oauth_token__` is the recommended way to call an external API on the user's behalf. It holds `access_token`, usually `id_token`, and other provider-specific data, or is `None` when the user did not sign in through OAuth. To configure OAuth, see [Authentication & Access](/features/authentication-access/) and the OAuth variables in [Environment Configuration](/reference/env-configuration).
+
+```python
+import httpx
+from typing import Optional
+
+
+class Tools:
+    async def get_user_profile_from_external_api(self, __oauth_token__: Optional[dict] = None) -> str:
+        """
+        Fetches user profile data from a secure external API using their OAuth access token.
+        """
+        if not __oauth_token__ or "access_token" not in __oauth_token__:
+            return "Error: User is not authenticated via OAuth or token is unavailable."
+
+        headers = {
+            "Authorization": f"Bearer {__oauth_token__['access_token']}",
+            "Content-Type": "application/json",
+        }
+
+        try:
+            async with httpx.AsyncClient() as client:
+                response = await client.get("https://api.my-service.com/v1/profile", headers=headers)
+                response.raise_for_status()
+                return f"API Response: {response.json()}"
+        except httpx.HTTPStatusError as e:
+            return f"Error: Failed to fetch data from API. Status: {e.response.status_code}"
+        except Exception as e:
+            return f"An unexpected error occurred: {e}"
+```
+
+## Which events work in Native mode?
+
+Native function calling is the default: a model with no `function_calling` setting runs Native, and Legacy (prompt-injection) mode is no longer supported. Write tools for Native mode. The mode and its model requirements are described in [Tool calling modes](/features/tools/#tool-calling-modes-default-vs-native). An admin sets it per model under **Settings > Models** (admin section): edit the model, then **Advanced Params > Function Calling**. A user can override it per chat under **Controls > Advanced Params**.
+
+In Native mode the server builds the message from the model's streamed output and keeps sending `chat:completion` events with full content snapshots. The browser treats each snapshot as authoritative and replaces the message content, which overwrites anything a tool wrote into the content with an event. So four event types only work in Legacy mode:
+
+| Event types | Native (default) | Legacy |
+|---|---|---|
+| `status`, `notification`, `source` / `citation`, `files` / `chat:message:files`, `embeds`, `chat:message:follow_ups`, `chat:title`, `chat:tags`, `chat:message:error` | Works | Works |
+| `confirmation`, `input`, `execute` (through `__event_call__`) | Works | Works |
+| `message` / `chat:message:delta` (append to content) | Overwritten by the next snapshot | Works |
+| `chat:message` / `replace` (replace content) | Overwritten by the next snapshot | Works |
+
+If content flickers and disappears, or `message` and `replace` events seem to be ignored while status updates work, this is the cause. Deliver the tool's main output as its return value, which the model then uses in its answer, and show progress with a series of `status` events. Return rendered Markdown or HTML instead of building a dashboard with `chat:message`. Do not switch the model to Legacy mode to fix it.
+
+Setting `self.citation` has no effect. In Legacy mode every tool result becomes a source regardless, and in Native mode only a fixed set of built-in tools produces sources; a Python tool's result never does. Emit a `source` event to add one yourself.
+
+The payload of every event type is documented in [Events](/reference/plugins/events).
+
+### Detecting the mode in your tool
+
+Most tools never need to branch on the mode. If yours does, read it from `__metadata__` and test for Legacy explicitly. An unset value runs Native but does not carry the string `"native"`, so a `== "native"` test misclassifies the default case:
+
+```python
+def is_legacy_mode(__metadata__) -> bool:
+    # Native is the default; only an explicit "legacy" opts out of it.
+    return (__metadata__ or {}).get("params", {}).get("function_calling") == "legacy"
+```
+
+```python
+if is_legacy_mode(__metadata__):
+    # Legacy: message, replace and delta events are available
+    ...
+else:
+    # Native (the default): emit status events and return the final content
+    ...
+```
+
+## Writing tools for the Tool Sandbox
+
+When an administrator turns on the [Tool Sandbox](/features/tools/#tool-sandbox), every Workspace Tool runs in a separate worker, outside the server process. Functions are not affected. The tool source is read and never executed on the server, so it has to stay inside what the worker supports.
+
+- **Imports.** Only part of the standard library can be imported, such as `json`, `re`, `math`, `datetime` and `asyncio`. Modules like `urllib`, `uuid` and `statistics` are missing. Packages like `requests` or `aiohttp` stop working, and `requirements:` in the docstring is rejected when the tool is saved.
+- **Network.** Call `await http_request(method, url, params=None, headers=None, json=None, data=None)` for any web request. It returns the `status`, the `headers`, the body as `text` and the parsed `json` (or `None`). It follows the same rules as web fetch, including [`WEB_FETCH_FILTER_LIST`](/reference/env-configuration#web_fetch_filter_list) and [`ENABLE_LOCAL_WEB_FETCH`](/reference/env-configuration#enable_local_web_fetch), and a response larger than the **Max Upload Size** in **Settings > Documents** (admin section) is refused.
+- **Valves and UserValves.** Defaults must be plain literals, or `Field(...)` with literal arguments.
+- **Reserved arguments.** `__user__`, `__metadata__` and the other JSON-friendly arguments arrive as plain data. `__event_emitter__` and `__event_call__` work as usual. `__request__` is not passed in.
+- **Output.** `print` goes to the server log.
+
+A tool that breaks these rules fails when it is saved or loaded, and the error says what to change. A tool switched off after a load failure stays off until you switch it back on, even after the sandbox is disabled.
+
+## External packages
+
+List pip packages on the `requirements:` line of the docstring. When you click **Save**, Open WebUI runs `python -m pip install` for all of them at once, with the same Python that runs Open WebUI. With the [Tool Sandbox](/features/tools/#tool-sandbox) on, `requirements:` is rejected, because nothing can be installed.
+
+```python
+"""
+title: myToolName
+author: myName
+funding_url: https://example.com/support
+version: 1.0.0
+license: GPLv3
+description: What the tool does
+requirements: package1>=2.7.0,package2,package3
+"""
+```
+
+`funding_url` is shown behind a **Heart** button so users can support you, and `version` is displayed in the UI so users can track updates.
+
+Open WebUI runs these installs again after every restart. At startup it installs the `requirements:` of every active Function and of every active Tool owned by an admin. A Tool owned by any other user is installed the first time Open WebUI loads it after the restart, for example in the first chat that uses it, and that chat waits until pip finishes. pip runs as a child process on a worker thread, so the rest of Open WebUI keeps serving requests; only the save or chat that triggered it waits. Neither install runs when [`ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS`](/reference/env-configuration#enable_pip_install_frontmatter_requirements) is `False` or [`OFFLINE_MODE`](/reference/env-configuration#offline_mode) is `True`.
+
+:::warning Do not install packages at runtime in production
+Every replica installs the packages on its own at startup, and with [`UVICORN_WORKERS`](/reference/env-configuration#uvicorn_workers) above 1 every worker installs into the same environment at once, so the concurrent pip processes crash with `AssertionError` (see [Multiple replicas](/troubleshooting/wont-start#function-dependency-install-crashes)). In production, set `ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS=False` and install the packages when you build the image:
+
+```dockerfile
+FROM ghcr.io/open-webui/open-webui:main
+
+RUN pip install --no-cache-dir python-docx requests beautifulsoup4
+```
+:::
+
+When several tools pin different versions of the same package (Tool A wants `pandas==1.5.0`, Tool B `pandas==2.0.0`), the install order is not deterministic and one of them can break. A requirement that conflicts with Open WebUI's own dependencies can break Open WebUI itself. The robust fix is to move such code into an [OpenAPI tool server](/features/tools/openapi-servers), which has its own environment.
+
+### Why does saving fail while installing requirements?
+
+When the install fails, the save fails too. Creating a tool or function shows `[ERROR: Error creating tool]` or `[ERROR: Error creating function]`, and saving an existing one fails with an error. The server log shows `Error installing packages:` followed by the listed packages, with pip's own output just before it. Two causes are common:
+
+- **A standard-library module is listed.** Modules such as `smtplib`, `json` and `datetime` come with Python and are not pip packages. Remove them from `requirements:` and keep the `import`.
+- **pip is missing** from the Python environment Open WebUI runs in, as in some environments set up with uv. Install the packages into that environment yourself and set `ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS=False`, which skips the install.
+
+### Import prefixes that get rewritten
+
+Open WebUI rewrites four import prefixes in the saved source, `from utils`, `from apps`, `from main` and `from config`, to their `open_webui.` forms, as plain substring replacements. `from configparser import ConfigParser` therefore becomes `from open_webui.configparser import ConfigParser` and fails. Write `import configparser` instead, and avoid those four prefixes anywhere in the file.

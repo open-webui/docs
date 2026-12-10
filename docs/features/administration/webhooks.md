@@ -67,7 +67,7 @@ This webhook lets individual users be notified when something they care about ha
 
 Each user configures one or more **notification targets** in **Settings > Notifications**, and chooses per target which events it receives and whether it fires only while they are away or always. The model can also send a notification itself through the `notify` tool.
 
-See **[Notifications](/features/chat-conversations/chat-features/notifications)** for the full feature, covering targets, the subscribable events, delivery modes, URL masking and the `notify` tool.
+See **[Notifications](/features/chat/#notifications)** for the full feature, covering targets, the subscribable events, delivery modes, URL masking and the `notify` tool.
 
 ### Use Case
 

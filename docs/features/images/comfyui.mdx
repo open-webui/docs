@@ -1,0 +1,115 @@
+---
+title: "ComfyUI"
+sidebar_position: 4
+---
+
+# ComfyUI
+
+Run your own [ComfyUI](https://github.com/comfyanonymous/ComfyUI) workflows from the chat. A ComfyUI connection holds one workflow for generating images and one for editing them, each exported from ComfyUI in API format. You tell Open WebUI which node inputs receive the prompt, size, model and so on, and every other value stays as saved in the workflow.
+
+## Make ComfyUI reachable
+
+Start ComfyUI with `--listen` so it binds to `0.0.0.0` and accepts connections from other machines. Its interface is then at `http://<your_comfyui_ip>:8188`.
+
+![The ComfyUI server startup command with the --listen flag highlighted](/images/image-generation-and-editing/comfyui-listen-flag.png)
+
+With Open WebUI in Docker and ComfyUI on the host, the container reaches it at `http://host.docker.internal:8188/`.
+
+- On Linux without Docker Desktop, add `--add-host=host.docker.internal:host-gateway` to the `docker run` command of Open WebUI.
+- If a host firewall such as UFW is active, allow the port: `sudo ufw allow 8188/tcp`.
+- Open WebUI also opens a WebSocket to `/ws` on the same address, so a proxy in front of ComfyUI must pass WebSocket upgrades.
+
+## Export a workflow in API format
+
+1. In ComfyUI, click the ComfyUI logo at the top left, open **Settings**, and turn on **Dev Mode** ("Enable dev mode options (API save, etc.)").
+
+    ![The ComfyUI settings with the Dev Mode toggle highlighted](/images/image-generation-and-editing/comfyui-dev-mode.png)
+
+2. Load the workflow you want to use. From the ComfyUI logo, open the **File** menu and click **Export (API)**. Name the file and download it.
+
+    ![The Export (API) entry in the ComfyUI File menu](/images/image-generation-and-editing/comfyui-save-api-format.png)
+
+Open WebUI returns the images from the workflow's **Save Image**, **Save Image (Advanced)**, **Save Animated WEBP**, **Save Animated PNG** and **Preview Image** nodes. Animated images stay animated in the chat.
+
+## Add the connection
+
+1. In **Settings > Images & Videos** (admin section), switch on **Image Generation** (and **Image Edit** if you will upload an edit workflow).
+2. Add a connection with **Connection Type** **ComfyUI** and the **URL** of your ComfyUI server. Click **Verify Connection**; a success message should appear. If your ComfyUI requires an API key, enter it.
+3. Under **Generation Workflow**, click **Upload** and pick the exported JSON. Under **Edit Workflow**, upload an editing workflow exported the same way. **Generate** under **Capabilities** becomes available once a generation workflow is uploaded, and **Edit** once an edit workflow is.
+4. [Map the workflow nodes](#map-the-workflow-nodes).
+5. Leave **Model IDs** empty to use the model the workflow sets, or add model names to offer them. Click **Verify Connection** again after mapping the nodes: the suggested names come from the node mapped as **Model** (its first input whose name contains `_name`, such as `ckpt_name` or `unet_name`), or from the **Load Checkpoint** (`CheckpointLoaderSimple`) checkpoints when no Model node is mapped.
+6. Optionally set **Image Size**, **Edit Image Size** and **Steps** under **Advanced**. Without an **Image Size**, ComfyUI receives 512x512.
+7. Click **Access**, choose who may use the connection, and **Save**.
+
+![An image being generated in the chat using ComfyUI](/images/image-generation-and-editing/comfyui-create-image-in-chat.png)
+
+## Map the workflow nodes
+
+Each row under a workflow maps one Open WebUI value to node inputs in the JSON:
+
+- **Key** (left field): the input name inside the node's `inputs` block, such as `text`, `seed` or `unet_name`.
+- **Node Ids** (right field): the IDs of the nodes that hold that input, separated by commas when several need the same value (`3` or `3, 15, 22`).
+
+Find both in the exported JSON. The top-level keys are the node IDs, and each node's `inputs` block holds the keys. In this KSampler, node ID `3` and key `seed` map the seed:
+
+```json
+"3": {
+  "inputs": {
+    "seed": 42,
+    "steps": 20,
+    "cfg": 8.0,
+    "sampler_name": "euler",
+    "scheduler": "normal",
+    "denoise": 1.0
+  },
+  "class_type": "KSampler"
+}
+```
+
+| Row | Default key | Generation | Edit | Receives |
+| --- | --- | --- | --- | --- |
+| **Prompt** | `text` (generation), `prompt` (edit) | Required | Required | The prompt from the chat |
+| **Image** | `image` | | Required | The images to edit, uploaded to ComfyUI |
+| **Model** | `ckpt_name` (generation), `unet_name` (edit) | Optional | Optional | The model picked in chat; nothing when Model IDs is empty |
+| **Width**, **Height** | `width`, `height` | Optional | Optional | The image size |
+| **Steps** | `steps` | Optional | | **Steps** from **Advanced** |
+| **Seed** | `seed` | Optional | | A new random seed on every request |
+
+Change a key whenever your node names the input differently. The key follows the node type, not the row:
+
+- **Model**: `ckpt_name` on a **Load Checkpoint** (`CheckpointLoaderSimple`) node, which loads a full checkpoint from `models/checkpoints`. `unet_name` on a **Load Diffusion Model** (`UNETLoader`) node, which loads a model from `models/diffusion_models`, as Flux and Qwen-Image workflows do.
+- **Prompt**: `text` on a `CLIPTextEncode` node; text encoders such as `TextEncodeQwenImageEdit` name it `prompt`.
+- **Seed**: some samplers call it `noise_seed`.
+
+Some workflows, such as Flux ones, need several node IDs in one row. For edits with several input images, list one Load Image node ID per image in the **Image** row: each image goes to one node in order, and images beyond the number of IDs are dropped.
+
+## Example: Qwen-Image
+
+Qwen-Image loads its diffusion model with **Load Diffusion Model**, so the **Model** key is `unet_name` for both workflows. Change it from `ckpt_name` in the generation workflow.
+
+| File | Folder | Generation | Editing |
+| --- | --- | --- | --- |
+| Diffusion model | `ComfyUI/models/diffusion_models/` | [qwen_image_fp8_e4m3fn.safetensors](https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/diffusion_models/qwen_image_fp8_e4m3fn.safetensors) | [qwen_image_edit_fp8_e4m3fn.safetensors](https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI/resolve/main/split_files/diffusion_models/qwen_image_edit_fp8_e4m3fn.safetensors) |
+| Text encoder | `ComfyUI/models/text_encoders/` | [qwen_2.5_vl_7b_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors) | Same file |
+| VAE | `ComfyUI/models/vae/` | [qwen_image_vae.safetensors](https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/vae/qwen_image_vae.safetensors) | Same file |
+
+| Row | Generation | Editing |
+| --- | --- | --- |
+| **Prompt** | key of your prompt node (`text` on `CLIPTextEncode`) | `prompt` on the text encoder node |
+| **Model** | `unet_name` on the Load Diffusion Model node | `unet_name` on the Load Diffusion Model node |
+| **Image** | | `image` on the Load Image node |
+
+![An image being edited in the chat using ComfyUI](/images/image-generation-and-editing/comfyui-edit-image-in-chat.png)
+
+## Fix ComfyUI errors
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `Value not in list: ckpt_name: 'xyz.safetensors'` | The node ID is right, but the model name sent is not one that node type can load, for example a diffusion model sent to a checkpoint loader. | Use model names in **Model IDs** that match the node the Model row points to, separately for the generation and edit workflows. |
+| `Missing input <key>` | The workflow needs an input, such as `cfg` or `sampler_name`, that nothing sets. | Save a value for it in the workflow, or map the key to the right node ID. |
+
+If ComfyUI stalls, check its log and compare the keys and node IDs against the exported JSON.
+
+## Use SwarmUI
+
+SwarmUI runs ComfyUI as its backend. Set up SwarmUI with LAN access, then add a ComfyUI connection with the URL `http://<your_swarmui_address>:7801/ComfyBackendDirect`. Everything else works as above.

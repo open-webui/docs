@@ -1,0 +1,124 @@
+---
+title: "Knowledge Bases"
+sidebar_position: 2
+---
+
+A knowledge base is a reusable collection of documents that you attach to a chat or a model instead of uploading the same files every time. Open **Workspace > Knowledge**, click **Create**, give it a name and a description, then add files with the **+** button next to the search box.
+
+![The knowledge base list](/images/workspace/knowledge-list.png)
+
+Creating knowledge bases needs the [**Knowledge Access**](/features/authentication-access/rbac/permissions#1-workspace-permissions) workspace permission. For a single file in a single conversation, [attach it to the chat](/features/knowledge/) instead.
+
+## Add files, folders and pages
+
+The **+** button (**Add Content**) next to **Search Files** offers:
+
+| Entry | What it does |
+|---|---|
+| **Upload files** | Adds files from your computer. Dragging files onto the knowledge base does the same. |
+| **Upload directory** | Adds every file in a folder from your computer. |
+| **Sync directory** | Mirrors a folder from your computer, uploading only what changed. See [Keep a knowledge base in sync with a folder](#keep-a-knowledge-base-in-sync-with-a-folder). |
+| **Add webpage** | Fetches a URL and stores its text as a file. |
+| **Add text content** | Creates a file from text you type or paste. |
+| **New directory** | Creates a directory. See [Organize files into directories](#organize-files-into-directories). |
+| **Reset** | Empties the knowledge base. See [Reset, export or delete a knowledge base](#reset-export-or-delete-a-knowledge-base). |
+
+Each file is extracted and indexed after upload. Wait until it has finished processing before asking about it. A file whose extracted text is already in the knowledge base is rejected with `Duplicate content detected. Please provide unique content to proceed.`
+
+The list in **Workspace > Knowledge** starts sorted by **Updated at**, newest first. Click the **Title** or **Updated at** column header to sort by it, and click it again to reverse the order. The list holds knowledge bases only. Notes live in [Notes](/features/notes).
+
+## Use a knowledge base in a chat or a model {#use-a-knowledge-base}
+
+**In a chat**, type `#` and pick the knowledge base under **Knowledge**, or a single file from it under **Files**. The same choices are in **+** > **Attachments** > **Attach Knowledge**, where **Show Files** lists the files of one knowledge base.
+
+**On a model or a folder**, open its **Knowledge** field: in the model editor ([Models](/features/models/)) or in the folder's **Edit** dialog under **Advanced** ([folders](/features/folders/#attached-knowledge)). Its search lists **Notes**, **Knowledge** (knowledge bases) and **Files** (single files from knowledge bases), and **Upload Files** adds a file straight from your computer. Every chat with that model, or in that folder, then has the knowledge.
+
+Where the knowledge is attached changes how it reaches the model. Knowledge attached to a model or a folder is not added to the conversation up front with Default or Native function calling: the model has to search it with its tools. [How do attached files reach the model?](/features/knowledge/#how-files-reach-the-model) has the details and the one configuration where attached knowledge silently does nothing.
+
+## What can the model do with a knowledge base?
+
+With [native function calling](/features/tools/) and the **Knowledge Base** category of the model's **Builtin Tools** on (both are the default), the model works with knowledge bases on its own. It can list what is attached, search file contents by meaning, find exact strings and patterns with line numbers, read a file page by page or by line range, and show a file to you inline in the chat. It can retry with different queries and combine several documents in one answer.
+
+An admin can set [`ENABLE_KB_EXEC=True`](/reference/env-configuration#enable_kb_exec) to give the model a shell-style tool instead (`ls`, `tree`, `grep`, `cat`, `head`, `tail`, reading by line range, with pipes). Capable models tend to chain these more reliably than separate search tools, and it is the only tool that follows the directory structure. It is off by default and has no effect on models set to Legacy. The [built-in tools reference](/reference/built-in-tools#knowledge) lists every knowledge tool, its arguments and its limits.
+
+Semantic search suits prose and PDFs, where questions are paraphrased. Exact search suits code, configuration and logs, where you look for literal identifiers. When a chat mixes both kinds, a system prompt that names each knowledge base and the kind of search to favor for it steers the model well.
+
+This works best with frontier models. Smaller models may struggle with multi-step retrieval. To keep a model away from knowledge bases while leaving its other tools on, turn off only the **Knowledge Base** category under its **Builtin Tools**.
+
+## Which knowledge can the model search? {#which-knowledge-can-the-model-search}
+
+With nothing attached, the knowledge tools reach every knowledge base you can read. Attaching knowledge narrows them to exactly what is attached, which keeps answers focused and lets you decide which documents each model sees: a model on a cloud provider can get only a public handbook, while a model on your own hardware also gets internal documents. Your own access still applies on top.
+
+These narrow the knowledge tools:
+
+- anything in the model's **Knowledge** field (knowledge bases, notes and files),
+- anything in the **Knowledge** field of the folder the chat is in,
+- knowledge bases and notes attached in the chat itself, when the model's **Preload files** capability is off. With it on, they are added to the conversation instead.
+
+Uploaded files, single files picked from a knowledge base, folders, referenced chats and webpages attached in a chat reach the model their own way and leave the knowledge tools unchanged.
+
+A content search covers all the attached knowledge in one ranked pass, so passages from different knowledge bases compete for the same result slots.
+
+Notes are also reachable through the separate **Notes** tool category, which covers all of your notes whatever is attached. Turn **Notes** off under the model's **Builtin Tools** to limit it to the notes you attach. See [Agentic note management](/features/notes#agentic-note-management).
+
+## Browse, preview and correct files
+
+Opening a knowledge base shows its files as a tree on the left and a preview on the right. Click a file to open it. On small screens the preview slides in over the list.
+
+![A knowledge base with folders and files on the left and a PDF open in the Preview view on the right](/images/workspace/knowledge-browser-preview.webp)
+
+The buttons above the preview switch between two views:
+
+- **Preview** shows the file itself: PDFs, images, audio, video, Word documents, Excel workbooks (with a sheet picker), PowerPoint slides, and text-based files such as Markdown, code, CSV, JSON, HTML and SVG. For formats with a rendered view, the **⋯** menu switches between **View source** and **Rendered preview**.
+- **Indexed text** shows the text Open WebUI extracted. This is what retrieval and the knowledge tools search, so look here first when an answer misses something that is in the document. A file whose original is not available, for example because only its text was stored, opens on **Indexed text** and has no **Preview** button.
+
+![The same PDF in the Indexed text view, showing the extracted text with line numbers](/images/workspace/knowledge-browser-indexed-text.webp)
+
+With write access, click **Edit** in **Indexed text** to correct the extracted text, then **Save**. The new text is processed again for every knowledge base that holds the file, so retrieval uses your correction. The original file is unchanged, and a [re-index](/features/knowledge/document-settings#re-index-after-changing-settings) extracts it again and replaces your edits. The text cannot be empty. While you have unsaved edits, opening another file, closing the preview, deleting, syncing, resetting or leaving the page asks **Discard unsaved changes?** first.
+
+**Search Files** above the tree matches file names across the whole knowledge base, and a match inside a directory shows its path. The filter button next to it adds **Search file content**, which matches the indexed text too. Very large files are searched up to a character limit ([`RAG_FILE_CONTENT_SEARCH_MAX_CHARS`](/reference/env-configuration#rag_file_content_search_max_chars)).
+
+**Download**, in the preview's **⋯** menu and in each file row's menu, saves the original file, or the indexed text as a `.txt` file when there is no original. Rename a file from its row menu. The new name shows everywhere the file is referenced, including citations.
+
+To take a file out of a knowledge base, use the remove action in its row menu rather than deleting the upload from storage, which leaves its record behind. Keep the stored uploads of knowledge bases you still use: **Download** and re-indexing need the original. What happens to the stored copy on removal is set by [`ENABLE_KNOWLEDGE_FILE_RETENTION`](/reference/env-configuration#enable_knowledge_file_retention).
+
+## Organize files into directories
+
+Create a directory with **+** > **New directory**, type its name and press Enter. Two directories in the same parent cannot share a name. Click a directory to expand it. Its row menu adds content straight into it, renames it or moves it to another parent without touching the files inside.
+
+Drag a file or a directory onto a directory row to move it there, or onto **All files** at the top of the tree to move it to the top level. A directory cannot be moved into itself or one of its own subdirectories.
+
+Deleting a directory asks **Delete directory?** with one checkbox, **Delete all contents inside this directory**. Checked (the default), the directory, its subdirectories and every file in them are removed. Unchecked, the directories are removed and every file in them, at any depth, moves up to the deleted directory's parent.
+
+Directories are for you and for `kb_exec`. Retrieval and the other knowledge tools search the whole knowledge base regardless of directories.
+
+## Keep a knowledge base in sync with a folder
+
+**+** > **Sync directory** mirrors a folder on your computer into the knowledge base. Your browser hashes each local file (SHA-256) and the server compares paths and hashes with what it stores, so only new, modified and deleted files are touched and unchanged files are not uploaded or embedded again. Subdirectories are mirrored too: missing ones are created and ones that no longer exist locally are removed.
+
+- Hidden files and folders (names starting with `.`) are skipped.
+- For a modified file, the old entry is removed before the new one uploads. If the upload or processing fails, the file is missing from retrieval until a later sync succeeds.
+- `Upload failed for … of … files.` means some uploads failed. Open the browser's developer console and look for `Upload failed:` to find each file's path and error, fix the problem, then sync the same folder again.
+- A file still marked **Processing**, for example because the server restarted mid-processing, is not uploaded again for one hour after its original upload as long as its path, name and content are unchanged, and the `Sync complete` message counts it as unmodified. A **Processing** file has no row menu. To retry it sooner, find its ID with `GET /api/v1/knowledge/{id}/files/pending`, delete it with `DELETE /api/v1/files/{file_id}`, then sync again.
+
+:::tip Large folders and remote sources
+**Sync directory** runs in your browser, so on thousands of files or several gigabytes it gets slow and reports little progress. For large or frequently changing libraries, and for remote sources such as a Git repository, a Confluence space or an S3 bucket, use [Knowledge Base Sync (oikb)](/ecosystem/knowledge-base-sync). It runs natively with progress, parallel uploads and retries, can run on a schedule, and drives the same [sync endpoints](/reference/api-endpoints#knowledge).
+:::
+
+## Share a knowledge base
+
+Open the three-dot menu on a knowledge base's row and choose **Access**, or use the **Access** button inside it. Changes save as you make them. Admins see the menu on every knowledge base. Other users see it on knowledge bases they can edit, and only with the [**Knowledge Sharing**](/features/authentication-access/rbac/permissions#2-sharing-permissions) permission. Saving a knowledge base's name or description with write access keeps its sharing as it is, including a **Public** setting you could not set yourself. [Resource Access](/features/authentication-access/rbac/groups#resource-access-rbac) explains read and write grants.
+
+## How many files can a knowledge base hold? {#file-limits}
+
+Admins set instance-wide limits in [Document Settings](/features/knowledge/document-settings#limit-uploads): files per upload, megabytes per file and files per knowledge base. Empty means no limit.
+
+The owner or an admin can set a lower **File count limit** and **File size limit (MB)** for one knowledge base, under **Advanced** when creating it, or later in the three-dot menu > **Settings** on the knowledge base page. When both a global and a local limit are set, the lower one applies. External knowledge bases have no local limits.
+
+An upload over a limit is rejected with an error such as `Knowledge base file limit exceeded (N files maximum).` or `You can only upload a maximum of N file(s) per batch.`
+
+## Reset, export or delete a knowledge base
+
+**Reset**, at the bottom of the **+** (**Add Content**) menu, asks **Reset knowledge base?** and removes all files and directories from it. This cannot be undone. **Export** (admins only) downloads the whole knowledge base as a zip, with each file converted to `.txt`. **Delete** in the row menu of **Workspace > Knowledge** removes it.
+
+To search a vector database you already maintain without copying documents into Open WebUI, an admin can [connect it as an external knowledge base](/features/knowledge/document-settings#use-an-existing-vector-database-as-a-knowledge-base). To manage knowledge bases from scripts, see the [Knowledge API](/reference/api-endpoints#knowledge).

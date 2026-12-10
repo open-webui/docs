@@ -95,7 +95,7 @@ Open the user in **Settings > Users** and click **Sign out all devices** at the 
 - **Works without Redis.** The sign-out is stored in the database, so it applies on every worker and replica.
 - **The primary administrator** can only be signed out this way by themselves.
 
-Setting a new password for the user in the same dialog signs them out everywhere as well. The action is recorded as the `auth.sessions_revoked` [event](/features/extensibility/plugin/functions/event). See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation) for every action that signs an account out.
+Setting a new password for the user in the same dialog signs them out everywhere as well. The action is recorded as the `auth.sessions_revoked` [event](/reference/plugins/event). See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation) for every action that signs an account out.
 
 ## The Primary Administrator
 

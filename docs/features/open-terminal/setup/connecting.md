@@ -171,14 +171,14 @@ The field is on every machine an administrator adds.
 
 **Working Directory Context** is under **Advanced** on connections an administrator adds. It is on by default. While it is on, Open WebUI asks the terminal for its current working directory on every message and writes it into the instructions of the command tool, so the model knows where its commands run.
 
-Tool instructions are part of the cached prefix of every request, so each change of directory starts the provider's [prompt cache](/features/chat-conversations/prompt-caching) over. Turn the switch off to keep the instructions identical from message to message.
+Tool instructions are part of the cached prefix of every request, so each change of directory starts the provider's [prompt cache](/features/models/prompt-caching) over. Turn the switch off to keep the instructions identical from message to message.
 
 ## User Shell Tools
 
 A **New Terminal** tab, from the **+** menu of the **Tabs**, is your own shell. Two tools let the model read that shell's recent output and send input to it. **User Shell Tools**, under **Advanced**, decides when the model gets them:
 
 - `Automatic` (default): only while your shell for that machine is open in the chat you are sending from. Before each message, Open WebUI asks the terminal server whether it is.
-- `Always Include`: on every message, open shell or not. The tool list stays the same from message to message, which keeps the [prompt cache](/features/chat-conversations/prompt-caching) intact when you open and close the shell.
+- `Always Include`: on every message, open shell or not. The tool list stays the same from message to message, which keeps the [prompt cache](/features/models/prompt-caching) intact when you open and close the shell.
 
 Automations and sub-agents never get the two tools. The field is on every machine an administrator adds. [Tether](/ecosystem/tether) machines always use **Automatic**.
 

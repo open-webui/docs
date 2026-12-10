@@ -226,6 +226,6 @@ If you have **both** cloud-native and on-prem AD-synced groups, using `sAMAccoun
 - [SSO (OAuth, OIDC, Trusted Header)](/features/authentication-access/auth/sso) for the OAuth configuration overview
 - [OAuth Group Management](/features/authentication-access/auth/sso#oauth-group-management) for group synchronization details
 - [Groups](/features/authentication-access/rbac/groups) for group management in Open WebUI
-- [SSO Troubleshooting Guide](/troubleshooting/sso) for common OAuth issues and solutions
+- [SSO Troubleshooting Guide](/troubleshooting/sign-in) for common OAuth issues and solutions
 - [Environment Configuration](/reference/env-configuration) for all environment variables
 - [Microsoft Optional Claims Documentation](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims) for Microsoft's official documentation

@@ -1,7 +1,6 @@
 ---
 title: "Community Plugins"
 sidebar_position: 1
-slug: /features/extensibility/community
 ---
 
 import ThemedImage from '@theme/ThemedImage';
@@ -24,7 +23,7 @@ The [Open WebUI Community site](https://openwebui.com/) hosts hundreds of commun
 
 Being highlighted on this page, or **featured, popular or listed on the Open WebUI Community site, is not an endorsement** and does **not** mean the code has been reviewed for security or quality. Listings are published by their authors and are unaudited.
 
-Tools and Functions execute **arbitrary Python on your server**. A plugin's star count or placement tells you nothing about what its code actually does. Read the source before you import, every time. See the full [Plugin Security Warning](/features/extensibility/plugin/).
+Tools and Functions execute **arbitrary Python on your server**. A plugin's star count or placement tells you nothing about what its code actually does. Read the source before you import, every time. See the full [Plugin Security Warning](/features/tools).
 
 :::
 
@@ -32,7 +31,7 @@ Tools and Functions execute **arbitrary Python on your server**. A plugin's star
 
 - **Browse** Tools and Functions at [openwebui.com](https://openwebui.com/), or [search](https://openwebui.com/search) by keyword.
 - **Import** with one click, by pasting the source into the built-in editor, or by giving Import a raw or GitHub file URL. The Get button opens your instance's create page with the code prefilled, and nothing is saved until you press Save. There is no `pip install` and no restart.
-- **Where they land:** imported **Tools** appear under **Workspace > Tools**, imported **Functions** under **Settings > Functions**. Functions are admin-only. Tools can also be created and edited by users who hold the `workspace.tools` or `workspace.tools_import` permission, while Import from URL is admin-only for both. For the difference between the two, see [Tools & Functions](/features/extensibility/plugin/).
+- **Where they land:** imported **Tools** appear under **Workspace > Tools**, imported **Functions** under **Settings > Functions**. Functions are admin-only. Tools can also be created and edited by users who hold the `workspace.tools` or `workspace.tools_import` permission, while Import from URL is admin-only for both. For the difference between the two, see [Tools & Functions](/features/tools).
 
 ## Find a plugin by what you want to do
 
@@ -40,16 +39,16 @@ The plugin *type* is not always obvious from the name, so start from the goal. S
 
 | I want to... | Plugin type | Search the community site for |
 | :--- | :--- | :--- |
-| Give the model **live web search** or real-time data | [Tool](/features/extensibility/plugin/tools) | `web search`, `weather`, `search` |
-| **Add a model provider** (Anthropic, Gemini, a router, a local engine) | [Pipe](/features/extensibility/plugin/functions/pipe) | `pipe`, the provider name |
-| **Track or limit per-user cost / usage** | [Filter](/features/extensibility/plugin/functions/filter) | `cost`, `usage`, `budget`, `rate limit` |
-| **Redact PII** or moderate message content | [Filter](/features/extensibility/plugin/functions/filter) | `pii`, `redact`, `moderation` |
-| **Summarize or compact** long conversations | [Filter](/features/extensibility/plugin/functions/filter) | `context`, `memory`, `compaction` |
-| Add a **button on a message** (export, re-run, translate) | [Action](/features/extensibility/plugin/functions/action) | `action`, the task name |
-| **React to system events** (audit logging, signup gating, provisioning) | [Event](/features/extensibility/plugin/functions/event) | `event`, `webhook`, `audit` |
-| Connect an **existing HTTP service** | [OpenAPI / MCP server](/features/extensibility/mcp) | n/a (point Open WebUI at the spec) |
+| Give the model **live web search** or real-time data | [Tool](/features/tools) | `web search`, `weather`, `search` |
+| **Add a model provider** (Anthropic, Gemini, a router, a local engine) | [Pipe](/reference/plugins/pipe) | `pipe`, the provider name |
+| **Track or limit per-user cost / usage** | [Filter](/reference/plugins/filter) | `cost`, `usage`, `budget`, `rate limit` |
+| **Redact PII** or moderate message content | [Filter](/reference/plugins/filter) | `pii`, `redact`, `moderation` |
+| **Summarize or compact** long conversations | [Filter](/reference/plugins/filter) | `context`, `memory`, `compaction` |
+| Add a **button on a message** (export, re-run, translate) | [Action](/reference/plugins/action) | `action`, the task name |
+| **React to system events** (audit logging, signup gating, provisioning) | [Event](/reference/plugins/event) | `event`, `webhook`, `audit` |
+| Connect an **existing HTTP service** | [OpenAPI / MCP server](/features/tools/mcp) | n/a (point Open WebUI at the spec) |
 
-Not sure which type fits? The [Which Extension Do I Need?](/features/extensibility#which-extension-do-i-need) table walks through it.
+Not sure which type fits? The [Which Extension Do I Need?](/features/tools#which-extension-do-i-need) table walks through it.
 
 ## Highlighted plugins
 
@@ -57,12 +56,12 @@ A hand-picked set to show what is possible, grouped by plugin type. **Highlighti
 
 ### Tools
 
-[Tools](/features/extensibility/plugin/tools) give the model new capabilities it can call.
+[Tools](/features/tools) give the model new capabilities it can call.
 
 | Plugin | What it does |
 | :--- | :--- |
-| **[Inline Visualizer (Streaming)](https://github.com/Classic298/open-webui-plugins/tree/main/inline-visualizer-v2)** | Renders dashboards, charts, diagrams and interactive HTML/SVG **live as the model streams them**, inline in the chat. Requires the **iframe Sandbox Allow Same Origin** user setting and ships with a companion [Skill](/features/workspace/skills). |
-| **[MCP App Bridge](https://github.com/Classic298/open-webui-plugins/tree/main/mcp-app-bridge)** | Discovers and calls tools on any [MCP](/features/extensibility/mcp) server, then renders the app's UI resources as **sandboxed interactive embeds inline in the chat** via Open WebUI's Rich UI pipeline. Honors server-declared CSP and domain policies (connect/resource/frame) and auto-resizes the iframe. Needs a reachable MCP server with a streamable HTTP endpoint. |
+| **[Inline Visualizer (Streaming)](https://github.com/Classic298/open-webui-plugins/tree/main/inline-visualizer-v2)** | Renders dashboards, charts, diagrams and interactive HTML/SVG **live as the model streams them**, inline in the chat. Requires the **iframe Sandbox Allow Same Origin** user setting and ships with a companion [Skill](/features/skills). |
+| **[MCP App Bridge](https://github.com/Classic298/open-webui-plugins/tree/main/mcp-app-bridge)** | Discovers and calls tools on any [MCP](/features/tools/mcp) server, then renders the app's UI resources as **sandboxed interactive embeds inline in the chat** via Open WebUI's Rich UI pipeline. Honors server-declared CSP and domain policies (connect/resource/frame) and auto-resizes the iframe. Needs a reachable MCP server with a streamable HTTP endpoint. |
 | **[Email Composer](https://github.com/Classic298/open-webui-plugins/tree/main/email-composer)** | Turns a natural-language request into a ready-to-send email in an **interactive Rich UI card**: rich-text body with formatting toolbar, To/CC/BCC management, priority badges, word/character count, copy-as-rich-text, download as `.eml`, and one-click send via `mailto:`. Needs native function calling; autosave uses the **iframe Sandbox Allow Same Origin** setting. |
 | **[Sub Agent](https://github.com/Skyzi000/open-webui-extensions/blob/main/tools/sub_agent.py)** | Delegates tool-heavy, multi-step tasks to autonomous **sub-agents that run in an isolated context** and return only the final result, so the main conversation does not fill with intermediate tool calls. Runs sub-agents in parallel, with allow/exclude lists controlling which tools (regular, MCP, terminal, builtin) and skills each one may use. Needs native function calling. |
 | **[Ollama Model Card Generator](https://openwebui.com/posts/ollama_model_card_generator_ee80d7a1)** | **Admin tool.** Generates model cards for installed Ollama models from their metadata, with protection against overwriting existing cards. It writes to the database, so preview first. |
@@ -71,7 +70,7 @@ A hand-picked set to show what is possible, grouped by plugin type. **Highlighti
 
 ### Actions
 
-[Actions](/features/extensibility/plugin/functions/action) add buttons to the message toolbar.
+[Actions](/reference/plugins/action) add buttons to the message toolbar.
 
 | Plugin | What it does |
 | :--- | :--- |
@@ -83,11 +82,11 @@ A hand-picked set to show what is possible, grouped by plugin type. **Highlighti
 | **[Regenerate Follow-ups](https://openwebui.com/posts/regenerate_followups_9b5ac6d6)** | Regenerates just the follow-up suggestion chips under an assistant message, leaving the response itself untouched. Calls Open WebUI's native follow-up task and swaps the chips in place over a websocket event. Requires follow-up generation enabled in admin settings. |
 | **[Generate Image](https://openwebui.com/posts/generate_image_3fadc3ca)** | Adds a message-toolbar "generate image" button that uses the message text as the prompt. Adds batch generation, incremental display, re-roll mode and optional LLM prompt enhancement, routed through Open WebUI's internal image engine (ComfyUI, Automatic1111, OpenAI images). |
 | **[Pin Message](https://openwebui.com/posts/pin_message_action_143594d1)** | One-click toggle to pin (favorite) a message, surfacing it with a heart icon in the Chat Overview node graph. Writes the same `favorite` flag the built-in Overview uses and syncs the frontend over a websocket event. |
-| **[Add Web Sources to Knowledge](https://openwebui.com/posts/add_sources_to_knowledge_action_65d97417)** | Saves the web-search source URLs cited in a response straight into a [Knowledge](/features/workspace/knowledge) base in one click: pick which URLs and which KB, then it fetches, stores and indexes each, with duplicate detection and batch processing. |
+| **[Add Web Sources to Knowledge](https://openwebui.com/posts/add_sources_to_knowledge_action_65d97417)** | Saves the web-search source URLs cited in a response straight into a [Knowledge](/features/knowledge/knowledge-bases) base in one click: pick which URLs and which KB, then it fetches, stores and indexes each, with duplicate detection and batch processing. |
 
 ### Filters
 
-[Filters](/features/extensibility/plugin/functions/filter) transform messages on the way in or on the way out.
+[Filters](/reference/plugins/filter) transform messages on the way in or on the way out.
 
 | Plugin | What it does |
 | :--- | :--- |
@@ -99,7 +98,7 @@ A hand-picked set to show what is possible, grouped by plugin type. **Highlighti
 
 ### Event Functions
 
-[Event Functions](/features/extensibility/plugin/functions/event) run your own Python in response to system-wide events.
+[Event Functions](/reference/plugins/event) run your own Python in response to system-wide events.
 
 | Plugin | What it does |
 | :--- | :--- |
@@ -116,8 +115,8 @@ A community plugin runs with the same access as the rest of the server. Treat in
 4. **Try it on a non-production instance first**, then promote it once you trust it.
 5. **Restrict who can import.** Only trusted administrators should create or import plugins. Regular users should not have Workspace access unless they need it.
 
-For the deeper version of what a plugin can reach once loaded (and the footguns that come with it), see [Under the Hood](/features/extensibility/plugin/development/under-the-hood).
+For the deeper version of what a plugin can reach once loaded (and the footguns that come with it), see [Under the Hood](/reference/plugins/under-the-hood).
 
 ## Sharing your own plugin
 
-Built something useful? Publish it to the community site so others can find and import it. The same caveat applies in reverse: a clear README and readable, auditable code are what earn trust, because no one is auditing it for you. Keep secrets in [Valves](/features/extensibility/plugin/development/valves), and write `async` handlers.
+Built something useful? Publish it to the community site so others can find and import it. The same caveat applies in reverse: a clear README and readable, auditable code are what earn trust, because no one is auditing it for you. Keep secrets in [Valves](/reference/plugins/valves), and write `async` handlers.

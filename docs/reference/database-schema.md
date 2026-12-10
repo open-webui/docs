@@ -127,7 +127,7 @@ Things to know about the access_grant table:
 - Unique constraint on (`resource_type`, `resource_id`, `principal_type`, `principal_id`, `permission`) to prevent duplicate grants
 - Indexed on (`resource_type`, `resource_id`) and (`principal_type`, `principal_id`) for efficient lookups
 - `principal_type` of `user` with `principal_id` of `*` represents public access for every signed-in user
-- `principal_type` of `anyone` is the no-sign-in grant behind [open share links](/features/chat-conversations/chat-features/chatshare#open-links-no-sign-in). It is only ever stored as `anyone` / `*` / `read`. Any other combination is rejected. It is honoured only for the `shared_chat` resource type, and every other resource drops it
+- `principal_type` of `anyone` is the no-sign-in grant behind [open share links](/features/chat/sharing#open-links-no-sign-in). It is only ever stored as `anyone` / `*` / `read`. Any other combination is rejected. It is honoured only for the `shared_chat` resource type, and every other resource drops it
 - Supports user, group and team grants. A team grant applies to the team's members, and deleting a team deletes its grants
 - A group-level grant also applies to the members of that group's subgroups. Deleting a group deletes its grants, and deleting a user deletes the grants made to that user
 
@@ -342,7 +342,7 @@ Things to know about the chat table:
 - `last_read_at` is used by sidebar unread state logic (compare with `updated_at`).
 - `share_id` references the `shared_chat.id` token when the chat has an active share link.
 - `current_message_id` records the chat's current message, the leaf of the active branch that a new reply continues from. Context compaction and context-usage resolution read it so they work on the active branch only.
-- `variables` holds the values a user filled in for the [chat variables](/features/chat-conversations/chat-features/chat-params#chat-variables) declared by the model's system prompt, as a flat map keyed by variable name, and is copied along when the chat's owner forks or clones it. A copy made by anyone else starts with an empty map. Temporary chats keep their values in the request only, so nothing is stored.
+- `variables` holds the values a user filled in for the [chat variables](/features/models/system-prompts-and-parameters#chat-variables) declared by the model's system prompt, as a flat map keyed by variable name, and is copied along when the chat's owner forks or clones it. A copy made by anyone else starts with an empty map. Temporary chats keep their values in the request only, so nothing is stored.
 
 ## Shared Chat Table
 
@@ -394,8 +394,8 @@ Things to know about the chat_message table:
 - Deleting a chat cascades to delete its messages (`chat_id` foreign key with `ON DELETE CASCADE`).
 - Composite indexes back the common access patterns: (`chat_id`, `parent_id`), (`model_id`, `created_at`), (`user_id`, `created_at`) and (`chat_id`, `role`, `done`).
 - `context_summary` stores a summary of the message's context.
-- `meta` carries per-message metadata and is what marks the messages Open WebUI injects on a user's behalf, such as a [sub-agent](/features/chat-conversations/chat-features/subagents) result or a fired [timer](/features/chat-conversations/chat-features/timers), so the interface can render them differently from a message the user typed.
-- [Chat search](/features/chat-conversations/chat-features/history-search) matches the text in `chat_message.content` and the chat titles.
+- `meta` carries per-message metadata and is what marks the messages Open WebUI injects on a user's behalf, such as a [sub-agent](/features/chat/agent-tools#sub-agents) result or a fired [timer](/features/chat/agent-tools#timers), so the interface can render them differently from a message the user typed.
+- [Chat search](/features/chat/) matches the text in `chat_message.content` and the chat titles.
 
 ## Chat View State Table
 
@@ -1145,8 +1145,8 @@ Things to know about the user table:
 - Uses UUID for primary key
 - One-to-One relationship with `auth` table (shared id)
 - One-to-Many relationship with `oauth_session` table (via `user_id` foreign key), one row per sign-in
-- `email` is unique case-insensitively, enforced by the partial unique index `uq_user_email_lower` on `lower(email)` where `email` is not null. Duplicate emails are covered in [Duplicate Emails](/troubleshooting/manual-database-migration#duplicate-emails-migration-failure).
-- `variables` holds the user's own [user variables](/features/chat-conversations/chat-features/chat-params#user-variables) as a flat map of string keys to string values, substituted into system prompts at request time. It is excluded from user API responses and is read through its own endpoints instead.
+- `email` is unique case-insensitively, enforced by the partial unique index `uq_user_email_lower` on `lower(email)` where `email` is not null. Duplicate emails are covered in [Duplicate Emails](/getting-started/advanced-topics/database-migration#duplicate-emails-migration-failure).
+- `variables` holds the user's own [user variables](/features/models/system-prompts-and-parameters#user-variables) as a flat map of string keys to string values, substituted into system prompts at request time. It is excluded from user API responses and is read through its own endpoints instead.
 - `oauth` holds one subject per identity provider, so one account can hold a subject from several providers at once. It stores `{"<provider>": {"sub": "<subject>"}}`.
 - API keys are rows in the [API Key Table](#api-key-table).
 - `timezone` holds an IANA zone name (for example `Europe/Vienna`), written by `POST /api/v1/auths/update/timezone`. Calendar recurrence expansion, automation scheduling and the per-user usage statistics read it. An unset or unrecognised value falls back to the server's zone for calendars and automations, and to UTC for usage statistics.

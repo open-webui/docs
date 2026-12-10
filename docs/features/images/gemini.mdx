@@ -1,0 +1,35 @@
+---
+title: "Gemini"
+sidebar_position: 3
+---
+
+# Gemini
+
+Generate and edit images with Gemini image models (Nano Banana) or Imagen through the Gemini API, also called the Google AI Studio API.
+
+## Connect the Gemini API
+
+1. Get an [API key from Google AI Studio](https://aistudio.google.com/api-keys), or a Google Cloud API key for a project with the `Generative Language API` enabled. Vertex AI users can create the key in Google Cloud the same way. Image generation is not part of the free tier: the project needs a payment method on file, and a missing one is a frequent cause of setup errors, also with a free key.
+2. In **Settings > Images & Videos** (admin section), add a connection with **Connection Type** **Gemini**.
+3. Set **URL** to `https://generativelanguage.googleapis.com/v1beta` and enter the key.
+4. Under **Model IDs**, add the model to use, either a [Gemini image model](https://ai.google.dev/gemini-api/docs/image-generation) or an [Imagen model](https://ai.google.dev/gemini-api/docs/imagen). **Verify Connection** suggests the image models your key can reach. Do not leave Model IDs empty: the fallback is the old `imagen-3.0-generate-002`.
+5. Open **Advanced** and set **Endpoint Method** to match the model. Gemini models need `generateContent`; Imagen models need `predict`, which is the default. With the wrong method, generation fails with an error such as `models/gemini-3-pro-image is not found for API version v1beta, or is not supported for predict`.
+6. Click **Access**, choose who may use the connection, and **Save**.
+
+| Model | Model IDs | Endpoint Method | Edits |
+| --- | --- | --- | --- |
+| Gemini 3 Pro Image (Nano Banana Pro) | `gemini-3-pro-image` | `generateContent` | Yes |
+| Gemini 3.1 Flash Image (Nano Banana 2) | `gemini-3.1-flash-image` | `generateContent` | Yes |
+| Imagen 4 | `imagen-4.0-generate-001` | `predict` | No |
+
+Open WebUI calls `<URL>/models/<model>:<method>`, for example `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-image:generateContent`.
+
+## Why do edits fail on my Gemini connection?
+
+Edits always go to `generateContent`, whatever **Endpoint Method** says, so only Gemini image models can edit. Imagen models generate only.
+
+**Endpoint Method** applies to every model on the connection. To offer Imagen for generation and a Gemini model for edits, add two connections: one with the Imagen model, `predict` and only **Generate** under **Capabilities**, and one with the Gemini model and `generateContent`. Then pick them as **Default Generation Model** and **Default Edit Model**.
+
+## Use Gemini through LiteLLM
+
+A LiteLLM proxy that serves Gemini or Imagen models is added as an **OpenAI compatible** connection instead. See [LiteLLM](/features/images/openai-compatible#litellm).

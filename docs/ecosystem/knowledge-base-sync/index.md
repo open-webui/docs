@@ -20,14 +20,14 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 **Keep a Knowledge Base in sync with the source of truth, automatically.**
 
-[oikb](https://github.com/open-webui/oikb) is the official companion tool for mirroring content into [Knowledge Bases](/features/workspace/knowledge). Point it at a local folder, a GitHub repo, a Confluence space, an S3 bucket or any of its 44 connectors, and it keeps the Knowledge Base current.
+[oikb](https://github.com/open-webui/oikb) is the official companion tool for mirroring content into [Knowledge Bases](/features/knowledge/knowledge-bases). Point it at a local folder, a GitHub repo, a Confluence space, an S3 bucket or any of its 44 connectors, and it keeps the Knowledge Base current.
 
 Unlike a one-time upload, which is stale the moment the source changes, oikb does **incremental** sync. It wires a Knowledge Base to a living source once, then keeps it fresh on a schedule, on every push or on demand. A docs repo, a wiki, a storage bucket, all stay current without anyone babysitting them.
 
 It is a separate program, a command-line tool plus an optional long-running [daemon](/ecosystem/knowledge-base-sync/daemon). It runs outside the Open WebUI server and talks to it over the normal REST API.
 
 :::info Requires Open WebUI 0.9.6+
-oikb drives the incremental sync endpoints (`POST /api/v1/knowledge/{id}/sync/diff` and `.../sync/cleanup`). The server side of these endpoints is documented under [Knowledge → Syncing a local directory](/features/workspace/knowledge#syncing-a-local-directory).
+oikb drives the incremental sync endpoints (`POST /api/v1/knowledge/{id}/sync/diff` and `.../sync/cleanup`). The server side of these endpoints is documented under [Knowledge → Syncing a local directory](/features/knowledge/knowledge-bases#keep-a-knowledge-base-in-sync-with-a-folder).
 :::
 
 ---
@@ -158,7 +158,7 @@ Because the diff is by content hash, an unchanged repository re-syncs almost ins
 
 Transient server errors (HTTP 5xx) during upload are retried up to three times with exponential backoff. Uploads run sequentially by default; pass `--concurrency N` (or set `concurrency:` per entry) to upload N files in parallel for large syncs.
 
-The matching server-side behaviour and the same two endpoints exposed for your own scripts are documented under [Knowledge → Syncing a local directory](/features/workspace/knowledge#syncing-a-local-directory) and [Knowledge → API access](/features/workspace/knowledge#api-access). oikb is the maintained client that implements the full loop and adds scheduling, webhooks and 44 connectors on top.
+The matching server-side behaviour and the same two endpoints exposed for your own scripts are documented under [Knowledge → Syncing a local directory](/features/knowledge/knowledge-bases#keep-a-knowledge-base-in-sync-with-a-folder) and [Knowledge → API access](/reference/api-endpoints#knowledge). oikb is the maintained client that implements the full loop and adds scheduling, webhooks and 44 connectors on top.
 
 ---
 
@@ -373,5 +373,5 @@ oikb uploads fast, but Open WebUI extracts and embeds each new file asynchronous
 ## See also
 
 - **[Running the daemon →](/ecosystem/knowledge-base-sync/daemon)**: scheduled sync, webhooks, the HTTP API, observability, deployment and letting a model trigger syncs.
-- **[Knowledge](/features/workspace/knowledge)**: the Knowledge Base feature oikb feeds, including the server-side [sync endpoints](/features/workspace/knowledge#api-access).
-- **[OpenAPI / MCP tool servers](/features/extensibility/mcp)**: how the daemon plugs in as a tool the model can call.
+- **[Knowledge](/features/knowledge/knowledge-bases)**: the Knowledge Base feature oikb feeds, including the server-side [sync endpoints](/reference/api-endpoints#knowledge).
+- **[OpenAPI / MCP tool servers](/features/tools/mcp)**: how the daemon plugs in as a tool the model can call.

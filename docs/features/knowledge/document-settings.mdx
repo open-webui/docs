@@ -1,0 +1,182 @@
+---
+title: "Document Settings (Admin)"
+sidebar_position: 3
+---
+
+import Anchor from '@site/src/components/Anchor';
+
+Admins configure how uploaded files are read, embedded and searched in **Settings > Documents** (admin section). The tab runs top to bottom through **Content Extraction**, **Embedding**, **Retrieval**, **Files**, **Integration** and **Danger Zone**, and changes apply when you click **Save**.
+
+![Document and retrieval settings](/images/admin/admin-documents.png)
+
+Every setting here also has an environment variable, listed in the [environment variable reference](/reference/env-configuration#retrieval-augmented-generation-rag). Variables marked `ConfigVar` there are read once at first start and stored, so afterwards the value saved in this tab is used and the environment variable is ignored.
+
+The **Content Extraction Engine** at the top of the tab has its own page: [Document Extraction](/features/knowledge/document-extraction).
+
+## Skip embedding and send whole documents {#bypass-embedding-and-retrieval}
+
+**Bypass Embedding and Retrieval**, under **Content Extraction**, stores uploads as extracted text without embedding them, for chat uploads and knowledge bases alike, and sends the full text to the model. It hides the chunking, **Embedding** and most **Retrieval** settings. Every document must then fit in the model's context window. It suits a setup with large-context models and small documents, or one where embedding is too slow ([`BYPASS_EMBEDDING_AND_RETRIEVAL`](/reference/env-configuration#bypass_embedding_and_retrieval)).
+
+## Change how documents are split into chunks {#chunking}
+
+These settings sit under **Content Extraction** and apply to files processed after you save:
+
+| Setting | Default | What it does |
+|---|---|---|
+| **Text Splitter** | **Default (Character)** | How chunk size is measured. **Token (Tiktoken)** counts Tiktoken tokens. **Token (Transformers)** counts tokens with the Hugging Face tokenizer in **Tokenizer Model** (for example `bert-base-uncased`), so chunk boundaries match your embedding model's tokenizer. Not available on the slim image. Variables: [`TEXT_SPLITTER`](/reference/env-configuration#rag_text_splitter) and [`TOKENIZER_MODEL`](/reference/env-configuration#rag_tokenizer_model) (older names `RAG_TEXT_SPLITTER` and `RAG_TOKENIZER_MODEL` still work). |
+| **Markdown Header Text Splitter** | On | Splits documents at Markdown headings (H1 to H6) first, so a section stays together, then applies the text splitter. |
+| **Chunk Size** | `1024` | Maximum characters or tokens per chunk. |
+| **Chunk Overlap** | `100` | How much neighboring chunks share, so a sentence cut at a boundary is still found. |
+| **Chunk Min Size Target** | `0` (off) | Shown with the Markdown header splitter. Merges chunks smaller than this with their neighbors, so a lone heading, table of contents entry or one-line paragraph does not become its own weak chunk. About half of **Chunk Size** works well. |
+
+**Tokenizer Model** left empty uses the tokenizer of the local embedding model, which exists only with the default engine. With Ollama, OpenAI or Azure OpenAI embeddings the field is required, and processing otherwise fails with `Tokenizer model required for Token (Transformers) text splitter`.
+
+New uploads use new chunk settings right away. Files already indexed keep their old chunks and still work. Re-index for consistent results across old and new files.
+
+## Choose the embedding model {#embedding}
+
+**Embedding Model Engine** picks who computes embeddings: **Default (SentenceTransformers)** runs a model inside Open WebUI, or use **Ollama**, **OpenAI** or **Azure OpenAI**. The external engines show **API Base URL** and **API Key** fields, and Azure OpenAI also **Version** ([`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#rag_embedding_engine)).
+
+**Embedding Model** defaults to `sentence-transformers/all-MiniLM-L6-v2`, and switching to OpenAI or Azure OpenAI fills in `text-embedding-3-small`. With Ollama the field is required. With the default engine, the download button next to the field applies the model at once and downloads it from Hugging Face if needed. On the slim image the default engine is unavailable and an external one is required.
+
+| Setting | Default | What it does |
+|---|---|---|
+| **Embedding Batch Size** | `1` | Chunks per batch for the local model, or per request for an external engine. Raise it (for example to `32`) to embed large uploads faster on the local engine, at the cost of memory. With an external engine, raise it only if the provider accepts several inputs per request. |
+| **Async Embedding Processing** | On | External engines only. Sends embedding requests concurrently. |
+| **Embedding Concurrent Requests** | `0` (unlimited) | External engines only. Caps simultaneous requests. Set it to `5` or `10` if the provider answers with `429 Too Many Requests`. |
+| **Query Prefix**, **Content Prefix** | Empty | Under **Advanced**. For embedding models that expect one prefix on search queries and another on stored text. Include any trailing space the model expects. External engines get the prefix added to the text unless [`RAG_EMBEDDING_PREFIX_FIELD_NAME`](/reference/env-configuration#rag_embedding_prefix_field_name) sends it as a separate field. The default engine passes it to SentenceTransformers as the `prompt`. |
+
+Embeddings from different models do not mix. After changing the embedding model or **Content Prefix**, [re-index](#re-index-after-changing-settings), or retrieval against the old vectors returns poor or meaningless results.
+
+The default engine embeds one chunk at a time by default, so a large CSV or many PDFs can sit in processing for a long time. Raise **Embedding Batch Size**, or move embedding to an external engine. When Ollama serves both embeddings and the chat model and they do not fit in memory together, replies start after a long pause while Ollama swaps models. Pick an embedding model small enough to stay loaded (check with `ollama ps`), or point [`RAG_OLLAMA_BASE_URL`](/reference/env-configuration#rag_ollama_base_url) at a separate Ollama.
+
+## Tune retrieval {#retrieval-settings}
+
+The **Retrieval** section decides how much of a document reaches the model:
+
+| Setting | Default | What it does |
+|---|---|---|
+| **Full Text Threshold Type** | **Default (Character)** | Whether the threshold below counts characters or Tiktoken tokens. |
+| **Full Text Threshold (Characters)** or **(Tokens)** | `50000` | A file whose extracted text fits within this is included in full instead of searched. Larger files switch to retrieval and are never truncated. `0` always uses retrieval. A user's own **Full text** switch still takes priority. |
+| **Always Use Full Text** | Off | Includes every document in full, whatever its size. Users see `Full text is always enabled by your administrator.` and the search settings below are hidden ([`RAG_FULL_CONTEXT`](/reference/env-configuration#rag_full_context)). |
+| **Hybrid Search** | Off | Combines BM25 keyword search with vector search and reranks the result ([`ENABLE_RAG_HYBRID_SEARCH`](/reference/env-configuration#enable_rag_hybrid_search)). |
+| **Enrich Hybrid Search Text** | Off | With hybrid search. Adds file names, titles, sections and snippets to the keyword index to improve keyword matches. |
+| **Reranking Engine** | **Default (SentenceTransformers)** | With hybrid search. See the table below. |
+| **Reranking Model** | Empty | With hybrid search. The model that rescores results, for example `BAAI/bge-reranker-v2-m3`. Left empty, results are scored by cosine similarity instead. |
+| **Reranking Batch Size** | `32` | Query and passage pairs scored per batch by the local reranker. The external engine sends all results in one request. |
+| **Top K** | `10` | Chunks passed to the model. With hybrid search, also the candidates retrieved per query for the reranker ([`RAG_TOP_K`](/reference/env-configuration#rag_top_k)). |
+| **Top K Reranker** | `10` | With hybrid search. Chunks kept per query after reranking and passed to the model. |
+| **Relevance Threshold** | `0.0` | With hybrid search. Drops results scored below it. Negative values are valid for rerankers that return raw scores. |
+| **BM25 Weight** | `0.5` | With hybrid search. Click **Default** to switch to **Custom** and slide between semantic (`0`) and lexical (`1`). |
+
+Turning on **Hybrid Search** needs no re-index: the vector half uses the embeddings you already have and the keyword half uses the stored chunk text.
+
+The three reranking engines differ only in what they call:
+
+| Engine | Setting value | Needs | Notes |
+|---|---|---|---|
+| <Anchor id="reranker-default" />**Default (SentenceTransformers)** | empty | **Reranking Model**: a Hugging Face model ID or a local path | Loaded as a CrossEncoder (`jinaai/jina-colbert-v2` as ColBERT), so an Ollama model tag does not work. Not available on slim. If it fails to load when you save, hybrid search is turned off again and the log shows `Error loading reranking model:`. |
+| <Anchor id="reranker-external" />**External** | `external` | **API Base URL** as the full rerank endpoint (for example `https://api.yourprovider.com/v1/rerank`), optional **API Key** | Open WebUI posts JSON with `model`, `query`, `documents` and `top_n`, and reads `results[].index` and `results[].relevance_score`. A chat or embeddings endpoint does not answer in that shape. |
+| <Anchor id="reranker-decisions" />**Decisions API** | `decisions` | **API Base URL** as the base URL, **Reranking Model** | Open WebUI appends `/decisions`. Choosing it fills in `https://api.openai.com/v1` and `gpt-6-luna`. |
+
+Hybrid search falls back to plain vector search on errors without telling the user, so if it seems to change nothing, check the log at `DEBUG` level ([Hybrid search or the reranker changes nothing](/troubleshooting/feature-not-working#hybrid-search-or-the-reranker-changes-nothing)).
+
+Two related settings live elsewhere. **Retrieval Query Generation**, in **Settings > System Model** (admin section), has the system model rewrite the conversation into search queries before retrieval ([`ENABLE_RETRIEVAL_QUERY_GENERATION`](/reference/env-configuration#enable_retrieval_query_generation)). [`RAG_SYSTEM_CONTEXT=True`](/reference/env-configuration#rag_system_context) puts retrieved context in the system message instead of the user message, so it stays at a fixed position and providers can reuse their prompt cache on follow-up questions.
+
+## Edit the RAG template {#rag-template}
+
+**RAG Template**, at the end of **Retrieval**, is the prompt that wraps retrieved passages before your message. Leave it empty to use the default, which also tells the model how to cite paragraphs, so keep that instruction in a custom template ([`RAG_TEMPLATE`](/reference/env-configuration#rag_template)).
+
+Put `{{CONTEXT}}` (or the older `[context]`) where the retrieved passages go. Without it, the passages have nowhere to go. Several placeholders insert the context at each one. Leave out `{{QUERY}}` and `[query]`: the user's message is always appended after the template, so a query placeholder makes it appear twice.
+
+## Limit uploads {#limit-uploads}
+
+The **Files** section limits what can be uploaded. Empty means no limit.
+
+| Setting | Applies to |
+|---|---|
+| **Allowed File Extensions** | Comma-separated extensions without the dot, such as `pdf, docx, txt`. Other uploads fail with `File type <extension> is not allowed`. Empty allows all ([`RAG_ALLOWED_FILE_EXTENSIONS`](/reference/env-configuration#rag_allowed_file_extensions)). |
+| **Max Upload Size** | Megabytes per file, in chats and knowledge bases ([`RAG_FILE_MAX_SIZE`](/reference/env-configuration#rag_file_max_size)). |
+| **Max Upload Count** | Files that can be used at once in a chat ([`RAG_FILE_MAX_COUNT`](/reference/env-configuration#rag_file_max_count)). |
+| **Knowledge Batch Upload Limit** | Files per upload to a knowledge base ([`KNOWLEDGE_MAX_UPLOAD_COUNT`](/reference/env-configuration#knowledge_max_upload_count)). |
+| **Knowledge File Size Limit** | Megabytes per file in a knowledge base ([`KNOWLEDGE_MAX_FILE_SIZE`](/reference/env-configuration#knowledge_max_file_size)). |
+| **Knowledge File Count Limit** | Files per knowledge base ([`KNOWLEDGE_MAX_FILE_COUNT`](/reference/env-configuration#knowledge_max_file_count)). |
+| **Image Compression Width**, **Image Compression Height** | Pixel size uploaded images are compressed to ([`FILE_IMAGE_COMPRESSION_WIDTH`](/reference/env-configuration#file_image_compression_width)). |
+
+A knowledge base owner can set lower limits for one knowledge base ([file limits](/features/knowledge/knowledge-bases#file-limits)).
+
+Office and EPUB files are archives, so they are also checked for what they unpack to. One that unpacks to more than 100 times its own size (at least 10 MB, at most **Max Upload Size** or 100 MB when that is empty) fails with `Document archive is too large after decompression`. A genuine document rarely trips this.
+
+## Re-index after changing settings {#re-index-after-changing-settings}
+
+**Reindex Vectors**, under **Danger Zone**, rebuilds every stored vector with the current settings in one background job: user memories, the knowledge base search index, every file in a knowledge base and every other indexed file, such as chat uploads. It applies extraction, chunking and embedding changes together.
+
+| Change | Re-index needed? |
+|---|---|
+| Embedding model, engine or **Content Prefix** | Yes. Old and new vectors are not comparable. |
+| Chunk size, overlap or splitter | No, but recommended for consistent results. |
+| Extraction engine, PDF settings, CSV summary | Only for files already indexed. |
+| **Hybrid Search**, reranking, Top K | No. |
+
+Re-indexing runs each file with a stored original through the extraction engine again, so allow for extraction time on top of embedding, and for the cost on a paid embedding API. Text corrected in the knowledge base [file viewer](/features/knowledge/knowledge-bases#browse-preview-and-correct-files) is replaced by the fresh extraction. Audio, image and video files keep their stored text, as does a file whose original is missing or fails to extract.
+
+While the job runs, the description under **Reindex Vectors** shows the stage and a file count, and the button turns into **Stop**. Only one re-index runs at a time. Search results can be incomplete until it finishes, and after **Stop** the remaining vectors stay unrebuilt until you run it again. A toast reports the end. The job continues past errors on single files, so check the server log for files that need attention even when it reports success.
+
+## Reset uploads or the vector store
+
+The other two **Danger Zone** buttons affect every user on the instance and cannot be undone:
+
+| Button | Deletes | Keeps |
+|---|---|---|
+| **Reset Upload Directory** | Every file record, every stored file (local upload directory, or the S3, GCS or Azure storage in use) and the vector storage | Knowledge bases, now empty, and memories without their vectors |
+| **Reset Vector Storage/Knowledge** | The vector storage and every knowledge base | Uploaded files, and memories without their vectors |
+
+With the default Chroma database, resetting the vector storage removes every collection: knowledge bases, single files, cached web search results and memories. Memories keep their text, so **Reindex Vectors** rebuilds them.
+
+## Choose a vector database
+
+Embeddings are stored in the database set by [`VECTOR_DB`](/reference/env-configuration#vector_db), at startup. The default is embedded ChromaDB, or `pgvector` on the slim image, which supports nothing else.
+
+| Value | Maintained by |
+|---|---|
+| `chroma`, `pgvector` | The Open WebUI team |
+| `elasticsearch`, `mariadb-vector`, `milvus`, `opengauss`, `opensearch`, `oracle23ai`, `pinecone`, `qdrant`, `s3vector`, `valkey`, `weaviate` | Community contributors, as non-core integrations |
+
+Embedded ChromaDB keeps its data in local SQLite files that only one process may write, so it is not safe with several workers or replicas. For those, use `pgvector`, `mariadb-vector`, `milvus` or `qdrant`, or run ChromaDB as a server ([`CHROMA_HTTP_HOST`](/reference/env-configuration#chroma_http_host)). Switching databases does not move existing vectors: re-index afterward.
+
+## Use an existing vector database as a knowledge base
+
+Instead of uploading documents, you can point a knowledge base at a vector store you already maintain. Open WebUI queries it at chat time, and the documents, embeddings and indexing stay in your store. This feature is experimental and its configuration may change between releases.
+
+Open **Settings > Integrations** (admin section) and click **Add Connection** under **External Knowledge Sources**. The providers are **OpenAI-compatible** (OpenAI vector stores, Azure OpenAI v1 and LiteLLM), **Qdrant**, **Milvus** and **pgvector**. For Qdrant, Milvus and pgvector, the provider's Python client (such as `qdrant-client` or `pymilvus`) must be installed in your Open WebUI image. Supported Qdrant server versions are listed in the [Qdrant settings](/reference/env-configuration#qdrant).
+
+**OpenAI-compatible.** The provider runs the search with the embedding model the store was built with. Enter **Endpoint** (for Azure OpenAI, the `/openai/v1` URL) and **API Key / Token**, then click **Verify Connection** to load the stores. With **List stores as knowledge bases** on, the stores in **Store IDs** (empty means all) appear in **Workspace > Knowledge** as read-only knowledge bases, read live from the endpoint, with access set on the connection. With it off, you create knowledge bases from one or more stores, and each needs a **Test Query** that returns documents.
+
+**Qdrant, Milvus and pgvector.** Open WebUI embeds the question with its own embedding model and searches your database by vector, so your stored vectors must come from the **same embedding model** with the same dimensions, or results are meaningless. Fill in **Endpoint**, **API Key / Token** (not for pgvector), **Timeout** (30 seconds by default), the **Collection**, plus **Database** for Milvus or **Table** and **Collection Field** for pgvector. Then map your records:
+
+| Field | Qdrant | Milvus | pgvector |
+|---|---|---|---|
+| **Content Field** (chunk text) | `payload.text` | `data.text` | `text` |
+| **Vector Field** | the unnamed vector | `vector` | `vector` |
+| **Metadata Field** | `payload.metadata` | `metadata` | `vmetadata` |
+| **Document ID Field** | `id` | `id` | `id` |
+
+Dotted paths reach nested fields. A **Test Query** must return results before the source can be created or saved. It then appears in **Workspace > Knowledge** like any knowledge base. When a result's `source` field holds a web address, its title in the citations links to that page.
+
+With [Retrieval Query Generation](/reference/env-configuration#enable_retrieval_query_generation) on, all generated queries run at once and their results are merged by rank, without duplicates, up to the result count. **Rerank results**, under **Advanced** on the connection, rescores each query's results with the reranking model from this tab, drops those under the relevance threshold, keeps at most **Top K Reranker** per query and sorts the merged list by score.
+
+## Let users pick files from Google Drive or OneDrive
+
+The **Integration** section turns on the **Google Drive** and **OneDrive** entries in the chat's **+** > **Attachments** menu. Each needs credentials set as environment variables first, and a restart.
+
+**Google Drive** ([`ENABLE_GOOGLE_DRIVE_INTEGRATION`](/reference/env-configuration#enable_google_drive_integration)) needs [`GOOGLE_DRIVE_CLIENT_ID`](/reference/env-configuration#google_drive_client_id) and [`GOOGLE_DRIVE_API_KEY`](/reference/env-configuration#google_drive_api_key). In a Google Cloud project:
+
+1. Enable the **Google Drive API** and the **Google Picker API**.
+2. Create an OAuth 2.0 client. Set both **Authorized JavaScript origins** and **Authorized redirect URIs** to the URL you open Open WebUI at, with the port if any.
+3. On the OAuth consent screen, set the app to **In production**, or keep it in **Testing** and add your users as test users. Add the `https://www.googleapis.com/auth/drive.file` scope. It is the only scope Open WebUI asks for, it covers only the files each user picks, and Google classes it as non-sensitive, so a self-hosted install needs no verification and users see no "unverified app" warning.
+4. Create an API key. Under **Application restrictions** choose **Websites** and add your Open WebUI URL. Under **API restrictions** allow only the Drive and Picker APIs.
+5. Set `GOOGLE_DRIVE_CLIENT_ID` to the client ID exactly as Google shows it (`<project number>-....apps.googleusercontent.com`, the picker reads the project number from it) and `GOOGLE_DRIVE_API_KEY` to the API key, not the OAuth client secret. Restart, then turn on **Google Drive** here.
+
+Users can pick several files at once. When **Max Upload Count** is set, the picker allows only as many as still fit. A file that fails to download shows an error while the others are still attached. The picker opens in list view, because the `drive.file` scope gives it no access to thumbnails.
+
+**OneDrive** ([`ENABLE_ONEDRIVE_INTEGRATION`](/reference/env-configuration#enable_onedrive_integration)) offers **Microsoft OneDrive (personal)** when [`ONEDRIVE_CLIENT_ID_PERSONAL`](/reference/env-configuration#onedrive_client_id_personal) is set and **Microsoft OneDrive (work/school)** when [`ONEDRIVE_CLIENT_ID_BUSINESS`](/reference/env-configuration#onedrive_client_id_business), [`ONEDRIVE_SHAREPOINT_URL`](/reference/env-configuration#onedrive_sharepoint_url) and [`ONEDRIVE_SHAREPOINT_TENANT_ID`](/reference/env-configuration#onedrive_sharepoint_tenant_id) are set. Each needs its own Azure App Registration with your Open WebUI URL as a single-page application redirect URI, and the sign-in opens in a pop-up window. The [OneDrive and SharePoint guide](/tutorials/integrations/onedrive-sharepoint) walks through the registrations.

@@ -40,8 +40,8 @@ Commercial · Free tier available
 
 ## What Open WebUI Does Well
 
-- **Full agentic platform** with [builtin tools](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) the model calls itself, [MCP](/features/extensibility/mcp) servers, [sub-agents](/features/chat-conversations/chat-features/subagents), [timers](/features/chat-conversations/chat-features/timers) and [automations](/features/chat-conversations/chat-features/automations), driving Gemini and every other model the same way
-- **Customise practically everything**, from per-model prompts, tools, knowledge and parameters to [filters, pipes, actions and event functions](/features/extensibility/plugin/functions) that change behaviour anywhere in the pipeline, plus theming, banners and per-group permissions
+- **Full agentic platform** with [builtin tools](/reference/built-in-tools) the model calls itself, [MCP](/features/tools/mcp) servers, [sub-agents](/features/chat/agent-tools#sub-agents), [timers](/features/chat/agent-tools#timers) and [automations](/features/automations/), driving Gemini and every other model the same way
+- **Customise practically everything**, from per-model prompts, tools, knowledge and parameters to [filters, pipes, actions and event functions](/features/functions) that change behaviour anywhere in the pipeline, plus theming, banners and per-group permissions
 - **Any model, one interface** so you can use Gemini *alongside* Claude, GPT-5.6 and local models
 - **Self-hosted** so the platform itself runs on your infrastructure
 - **Knowledge & RAG** for persistent knowledge bases with advanced retrieval
@@ -85,7 +85,7 @@ Gemini models are available through Open WebUI via the Google AI API. You can us
 4. Gemini models will appear in your model selector
 
 :::warning Tools need extra setup on this endpoint
-Google's OpenAI compatibility layer uses a different tool-call shape than OpenAI-compatible clients expect, so a tool-using turn can come back as an empty assistant message. This can affect builtin tools such as Memory. Set **Function Calling** to **Legacy** in the model's Advanced Params, or route Gemini through a gateway such as LiteLLM or OpenRouter. See [Blank Replies When the Model Uses a Tool](/troubleshooting/connection-error#blank-replies-when-the-model-uses-a-tool) and the [OpenAI-compatible provider guide](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible).
+Google's OpenAI compatibility layer uses a different tool-call shape than OpenAI-compatible clients expect, so a tool-using turn can come back as an empty assistant message. This can affect builtin tools such as Memory. Set **Function Calling** to **Legacy** in the model's Advanced Params, or route Gemini through a gateway such as LiteLLM or OpenRouter. See [Blank Replies When the Model Uses a Tool](/troubleshooting/broken-page-or-replies#blank-replies-when-the-model-uses-a-tool) and the [OpenAI-compatible provider guide](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible).
 :::
 
 ---

@@ -1,6 +1,6 @@
 {
-	"label": "Administration",
-	"position": 46,
+	"label": "Instance Settings",
+	"position": 20,
 	"collapsible": true,
 	"collapsed": true
 }

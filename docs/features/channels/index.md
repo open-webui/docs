@@ -127,7 +127,7 @@ If you can only read a channel, messages show no hover actions and the reactions
 
 ### Muting a channel
 
-The **...** menu of a channel or direct message, in the sidebar or in the channel header, has a **Notifications** setting. **Mentions only** mutes it for you. The channel is dimmed in the sidebar and shows no unread count. Only a message that @mentions you still sends a pop-up, browser notification or [notification webhook](/features/chat-conversations/chat-features/notifications). The unread count stays hidden for it too. **All messages** turns it back on. The setting is per member, so muting a channel changes nothing for anyone else. See also your [inbox](/features/chat-conversations/chat-features/notifications#inbox).
+The **...** menu of a channel or direct message, in the sidebar or in the channel header, has a **Notifications** setting. **Mentions only** mutes it for you. The channel is dimmed in the sidebar and shows no unread count. Only a message that @mentions you still sends a pop-up, browser notification or [notification webhook](/features/chat/#notifications). The unread count stays hidden for it too. **All messages** turns it back on. The setting is per member, so muting a channel changes nothing for anyone else. See also your [inbox](/features/chat/#inbox).
 
 ### Apps
 
@@ -147,7 +147,7 @@ In a direct message or a private group channel, members with the **Encrypted Cha
 
 ## AI Channel Awareness
 
-With [**native function calling**](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native) enabled, models can navigate your channels autonomously:
+With [**native function calling**](/features/tools#tool-calling-modes-default-vs-native) enabled, models can navigate your channels autonomously:
 
 - **Search channels** by name or description
 - **Search messages** across all accessible channels

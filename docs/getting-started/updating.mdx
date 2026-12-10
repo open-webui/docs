@@ -60,11 +60,11 @@ Direct Connections and the personal tool servers and terminals in user settings 
 :::
 
 :::info Image settings become image connections
-The image environment variables for engines, models, API URLs, keys, ComfyUI workflows and AUTOMATIC1111 (`IMAGE_GENERATION_ENGINE`, `IMAGES_OPENAI_API_*`, `COMFYUI_*`, `IMAGE_EDIT_*` and the rest) are only read on the first start. That start converts your existing image generation and editing settings and these variables into image connections named OpenAI, Gemini, ComfyUI or AUTOMATIC1111, with ` (edit)` added for a separate editing backend, and leaves them open to all users. Afterwards the variables are no longer read, unless `ENABLE_PERSISTENT_CONFIG=false`, which repeats the conversion on every start. Manage the connections in **Settings > Images & Videos** (admin section), see [Image Generation and Editing](/features/chat-conversations/image-generation-and-editing). `ENABLE_IMAGE_GENERATION`, `ENABLE_IMAGE_EDIT` and `ENABLE_IMAGE_PROMPT_GENERATION` still work.
+The image environment variables for engines, models, API URLs, keys, ComfyUI workflows and AUTOMATIC1111 (`IMAGE_GENERATION_ENGINE`, `IMAGES_OPENAI_API_*`, `COMFYUI_*`, `IMAGE_EDIT_*` and the rest) are only read on the first start. That start converts your existing image generation and editing settings and these variables into image connections named OpenAI, Gemini, ComfyUI or AUTOMATIC1111, with ` (edit)` added for a separate editing backend, and leaves them open to all users. Afterwards the variables are no longer read, unless `ENABLE_PERSISTENT_CONFIG=false`, which repeats the conversion on every start. Manage the connections in **Settings > Images & Videos** (admin section), see [Image Generation and Editing](/features/images). `ENABLE_IMAGE_GENERATION`, `ENABLE_IMAGE_EDIT` and `ENABLE_IMAGE_PROMPT_GENERATION` still work.
 :::
 
 :::info Arena models become router models
-Arena models are now [router models](/features/administration/router-models). The first start converts your existing arena models into router models with a **Random** default, which keeps the blind comparison. An arena that was switched off comes over switched off. An arena that drew from all models, or that excluded some, gets a fixed list of the models connected at that first start. Add any model you connect later to its [default models](/features/administration/router-models#default-models) yourself. An arena with a single model still works but no longer hides which model answered, because **Random** needs at least two. The built-in **Arena Model**, which was used when **Arena Models** was on and no arena model had been added, is not converted. To keep blind comparison, create a router model with the **Random** strategy and two or more default models. The **Evaluations** settings tab with **Arena Models** is gone, so manage them in **Settings > Models** (admin section). `ENABLE_EVALUATION_ARENA_MODELS` is no longer read. `EVALUATION_ARENA_MODELS` is replaced by [`ROUTER_MODELS`](/reference/env-configuration#router_models), which uses a different [JSON shape](/features/administration/router-models#set-them-up-from-the-environment), so move any deployment that sets `EVALUATION_ARENA_MODELS` to `ROUTER_MODELS`.
+Arena models are now [router models](/features/models/router-models). The first start converts your existing arena models into router models with a **Random** default, which keeps the blind comparison. An arena that was switched off comes over switched off. An arena that drew from all models, or that excluded some, gets a fixed list of the models connected at that first start. Add any model you connect later to its [default models](/features/models/router-models#default-models) yourself. An arena with a single model still works but no longer hides which model answered, because **Random** needs at least two. The built-in **Arena Model**, which was used when **Arena Models** was on and no arena model had been added, is not converted. To keep blind comparison, create a router model with the **Random** strategy and two or more default models. The **Evaluations** settings tab with **Arena Models** is gone, so manage them in **Settings > Models** (admin section). `ENABLE_EVALUATION_ARENA_MODELS` is no longer read. `EVALUATION_ARENA_MODELS` is replaced by [`ROUTER_MODELS`](/reference/env-configuration#router_models), which uses a different [JSON shape](/features/models/router-models#set-them-up-from-the-environment), so move any deployment that sets `EVALUATION_ARENA_MODELS` to `ROUTER_MODELS`.
 :::
 
 :::info Terminals become machines
@@ -72,11 +72,11 @@ Terminal connections are now called machines. Your connections and their access 
 :::
 
 :::info Some event names changed
-`auth.signup`, `auth.login` and `auth.logout` are now `auth.signed_up`, `auth.logged_in` and `auth.logged_out`. `chat.finished` and `chat.failed` are now `chat.response_completed` and `chat.response_failed`. `chat.deleted_all`, `file.deleted_all` and `feedback.deleted_all` are now `chat.all_deleted`, `file.all_deleted` and `feedback.all_deleted`. `channel.message` is now `channel.message_posted`, `calendar.alert` is now `calendar.alert_triggered`, `function.enable_started` and `function.disable_started` are now `function.enabling` and `function.disabling`, and `notification.test` and `notification.manual` are now `notification.test_sent` and `notification.sent`. Webhooks and notification settings that list an old name keep working, and webhook payloads carry the new name. Update anything that reads the event name, such as an [event function](/features/extensibility/plugin/functions/event) or a service receiving [webhooks](/features/administration/webhooks).
+`auth.signup`, `auth.login` and `auth.logout` are now `auth.signed_up`, `auth.logged_in` and `auth.logged_out`. `chat.finished` and `chat.failed` are now `chat.response_completed` and `chat.response_failed`. `chat.deleted_all`, `file.deleted_all` and `feedback.deleted_all` are now `chat.all_deleted`, `file.all_deleted` and `feedback.all_deleted`. `channel.message` is now `channel.message_posted`, `calendar.alert` is now `calendar.alert_triggered`, `function.enable_started` and `function.disable_started` are now `function.enabling` and `function.disabling`, and `notification.test` and `notification.manual` are now `notification.test_sent` and `notification.sent`. Webhooks and notification settings that list an old name keep working, and webhook payloads carry the new name. Update anything that reads the event name, such as an [event function](/reference/plugins/event) or a service receiving [webhooks](/features/administration/webhooks).
 :::
 
 :::info Tools and functions must use async def
-Open WebUI converts a plain `def` in tool methods and function hooks to `async def` when it is saved or loaded. A method with a decorator, or one the class calls through `self`, stays plain. Such a tool or function is switched off the first time it fails to load, and saving one fails with an error naming the methods to change. Change them to `async def`, then switch it back on. See [Writing A Custom Toolkit](/features/extensibility/plugin/tools/development#writing-a-custom-toolkit).
+Open WebUI converts a plain `def` in tool methods and function hooks to `async def` when it is saved or loaded. A method with a decorator, or one the class calls through `self`, stays plain. Such a tool or function is switched off the first time it fails to load, and saving one fails with an error naming the methods to change. Change them to `async def`, then switch it back on. See [Writing A Custom Toolkit](/reference/plugins/writing-tools#writing-a-custom-toolkit).
 :::
 
 :::info v0.13.5 moves chat messages to their own table
@@ -90,7 +90,7 @@ This release runs a database migration that adds a sign-in record to every accou
 :::warning Running multiple replicas?
 Update every instance at the same time. Rolling updates are not supported across a release that changes the database schema. The migration moves the whole database forward at once, while the instances still on the old version keep querying the old shape. Stop all replicas, let one instance migrate, then bring the rest back up on the new version.
 
-Setting `ENABLE_DB_MIGRATIONS=false` on all but one instance only decides **which** instance runs the migration. The stop, migrate and restart sequence in this warning still applies. See [Updates and Migrations](/troubleshooting/multi-replica#updates-and-migrations) for the full procedure and the [Scaling guide](/getting-started/advanced-topics/scaling) for the surrounding setup.
+Setting `ENABLE_DB_MIGRATIONS=false` on all but one instance only decides **which** instance runs the migration. The stop, migrate and restart sequence in this warning still applies. See [Updates and Migrations](/troubleshooting/wont-start#updates-and-migrations) for the full procedure and the [Scaling guide](/getting-started/advanced-topics/scaling) for the surrounding setup.
 :::
 
 ---
@@ -178,7 +178,7 @@ After updating, confirm everything is working:
    ```
 2. **Load the UI** at [http://localhost:3000](http://localhost:3000). You should see the login page.
 3. **If the UI looks broken**, clear your browser cache (`Ctrl+F5` / `Cmd+Shift+R`).
-4. **If you see migration errors** in the logs, check the [release notes](https://github.com/open-webui/open-webui/releases) for known issues and the [Connection Errors](/troubleshooting/connection-error) troubleshooting page.
+4. **If you see migration errors** in the logs, check the [release notes](https://github.com/open-webui/open-webui/releases) for known issues and the [Connection Errors](/troubleshooting/broken-page-or-replies) troubleshooting page.
 5. **If nothing changed after the update**, check where your volume is mounted. Mount it at `/app/backend/data`, never at `/app/backend`. The image keeps the application code in `/app/backend`, so a volume or bind mount there covers the new code and the container keeps running whatever code the mount holds. To fix a bind mount such as `./backend:/app/backend`, change it to `./backend/data:/app/backend/data`. If you never set `WEBUI_SECRET_KEY`, copy the value in `./backend/.webui_secret_key` into it first. The generated key is saved in `/app/backend/.webui_secret_key`, outside the data folder, so after the move Open WebUI generates a new key and everyone is signed out.
 
 ---
@@ -228,7 +228,7 @@ open-webui serve
 </Tabs>
 
 :::caution Database migrations are one-way
-If the version you updated to ran a database migration, the migration stays in place after you roll back the container. The older version may not work with the newer database schema. In that case, you need to restore from a backup taken **before** the update. For database-specific recovery, see the [Manual Database Migration](/troubleshooting/manual-database-migration) guide.
+If the version you updated to ran a database migration, the migration stays in place after you roll back the container. The older version may not work with the newer database schema. In that case, you need to restore from a backup taken **before** the update. For database-specific recovery, see the [Manual Database Migration](/getting-started/advanced-topics/database-migration) guide.
 :::
 
 ---
@@ -345,13 +345,13 @@ docker start open-webui
 
 Replace `YYYYMMDD` with the actual date of your backup file.
 
-For database-specific recovery, see the [Manual Database Migration](/troubleshooting/manual-database-migration) guide.
+For database-specific recovery, see the [Manual Database Migration](/getting-started/advanced-topics/database-migration) guide.
 
 ---
 
 ## Related Guides
 
 - [Scaling Open WebUI](/getting-started/advanced-topics/scaling): multi-replica deployments
-- [Connection Errors](/troubleshooting/connection-error): troubleshooting post-update connectivity issues
+- [Connection Errors](/troubleshooting/broken-page-or-replies): troubleshooting post-update connectivity issues
 - [Environment Variable Reference](/reference/env-configuration): all configuration options including `WEBUI_SECRET_KEY`
 - [Release Notes](https://github.com/open-webui/open-webui/releases): changelog for every version

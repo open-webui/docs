@@ -165,8 +165,8 @@ nav.menu::-webkit-scrollbar {
 }
 
 /* ─── Hide external link icons ─── */
-.iconExternalLink_nPIU,
-.iconExternalLink_node_modules-\@docusaurus-theme-classic-lib-theme-Icon-ExternalLink-styles-module {
+/* The class name carries a build-dependent hash, so match its prefix. */
+[class*="iconExternalLink"] {
 	display: none;
 }
 
@@ -490,11 +490,11 @@ article p a {
 
 @media screen and (width >= 997px) {
 	h1 {
-		font-size: 1.75rem !important;
+		font-size: 1.5rem !important;
 	}
 
 	h2 {
-		font-size: 1.35rem !important;
+		font-size: 1.15rem !important;
 	}
 
 	h3 {

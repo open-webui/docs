@@ -23,7 +23,7 @@ Automation webhook URLs are reachable without signing in, because the secret in 
 
 DDoS protection and brute-force prevention (rate limiting, connection throttling, fail2ban) should be handled at the proxy or network layer.
 
-Open WebUI listens on every network interface (`0.0.0.0`) by default. When a reverse proxy on the same machine fronts it, keep Open WebUI on loopback so clients cannot bypass the proxy. Publish the port as `-p 127.0.0.1:3000:8080` in Docker, or run `open-webui serve --host 127.0.0.1`. See [`HOST`](/reference/env-configuration#host). Open WebUI also reaches Ollama from its backend, so Ollama's port `11434` does not need to be open to your users; see [Keep port 11434 off your network](/troubleshooting/connection-error#accessing-ollama-from-open-webui).
+Open WebUI listens on every network interface (`0.0.0.0`) by default. When a reverse proxy on the same machine fronts it, keep Open WebUI on loopback so clients cannot bypass the proxy. Publish the port as `-p 127.0.0.1:3000:8080` in Docker, or run `open-webui serve --host 127.0.0.1`. See [`HOST`](/reference/env-configuration#host). Open WebUI also reaches Ollama from its backend, so Ollama's port `11434` does not need to be open to your users; see [Keep port 11434 off your network](/troubleshooting/models-unreachable#accessing-ollama-from-open-webui).
 
 ### Requests for paths that do not exist
 
@@ -470,7 +470,7 @@ ENABLE_COMMUNITY_SHARING=true
 ENABLE_ADMIN_EXPORT=true
 ```
 
-`ENABLE_COMMUNITY_SHARING` controls the options that send your content and usage statistics to the Open WebUI Community. Set it to `false` to keep everything on your instance. Chat share links are a separate feature. A new link stays private until its owner picks who can view it. See [Chat Sharing](/features/chat-conversations/chat-features/chatshare).
+`ENABLE_COMMUNITY_SHARING` controls the options that send your content and usage statistics to the Open WebUI Community. Set it to `false` to keep everything on your instance. Chat share links are a separate feature. A new link stays private until its owner picks who can view it. See [Chat Sharing](/features/chat/sharing).
 
 ### Workspace permissions
 
@@ -797,7 +797,7 @@ For Docker deployments, pull the latest image and recreate the container:
 docker pull ghcr.io/open-webui/open-webui:main
 ```
 
-For multi-replica deployments, update every instance at the same time. Stop all replicas, let one instance run the migrations, then bring the rest back on the new version. See [Updates and migrations](/troubleshooting/multi-replica#updates-and-migrations).
+For multi-replica deployments, update every instance at the same time. Stop all replicas, let one instance run the migrations, then bring the rest back on the new version. See [Updates and migrations](/troubleshooting/wont-start#updates-and-migrations).
 
 ---
 

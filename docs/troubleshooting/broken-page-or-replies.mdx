@@ -1,0 +1,157 @@
+---
+sidebar_position: 4
+title: "Page or Replies Broken"
+---
+
+Most of these come from what sits between the browser and Open WebUI: a reverse proxy, TLS, CORS, the WebSocket, or the browser itself. For proxy setup from scratch, see [HTTPS & Reverse Proxies](/reference/https).
+
+## `https://yourdomain.com is not an accepted origin`, CORS errors or mixed content warnings {#https-tls-cors--websocket-issues}
+
+Open WebUI behind a reverse proxy with HTTPS needs to know its own address and every origin users reach it from. The logs show `"https://yourdomain.com is not an accepted origin"` or `"http://127.0.0.1:3000 is not an accepted origin"`, the browser shows CORS or mixed content errors, sign-in or sessions misbehave, or chat shows `"{}"` or `Unexpected token 'd', "data: {"id"... is not valid JSON`. Set:
+
+```bash
+# Your real address. Set it before first startup; required for OAuth/SSO
+WEBUI_URL=https://your-open-webui-domain.com
+
+# Every way users reach the instance, separated by semicolons:
+# domain, IP, localhost, in http and https, with the correct ports
+CORS_ALLOW_ORIGIN="https://yourdomain.com;http://yourdomain.com;https://yourip;http://localhost:3000"
+
+# Cookie security for HTTPS. Leave false if you do not use HTTPS
+WEBUI_SESSION_COOKIE_SECURE=true
+WEBUI_AUTH_COOKIE_SECURE=true
+
+# 'lax' for OAuth/SSO ('strict' can break OAuth callbacks)
+WEBUI_SESSION_COOKIE_SAME_SITE=lax
+WEBUI_AUTH_COOKIE_SAME_SITE=lax
+```
+
+[`WEBUI_URL`](/reference/env-configuration#webui_url) is a persistent setting: once Open WebUI has started, change it in **Settings > General > WebUI URL**, or start once with [`ENABLE_PERSISTENT_CONFIG=false`](/reference/env-configuration#enable_persistent_config). See [`CORS_ALLOW_ORIGIN`](/reference/env-configuration#cors_allow_origin), [`WEBUI_SESSION_COOKIE_SECURE`](/reference/env-configuration#webui_session_cookie_secure) and [`WEBUI_SESSION_COOKIE_SAME_SITE`](/reference/env-configuration#webui_session_cookie_same_site).
+
+On the proxy, also set `X-Forwarded-Proto`, redirect HTTP to HTTPS, use TLSv1.2 or TLSv1.3, and renew certificates automatically (for example with Let's Encrypt). A valid certificate with no browser warning is the first thing to check.
+
+## WebSocket connection failed, or the page freezes behind the proxy {#websocket-troubleshooting}
+
+Open WebUI sends chat replies and status updates over a WebSocket at `/ws/socket.io`. In **DevTools > Network**, filter by **WS**: no established connection means the proxy or CORS is blocking it.
+
+1. **Pass the upgrade headers.** The proxy must forward `Upgrade` and `Connection` (see the nginx block [below](#garbled-markdown--streaming-response-corruption)).
+2. **Check CORS.** WebSocket connections respect [`CORS_ALLOW_ORIGIN`](#https-tls-cors--websocket-issues).
+3. **Use HTTP/1.1 to the backend.** Some proxies, such as HAProxy 3.x, enable HTTP/2 by default. If the backend doesn't handle WebSockets over HTTP/2 (RFC 8441), the instance can freeze. In HAProxy add `option h2-workaround-bogus-websocket-clients` or force HTTP/1.1 to the backend; in nginx use `proxy_http_version 1.1;`.
+4. **Bypass the proxy** and connect to Open WebUI directly to see whether the proxy is the cause.
+
+If the proxy cannot pass WebSocket upgrades at all, set [`ENABLE_WEBSOCKET_SUPPORT=false`](/reference/env-configuration#enable_websocket_support). Browsers then use HTTP long-polling, which needs sticky sessions when you run several replicas. With several replicas, also set [`WEBSOCKET_MANAGER=redis`](/reference/env-configuration#websocket_manager) and `WEBSOCKET_REDIS_URL=redis://redis:6379/1` (see [Redis WebSocket Support](/tutorials/integrations/redis) and [Scaling Open WebUI](/getting-started/advanced-topics/scaling)). For `403` on the WebSocket with several replicas, see [Multiple Replicas](/troubleshooting/broken-page-or-replies#several-replicas).
+
+## Chat works in one browser but not another {#works-in-one-browser-but-not-another}
+
+With `ENABLE_WEBSOCKET_SUPPORT=true`, the default, the browser connects only over the WebSocket, with no long-polling fallback. A browser that blocks it fails at chat while others work, and logs `connect_error` in its console on each attempt.
+
+Open Open WebUI in a private window of the failing browser and in another browser. If chat works in either, the server is fine: in the failing browser, turn off privacy shields, ad or tracker blockers and strict tracking protection for your Open WebUI address, clear the site data for it and sign in again. If chat fails in every browser, go through the [WebSocket checks](#websocket-troubleshooting).
+
+## Replies come back garbled while streaming {#garbled-markdown--streaming-response-corruption}
+
+You see raw `##`, `**` or `###`, bold markers like `** Control:**`, or missing words, and turning streaming off fixes it. nginx proxy buffering re-chunks the stream so markdown tokens split across chunks (`**bold**` arrives as `**` + `bold` + `**`). Turn buffering off in the location block:
+
+```nginx
+location / {
+    proxy_pass http://your-open-webui-upstream;
+
+    # Disable buffering for streaming
+    proxy_buffering off;
+    proxy_cache off;
+
+    # WebSocket support
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+
+    # Standard proxy headers
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+This also makes streaming faster, since nothing waits in nginx's buffer. Other proxies: in HAProxy, don't enable `option http-buffer-request` for streaming endpoints; in Traefik, check compression and buffering middleware; Caddy streams correctly by default unless a buffering plugin is added.
+
+## The reply is empty when the model uses a tool {#blank-replies-when-the-model-uses-a-tool}
+
+The assistant message comes back completely empty, with no error in the UI or logs, seemingly at random, and the provider still bills output tokens. The stored message has `content: ''` and `output: []` while `usage.completion_tokens` is non-zero. It is much worse with tools enabled, and worst with the builtin tools, which the model calls on its own.
+
+The provider streams tool calls without the `index` field the OpenAI schema puts on every tool call delta. Open WebUI keys its accumulator on `index`, so a call sent whole in one chunk without it is dropped, and the turn ends with no text and no tool run. **Google's OpenAI compatibility layer at `https://generativelanguage.googleapis.com/v1beta/openai` is the known case.** Gemini 3 models add a second problem: they need a proprietary `thought_signature` sent back on the follow-up request, which no OpenAI-schema client does.
+
+To confirm, ask the endpoint directly (substitute your URL, key and model) and look for `"index"` in the `delta.tool_calls` entry. If it is absent, this is the problem:
+
+```bash
+curl -s -N -X POST "https://your-provider.example/v1/chat/completions" -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" -d '{"model":"your-model","stream":true,"messages":[{"role":"user","content":"What is the weather in Paris?"}],"tools":[{"type":"function","function":{"name":"get_weather","parameters":{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}}}]}'
+```
+
+Fixes:
+
+1. **Put a gateway in front.** LiteLLM, OpenRouter or any proxy that speaks the provider's native API and emits schema-correct OpenAI output. This is the only option that keeps native tool calling and the builtin tools.
+2. **Switch the model to Legacy function calling.** In the model's **Advanced Params**, set **Function Calling** to **Legacy** (unset means native). Tools are then chosen by a separate non-streaming request. The builtin tools (Memory and the rest) are unavailable in Legacy mode.
+3. **Turn tools off for that model.** For plain chat, disable the **Builtin Tools** capability. Chat itself is unaffected by this bug.
+4. **Use a [pipe function](/reference/plugins/pipe)** that calls the provider's own API directly.
+
+Open WebUI follows the OpenAI Chat Completions schema; see [Protocol-Oriented Design](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#protocol-oriented-design).
+
+## `Unexpected token '<', "<!DOCTYPE "... is not valid JSON` {#unexpected-token--doctype--is-not-valid-json}
+
+An error toast or the console shows `SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON` (prefixed `Failed to load models:` when the model list failed). The browser asked an Open WebUI API path for JSON and got an HTML page. It doesn't come from the model or provider. Two things return HTML there:
+
+1. **Open WebUI itself.** It answers a `GET` for any path it has no route for with its web page, `index.html`, and status `200`. A proxy that adds or strips a path prefix sends API calls to paths that don't exist. This is the usual result of serving Open WebUI under a subpath, which is [not supported](/faq#q-can-i-serve-open-webui-under-a-subpath-such-as-examplecomopenwebui).
+2. **Something in front of Open WebUI.** A proxy, sign-in gateway or another site on the same domain answered with its own page, such as an error page for a request that was too large or too slow.
+
+In **DevTools > Network**, select the failing request and read the response. Open WebUI's page has the title `Open WebUI`; any other page names whoever answered. Serve Open WebUI from the root of its own hostname and route every path to it unchanged, as in [HTTPS & Reverse Proxies](/reference/https).
+
+## `Open WebUI Backend Required` {#open-webui-backend-required--front-end-only-error}
+
+The page loads but shows *"Open WebUI Backend Required. You're using an unsupported method (frontend only). Please serve the WebUI from the backend."*, often on a second instance, behind a proxy or through an SSH tunnel. On load the frontend fetches `/api/config` from its own origin, and that request didn't reach the backend. The official image serves UI and API together on container port **`8080`**, so this is a routing or caching problem:
+
+1. **Port mapping or tunnel mismatch.** Map each container's host port to container port `8080` (for example `ports: ["3001:8080"]`); any other internal port can break the API while cached assets still load. Make sure an SSH tunnel forwards to the host port that instance actually publishes. Test from the browser machine: `curl http://localhost:3001/api/config`. JSON means the backend is reachable; an empty reply or connection refused means the tunnel or mapping is wrong.
+2. **A stale cached page.** Open WebUI registers no service worker and unregisters any it finds, so a stale shell comes from the browser's HTTP cache or a worker left by another app on the same origin. A hard refresh doesn't remove a service worker: use **DevTools > Application > Service Workers > Unregister** for that origin, or a private window.
+
+## Edits and ratings disappear after reload in long chats {#edits-and-ratings-lost-after-reload-in-long-chats}
+
+In a long chat, an edit, a rating or a **Save As Copy** shows on screen but is gone after reload, with no error, while new messages still save. A reverse proxy refused the save because it was larger than its body size limit. **Save**, **Save As Copy** and **Merge Responses** send the whole chat in one `POST` to `/api/v1/chats/{id}`; a rating sends a snapshot of the whole chat to `/api/v1/evaluations/feedback`. New messages are stored per turn, so they keep saving.
+
+To confirm, open **DevTools > Network**, repeat the change and check that request: status `413` means the proxy refused it. Raise the proxy's body size limit. In nginx that is [`client_max_body_size`](https://nginx.org/en/docs/http/ngx_http_core_module.html#client_max_body_size), default `1m`, where `0` turns the check off. See [Header and Body Size Limits](/reference/https/nginx#header-and-body-size-limits) and, for other proxies, [Key configuration notes](/reference/https#key-configuration-notes). Refused changes are lost, so make them again.
+
+## Several replicas: what every replica must share {#several-replicas}
+
+Most problems with more than one replica (Docker Compose, Swarm, Kubernetes) come from a missing piece. Scale with replicas of one worker each; `UVICORN_WORKERS` above `1` hits the same problems. Setup is in [Scaling Open WebUI](/getting-started/advanced-topics/scaling). Every replica needs:
+
+- the same [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key)
+- PostgreSQL in [`DATABASE_URL`](/reference/env-configuration#database_url); SQLite is not supported for several instances
+- [`REDIS_URL`](/reference/env-configuration#redis_url) and [`WEBSOCKET_MANAGER=redis`](/reference/env-configuration#websocket_manager)
+- a client-server [`VECTOR_DB`](/reference/env-configuration#vector_db), or ChromaDB as a [separate HTTP server](/reference/env-configuration#chroma_http_host)
+- the same uploaded files, through object storage or a shared filesystem
+- only one process running migrations on upgrade
+
+## `WebSocket connection failed: 403 Forbidden` or `is not an accepted origin` (several replicas) {#websocket-403}
+
+Chat hangs and the console shows `403 Forbidden` or `Connection closed`; logs show `https://your-domain.com is not an accepted origin`. Either the origin is missing from the allowed origins, or without Redis a live update stays on the replica that produced it.
+
+Add every origin users reach Open WebUI through to [`CORS_ALLOW_ORIGIN`](/reference/env-configuration#cors_allow_origin), semicolon-separated:
+
+```bash
+CORS_ALLOW_ORIGIN="https://chat.yourdomain.com;http://chat.yourdomain.com;https://yourhostname;http://localhost:3000"
+```
+
+Then set on every replica:
+
+```bash
+REDIS_URL=redis://your-redis-host:6379/0
+WEBSOCKET_MANAGER=redis
+```
+
+## Uploaded files missing or `Image unavailable` depending on the replica (several replicas) {#files-missing-across-replicas}
+
+A file uploaded on one replica is not on the others' disks. Use object storage or a shared filesystem on every replica, as in [Step 5](/getting-started/advanced-topics/scaling#step-5-share-file-storage-across-instances). On Kubernetes a shared volume needs `ReadWriteMany` (RWX).
+
+## Streamed replies or tool calls break after a network blip (several replicas) {#session-affinity-sticky-sessions}
+
+With Redis and WebSockets on (the default), any replica can serve any request, so sticky sessions are not required. On an unstable network a reconnect can still disturb streaming, and turning them on is worth trying. They are required when `ENABLE_WEBSOCKET_SUPPORT=false`, because long-polling needs every request of a connection on the same replica.
+
+- Nginx Ingress: `nginx.ingress.kubernetes.io/affinity: "cookie"`
+- AWS ALB: enable Target Group Stickiness.

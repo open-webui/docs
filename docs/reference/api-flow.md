@@ -460,7 +460,7 @@ Every message on `events` has the form `{"data": {"type": "<type>", "data": {...
 
 | `type` | Sent to | `data` |
 |---|---|---|
-| Chat output types such as `chat:completion`, `status`, `source`, `files`, `chat:message:error` | `user:<id>` | The event the model or a tool emitted. See [Events](/features/extensibility/plugin/development/events) for the types |
+| Chat output types such as `chat:completion`, `status`, `source`, `files`, `chat:message:error` | `user:<id>` | The event the model or a tool emitted. See [Events](/reference/plugins/events) for the types |
 | Copies of chat output, `chat:messages` and `chat:active` for saved chats | `chat:<id>`, except the socket that started the request | The top level also carries `"shared": true` and the `user_id` of the person who sent the message |
 | `chat:presence` | `chat:<id>` | `{"users": [{"id", "name"}]}`, the people with the chat open |
 | `typing` | `chat:<id>`, except the sender | `{"typing": true or false}`. The top level carries `user` with `id` and `name`. Send it yourself with `events:chat` and `{"chat_id": "<id>", "data": {"type": "typing", "data": {"typing": true}}}`, which needs write access and a joined room |
@@ -925,7 +925,7 @@ This cleaning process handles:
 - No frontend code changes are required for this approach
 - The `stream: true` parameter allows for real-time response streaming if needed
 - `outlet()` filters run inline during `/api/chat/completions`, on both the streaming and non-streaming paths, controlled by [`ENABLE_API_OUTLET_FILTERS`](/reference/env-configuration#enable_api_outlet_filters) (default `True`). Neither a `chat_id` nor a message `id` is required in the request body. With neither present, the conversation is reconstructed from the `messages` you sent plus the assistant reply, and a message ID is generated for it.
-- The separate `/api/chat/completed` endpoint is deprecated and kept for backward compatibility. It remains the way to have the filtered payload returned to you. See [Filter Behavior with API Requests](/features/extensibility/plugin/functions/filter#filter-behavior-with-api-requests) for the full picture
+- The separate `/api/chat/completed` endpoint is deprecated and kept for backward compatibility. It remains the way to have the filtered payload returned to you. See [Filter Behavior with API Requests](/reference/plugins/filter#filter-behavior-with-api-requests) for the full picture
 - Background tasks like title generation can be controlled via the `background_tasks` object
 - Session IDs help maintain conversation context across requests
 - **Knowledge Integration:** Use the `files` array to include knowledge bases for RAG capabilities

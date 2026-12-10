@@ -40,8 +40,8 @@ Spotted an error or outdated information? [Let us know](https://github.com/open-
 
 ## What Open WebUI Does Well
 
-- **Full agentic platform** with [builtin tools](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) the model calls itself, [MCP](/features/extensibility/mcp) servers, [sub-agents](/features/chat-conversations/chat-features/subagents), [timers](/features/chat-conversations/chat-features/timers) and [automations](/features/chat-conversations/chat-features/automations) for delegated and scheduled work
-- **Customise practically everything**, from per-model prompts, tools, knowledge and parameters to [filters, pipes, actions and event functions](/features/extensibility/plugin/functions) that change behaviour anywhere in the pipeline, plus theming, banners and per-group permissions
+- **Full agentic platform** with [builtin tools](/reference/built-in-tools) the model calls itself, [MCP](/features/tools/mcp) servers, [sub-agents](/features/chat/agent-tools#sub-agents), [timers](/features/chat/agent-tools#timers) and [automations](/features/automations/) for delegated and scheduled work
+- **Customise practically everything**, from per-model prompts, tools, knowledge and parameters to [filters, pipes, actions and event functions](/features/functions) that change behaviour anywhere in the pipeline, plus theming, banners and per-group permissions
 - **Full AI platform** with Chat, Notes, Channels, Automations, Open Terminal, voice/video calls and image generation
 - **Cloud storage in chat** with Google Drive, OneDrive (personal and business) and SharePoint file pickers
 - **Deploy anywhere** on your own infrastructure, fully air-gapped if needed
@@ -120,7 +120,7 @@ For which identity and access features each free edition includes, see [the tabl
 
 Two parts of that are worth being precise about, because they are areas where Onyx has a purpose-built model:
 
-- **Continuous sync into the knowledge base.** Open WebUI connects to cloud storage at the point of use. Users can pull files from [Google Drive](/features/chat-conversations/rag#google-drive-integration), OneDrive and SharePoint straight into a chat. Knowledge bases are populated by upload, by directory sync or through the API, and [oikb](/ecosystem/knowledge-base-sync) extends that to repositories, buckets and wikis on a schedule. Onyx builds continuous connector sync directly into the product.
+- **Continuous sync into the knowledge base.** Open WebUI connects to cloud storage at the point of use. Users can pull files from [Google Drive](/features/knowledge/document-settings#let-users-pick-files-from-google-drive-or-onedrive), OneDrive and SharePoint straight into a chat. Knowledge bases are populated by upload, by directory sync or through the API, and [oikb](/ecosystem/knowledge-base-sync) extends that to repositories, buckets and wikis on a schedule. Onyx builds continuous connector sync directly into the product.
 - **Permission inheritance from the source system.** Open WebUI grants access per knowledge base, so you separate what different teams may read by putting it in different knowledge bases. Onyx can mirror a source system's access control list and enforce it at retrieval time, on its Enterprise Edition. If you are indexing a large shared Drive whose permissions already encode who may see what, that difference is the whole decision.
 
 If either is a hard requirement, Onyx is the better fit. Note that both are [Enterprise Edition features](https://docs.onyx.app/deployment/miscellaneous/enterprise_edition) on Onyx's side, so compare against a paid Onyx deployment.

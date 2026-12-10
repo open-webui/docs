@@ -1,0 +1,414 @@
+---
+sidebar_position: 1
+title: "Chat"
+---
+
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
+# Chat
+
+<ThemedImage
+  alt="Chat: blocks stacked from side to side like a conversation, the latest one marked"
+  sources={{
+    light: useBaseUrl('/images/banners/chat-conversations-chat-light.svg'),
+    dark: useBaseUrl('/images/banners/chat-conversations-chat-dark.svg'),
+  }}
+  style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
+/>
+
+Pick a model at the top of a new chat, type in the message box and press `Enter`. This page covers what you can do around that: comparing models, the commands in the message box, working with a reply, the tabs beside the chat, temporary chats, the sidebar, keyboard shortcuts and notifications.
+
+![A new chat with the model selector and prompt suggestions](/images/features/chat/new-chat-placeholder.png)
+
+The other pages in this section go deeper: [code execution and artifacts](/features/chat/code-execution), [folders](/features/folders/), [sharing and comments](/features/chat/sharing), [files, import and export](/features/chat/files-import-export) and [sub-agents, to-dos and timers](/features/chat/agent-tools). [System prompts and parameters](/features/models/system-prompts-and-parameters) and [reasoning models](/features/models/reasoning-models) are under Models.
+
+## Compare models side by side {#compare-models}
+
+Send one prompt to two or more models and read their answers side by side:
+
+1. In the model picker, click the <img src="/images/features/chat/multi-model-compare.svg" alt="" width="20" height="20" /> **Compare** button beside the search field.
+2. Select the models you want to compare.
+3. Send your prompt. All models answer at the same time, in parallel columns or stacked, depending on screen size.
+
+The default tools and skills of all selected models are combined. A default filter starts on only when every selected model has that filter. **Web Search**, **Image Generation**, **Video Generation** and **Code Interpreter** start switched on only when every selected model has that capability and has it on under [Default Features](/features/models#capabilities-and-bindings). Regenerating a reply uses the model currently selected for its column. [Chat variables](/features/models/system-prompts-and-parameters#several-models-in-one-chat) of the selected models are merged, and conflicting definitions block sending.
+
+**Which answer the chat continues from.** Your next message continues from one reply only, the selected one, and every model in the chat receives that reply as the previous answer. Click a reply to select it. With **Display Multi-model Responses in Tabs** on in **Settings > Preferences**, click the model's tab instead.
+
+**Merge the answers.** The branch-shaped icon below the answers, at the right, with the tooltip **Merge Responses**, sends all the answers and your original prompt to one model that combines them into a **Merged Response** below the individual answers. It appears only on the last exchange in the chat, once every model has finished. The merge runs on the model whose reply you are viewing, with a built-in prompt telling it how to combine the answers, so run it from your strongest model's reply. The merged answer is stored with the chat, so you can reopen a comparison days later and merge it then. An admin can hide the merge button for non-admins under [Visible controls](/features/administration/interface-defaults#hiding-controls).
+
+**Who can compare.** Admins control this per role or group with **Allow Multiple Models in Chat** under **Settings > Groups > Everyone > Permissions**, or in a group's **Permissions** tab. It is on by default ([`USER_PERMISSIONS_CHAT_MULTIPLE_MODELS`](/reference/env-configuration#user_permissions_chat_multiple_models)), and admins are always exempt. Without it the **Compare** button is hidden, a new chat starts with a single model (the first of those it would otherwise open with), and an existing multi-model chat continues with only its first model.
+
+## Use the message box
+
+When your prompt runs onto a second line, a button in the top right of the message box opens **Input**, a full-height editor for the whole prompt. Closing the editor keeps your text in the message box.
+
+The **+** button in the message box holds attachments and per-chat switches such as **Web Search** and **Code Interpreter**. A recording is attached to your message as an audio file.
+
+- **Attach a file.** How it is handled starts from **Settings > Preferences > File > Default Upload Mode**: **Relevant passages** (the default) chunks the file and searches it by relevance, and **Full text** puts its whole content into the conversation. Click an attached file's **Full text** switch to change that one file. See [Retrieval Modes](/features/knowledge/#retrieval-modes).
+- **Attach another chat.** Pick it from **+ > Attachments > Reference Chats**, which lists your own chats, or drag a chat out of the sidebar onto the message box, which also works for a chat that is not yours. The conversation goes in whole, as plain text, with no chunking and no vector search. Any chat you can read can be attached, including one [shared with you](/features/chat/sharing#using-a-shared-chat-as-context) and one in a [folder shared with you](/features/folders/#sharing-folders).
+- **Compare two versions of a prompt.** **Compare text** in the **+** menu, or `/compare`, opens your prompt next to an empty **Proposed revision** pane. Paste a revised version there, for example one a model wrote, and click **Compare** to see the two side by side with the changes marked. **Use in prompt** puts the right-hand pane into the message box. The same view opens from **Compare revision** in the [skill](/features/skills#supporting-files) and [prompt](/features/prompts#create-a-prompt) editors and on the [model editor's](/features/models#editor-layout) system prompt, where **Apply to draft** puts the right-hand pane into the editor and you still save it yourself.
+
+### Trigger characters
+
+Typing one of these in the message box opens a suggestion menu:
+
+| Trigger | Offers |
+|---|---|
+| `/` | Built-in commands (below), plus your [Prompts](/features/prompts) and [Skills](/features/skills) |
+| `@` | Models to switch to, plus attachable context: folders, knowledge bases, files from knowledge bases, files from the chat's terminal, and web or YouTube URLs |
+| `#` | Folders, knowledge bases, files from knowledge bases, or a web or YouTube URL. See [Attaching knowledge and notes](/features/knowledge/knowledge-bases#use-a-knowledge-base) |
+| `$` | [Skills](/features/skills), whose instructions are added to the conversation |
+| `:` | Emoji |
+
+### Slash commands
+
+| Command | What it does |
+|---|---|
+| `/compact` | Compacts the conversation now. Offered when [Context Compaction](/troubleshooting/slow-or-cut-off#the-built-in-option-context-compaction) is enabled. |
+| `/status` | Opens a status panel for the chat showing **Context**, **Queued messages**, the number of **To-dos** on the chat's checklist, and the **Chat ID**. The **Status** button in the chat's top bar shows the same, plus the chat's [sub-agents and timers](/features/chat/agent-tools#following-sub-agents). |
+| `/fork` | Copies the conversation up to the current message into a new chat. See [Fork a chat](#fork-a-chat). |
+| `/side` | Opens a [side chat](#side-chats) on the current conversation. `/btw` does the same. Text after the command becomes its first message. |
+| `/comments` | Opens the chat's [Comments](/features/chat/sharing#comments) tab. Offered in a saved chat when comments are turned on. |
+| `/model` | On its own, reports which model the chat is on, listing all of them in a multi-model chat. Followed by a model id, `/model gpt-5.1` for example, it switches the chat to that model. A model you do not have reports `Model not found: <id>`. |
+| `/settings` | Opens the Settings dialog. |
+| `/compare` | Opens **Compare text** for the current prompt. |
+| `/skills:create` | Turns the conversation into a reusable [skill](/features/skills#from-a-chat-with-skillscreate), saved privately to your Skills workspace. Offered once the chat has content and you hold the [Skills Access](/features/authentication-access/rbac/permissions#1-workspace-permissions) permission. The model needs built-in tools with the **Skills** category switched on. Anything you type after it steers what the skill covers. |
+| `/temporary` | Turns [temporary chat](#temporary-chat) on or off for the chat you are about to start. The menu entry shows the current state, **On** or **Off**. |
+
+`/compact`, `/status`, `/fork` and `/side` only show up once the chat has messages, and all but `/side` are typed on their own. `/model`, `/settings` and `/compare` are offered in an empty chat too, unless an admin has hidden them, and `/model` is the only one of these that takes anything after it. Choosing **Model** from the `/` menu opens the model picker with the search box focused on desktop.
+
+`/temporary` appears only before a chat exists, since the setting cannot change once messages are saved. It is left out when the **Temporary Chat** permission is withheld and when an administrator has enforced temporary chat. Turning it on switches you to a new temporary chat and adds `?temporary-chat=true` to the URL.
+
+### Send while a reply is still running {#send-while-a-reply-is-still-running}
+
+With **Enable Message Queue** on (the default, in **Settings > Preferences** under **Chat**), a message you send while the model is answering goes into a compact queue above the message box instead of interrupting. Keep adding messages, or change them before they are sent:
+
+| Action | Icon | What it does |
+|---|---|---|
+| **Send now** | ↑ | Interrupts the current reply and sends this message immediately. Greyed out while the message has an attachment that is uploading (tooltip **Waiting for upload**) or that failed (tooltip **Upload failed**) |
+| **Edit** | Pencil | Takes the message out of the queue and puts it back in the message box |
+| **Delete** | Trash can | Removes the message from the queue without sending it |
+
+When the queued message goes out depends on where the queue is kept:
+
+- **Your own saved chats** keep the queue on the server. The running reply finishes the step it is on, such as the text it is writing or the tool calls it is running, and does not start another round of tool calls. Your queued message is then answered right away, with whatever the reply had gathered so far, and no follow-up suggestions are generated for the interrupted reply. The queue survives leaving the page, reloading and closing the tab.
+- **Temporary chats, and messages with a terminal file attached,** keep the queue in the browser. It waits until the reply has completely finished, then sends all queued messages together as a single prompt, separated by blank lines. This queue is kept in memory per chat, so it survives switching to another chat in the same tab and back, but not a reload, a new tab or closing the tab.
+
+With **Enable Message Queue** off, sending while a reply runs stops that reply and sends your new message immediately.
+
+**Attachments still uploading.** Sending a message before its attachments have finished uploading queues it, whether **Enable Message Queue** is on or off. The message leaves the message box straight away, each attachment shows a spinner until it is ready, and the message goes out on its own once they all are. Notes, knowledge bases and chats hold nothing up, because nothing is uploaded for them. A queued message whose attachment failed is labeled **Upload failed** and holds the whole queue, so nothing behind it is sent. Clear it with **Edit**, which returns the message and its attachments to the message box so you can remove the failed file, or **Delete**, which drops the message and its attachments.
+
+### Follow-up suggestions {#follow-up-suggestions}
+
+After each reply, Open WebUI can suggest messages you might send next, as clickable chips below the reply, each written as a question or a request, the strongest first. The first suggestion also appears as grey ghost text in the empty message box. Press `Tab` to take it into the box, then edit or send it. Typing anything else makes it disappear. It shows only while the box is empty and the last message is a finished reply.
+
+Your settings, in **Settings > Preferences** under **Chat**:
+
+| Setting | Default | What it does |
+|---|---|---|
+| **Follow-Up Auto-Generation** | On | Generates suggestions after each reply. Shown only while the admin has follow-up generation on. Your choice is kept while it is hidden |
+| **Keep Follow-Up Prompts in Chat** | Off | Keeps the suggestions under every reply in the chat, not only the latest one. Useful when exploring a knowledge base and coming back to earlier suggestions |
+| **Insert Follow-Up Prompt to Input** | Off | Clicking a suggestion puts it in the message box to edit, instead of sending it straight away |
+
+The last two stay visible either way, because they also apply to follow-ups already saved in your chats. To regenerate the suggestions for one reply, the community [Regenerate Follow-ups](https://openwebui.com/posts/9b5ac6d6-dfd6-4cad-bc1d-5518b138f22d) action adds a button for it.
+
+Admins switch the feature with **Follow Up Generation** in **Settings > System Model** (admin section), under **Chats**, on by default ([`ENABLE_FOLLOW_UP_GENERATION`](/reference/env-configuration#enable_follow_up_generation)). With it on, the same section has **Follow Up Generation Model**, the model that writes the suggestions (**Default** uses the [System Model](/features/models/model-settings#system-model), or the chat's model when none is set), and **Follow Up Generation Prompt**, which replaces the built-in prompt ([`FOLLOW_UP_GENERATION_PROMPT_TEMPLATE`](/reference/env-configuration#follow_up_generation_prompt_template)).
+
+With the built-in prompt, the model sees the first user message of the chat plus the last four messages of the current branch, the last being the reply the suggestions are for. Each of these that is longer than 1,000 characters is cut to 1,000, keeping its start and its end joined by `...`. A custom prompt receives the whole branch uncut, and the `{{MESSAGES}}` variable in your template decides what the model sees. For example, `{{MESSAGES:END:6|middletruncate:1000}}` passes the last six messages and shortens each to 1,000 characters.
+
+### Autocomplete {#autocomplete}
+
+Autocomplete suggests how to finish your prompt as you type. When you pause, the text so far is sent to a model, and its prediction appears as ghost text after your cursor. Press `Tab` to accept it. On a touch screen, swipe right across the message box by more than 50 pixels, moving farther sideways than up or down. Keep typing to ignore it.
+
+It is off by default at both levels, and both have to be on:
+
+1. **Admin:** **Autocomplete Generation** in **Settings > System Model** (admin section), under **Input** ([`ENABLE_AUTOCOMPLETE_GENERATION`](/reference/env-configuration#enable_autocomplete_generation)). With it on, the same section has **Autocomplete Generation Model**, the model that writes the suggestions (**Default** uses the System Model, or the chat's model when none is set), a maximum input length ([`AUTOCOMPLETE_GENERATION_INPUT_MAX_LENGTH`](/reference/env-configuration#autocomplete_generation_input_max_length)) and the prompt.
+2. **User:** **Prompt Autocompletion** in **Settings > Preferences**, under **Input**. This switch is hidden while the admin setting is off.
+
+Pick a small, fast, non-reasoning model for **Autocomplete Generation Model**, such as `qwen3.5:0.8b` or `qwen3.5:2b`, GPT-5.6 Luna or Gemini 3.5 Flash-Lite. A suggestion that arrives seconds later is no use, and a reasoning model's thinking adds exactly that delay.
+
+:::warning Autocomplete sends a request every time you pause
+Every pause in typing triggers a model call. On local hardware this competes with chat generation for GPU and CPU. On a paid API it adds up to a high volume of short calls that count against your rate limits (requests and tokens per minute). On a multi-user instance with limited local hardware, leave it off.
+:::
+
+**No suggestions appearing?**
+
+1. Check that **Autocomplete Generation** (admin) and **Prompt Autocompletion** (your own) are both on.
+2. Check which model writes the suggestions: **Autocomplete Generation Model**, else the **System Model**, else the chat's model. With none of them set and no model selected in the chat, there are no suggestions.
+3. A large model or slow hardware delivers predictions too late. Switch to a smaller model.
+4. A reasoning model is too slow for this. If you are stuck with one, lower its `reasoning_effort` under **System Model Parameters** in **Settings > System Model** (admin section). That setting is shared by every background task, so read [System Model](/features/models/model-settings#system-model-parameters) first.
+
+## Work with a reply
+
+![A response rendering LaTeX, a table and a mermaid diagram](/images/features/chat/chat-rich-answer.png)
+
+**Regenerate** creates another reply to the same prompt in a single-model chat. Use the arrows under the reply to switch between versions. Your next message continues from the branch you are viewing, and only messages along that branch are sent as history.
+
+**Overview** in the **+** menu opens a map of the whole conversation as a tab beside the chat. Each message is a card, and clicking a card switches the chat to that branch. Regenerated replies and edited prompts appear as branches of their own. To mark a reply so you can find it again on the map, rest the pointer on a model's card and click the heart. A favorite keeps a filled red heart on its card, and clicking the heart again removes it. Clicking the heart also switches to that branch. The mark is saved with the chat, except in a temporary chat. An Action plugin can set the same mark with the [`chat:message:favorite`](/reference/plugins/events#chatmessagefavorite) event.
+
+**Edit** on a reply that contains tool calls, reasoning blocks or code-interpreter output opens a structured editor. Each output item (text, thought, tool call, code block, web, file or computer search) becomes its own collapsible field, and a **JSON** toggle exposes the underlying [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) payload for direct editing. A plain text reply opens the normal text box.
+
+In your own chats, a code block in a reply can be edited in place. Click **Save** on the block, or press `Ctrl+S` or `Cmd+S` while editing it, to write the new code into that reply and save the chat. **Copy** takes the code elsewhere. Edits in a temporary chat last only until the chat closes. In a chat someone else owns, including one opened from a share link, the block is read-only.
+
+The view follows a reply down the page while it is generated. Turn **Response Auto-Scroll** off in **Settings > Preferences** to keep the scroll position where you put it, for example to read the start of a long answer while the rest streams.
+
+### Fork a chat {#fork-a-chat}
+
+**Fork chat** under an assistant reply, or `/fork` in the message box, copies the conversation from the start up to that point into a new chat titled `<original title> (fork)`, so you can take a different direction without touching the original.
+
+- A fork of your own chat keeps its folder, pin, tags and [chat variables](/features/models/system-prompts-and-parameters#chat-variables).
+- A fork of someone else's chat, opened from a share link, a share granted to you or a shared folder, goes into your own chats outside any folder and leaves out the owner's pin, tags, chat settings and chat variables. See [Clone or fork a shared chat](/features/chat/sharing#cloning-or-forking-a-shared-chat).
+- Forking needs the [Allow Chat Import](/features/authentication-access/rbac/permissions#3-chat-permissions) permission (`chat.import`, on by default, admins always pass). Without it **Fork chat** is not shown and `/fork` is left out of the `/` menu. Typing `/fork` by hand still runs the command, which reports **Access prohibited**.
+- You cannot fork while a reply is still streaming, in a [temporary chat](#temporary-chat) until it is saved (typing `/fork` there answers **No chat to fork**), or in a [note's chat](/features/notes).
+- An admin can hide **Fork chat** under [Visible controls](/features/administration/interface-defaults#hiding-controls).
+
+## What renders in a reply
+
+![A response with a syntax-highlighted code block](/images/features/chat/chat-code-answer.png)
+
+**Math.** Replies and your own messages render LaTeX with KaTeX. These delimiters are recognized:
+
+| Write | Renders as |
+|---|---|
+| `$...$` or `\(...\)` | Inline math |
+| `$$...$$` | Display math |
+| `\[` or `\begin{equation}` on its own line, the formula, then `\]` or `\end{equation}` on its own line | Display math |
+| `\[...\]` or `\begin{equation}...\end{equation}` on one line | Inline math |
+
+The closing delimiter must be followed by a space, a line break, punctuation, a Chinese, Japanese or Korean character, or the end of the message. So `$x$th` and `costs$5$` show as raw text, and prices such as `$5 and $10` stay as text because the second `$` is followed by `1`. Write `\$` for a dollar sign that must never start math. Math inside inline code or a code block is never rendered. Write chemical formulas and units inside dollar signs, as `$\ce{H2O}$` and `$\pu{123 kJ}$`. A bare `\ce{H2O}` drops the command and renders the letters as plain math. Click rendered math to copy its LaTeX source. Math renders only while **Render Markdown in Assistant Messages**, or **Render Markdown in User Messages** for your own messages, is on in **Settings > Preferences**.
+
+To get math that renders, you can add a line like this to the model's system prompt: `Write inline math as $...$ with a space or punctuation after the closing $, and display math with $$ on its own line before and after the formula. Never put math in code blocks.`
+
+**Links.** Links in replies, citations and web search results are clickable only for `http`, `https`, `mailto`, `tel` and relative URLs. Any other scheme, such as `ftp:`, `sms:` or application deep links like `obsidian://` and `vscode://`, renders as plain text with its label intact, so a model cannot hand you a one-click jump into a local application.
+
+**Content blocks.** Colon-fence blocks such as `:::writing`, `:::code_execution` and `:::search_results` render in a styled container with a copy button. Each block is headed by its type (**Writing**, **Code Execution**), unless the model put attributes in braces on the opening line, as in `:::writing{variant="email" subject="Short question" recipient="mail@example.com"}`. Then `subject` becomes the heading and `recipient` follows it as plain text, so a chat holding several drafted emails shows each subject as its heading. A heading too wide for the row is cut short and shown in full on hover.
+
+Running code, artifacts, Mermaid diagrams and interactive visualizations are covered in [Code Execution & Artifacts](/features/chat/code-execution).
+
+![The same response continued, with a rendered mermaid diagram and a task list](/images/features/chat/chat-rich-answer-2.png)
+
+## Tabs beside the chat {#tabs-side-panel}
+
+The **Tabs** button (split panel icon) in the top bar opens the tabs. On a large screen the workspace is always full width and the chat is its first tab, which shows the chat title and its actions menu and cannot be closed. On a small screen the tabs open as a panel next to the chat.
+
+The **+** menu opens most tabs and also holds **Overview**, the conversation map. The panel holds these tabs when they apply: **Files** for the [Open Terminal](/features/open-terminal) or [Code Interpreter](/features/chat/code-execution#files) files, **Artifacts**, **Preview** for embeds, opened citations and files you click in the chat, **Voice** for a running [voice call](/features/voice/voice-mode) and **Comments** for a saved chat with [comments](/features/chat/sharing#comments) turned on. An audio file, or a video that was transcribed when you uploaded it, plays in the **Preview** tab with its transcript below the player.
+
+Pages from the sidebar and the user menu open as tabs beside the chat: [Notes](/features/notes), [Channels](/features/channels), [Workspace](/features/models), [Automations](/features/automations/), [Calendar](/features/calendar), [Tasks](/features/folders/#tasks), the Playground and Home. Links in a message to one of these pages, note cards and `#` channel mentions open the same way. Links to a chat or a folder still open in its place. Opening a page as a tab adds a browser history entry, so Back and Forward move between the chat and the pages you opened. Pinned models open as chat tabs.
+
+**New Chat** in the sidebar, including the one in a sidebar folder, keeps the open tabs. The **New Chat** button in the top bar on mobile and the temporary chat shortcut close them. Double-click the chat's tab to rename the chat. On a [folder page](/features/folders/#the-folder-page) the same double-click renames the folder when you own it, are an admin or have write access.
+
+Without a machine selected, the **Files**, **New File**, **New Terminal**, **Browser**, **Desktop** and **Voice Note** entries in the **+** menu open a machine picker first. With [Code Interpreter](/features/chat/code-execution#files) on, **Files** opens the Code Interpreter files directly. With a machine selected, the **+** menu adds **Files** for another [file browser](/features/open-terminal/file-browser#browsing) tab, **New File** for a file you write and store on the machine with **Save As**, and **New Terminal** for another shell. **Browser** and **Desktop** show on machines that support them (see [The Browser tab](/features/open-terminal/use-cases/web-development#the-browser-tab)), and **Git** shows when the machine supports it and the working folder is inside a repository (see [Git](/features/open-terminal/file-browser#git)). A file opened from the file browser gets its own tab, with a dot for unsaved changes.
+
+Drag tabs to reorder them, or press `Alt+Shift+Left/Right` on a selected tab, and close one with its **x**. On a large screen the **Split screen** button splits the workspace into panes or merges them again. You can also drag a tab, a chat from the sidebar or a folder page, or a note from the Notes page to the edge of a pane to split the view side by side or stacked.
+
+Each saved chat remembers its tabs and split layout and restores them on any device. Terminal and Browser tabs reconnect to their session, or show **Session no longer available** once it has ended.
+
+### Side chats
+
+**New Chat** in the **+** menu, the **New Chat Tab** [shortcut](#tab-shortcuts) or `/side` opens a chat tab that starts from the current conversation, so you can ask something on the side without adding to the chat. Each use opens another numbered tab. A side chat has the same message box, commands and features as the main chat. It starts with the model's default tools and features and uses the main chat's terminal, which it cannot change.
+
+Side chats need the [Allow Side Chat](/features/authentication-access/rbac/permissions#3-chat-permissions) permission, which is off by default for users ([`USER_PERMISSIONS_CHAT_SIDE_CHAT`](/reference/env-configuration#user_permissions_chat_side_chat)). `/side` also needs exactly one selected model.
+
+A side chat is saved when you send its first message. It is a branch of the parent chat with its own title and tags, listed in the chat list and kept in the parent's folder. Its **Temporary Chat** toggle, shown to users with **Allow Temporary Chat**, makes it temporary instead, so its messages disappear when you close the tab. Users with **Enforce Temporary Chat** always get temporary side chats.
+
+Drag a chat from the sidebar onto the chat area to open it as a chat tab. This also needs **Allow Side Chat** and is not available while **Enforce Temporary Chat** and **Allow Temporary Chat** are both on.
+
+## Chat without saving (temporary chat) {#temporary-chat}
+
+A temporary chat is not saved: it never appears in your chat list or search, and it is gone when you leave it. Start one before the first message is sent, in any of these ways:
+
+- Click the **Temporary Chat** button (a dotted chat bubble) in the top bar of a new chat.
+- Press **New Temporary Chat**, `Cmd+Shift+'` (`Ctrl+Shift+'` on Windows and Linux).
+- Type [`/temporary`](#slash-commands) in the message box.
+- Open a link with `?temporary-chat=true`, such as `https://your-instance/?temporary-chat=true`. See [URL Parameters](/reference/url-parameters).
+
+To make every new chat start as temporary, turn on **Temporary Chat by Default** in **Settings > Preferences** under **Chat**. The button still switches a single new chat back. A [side chat](#side-chats) can also be temporary, with the **Temporary Chat** toggle in its tab.
+
+Once a chat has messages, it cannot switch between saved and temporary, except by saving it: click **Save Chat** in the top bar of a temporary chat that has messages, and Open WebUI creates a saved chat from the conversation and turns temporary mode off. For users, the button is unavailable when temporary chats are enforced or the **Allow Temporary Chat** permission is off. Admins can always use it.
+
+### What a temporary chat keeps and leaves out
+
+A temporary chat lives under a per-session ID with no stored chat record, so nothing it produces (messages, generated images, status updates, titles or tags) is written to the database. A running reply is picked back up after a reconnect.
+
+Features that need a saved chat are unavailable:
+
+- [To-dos](/features/chat/agent-tools#to-dos), [sub-agents](/features/chat/agent-tools#sub-agents) and [timers](/features/chat/agent-tools#timers).
+- [Terminals with an instance per chat](/features/open-terminal/terminals/orchestration/creating-terminals#machine-scope).
+- [Forking](#fork-a-chat): there is no **Fork chat** under replies and no `/fork` in the `/` menu.
+- [Comments](/features/chat/sharing#comments).
+- Favorite marks on replies, and code block edits beyond the life of the chat.
+
+That list is complete. Every other feature and tool works as it does in a normal chat, including tools that store or send data of their own, such as memory, notes and web search. Disable a tool on the model if you do not want a temporary chat to use it.
+
+Some things work differently:
+
+- **Files and images stay inside the chat.** Images are kept as base64 data and other files as their extracted text, so **Download > Export chat (.json)** in the chat menu carries them, unlike the export of a saved chat. See [Document attachments in temporary chats](/features/knowledge/document-extraction#document-attachments-in-temporary-chats) for what the browser extracts and what goes to the backend.
+- **[Chat variables](/features/models/system-prompts-and-parameters#chat-variables)** travel with each request and last only as long as the chat.
+- **The [message queue](#send-while-a-reply-is-still-running)** is kept in the browser, so it is lost on reload.
+- **Questions and approvals are a dialog in the open tab.** A question from the [ask user tool](/reference/built-in-tools), or a tool call waiting under [**Ask for approval**](/features/tools#tool-approval), appears as a dialog in the browser tab. Nobody answering within about two minutes, leaving the chat or the tab losing its connection counts as a denial, and the temporary chat must be the one open in that tab or the request is cancelled at once. In a saved chat, a reload or dropped connection is not final: the question is sent again if you reopen the chat within 60 seconds and before its time to answer runs out.
+
+Chats in [channels](/features/channels) have the same limits as temporary chats, and the ask user tool is unavailable there too.
+
+### Allow or enforce temporary chats (admins)
+
+Two permissions under **Settings > Groups** (the **Everyone** defaults, or a group's **Permissions** tab) control temporary chats for users. Admins are always exempt.
+
+| Permission | Default | Effect |
+|---|---|---|
+| **Allow Temporary Chat** ([`USER_PERMISSIONS_CHAT_TEMPORARY`](/reference/env-configuration#user_permissions_chat_temporary)) | On | Off hides the **Temporary Chat** button, `/temporary`, the **New Temporary Chat** shortcut and **Save Chat** |
+| **Enforce Temporary Chat** ([`USER_PERMISSIONS_CHAT_TEMPORARY_ENFORCED`](/reference/env-configuration#user_permissions_chat_temporary_enforced)) | Off | Every chat the user starts is temporary, side chats included. The toggle, `/temporary` and **Save Chat** are hidden because there is nothing to switch. Offered only while **Allow Temporary Chat** is on |
+
+## The sidebar
+
+Your chats are listed in the sidebar; group them with [Folders](/features/folders/).
+
+- **Activity.** The home screen can show recent activity, with new items marked, so you can pick up where you left off. Open **More** to filter by type with **Show** or by who acted with **From**. Under **Sort by**, **Last activity** groups activity by item. A model's own prompt suggestions take its place.
+- **Hover previews.** Resting the pointer on a chat opens a small preview of its most recent messages, scrolled to the end, with the number of turns in its header. Turn it off with **Chat Hover Previews** in **Settings > Preferences > Chat**, for example while sharing your screen or on a slow connection. Previews need a pointer, so they do not appear on a touchscreen.
+- **Reorder.** Drag a section such as **Folders** or **Chats** by its header to move it. On a desktop you can also drag **New Chat**, **Search** and the pages you pinned, such as **Notes** or **Workspace**. The order is saved to your account.
+- **Hide a section.** Open the three-dot menu (⋯) on a section's header and choose **Hide from sidebar**. To bring it back, open **Sidebar** in any section's three-dot menu or in the user menu and select it again.
+- **On a phone or tablet.** Drag right with one finger to pull the sidebar in and left to push it away. Every chat row carries an always-visible three-dot menu. On a phone, swipe left across the conversation to open the side panel and right to close it. These directions reverse in a right-to-left layout.
+
+An admin can hide single chat controls, such as **Fork chat** or **Attach Files**, under [Visible controls](/features/administration/interface-defaults#hiding-controls). The feature behind a hidden control keeps working.
+
+## Keyboard shortcuts
+
+Manage shortcuts in **Settings > Keyboard**. Click a shortcut's keys to record new ones. `Escape` or `Tab` cancels the recording, so `Tab` cannot be bound. The small **x** beside a shortcut unassigns it, and **Reset Defaults** restores all of them. Shortcuts are stored per user.
+
+`Cmd` below means `Ctrl` on Windows and Linux. On macOS it means `Command`, and `Ctrl` is a separate modifier.
+
+**Enable Keyboard Shortcuts** at the top of **Settings > Keyboard** (on by default) switches all of them off at once. Turn it off when they collide with your browser or operating system, `Cmd+Shift+C` for the browser inspector being a common example. The key combinations then pass through untouched, dictation included, and the hotkey hints disappear. The **Settings > Keyboard** tab keeps working, and the chat input triggers, `Tab` to accept an autocomplete suggestion and `Esc` to stop a reply or close a dialog are unaffected. To stop a single shortcut, unassign it instead. That is the usual fix for **Regenerate Response**, bound by default to the keys browsers use to reload.
+
+| Action | Default |
+|---|---|
+| New Chat | `Cmd+Shift+O` |
+| New Temporary Chat | `Cmd+Shift+'` |
+| Delete Chat | `Cmd+Shift+Backspace` |
+| Open Model Selector | `Cmd+Shift+M` |
+| Toggle Dictation | `Cmd+Shift+L` |
+| Navigate to Previous Chat | *(unassigned)* |
+| Navigate to Next Chat | *(unassigned)* |
+| Search | `Cmd+K` |
+| Open Settings | `Cmd+.` |
+| Show Shortcuts | `Cmd+/` |
+| Toggle Sidebar | `Cmd+Shift+S` |
+| Toggle Controls | *(unassigned)* |
+| Close Modal | `Escape` |
+| Focus Chat Input | `Shift+Escape` |
+| Clear Input Selections | `Escape` |
+| Generate Message Pair | `Cmd+Shift+Enter` |
+| Regenerate Response | `Cmd+R` |
+| Allow Tool Call | `Cmd+Alt+Enter` |
+| Deny Tool Call | `Cmd+Alt+Backspace` |
+| Copy Last Code Block | `Cmd+Shift+;` |
+| Copy Last Response | `Cmd+Shift+C` |
+
+- **Generate Message Pair** adds the text in the message box as your message, with a placeholder reply for each selected model that you can then edit by hand.
+- **Clear Input Selections** removes the model override, deselects tools and filters and turns off web search, image generation and code interpreter. It only fires while the message box has focus.
+- **Close Modal** closes only the dialog on top. `Escape` always closes dialogs, so keys you assign here work alongside it.
+- **Allow Tool Call** and **Deny Tool Call** answer the most recent tool call waiting for approval, which only happens when [Tool Permissions](/features/tools#tool-approval) is on and the chat is set to ask first. With several pending you answer them one keypress at a time. At any other moment the keystroke passes through.
+- **Navigate to Previous Chat**, **Navigate to Next Chat** and **Toggle Controls** ship unassigned so they cannot collide with an existing binding. The first two step through the sidebar chat list, starting at the top if the current chat is not in it. **Toggle Controls** opens and closes the tabs panel on a small screen.
+- **Delete Chat** follows the [Chat Delete permission](/features/authentication-access/rbac/permissions#3-chat-permissions). Without it the shortcut is not listed and does nothing. **New Temporary Chat** is likewise not listed without **Allow Temporary Chat**. Admins are always exempt.
+
+### Tab shortcuts {#tab-shortcuts}
+
+These sit in the **Global** section of **Settings > Keyboard** and work in the [tabs](#tabs-side-panel). **New Terminal** and **Git** use `Ctrl` on every system. A shortcut does nothing when its tab is not available, for example the terminal ones without a selected machine that supports them.
+
+| Action | Default |
+|---|---|
+| Files | `Cmd+Shift+E` |
+| Desktop | `Cmd+Alt+D` |
+| Git | `Ctrl+Shift+G` |
+| New Chat Tab | `Cmd+Alt+O` |
+| Comments | `Cmd+Shift+Y` |
+| New File | `Cmd+Alt+N` |
+| New Terminal | ``Ctrl+` `` |
+| New Browser | `Cmd+Shift+B` |
+| Close Tab | `Cmd+W` |
+| Next Tab | `Cmd+Shift+]` |
+| Previous Tab | `Cmd+Shift+[` |
+| Toggle Split | `Cmd+\` |
+| Quick Open | `Cmd+P` |
+| Voice Note | `Cmd+Alt+M` |
+
+**Quick Open** searches the files of the selected machine by name. **Voice Note** records from your microphone. **Transcribe** then turns the recording into text with the speech-to-text engine set in **Settings > Audio** (admin section), for users with the **Allow Speech to Text** [permission](/features/authentication-access/rbac/permissions#3-chat-permissions). It is not available while the engine is the browser's. **Save** writes a Markdown note with the transcript and a link to the audio, plus the audio file, to the machine's current folder.
+
+### Fixed shortcuts
+
+These cannot be rebound. **Settings > Keyboard** lists the first eight for reference.
+
+| Action | Key | Active when |
+|---|---|---|
+| Accept Autocomplete Generation, Jump to Prompt Variable | `Tab` | The message box is focused |
+| Prevent File Creation | `Cmd+Shift+V` | Pasting in a chat or a channel while **Paste Large Text as File** is on |
+| Attach File From Knowledge | `#` | Typed in the message box |
+| Add Custom Prompt | `/` | Typed in the message box |
+| Talk to Model | `@` | Typed in the message box |
+| Stop Generating | `Escape` | The message box is focused and a reply is being generated |
+| Edit Last Message | `ArrowUp` | The message box is focused |
+| Toggle Mute | `M` | Voice mode |
+| Search this folder | `/` | The [folder page](/features/folders/#the-folder-page) shows its chats and no input field is focused |
+| Filter chats in the folder | `f` | Same as above |
+| New chat in the folder | `c` | Same as above, in a folder you can add chats to |
+
+### Moving around without a mouse
+
+`Tab` and `Shift+Tab` step through the interface everywhere, whatever the **Enable Keyboard Shortcuts** setting. Whatever you have reached is marked with a clear outline. Buttons that normally appear under the pointer, such as the actions under a message, appear when you reach them with `Tab` as well. The first `Tab` on a page reaches a **Skip to main content** link. Tooltips also show on keyboard focus, and `Escape` closes them. Opening a menu from the keyboard moves focus to its first item, and arrow keys move through it.
+
+Screen readers get names for icon buttons and hear reply status, notifications and the call status as they change. In a channel or thread, each message is a list item headed by the sender's name, and new messages are read out as they arrive.
+
+## Notifications
+
+### Inbox {#inbox}
+
+The bell button at the top of the sidebar opens your inbox, with a badge counting the entries that arrived since you last opened it. It lists:
+
+- Comments on your items, replies to your comments and mentions in comments.
+- Mentions and replies in channels. From a muted channel only mentions arrive.
+- Replies in which a model mentioned you through the `search_users` [built-in tool](/reference/built-in-tools). These open the chat at that reply.
+- Failed runs of your [automations](/features/automations/), which open the run.
+- [Tasks](/features/folders/#tasks) someone else assigned to you.
+- Your calendar alerts.
+
+An entry only shows while you can still open the item it points to. The inbox is on for everyone by default. Admins switch it off with **Notifications** in **Settings > Features** (admin section) or [`ENABLE_NOTIFICATIONS`](/reference/env-configuration#enable_notifications).
+
+**Browser Notifications** and **Notification Sound** in **Settings > Notifications** are handled by your browser and need no admin setup. With **Notification Sound** on, pick a sound under **Notification sound style** and use the play button to preview it. Clicking a browser notification focuses Open WebUI and opens the chat, channel or calendar.
+
+### Get notified somewhere else (webhooks)
+
+Webhook notifications send a message to Slack, Discord or your own endpoint when a reply finishes, a channel message arrives or a calendar alert triggers, so you hear about it after you have moved on. They are off by default and need two things:
+
+| Requirement | Where |
+|---|---|
+| [`ENABLE_USER_WEBHOOKS`](/reference/env-configuration#enable_user_webhooks) (off by default) | **User Webhooks** in **Settings > Features** (admin section) |
+| The `features.webhooks` permission ([`USER_PERMISSIONS_FEATURES_USER_WEBHOOKS`](/reference/env-configuration#user_permissions_features_user_webhooks), off by default). Admins always hold it | **Settings > Groups > Permissions** |
+
+While the feature is off, the notification endpoints answer `404 Not Found`.
+
+Then add **targets** in **Settings > Notifications**. A target is a webhook URL plus the events it should receive. You can have several, for example a work Slack for channel messages and a personal endpoint for finished chats, and one is marked the default. Each target has:
+
+- **A URL**, validated when saved. It is masked when read back, showing only the scheme, host and the last few characters. Saving a masked URL unchanged keeps the stored one.
+- **Events** it subscribes to.
+- **Enabled**, to pause a target without deleting it.
+- **Automatic Delivery**: **Only when away** (the default) sends only when you have not used Open WebUI in roughly the last three minutes, and **Always** sends regardless.
+- **Target ID for notify**, the name the `notify` tool uses to pick this target. Left empty, it becomes the webhook's host name. It is saved in lowercase, and each run of characters other than letters, digits, `_` and `-` becomes a single `-`, so `Work/Slack` is saved as `work-slack`.
+
+**Send Test** fires a test notification to confirm the endpoint works.
+
+### Events {#events}
+
+| Event | Fires when |
+|---|---|
+| `chat.response_completed` | A chat reply finishes generating. |
+| `chat.response_failed` | A chat reply ends in an error, including when the provider returns an error status or cannot be reached. The notification carries the error text and a link to the chat. |
+| `channel.message_posted` | A person or a bot account posts in a channel you belong to, group channels and direct messages included. You belong to a standard channel once you have opened or posted in it. |
+| `calendar.alert_triggered` | A calendar event alert triggers. |
+| `automation.run_failed` | One of your [automations](/features/automations/) fails, on a schedule or when run by hand. It carries the automation name and the error. A code action that keeps failing on its schedule or webhook notifies once, on the first failure, and again only after a run has succeeded. A failure you start with **Run now** always notifies. |
+
+`channel.message_posted` ignores the delivery mode and is sent only while you have no Open WebUI tab open. In a channel set to [**Mentions only**](/features/channels#muting-a-channel), only messages that @mention you are sent.
+
+### Let the model notify you
+
+With the **Notifications** category of a model's built-in tools on, the model can call `notify` with a message, an optional title and an optional target id. An empty target uses your default target. This needs the webhook feature and permission above, native function calling in a chat started from the interface, and at least one enabled target.
+
+A notification the model sends goes to an enabled target whether or not that target subscribes to any event, and whether or not you are active. Event subscriptions and **Only when away** govern automatic notifications only. To stop the model notifying you, disable the target or turn off the **Notifications** category for the model. Pair `notify` with [timers](/features/chat/agent-tools#timers) to be told about something later: the timer fires a prompt back into the chat, and the model calls `notify` when it has an answer.

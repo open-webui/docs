@@ -1,0 +1,246 @@
+---
+title: "Model Settings (Admin)"
+sidebar_position: 5
+---
+
+# Model Settings (Admin)
+
+Admins manage every model on the instance in **Settings > Models** (admin section): which model new chats start on, defaults for all models, bulk visibility and access, and the base models behind users' custom models. The models Open WebUI uses for background work, such as chat titles and search queries, are set in **Settings > System Model** (admin section). Both are tabs in the Settings dialog, shown to admins only.
+
+Creating and editing a single model works the same as in [**Workspace > Models**](/features/models/), and [router models](/features/models/router-models) are set up below the model list on the same tab.
+
+## Set a default model for everyone
+
+Two instance-wide settings decide which model or models a user starts out with.
+
+| Setting | Menu action | What it does | Config key |
+| :--- | :--- | :--- | :--- |
+| **Selected Model** | **Set as Selected Model** | Pre-selects this model in a new chat for users who have no model preference of their own and no [group default models](/features/authentication-access/rbac/groups#default-models-per-group) | [`DEFAULT_MODELS`](/reference/env-configuration#default_models) |
+| **Pinned Model** | **Set as Pinned Model** | Shows this model as a shortcut in the sidebar for users who have never pinned, unpinned or reordered a model themselves | [`DEFAULT_PINNED_MODELS`](/reference/env-configuration#default_pinned_models) |
+
+Both accept more than one model, so you can hand users a small starting set. To give one group different starting models, set **Default models** in that group's editor, see [Default Models per Group](/features/authentication-access/rbac/groups#default-models-per-group).
+
+1. Go to **Settings > Models** (admin section).
+2. Find the model with **Search Models**, or narrow the list with the filter button's **View** list.
+3. Click the ellipsis (**...**) at the end of the model's row.
+4. Choose **Set as Selected Model** or **Set as Pinned Model**.
+
+![Set as Selected Model and Set as Pinned Model in a model's ellipsis menu](/images/features/models/model-row-menu.png)
+
+The change is saved immediately, no separate save step, and the row picks up a **Selected** or **Pinned** label next to the model name. Repeat on as many models as you want. To take one back out, open the same menu and choose **Remove Selected Model** or **Remove Pinned Model**. Holding **Shift** while the model list is open shows inline quick-action icons on each row, which is faster for many models.
+
+![Inline quick-action icons revealed by holding Shift](/images/features/models/model-quick-actions.png)
+
+To review what is configured, open the filter button next to the search box, point to **View** (it starts on **Available**) and pick **Selected** or **Pinned**.
+
+![The view filter with the Selected and Pinned options](/images/features/models/model-view-filter.png)
+
+Selected only sets the starting model. Users can switch to any model they have access to. To control what a user can reach, use per-model access control or **Hide**, see [Give users a curated model](#curated-models).
+
+### How a selected model resolves for a user
+
+For a new chat, Open WebUI takes the first of these that yields a model the user can actually use:
+
+1. A `model` or `models` [URL parameter](/reference/url-parameters).
+2. The models bound to the folder the chat is started in, if any.
+3. The models selected in the last saved chat the user had open in the same browser tab. Open WebUI keeps them for that tab only and uses them for one new chat, then clears them, so this step wins over **Set as default** once.
+4. The user's own default model, saved from the model selector in a chat with **Set as default**.
+5. The [default models of the user's groups](/features/authentication-access/rbac/groups#default-models-per-group), taken from the group deepest in the group hierarchy that sets some (the earliest created group wins a tie). Groups the user inherits through a parent group count too.
+6. The instance's **Selected Models**.
+7. The first available model in the list.
+
+Steps 4 to 6 also pick the starting model in Notes and the Playground.
+
+Models that have been hidden or removed are dropped at every step, so a user whose last-used model disappeared lands on a working model. Hidden models are also skipped when a new chat picks its model, so if every model is hidden, a new chat opens with no model selected.
+
+Opening an existing chat follows the same rule. The chat's models that were removed, or that the user can no longer access, are dropped from the selector. If none are left, the chat falls back through steps 4 to 7: the user's own default model, then the group default models or the **Selected Models**, then the first available model. A model that was only hidden stays selected in that chat.
+
+**Pinned Models** work differently: a user who has never pinned, unpinned or reordered a model follows the instance's **Pinned Models** in the sidebar, so later changes to them keep reaching that user. The first time the user pins, unpins or reorders a model, the current list becomes the user's own and admin changes stop reaching them. An own list emptied by unpinning everything stays empty. Pins pointing at hidden or deleted models, or models the user cannot access, stay in the user's settings but are left out of the sidebar, so they come back if the model does.
+
+## Set defaults for every model
+
+**Model Defaults**, below the model list in **Settings > Models** (admin section), sets baseline capabilities and parameters for all models at once. Open it and save with its **Save** button. It uses the same rows as the model editor: **Model Capabilities** holds the **Features**, **Default Features** and **Builtin Tools** rows, a **Tools** picker sets the default tools, **Model Parameters** holds the advanced parameters and **Prompt Suggestions** the starter chips.
+
+- **Capabilities** ([`DEFAULT_MODEL_METADATA`](/reference/env-configuration#default_model_metadata)): baseline capabilities such as vision, web search, preload files, code interpreter and builtin tools.
+- **Parameters** ([`DEFAULT_MODEL_PARAMS`](/reference/env-configuration#default_model_params)): baseline inference parameters such as temperature, top_p, max_tokens and function_calling. The environment value is read as JSON. Invalid JSON is ignored and falls back to `{}`.
+- **Tools**: tools that start enabled in new chats for every model without a tool list of its own. A model with its own tool list keeps it. The new model form starts with these tools selected.
+- **Default machine**: the machine new chats start with for every model that has no machine of its own.
+- **Prompt suggestions**: the starter chips shown when a model has none of its own. A user with activity sees the [Activity feed](/features/chat/) in that place when the selected model has no prompt suggestions, so these mainly reach new users. The globe selector translates them per language, the same way a model's own suggestions are [translated](/features/models/#translations).
+
+Model Defaults apply to chat completions only. Background requests set their parameters in [System Model Parameters](#system-model-parameters).
+
+A model's own settings win over Model Defaults, merged like this:
+
+| Setting type | Strategy | Example |
+|---|---|---|
+| **Capabilities** | Deep merge | Global sets `file_context: false`, model sets `vision: true`, so the model gets both |
+| **Other metadata** | Fill-only | Global sets description, model has none, so the model gets the global value |
+| **Parameters** | Simple merge | Global sets `temperature: 0.7`, model sets `0.3`, so the model gets `0.3` |
+| **Custom parameters** | Key-by-key merge | Global adds `service_tier`, model adds `tools`, so the model gets both, and the model's value wins on a shared name |
+
+Custom parameters are the ones added with **Add Custom Parameter**, stored under `custom_params`. They are the only group merged entry by entry, so a model that defines one of its own keeps the global ones alongside it.
+
+**Default Features** and **Builtin Tools** work as a whole row. Once a model saves its own choice in either row, that choice replaces the global row. A model can switch off any default feature that Model Defaults turns on, and a built-in tool that Model Defaults turns off stays on for a model that turns it on.
+
+Both layers only fill in what the request left out. A parameter sent in the body of a [chat completions](/reference/api-endpoints#chat-completions) request survives, so an integration that sends its own `temperature` or `max_tokens` gets the value it asked for rather than the model's saved one. The exception is **Stream Chat Response**, which still decides whether the reply streams no matter what the request asked for.
+
+If knowledge bases attached to models suddenly stop being used, check the default `function_calling`. Setting it to `native` here changes how **all** models handle attached knowledge: model-attached knowledge is no longer injected automatically, and the model has to call the builtin knowledge tools to retrieve it. See [Knowledge Base troubleshooting](/troubleshooting/feature-not-working#the-model-ignores-my-attached-knowledge-base).
+
+## Manage many models at once
+
+The **View** list in the filter button decides which models the list shows. It opens on **Available**: every base model a connection currently offers, plus every workspace model. **Unavailable** lists the base models that no connection offers anymore but that still have saved settings, for example after a provider retired a model or a connection was removed. The other views narrow the list to **Base Models**, **Workspace Models**, **Router Models**, **Enabled**, **Disabled**, **Visible**, **Hidden**, **Public**, **Private**, **Selected** or **Pinned**. The **Private** view lists shared models too.
+
+Each model's ellipsis (**...**) menu starts with one of two actions, and both ask for confirmation first:
+
+- **Reset**, on base models a connection still offers, puts the settings saved for that model back to their defaults. The model stays in the list.
+- **Delete**, on workspace models and unavailable base models, removes the model and its saved settings from the list.
+
+The **Actions** menu (the ellipsis button next to the filter button) applies **Enable All**, **Disable All**, **Show All** or **Hide All** to every model in the current view, which helps when a provider exposes hundreds of models. **Hide All** hides workspace models too, for everyone, admins included. The **Selected** and **Pinned** settings stay in place. Drag-to-reorder works in a filtered view too. The model you move lands next to the visible model you dropped it by, and every model the filter hides keeps its place.
+
+Each row shows **Public**, **Shared** or **Private** next to the model name. **Public** means every user has read access. **Shared** means specific users or groups have access. **Private** means the model has no access grants. **Make Public** and **Make Private** in the row's ellipsis (**...**) menu switch this without opening the model. **Make Private** removes every access grant, group and user shares included, not only public access. **Make Public** on a base model that has no saved settings saves an entry for it.
+
+## Give users a curated model and hide the base model {#curated-models}
+
+A common setup presents regular users with a curated model, with its own name, icon, system prompt and tools, while keeping the raw base model out of their way. A custom model always needs the user to have read access to its base model, and a base model that was never saved in **Settings > Models** is admin-only (see [Why do users see "Model not found"?](/features/models/#model-not-found)). So:
+
+1. Set the base model (for example "GPT-5.6") to **Public** with **Make Public**, so every intended user passes the base-access check. To limit it to some groups, change its **Access** instead.
+2. **Hide** the base model (ellipsis **...** > **Hide**) so it does not appear in the model selector.
+3. Create a curated model on top of that base in **Workspace > Models**. Give it its own name, avatar, system prompt, knowledge and tools, then share it with your users or leave it public.
+
+Regular users now see only the curated model in the picker. The base model stays reachable under the hood, which is what lets the curated model run. Admins can still open a hidden base model through its direct URL.
+
+When you move to a newer LLM, update the base model on the curated model, and re-point anything else built on the old base. **Export** and **Import** help you carry settings across entries.
+
+**Hide** is global, so it cannot show the raw model to power users while keeping it out of everyone else's picker, and a custom model cannot do it either, because it inherits base access. To give one group the raw model while everyone else gets only the curated one, the same upstream LLM has to appear as **two independent base models**, each with its own access control, for example by adding the model through a second connection. Restrict one base entry to your power users and make the one behind the curated model public. Because both are base models, neither inherits the other's access.
+
+## Run background tasks on a small, fast model {#system-model}
+
+Open WebUI makes small model calls in the background, separately from the answer a user is waiting for. They write chat titles, generate tags, suggest follow-up messages, produce autocomplete ghost text, rewrite a message into a retrieval or web search query, rewrite a message into an image prompt and summarize older messages when [context compaction](/troubleshooting/slow-or-cut-off#the-built-in-option-context-compaction) is on.
+
+By default all of that runs on the model the user is chatting with. On an expensive flagship model it is a bill nobody planned for, and on a slow local model it makes the whole interface feel sluggish. Pointing background work at a small, fast model is the highest-value change an administrator can make here. Only chat requests run [filter functions](/features/functions/), so a filter that logs, redacts or rewrites chat messages sees only those.
+
+The **Model** section of **Settings > System Model** (admin section) holds two pickers. Open WebUI picks between them based on the connection the chat model came from:
+
+| Field | Environment variable | Used when the chat model comes from |
+| :--- | :--- | :--- |
+| **Local System Model** | [`SYSTEM_MODEL`](/reference/env-configuration#system_model) | a connection typed **Local** (Ollama and anything else you marked local) |
+| **External System Model** | [`SYSTEM_MODEL_EXTERNAL`](/reference/env-configuration#system_model_external) | every chat model not typed **Local**, including pipe and function models and models with no connection type |
+
+Both default to **Current Model**, which means background work runs on the chat's own model. If you name a model that is no longer in Open WebUI's model list, background work falls back to the chat's model.
+
+Pick something small, fast and **non-reasoning**. A reasoning model spends seconds thinking before producing a three-word title, and you pay for those thinking tokens. For example `gpt-5.4-nano`, `gemini-3.5-flash-lite` or `claude-haiku-4-5-20251001` as the External System Model, and `qwen3.5:2b`, `gemma4:e2b` or `llama3.2:3b` as the Local System Model. The main chat experience does not change.
+
+Individual tasks can run on their own model. While a task is switched on, its section shows a picker: **Title Generation Model**, **Follow Up Generation Model** and **Tags Generation Model** under **Chats**, **Query Generation Model** under **Search** (for both retrieval and web search queries) and **Autocomplete Generation Model** under **Input**. A task's selected model takes precedence over the system model. **Default** uses the system model, or the chat model when no system model is set. If the selected task model is unavailable or is an agent, Open WebUI falls back to the system model. Context compaction has its own **Context Compaction Model** picker under **Chats** in **Settings > Features** ([`CONTEXT_COMPACTION_MODEL`](/reference/env-configuration#context_compaction_model), default **Current Model**), and only that picker sets its model.
+
+:::warning Users need read access to the system model
+The fallbacks above do not cover a model that a user cannot read. A system model or task model that exists but that a user cannot read is still picked for that user's chats, and each background request then fails the access check with `Model not found`. Admins skip that check, so the setup works when an admin tests it and fails only for accounts with the **User** role. Picking a model that is not public shows **This model is not publicly available. Please select another model.** as a reminder. For the affected users:
+
+- A new chat is named after its first message, in full.
+- Tags and follow-up suggestions never appear.
+- Knowledge retrieval and web search use the user's message, word for word, as the search query.
+- **Legacy** tool calling selects no tool.
+
+The server log shows `reason=model_read_denied` for a system model the user cannot read, or `reason=model_unregistered` for one with no saved entry in **Settings > Models** (admin section). To fix it, choose **Make Public** in the system model's ellipsis (**...**) menu in **Settings > Models** (admin section), give the users' groups read access in its **Access** settings, or set the picker back to **Current Model**.
+:::
+
+### Agent chats
+
+A chat with an [agent model](/features/open-terminal/agents) from Open Terminal cannot run background work on that agent. Chat titles and autocomplete use their task-specific model when it is available and is not an agent. Otherwise they use the **External System Model**, or the **Local System Model** when the external one is **Current Model**, unavailable or itself an agent. The connection type does not matter here.
+
+When neither the task-specific picker nor either system model picker names an available model that is not an agent, an agent chat is titled with the first 50 characters of its first message, and autocomplete offers nothing. Agent chats never get tags or follow-up suggestions, whatever the system model.
+
+### System model parameters
+
+**System Model Parameters > Configure**, in the **Model** section, opens the advanced parameter controls you know from the model editor and applies them to every background request. The equivalent environment variable is [`SYSTEM_MODEL_PARAMS`](/reference/env-configuration#system_model_params), which takes a JSON object such as `{"max_tokens":4000,"temperature":0.3}`.
+
+Left empty, title calls use the system model's own `max_tokens` from its model editor when one is set, and 1000 output tokens when none is. Tag, follow-up, query and autocomplete requests carry no output limit of their own, and neither do compaction summaries. Setting any parameter here drops the built-in 1000-token title limit, so include `max_tokens` if you still want one. Emoji generation is the one exception: it always asks for 4 tokens and ignores this setting.
+
+Reach for it when:
+
+- **A title comes back cut off.** This is the usual symptom of a reasoning system model. Thinking counts against the same 1000 tokens, so the budget can be gone before any answer is written. Raise `max_tokens` or turn `reasoning_effort` down.
+- **Background calls cost more than you expected.** Setting `max_tokens` puts a ceiling on all of them at once.
+- **Background output is too loose.** Lower `temperature` for steadier titles and tags.
+
+**Stream Chat Response**, **Stream Delta Chunk Size**, **Function Calling**, **Reasoning Tags** and **Context Compaction Threshold** have no effect on background requests.
+
+Background requests also receive the system model's own parameters from its model editor, with `SYSTEM_MODEL_PARAMS` winning on conflicting keys. On an Ollama connection, `keep_alive`, `format` and `think` are the exception: a value set in the system model's editor wins. A user's per-chat and per-account [chat parameters](/features/models/system-prompts-and-parameters) never reach background requests, and neither do the [Model Defaults](#set-defaults-for-every-model).
+
+On Ollama this matters for `num_ctx`. A **num_ctx (Ollama)** value set in a chat's **Controls** or in **Settings > Profile > Advanced** goes out only with the chat request, so a title or query request on the same model asks for a different context length, and Ollama reloads the model: users see the next reply start after a long pause. A system model, or an Ollama embedding model, that does not fit in memory beside the chat model causes the same reloads ([Ollama FAQ](https://docs.ollama.com/faq#how-does-ollama-handle-concurrent-requests)). Set `num_ctx` in the model's editor instead of per chat, or set the same `num_ctx` here when every system model is on Ollama (other connections receive it as a top-level request field), or pick a system model small enough to stay loaded beside the chat model and check with `ollama ps` that both are listed.
+
+### Turn individual tasks off
+
+Each background task has a switch in the **Chats**, **Search** and **Input** sections of **Settings > System Model**, and an environment variable:
+
+| Task | Switch | Environment variable |
+| :--- | :--- | :--- |
+| Chat title generation | **Title Generation** | [`ENABLE_TITLE_GENERATION`](/reference/env-configuration#enable_title_generation) |
+| Tag generation | **Tags Generation** | [`ENABLE_TAGS_GENERATION`](/reference/env-configuration#enable_tags_generation) |
+| Follow-up suggestions | **Follow Up Generation** | [`ENABLE_FOLLOW_UP_GENERATION`](/reference/env-configuration#enable_follow_up_generation) |
+| Autocomplete (fires as users type) | **Autocomplete Generation** | [`ENABLE_AUTOCOMPLETE_GENERATION`](/reference/env-configuration#enable_autocomplete_generation) |
+| Query rewriting for knowledge retrieval | **Retrieval Query Generation** | [`ENABLE_RETRIEVAL_QUERY_GENERATION`](/reference/env-configuration#enable_retrieval_query_generation) |
+| Query rewriting for web search | **Web Search Query Generation** | [`ENABLE_SEARCH_QUERY_GENERATION`](/reference/env-configuration#enable_search_query_generation) |
+
+On weak hardware, turn off autocomplete first. It fires as users type, so a slow system model makes the message box lag. While it is on, **Autocomplete Generation Input Max Length** limits how much of the draft is sent ([`AUTOCOMPLETE_GENERATION_INPUT_MAX_LENGTH`](/reference/env-configuration#autocomplete_generation_input_max_length), `-1` for no limit).
+
+Turning off **Title Generation**, **Tags Generation** or **Follow Up Generation** also hides the matching switch in each user's **Settings > Preferences**. **Web Search Query Generation** shows only while web search is on. Image prompt generation is switched off in **Settings > Images & Videos** (admin section) instead ([`ENABLE_IMAGE_PROMPT_GENERATION`](/reference/env-configuration#enable_image_prompt_generation)).
+
+### Change a task's prompt
+
+Each task's prompt sits next to its switch, empty by default, meaning the built-in prompt is used: **Title Generation Prompt**, **Follow Up Generation Prompt** and **Tags Generation Prompt** under **Chats**, one shared **Query Generation Prompt** under **Search** and **Autocomplete Generation Prompt** under **Input**. The **Prompts** section holds the **Image Prompt Generation Prompt**, the **Voice Mode Prompt** switch with its **Prompt Template** ([`ENABLE_VOICE_MODE_PROMPT`](/reference/env-configuration#enable_voice_mode_prompt)) and the **Tools Function Calling Prompt**. The **Context Compaction Prompt** is under **Chats** in **Settings > Features**. The [Tasks section of the environment configuration reference](/reference/env-configuration#tasks) has the full text of each built-in prompt and the placeholders it accepts.
+
+A prompt saved in one of these fields is sent as is, and the built-in prompt is used only while the field is empty. A saved prompt stays in use until its field is cleared, even after the built-in prompt changes. The same applies to a prompt set through the matching environment variable, such as [`TITLE_GENERATION_PROMPT_TEMPLATE`](/reference/env-configuration#title_generation_prompt_template).
+
+For titles this shows up as wrong chat names. Open WebUI reads the title from a JSON object such as `{ "title": "Stock Trends" }` in the system model's reply. When the reply has no such object, the chat is named after its first message, in full. If titles come out as the whole first message while **Title Generation Prompt** holds text, clear that field and click **Save** to go back to the built-in prompt, or rewrite your prompt to ask for that JSON object.
+
+Queries work the same way. Open WebUI reads the queries from a JSON object such as `{ "queries": ["stock trends 2026"] }` in the system model's reply. When the reply has no such object, the whole reply becomes the single search query, word for word, and shows that way under **Searching** or **Querying** in the chat. This happens with a saved **Query Generation Prompt** that asks for plain text, and with a reasoning system model whose reply carries its thinking as text. Clear the **Query Generation Prompt** field and click **Save**, rewrite the prompt to return `{"queries": [...]}`, or pick a non-reasoning system model.
+
+### Keep long chats out of a task prompt {#message-and-prompt-modifiers}
+
+Task prompts often have to cope with pasted documents and long code blocks. The `{{prompt}}` and `{{MESSAGES}}` variables take modifiers that cut them down. They work in task prompts and in a [router model's](/features/models/router-models#condition-scoring) scoring prompt.
+
+`{{prompt}}` supports character-based truncation:
+
+| Modifier | What it does |
+| :--- | :--- |
+| `{{prompt:start:N}}` | First N characters |
+| `{{prompt:end:N}}` | Last N characters |
+| `{{prompt:middletruncate:N}}` | First half + last half, N characters total |
+
+`{{MESSAGES}}` takes two kinds of modifier. **Message selectors**, written with a colon, choose **how many messages** to include:
+
+| Selector | What it does | Example |
+| :--- | :--- | :--- |
+| `START:N` | First N messages | `{{MESSAGES:START:5}}` |
+| `END:N` | Last N messages | `{{MESSAGES:END:5}}` |
+| `MIDDLETRUNCATE:N` | First N/2 + last N/2 messages | `{{MESSAGES:MIDDLETRUNCATE:6}}` |
+
+With 20 messages, `{{MESSAGES:MIDDLETRUNCATE:6}}` keeps messages 1-3 and 18-20, skipping the 14 in the middle.
+
+**Pipe filters**, written with `|`, cut the **content of each message** to a character limit:
+
+| Filter | What it does | Example |
+| :--- | :--- | :--- |
+| `\|start:N` | First N characters of each message | `{{MESSAGES\|start:300}}` |
+| `\|end:N` | Last N characters of each message | `{{MESSAGES\|end:300}}` |
+| `\|middletruncate:N` | First + last half of each message | `{{MESSAGES\|middletruncate:500}}` |
+
+Combine both to control which messages are included and how long each one is:
+
+| Syntax | What it does |
+| :--- | :--- |
+| `{{MESSAGES:END:2\|middletruncate:500}}` | Last 2 messages, each capped at 500 characters |
+| `{{MESSAGES:START:5\|start:200}}` | First 5 messages, each capped at 200 characters |
+| `{{MESSAGES:MIDDLETRUNCATE:10\|middletruncate:50}}` | First 5 + last 5 messages, each capped at 50 characters |
+
+Selectors count messages, not characters: `{{MESSAGES:MIDDLETRUNCATE:500}}` selects 500 messages. To limit characters per message, use a pipe filter such as `{{MESSAGES|middletruncate:500}}`. Without one, a single pasted document can fill the system model's whole context window.
+
+A title prompt that sends only the last 2 messages, each capped at 500 characters:
+
+```txt
+Chat history:
+<chat_history>
+{{MESSAGES:END:2|middletruncate:500}}
+</chat_history>
+
+Generate a short title for this conversation.
+```

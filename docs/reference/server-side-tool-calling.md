@@ -11,9 +11,9 @@ This page covers the exact requests you need when you want the *server* to do th
 
 That includes:
 
-- **[Built-in tools](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode)**: web search, knowledge, code interpreter and memory, among others.
-- **[Workspace tools](/features/extensibility/plugin/tools)**: your own Python tools.
-- **[MCP servers](/features/extensibility/mcp)** and OpenAPI tool servers configured in Open WebUI.
+- **[Built-in tools](/reference/built-in-tools)**: web search, knowledge, code interpreter and memory, among others.
+- **[Workspace tools](/features/tools)**: your own Python tools.
+- **[MCP servers](/features/tools/mcp)** and OpenAPI tool servers configured in Open WebUI.
 - **[Open Terminal](/features/open-terminal)**: the machine the model or your user has access to.
 
 ---
@@ -24,8 +24,8 @@ That includes:
 | :--- | :--- |
 | An API key | [API Keys](/features/authentication-access/api-keys). An admin has to enable the global **API Keys** toggle first, and non-admins also need the **API Keys** feature permission. |
 | The permissions the tools require | The key acts as *you*. Web search, code interpreter, image generation, notes, channels, memory and file upload are each gated by a [user permission](/features/authentication-access/rbac/permissions) as well as by the global admin toggle. If your user cannot do it in the browser, the key cannot do it either. |
-| A model with **Native** function calling | [Tool Calling Modes](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native). Native is the default and the only mode that supports built-in tools and multi-round loops. |
-| A model whose capabilities are not switched off | Built-in tools respect the per-model **Builtin Tools** categories and capabilities. See [Disabling Builtin Tools (Per-Model)](/features/extensibility/plugin/tools#disabling-builtin-tools-per-model). |
+| A model with **Native** function calling | [Tool Calling Modes](/features/tools#tool-calling-modes-default-vs-native). Native is the default and the only mode that supports built-in tools and multi-round loops. |
+| A model whose capabilities are not switched off | Built-in tools respect the per-model **Builtin Tools** categories and capabilities. See [Disabling Builtin Tools (Per-Model)](/reference/built-in-tools#what-turns-a-built-in-tool-on). |
 
 :::tip Reverse proxy already using `Authorization`?
 Send the key in `x-api-key` instead, or rename the header with [`CUSTOM_API_KEY_HEADER`](/reference/env-configuration#custom_api_key_header). See [API Keys](/features/authentication-access/api-keys#behind-a-reverse-proxy-that-consumes-authorization).
@@ -235,7 +235,7 @@ Limits, in exchange for the simplicity:
 - **One round of tool calls.** The model cannot look at a result and decide to call something else.
 - **No built-in tools.** No web search, no code interpreter, no knowledge browsing, no agentic work on a machine.
 - **No chat-scoped machines.** A request in this mode carries no `chat_id`, so a machine with `scope` set to `chat` cannot be used. Other machines work normally.
-- Legacy mode is **unsupported** and depends on a system model that reliably emits JSON. See [Tool Calling Modes](/features/extensibility/plugin/tools#tool-calling-modes-default-vs-native).
+- Legacy mode is **unsupported** and depends on a system model that reliably emits JSON. See [Tool Calling Modes](/features/tools#tool-calling-modes-default-vs-native).
 
 ---
 
@@ -450,7 +450,7 @@ To adapt it:
 | `stream: true` was sent but nothing streamed | The workspace model's **Stream Chat Response** parameter overrides the request | Clear it on the model, or accept the model's setting |
 | Web search, code interpreter, memory or image generation never offered | Missing `session_id`, missing `features` flag, missing user permission, disabled globally, or the model's **Builtin Tools** category is off | All five must line up. Check them in that order |
 | `execute_code` returns "WebSocket connection required" | The code interpreter engine is `pyodide`, which runs in the browser | Switch the engine to **Jupyter** in **Settings > Code Execution** (admin section, under **Legacy**), or drop `code_interpreter` from `features` |
-| File tools (`view_file`, `grep_chat_files`, ...) missing | They need `files` in the request body, a `session_id`, the model's **File Upload** capability on, and **Preload files** off. API requests treat Preload files as on unless the model saves it as off | See [Prompt Caching and Context Optimization](/features/chat-conversations/prompt-caching) |
+| File tools (`view_file`, `grep_chat_files`, ...) missing | They need `files` in the request body, a `session_id`, the model's **File Upload** capability on, and **Preload files** off. API requests treat Preload files as on unless the model saves it as off | See [Prompt Caching and Context Optimization](/features/models/prompt-caching) |
 | `Machine unavailable: ...` | The machine is unreachable, disabled, or your user has no access grant. Path B answers with HTTP `503`, and Path A shows the error in the assistant message | Confirm the ID appears in `GET /api/v1/machines/` for that key |
 | `Machine unavailable: 409: This machine requires a saved chat` | The machine has `scope` `chat` and the request had no saved `chat_id`. It arrives as in the row above | Use Path A with a saved chat, or pick another machine |
 | MCP tool connection fails | An OAuth-protected MCP server the API key's user has not authorised | Complete the OAuth flow once in the browser as that user |
@@ -462,7 +462,7 @@ To adapt it:
 
 - [API Endpoints](/reference/api-endpoints): the full endpoint list, Anthropic Messages API, RAG and file uploads.
 - [Backend-Controlled API Flow](/reference/api-flow): the chat and message-tree structures used in Path A.
-- [Tools](/features/extensibility/plugin/tools): built-in tool reference, native vs legacy, per-model gating.
-- [Model Context Protocol (MCP)](/features/extensibility/mcp): adding MCP servers.
+- [Tools](/features/tools): built-in tool reference, native vs legacy, per-model gating.
+- [Model Context Protocol (MCP)](/features/tools/mcp): adding MCP servers.
 - [Open Terminal](/features/open-terminal): setting up Open Terminal on a machine.
 - [API Keys](/features/authentication-access/api-keys) and [Permissions](/features/authentication-access/rbac/permissions).

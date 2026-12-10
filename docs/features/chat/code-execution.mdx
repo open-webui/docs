@@ -1,0 +1,207 @@
+---
+sidebar_position: 2
+title: "Code Execution & Artifacts"
+---
+
+# Code Execution & Artifacts
+
+To let the model run Python in a chat, open the **+** button in the message box and switch on **Code Interpreter**. The model then writes code, runs it and works from the output, including charts and files. The switch shows when the admin has the code interpreter enabled, every selected model has the **Code Interpreter** capability, you hold the **Code Interpreter** [permission](/features/authentication-access/rbac/permissions) and no [Open Terminal](/features/open-terminal) machine is selected. To have it on in every new chat with a model, switch it on under the model's [Default Features](/features/models#capabilities-and-bindings).
+
+Any Python code block in a reply also has a **Run** button, so you can run the code yourself (see [Run a code block yourself](#run-a-code-block)).
+
+## Where does the code run? {#engines}
+
+| Engine | Runs in | Packages | Isolation | Admin setup |
+| :--- | :--- | :--- | :--- | :--- |
+| **Pyodide** (default) | Your browser, through WebAssembly. No server load | A fixed set, listed [below](#libraries) | Browser sandbox, per user | None. It is the default engine |
+| **Jupyter** (legacy) | A Jupyter server you run | Whatever the server has installed | One shared environment for every user | Set the engine to **jupyter (Legacy)** and fill in the connection in **Settings > Code Execution** (admin section) |
+| **Open Terminal** | A machine running [Open Terminal](/features/open-terminal), in Docker or on a host | Anything: any language, any package, a full shell | The container, or a separate instance per user, chat or model with [Terminals](/features/open-terminal/terminals) | Connect the machine under **Machines** in **Settings > Integrations** (admin section) |
+
+**Settings > Code Execution** is one of the admin tabs in the Settings dialog, listed under a collapsed **Legacy** row at the end of the **Capabilities** group. It has two sections, each with its own switch and engine:
+
+- **Code Execution**, switched by **Enable Code Execution** ([`ENABLE_CODE_EXECUTION`](/reference/env-configuration#enable_code_execution), on by default), drives the **Run** button on code blocks. Its engine is **Code Execution Engine** ([`CODE_EXECUTION_ENGINE`](/reference/env-configuration#code_execution_engine)).
+- **Code Interpreter**, switched by **Enable Code Interpreter** ([`ENABLE_CODE_INTERPRETER`](/reference/env-configuration#enable_code_interpreter), on by default), drives the code a model runs on its own. Its engine is **Code Interpreter Engine** ([`CODE_INTERPRETER_ENGINE`](/reference/env-configuration#code_interpreter_engine)), and the section also holds **Code Interpreter Prompt Template** ([`CODE_INTERPRETER_PROMPT_TEMPLATE`](/reference/env-configuration#code_interpreter_prompt_template)), which replaces the built-in instructions when filled in.
+
+![Code execution settings](/images/admin/admin-code-execution.png)
+
+Both engines default to `pyodide`. The engine list offers **pyodide** and **jupyter (Legacy)**.
+
+**Open Terminal** is not an engine of the Code Interpreter but a machine the model works on directly: pick the machine in the chat instead of switching on **Code Interpreter**. The two cannot be on together, and selecting a machine turns the Code Interpreter off. Use Open Terminal when the work needs packages outside the Pyodide set, native speed, shell commands or files that outlive the browser. For a team, [Terminals](/features/open-terminal/terminals) gives each user, chat or model its own instance and needs an [enterprise license](/enterprise).
+
+### Connect a Jupyter server (legacy) {#jupyter}
+
+The Jupyter fields appear once a section is switched on and its engine is set to **jupyter (Legacy)**. Each section has its own **Jupyter URL**, **Jupyter Auth**, credential and **Code Execution Timeout** (60 seconds by default), so setting up Jupyter in one section applies to that section alone. To run both the **Run** button and the model's code on Jupyter, set up both. See also the [Jupyter Notebook Integration](/tutorials/integrations/dev-tools/jupyter) tutorial.
+
+**Jupyter Auth** offers **None**, **Token** and **Password**, and the field below it changes to match:
+
+| **Jupyter Auth** | Field | What Open WebUI sends to the Jupyter server |
+| --- | --- | --- |
+| **None** | None | No credentials |
+| **Token** | **Jupyter Token** | The token as a `token` query parameter on the kernel API calls and on the kernel WebSocket URL |
+| **Password** | **Jupyter Password** | A `GET login` to read the `_xsrf` cookie, then a `POST login` form with the password. The kernel API calls and the WebSocket then carry the session cookies and an `X-XSRFToken` header |
+
+Only the credential for the selected mode is sent. A token saved earlier stays unused while **Password** is selected. Each run starts a new Jupyter kernel and deletes it when the run ends, so variables and imports last only for that run. [`ENABLE_ORJSON`](/reference/env-configuration#enable_orjson) (on by default) gets the output of a run into the chat faster, which is most noticeable when the code prints a lot or generates images.
+
+:::warning Jupyter is legacy and shared by every user
+Jupyter is kept for existing setups. For new ones, use Pyodide for Python in the browser or Open Terminal for a real machine. Open WebUI connects to a single Jupyter instance with no per-user isolation. All users share the same Python runtime and filesystem, and without careful configuration code can reach system resources or other users' data. Use Jupyter for single-user, development or trusted-user setups only. For a multi-user instance, use Open Terminal.
+:::
+
+## How the model runs code {#code-interpreter}
+
+In **Native** function calling mode, the default, the code interpreter is the built-in `execute_code` tool, and the model calls `execute_code(code)` directly. It needs:
+
+1. The code interpreter enabled for the instance.
+2. **Code Interpreter** on under **Features** in the model editor.
+3. The model in Native mode, which matters only if it was switched to **Legacy** in its advanced params. See [Native or Legacy tool calling?](/features/tools#tool-calling-modes-default-vs-native)
+
+In Legacy function calling mode the model is taught to wrap code in `<code_interpreter>` tags instead, and only there are the tags acted on. In Native mode a tag block the model writes on its own is shown as text, because the code is supposed to come through the tool call. Native mode works with current models, at minimum GPT-5.6 Luna, Gemini 3.5 Flash-Lite, MiniMax M3, or Muse Glimmer 30B locally. See [Built-in Tools](/reference/built-in-tools#code-interpreter).
+
+With the Pyodide engine, Open WebUI appends instructions about the Pyodide environment and the `/mnt/uploads/` folder to the code interpreter prompt, so a custom prompt template does not need them. With Jupyter nothing is appended, because Jupyter has its own filesystem.
+
+[`CODE_INTERPRETER_BLOCKED_MODULES`](/reference/env-configuration#code_interpreter_blocked_modules) takes a comma-separated list of modules the code interpreter refuses to import. It is empty by default and blocks only direct top-level imports, so treat it as a convenience filter. The reference explains its limits.
+
+## Run a code block yourself {#run-a-code-block}
+
+A **Run** button appears on Python code blocks in replies, for every user, while **Enable Code Execution** is on. It has no permission of its own. Click it and the output appears below the block, with printed output under **STDOUT/STDERR**. When the last line of a block is an expression, such as `square(7)`, its value also shows under **RESULT**.
+
+Where it runs follows **Code Execution Engine**: in the user's own browser with Pyodide, or on the Jupyter server when the engine is `jupyter`. With Pyodide, a block runs in the same Pyodide worker as the Code Interpreter once that worker exists in the session (after a Code Interpreter run or opening its **Files** tab), so variables, imported modules and files in `/mnt/uploads/` carry over between runs. Otherwise the block gets a worker of its own. A Pyodide run that takes longer than 60 seconds stops with `Execution Time Limit Exceeded`.
+
+## Python in the browser (Pyodide) {#python}
+
+### Which libraries are available? {#libraries}
+
+Pyodide loads these packages on demand, detected from the code's import statements, plus the Python standard library (json, csv, math, datetime, os, io and so on):
+
+| Package | Use case |
+|---------|----------|
+| micropip | Package installer (internal use) |
+| requests | HTTP requests |
+| beautifulsoup4 | HTML/XML parsing |
+| numpy | Numerical computing |
+| pandas | Data analysis and manipulation |
+| matplotlib | Chart and plot generation |
+| seaborn | Statistical data visualization |
+| scikit-learn | Machine learning |
+| scipy | Scientific computing |
+| regex | Advanced regular expressions |
+| sympy | Symbolic mathematics |
+| tiktoken | Token counting for LLMs |
+| pytz | Timezone handling |
+| openpyxl | Excel files (also loaded by `pandas.read_excel` and `to_excel`) |
+| python-pptx | PowerPoint files |
+| python-docx | Word files |
+
+Nothing else can be installed at runtime, and code that imports any other package fails with an import error. Packages that need C extensions, system calls or native binaries, such as torch, tensorflow, opencv or psycopg2, cannot be made available in Pyodide. Execution is also much slower than native Python, and large datasets or CPU-heavy work can hit the browser's memory limits. Pyodide suits file analysis, calculations, text processing and charts. Telling the model it is running in a Pyodide environment helps it write code that fits.
+
+### Get files in and out {#files}
+
+Pyodide has a virtual filesystem at `/mnt/uploads/`, backed by the browser's IndexedDB through [IDBFS](https://emscripten.org/docs/api_reference/Filesystem-API.html#filesystem-api-idbfs):
+
+- **Files you attach** to a message with a server file ID are placed in `/mnt/uploads/` before the code runs, so the model and your code can read them directly. Images attached inline in a temporary chat have no server file ID and are skipped. To give Python the image bytes, upload the image through the **Files** tab.
+- **Files the code writes** to `/mnt/uploads/` stay there for later runs in the session. They survive a page reload only with [`ENABLE_PYODIDE_FILE_PERSISTENCE`](/reference/env-configuration#enable_pyodide_file_persistence) on (off by default). With it off, Pyodide runs in a sandboxed opaque-origin iframe and the filesystem is not kept across reloads.
+- **The Files tab.** With Code Interpreter on, a **Files** tab in the chat's [tabs](/features/chat/#tabs-side-panel) browses, previews, uploads, downloads and deletes files in the Pyodide filesystem. Ask the model to save its output under `/mnt/uploads/`, then download it from there. The `display_file` tool works with a server file ID or content URL, so it cannot open a Pyodide path or a model-generated `sandbox:` link.
+
+```python
+import os
+import pandas as pd
+
+print(os.listdir('/mnt/uploads'))            # list uploaded files
+df = pd.read_csv('/mnt/uploads/data.csv')    # read an upload
+df.to_csv('/mnt/uploads/result.csv', index=False)  # write output for the Files tab
+```
+
+The `/mnt/uploads/` folder, its prompt and the **Files** tab are Pyodide-only. On the Jupyter engine, files live in Jupyter's own filesystem.
+
+### Show a chart in the chat {#charts}
+
+For a matplotlib chart to appear in the chat, the code prints it as a base64 data URL:
+
+```python
+import matplotlib.pyplot as plt
+import io
+import base64
+
+plt.figure(figsize=(10, 6))
+plt.bar(['A', 'B', 'C'], [4, 7, 5])
+plt.title('Sample Chart')
+
+buf = io.BytesIO()
+plt.savefig(buf, format='png', dpi=150, bbox_inches='tight')
+buf.seek(0)
+print(f"data:image/png;base64,{base64.b64encode(buf.read()).decode('utf-8')}")
+plt.close()
+```
+
+Open WebUI detects the `data:image/png;base64,...` line in the output, uploads the image as a file and replaces the base64 string with a file URL such as `/api/v1/files/{id}/content`. The model sees that URL in the code output and embeds it in its reply as `![Chart](/api/v1/files/abc123/content)`, and the image renders inline. A prompt such as "Create a bar chart showing quarterly sales: Q1: 150, Q2: 230, Q3: 180, Q4: 310" is enough for a model that knows the pattern. Asking for "base64 data URL output" helps one that does not.
+
+| Problem | Cause | Fix |
+|-------|-------|----------|
+| Raw base64 text appears in the reply | The model repeated the base64 in its text instead of using the converted URL | Tell the model to print base64 only in code and use the URL from the output |
+| Image does not display | The code used `plt.show()` without base64 output | Use the pattern above |
+| "Analyzing..." spinner stuck | Execution timeout or error | Check the backend logs |
+
+## Work with artifacts {#artifacts}
+
+When a reply contains a single-page HTML site, an SVG image, a complete web page (HTML, JavaScript and CSS together, with HTML required) or a ThreeJS, D3.js or other JavaScript visualization, Open WebUI can show it as an artifact: a live preview in the **Artifacts** tab beside the chat. Only these formats render as artifacts.
+
+Open **Artifacts** from the **+** menu in the [tab bar](/features/chat/#tabs-side-panel). The entry appears when the chat contains a renderable artifact and the Artifacts control is visible for your account. **Detect Artifacts Automatically** in **Settings > Preferences > Artifacts**, on by default, opens the tab as a new artifact is generated. Automatic opening skips mobile and compact previews, and the tab menu works with it off.
+
+Ask the model to change the content and the update shows in the Artifacts tab. Each edit is a new version, and the version selector at the top left switches between them. Name the part to change and quote text near it for a targeted update ("Change the color of the bar in the chart from blue to red"), or ask for a full rewrite for larger changes ("Rewrite this single-page HTML website to be a landing page instead").
+
+The toolbar above the preview copies or downloads the selected version. HTML previews have **Open in full screen** at the right end of the toolbar, and SVG previews have pan and zoom controls. Tool output rendered as a Rich UI embed has its own viewer without the Artifacts toolbar.
+
+### What a preview is allowed to do {#what-a-preview-is-allowed-to-do}
+
+Artifact previews render inside a sandboxed `srcdoc` iframe. Four settings in **Settings > Preferences** build its sandbox:
+
+| Setting | Default | What it allows |
+| :--- | :--- | :--- |
+| **iframe Sandbox Allow Scripts** | On | JavaScript runs inside the preview. Most artifacts need this, and turning it off leaves anything interactive inert. |
+| **iframe Sandbox Allow Forms** | On | Forms inside the preview can be submitted. |
+| **iframe Sandbox Allow Downloads** | On | The preview can start a file download. |
+| **iframe Sandbox Allow Same Origin** | Off | The preview is treated as sharing your Open WebUI origin. |
+
+Switch the first three off to render something you do not trust while keeping it inert. Leave **Allow Same Origin** off unless something requires it: with it on, script inside a preview is same-origin with the application and can reach your session. The one error that legitimately calls for it is below.
+
+To control what the generated HTML can reach (outbound network calls, scripts, styles), set [`IFRAME_CSP`](/reference/env-configuration#iframe_csp), a Content Security Policy separate from the main app's `CONTENT_SECURITY_POLICY`. It is empty by default, since the sandbox already gives baseline isolation, and it applies to every `srcdoc` iframe in the interface: artifacts, code and HTML previews, file previews, citation modals, MCP Apps and visualizations. When set, Open WebUI prepends a `<meta http-equiv="Content-Security-Policy">` tag to the iframe document, and because the first policy wins, it overrides any CSP the generated HTML declares. A reasonable starting point:
+
+```bash
+IFRAME_CSP=default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'
+```
+
+That keeps inline scripts and styles working, which most artifacts need, while blocking `fetch`, `XMLHttpRequest` and `WebSocket`, so an artifact cannot quietly call out to the network. A policy that is too strict can leave a preview blank, so start permissive and narrow it. `IFRAME_CSP` is read at startup, so changing it needs a restart. See [Hardening](/getting-started/advanced-topics/hardening#iframe-content-security-policy) for the security walkthrough.
+
+### Why isn't the preview showing? {#artifacts-preview-not-working-uncaught-securityerror}
+
+- **The preview does not appear and the browser console shows `Artifacts.svelte:40 Uncaught SecurityError`.** Cross-origin iframe restrictions in some setups cause this. Turn on **iframe Sandbox Allow Same Origin** in **Settings > Preferences** and save.
+- **The preview went blank after setting `IFRAME_CSP`.** The policy blocks something the HTML needs. Look for CSP violation messages in the browser console and relax the policy for that resource type or origin, commonly inline `script` or `style`, `eval`, or a specific image, font or `connect` origin. To rule the CSP out, unset `IFRAME_CSP` and restart, which falls back to sandbox-only isolation.
+
+## Draw diagrams with Mermaid {#mermaid}
+
+Ask the model for a flowchart, decision tree, pie chart or other diagram "using Mermaid". When the reply has the Mermaid code in a fenced code block tagged `mermaid`, the chat renders it as a diagram:
+
+```mermaid
+graph TD;
+  A-->B;
+  B-->C{Decision};
+  C--Yes-->D;
+  C--No-->E;
+  D-->F;
+  E-->F;
+```
+
+You can zoom the rendered diagram, and the copy button at its top right copies the Mermaid source.
+
+A block that does not render has a syntax error and shows `Failed to render diagram` with the error and the raw code. A common cause is a flowchart node label with parentheses: put double quotes around the label inside the brackets, changing `A[Retry (manual)]` to `A["Retry (manual)"]`. If you can edit the reply, fix the code block and save the message. Smaller models get the syntax right more often when the prompt or system prompt points them at the [MermaidJS documentation](https://mermaid.js.org/intro/).
+
+## Draw interactive charts and explainers (visualizations) {#visualizations}
+
+With **Visualizations** on, a model can draw interactive charts, diagrams, calculators and explainers in the chat: paste a table and ask for a chart, ask for a diagram of a process or a timeline, a small calculator with fields you can change, or an explainer with a slider. The model writes a small piece of HTML, SVG and JavaScript through the `render_visualization` built-in tool, and the chat shows the result under a short title. Charts can use Chart.js. A model that has the tool uses it when a visual explains the answer better than text.
+
+Visualizations are off by default. Turn them on per model under **Builtin Tools > Visualizations** in the model editor, opened for a base model in **Settings > Models** (admin section) or for your own model in **Workspace > Models**. The tool needs [native function calling](/features/tools#tool-calling-modes-default-vs-native) and the model's **Builtin Tools** capability.
+
+Admins can rewrite the instructions that decide when and how the model draws in the **Visualization Prompt** field of the **Tools** section in **Settings > Features** (admin section), or with [`VISUALIZATION_PROMPT_TEMPLATE`](/reference/env-configuration#visualization_prompt_template). An empty value uses the default.
+
+A visualization renders in an isolated frame. [`IFRAME_CSP`](/reference/env-configuration#iframe_csp) applies to it like any other `srcdoc` iframe, and its scripts run only while **iframe Sandbox Allow Scripts** is on (see [What a preview is allowed to do](#what-a-preview-is-allowed-to-do)). When a visualization wants to send a message to the chat, you must confirm it first.
+
+If nothing renders, check that **Visualizations** is on for the model you are chatting with and that the model uses native function calling with the **Builtin Tools** capability. The feature draws only when the model calls `render_visualization`: SVG or HTML the model writes as plain text in its reply stays text.

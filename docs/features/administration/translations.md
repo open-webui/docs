@@ -17,7 +17,7 @@ Separately from that, admins can override Open WebUI's own interface wording, th
 
 | Resource | Fields | Where |
 | :--- | :--- | :--- |
-| **Models** | Name, description, prompt suggestions, model control and option names | Workspace > Models, in the model editor. See [Models](/features/workspace/models#translations) |
+| **Models** | Name, description, prompt suggestions, model control and option names | Workspace > Models, in the model editor. See [Models](/features/models#translations) |
 | **Tools** | Name, description, valve labels | Workspace > Tools, in the tool editor |
 | **Skills** | Name, description | Workspace > Skills, in the skill editor |
 | **Functions** | Name, description, valve labels, per-action labels | Settings > Functions, in the function editor |
@@ -58,7 +58,7 @@ Translated text shows wherever the resource is named, including pickers, menus, 
 
 ## Translating valve labels
 
-Tools and functions carry [valves](/features/extensibility/plugin/development/valves), the settings an admin or a user fills in. Their labels can be translated too, which matters most for user valves, since those are the ones ordinary users see under **Model controls > Controls** in the chat.
+Tools and functions carry [valves](/reference/plugins/valves), the settings an admin or a user fills in. Their labels can be translated too, which matters most for user valves, since those are the ones ordinary users see under **Model controls > Controls** in the chat.
 
 Pick a language in a tool or function editor and the code editor is replaced by a translation table listing every label the plugin exposes, both admin valves and user valves.
 
@@ -91,7 +91,7 @@ The table also has a search box and a **Modified** filter for showing only rows 
 
 ## Translating model controls
 
-A model's [controls](/features/workspace/models#model-controls) carry names people read in the chat: the control's name, its description and the name of each option. Pick a language in the model editor and the **Model controls** row lists each of them with the original as placeholder text. **Use default** clears every control translation for that language at once.
+A model's [controls](/features/models#model-controls) carry names people read in the chat: the control's name, its description and the name of each option. Pick a language in the model editor and the **Model controls** row lists each of them with the original as placeholder text. **Use default** clears every control translation for that language at once.
 
 The translations are stored with the model's other translations in `meta.i18n`, one map per language, under these keys:
 

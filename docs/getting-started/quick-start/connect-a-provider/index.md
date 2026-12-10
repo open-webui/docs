@@ -48,7 +48,7 @@ You need a running Open WebUI instance, administrator access, a reachable local 
 1. [Connect Ollama](/getting-started/quick-start/connect-a-provider/starting-with-ollama) and make sure a downloaded local model appears in the model selector.
 2. Add a hosted connection using the [OpenAI](/getting-started/quick-start/connect-a-provider/starting-with-openai), [Anthropic](/getting-started/quick-start/connect-a-provider/starting-with-anthropic), or [OpenAI-compatible provider](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible) guide.
 3. Start a conversation, select the local model, and send a short test message. Start another conversation with the hosted model and confirm that it also responds.
-4. To send the same prompt to both models, use [Multi-Model Chats](/features/chat-conversations/chat-features/multi-model-chats).
+4. To send the same prompt to both models, use [Multi-Model Chats](/features/chat/#compare-models).
 
 The selected endpoint determines where inference happens. Selecting a cloud model sends the prompt and included context to that provider. Comparing models sends the prompt to each selected endpoint. Separately configured cloud tools, extraction and embedding services keep using their own endpoints, whichever model runs locally. See [Chat Data Privacy & Encryption](/security/chat-data-privacy-and-encryption) when choosing providers for sensitive content.
 
@@ -70,7 +70,7 @@ Most providers work with a URL and an API key. A few need one extra choice in th
 | **LiteLLM proxy** | OpenAI-Compatible | **Advanced > Provider > LiteLLM**. |
 | **A provider that offers the Responses API** | OpenAI-Compatible (Responses) | **API Type > Responses**. See [Open Responses](/getting-started/quick-start/connect-a-provider/starting-with-open-responses). |
 
-The **Provider** setting names the format of the requests Open WebUI sends. Any server that speaks the llama.cpp format can use that option, including DeepSeek's hosted API. **Default** sends plain OpenAI format, which every OpenAI-compatible server accepts. The [Provider Setting](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#the-provider-setting) section lists everything each option switches on, and [How Reasoning Is Sent Back](/features/chat-conversations/chat-features/reasoning-models#how-reasoning-is-sent-back) shows which provider sends reasoning back in which field.
+The **Provider** setting names the format of the requests Open WebUI sends. Any server that speaks the llama.cpp format can use that option, including DeepSeek's hosted API. **Default** sends plain OpenAI format, which every OpenAI-compatible server accepts. The [Provider Setting](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#the-provider-setting) section lists everything each option switches on, and [How Reasoning Is Sent Back](/features/models/reasoning-models#how-reasoning-is-sent-back) shows which provider sends reasoning back in which field.
 
 To change it, open **Settings > Connections** (admin section), click the gear icon next to the connection (or **+**, then **OpenAI-Compatible (Chat Completions)**, for a new one), expand **Advanced** and pick the option from **Provider**. Save the dialog, then save the connection list. The dropdown shows on OpenAI-Compatible connections only.
 

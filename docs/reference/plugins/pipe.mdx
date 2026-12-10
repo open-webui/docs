@@ -1,0 +1,221 @@
+---
+title: "Pipe Function"
+sidebar_position: 3
+---
+
+# Pipe Function
+
+A Pipe adds a model to Open WebUI whose answer comes from your Python code instead of a provider connection. Pipe functions run on your server with full access to it, so review the [security model](/features/tools/#security) before installing one.
+
+## What does a minimal pipe look like?
+
+```python
+from pydantic import BaseModel, Field
+
+
+class Pipe:
+    class Valves(BaseModel):
+        MODEL_ID: str = Field(default="")
+
+    def __init__(self):
+        self.valves = self.Valves()
+
+    async def pipe(self, body: dict):
+        print(self.valves, body)  # the configuration and the incoming request
+        return "Hello, World!"
+```
+
+Open WebUI detects the type from a top-level class named `Pipe`. Write `pipe` and `pipes` with `async def`: a synchronous method blocks the event loop for every request. A plain `def` is converted when the function is saved or loaded, with a few exceptions listed under [Write tools and functions with `async def`](/reference/plugins/writing-tools#writing-a-custom-toolkit).
+
+- **`Valves`** holds admin settings that persist across calls. Admin `Valves` are reloaded from the database on every request, so a change in Settings applies to the next message. A pipe that needs no settings can leave the class out. See [Valves](/reference/plugins/valves).
+- **`UserValves`** holds settings each user sets for themselves. Its values arrive as `__user__["valves"]` when `__user__` is in the `pipe` signature. Users set them from the **Valves** button that the chat input shows while the pipe model is the only selected model. The button is shown to admins and to users with the [**Allow Chat Valves**](/features/authentication-access/rbac/permissions#3-chat-permissions) permission.
+- **`__init__`** should do little more than create `self.valves`.
+
+## What does `pipe()` receive?
+
+- **`body`**: the chat completion request with `metadata` removed. When the request went through a workspace model built on the pipe, `model` is already rewritten to the pipe's own id, and the workspace model's parameters and system prompt are merged in.
+- Any of `__user__`, `__request__`, `__event_emitter__`, `__event_call__`, `__chat_id__`, `__session_id__`, `__message_id__`, `__task__`, `__task_body__`, `__files__`, `__metadata__`, `__oauth_token__` and `__tools__`, each passed only when it is named in the signature. See [Reserved Arguments](/reference/plugins/reserved-args).
+
+Every call through `/api/chat/completions` gets a real `__event_emitter__` and `__event_call__`, including plain API calls. Without a browser session behind the request, emitted events reach no open chat, and `__event_call__` returns `{"error": "Client session disconnected."}` instead of an answer, so check the result for an `error` key. See [Events](/reference/plugins/events#availability).
+
+`body["messages"]` can end with a hidden tool message, added after the user's message, in web UI chats with Native function calling and the **Builtin Tools** capability on, when memories are recalled, knowledge is attached or the user has skills. See [Prompt Caching](/features/models/prompt-caching).
+
+## What can `pipe()` return?
+
+| Request | Return | Result |
+| :--- | :--- | :--- |
+| Streaming | `str` | Sent as one chunk. |
+| Streaming | sync or async generator | Streamed item by item. A `dict` or Pydantic model item is sent as JSON, a `str` that already starts with `data:` is sent unchanged, and any other `str` is wrapped as a chat chunk. Open WebUI then appends a `finish_reason: stop` chunk and `data: [DONE]`. |
+| Streaming | `StreamingResponse` | Forwarded as is. |
+| Streaming | `dict` | Sent as a single line with nothing appended. |
+| Non-streaming | `dict` or `StreamingResponse` | Returned as is. |
+| Non-streaming | Pydantic model | Dumped to a dict. |
+| Non-streaming | `str` or generator | Joined into one completion. |
+
+An exception that escapes `pipe()` is returned as `{"error": {"detail": str(e)}}` and shown as an error on the message. A string you return instead, such as `f"Error: {e}"`, renders as ordinary assistant text.
+
+Deliver the answer through the return value or `yield`. Events such as `status`, `source` and `files` work alongside it, but content sent only through `message` or `replace` events can be overwritten when the response is saved. See [Events](/reference/plugins/events#pipes-return-value-vs-events).
+
+## How do I expose several models from one pipe?
+
+Define `pipes`, as an `async def` method or a plain list attribute, returning `id` and `name` pairs. This is informally called a manifold.
+
+```python
+class Pipe:
+    async def pipes(self):
+        return [
+            {"id": "model_id_1", "name": "model_1"},
+            {"id": "model_id_2", "name": "model_2"},
+        ]
+
+    async def pipe(self, body: dict):
+        model = body.get("model", "")
+        return f"{model}: Hello, World!"
+```
+
+- Each entry appears as its own model in the selector, with the id `<function id>.<id>`. Open WebUI recovers the function id by splitting on the first dot, so sub ids may contain dots.
+- A `name` attribute on the class is prepended to every sub-model name.
+- If `pipes()` raises, the function contributes no models until it succeeds again. If an entry lacks `id` or `name`, the entries before it still appear and the entries after it are skipped.
+- The function id itself must be a valid Python identifier and is stored lowercased.
+
+## Example: proxy an OpenAI-compatible API
+
+```python
+from pydantic import BaseModel, Field
+import httpx
+
+
+class Pipe:
+    class Valves(BaseModel):
+        NAME_PREFIX: str = Field(
+            default="OPENAI/",
+            description="Prefix to be added before model names.",
+        )
+        OPENAI_API_BASE_URL: str = Field(
+            default="https://api.openai.com/v1",
+            description="Base URL for accessing OpenAI API endpoints.",
+        )
+        OPENAI_API_KEY: str = Field(
+            default="",
+            description="API key for authenticating requests to the OpenAI API.",
+        )
+
+    def __init__(self):
+        self.valves = self.Valves()
+
+    async def pipes(self):
+        if not self.valves.OPENAI_API_KEY:
+            return [{"id": "error", "name": "API Key not provided."}]
+
+        headers = {
+            "Authorization": f"Bearer {self.valves.OPENAI_API_KEY}",
+            "Content-Type": "application/json",
+        }
+
+        try:
+            async with httpx.AsyncClient() as client:
+                r = await client.get(
+                    f"{self.valves.OPENAI_API_BASE_URL}/models", headers=headers
+                )
+                r.raise_for_status()
+                models = r.json()
+
+            return [
+                {
+                    "id": model["id"],
+                    "name": f'{self.valves.NAME_PREFIX}{model.get("name", model["id"])}',
+                }
+                for model in models["data"]
+                if "gpt" in model["id"]
+            ]
+        except Exception:
+            return [
+                {
+                    "id": "error",
+                    "name": "Error fetching models. Please check your API Key.",
+                }
+            ]
+
+    async def pipe(self, body: dict, __user__: dict):
+        headers = {
+            "Authorization": f"Bearer {self.valves.OPENAI_API_KEY}",
+            "Content-Type": "application/json",
+        }
+
+        # Strip the function id prefix from the model id
+        model_id = body["model"][body["model"].find(".") + 1 :]
+
+        payload = {**body, "model": model_id}
+        url = f"{self.valves.OPENAI_API_BASE_URL}/chat/completions"
+
+        try:
+            if body.get("stream", False):
+                async def event_stream():
+                    async with httpx.AsyncClient(timeout=None) as client:
+                        async with client.stream(
+                            "POST", url, json=payload, headers=headers
+                        ) as r:
+                            r.raise_for_status()
+                            async for line in r.aiter_lines():
+                                yield line
+
+                return event_stream()
+
+            async with httpx.AsyncClient(timeout=None) as client:
+                r = await client.post(url, json=payload, headers=headers)
+                r.raise_for_status()
+                return r.json()
+        except Exception as e:
+            return f"Error: {e}"
+```
+
+`pipes()` lists the provider's models whose id contains `gpt`, prefixed with `NAME_PREFIX`. `pipe()` strips the function id from the model id, forwards the request and, for a streaming request, returns an async generator of the upstream SSE lines. Keep API keys in Valves rather than in the code, and never log them. Adapt the endpoints and headers to proxy other providers.
+
+The example uses [`httpx.AsyncClient`](https://www.python-httpx.org/async/) because `pipes()` and `pipe()` run inside Open WebUI's event loop. The synchronous `requests` library would block the loop for the whole request (for streaming, the whole stream) and stall every other request on the instance. If you must call a blocking library, wrap it in `await anyio.to_thread.run_sync(...)`.
+
+## My pipe runs an agent with its own tools. Why does the answer repeat?
+
+If your pipe wraps an agent (LangChain, LlamaIndex, a custom planner) that executes tools internally and streams the final answer, do not emit `delta.tool_calls` in the stream. Open WebUI reads `delta.tool_calls` as a request to execute those tools itself, runs its tool loop and calls your pipe again, duplicating the response up to [`CHAT_RESPONSE_MAX_TOOL_CALL_ITERATIONS`](/reference/env-configuration#chat_response_max_tool_call_iterations) times.
+
+Render each internal tool run as a `<details type="tool_calls">` block instead, the shape Open WebUI itself emits after it runs a tool, and yield it as plain content once the tool has finished:
+
+```python
+import html
+import json
+
+details_block = (
+    f'<details type="tool_calls" done="true" '
+    f'id="{call_id}" name="{name}" '
+    f'arguments="{html.escape(json.dumps(arguments))}">\n'
+    f'<summary>Tool Executed</summary>\n'
+    f'{html.escape(json.dumps(result, ensure_ascii=False))}\n'
+    f'</details>\n'
+)
+yield details_block
+```
+
+## Using Internal Open WebUI Functions
+
+A pipe can import from the `open_webui` package. These are internal code, not a stable plugin API, and can change in any release.
+
+```python
+from fastapi import Request
+
+from open_webui.models.users import Users
+from open_webui.utils.chat import generate_chat_completion
+
+
+class Pipe:
+    async def pipe(self, body: dict, __user__: dict, __request__: Request) -> str:
+        user = await Users.get_user_by_id(__user__["id"])
+        body["model"] = "qwen3.6:27b"
+        return await generate_chat_completion(__request__, body, user)
+```
+
+`generate_chat_completion` from `open_webui.utils.chat` sends the request straight to the target model's connection, skipping that model's filters, tools and attached knowledge. It still checks that a `user` role account can access the model unless [`BYPASS_MODEL_ACCESS_CONTROL`](/reference/env-configuration#bypass_model_access_control) is on.
+
+Do not call the chat route instead. `open_webui.main` also exports `generate_chat_completion` and `generate_chat_completions`, but these are the `/api/chat/completions` route itself. When the form data carries a `session_id` and a `chat_id`, the route starts a separate background chat run and returns `status`, `run_ids` and `chat_id`.
+
+## Can a pipe use external libraries?
+
+Yes. List them in the frontmatter as `requirements: package-one, package-two`, and Open WebUI installs them with pip when the function is saved, unless [`ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS`](/reference/env-configuration#enable_pip_install_frontmatter_requirements) is off or [`OFFLINE_MODE`](/reference/env-configuration#offline_mode) is on. The docstring holding the frontmatter has to be the very first line of the file. See [External packages](/reference/plugins/writing-tools#external-packages).

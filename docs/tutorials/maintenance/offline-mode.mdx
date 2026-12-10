@@ -41,7 +41,7 @@ If the machine can connect to the internet during setup, prepare the same instal
 
 In **Settings → Documents** (admin section), select your local embedding model, such as [sentence-transformers/all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), and use the download control. If you use a separate local embedding service, prepare its model and confirm Open WebUI can reach it.
 
-Upload a small text-based PDF or text file, wait for processing, and ask a question whose answer is in the file. Follow the [document-question quickstart](/features/workspace/knowledge#ask-your-first-document-question) for the complete workflow. Only a document question shows that document processing is ready.
+Upload a small text-based PDF or text file, wait for processing, and ask a question whose answer is in the file. Follow the [document-question quickstart](/features/knowledge/) for the complete workflow. Only a document question shows that document processing is ready.
 
 ## Prepare a machine that is already offline {#approach-i}
 
@@ -62,11 +62,11 @@ snapshot_download(
 )
 ```
 
-Copy the contents of that cache directory to `/app/backend/data/cache/whisper/models/` in the target deployment, preserving its structure. Configure `WHISPER_MODEL=Systran/faster-whisper-large-v3`, or choose a smaller model and use its matching identifier. See [speech-to-text configuration](/features/chat-conversations/audio/speech-to-text/stt-config) and [`WHISPER_MODEL_DIR`](/reference/env-configuration#whisper_model_dir) for custom cache locations.
+Copy the contents of that cache directory to `/app/backend/data/cache/whisper/models/` in the target deployment, preserving its structure. Configure `WHISPER_MODEL=Systran/faster-whisper-large-v3`, or choose a smaller model and use its matching identifier. See [speech-to-text configuration](/features/voice/speech-to-text) and [`WHISPER_MODEL_DIR`](/reference/env-configuration#whisper_model_dir) for custom cache locations.
 
 ### Optional text-to-speech {#i-text-to-speech}
 
-If you need speech output, prepare a local service such as [Openedai-speech](/features/chat-conversations/audio/text-to-speech/openedai-speech-integration), including its voices, model files and dependencies. Confirm it works without downloading anything at runtime. Browser speech availability depends on the browser and installed voices. Test it on the client devices you will use offline.
+If you need speech output, prepare a local service such as [Openedai-speech](/features/voice/self-hosted-tts#openedai-speech), including its voices, model files and dependencies. Confirm it works without downloading anything at runtime. Browser speech availability depends on the browser and installed voices. Test it on the client devices you will use offline.
 
 ### Embedding model {#i-embedding-model}
 
@@ -99,7 +99,7 @@ WHISPER_MODEL_AUTO_UPDATE=false
 
 :::warning Prepare caches before enabling offline settings
 
-With `HF_HUB_OFFLINE=1`, missing models cannot be downloaded. A fresh installation may start successfully but fail when you first upload or query a document. If you see **No embedding model is loaded**, check the [offline embedding troubleshooting steps](/troubleshooting/startup#valueerror-no-embedding-model-is-loaded-with-offline-mode-on-a-fresh-install).
+With `HF_HUB_OFFLINE=1`, missing models cannot be downloaded. A fresh installation may start successfully but fail when you first upload or query a document. If you see **No embedding model is loaded**, check the [offline embedding troubleshooting steps](/troubleshooting/wont-start#valueerror-no-embedding-model-is-loaded-with-offline-mode-on-a-fresh-install).
 
 :::
 
@@ -148,7 +148,7 @@ With internet access blocked and the required local services still reachable:
 1. **Restart Open WebUI and its local services.** Check the logs for missing dependencies or attempted downloads, then sign in using the intended offline authentication method.
 2. **Send a normal chat message.** Select your local model and confirm it responds after the restart.
 3. **Upload a new small document.** Use a text file or text-based PDF containing a distinctive fact, such as “The test office opens at 09:15.” Wait for processing to finish.
-4. **Ask about that fact.** Attach the file or knowledge base, ask when the test office opens, and compare the answer with the document. See [Knowledge Bases](/features/workspace/knowledge#ask-your-first-document-question) for attachment steps and prerequisites.
+4. **Ask about that fact.** Attach the file or knowledge base, ask when the test office opens, and compare the answer with the document. See [Knowledge Bases](/features/knowledge/) for attachment steps and prerequisites.
 5. **Check network controls separately.** Confirm through your firewall or network monitoring that external access is blocked. Successful chat and retrieval show that these workflows work offline. Network isolation needs its own check.
 
-If chat works but the document test fails, check the selected extraction and embedding providers, cache permissions, and the [document retrieval troubleshooting guide](/troubleshooting/rag). Test speech separately if you enabled it.
+If chat works but the document test fails, check the selected extraction and embedding providers, cache permissions, and the [document retrieval troubleshooting guide](/troubleshooting/feature-not-working#documents). Test speech separately if you enabled it.

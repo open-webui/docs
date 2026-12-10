@@ -1,0 +1,72 @@
+---
+title: "Video"
+sidebar_position: 5
+---
+
+# Video
+
+Create a short video from a text prompt, or from a starting image, in the chat. Switch **Video** on in the **+** menu of the message input and describe the clip. The finished video plays in the reply. Video models take minutes per clip, so video generation is off for regular users until an administrator [sets it up](#set-up-video-generation).
+
+## Create a video in chat
+
+1. Switch **Video** on in the **+** menu of the message input. Pick the video model there too if several are available.
+2. Describe the video and send. Attach an image first to use it as the first frame.
+3. The video appears in the reply when the provider has finished it.
+
+Videos are made by a built-in tool, so the chat model needs **Native** function calling (see [Tools](/features/tools/)). Keep your normal chat model selected, as with [images](/features/images/#generate-an-image-in-chat).
+
+If **Video** is missing from the **+** menu, check that **Video Generation** is on under **Videos** in **Settings > Images & Videos** (admin section), that your role has the **Video Generation** permission, and that the model has the **Video Generation** feature on.
+
+## Set up video generation
+
+1. Open **Settings > Images & Videos** (admin section), scroll to **Videos** and switch **Video Generation** on ([`ENABLE_VIDEO_GENERATION`](/reference/env-configuration#enable_video_generation), off by default).
+2. Under **Manage Video Connections**, click **+**, fill in the connection and save.
+3. Optionally pick a **Default Video Model**. It is used when neither the chat nor the chat model picks one.
+4. Give people access: in **Settings > Groups** (admin section), or the default permissions, turn on **Video Generation** under **Features**. It is off by default ([`USER_PERMISSIONS_FEATURES_VIDEO_GENERATION`](/reference/env-configuration#user_permissions_features_video_generation)); admins always have it. See [Permissions](/features/authentication-access/rbac/permissions).
+5. On each model that should create videos, open **Workspace > Models > Edit**, switch on **Video Generation** under **Features**, and keep the **Video Generation** category on under **Builtin Tools**. With more than one video model available, a **Default video model** row lets the model pick its own. See [Model settings](/features/models/model-settings).
+
+### Video connections
+
+A connection is one provider with a video API. Three kinds work:
+
+- **OpenAI compatible** servers, such as OpenAI itself or LiteLLM.
+- **OpenRouter**, which offers Veo, Kling, Seedance and other video models. Open WebUI picks it automatically for `openrouter.ai` URLs. Otherwise set **Provider** to **OpenRouter** under **Advanced**.
+- **ComfyUI**, which runs a video workflow of your own. See [ComfyUI video connections](#comfyui-video-connections).
+
+| Field | What it does |
+| :--- | :--- |
+| **URL** and **Auth** | The provider's base URL and how to authenticate (API key, session or OAuth forwarding, Entra ID or none), with optional extra **Headers**. **Verify Connection** tests them. |
+| **Model IDs** | The video models users can pick. Leave it empty to list the provider's video models live. With ComfyUI, empty means the model the workflow loads. |
+| **Video Size** and **Video Length** | Defaults sent with each request, for example `1280x720` and `8` seconds. |
+| **API Version** | An API version query for the provider. Not used with OpenRouter. |
+| **Additional Parameters** | Extra JSON passed through to the provider with every request. |
+| **Access** | Which users and groups may use the models of this connection. |
+
+Open WebUI waits up to 15 minutes for a video and checks its progress every 5 seconds. Change both with [`VIDEO_GENERATION_TIMEOUT`](/reference/env-configuration#video_generation_timeout) and [`VIDEO_GENERATION_POLL_INTERVAL`](/reference/env-configuration#video_generation_poll_interval).
+
+### ComfyUI video connections
+
+Choose **ComfyUI** as the **Connection Type** to generate videos with your own workflow, for example Wan, LTX-Video or HunyuanVideo. Make the server reachable as described in [ComfyUI](/features/images/comfyui#make-comfyui-reachable) and enter its address as the **URL**.
+
+1. In ComfyUI, [export your video workflow in API format](/features/images/comfyui#export-a-workflow-in-api-format). The workflow must save a video, for example with a **Save Video**, **SaveWEBM** or **Video Combine** node.
+2. In the connection, use **Upload** (or **Edit** to paste it) under **Video Workflow**.
+3. Map the workflow's nodes. Each row takes the input **Key** and the **Node Ids** it belongs to, as explained in [Map the workflow nodes](/features/images/comfyui#map-the-workflow-nodes). Only **Prompt** is required.
+4. Save the connection.
+
+Each request fills the mapped nodes. Anything you leave unmapped, or that the request does not set, keeps the value saved in the workflow.
+
+| Row | Default key | Receives |
+| :--- | :--- | :--- |
+| **Prompt** | `text` | The prompt from the chat. |
+| **Negative_prompt** | `text` | Nothing from the chat; the workflow's own value stays. |
+| **Model** | `unet_name` | The model picked in chat, when **Model IDs** is set. |
+| **Image** | `image` | The image attached in the chat, as the first frame. |
+| **Width** and **Height** | `width`, `height` | The video size. |
+| **Length** | `length` | The number of frames, when **Video Length** is set. |
+| **Fps** | `fps` | The **Frame Rate** of the connection, when you set one. |
+| **Steps** | `steps` | Nothing from the chat; the workflow's own value stays. |
+| **Seed** | `seed` | A new random seed on every request. |
+
+**Length** is a frame count: the seconds of **Video Length** times the frame rate, rounded to the nearest multiple of 8, plus 1, which is the length video models expect. For example, 8 seconds at 24 frames per second sends 193 frames. The frame rate is the connection's **Frame Rate** if set, else the value of the workflow's mapped **Fps** node, else 24.
+
+Leave **Model IDs** empty to use the model the workflow already loads. To pick from the models on the ComfyUI server, map a **Model** node, click **Verify Connection** and add the models to **Model IDs**.

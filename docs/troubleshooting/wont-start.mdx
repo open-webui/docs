@@ -1,0 +1,149 @@
+---
+title: "Open WebUI Won't Start"
+sidebar_position: 1
+---
+
+# Open WebUI Won't Start
+
+Open WebUI does not come up, keeps restarting, or the browser cannot reach it. For Alembic errors such as `no such table` or `Can't locate revision`, see [Database Migration](/getting-started/advanced-topics/database-migration).
+
+## The container keeps restarting {#container-keeps-restarting}
+
+The process exits and Docker restarts it. Check the state and the last error before each restart:
+
+```bash
+docker ps -a --filter name=open-webui
+docker inspect --format 'status={{.State.Status}} restarts={{.RestartCount}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}' open-webui
+docker logs --tail 100 --timestamps open-webui
+```
+
+Replace `open-webui` with your container name. A restart count that keeps climbing means the process keeps exiting. If `oom=true`, check free memory and any memory limit on the container. If the logs stop at the Open WebUI banner while the container stays up, see [Startup stops after the banner](#startup-stops-after-the-banner-while-hugging-face-is-slow-or-blocked).
+
+## The browser cannot connect after a Docker install {#cannot-connect-after-docker-install}
+
+Probe readiness inside the container, then through the published port, both from the Docker host:
+
+```bash
+docker exec open-webui sh -c 'curl -i --max-time 5 "http://127.0.0.1:${PORT:-8080}/ready"'
+curl -i --max-time 5 http://127.0.0.1:3000/ready
+```
+
+Replace `3000` with your published host port. The image's health check only calls `/health`. `/ready` also checks that startup finished and that the database and any configured Redis respond.
+
+- HTTP 503 with `Startup not complete`, `Database not ready` or `Redis not ready`: the server is up but that part is failing. Read the container logs.
+- The container probe cannot connect: see [The container keeps restarting](#container-keeps-restarting).
+- The container probe returns 200 with `{"status":true}` but the host probe fails: check the mapping with `docker port open-webui`. `3000:8080` forwards host port `3000` to container port `8080`. If you changed `PORT`, map to that port instead.
+
+## `No space left on device` or `database or disk is full` {#no-space-left-on-device}
+
+The filesystem behind the path in the log is out of space or inodes. In the Docker image, `/app/backend/data` holds the SQLite database, uploads and cache. With S3 storage, uploads still land on local disk first, and file reads download a local copy.
+
+```bash
+docker inspect --format '{{json .Mounts}}' open-webui
+docker exec open-webui df -h /app/backend/data
+docker exec open-webui df -i /app/backend/data
+```
+
+Use your [`DATA_DIR`](/reference/env-configuration#data_dir) if it differs. `df -h` shows free space, `df -i` free inodes, which can run out while space remains. If the container cannot stay up, check the backing filesystem on the host from the mount information. For errors from Docker itself while pulling or creating the container, check the filesystem where Docker stores its data.
+
+Free space or grow the filesystem, then retry. Keep the Open WebUI data volume; see [Backups](/tutorials/maintenance/backups) before removing anything from it.
+
+## Startup hangs after `CORS_ALLOW_ORIGIN IS SET TO '*'` on Apple Silicon {#container-hangs-at-startup-on-apple-silicon-m1m2m3}
+
+On an M-series Mac the container freezes right after migrations, at:
+
+```text
+WARNING: CORS_ALLOW_ORIGIN IS SET TO '*' - NOT RECOMMENDED FOR PRODUCTION DEPLOYMENTS.
+```
+
+No `Started server process`, no banner, no error, even on an empty data volume, and `OFFLINE_MODE` makes no difference. `Ctrl+C` does not stop it; use `docker kill`. Only Python imports of native dependencies (`pycrdt`, vector libraries, `pydub`) run at this point, and one of them wedges because the x86_64 image is running under Rosetta, usually because `DOCKER_DEFAULT_PLATFORM=linux/amd64` is set globally. Emulation is unsupported.
+
+Run the native `arm64` image:
+
+```bash
+echo $DOCKER_DEFAULT_PLATFORM          # unset it, and check Docker Desktop's settings
+docker run --platform linux/arm64 ... ghcr.io/open-webui/open-webui:main
+docker run --rm ghcr.io/open-webui/open-webui:main uname -m   # should print aarch64
+```
+
+If a hang is not architecture-related, find the blocking import. This dumps every thread's stack after 60 seconds:
+
+```bash
+docker run --rm --entrypoint python ghcr.io/open-webui/open-webui:main \
+  -X faulthandler -c "import faulthandler; faulthandler.dump_traceback_later(60); import open_webui.main; print('IMPORT OK')"
+```
+
+`IMPORT OK` means imports are fine. A stack trace names the import that blocks.
+
+## Startup stops after the banner while Hugging Face is slow or blocked {#startup-stops-after-the-banner-while-hugging-face-is-slow-or-blocked}
+
+The banner prints, then nothing for minutes, and `Application startup complete.` never appears. With the default SentenceTransformers engine, every start loads [`RAG_EMBEDDING_MODEL`](/reference/env-configuration#rag_embedding_model) (`sentence-transformers/all-MiniLM-L6-v2`) before accepting connections, and while [`RAG_EMBEDDING_MODEL_AUTO_UPDATE`](/reference/env-configuration#rag_embedding_model_auto_update) is `True` (the default) it contacts Hugging Face even when the model is cached. With hybrid search on, the reranking model does the same under `RAG_RERANKING_MODEL_AUTO_UPDATE`. An uncached model whose download fails logs `Cannot determine model snapshot path`.
+
+Pick one:
+
+- Model already cached: set `RAG_EMBEDDING_MODEL_AUTO_UPDATE=false`. If it is not cached yet, the first start still needs the network.
+- Fully offline: set [`OFFLINE_MODE=true`](/reference/env-configuration#offline_mode), which also sets `HF_HUB_OFFLINE=1` and turns both auto-update variables off. The model must already be cached (next section).
+- Behind a proxy: set `HTTPS_PROXY` (or `https_proxy`) and `NO_PROXY` in the Open WebUI process environment, for example with `-e` on `docker run`.
+- Use an external engine: set **Embedding Model Engine** in **Settings > Documents** to **Ollama**, **OpenAI** or **Azure OpenAI**, or set [`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#rag_embedding_engine). No local model loads then.
+
+## `ValueError: No embedding model is loaded` with offline mode on a fresh install {#valueerror-no-embedding-model-is-loaded-with-offline-mode-on-a-fresh-install}
+
+```text
+huggingface_hub.errors.LocalEntryNotFoundError: Cannot find an appropriate cached
+snapshot folder ... outgoing traffic has been disabled.
+
+ValueError: No embedding model is loaded. Set RAG_EMBEDDING_MODEL to a valid
+SentenceTransformer model name, or configure an external RAG_EMBEDDING_ENGINE
+(ollama, openai, azure_openai).
+```
+
+[`OFFLINE_MODE=true`](/reference/env-configuration#offline_mode) or [`HF_HUB_OFFLINE=1`](/reference/env-configuration#hf_hub_offline) was set before the local embedding model was ever downloaded, so there is nothing to load. The error surfaces on the first upload or RAG query.
+
+- Start once without offline mode so the model caches, then turn offline mode back on.
+- Or set [`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#rag_embedding_engine) to `ollama` (with a pulled `RAG_EMBEDDING_MODEL`), `openai` or `azure_openai`.
+- For air-gapped installs, bake or mount the model cache into the image or volume. See [Offline Mode](/tutorials/maintenance/offline-mode).
+
+## `WEBUI_SECRET_KEY is not set` on a fresh Windows install {#webui_secret_key-is-not-set-on-a-fresh-windows-install}
+
+`backend\start_windows.bat` generates a key only when `.webui_secret_key` does not exist. An empty file left by an earlier failed run is read as an empty key.
+
+Delete the empty `.webui_secret_key` from the `backend` folder and start again. Setting [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key) yourself also works, and is the right setup for anything beyond a personal machine.
+
+## `Could not parse SQLAlchemy URL from given URL string` {#could-not-parse-sqlalchemy-url-from-given-url-string-at-startup}
+
+`DATABASE_URL` is set but empty (`DATABASE_URL=`). The SQLite default applies only when the variable is unset. A `DATABASE_URL` left in your shell from another project also replaces the default and points Open WebUI at that database.
+
+Run `unset DATABASE_URL` to use the SQLite database in [`DATA_DIR`](/reference/env-configuration#data_dir), or set a full [`DATABASE_URL`](/reference/env-configuration#database_url).
+
+## Open WebUI stops loading after adding or updating a Function {#a-function-stops-open-webui-loading}
+
+1. Restart with [`SAFE_MODE=true`](/reference/env-configuration#safe_mode). It turns off every Function at startup.
+2. Delete or fix the Function in **Settings > Functions**.
+3. Remove `SAFE_MODE` and restart. While set, every restart turns all Functions off again.
+4. Turn the Functions you need back on in **Settings > Functions**.
+
+See [Safe Mode](/getting-started/advanced-topics/hardening#safe-mode).
+
+## `AssertionError` or pip lock errors when a Function or Tool loads (several replicas) {#function-dependency-install-crashes}
+
+A Function or Tool listing `requirements` in its frontmatter runs `pip install` at runtime, and with `UVICORN_WORKERS` above `1` every worker installs into the same environment at once. Keep `UVICORN_WORKERS=1`, set [`ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS=False`](/reference/env-configuration#enable_pip_install_frontmatter_requirements), and install packages at build time:
+
+```dockerfile
+FROM ghcr.io/open-webui/open-webui:main
+RUN pip install --no-cache-dir python-docx requests beautifulsoup4
+```
+
+See [External Packages](/reference/plugins/writing-tools#external-packages).
+
+## Schema errors after upgrading several replicas at once (several replicas) {#updates-and-migrations}
+
+Migrations run on startup, and replicas starting a new version together migrate concurrently and can corrupt the schema. Old and new versions must also never serve against the same database at once, so rolling and canary updates are unsupported across a schema-changing release.
+
+:::danger Back up before upgrading
+A migration's changes stay after you put the old image back. Restoring a backup taken before the upgrade is the only way back. See [Backup & Restore](/getting-started/updating#backup--restore).
+:::
+
+Stop all replicas, let one instance migrate, then bring the rest up on the new version. Either:
+
+- Keep `ENABLE_DB_MIGRATIONS=True` (default) on one pod and set it to `False` on all others, then roll the new image to every pod at once. This only chooses which pod migrates.
+- Or scale to `1` replica, update, wait until it has started and migrated, then scale back up.

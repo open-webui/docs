@@ -1,0 +1,73 @@
+---
+title: "Functions"
+sidebar_position: 1
+---
+
+# Functions
+
+Functions are Python plugins that change Open WebUI itself: add a model, rewrite messages, put a button under replies, or react to server events. Admins manage them in **Settings > Functions** (admin section). The model never calls a function. That is what [tools](/features/tools/) are for.
+
+## Function or tool?
+
+| I want to... | Use |
+| :--- | :--- |
+| Let the model fetch live data or call an API during a reply | [Tool](/features/tools/) |
+| Add a model or provider (including one with a non-OpenAI API), a multi-step agent, or a non-LLM interface such as a search or database front end | **Pipe** |
+| Translate, moderate, redact, log or rate-limit every message, without touching the model | **Filter** |
+| Add a button under a reply to export, summarize, share or trigger a workflow | **Action** |
+| Run code when a user signs up, a chat is deleted, the server starts or configuration changes | **Event** |
+
+The type comes from the class name in the code (`Pipe`, `Filter`, `Action` or `Event`), so you never set it by hand.
+
+- **Pipe:** shows up as a model in the model selector and handles the whole request with its `pipe()` method, with or without an LLM behind it. One pipe can expose several models (a manifold).
+- **Filter:** runs around a model. `inlet()` changes the request before it reaches the model, `request()` runs before every call to the model including each tool-loop call, `stream()` sees streamed chunks, and `outlet()` processes the finished reply.
+- **Action:** a button in the toolbar under a reply. Clicking it runs `action()`, which can show progress, ask the user for input and change the message.
+- **Event:** runs in the background with no UI. Its `event()` method receives every system event and acts on the ones it cares about. It can also register its own API endpoints.
+
+## Install a function
+
+Read the code before you install anything: functions run with full access to your server, and the [Tool Sandbox](/features/tools/#tool-sandbox) does not cover them. See [Is it safe to install tools and functions?](/features/tools/#security).
+
+- **From the community:** open the [community library](https://openwebui.com/search?type=function), click **Get** on a function, enter your instance's URL (for example `http://localhost:3000`) and click **Import to Open WebUI**. You land in the function editor. Review the code and click **Save**. [Community Plugins](/ecosystem/community/plugins) explains how to browse safely.
+- **From a URL:** in **Settings > Functions**, click **+** and choose **Import from URL**. GitHub links are converted to raw file URLs.
+- **From a file:** **Import JSON** loads functions exported with **Export JSON**.
+- **Write one:** **+ > Create** opens the editor. Enter an ID (letters, numbers and underscores), name and description, write the code and save. See [Plugin Development](/reference/plugins/).
+
+**Settings > Functions** is hidden when [`ENABLE_FUNCTIONS`](/reference/env-configuration#enable_functions) is `False`. A listed `requirements:` line installs its packages when the function first loads, while [`ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS`](/reference/env-configuration#enable_pip_install_frontmatter_requirements) is on (the default).
+
+## Turn a function on, and make it global
+
+A new function is off. Switch it on with the switch on its row in **Settings > Functions**. A disabled function is neither loaded nor run.
+
+Then decide where it applies:
+
+- **Pipes** appear in the model selector as soon as they are on.
+- **Filters and actions** apply to the models they are attached to. Edit a model in **Workspace > Models** and pick them in its **Filters** or **Actions** section, for example to moderate only public-facing models. To apply one to every model, open its **⋯** menu in **Settings > Functions** and turn on **Global**.
+- **Toggleable filters** (written with `self.toggle = True`) show a switch in the message input so each user can turn them on or off per chat. Other filters always run while they are on. See [Toggleable filters](/reference/plugins/filter#toggleable-filters-making-filters-user-controllable-selftoggle).
+- **Events** receive every event while they are on.
+
+The **⋯** menu also has **Edit**, **Clone**, **Share**, **Export** and **Delete**. A `funding_url` in the code adds a **Support** button to the row.
+
+### Turn functions on over the API {#activation-via-api}
+
+These endpoints need an administrator. `POST /api/v1/functions/create` creates a function with `is_active: false` and `is_global: false`.
+
+| Endpoint | Result |
+| :--- | :--- |
+| `GET /api/v1/functions/id/{id}` | Returns the function with its current `is_active` and `is_global`. |
+| `POST /api/v1/functions/id/{id}/toggle` | Flips `is_active` and returns the function. |
+| `POST /api/v1/functions/id/{id}/toggle/global` | Flips `is_global` and returns the function. |
+
+Both toggles flip, so call one only when the current value differs from the one you want, and read the state again before retrying after a timeout. A user-toggleable filter also has to be selected in the chat request.
+
+## Configure a function with Valves
+
+Functions are configured through Valves. The gear icon (**Valves**) on a function's row opens the admin settings its author defined, such as API keys, endpoints or thresholds, stored in the database and applied to every user. Pipes, filters and actions can also define **UserValves**, which each user sets for themselves under **Controls** in the chat's **Model controls** menu (their language, output format or a personal API key). Event functions have admin Valves only, since they run without a user. Secret Valves can be [encrypted at rest](/reference/plugins/valves#encrypting-valve-values-at-rest). See [Valves](/reference/plugins/valves) to define them.
+
+## Roll back, translate, or fix a function that stopped {#version-history}
+
+**Version history** works as it does [for tools](/features/tools/#version-history): the version picker next to **Back** in the editor, **Compare to current**, **Set as Production** and **Delete**. For functions, only admins can open and change versions, and **Production** is the version that runs. Valves and the on and **Global** switches belong to the function and keep their values when you change versions. When the current Valves do not fit an older version's code, **Set as Production** is refused with **Current Valves are incompatible with this code** and the running version stays. Versions are also reachable through the API. The endpoints change too often to document, so point an agent at the backend source to read the current ones.
+
+**Translations:** the globe selector in the function editor stores a name, a description, valve labels and per-action labels for each language, so an action button reads in the user's language. See [Translations](/features/administration/translations).
+
+**A function that switched itself off** failed to load, usually after a restart: a syntax error, a failed `import`, an exception while the class is built, or a package installed by hand in the container instead of through `requirements`. Open WebUI turns it off so it does not fail on every request, and logs `Error loading module: <function id>: <the error>`. Fix the code, then switch it back on. Saving in the editor runs the new code first, so a save that would fail to load is refused with the Python error and the saved version keeps running. See [When a plugin fails to load](/reference/plugins/#when-a-plugin-fails-to-load).

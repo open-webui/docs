@@ -1,0 +1,154 @@
+---
+title: "Docling"
+sidebar_position: 5
+---
+
+[Docling](https://github.com/docling-project/docling-serve) converts PDFs, Office documents, HTML and images to Markdown with layout detection, table parsing and OCR, and runs on your own hardware. Run docling-serve next to Open WebUI, then set **Content Extraction Engine** to **Docling** in **Settings > Documents** (admin section).
+
+## Run docling-serve
+
+For a quick test on CPU:
+
+```bash
+docker run -p 5001:5001 -e DOCLING_SERVE_ENABLE_UI=true quay.io/docling-project/docling-serve
+```
+
+For a lasting setup, add it to the Compose file that runs Open WebUI, so both share a network and Open WebUI reaches it at `http://docling-serve:5001`.
+
+**CPU:**
+
+```yaml
+services:
+  docling-serve:
+    image: quay.io/docling-project/docling-serve:latest
+    container_name: docling-serve
+    ports:
+      - "5001:5001"
+    environment:
+      - DOCLING_SERVE_ENABLE_UI=true            # test page at /ui
+      - DOCLING_SERVE_ENABLE_REMOTE_SERVICES=true  # only for picture description through an API
+      - DOCLING_SERVE_ENG_LOC_NUM_WORKERS=2
+      - OMP_NUM_THREADS=4
+      - MKL_NUM_THREADS=4
+      - UVICORN_WORKERS=1
+    restart: unless-stopped
+```
+
+**GPU (NVIDIA CUDA):** the same service with the CUDA image and a GPU reservation.
+
+```yaml
+services:
+  docling-serve:
+    image: quay.io/docling-project/docling-serve-cu128:latest
+    container_name: docling-serve
+    ports:
+      - "5001:5001"
+    environment:
+      - DOCLING_SERVE_ENABLE_UI=true
+      - DOCLING_SERVE_ENABLE_REMOTE_SERVICES=true
+      - DOCLING_SERVE_ENG_LOC_NUM_WORKERS=2
+      - UVICORN_WORKERS=1
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+```
+
+:::warning Keep UVICORN_WORKERS at 1
+docling-serve's default local orchestrator keeps its task list in each worker's memory. With more than one Uvicorn worker, a task created by one worker is unknown to the next, and conversions fail with `Task result not found. Please wait for a completion status.` or a 404. Scale with `DOCLING_SERVE_ENG_LOC_NUM_WORKERS` instead, unless you have set up shared state such as Redis.
+:::
+
+| docling-serve variable | Default | What it does |
+|---|---|---|
+| `DOCLING_SERVE_ENABLE_UI` | `false` | Serves a test page at `/ui`. |
+| `DOCLING_SERVE_ENABLE_REMOTE_SERVICES` | `false` | Allows calls to outside services. Required for picture description through an API. |
+| `DOCLING_SERVE_ENG_LOC_NUM_WORKERS` | `1` | Conversions processed in parallel. |
+| `DOCLING_SERVE_ARTIFACTS_PATH` | `/app/data` | Where model files are stored. |
+| `UVICORN_WORKERS` | `1` | Web server workers. Keep at `1`. |
+| `OMP_NUM_THREADS`, `MKL_NUM_THREADS` | `4` | CPU threads for OpenMP and Intel MKL. |
+
+Open `http://localhost:5001/ui` and convert a test document to check that the server works.
+
+## Connect Open WebUI
+
+In **Settings > Documents** (admin section):
+
+1. Set **Content Extraction Engine** to **Docling**.
+2. Set **Docling Server URL** to an address the Open WebUI container can reach: `http://docling-serve:5001` on a shared Compose network, `http://host.docker.internal:5001` when Docling runs on the Docker host, or `http://localhost:5001` when Open WebUI runs outside Docker. The default is `http://docling:5001` ([`DOCLING_SERVER_URL`](/reference/env-configuration#docling_server_url)).
+3. If your docling-serve requires one, enter **API Key**. It is sent as the `X-Api-Key` header ([`DOCLING_API_KEY`](/reference/env-configuration#docling_api_key)).
+4. Leave **API Timeout** at `300` seconds, or raise it for large or OCR-heavy files. `0` waits without limit ([`DOCLING_API_TIMEOUT`](/reference/env-configuration#docling_api_timeout)).
+5. Click **Save**, then upload a PDF to a knowledge base and check its **Indexed text**.
+
+Open WebUI submits each file to docling-serve's `/v1/convert/file/async` endpoint, polls until the job finishes, and asks for Markdown and JSON. Images are left as placeholders unless you turn on picture description. Plain text and code files are read locally and never sent to Docling. Any proxy in front of docling-serve must pass these requests through.
+
+## Set Docling options
+
+**Parameters** ([`DOCLING_PARAMS`](/reference/env-configuration#docling_params)) takes a JSON object whose keys are passed to docling-serve as form fields, unchanged. Common options:
+
+| Parameter | Values | What it does |
+|---|---|---|
+| `do_ocr` | `true`, `false` | Runs OCR on scanned pages and images. |
+| `force_ocr` | `true`, `false` | Runs OCR even on pages with a text layer. |
+| `ocr_engine` | `tesseract`, `easyocr`, `ocrmac`, `rapidocr` | The OCR library. |
+| `ocr_lang` | list of codes | OCR languages. Tesseract uses three-letter codes (`["eng", "deu"]`), EasyOCR two-letter codes (`["en", "de"]`). The wrong format gives poor or no recognition. |
+| `pdf_backend` | `dlparse_v1`, `dlparse_v2`, `dlparse_v4`, `pypdfium2` | The PDF parser. |
+| `table_mode` | `fast`, `accurate` | Table extraction quality. |
+| `pipeline` | `standard`, `fast` | Processing depth. |
+
+```json
+{
+  "do_ocr": true,
+  "pdf_backend": "dlparse_v4",
+  "table_mode": "accurate",
+  "ocr_engine": "tesseract",
+  "ocr_lang": ["eng"]
+}
+```
+
+## Describe pictures inside documents
+
+Docling can describe each picture in a document with a vision model, so diagrams and photos become searchable text. Add `"do_picture_description": true` to **Parameters** with one of:
+
+- `picture_description_local`: a vision model that runs inside the Docling container.
+- `picture_description_api`: an OpenAI-compatible endpoint, such as Ollama. docling-serve needs `DOCLING_SERVE_ENABLE_REMOTE_SERVICES=true` for this, or it refuses with `Connections to remote services is only allowed when set explicitly` (`OperationNotAllowed`).
+
+Docling reads these nested options from a JSON **string**, and Open WebUI forwards **Parameters** without re-encoding them. Write the nested value as an escaped string, as below. An inline object arrives as separate form fields, and docling-serve logs `Invalid JSON for field ...`. Plain values, booleans and lists need no escaping.
+
+Local model:
+
+```json
+{
+  "do_picture_description": true,
+  "picture_description_local": "{\"repo_id\": \"HuggingFaceTB/SmolVLM-256M-Instruct\", \"generation_config\": {\"max_new_tokens\": 200, \"do_sample\": false}, \"prompt\": \"Describe this image in a few sentences.\"}"
+}
+```
+
+Ollama:
+
+```json
+{
+  "do_picture_description": true,
+  "picture_description_api": "{\"url\": \"http://host.docker.internal:11434/v1/chat/completions\", \"params\": {\"model\": \"llava:7b\"}, \"timeout\": 60, \"prompt\": \"Describe this image in great detail.\"}"
+}
+```
+
+## Fix Docling errors
+
+Errors from Docling start with `Error calling Docling`. First check `docker logs docling-serve`, try the same file in the test page at `/ui`, and check that the Open WebUI container can reach the server URL.
+
+| Error | Cause and fix |
+|---|---|
+| `conversion timed out after 300 seconds` | The conversion took longer than **API Timeout**, or docling-serve or a proxy stopped answering. Check that the server is up, then raise **API Timeout** for large or OCR-heavy files. |
+| `Task result not found. Please wait for a completion status.` | More than one Uvicorn worker. Set `UVICORN_WORKERS=1`. |
+| 404 on `/v1/convert/file/async` | The docling-serve release is too old to provide the endpoint Open WebUI calls. Update docling-serve, and keep Open WebUI current. |
+| `conversion failed - ...` or `conversion status failure` / `skipped` | Docling could not convert the file. The message carries Docling's own reason. |
+| `Invalid JSON for field ...` in docling-serve's log | A nested parameter was written as an object. Write it as an escaped string, as in [Describe pictures inside documents](#describe-pictures-inside-documents). |
+| `Connections to remote services is only allowed when set explicitly` | Picture description through an API without `DOCLING_SERVE_ENABLE_REMOTE_SERVICES=true`. |
+
+### Citations point to the wrong page
+
+Docling marks only page changes in its Markdown, so a blank page leaves no break, and counting breaks puts every later citation on an earlier page. Open WebUI takes page numbers from the JSON output instead, but only for files extracted since it started doing so. Run [**Reindex Vectors**](/features/knowledge/document-settings#re-index-after-changing-settings), which extracts every stored file again, or upload the file again.

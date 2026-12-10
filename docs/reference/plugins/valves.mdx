@@ -1,0 +1,244 @@
+---
+title: "Valves"
+sidebar_position: 8
+---
+
+Valves and UserValves are Pydantic models declared inside a plugin class. Open WebUI renders each field as a form control (a text box, switch, dropdown or slider), saves what is entered and hands the values to your code. Use them for API keys, endpoints, thresholds and any other setting you would otherwise hard-code.
+
+- **`Valves`** are set by administrators for the whole plugin. A `Pipe`, `Filter`, `Action`, `Tools` or `Event` class can declare them. Function Valves are admin-only, since Functions are. Tool Valves can also be edited by the tool's owner and by anyone with write access to it, so treat a tool's Valves as readable by everyone you share write access with.
+- **`UserValves`** are set by each user for themselves, from the **Valves** section under **Model controls > Controls** in a chat. The section lists only enabled tools and functions. `Pipe`, `Filter`, `Action` and `Tools` can declare them. An `Event` class cannot, because event handlers run without a user.
+
+```python
+from pydantic import BaseModel, Field
+from typing import Literal
+
+
+class Filter:
+    class Valves(BaseModel):
+        # The type hint picks the UI control.
+        test_valve: int = Field(default=4, description="A numeric value")
+        # Literal renders as a dropdown.
+        choice_option: Literal["choiceA", "choiceB"] = Field(
+            default="choiceA", description="A multiple-choice value"
+        )
+        # Optional. Filters and Actions are ordered by it, lower first.
+        priority: int = Field(default=0, description="Lower values run first")
+
+    class UserValves(BaseModel):
+        test_user_valve: bool = Field(default=False, description="An on/off switch")
+
+    def __init__(self):
+        # Required for saved Valves to reach self.valves.
+        self.valves = self.Valves()
+
+    async def inlet(self, body: dict, __user__: dict):
+        # __user__ is a dict, but __user__["valves"] is a UserValves object.
+        test_user_valve = __user__["valves"].test_user_valve
+        # This also works:
+        test_user_valve = dict(__user__["valves"])["test_user_valve"]
+        # This raises TypeError, because a Pydantic model is not subscriptable:
+        # __user__["valves"]["test_user_valve"]
+        return body
+```
+
+## How saved values reach your code
+
+Before each call, Open WebUI loads the saved Valves into `self.valves`, but only when `__init__` sets `self.valves = self.Valves()` as above. Without that attribute your code never sees the values an admin saved.
+
+`__user__["valves"]` is set only when your handler declares a `__user__` parameter and the class defines `UserValves`. When the values a user saved no longer validate against your `UserValves`, a Pipe gets the defaults instead, while a Filter or an Action gets no `valves` key at all, so read it there with `__user__.get("valves")`.
+
+Saving Valves publishes a `function.valves_updated` or `tool.valves_updated` event whose subject is the plugin's ID, with `data.scope` set to `"user"` when a user saved their UserValves. The values are not in the event, so an [Event function](/reference/plugins/event) that reacts to it reads them from the database.
+
+## Changing Valves in existing code
+
+Saving a tool or function checks the Valve values already stored for it against the new code. When a stored value does not validate, for example because the new code changed a field's type or limits, the save is refused with `Current Valves are incompatible with this code: <field>: <message>` and the saved code stays as it was. Keep changed fields compatible with the stored values, or adjust the Valves first. Only fields with a stored value are checked. Setting an older version as Production runs the same check. Values users saved for `UserValves` are not checked.
+
+## Translating valve labels
+
+Valve titles, help text and dropdown option labels can be stored per language, from the globe selector in the tool or function editor. Only the labels change; field names and the values your code receives stay as written. See [Translations](/features/administration/translations#translating-valve-labels).
+
+## Input types
+
+`json_schema_extra={"input": {...}}` on a `Field` changes how it is rendered. The renderer picks the control in a fixed order:
+
+1. A `Literal` field, or one with an `enum` list, renders as a dropdown.
+2. A `bool` renders as a switch.
+3. A `multiselect` input renders as a checkbox dropdown.
+4. A `range` input renders as a slider.
+5. Any other non-string type renders as a plain text box and ignores `input.type`.
+
+The `password`, `select` and `color` input types therefore only take effect on plain `str` fields. An `Optional[str]` field has no string type of its own in the schema, so it renders as a plain text box too; use `str` with `default=""` instead. A `str` field without `input` renders as a multi-line text box. A `str` field whose `input.type` is not one of the types on this page renders no control at all, and so does a `select` without options.
+
+### Password input
+
+The `password` type masks the value on screen, with a button to reveal it. Use it for every credential, especially in UserValves, which users edit from the chat.
+
+```python
+from pydantic import BaseModel, Field
+
+
+class Tools:
+    class UserValves(BaseModel):
+        service_password: str = Field(
+            default="",
+            description="Your service password",
+            json_schema_extra={"input": {"type": "password"}},
+        )
+```
+
+### Encrypting Valve values at rest
+
+Password input only masks values in the UI. By default, Valve values, secrets included, are stored as plaintext JSON in the database. Set [`ENABLE_VALVE_ENCRYPTION=true`](/reference/env-configuration#enable_valve_encryption) to encrypt Tool and Function Valve values with Fernet (AES-128) using a key derived from [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key).
+
+:::warning Keep `WEBUI_SECRET_KEY` stable
+Rotating `WEBUI_SECRET_KEY` makes previously encrypted Valve values unreadable, and they have to be entered again. A key of any length is hashed into a valid Fernet key, except a key exactly 44 characters long, which is used verbatim and must be url-safe base64 that decodes to 32 bytes.
+:::
+
+### Dropdowns with `enum`
+
+An `enum` list in `json_schema_extra` renders a `str` field as a dropdown of those values, which also keeps users from typing an invalid one:
+
+```python
+from pydantic import BaseModel, Field
+
+COLOR_THEMES = {
+    "Plain (No Color)": [],
+    "Monochromatic Blue": ["blue", "RoyalBlue", "SteelBlue", "LightSteelBlue"],
+    "Warm & Energetic": ["orange", "red", "magenta", "DarkOrange"],
+    "Custom Sequence (See Code)": [],
+}
+
+
+class Filter:
+    class Valves(BaseModel):
+        selected_theme: str = Field(
+            "Monochromatic Blue",
+            description="Color theme for responses. 'Plain (No Color)' disables coloring.",
+            json_schema_extra={"enum": list(COLOR_THEMES.keys())},
+        )
+        custom_colors_csv: str = Field(
+            "",
+            description="Colors for the 'Custom Sequence' theme, e.g. 'red,blue,green'.",
+        )
+        colorize_type: str = Field(
+            "sequential_word",
+            description="How to apply colors.",
+            json_schema_extra={
+                "enum": ["sequential_word", "sequential_line", "per_letter", "full_message"]
+            },
+        )
+
+    def __init__(self):
+        self.valves = self.Valves()
+```
+
+`selected_theme` offers the keys of `COLOR_THEMES`, and `colorize_type` offers its four literal values. Enum option labels can be translated like other valve labels.
+
+### Select input
+
+The `select` type also renders a dropdown, and accepts either plain strings or value/label pairs:
+
+```python
+from pydantic import BaseModel, Field
+
+
+class Tools:
+    class Valves(BaseModel):
+        priority: str = Field(
+            default="medium",
+            description="Processing priority level",
+            json_schema_extra={"input": {"type": "select", "options": ["low", "medium", "high"]}},
+        )
+        log_level: str = Field(
+            default="info",
+            description="Logging verbosity",
+            json_schema_extra={
+                "input": {
+                    "type": "select",
+                    "options": [
+                        {"value": "debug", "label": "Debug (Verbose)"},
+                        {"value": "info", "label": "Info (Standard)"},
+                        {"value": "warn", "label": "Warning (Minimal)"},
+                        {"value": "error", "label": "Error (Critical Only)"},
+                    ],
+                }
+            },
+        )
+```
+
+#### Dynamic options
+
+For options computed at runtime, such as available models, databases or the user's own projects, give the name of a class method instead of a list. The method is called synchronously each time the Valves dialog opens and must return a list. An `async def` method returns a coroutine, which fails that check and leaves the field with no options and a warning in the log. The method may take a `__user__` or `user` argument to receive the current user as a dict:
+
+```python
+from pydantic import BaseModel, Field
+
+
+class Tools:
+    class UserValves(BaseModel):
+        workspace: str = Field(
+            default="",
+            description="Select your workspace",
+            json_schema_extra={"input": {"type": "select", "options": "get_user_workspaces"}},
+        )
+
+        @classmethod
+        def get_user_workspaces(cls, __user__=None) -> list[dict]:
+            if not __user__:
+                return []
+            user_id = __user__.get("id")
+            # Look up this user's workspaces in your own data source.
+            return [
+                {"value": "ws-1", "label": "Personal Workspace"},
+                {"value": "ws-2", "label": "Team Workspace"},
+            ]
+```
+
+### Multi-select input
+
+When a field should hold several of the offered options, declare it as a list and use the `multiselect` type. It renders a dropdown of checkboxes, with the chosen labels shown in the closed field:
+
+```python
+from pydantic import BaseModel, Field
+
+
+class Tools:
+    class Valves(BaseModel):
+        enabled_regions: list[str] = Field(
+            default=["eu-west-1"],
+            description="Regions to query",
+            json_schema_extra={
+                "input": {
+                    "type": "multiselect",
+                    "options": [
+                        {"value": "eu-west-1", "label": "Europe (Ireland)"},
+                        {"value": "us-east-1", "label": "US East (N. Virginia)"},
+                        {"value": "ap-south-1", "label": "Asia Pacific (Mumbai)"},
+                    ],
+                }
+            },
+        )
+```
+
+Options are declared exactly as for `select`: a list of strings, value/label pairs, or the name of a method that returns them. The value stays a real list end to end. Other `list` valves are edited as comma-separated text and split on save, which makes an option containing a comma impossible to express; a multiselect field skips that round trip.
+
+### Slider input
+
+A number field can render as a slider with a number box beside it; both edit the same value. Use the `range` type and set the ends with `ge` and `le`:
+
+```python
+from pydantic import BaseModel, Field
+
+
+class Tools:
+    class Valves(BaseModel):
+        temperature: float = Field(
+            default=0.7,
+            ge=0,
+            le=2,
+            description="Sampling temperature",
+            json_schema_extra={"input": {"type": "range", "step": 0.1}},
+        )
+```
+
+`step` is optional; without it the slider moves in steps of 1. Always set `ge` and `le`, or the slider runs from 0 to 100. It works in `Valves` and `UserValves`.

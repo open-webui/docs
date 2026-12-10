@@ -70,7 +70,7 @@ ENABLE_DB_MIGRATIONS=false
 :::warning Database Migrations
 Set `ENABLE_DB_MIGRATIONS=false` on **all instances except one**. During updates, scale down to a single instance, allow migrations to complete, then scale back up. Concurrent migrations can corrupt your database.
 
-For a release that changes the schema, move every instance to the new version at once. Old and new instances must never serve traffic against the same database at the same time, whatever rolling-deployment machinery your platform offers. Back the database up before you start. See [Updates and Migrations](/troubleshooting/multi-replica#updates-and-migrations).
+For a release that changes the schema, move every instance to the new version at once. Old and new instances must never serve traffic against the same database at the same time, whatever rolling-deployment machinery your platform offers. Back the database up before you start. See [Updates and Migrations](/troubleshooting/wont-start#updates-and-migrations).
 :::
 
 For the complete step-by-step scaling walkthrough, see [Scaling Open WebUI](/getting-started/advanced-topics/scaling). For the full environment variable reference, see [Environment Variable Configuration](/reference/env-configuration).
@@ -153,7 +153,7 @@ For full monitoring setup details, see [Monitoring](/reference/monitoring) and [
 - **[Security](/enterprise/security)**: Compliance frameworks, SSO/LDAP integration, RBAC and audit logging.
 - **[Integration](/enterprise/integration)**: Connecting AI models, pipelines, and extending functionality.
 - **[Scaling Open WebUI](/getting-started/advanced-topics/scaling)**: The complete step-by-step technical scaling guide.
-- **[Multi-Replica Troubleshooting](/troubleshooting/multi-replica)**: Solutions for common issues in scaled deployments.
+- **[Multi-Replica Troubleshooting](/troubleshooting/broken-page-or-replies#several-replicas)**: Solutions for common issues in scaled deployments.
 
 ---
 

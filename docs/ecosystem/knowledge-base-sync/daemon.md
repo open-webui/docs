@@ -204,7 +204,7 @@ oikb history --clear --days 7   # prune entries older than 7 days
 
 ## Let the model trigger syncs
 
-The daemon is also an **[OpenAPI tool server](/features/extensibility/mcp)**. Point Open WebUI at it and a model can trigger a sync, check its status and read sync history as tool calls during a chat:
+The daemon is also an **[OpenAPI tool server](/features/tools/mcp)**. Point Open WebUI at it and a model can trigger a sync, check its status and read sync history as tool calls during a chat:
 
 > **You:** The handbook KB looks out of date. Re-sync it and tell me what changed.
 >
@@ -225,7 +225,7 @@ To connect it:
 1. **Secure it first.** Set `OIKB_API_KEY` so that only holders of the key can call `/sync` and `/history`.
 2. Add the daemon's URL (for example `http://oikb:8080`) as a tool server. Use **Connectors** in **Settings → Integrations** (admin section). Supply the same `OIKB_API_KEY` as the connection's API key.
 
-This is a standard OpenAPI tool-server connection, the same mechanism described on the [OpenAPI / MCP tool servers](/features/extensibility/mcp) page.
+This is a standard OpenAPI tool-server connection, the same mechanism described on the [OpenAPI / MCP tool servers](/features/tools/mcp) page.
 
 ---
 
@@ -338,5 +338,5 @@ To sync at build time, run the image as a one-shot step. See [One-shot sync in C
 ## See also
 
 - **[Knowledge Base Sync (oikb)](/ecosystem/knowledge-base-sync)**: installation, sources, connectors, filtering and the CLI.
-- **[Knowledge](/features/workspace/knowledge)**: the Knowledge Base feature this keeps in sync.
-- **[OpenAPI / MCP tool servers](/features/extensibility/mcp)**: connecting external tool servers to Open WebUI.
+- **[Knowledge](/features/knowledge/knowledge-bases)**: the Knowledge Base feature this keeps in sync.
+- **[OpenAPI / MCP tool servers](/features/tools/mcp)**: connecting external tool servers to Open WebUI.

@@ -132,7 +132,7 @@ The per-address limit is shared across workers and replicas through Redis when i
 
 ## Events and Logs
 
-Open WebUI emits the events below. An [Event function](/features/extensibility/plugin/functions/event) runs your own Python when one of them fires, for example to alert your security team when wrong codes keep coming in for an account, to notify admins when someone changes the MFA switches or to record enrollments and recovery code use in an external system:
+Open WebUI emits the events below. An [Event function](/reference/plugins/event) runs your own Python when one of them fires, for example to alert your security team when wrong codes keep coming in for an account, to notify admins when someone changes the MFA switches or to record enrollments and recovery code use in an external system:
 
 | Event | When |
 |---|---|

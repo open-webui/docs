@@ -56,7 +56,7 @@ Avoid the rolling `:main` and `:latest` tags in production. Pin a `v0.x.y` tag f
 - **Platform-native auto-scaling**: Configure your container service to scale on CPU utilization, memory or request count.
 - **Health checks**: Use `/health` for liveness and `/ready` for readiness. `/ready` waits for startup to finish and checks database and Redis connectivity.
 - **Task-level env vars**: Pass all shared infrastructure configuration as environment variables or secrets in your task definition.
-- **Session affinity**: Optional. It is required only with `ENABLE_WEBSOCKET_SUPPORT=false`. See [Session Affinity](/troubleshooting/multi-replica#session-affinity-sticky-sessions). With `WEBSOCKET_MANAGER=redis`, Redis carries live updates between instances either way.
+- **Session affinity**: Optional. It is required only with `ENABLE_WEBSOCKET_SUPPORT=false`. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). With `WEBSOCKET_MANAGER=redis`, Redis carries live updates between instances either way.
 
 ## Key Considerations
 
@@ -65,7 +65,7 @@ Avoid the rolling `:main` and `:latest` tags in production. Pin a `v0.x.y` tag f
 | **Storage** | Use object storage (S3, GCS, Azure Blob) or a shared filesystem (such as EFS). Container-local storage is ephemeral and not shared across tasks. |
 | **Tika sidecar** | Run Tika as a sidecar container in the same task definition, or as a separate service. A sidecar keeps extraction traffic local. |
 | **Secrets management** | Use your platform's secrets manager (AWS Secrets Manager, Azure Key Vault, GCP Secret Manager) for `DATABASE_URL`, `REDIS_URL` and `WEBUI_SECRET_KEY`. |
-| **Updates** | Scale the service down to a single task, deploy the new image on it (`ENABLE_DB_MIGRATIONS=true`), wait for it to become healthy, then scale the remaining tasks back up (`ENABLE_DB_MIGRATIONS=false`). Releases that change the schema need this procedure, since old and new tasks must never serve traffic at the same time. See [Updates and Migrations](/troubleshooting/multi-replica#updates-and-migrations). |
+| **Updates** | Scale the service down to a single task, deploy the new image on it (`ENABLE_DB_MIGRATIONS=true`), wait for it to become healthy, then scale the remaining tasks back up (`ENABLE_DB_MIGRATIONS=false`). Releases that change the schema need this procedure, since old and new tasks must never serve traffic at the same time. See [Updates and Migrations](/troubleshooting/wont-start#updates-and-migrations). |
 
 ## Anti-Patterns to Avoid
 

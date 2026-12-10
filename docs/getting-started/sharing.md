@@ -20,10 +20,10 @@ Start with an administrator account and a model endpoint the Open WebUI server c
 1. [Install Open WebUI](/getting-started/quick-start) and [connect a model](/getting-started/quick-start/connect-a-provider). Confirm that the administrator can send a message and receive an answer.
 2. Choose a [network-access option](#opening-your-instance-to-the-team) below and check that a teammate can reach the login page. Use HTTPS for remote access.
 3. [Approve user accounts](#the-pending-queue) or [configure SSO](/features/authentication-access/auth/sso) with your identity provider.
-4. Create [groups](/features/authentication-access/rbac/groups) and grant access to the appropriate [models](/features/workspace/models) and [knowledge bases](/features/workspace/knowledge). Review [default and group permissions](/features/authentication-access/rbac/permissions) together. Permissions are additive.
+4. Create [groups](/features/authentication-access/rbac/groups) and grant access to the appropriate [models](/features/models) and [knowledge bases](/features/knowledge/knowledge-bases). Review [default and group permissions](/features/authentication-access/rbac/permissions) together. Permissions are additive.
 5. Sign in as a regular user and follow the [access checks](#verify-team-access) at the end of this page. Check as a teammate, because an administrator sees more than a regular account does.
 
-Knowledge bases and conversations stay private to their owners. Grant access to knowledge bases explicitly, and use [chat sharing](/features/chat-conversations/chat-features/chatshare) when you want to share a conversation snapshot.
+Knowledge bases and conversations stay private to their owners. Grant access to knowledge bases explicitly, and use [chat sharing](/features/chat/sharing) when you want to share a conversation snapshot.
 
 ## Built for Teams
 

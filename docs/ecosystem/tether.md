@@ -77,7 +77,7 @@ Personal, non-commercial use is free under the [personal-use exception](https://
 
 Use compatible versions of Tether, Open WebUI and Open Terminal. The instance needs [`ENABLE_WEBSOCKET_SUPPORT`](/reference/env-configuration#enable_websocket_support) and, for terminal access, [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers). More than one [`UVICORN_WORKERS`](/reference/env-configuration#uvicorn_workers) worker requires [Redis](/reference/env-configuration#redis_url).
 
-If your computer is missing, check that Tether and Open Terminal are running and connected, and that both devices use the same instance and account. If the model does not use it, check its [Machine capability](/features/workspace/models#capabilities-and-bindings) and [native tool-calling mode](/features/open-terminal/setup/connecting#8-enable-native-function-calling).
+If your computer is missing, check that Tether and Open Terminal are running and connected, and that both devices use the same instance and account. If the model does not use it, check its [Machine capability](/features/models#capabilities-and-bindings) and [native tool-calling mode](/features/open-terminal/setup/connecting#8-enable-native-function-calling).
 
 For missing models or tools, enable their connections in Tether and confirm the services are reachable from that computer. MCP requires matching relay support and external tools enabled in Open WebUI.
 

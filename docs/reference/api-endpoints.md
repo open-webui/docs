@@ -66,7 +66,7 @@ curl -X POST https://open-webui.example.com/api/v1/models/model/delete \
 
 **Profile pictures travel as data too.** When `meta.profile_image_url` points at a file on the instance, `export` replaces it with a `data:image/...;base64,...` URI. If that file cannot be read, the picture is exported as `null` and the request still succeeds.
 
-**Voice avatars travel as references.** A [voice avatar](/features/chat-conversations/chat-features/voice-mode#voice-avatars) and its animations stay files on the source instance, and the export only carries their file IDs. Importing or syncing a model whose avatar or animation files are missing or not accessible on the target instance fails with `403` (`Avatar or animation file is not accessible. Upload it again.`). Upload the avatar on the target instance first.
+**Voice avatars travel as references.** A [voice avatar](/features/voice/voice-mode#voice-avatars) and its animations stay files on the source instance, and the export only carries their file IDs. Importing or syncing a model whose avatar or animation files are missing or not accessible on the target instance fails with `403` (`Avatar or animation file is not accessible. Upload it again.`). Upload the avatar on the target instance first.
 
 **Version-controlled, code-driven workflow:**
 
@@ -121,7 +121,7 @@ A reply can involve several model calls, one per round of tool use. `input_token
 
 **The parameters in your request are kept.** A workspace model carries its own advanced parameters, and an administrator can set instance-wide ones under **Model Defaults** in **Settings > Models** (admin section). Both only fill in what your request left out, so `temperature`, `max_tokens`, `top_p`, `seed`, `stop`, `reasoning_effort`, `response_format`, `logit_bias` and, for Ollama models, the `options` object all keep the values you sent. For an Ollama model, `max_tokens` or `max_completion_tokens` reaches Ollama as `num_predict`, and `max_completion_tokens` wins when you send both. An Ollama model does not receive `reasoning_effort` or `logit_bias`. Leave one out and the model's saved value applies. The exception is **Stream Chat Response**, which decides whether the reply streams whatever `stream` your request carries. The [Anthropic Messages API](#anthropic-messages-api) below runs through this endpoint, so the same holds there and an SDK's `max_tokens` reaches the provider intact.
 
-**Model controls.** A model with [Model controls](/features/workspace/models#model-controls) applies each control's default option to API requests as well, and those parameters also only fill in what your request left out. To pick another option, send the control and option IDs under `params.model_controls`, keyed by model ID. `GET /api/models` lists a model's controls under `info.params.model_controls`, with each control's ID, label, default and the IDs and labels of its options:
+**Model controls.** A model with [Model controls](/features/models#model-controls) applies each control's default option to API requests as well, and those parameters also only fill in what your request left out. To pick another option, send the control and option IDs under `params.model_controls`, keyed by model ID. `GET /api/models` lists a model's controls under `info.params.model_controls`, with each control's ID, label, default and the IDs and labels of its options:
 
 ```json
 {
@@ -141,7 +141,7 @@ Any caller with access to the model can pick an option, whatever their **Allow C
 
 The chat completions endpoint can run server-side tools when you pass Open WebUI tool IDs in the request body. This includes native Python tools, OpenAPI tool servers, and MCP tool servers that are already configured and enabled in Open WebUI.
 
-1. Configure the tool server in Open WebUI first. For MCP, see [Model Context Protocol (MCP)](/features/extensibility/mcp).
+1. Configure the tool server in Open WebUI first. For MCP, see [Model Context Protocol (MCP)](/features/tools/mcp).
 2. Get the tool ID from the tools list endpoint or the browser network request when enabling the tool in chat. MCP tool server IDs use the `server:mcp:<server-id>` form.
 3. Include the ID in `tool_ids` when calling `/api/chat/completions`:
 
@@ -358,7 +358,7 @@ Input tokens are counted up front and reported in both streaming and non-streami
 
 ### Speech-to-text transcription
 
-Send recorded audio to `POST /api/v1/audio/transcriptions` with bearer authentication and a `multipart/form-data` body. Include the recording in the required `file` field. The optional `language` field supplies a language hint to transcription engines that use it. Non-admin callers need the speech-to-text permission (`chat.stt`). The endpoint saves the original upload on the server. See [server-side recording storage](/features/chat-conversations/audio/speech-to-text/stt-config#server-side-recording-storage).
+Send recorded audio to `POST /api/v1/audio/transcriptions` with bearer authentication and a `multipart/form-data` body. Include the recording in the required `file` field. The optional `language` field supplies a language hint to transcription engines that use it. Non-admin callers need the speech-to-text permission (`chat.stt`). The endpoint saves the original upload on the server. See [server-side recording storage](/features/voice/speech-to-text#server-side-recording-storage).
 
 ```bash
 curl https://open-webui.example.com/api/v1/audio/transcriptions \
@@ -473,7 +473,7 @@ In every case, **`outlet()` changes only the stored chat**. It updates the persi
   ```
 
 :::tip
-If you need `outlet()` output over HTTP today, call `/api/chat/completions` followed by `/api/chat/completed`. Inline execution runs your outlet filters, and their side effects (persisted message, `chat:outlet` WebSocket event, logging or tracing calls) all take place. The filtered text comes back from `/api/chat/completed`. For more details on filter behavior, see the [Filter Function documentation](/features/extensibility/plugin/functions/filter#filter-behavior-with-api-requests).
+If you need `outlet()` output over HTTP today, call `/api/chat/completions` followed by `/api/chat/completed`. Inline execution runs your outlet filters, and their side effects (persisted message, `chat:outlet` WebSocket event, logging or tracing calls) all take place. The filtered text comes back from `/api/chat/completed`. For more details on filter behavior, see the [Filter Function documentation](/reference/plugins/filter#filter-behavior-with-api-requests).
 :::
 
 ### OpenAI-compatible embeddings
@@ -751,7 +751,7 @@ After uploading, you can group files into a knowledge base or reference them ind
       return response.json()
   ```
 
-A file whose extracted text is already in the knowledge base is rejected with `400`, and the error detail reads `400: Duplicate content detected. Please provide unique content to proceed.` The same check runs on `POST /api/v1/knowledge/{id}/files/batch/add`, which takes a list of `{"file_id": ...}` objects: there a duplicate is reported as a failed file in the response warnings, and the other files of the batch are still added. Both calls are subject to the knowledge base [file limits](/features/workspace/knowledge#file-limits).
+A file whose extracted text is already in the knowledge base is rejected with `400`, and the error detail reads `400: Duplicate content detected. Please provide unique content to proceed.` The same check runs on `POST /api/v1/knowledge/{id}/files/batch/add`, which takes a list of `{"file_id": ...}` objects: there a duplicate is reported as a failed file in the response warnings, and the other files of the batch are still added. Both calls are subject to the knowledge base [file limits](/features/knowledge/knowledge-bases#file-limits).
 
 
 #### Processing Web URLs into Knowledge Collections
@@ -974,3 +974,40 @@ When retrieval finds content, the response carries the retrieved sources so you 
 - **Streaming** (`"stream": true`): the first event is `data: {"sources": [...]}`, sent before the model's first chunk. It has no `choices` key, so a client that reads `choices[0].delta.content` from every event must skip it.
 
 Each entry in `sources` holds `source` (the file or collection it came from), `document` (the retrieved text chunks), `metadata` (one object per chunk) and, when the vector database returns them, `distances`. The key is left out when nothing was retrieved.
+
+### Knowledge
+
+These endpoints manage knowledge bases and their files, the same operations as [Workspace > Knowledge](/features/knowledge/knowledge-bases). File processing is asynchronous: poll [`GET /api/v1/files/{id}/process/status`](#checking-file-processing-status) until it reports `completed` before relying on a file in retrieval or adding it to a knowledge base.
+
+#### Files
+
+- `POST /api/v1/files/`: Upload a file. Pass `knowledge_id` (and optionally `directory_id`) in the upload metadata to have the server link and process the file into that knowledge base itself, equivalent to a follow-up `POST /api/v1/knowledge/{id}/file/add` but independent of the client staying connected. This is the recommended single-call path. The server hashes the uploaded bytes (SHA-256) into `file.meta.file_hash`. A client can compute it first and send `file_hash` in the metadata to skip server-side hashing, as the incremental sync below does.
+- `GET /api/v1/files/{id}/process/status`: Processing status. `completed` means indexing, and any knowledge base link, is done.
+- `POST /api/v1/files/{id}/rename`: Rename a file.
+- `GET /api/v1/files/{id}/content`: Download the original file. Returns `404` with `Original file is unavailable.` for a file stored as text only.
+- `GET /api/v1/files/{id}/content/{file_name}`: Download the file as an attachment. When the original upload is missing, returns the indexed text as plain text.
+- `GET /api/v1/files/{id}/data/content`: Read the indexed text.
+- `POST /api/v1/files/{id}/data/content/update`: Replace the indexed text (body: `content`) and process it again in every knowledge base that contains the file. Empty `content` is rejected with `400`.
+
+#### Knowledge base files
+
+- `POST /api/v1/knowledge/{id}/file/add`: Add a file. A file whose extracted text is already in the knowledge base is rejected with `Duplicate content detected. Please provide unique content to proceed.`
+- `POST /api/v1/knowledge/{id}/files/batch/add`: Add several files at once. A duplicate is reported as a failed file and the others are still added.
+- `POST /api/v1/knowledge/{id}/files/validate`: Check an upload against the [file limits](/features/knowledge/knowledge-bases#file-limits) before sending it (body: `count`, optional `file_size` in bytes and `removed_file_ids`). Returns `{"status": true}` or the error the upload would get.
+- `GET /api/v1/knowledge/{id}/files`: List the files, paginated with `page`. Calls that add or update files return only those files in `files`, and removing a file, renaming the knowledge base or changing its access return an empty `files` list, so read the full list from here.
+- `GET /api/v1/knowledge/{id}/files/pending`: List files still pending or processing.
+- `POST /api/v1/knowledge/{id}/file/move`: Move a file to another directory of the same knowledge base (body: `file_id`, `directory_id`; `null` moves it to the root).
+
+#### Directories
+
+- `POST /api/v1/knowledge/{id}/dirs/create`: Create a directory (body: `name`, optional `parent_id`).
+- `POST /api/v1/knowledge/{id}/dirs/{dir_id}/update`: Rename or move a directory (body: `name` and/or `parent_id`).
+- `DELETE /api/v1/knowledge/{id}/dirs/{dir_id}/delete?move_files=true`: Delete a directory. With `move_files=true` (the default) the files inside move to its parent. With `move_files=false` they are deleted with it.
+
+#### Incremental directory sync
+
+1. `POST /api/v1/knowledge/{id}/sync/diff`: Send a manifest of the local folder (`manifest: [{path, filename, checksum}]`, where `checksum` is the SHA-256 of the file bytes). The response, `{added, modified, deleted, mkdir, rmdir, unmodified_count}`, says what to upload, replace and delete, and which directories to create and remove. It changes nothing. A file uploaded less than an hour ago that is still pending or processing counts as unmodified when its path, name and checksum match. After an hour it is offered for upload again.
+2. Create the `mkdir` directories, then upload the `added` and `modified` files with their hashes through `POST /api/v1/files/`.
+3. `POST /api/v1/knowledge/{id}/sync/cleanup`: Body `{file_ids: [...], dir_ids: [...]}`. Removes the stale files (from the knowledge base, the vector store and their own indexes) and the now-empty directories returned by `sync/diff`. Run it last, so deletions do not outrun uploads.
+
+[Knowledge Base Sync (oikb)](/ecosystem/knowledge-base-sync) drives this flow for local folders and remote sources.

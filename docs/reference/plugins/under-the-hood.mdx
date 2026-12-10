@@ -1,0 +1,217 @@
+---
+title: "Under the Hood"
+sidebar_position: 10
+---
+
+# Under the Hood: What the Plugin Loader Does
+
+Tools and Functions (Pipes, Filters, Actions, Event functions) are Python modules executed inside the Open WebUI process, with full access to the standard library, any pip package, the `open_webui` codebase, the live FastAPI app and the database. Workspace Tools are the exception when the [Tool Sandbox](/features/tools/#tool-sandbox) is on. The documented hooks are one way to use that access. This page describes what the loader does, what that makes possible beyond the per-type pages, and the footguns that come with it. For who may create plugins and what that grants, see [Security](/features/tools/#security).
+
+## How a plugin is loaded
+
+One loader, [`backend/open_webui/utils/plugin.py`](https://github.com/open-webui/open-webui/blob/main/backend/open_webui/utils/plugin.py), handles every plugin type:
+
+1. The plugin's Python source is read from the database.
+2. A fresh `types.ModuleType` is created and registered in `sys.modules` while it loads, under a name unique to this source version: `function_{id}_<32 hex characters>` or `tool_{id}_<32 hex characters>`. That name is the module's `__name__`, so `logging.getLogger(__name__)` uses it too.
+3. The source runs through `exec(content, module.__dict__)`, so anything at module top level runs now. A Workspace Tool skips this step when the Tool Sandbox is on: its source is read without being run on the server, and each call runs in a separate worker.
+4. The loader looks for **one** entry-point class, `Tools`, `Pipe`, `Filter`, `Action` or `Event`, and Open WebUI calls into it. Everything else in the file is yours.
+5. After a successful load the module is published in `sys.modules` under its unique name and the stable alias `function_{id}` (or `tool_{id}`), and the previous version's entries are removed. A failed load publishes nothing. The published module stays until a newer version replaces it or the process restarts, so any side effect of step 3 (imports, monkey-patches, background tasks, registered routes) is now installed in the live application.
+
+Because `__name__` carries the 32-character suffix, a plugin cannot read its own id from it directly. Inside a handler, use the [`__id__`](/reference/plugins/reserved-args) argument (Pipes do not receive it). Code that runs at module load can strip the prefix and suffix:
+
+```python
+import re
+
+PLUGIN_ID = re.sub(r"^(?:function|tool)_|_[0-9a-f]{32}$", "", __name__)
+```
+
+### When is the module re-executed?
+
+Filter `inlet`, `request` and `outlet` calls load with `load_from_db=True`: the loader serves from cache if the source is unchanged, but asks the database on every call to decide that. `stream` loads with `load_from_db=False` and reads straight from cache, but the filter list for a response is checked against the database before streaming starts, so the cache is current for each new response.
+
+| Hook | Database check per call? | Module re-executed when? |
+|---|---|---|
+| `inlet` / `request` / `outlet` (Filter) | yes | source changed between calls |
+| `stream` (Filter) | no, once per response | source changed between responses |
+| Tools, Pipes, Actions | yes, on dispatch | source changed between calls |
+
+- An edit to a Filter in the editor applies to the next chat for `inlet`, `request` and `outlet`. `stream` picks it up the next time another hook reloads the module.
+- The module re-executes only when the source changes, so top-level work runs once per content version. Top-level imports, patches and singletons are fine.
+- Disabling or deleting a plugin removes it from the active set, but the module stays in `sys.modules` and anything its top level did, monkey-patches included, stays in place until the process restarts.
+
+## What you have access to
+
+From any hook, and from module top level:
+
+- The full `open_webui.*` package, for example `from open_webui.models.chats import Chats`, `from open_webui.utils.middleware import process_chat_payload`, `from open_webui.models.config import Config`.
+- The live FastAPI `Request` via `__request__`: `__request__.app` is the app, `__request__.app.state` holds config, caches and handlers, and `__request__.state` is per-request scratch. Event functions also get the app directly as `__app__`.
+- The [reserved arguments](/reference/plugins/reserved-args) (`__user__`, `__metadata__`, `__model__`, `__request__`, `__event_emitter__`, `__event_call__`, `__features__`, `__body__`, `__id__`, `__oauth_token__` and the per-hook extras) and the [events](/reference/plugins/events) they let you send.
+- Any pip package declared under `requirements:` in the frontmatter, installed at load time when [`ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS`](/reference/env-configuration#enable_pip_install_frontmatter_requirements) is on.
+- The standard library and everything pip-installed in the container. Rely only on what you declare: packages Open WebUI happens to install come and go between releases, and a plugin that imports one undeclared can stop loading after an update.
+
+There is no sandbox, allowlist or capability system for Functions. Your code is Python inside the server process.
+
+## Patterns
+
+### 1. Mutate the per-request model dict from `inlet`
+
+The `__model__` you receive is the same dict object the rest of the request reads, so changing its keys in `inlet` changes how the pipeline handles this request. For example, the reasoning-content fix for DeepSeek, Kimi and MiMo:
+
+```python
+class Filter:
+    async def inlet(self, body: dict, __model__: dict = None) -> dict:
+        # Switch to the code path that sends reasoning_content as a top-level
+        # field on assistant messages during the native tool-call loop.
+        if __model__ and __model__.get("provider") not in ("ollama", "llama.cpp"):
+            __model__["provider"] = "llama.cpp"
+        return body
+```
+
+The same works for any other field the middleware reads from the model dict (`params`, `meta`) and for custom keys you set in one hook and read in another.
+
+### 2. Monkey-patch a backend function
+
+```python
+import open_webui.utils.middleware as _mw
+
+_original = _mw.process_chat_payload
+
+async def _patched(request, form_data, user, metadata, model):
+    # ...your wrapping logic, then delegate...
+    return await _original(request, form_data, user, metadata, model)
+
+_mw.process_chat_payload = _patched
+```
+
+This runs at module load, once per source version, and persists for the life of the process. Disabling or deleting the plugin leaves it in place, and only a process restart rolls it back. If two plugins patch the same function, the result depends on load order, which is not deterministic.
+
+The usual reason to patch `generate_chat_completion` or `process_chat_payload` was to reach the payload on every provider call, since `inlet` runs once per user turn and never sees a tool-loop continuation. The [`request` filter hook](/reference/plugins/filter#the-request-step) does that as a supported hook, with no load-order hazard and no restart to roll back. Move such patches to `request` and delete them. A patch already installed stays live in every worker that loaded it, so a fleet-wide restart is still needed to drop it.
+
+### 3. Serve a page or asset from a route
+
+```python
+from fastapi.responses import HTMLResponse, Response
+
+def _ensure_routes(app):
+    if any(getattr(r, "path", None) == "/my/tool" for r in app.routes):
+        return  # idempotency guard: the loader may re-exec on edits
+
+    async def page():
+        return HTMLResponse(
+            "<html><head><link rel=stylesheet href=/my/tool.css></head>"
+            "<body><div id=app></div><script src=/my/tool.js></script></body></html>"
+        )
+
+    async def script():
+        return Response(MY_JS, media_type="application/javascript")
+
+    async def style():
+        return Response(MY_CSS, media_type="text/css")
+
+    app.add_api_route("/my/tool", page, methods=["GET"])
+    app.add_api_route("/my/tool.js", script, methods=["GET"])
+    app.add_api_route("/my/tool.css", style, methods=["GET"])
+```
+
+Call it from the first hook that has `__request__.app`, or from a `system.startup.completed` [Event function](/reference/plugins/event), which gets the app as `__app__`. Keep the idempotency guard: `add_api_route` registers the same path twice without complaint.
+
+The app is the real FastAPI app, so a route can return JSON, HTML, JavaScript, CSS, images or a whole bundled single-page app. A plugin can host a consent page, approval screen, OAuth callback, status dashboard or installer at its own URL with no frontend rebuild.
+
+A route gives you **your own page**. Registering `/my/tool.js` makes the file reachable, but only your page loads it. Putting JavaScript or CSS into the Open WebUI app itself (a button on real messages, a theme, a first-run tour) needs the frontend to reference your asset, which means writing into the custom CSS and JavaScript loader at startup, an indirect and fragile path.
+
+:::warning
+A registered route runs on the real application and is **not** authenticated unless you add an auth dependency yourself. Anyone who can reach the server can reach the path, so gate sensitive routes with admin checks or signed tokens.
+:::
+
+### 4. Spawn a background task
+
+```python
+import asyncio
+
+async def _loop(app):
+    while True:
+        # ...periodic work...
+        await asyncio.sleep(60)
+
+def _start_once(app):
+    if getattr(app.state, "_my_plugin_started", False):
+        return
+    app.state._my_plugin_started = True
+    asyncio.create_task(_loop(app))
+```
+
+The `app.state` flag starts the task once per process, even when the source version changes. A restart starts it fresh. In a multi-replica deployment it starts once per replica.
+
+### 5. Keep state in `app.state`
+
+```python
+async def inlet(self, body, __request__):
+    cache = __request__.app.state.__dict__.setdefault("my_cache", {})
+    # ...read/write cache...
+    return body
+```
+
+The state is shared across requests and across plugins in the same process, and nothing namespaces the keys, so choose a unique one.
+
+### 6. Drive the UI with events
+
+`__event_emitter__` accepts any event the frontend handles (status lines, citations, files, message updates, toasts), and `__event_call__` waits for the user's answer to a confirmation, input box or JavaScript call, which suits a Tool that needs a human in the loop or an Action that confirms before acting. See [Events](/reference/plugins/events).
+
+### 7. Replace the provider with a Pipe
+
+A [Pipe](/reference/plugins/pipe) replaces the whole model call: Open WebUI hands you the request and takes back whatever you return. Wrap any provider or protocol, route between providers by request shape, run a whole agent inside `pipe()`, or return canned content with no model at all.
+
+### 8. Tools and Actions
+
+A `Tools` method's docstring is only how it advertises itself to the model; its body can call external APIs, emit events, keep state in `app.state` or patch on first call. An `Action` renders a button on an assistant message and runs server-side against that message's chat, with a narrower argument set: `__model__`, `__id__`, `__event_emitter__`, `__event_call__`, `__request__` and `__user__`. Use it for "approve this", "re-run with", "send to an external system" or any one-off operation on a specific message.
+
+## Concurrency and multiple instances
+
+Plugin code runs concurrently, and exactly-once work is your responsibility. There are two levels:
+
+- **Within one process.** Async hooks interleave. Two requests running the same hook can race on a read-modify-write of shared state (a module global, an `app.state` cache, a file). An `asyncio.Lock`, or a `threading.Lock` for code offloaded to threads, serializes them, but only inside that process.
+- **Across replicas.** Each replica has its own `sys.modules` and `app.state`, so a module global or in-process lock coordinates nothing between them. Anything that must happen once globally (an email, a provisioned resource, one audit row, a non-idempotent API call) happens once **per replica** unless you guard it with shared state.
+
+Open WebUI's own shared-state primitive is Redis, which a working multi-replica deployment already has, since websockets and shared caches need it. Use it for an idempotency key:
+
+```python
+from open_webui.utils.redis import get_redis_client
+from open_webui.env import REDIS_KEY_PREFIX
+
+_redis = get_redis_client()
+
+
+def run_once(key: str, ttl: int = 300) -> bool:
+    """True for exactly one caller across all replicas within `ttl` seconds.
+
+    Redis `SET key value NX EX ttl` is an atomic "set if not exists" with
+    expiry, so one worker gets the key and the rest get nothing.
+    """
+    if _redis is None:
+        # No Redis means a single process: there is nothing to coordinate with.
+        return True
+    return bool(_redis.set(f"{REDIS_KEY_PREFIX}:plugin:{key}", "1", nx=True, ex=ttl))
+
+
+if run_once(f"signup-log:{event['actor']['id']}"):
+    await log_signup(event)  # runs on exactly one replica
+```
+
+The key defines what "the same work" means (a user id, an event id, a date bucket). The `ttl` sets how long a claim lasts: a retry or slow duplicate inside the window is suppressed, and the same key can run again after it.
+
+For work longer than one atomic claim, Open WebUI has a renewable lock, `RedisLock` in `backend/open_webui/socket/utils.py` (`aquire_lock()`, `renew_lock()`, `release_lock()`), which the websocket layer uses for its cleanup jobs. It is an internal API, so the stability caveat below applies. The raw `set(..., nx=True, ex=...)` call is plain redis-py.
+
+## Footguns
+
+- **No sandboxing by default.** Functions, and Tools unless the Tool Sandbox is on, run Python in the backend process as the backend user. The security policy ([Rule 9](/security/security-policy#reporting-guidelines)) treats this as intended. Granting Function creation, or Tool creation without the Tool Sandbox, is equivalent to granting shell access on the host, so treat plugin authors as administrators.
+- **`stream` uses a cached module.** An edit to a `stream` method applies only after another hook or a restart reloads the module. If a stream filter change does not seem to apply, trigger an `inlet` or `outlet`, or restart.
+- **Cross-plugin interference is not detected.** Two plugins patching the same function, registering the same route or writing the same `app.state` key collide, in a non-deterministic load order. Prefer additive patterns (your own namespaces, wrappers that delegate).
+- **Disabling leaves the module loaded.** Module-level side effects stay installed until a restart.
+- **No concurrency control, no exactly-once.** Open WebUI neither serializes your handlers nor deduplicates work across replicas. See [Concurrency and multiple instances](#concurrency-and-multiple-instances).
+- **`requirements:` runs `pip install` on every replica at load.** In multi-replica deployments, turn `ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS` off and pre-install dependencies in your image, because runtime installs race across workers and crash. See [Running several replicas](/troubleshooting/wont-start#function-dependency-install-crashes). A failed install makes the save fail, for example for a standard-library name such as `smtplib` or in an environment without pip. See [External packages](/reference/plugins/writing-tools#external-packages).
+- **Tool methods and Function hooks are `async def`.** A plain `def` one is converted when the source is saved or loaded, unless it has a decorator, is called as `self.name()` or is a generator with `yield from` or a returned value. Those fail to load. See [Write tools and functions with `async def`](/reference/plugins/writing-tools#writing-a-custom-toolkit).
+- **Internal APIs are not stable.** `open_webui.utils.*`, the model classes, middleware helpers and nearly everything outside the documented arguments and event types can be renamed, moved or changed between releases. A monkey-patch that breaks after an upgrade is yours to repair.
+
+## When is this the wrong approach?
+
+Whenever the documented hooks can express it (filters that change `body`, tools that call APIs and return results, actions that emit events), stay with them. Patching internals makes cross-plugin interaction, upgrades and rollback fragile. If you need an interface that does not exist yet, keep the patch small and isolated and check it after every upgrade. A bug report against a code path your plugin patches cannot meet the reproduction rule in [Rule 5](/security/security-policy#reporting-guidelines), which requires the default configuration.

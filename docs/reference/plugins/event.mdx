@@ -1,0 +1,233 @@
+---
+title: "Event Function"
+sidebar_position: 6
+---
+
+# Event Function
+
+An Event function runs Python in response to activity anywhere in Open WebUI: a user signing up, a chat being deleted, a model being created, the server starting, a setting changing. [Pipes](/reference/plugins/pipe), [Filters](/reference/plugins/filter) and [Actions](/reference/plugins/action) shape a single chat request. An Event function reacts to everything else. It runs on your server with full access to it, and it runs whether or not anyone acts, so review the [security model](/features/tools/#security) before installing one.
+
+## What does an Event function look like?
+
+Open WebUI detects the type from a top-level class named `Event`:
+
+```python
+"""
+title: Example Event
+author: open-webui
+version: 0.1
+"""
+
+from pydantic import BaseModel
+
+
+class Event:
+    class Valves(BaseModel):
+        pass
+
+    def __init__(self):
+        self.valves = self.Valves()
+
+    async def event(
+        self,
+        event: dict,
+        __event_id__: str = None,
+        __event_name__: str = None,
+        __id__: str = None,
+        __app__=None,
+        __request__=None,
+    ):
+        print(f"event id:   {__event_id__}")
+        print(f"event name: {__event_name__}")
+        print(f"payload:    {event}")
+```
+
+Write `event` with `async def`. A plain `def` is converted when the function is saved or loaded, with a few exceptions listed under [Write tools and functions with `async def`](/reference/plugins/writing-tools#writing-a-custom-toolkit).
+
+Every active Event function's `event()` is called for **every** event, so check `__event_name__` and act only on the ones you care about:
+
+```python
+async def event(self, event: dict, __event_name__: str = None, **kwargs):
+    if __event_name__ == "auth.signed_up":
+        await self.on_signup(event)
+    elif __event_name__ == "system.startup.completed":
+        await self.on_startup()
+```
+
+Dispatch runs as a background task the triggering request does not wait for. Functions are called one after another, and an exception in one is logged and does not stop the others. Nothing is retried.
+
+## What does `event()` receive?
+
+Each argument is passed only when it is named in the signature, or to every handler that takes `**kwargs`.
+
+| Argument | Description |
+| :--- | :--- |
+| `event` | The event payload as a `dict` (below). |
+| `__event_name__` | The event's name, for example `auth.signed_up` or `chat.deleted`. |
+| `__event_id__` | A unique id for this occurrence. |
+| `__event__` | The same event as a pydantic `Event` object, for attribute access. |
+| `__id__` | Your Event function's own id. |
+| `__app__` | The Open WebUI FastAPI application. Use it to register routes, read or update application state and call internal services. See [Registering endpoints](#registering-endpoints-and-self-installing-plugins). |
+| `__request__` | The request that caused the event. For `system.*` events it is a placeholder request built at startup, with no headers and no signed-in user, so use `__app__` there. |
+
+Event functions get no `__user__`, `__event_emitter__` or `__event_call__`, because they run outside any chat.
+
+### The event payload
+
+`event` is the same envelope that [event webhooks](/features/administration/webhooks#payload-format) send:
+
+| Field | Holds |
+| :--- | :--- |
+| `schema`, `version` | The Open WebUI version that built the event. |
+| `id` | The id of this occurrence, the same value as `__event_id__`. |
+| `event` | The event name, the same value as `__event_name__`. |
+| `resource`, `operation` | The event name split at its last dot. `auth.mfa.enrolled` has the resource `auth.mfa` and the operation `enrolled`. |
+| `created_at` | Unix time in seconds. |
+| `instance_id` | The replica that produced the event, from [`INSTANCE_ID`](/reference/env-configuration#instance_id). |
+| `source` | What caused the event: `api` for an ordinary request, `system` for startup and shutdown, and values such as `oauth`, `ldap`, `scim` or `trusted_header` for sign-in and directory paths. |
+| `actor` | The user who caused the event, with only `id`, `name`, `email`, `role`, `created_at`, `updated_at` and `type` (`user`). `None` when no user was involved, as for `system.*` events. |
+| `subject` | What the event is about, as `{"type": ..., "id": ...}`. The type defaults to the resource. `None` when the event has no subject. |
+| `data` | Details for this event. The keys differ from event to event. |
+| `message` | `None` for the events Open WebUI publishes. |
+
+Before your function sees the payload, Open WebUI removes every key that looks like a secret from `actor`, `subject` and `data`, at any depth: `password`, `hashed_password`, `token`, `access_token`, `refresh_token`, `id_token`, `api_key`, `secret`, `key`, `authorization`, `cookie`, `webhook_token`, and any key ending in `_token`, `_secret` or `_key`. A removed key is missing rather than masked, so read optional fields with `.get()`. Any string longer than 1,000 characters is cut to its first 1,000 characters followed by `...`.
+
+## Which events are there?
+
+Open WebUI emits about 200 events, each named `<area>.<action>`. A selection:
+
+| Area | Example events |
+| :--- | :--- |
+| System | `system.startup.started`, `system.startup.completed`, `system.shutdown.started`, `system.shutdown.completed` |
+| Auth | `auth.signed_up`, `auth.logged_in`, `auth.logged_out`, `auth.password_changed`, `auth.api_key.created`, `auth.sessions_revoked`, `auth.mfa.enrolled`, `auth.mfa.failed` |
+| Users and groups | `user.created`, `user.deleted`, `user.role_updated`, `user.permissions_updated`, `group.member_added` |
+| Chats and messages | `chat.created`, `chat.deleted`, `chat.shared`, `chat.archived`, `chat.compacted`, `chat.response_completed`, `chat.response_failed`, `message.created`, `message.reaction_added` |
+| Models and prompts | `model.created`, `model.updated`, `model.access_updated`, `model.available`, `model.unavailable`, `prompt.created` |
+| Knowledge and files | `knowledge.created`, `knowledge.file.added`, `knowledge.reindexed`, `file.uploaded`, `file.deleted` |
+| Plugins | `tool.created`, `function.enabled`, `function.enabling`, `function.disabling`, `function.valves_updated`, `tool.valves_updated`, `skill.created` |
+| Config | `config.updated`, `config.models.updated`, `config.connections.updated`, `config.webhook.updated` |
+| Other | `channel.*`, `calendar.*`, `automation.*`, `memory.*`, `note.*`, `image.*`, `audio.*`, `terminal.*`, `feedback.*`, `notification.*` |
+
+The complete list is shown in **Settings > General > Events** (admin section), where event webhooks are configured. Some events also drive user-facing [notifications](/features/chat/#events).
+
+An Event function runs **after** the activity it reacts to: the user already exists, the message is already saved. It can respond, remediate and notify, but not block. To validate or transform a chat request in flight, use a [Filter](/reference/plugins/filter). To gate a signup, hold the new account as `pending`.
+
+## How do I run setup at startup and shutdown?
+
+`system.startup.completed` fires once when the server is ready, and `system.shutdown.started` when it begins to stop:
+
+```python
+async def event(self, event: dict, __event_name__: str = None, __app__=None, **kwargs):
+    if __event_name__ == "system.startup.completed":
+        # Apply saved configuration, warm a cache, register routes
+        ...
+    elif __event_name__ == "system.shutdown.started":
+        # Flush buffers, close connections
+        ...
+```
+
+Running the same setup on every startup from values an admin set in [Valves](#configuration-with-valves) keeps a whole configuration inside Open WebUI, with no external scripts.
+
+### Being switched on and off
+
+A function can also be toggled while the server keeps running:
+
+| Event | Fires when |
+| :--- | :--- |
+| `function.enabling` | A function is about to be enabled |
+| `function.disabling` | A function is about to be disabled |
+
+Both fire **before** the change is written, so inside the handler the previous state still holds, and `function.disabling` is the last moment a function can tidy up while it is active. Unlike other events, these two are not sent in the background: the toggle waits until every Event function has handled the event, then writes the change. Keep these handlers short, because a slow one delays the admin's toggle. An exception in a handler is logged and the toggle still goes ahead.
+
+Every active Event function hears about every toggle, including toggles of other plugins, so compare the subject with your own `__id__`. The event's `data` also carries the toggled function's `type` and `name`.
+
+```python
+async def event(self, event: dict, __event_name__: str = None, __id__: str = None, **kwargs):
+    about_me = (event.get("subject") or {}).get("id") == __id__
+
+    if __event_name__ == "function.enabling" and about_me:
+        # Register routes, open connections, apply Valves
+        ...
+    elif __event_name__ == "function.disabling" and about_me:
+        # Still active here: flush state, close connections, deregister
+        ...
+```
+
+A function receives its **own** `function.enabling` even though it is not active yet, which is the only time an inactive function receives an event.
+
+:::warning Enabling and starting up are separate events
+Toggling a function on fires `function.enabling`, and a server restart fires `system.startup.completed`. A plugin that sets itself up only on startup sits idle after being enabled until the next restart. If setup has to run in both cases, handle both events and make the setup safe to run twice, since nothing prevents an enable following a startup.
+:::
+
+## How many times does my handler run?
+
+Open WebUI dispatches each event in-process on the instance that handled the activity, with no retry, no exactly-once guarantee and no coordination across replicas:
+
+- **Request-scoped events** (`auth.signed_up`, `chat.deleted`, `model.created`) fire on the single instance that handled the request. One signup, one call.
+- **Lifecycle events** (`system.startup.completed`, `system.shutdown.started`) fire on **every** replica, since each boots and stops on its own. With 4 replicas your startup handler runs 4 times.
+- **Model list events** (`model.available`, `model.unavailable`) fire when a model appears in or disappears from the fetched model list. Each replica compares with its own previous fetch, so every replica that fetches the list reports the change. The first fetch after startup reports nothing.
+
+A handler that sends a "server is up" alert or provisions a resource on startup therefore does it once per replica as soon as you scale out. Guard any side effect that must happen once with a Redis lock or idempotency key, as shown in [Under the Hood: Concurrency and multiple instances](/reference/plugins/under-the-hood#concurrency-and-multiple-instances). A key built from the event's `id` makes a repeated delivery harmless.
+
+## Registering Endpoints and Self-Installing Plugins
+
+Because the handler receives `__app__`, an Event function can register its own API routes and reach internal services:
+
+- **Self-configuring plugins.** On `system.startup.completed`, check whether a component is installed and configured, and if not, provision it through the admin endpoints using values from your Valves.
+- **Flows that span a request and an event.** For email verification, register a `/verify` endpoint at startup and, on `auth.signed_up`, email the new user a tokenized link. When they open it, your endpoint flips their role from `pending` to `user`.
+- **Server-rendered pages.** A registered route can return HTML, JavaScript, CSS or a whole bundled app, so a function can host a consent page, status dashboard, approval screen or installer at its own URL without a frontend rebuild. A versioned terms-of-service gate, for example, holds new accounts as `pending`, serves the agreement at `/tos`, flips the role to `user` on acceptance and stores the accepted version in the user's settings. This is your own page at its own URL, separate from the chat UI. See [Serve a page or asset from a route](/reference/plugins/under-the-hood#3-serve-a-page-or-asset-from-a-route).
+
+Registering routes and calling admin endpoints is effectively unrestricted, and a registered route is unauthenticated unless you add a check. Treat every Event function as trusted, server-level code.
+
+## Posting to a User's Inbox
+
+A function can add an entry to a user's [inbox](/features/chat/#inbox), the bell at the top of the sidebar, with the `system.announcement` type. The entry reads **Announcement** with your message under it, line breaks kept. Clicking it marks it read and opens nothing.
+
+This example tells every admin when someone signs up:
+
+```python
+from open_webui.internal.db import get_async_db
+from open_webui.models.notifications import emit_changes, insert_notifications
+from open_webui.models.users import Users
+
+
+class Event:
+    async def event(self, event: dict, __event_name__: str = None, **kwargs):
+        if __event_name__ != "auth.signed_up":
+            return
+
+        new_user = event.get("actor") or {}
+        admins = (await Users.get_users(filter={"roles": ["admin"]}))["users"]
+
+        async with get_async_db() as db:
+            notified = await insert_notifications(
+                recipients={admin.id: "system.announcement" for admin in admins},
+                event_key=f"signup:{event['id']}",
+                data={"message": f"{new_user.get('email')} signed up and is waiting for approval."},
+                db=db,
+            )
+            await db.commit()
+
+        await emit_changes(notified)
+```
+
+- `recipients` maps each user id to `system.announcement`. Only accounts with the `user` or `admin` role receive it, so `pending` accounts are skipped.
+- `event_key` names the occurrence, up to 512 characters. Each user gets one entry per key, so inserting the same key again adds nothing. A key built from the event's `id`, as here, keeps a repeated delivery from posting twice.
+- `data` holds only `message`, from 1 to 2,000 characters. Any other key is rejected.
+- `actor_id` is optional. With a user id, the entry shows that user's profile image, and without one, a bell.
+- An announcement cannot point at a chat, channel or other item. Passing `resource_type`, `resource_id`, `object_type` or `object_id` raises an error.
+- `insert_notifications` does not commit, so call `await db.commit()` yourself. It returns the ids of the users who got a new entry.
+- `emit_changes` tells those users' open tabs to refresh their inbox. Without it the entry appears the next time the inbox loads.
+
+When an admin turns the inbox off, `insert_notifications` adds nothing and returns an empty set. These helpers are internal to Open WebUI and can change between releases. See [Footguns](/reference/plugins/under-the-hood#footguns).
+
+## Configuration with Valves
+
+Event functions support [Valves](/reference/plugins/valves) for admin settings, set in **Settings > Functions** (admin section). They use `Valves` only, not `UserValves`, because `event()` runs without a user. Put endpoints, allowlists, schedules, API keys and toggles there.
+
+`function.valves_updated` fires when an admin saves new values, so a function can react to its own configuration changing and apply it live.
+
+## Should I use an Event function or an event webhook?
+
+- **Event functions** (this page) run Python in-process. Use them when you need logic: branching, internal services, registered endpoints, transformed data.
+- **Event webhooks**, configured in **Settings > General > Events** (admin section), send selected events as JSON to external HTTP endpoints, or as readable messages to chat destinations such as Slack and Discord, filtered by event pattern and by user or group. Use them to notify an external system without writing code. See [Webhooks](/features/administration/webhooks).

@@ -58,8 +58,8 @@ The app recommends models for your hardware and handles their settings. Models s
 
 Llama already provides a capable chat interface and tool support. Open WebUI adds a shared workspace for knowledge, administration, customization and multiple providers:
 
-- **Full agentic platform** on top of the models llama.cpp serves, with [builtin tools](/features/extensibility/plugin/tools#built-in-system-tools-nativeagentic-mode) the model calls itself, [MCP](/features/extensibility/mcp) servers, [sub-agents](/features/chat-conversations/chat-features/subagents), [timers](/features/chat-conversations/chat-features/timers) and [automations](/features/chat-conversations/chat-features/automations)
-- **Customise practically everything**, from per-model prompts, tools, knowledge and parameters to [filters, pipes, actions and event functions](/features/extensibility/plugin/functions) that change behaviour anywhere in the pipeline, plus theming, banners and per-group permissions
+- **Full agentic platform** on top of the models llama.cpp serves, with [builtin tools](/reference/built-in-tools) the model calls itself, [MCP](/features/tools/mcp) servers, [sub-agents](/features/chat/agent-tools#sub-agents), [timers](/features/chat/agent-tools#timers) and [automations](/features/automations/)
+- **Customise practically everything**, from per-model prompts, tools, knowledge and parameters to [filters, pipes, actions and event functions](/features/functions) that change behaviour anywhere in the pipeline, plus theming, banners and per-group permissions
 - **Rich web platform** with full chat, conversations, history, organization and search
 - **Knowledge & RAG** with 13 vector databases, 8 extraction engines and hybrid search with reranking
 - **Multi-provider support** to use llama.cpp models alongside OpenAI, Anthropic, Google and others
@@ -100,7 +100,7 @@ In Open WebUI, go to **Settings > Connections** (admin section), click **+** and
 Save the connection and select a model. See the [connection guide](/getting-started/quick-start/connect-a-provider/starting-with-llama-cpp#step-4-connect-llamacpp-to-open-webui) for model management and troubleshooting.
 
 :::note Open WebUI in Docker
-Inside a container, `localhost` refers to that container. On Docker Desktop, use `http://host.docker.internal:9931/v1` and ensure the server accepts connections from Docker. A manually launched server can use `--host 0.0.0.0`. Restrict access to trusted clients and configure `--api-key` when exposing it beyond loopback. On Linux, host networking or a host-gateway mapping may be needed. See [connection troubleshooting](/troubleshooting/connection-error).
+Inside a container, `localhost` refers to that container. On Docker Desktop, use `http://host.docker.internal:9931/v1` and ensure the server accepts connections from Docker. A manually launched server can use `--host 0.0.0.0`. Restrict access to trusted clients and configure `--api-key` when exposing it beyond loopback. On Linux, host networking or a host-gateway mapping may be needed. See [connection troubleshooting](/troubleshooting/broken-page-or-replies).
 :::
 
 ---

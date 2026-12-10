@@ -153,7 +153,7 @@ Never let several replicas run migrations at once, and never let old and new ver
 | **Redis** | A single Redis instance with `timeout 1800` and `maxclients 10000` is sufficient for most deployments. Redis Sentinel or Cluster is only needed if Redis itself must be highly available. |
 | **Networking** | Keep all services in the same availability zone. Target < 2 ms database latency. Audit network policies to ensure pods can reach PostgreSQL, Redis and storage backends. |
 
-For the complete Helm setup guide, see [Kubernetes Deployment](/deployment/kubernetes). For troubleshooting multi-replica issues, see [Multi-Replica Troubleshooting](/troubleshooting/multi-replica).
+For the complete Helm setup guide, see [Kubernetes Deployment](/deployment/kubernetes). For troubleshooting multi-replica issues, see [Multi-Replica Troubleshooting](/troubleshooting/broken-page-or-replies#several-replicas).
 
 ---
 

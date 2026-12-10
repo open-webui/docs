@@ -53,14 +53,14 @@ Some permissions are **dependent** on others (e.g., you cannot import models if 
 | **Import Prompts** | *(Requires Prompts Access)* Ability to import prompts. |
 | **Export Prompts** | *(Requires Prompts Access)* Ability to export prompts. |
 | **Tools Access** | **(Parent)** Access the **Tools** workspace to manage functions/tools. Hidden, along with its Import and Export sub-toggles, when [`ENABLE_PLUGINS`](/reference/env-configuration#enable_plugins) or [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools) is `false`, since the Tools workspace does not exist in that case. |
-| **Import Tools** | *(Requires Tools Access)* Ability to import tools. See [Version history](/features/extensibility/plugin/tools#version-history) for how it affects code changes. |
+| **Import Tools** | *(Requires Tools Access)* Ability to import tools. See [Version history](/features/tools#version-history) for how it affects code changes. |
 | **Export Tools** | *(Requires Tools Access)* Ability to export tools. |
-| **Skills Access** | **(Parent)** Access the **Skills** workspace to create and manage reusable instruction sets. Also needed for [`/skills:create`](/features/workspace/skills#from-a-chat-with-skillscreate). |
-| **Import Skills** | *(Requires Skills Access)* Import skills into the Skills workspace (see [Importing skills](/features/workspace/skills#importing-skills) and [Community skills](/features/workspace/skills#community-skills)). |
-| **Export Skills** | *(Requires Skills Access)* Export skills from the Skills workspace (see [Skill Management](/features/workspace/skills#skill-management) and [Community skills](/features/workspace/skills#community-skills)). |
+| **Skills Access** | **(Parent)** Access the **Skills** workspace to create and manage reusable instruction sets. Also needed for [`/skills:create`](/features/skills#from-a-chat-with-skillscreate). |
+| **Import Skills** | *(Requires Skills Access)* Import skills into the Skills workspace (see [Importing skills](/features/skills#importing-skills) and [Community skills](/features/skills#community-skills)). |
+| **Export Skills** | *(Requires Skills Access)* Export skills from the Skills workspace (see [Skill Management](/features/skills#skill-management) and [Community skills](/features/skills#community-skills)). |
 
 :::danger Tools Access = Root-Equivalent Access
-**Treat the Tools Access permission as root-equivalent access.** Granting a user access to create or import Tools is equivalent to giving them shell access to your server, because Tools and Functions execute arbitrary Python code. Only grant this permission to users you would trust with direct access to your server. If you enable this permission for untrusted users, you are accepting the risk of arbitrary code execution on your host. For full details, see the [Plugin Security Warning](/features/extensibility/plugin/).
+**Treat the Tools Access permission as root-equivalent access.** Granting a user access to create or import Tools is equivalent to giving them shell access to your server, because Tools and Functions execute arbitrary Python code. Only grant this permission to users you would trust with direct access to your server. If you enable this permission for untrusted users, you are accepting the risk of arbitrary code execution on your host. For full details, see the [Plugin Security Warning](/features/tools).
 :::
 
 ### 2. Sharing Permissions
@@ -84,10 +84,10 @@ A sharing change that asks for an audience the user may not add is refused with 
 | **Skills Public Sharing** | *(Requires Skills Sharing)* Ability to make skills public. |
 | **Notes Sharing** | **(Parent)** Ability to share notes. |
 | **Notes Public Sharing** | *(Requires Notes Sharing)* Ability to make Notes public. |
-| **Automations Sharing** | Ability to share automations with specific users or groups. See [Sharing](/features/chat-conversations/chat-features/automations#sharing) ([`USER_PERMISSIONS_AUTOMATIONS_ALLOW_SHARING`](/reference/env-configuration#user_permissions_automations_allow_sharing)). |
-| **Folders Sharing** | Ability to share chat folders, and the chats inside them, with specific users or groups. See [Sharing Folders](/features/chat-conversations/chat-features/conversation-organization#sharing-folders). |
+| **Automations Sharing** | Ability to share automations with specific users or groups. See [Sharing](/features/automations/#sharing) ([`USER_PERMISSIONS_AUTOMATIONS_ALLOW_SHARING`](/reference/env-configuration#user_permissions_automations_allow_sharing)). |
+| **Folders Sharing** | Ability to share chat folders, and the chats inside them, with specific users or groups. See [Sharing Folders](/features/folders/#sharing-folders). |
 | **Chats Public Sharing** | *(Requires Allow Chat Share)* Ability to make a chat share link reachable by every signed-in user of the instance. Opening the link still requires logging in. When disabled, users can still share chats with specific users or groups via the access-control selector, but the "Public" option is hidden for non-admins. Admins are always exempt. |
-| **Chats Open Sharing** | *(Requires Allow Chat Share)* Ability to make a chat share link readable by anyone who has it, without signing in. This is the only permission that exposes content outside the instance. Off by default. See [Open links](/features/chat-conversations/chat-features/chatshare#open-links-no-sign-in). |
+| **Chats Open Sharing** | *(Requires Allow Chat Share)* Ability to make a chat share link readable by anyone who has it, without signing in. This is the only permission that exposes content outside the instance. Off by default. See [Open links](/features/chat/sharing#open-links-no-sign-in). |
 | **Calendars Public Sharing** | *(Requires Features > Calendar)* Ability to make a calendar readable or writable by every user with Calendar. Without it, owners can still share with specific users or groups. |
 | **Allow Sharing With Users** | Ability to share with **specific users** ([`USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_USERS`](/reference/env-configuration#user_permissions_access_grants_allow_users)). |
 | **Allow Sharing With Groups** | Ability to share with **groups** ([`USER_PERMISSIONS_ACCESS_GRANTS_ALLOW_GROUPS`](/reference/env-configuration#user_permissions_access_grants_allow_groups)). |
@@ -100,10 +100,10 @@ Controls the features available to the user inside the chat interface.
 
 | Permission | Description |
 | :--- | :--- |
-| **Allow Chat Controls** | **(Parent)** Access to advanced chat settings. When disabled, **Controls** in the chat's **Model controls** menu and the **System Prompt** and **Advanced Parameters** sections in **Settings > Profile > Advanced** are hidden. [Model controls](/features/workspace/models#using-model-controls-in-chat) stay available, so admins can offer choices such as a thinking level without the full **Controls** section. |
-| **Allow Chat Valves** | *(Requires Allow Chat Controls)* Access to [valves](/features/extensibility/plugin/development/valves) ([`USER_PERMISSIONS_CHAT_VALVES`](/reference/env-configuration#user_permissions_chat_valves)), including a pipe model's **Valves** button in the chat input. |
+| **Allow Chat Controls** | **(Parent)** Access to advanced chat settings. When disabled, **Controls** in the chat's **Model controls** menu and the **System Prompt** and **Advanced Parameters** sections in **Settings > Profile > Advanced** are hidden. [Model controls](/features/models#using-model-controls-in-chat) stay available, so admins can offer choices such as a thinking level without the full **Controls** section. |
+| **Allow Chat Valves** | *(Requires Allow Chat Controls)* Access to [valves](/reference/plugins/valves) ([`USER_PERMISSIONS_CHAT_VALVES`](/reference/env-configuration#user_permissions_chat_valves)), including a pipe model's **Valves** button in the chat input. |
 | **Allow Chat System Prompt** | *(Requires Allow Chat Controls)* Ability to edit the system prompt for a conversation. |
-| **Allow Chat Params** | *(Requires Allow Chat Controls)* Ability to adjust LLM parameters (e.g., temperature, top_k). When disabled, the **Advanced Params** sections in the chat and in **Settings > Profile > Advanced** are hidden. The panels are hidden, while parameters stay settable through the API and admins can still offer [model controls](/features/workspace/models#using-model-controls-in-chat). |
+| **Allow Chat Params** | *(Requires Allow Chat Controls)* Ability to adjust LLM parameters (e.g., temperature, top_k). When disabled, the **Advanced Params** sections in the chat and in **Settings > Profile > Advanced** are hidden. The panels are hidden, while parameters stay settable through the API and admins can still offer [model controls](/features/models#using-model-controls-in-chat). |
 | **Allow File Upload** | Ability to upload files to the chat. |
 | **Allow Web Upload** | Ability to attach a web page to a chat by URL, using **Attach Webpage** in the message input's attach menu ([`USER_PERMISSIONS_CHAT_WEB_UPLOAD`](/reference/env-configuration#user_permissions_chat_web_upload)). On by default. When disabled, the option is greyed out and the attach is refused. Admins are always exempt. |
 | **Allow Chat Delete** | Ability to delete chats ([`USER_PERMISSIONS_CHAT_DELETE`](/reference/env-configuration#user_permissions_chat_delete)). On by default. When disabled, every chat delete control is hidden, including **Delete All Chats**, and deleting a folder together with its chats is refused. Archiving still works. |
@@ -112,15 +112,15 @@ Controls the features available to the user inside the chat interface.
 | **Allow Continue Response** | Ability to use the "Continue" feature for truncated responses. |
 | **Allow Regenerate Response**| Ability to regenerate an AI response. |
 | **Allow Rate Response** | Ability to thumbs up/down responses. |
-| **Allow Chat Share** | Ability to generate a share link for a chat ([`USER_PERMISSIONS_CHAT_SHARE`](/reference/env-configuration#user_permissions_chat_share)). See [Allowing Replies](/features/chat-conversations/chat-features/chatshare#allowing-replies) for letting the people you share with reply. |
+| **Allow Chat Share** | Ability to generate a share link for a chat ([`USER_PERMISSIONS_CHAT_SHARE`](/reference/env-configuration#user_permissions_chat_share)). See [Allowing Replies](/features/chat/sharing#allowing-replies) for letting the people you share with reply. |
 | **Allow Chat Export** | Ability to export chats ([`USER_PERMISSIONS_CHAT_EXPORT`](/reference/env-configuration#user_permissions_chat_export)). On by default. When disabled, every option that downloads or copies whole chats is hidden, including folder **Export** and **Export Chats**. |
 | **Allow Chat Import** | Ability to import chats (upload a previously exported chat) and to fork or clone a chat ([`USER_PERMISSIONS_CHAT_IMPORT`](/reference/env-configuration#user_permissions_chat_import)). On by default. |
 | **Allow Speech to Text** | Ability to use voice input. |
 | **Allow Text to Speech** | Ability to use voice output. |
-| **Allow Call** | Ability to start a [Voice Mode](/features/chat-conversations/chat-features/voice-mode) call, in both Standard and Realtime call mode. |
+| **Allow Call** | Ability to start a [Voice Mode](/features/voice/voice-mode) call, in both Standard and Realtime call mode. |
 | **Allow Multiple Models in Chat** | Ability to use several models at once ([`USER_PERMISSIONS_CHAT_MULTIPLE_MODELS`](/reference/env-configuration#user_permissions_chat_multiple_models)). When disabled, chats use only their first model. |
 | **Allow Temporary Chat** | **(Parent)** Ability to toggle "Temporary Chat" (incognito mode/history off). **Note:** Backend document parsing is disabled in this mode for privacy. |
-| **Allow Side Chat** | Ability to open a [side chat](/features/chat-conversations/chat-features/#tabs-side-panel) ([`USER_PERMISSIONS_CHAT_SIDE_CHAT`](/reference/env-configuration#user_permissions_chat_side_chat)). Off by default. Admins always have it. |
+| **Allow Side Chat** | Ability to open a [side chat](/features/chat/#tabs-side-panel) ([`USER_PERMISSIONS_CHAT_SIDE_CHAT`](/reference/env-configuration#user_permissions_chat_side_chat)). Off by default. Admins always have it. |
 | **Enforce Temporary Chat** | *(Requires Allow Temporary Chat)* **Restricts** the user to *always* use temporary chat (history disabled) ([`USER_PERMISSIONS_CHAT_TEMPORARY_ENFORCED`](/reference/env-configuration#user_permissions_chat_temporary_enforced)). |
 
 The **Audio** tab in **Settings** needs at least one of **Allow Speech to Text**, **Allow Text to Speech** and **Allow Call**.
@@ -138,19 +138,19 @@ Controls access to broad platform capabilities.
 | **Folders** | Ability to use folders for organizing chats. |
 | **Web Search** | Ability to use Web Search integration. |
 | **Image Generation** | Ability to use Image Generation tools. With Model IDs set on an AUTOMATIC1111 connection, this also allows switching the server's loaded model for everyone. See the note below. |
-| **Video Generation** | Ability to use [video generation](/features/chat-conversations/image-generation-and-editing/video-generation) ([`USER_PERMISSIONS_FEATURES_VIDEO_GENERATION`](/reference/env-configuration#user_permissions_features_video_generation)). Off by default. Admins always have it. The switch shows while video generation is enabled. |
-| **Code Interpreter** | Ability to use the Python Code Interpreter. Manual code execution (the **Run** button on code blocks) has no permission of its own. It follows [`ENABLE_CODE_EXECUTION`](/reference/env-configuration#enable_code_execution) for everyone. See [Manual Code Execution](/features/chat-conversations/chat-features/code-execution/python#manual-code-execution-pyodide). |
+| **Video Generation** | Ability to use [video generation](/features/images/video) ([`USER_PERMISSIONS_FEATURES_VIDEO_GENERATION`](/reference/env-configuration#user_permissions_features_video_generation)). Off by default. Admins always have it. The switch shows while video generation is enabled. |
+| **Code Interpreter** | Ability to use the Python Code Interpreter. Manual code execution (the **Run** button on code blocks) has no permission of its own. It follows [`ENABLE_CODE_EXECUTION`](/reference/env-configuration#enable_code_execution) for everyone. See [Run a code block yourself](/features/chat/code-execution#run-a-code-block). |
 | **Memories** | Access to the Memories feature for persistent user context. Taking it away hides the **Personalization** settings tab, blocks the memory API endpoints, withholds the memory tools from the model and stops stored memories being injected into the chat's system context. Admins are always exempt. |
-| **Automations** | Ability for non-admin users to access the Automations page and create, edit and delete their own automations and to run and pause automations shared with them for writing. Webhooks are available to everyone with this permission. Anyone who can edit a folder can also run and pause the automations that post into it. See [Folders](/features/chat-conversations/chat-features/automations#folders). |
+| **Automations** | Ability for non-admin users to access the Automations page and create, edit and delete their own automations and to run and pause automations shared with them for writing. Webhooks are available to everyone with this permission. Anyone who can edit a folder can also run and pause the automations that post into it. See [Folders](/features/automations/#folders). |
 | **Calendar** | Access to the Calendar feature for creating calendars, managing events, and viewing shared calendars. |
-| **Sub-agents** | Ability to use the `delegate_task`, `timer` and `send_message` tools ([`USER_PERMISSIONS_FEATURES_SUBAGENTS`](/reference/env-configuration#user_permissions_features_subagents)). The switch shows while [sub-agents](/features/chat-conversations/chat-features/subagents) are enabled. |
+| **Sub-agents** | Ability to use the `delegate_task`, `timer` and `send_message` tools ([`USER_PERMISSIONS_FEATURES_SUBAGENTS`](/reference/env-configuration#user_permissions_features_subagents)). The switch shows while [sub-agents](/features/chat/agent-tools#sub-agents) are enabled. |
 | **User Webhooks** | Ability for users to set their own personal notification targets (under **Settings > Notifications**). Disabled by default. |
 
 :::info Image Generation and the Active Model
 
 AUTOMATIC1111 keeps a single checkpoint loaded and generates with whichever one is active. When an AUTOMATIC1111 connection has **Model IDs** set, a user who has access to the connection and picks a model that is not the loaded one switches the loaded checkpoint for everyone using that server until it is switched again. Leave **Model IDs** empty to prevent this.
 
-Other connection types accept a model with each request, so a user's choice applies only to their own generation. Which connections a user can use is set by the connection's **Access Control** in [Image Generation](/features/chat-conversations/image-generation-and-editing#set-up-a-connection).
+Other connection types accept a model with each request, so a user's choice applies only to their own generation. Which connections a user can use is set by the connection's **Access Control** in [Image Generation](/features/images#set-up-a-connection).
 
 :::
 

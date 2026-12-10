@@ -1,0 +1,101 @@
+---
+title: "OpenAPI Tool Servers"
+sidebar_position: 3
+---
+
+# OpenAPI Tool Servers
+
+Any HTTP service that publishes an OpenAPI spec can be a tool server: Open WebUI reads the spec and offers each operation to the model as a tool.
+
+## Connect an OpenAPI server
+
+**For everyone (admin):**
+
+1. Open **Settings > Integrations** (admin section).
+2. In the **Tools** section, next to **Connectors**, click **+** and choose **OpenAPI**.
+3. Enter the server's **URL**, for example `http://localhost:8000`, and pick the **Auth** mode.
+4. Under **Advanced**, **OpenAPI Spec** reads `openapi.json` relative to the URL by default. Change the path, or switch to **JSON** and paste the spec.
+5. Click **Verify Connection**, then **Save**. Use **Access** in the dialog to limit the server to certain users or groups.
+
+![Settings > Integrations with a connector added](/images/openapi-servers/open-webui/settings.png)
+
+**For yourself only:** add the server in the [Tether](/ecosystem/tether#bring-your-own-models-and-tools) app. It is reached through Tether from your own computer, is visible only to you and shows under **Your devices** in **+ > Tools**.
+
+Servers added by an admin are hidden until each user switches them on in a chat under **+ > Tools**. To have one on in every new chat with a model, add it to the model's **Tools** row in **Workspace > Models**. Users can still turn it off in a chat.
+
+The **Connectors** section is greyed out when [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) is `False`.
+
+### Which URL do I enter? {#1-tool-servers-added-by-an-admin}
+
+The Open WebUI backend calls the server, not the browser, so CORS does not apply and the URL must be reachable from the backend. `localhost` means the backend's own machine.
+
+- **Open WebUI in Docker, server on the host:** `http://host.docker.internal:<port>` or the host's IP. Inside the container, `localhost` is the container.
+- **Server in another container on the same Docker network:** its service name and the port it listens on inside its container, for example `http://time-server:8000`. See Docker's [Networking in Compose](https://docs.docker.com/compose/how-tos/networking/).
+- **Server on another machine:** make it listen on `0.0.0.0`, open the firewall, and use HTTPS for anything that leaves your network.
+- **Several servers behind one [mcpo](/features/tools/mcp#stdio-and-sse-servers-mcpo):** each has its own path, so add `http://localhost:8000/time` and `http://localhost:8000/memory` as separate connections. The root URL alone does not work.
+
+Only connect endpoints that are safe for every user who can reach them.
+
+### Authenticate
+
+| **Auth** | Sends |
+| :--- | :--- |
+| **None** | No credentials. |
+| **Bearer** | The **Key** you enter, the same for every user. Use it for an API key, including mcpo's `--api-key`. |
+| **Session** | The user's own Open WebUI session token, for servers that authenticate against Open WebUI. |
+| **OAuth** | The access token from the user's Open WebUI SSO sign-in. A server using it shows as needing a sign-in under **+ > Tools** once that SSO session is gone, and picking it takes the user to the sign-in page. |
+
+Per-user OAuth 2.1 sign-in to the tool server itself is only available on [MCP connections](/features/tools/mcp#authentication-modes).
+
+The connection's **Headers** (under **Advanced**) add a JSON object of headers to every request, with placeholders such as `{{USER_ID}}` and `{{CHAT_ID}}`. See [What an MCP tool receives](/features/tools/mcp#what-an-mcp-tool-receives), which applies to OpenAPI tools too. **Function Name Filter List** limits which operations are offered, by `operationId`, with the [same rules as MCP](/features/tools/mcp#function-name-filter-list).
+
+**Forward cookies** (under **Advanced**, off by default) sends the browser's cookies for your Open WebUI domain, session cookie included, to the server. Turn it on only for a server you control that authenticates by cookie, typically inside your network behind the same sign-on. Never turn it on for a third-party endpoint.
+
+## Check the connection {#check-the-connection}
+
+While tools are selected for the chat and **Show Input Selections** is on in **Settings > Preferences**, a tool indicator shows beside the **+** button in the message input.
+
+![Tool Server Indicator](/images/openapi-servers/open-webui/message-input.png)
+
+Clicking it lists the tools selected for the chat and the servers they come from, shows whether each server is connected or needs **Auth required**, offers **Reconnect** to sign in again, and loads an MCP server's tool names and descriptions live.
+
+![Available Tools modal with a tool server expanded](/images/openapi-servers/open-webui/info-modal.png)
+
+## Build a server the model can use
+
+Any framework works, as long as the server serves a valid OpenAPI spec over HTTP(S): FastAPI, Flask with Flask-RESTX, Express with Swagger, Spring Boot, Go with Swag or Echo. The [openapi-servers repo](https://github.com/open-webui/openapi-servers) has FastAPI reference servers (filesystem, memory, time, git and more) to copy from:
+
+```bash
+git clone https://github.com/open-webui/openapi-servers
+cd openapi-servers/servers/time
+pip install -r requirements.txt
+uvicorn main:app --host 0.0.0.0 --reload
+```
+
+The server answers at `http://localhost:8000` and its interactive docs are at `http://localhost:8000/docs`. `docker compose up` in the repo root starts the filesystem, memory and time servers on ports 8081, 8082 and 8083. The [oikb](/ecosystem/knowledge-base-sync/daemon#let-the-model-trigger-syncs) sync daemon is a ready-made first-party example.
+
+What Open WebUI needs from the spec:
+
+- **An `operationId` on every operation.** It becomes the tool's name. Operations without one are left out without an error or log message. A name over 64 characters is shortened to its first 55 characters, an underscore and an 8-character hash, because providers reject longer names.
+- **Clear descriptions and parameter schemas.** The model chooses tools and fills arguments from them. Arguments an operation does not declare are dropped.
+- **Your own auth.** Secure the server with an API key, OAuth 2.0, JWT or basic auth declared in `securitySchemes`, and serve it over HTTPS in production.
+
+One server can expose many related operations, or you can run one server per tool. Responses arrive as one complete result, with no streaming. A server can post status updates and notifications to the chat through the [event endpoint](/reference/plugins/events#external-tool-events) when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is on, which forwards `X-OpenWebUI-Chat-Id` and `X-OpenWebUI-Message-Id` (off by default). Interactive events that wait for the user, such as confirmations and input prompts, are only available to [Python tools](/reference/plugins/writing-tools).
+
+## Troubleshooting {#troubleshooting}
+
+### The connection fails right after adding the URL
+
+Most local servers have no TLS, so use `http://`, not `https://`. Check that the port is the one the server listens on (uvicorn and Open Terminal both default to `8000`). Then open the server's `/docs` page from the machine Open WebUI's backend runs on. If that fails, the backend cannot reach the server, see [Which URL do I enter?](#1-tool-servers-added-by-an-admin).
+
+### Some endpoints are missing from the tool list {#some-endpoints-are-missing-from-the-tool-list}
+
+The operation has no `operationId`, or the connection's **Function Name Filter List** excludes it. Add a unique `operationId` to every operation the model should call.
+
+### A server was down and its tools disappeared
+
+No restart is needed when every enabled server was unreachable: the next request tries them all again, and tools come back once a server answers. When only some servers were down, they come back after a restart or after saving the settings in **Settings > Integrations** (admin section).
+
+### Tools are enabled but the model does not use them correctly {#tools-are-enabled-but-the-model-does-not-use-them-correctly}
+
+If the model answers without calling the tool, invents a result, sends invalid arguments or stops partway, model capability is a likely cause. Open WebUI offers the tools and runs the calls, and the model decides how to use them. Start a fresh chat with only that tool and a simple request (ask a time server for the current time), then repeat it with a stronger model, keeping the configuration the same. See [Why isn't my tool being called?](/features/tools/#why-isnt-my-tool-being-called) for the full checklist, including Native vs Legacy calling.

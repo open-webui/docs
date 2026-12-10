@@ -85,7 +85,7 @@ printf '%s\n' '# Field Notes' 'Run the project with: python -m http.server 8080'
 
    > Read the README in this folder. What command does it give for running the project? Quote the relevant line.
 
-Continue in the same chat to ask the agent to run the command or edit a file. You can attach a file, answer the agent's questions, and review tool requests according to your [tool permission mode](/features/extensibility/plugin/tools#tool-approval). Regenerating a reply or forking the chat preserves file changes the agent already made. How the agent resumes the conversation depends on the CLI and its version. [Agent chat behavior](/features/open-terminal/agents#picking-an-agent)
+Continue in the same chat to ask the agent to run the command or edit a file. You can attach a file, answer the agent's questions, and review tool requests according to your [tool permission mode](/features/tools#tool-approval). Regenerating a reply or forking the chat preserves file changes the agent already made. How the agent resumes the conversation depends on the CLI and its version. [Agent chat behavior](/features/open-terminal/agents#picking-an-agent)
 
 ## Why is my agent missing from the model picker?
 
@@ -99,7 +99,7 @@ Continue in the same chat to ask the agent to run the command or edit a file. Yo
 
 ## Use a regular model with terminal tools
 
-To give an existing model shell and file access, select the machine and keep your regular model selected. Open WebUI manages its tool calls and Open Terminal executes them. This route requires a model with native tool calling and the **Machine** capability. You can skip the agent CLI installation and login. [Model capabilities and bindings](/features/workspace/models#capabilities-and-bindings)
+To give an existing model shell and file access, select the machine and keep your regular model selected. Open WebUI manages its tool calls and Open Terminal executes them. This route requires a model with native tool calling and the **Machine** capability. You can skip the agent CLI installation and login. [Model capabilities and bindings](/features/models#capabilities-and-bindings)
 
 ## Connect an Existing Agent Gateway
 
