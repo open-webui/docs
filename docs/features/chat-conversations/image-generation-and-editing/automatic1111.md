@@ -3,10 +3,6 @@ sidebar_position: 2
 title: "AUTOMATIC1111"
 ---
 
-:::warning
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-:::
-
 Open WebUI supports image generation through the **AUTOMATIC1111** [API](https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki/API). Here are the steps to get started:
 
 ### Initial Setup

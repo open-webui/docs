@@ -5,12 +5,6 @@ title: "Redis Websocket Support"
 
 # Redis Websocket Support
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 ## When is Redis Required?
 
 Redis is required as soon as more than one Open WebUI process runs (several Uvicorn workers or several instances), and it is what makes signing out revoke a token. [Step 2: Add Redis](/getting-started/advanced-topics/scaling#step-2-add-redis) explains what it coordinates and when a single instance needs it.

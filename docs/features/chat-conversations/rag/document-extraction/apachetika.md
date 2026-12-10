@@ -3,12 +3,6 @@ sidebar_position: 2
 title: "Apache Tika Extraction"
 ---
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 ## Apache Tika Extraction
 
 This documentation provides a step-by-step guide to integrating Apache Tika with Open WebUI. Apache Tika is a content analysis toolkit that can be used to detect and extract metadata and text content from over a thousand different file types.

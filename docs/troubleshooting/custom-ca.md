@@ -3,12 +3,6 @@ sidebar_position: 90
 title: "Custom CA Store"
 ---
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 If you get an `[SSL: CERTIFICATE_VERIFY_FAILED]` error when trying to run Open WebUI, most likely the issue is that you are on a network which intercepts HTTPS traffic (e.g., a corporate network).
 
 To fix this, you will need to add the new cert into the Open WebUI truststore.

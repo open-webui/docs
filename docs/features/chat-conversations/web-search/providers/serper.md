@@ -6,12 +6,6 @@ description: "Connect Serper web search to Open WebUI with an API key, configure
 
 Use Serper to retrieve Google search results for Open WebUI conversations. Open WebUI sends search queries to Serper’s hosted API, so the server needs internet access and a Serper API key.
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 ## Requirements
 
 - A running Open WebUI instance and an administrator account.

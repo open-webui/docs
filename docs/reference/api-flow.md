@@ -7,12 +7,6 @@ title: "Backend-Controlled API Flow"
 
 # Backend-Controlled, UI-Compatible API Flow
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 This tutorial demonstrates how to implement server-side orchestration of Open WebUI conversations while ensuring that assistant replies appear properly in the frontend UI. This approach requires zero frontend involvement and allows complete backend control over the chat flow.
 
 Endpoints and message fields can change between releases.
@@ -957,7 +951,6 @@ Use the Open WebUI backend APIs to:
 - **Asynchronous Processing**: Handle long-running AI operations with streaming or polling
 - **Response Parsing**: Clean and validate JSON responses from the assistant
 - **Session Management**: Maintain conversation context across requests
-
 
 ## Testing
 

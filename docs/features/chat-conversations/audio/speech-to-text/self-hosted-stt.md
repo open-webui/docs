@@ -8,12 +8,6 @@ description: "Connect Open WebUI to a self-hosted OpenAI-compatible transcriptio
 
 Open WebUI can send recordings to a self-hosted server that implements the OpenAI-compatible `/v1/audio/transcriptions` endpoint. This guide uses LocalAI with the stock Whisper base model. The server transcribes audio. Open WebUI handles recording and inserts the returned text into the chat input.
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 ## Configure Open WebUI
 
 With your transcription server running, open **Settings > Audio** (admin section) and set:

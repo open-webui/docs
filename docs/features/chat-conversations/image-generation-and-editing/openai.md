@@ -3,10 +3,6 @@ sidebar_position: 4
 title: "OpenAI"
 ---
 
-:::warning
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-:::
-
 Open WebUI supports image generation and editing through the **OpenAI APIs**, and through any server with an OpenAI compatible images API such as Azure OpenAI or LiteLLM. All of them use the **OpenAI compatible** connection type.
 
 ### Initial Setup

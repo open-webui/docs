@@ -5,12 +5,6 @@ title: "Backups"
 
 # Backing Up Your Instance
 
- :::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
  Nobody likes losing data!
 
  If you're self-hosting Open WebUI, then you may want a formal backup plan that keeps a second and third copy of parts of your configuration.

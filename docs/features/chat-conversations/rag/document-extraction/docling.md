@@ -3,12 +3,6 @@ sidebar_position: 3
 title: "Docling Document Extraction"
 ---
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 ## Docling Document Extraction
 
 Docling is a document processing library designed to transform a wide range of file formats (including PDFs, Word documents, spreadsheets, HTML and images) into structured data such as JSON or Markdown. With built-in support for layout detection, table parsing, and language-aware processing, Docling streamlines document preparation for AI applications like search, summarization, and retrieval-augmented generation, all through a unified and extensible interface.

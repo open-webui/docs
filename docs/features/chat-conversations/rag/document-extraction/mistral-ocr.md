@@ -3,12 +3,6 @@ sidebar_position: 4
 title: "Mistral OCR"
 ---
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 ## Mistral OCR
 
 This documentation provides a step-by-step guide to integrating Mistral OCR with Open WebUI. Mistral OCR is a hosted optical character recognition service that extracts text from scanned and image-based PDFs into structured data such as JSON or plain text.

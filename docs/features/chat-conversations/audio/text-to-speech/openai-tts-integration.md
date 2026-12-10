@@ -258,5 +258,4 @@ For more troubleshooting, see the [Audio Troubleshooting Guide](/troubleshooting
 OpenAI charges per character for TTS. See [OpenAI Pricing](https://platform.openai.com/docs/pricing) for current rates. Note that `tts-1-hd` costs more than `tts-1`.
 
 :::info
-For a free alternative, consider [OpenAI Edge TTS](/features/chat-conversations/audio/text-to-speech/openai-edge-tts-integration) which uses Microsoft's free Edge browser TTS.
 :::

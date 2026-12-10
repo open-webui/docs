@@ -3,12 +3,6 @@ sidebar_position: 50
 title: "Database Schema"
 ---
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 ## Open-WebUI Internal SQLite Database
 
 For Open WebUI, the SQLite database serves as the backbone for user management, chat history, file storage and various other core functionalities.
@@ -736,7 +730,6 @@ Things to know about the function history table:
 | permissions     | JSON          | nullable            | Permission configuration |
 | created_at      | BigInteger    | -                   | Creation timestamp       |
 | updated_at      | BigInteger    | -                   | Last update timestamp    |
-
 
 Things to know about the group table:
 

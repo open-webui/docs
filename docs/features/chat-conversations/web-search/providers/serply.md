@@ -6,12 +6,6 @@ description: "Connect Serply web search to Open WebUI, configure its API key, an
 
 Use Serply to retrieve web search results for Open WebUI conversations. Open WebUI sends search queries to Serply’s hosted API using your account’s API key.
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 ## Requirements
 
 - A running Open WebUI instance and an administrator account.

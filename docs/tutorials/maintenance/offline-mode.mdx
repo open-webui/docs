@@ -9,12 +9,6 @@ description: "Prepare local models and document processing, enable offline setti
 
 To use Open WebUI without an internet connection, prepare local inference, embedding and document extraction services before disconnecting. Each of these services must run locally too. Offline settings block selected downloads and update checks. Blocking external network access needs separate network controls.
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 ## What must be available locally {#what-does-offline-mode-mean}
 
 Start with a working Open WebUI installation and administrator access. The machine, container and any services it uses must have the files and dependencies they need before internet access is removed:
@@ -66,7 +60,7 @@ Copy the contents of that cache directory to `/app/backend/data/cache/whisper/mo
 
 ### Optional text-to-speech {#i-text-to-speech}
 
-If you need speech output, prepare a local service such as [Openedai-speech](/features/chat-conversations/audio/text-to-speech/openedai-speech-integration), including its voices, model files and dependencies. Confirm it works without downloading anything at runtime. Browser speech availability depends on the browser and installed voices. Test it on the client devices you will use offline.
+If you need speech output, prepare a local service such as an OpenAI-compatible TTS server, including its voices, model files and dependencies. Confirm it works without downloading anything at runtime. Browser speech availability depends on the browser and installed voices. Test it on the client devices you will use offline.
 
 ### Embedding model {#i-embedding-model}
 

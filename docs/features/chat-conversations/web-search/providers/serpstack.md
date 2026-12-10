@@ -6,12 +6,6 @@ description: "Configure Serpstack web search in Open WebUI, check HTTPS access f
 
 Use Serpstack to retrieve search engine results for Open WebUI conversations. Open WebUI sends search queries to Serpstack’s hosted API using your account’s access key.
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 ## Requirements
 
 - A running Open WebUI instance and an administrator account.

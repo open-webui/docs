@@ -3,12 +3,6 @@ sidebar_position: 23
 title: "Linkup"
 ---
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 :::tip
 
 For a comprehensive list of all environment variables related to Web Search (including concurrency settings, result counts and more), please refer to the [Environment Configuration documentation](/reference/env-configuration#web-search).
@@ -24,7 +18,6 @@ Having issues with web search? Check out the [Web Search Troubleshooting Guide](
 ## Overview
 
 [Linkup](https://www.linkup.so/) is a search API built for AI applications. Integrating it with Open WebUI lets your language model perform real-time web searches and ground responses in current sources. This tutorial guides you through configuring Linkup as a web search provider.
-
 
 ## Prerequisites
 
