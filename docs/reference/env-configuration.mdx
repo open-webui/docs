@@ -4660,7 +4660,7 @@ In a `.env` file, wrap the whole value in double quotes and escape the inner quo
 - Type: `int` (seconds)
 - Default: `None` (no timeout)
 - Alias: `RAG_EMBEDDING_TIMEOUT`
-- Description: Sets an optional timeout in seconds for embedding operations during document upload. When set, embedding requests that exceed this duration will be aborted with a timeout error. When unset (default), embedding operations run without a time limit. This setting is primarily relevant for deployments using the default **SentenceTransformers** embedding engine, where embeddings run locally and can take longer on slower hardware. External embedding engines (Ollama, OpenAI, Azure OpenAI) use their own timeouts.
+- Description: Limits the total time, in seconds, that Open WebUI spends embedding one document. The limit covers all of the document's embedding requests together, not each request, and applies to every embedding engine, including Ollama, OpenAI and Azure OpenAI. When it runs out, the document fails and the chunks already saved for it are removed. When unset (default), there is no limit. To limit each request to a remote embedding service instead, use [`AIOHTTP_CLIENT_TIMEOUT_EMBEDDING`](#aiohttp_client_timeout_embedding); a request that times out there is retried as set by [`EMBEDDING_MAX_RETRIES`](#embedding_max_retries).
 
 #### `EMBEDDING_CONTENT_PREFIX`
 
