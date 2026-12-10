@@ -39,17 +39,12 @@ Connect Open WebUI to LLM providers, monitoring platforms, developer tools and e
 |----------|-------------------|---------|
 | [Azure OpenAI (Entra ID)](/tutorials/integrations/llm-providers/azure-openai) | Keyless authentication to Azure OpenAI | Admin · 30 to 60 min |
 | [DeepSeek R1 Dynamic](/tutorials/integrations/llm-providers/deepseekr1-dynamic) | Run the full 671B DeepSeek-R1 via llama.cpp | Developer · 45 min |
-| [Intel GPU (IPEX-LLM)](/tutorials/integrations/llm-providers/ipex_llm) | Accelerate Ollama on Intel GPUs | Developer · 20 min |
-| [Helicone](/tutorials/integrations/monitoring/helicone) | Monitor LLM API calls, costs, and latency | Admin · 15 min |
 | [Langfuse](/tutorials/integrations/monitoring/langfuse) | Trace LLM usage and evaluate prompt quality | Admin · 10 min |
-| [Continue.dev](/tutorials/integrations/dev-tools/continue-dev) | Use Open WebUI as a VS Code backend | Developer · 15 min |
 | [Jupyter Notebooks](/tutorials/integrations/dev-tools/jupyter) | Code interpreter with Jupyter integration | Developer · 20 min |
-| [iTerm2](/tutorials/integrations/dev-tools/iterm2) | Query models from your macOS terminal | Developer · 10 min |
 | [Firefox Sidebar](/tutorials/integrations/dev-tools/firefox-sidebar) | Pin Open WebUI in Firefox's AI sidebar | User · 5 min |
 | [Browser Search Engine](/tutorials/integrations/dev-tools/browser-search-engine) | Add Open WebUI as a browser search engine | User · 5 min |
 | [Notion (MCP)](/tutorials/integrations/mcp-notion) | Connect Notion via Model Context Protocol | User · 5 min |
 | [OneDrive & SharePoint](/tutorials/integrations/onedrive-sharepoint) | Pull Microsoft 365 documents into Open WebUI | Admin · 30 min |
-| [LibreTranslate](/tutorials/integrations/libre-translate) | Add self-hosted translation capabilities | Admin · 15 min |
 
 [Browse all integration tutorials →](/tutorials/integrations)
 
@@ -74,5 +69,4 @@ Keep your deployment healthy with backups, storage, offline mode and database ma
 
 | Page | Description |
 |------|------------|
-| [Contributing to Docs](/tutorials/contributing-tutorial) | Set up a fork, draft a tutorial and submit a PR to the docs repo |
 | [Community Guides & Videos →](/tutorials/community) | Deployment tutorials, reviews and walkthroughs from the community |

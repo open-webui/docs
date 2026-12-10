@@ -5,12 +5,6 @@ title: "Using Valkey (Redis-compatible)"
 
 # Using Valkey
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 ## What is Valkey?
 
 [Valkey](https://valkey.io/) is a BSD-licensed fork of Redis that speaks the **Redis protocol**, so Open WebUI talks to it through the same `REDIS_*` settings. This is the **same setup as the [Redis tutorial](/tutorials/integrations/redis)** with the Valkey image swapped in.
