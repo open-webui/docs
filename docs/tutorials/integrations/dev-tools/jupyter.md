@@ -5,12 +5,6 @@ title: "Jupyter Notebooks"
 
 # Jupyter Notebook Integration
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 Open WebUI can run code from a chat in a Jupyter server, so files that the code writes appear in Jupyter. This tutorial walks you through the basics of setting up the connection between the two services.
 
 ## Step 0: Configuration Summary

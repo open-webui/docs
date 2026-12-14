@@ -1,0 +1,104 @@
+---
+title: "External Extraction API"
+sidebar_position: 6
+---
+
+The **External** extraction engine sends every uploaded file to an HTTP service you run, and indexes the text it returns. Use it when no [built-in engine](/features/knowledge/document-extraction) fits: a proprietary OCR tool, a cloud extraction API you already pay for, extraction that needs its own GPU or memory-heavy machine, or PII redaction before text reaches Open WebUI or the model.
+
+Because the service is yours, it can also:
+
+- route by file type behind one URL, sending `.xlsx` to one parser and `.pdf` to another,
+- split one upload into several retrievable pieces, one per sheet, page or slide,
+- apply per-user rules, since every request carries the requesting user's identity,
+- receive custom headers with live values such as the user's email or the file name, for routing, logging or access control,
+- extract images and video, which only this engine receives by default.
+
+## Configure it
+
+In **Settings > Documents** (admin section), set **Content Extraction Engine** to **External** and fill in:
+
+- **Document Loader URL**: the base URL of your service. Open WebUI appends `/process` ([`EXTERNAL_DOCUMENT_LOADER_URL`](/reference/env-configuration#external_document_loader_url)).
+- **API Key**: sent as a bearer token. It is required. With no key saved, Open WebUI silently uses its built-in loaders and never calls your service, and **Save** does not warn you ([`EXTERNAL_DOCUMENT_LOADER_API_KEY`](/reference/env-configuration#external_document_loader_api_key)).
+- **Headers** (optional): a JSON object of extra headers, with the placeholders below. If it is not a valid JSON object, **Save** shows `Headers must be a valid JSON object` and stores nothing, even with another engine selected, so switch back to **External** to fix or clear it ([`EXTERNAL_DOCUMENT_LOADER_HEADERS`](/reference/env-configuration#external_document_loader_headers)).
+
+The environment equivalent of the engine choice is [`CONTENT_EXTRACTION_ENGINE=external`](/reference/env-configuration#content_extraction_engine). To have your service extract only some media types, or none, set **Supported Media MIME Types** ([Can the engine read images and video?](/features/knowledge/document-extraction#can-the-engine-read-images-and-video)).
+
+## The request
+
+For every file, Open WebUI sends:
+
+```
+PUT {Document Loader URL}/process
+```
+
+| Part | Content |
+|---|---|
+| Body | The raw file bytes, unmodified. |
+| `Content-Type` | The file's detected MIME type. |
+| `Authorization` | `Bearer <API Key>`. |
+| `X-Filename` | The stored filename, `<file id>_<original name>`, URL-encoded. Use `{{FILE_NAME}}` in a custom header to get the original name alone. |
+| Custom headers | Each entry of **Headers**, after placeholder substitution. Non-ASCII characters in the result are URL-encoded. |
+| User identity | A signed JWT in `X-OpenWebUI-User-Jwt` when [`FORWARD_USER_INFO_HEADER_JWT_SECRET`](/reference/env-configuration#forward_user_info_header_jwt_secret) is set. Otherwise plain `X-OpenWebUI-User-Name`, `X-OpenWebUI-User-Id`, `X-OpenWebUI-User-Email` and `X-OpenWebUI-User-Role`. The header names can be changed with the `FORWARD_USER_INFO_HEADER_*` variables. |
+
+Placeholders available in **Headers**:
+
+| Placeholder | Value |
+|---|---|
+| `{{FILE_ID}}`, `{{FILE_NAME}}`, `{{FILE_CONTENT_TYPE}}` | The file's ID, original name and MIME type. |
+| `{{USER_ID}}`, `{{USER_NAME}}`, `{{USER_EMAIL}}`, `{{USER_ROLE}}` | The uploading user. |
+| `{{USER_GROUPS}}`, `{{USER_GROUP_IDS}}` | Comma-separated names or IDs of the user's groups. |
+
+For example, `{"X-User-Email": "{{USER_EMAIL}}", "X-Original-Name": "{{FILE_NAME}}"}`.
+
+## The response
+
+Reply with a `2xx` status and a JSON body: either one object or a list of objects.
+
+```json
+{
+  "page_content": "extracted text for this document",
+  "metadata": { "any": "extra fields stored with the chunks" }
+}
+```
+
+A list produces one document per entry, each chunked and retrieved on its own. That is how one upload becomes several retrievable pieces.
+
+Any other outcome fails the upload with an error the user sees:
+
+- a non-2xx status: `Error loading document: <status> <response body>`,
+- an empty body, empty object or empty list: `Error loading document: No content returned`,
+- a JSON value that is neither an object nor a list: `Error loading document: Unable to parse content`,
+- no connection: `Error connecting to endpoint: ...`.
+
+## Minimal example
+
+A FastAPI service that implements the contract and returns a placeholder instead of real extraction:
+
+```python
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+import uvicorn
+
+app = FastAPI()
+
+
+@app.put("/process")
+async def process(request: Request):
+    filename = request.headers.get("x-filename", "")
+    content_type = request.headers.get("content-type", "")
+    file_bytes = await request.body()
+
+    # Replace with real extraction
+    extracted_text = f"Placeholder text for {filename} ({len(file_bytes)} bytes)"
+
+    return JSONResponse({
+        "page_content": extracted_text,
+        "metadata": {"source": filename, "content_type": content_type},
+    })
+
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=5000)
+```
+
+Install `fastapi` and `uvicorn`, run it, then set **Document Loader URL** to an address Open WebUI can reach, such as `http://localhost:5000` locally or `http://your-service:5000` on a shared Docker network, and enter any **API Key** your service accepts. Upload a file to a knowledge base and check its **Indexed text** for the placeholder.

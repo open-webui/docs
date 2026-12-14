@@ -163,13 +163,13 @@ For production deployments, install via **Docker** or **Python**.
 
 Docker: [http://localhost:3000](http://localhost:3000). Python and the desktop app: [http://localhost:8080](http://localhost:8080). The first start takes a minute.
 
-Nothing loads? Run `docker logs -f open-webui` (`docker compose logs -f` with Compose) and wait for `Application startup complete`. If it never appears, see [Startup & Docker Failures](/troubleshooting/startup). If the port is already taken, change the left number in `-p 3000:8080`, or run `open-webui serve --port 9999` with Python.
+Nothing loads? Run `docker logs -f open-webui` (`docker compose logs -f` with Compose) and wait for `Application startup complete`. If it never appears, see [Startup & Docker Failures](/troubleshooting/wont-start). If the port is already taken, change the left number in `-p 3000:8080`, or run `open-webui serve --port 9999` with Python.
 
 ## Create the admin account
 
 The first screen says **Get started with Open WebUI** and offers **Create Admin Account**. That first account is the administrator. It manages users and every instance-wide setting. Everything, including this login, stays in your own volume.
 
-Sign-up switches itself off once the admin account exists. To let other people join, turn on **New Sign Ups** under your avatar > **Settings > Authentication** (admin section). New accounts then wait as **Pending** until you approve them in **Settings > Users**. Keep the admin password safe, because losing it locks you out of instance settings. See [Reset Admin Password](/troubleshooting/password-reset).
+Sign-up switches itself off once the admin account exists. To let other people join, turn on **New Sign Ups** under your avatar > **Settings > Authentication** (admin section). New accounts then wait as **Pending** until you approve them in **Settings > Users**. Keep the admin password safe, because losing it locks you out of instance settings. See [Reset Admin Password](/troubleshooting/sign-in#reset-the-admin-password).
 
 :::note Two settings areas
 Your avatar > **Settings** is yours alone (theme, language). The **Admin** section inside it applies to the whole instance. [Understanding Settings](/getting-started/quick-start/settings) explains the split.
@@ -188,7 +188,7 @@ Select **Search providers** from **+** to pick a provider and prefill its URL. T
 Guides: [Ollama](/getting-started/quick-start/connect-a-provider/starting-with-ollama) · [OpenAI](/getting-started/quick-start/connect-a-provider/starting-with-openai) · [Anthropic](/getting-started/quick-start/connect-a-provider/starting-with-anthropic) · [OpenAI-compatible APIs and local servers](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible) · [all providers](/getting-started/quick-start/connect-a-provider)
 
 :::tip Model list empty?
-Ollama on the host has to listen on `0.0.0.0` when Open WebUI runs in Docker. See [Connection to Ollama Server](/troubleshooting/connection-error#connection-to-ollama-server). For API providers, check the URL and key. Some providers do not publish a model list. For those, enter the model IDs under **Model IDs** on the connection, see [OpenAI-compatible providers](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible).
+Ollama on the host has to listen on `0.0.0.0` when Open WebUI runs in Docker. See [Connection to Ollama Server](/troubleshooting/models-unreachable#connection-to-ollama-server). For API providers, check the URL and key. Some providers do not publish a model list. For those, enter the model IDs under **Model IDs** on the connection, see [OpenAI-compatible providers](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible).
 :::
 
 ## Send your first message
@@ -197,7 +197,7 @@ Click **New Chat**, pick a model in the selector inside the message box, type, p
 
 ![A new chat with the model selector and prompt suggestions](/images/features/chat/new-chat-placeholder.png)
 
-If no models appear in the selector, go back to [Connect a model provider](#connect-a-model-provider). If the reply stays empty or the chat hangs behind a reverse proxy, see [WebSocket troubleshooting](/troubleshooting/connection-error#websocket-troubleshooting).
+If no models appear in the selector, go back to [Connect a model provider](#connect-a-model-provider). If the reply stays empty or the chat hangs behind a reverse proxy, see [WebSocket troubleshooting](/troubleshooting/broken-page-or-replies#websocket-troubleshooting).
 
 That is the whole install. Everything below is optional.
 

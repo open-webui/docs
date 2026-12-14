@@ -6,19 +6,12 @@ description: Connect Open WebUI to your Notion workspace using Notion's hosted M
 keywords: [notion, mcp, model context protocol, integration, productivity, tools, streamable http, oauth]
 ---
 
-:::warning Contributed Tutorial
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 Notion hosts a remote MCP server at `https://mcp.notion.com/mcp` that Open WebUI connects to natively via **Streamable HTTP**. Authentication is handled through Notion's OAuth flow, so there are no API tokens, proxies or extra containers to set up.
-
 
 ## Setup
 
 :::danger Prerequisite: WEBUI_SECRET_KEY
-You **MUST** set the `WEBUI_SECRET_KEY` environment variable to a persistent value. Without it, your OAuth session breaks every time the container restarts, forcing re-authentication. See the [MCP feature docs](/features/extensibility/mcp) for details.
+You **MUST** set the `WEBUI_SECRET_KEY` environment variable to a persistent value. Without it, your OAuth session breaks every time the container restarts, forcing re-authentication. See the [MCP feature docs](/features/tools/mcp) for details.
 :::
 
 ### 1. Add the tool
@@ -33,7 +26,7 @@ Go to **Settings > Integrations** (admin section) and click **+** next to **Conn
 | **Name** | `Notion` |
 | **Connection ID** | `ntn` (it fills in from the name, so overwrite it to match the import below) |
 
-Click **Register Client**, then **Save**. Use `OAuth 2.1 (Static)` if you have pre-created OAuth client credentials. Your OAuth client at Notion then needs the redirect URI `<WebUI URL>/oauth/clients/mcp:ntn/callback`, see [OAuth 2.1 (Static) Setup](/features/extensibility/mcp#oauth-21-static-setup).
+Click **Register Client**, then **Save**. Use `OAuth 2.1 (Static)` if you have pre-created OAuth client credentials. Your OAuth client at Notion then needs the redirect URI `<WebUI URL>/oauth/clients/mcp:ntn/callback`, see [OAuth 2.1 (Static) Setup](/features/tools/mcp#oauth-21-static-setup).
 
 <details>
 <summary>Alternative: Import JSON</summary>
@@ -72,13 +65,12 @@ In any chat, open **+ > Tools** and toggle **Notion** on. You'll be redirected t
 ![Notion OAuth authorization screen.](/images/mcp-notion/notion-setup-step7.png)
 
 :::warning OAuth 2.1 tools cannot be pre-enabled
-Do **not** set this as a default tool on a model. OAuth 2.1 requires an interactive browser redirect that cannot happen mid-request. Users must enable it manually per-chat via the **+** button. See [MCP docs](/features/extensibility/mcp) for details.
+Do **not** set this as a default tool on a model. OAuth 2.1 requires an interactive browser redirect that cannot happen mid-request. Users must enable it manually per-chat via the **+** button. See [MCP docs](/features/tools/mcp) for details.
 :::
 
 :::note Re-authentication
 Notion's OAuth session may expire after inactivity or container restarts. If you see `Failed to connect to MCP server 'ntn'`, re-toggle the tool in any chat to trigger the authorization flow again.
 :::
-
 
 ## Rate limits
 

@@ -104,7 +104,7 @@ Server-side code execution in Open WebUI is gated behind explicit administrator 
 * **Authoring server-side Tools and Functions is treated as equivalent to granting server code execution.** Creating Functions is limited to administrators. Creating Tools needs the `workspace.tools` permission, which is off by default for non-administrators. Granting it is equivalent to giving that user shell access to the server.
 * **For production code and shell execution, use the Terminals orchestrator.** The [Terminals orchestrator](/features/open-terminal/terminals) runs execution in container-isolated instances with resource limits. This is the recommended model for enterprise deployments. General isolation guidance for other engines is in our [hardening documentation](/getting-started/advanced-topics/hardening).
 
-See the [Tools and Functions security model](/features/extensibility/plugin/tools) for the full model.
+See the [Tools and Functions security model](/features/tools) for the full model.
 
 ### What This Means for Your Organization
 

@@ -112,7 +112,7 @@ Teams are sets of people that users create and run themselves, so they can share
 
 ## Default Models per Group
 
-The **Default models** field in the group editor's **General** tab sets the models the group's members start a new chat with. For those members they replace the instance's [Selected Models](/features/workspace/models#selected-and-pinned-models-admin). Leave the field empty, or click **Inherit**, to keep what applies above: the editor then shows the default models of the nearest parent group that sets some, or the global defaults, and where they come from.
+The **Default models** field in the group editor's **General** tab sets the models the group's members start a new chat with. For those members they replace the instance's [Selected Models](/features/models/model-settings#set-a-default-model-for-everyone). Leave the field empty, or click **Inherit**, to keep what applies above: the editor then shows the default models of the nearest parent group that sets some, or the global defaults, and where they come from.
 
 ![The General tab of the Platform group, with Engineering as its parent group and its own default model set next to Inherit](/images/features/auth/group-default-models.webp)
 
@@ -121,7 +121,7 @@ When a user's groups set different default models, including groups they inherit
 *   The group deepest in the hierarchy wins, so a subgroup's choice beats its parent's.
 *   Between groups at the same depth, the group created first wins.
 
-A user's own default model, saved with **Set as default** in the model selector, still comes first. Hidden models and models the user cannot access are dropped from the winning group's list, and when none remain the user gets the instance's Selected Models. Group default models also decide the starting model in Notes and the Playground. The full order is listed in [How a selected model resolves for a user](/features/workspace/models#how-a-selected-model-resolves-for-a-user).
+A user's own default model, saved with **Set as default** in the model selector, still comes first. Hidden models and models the user cannot access are dropped from the winning group's list, and when none remain the user gets the instance's Selected Models. Group default models also decide the starting model in Notes and the Playground. The full order is listed in [How a selected model resolves for a user](/features/models/model-settings#how-a-selected-model-resolves-for-a-user).
 
 ## Assigning Permissions to Groups
 
@@ -146,7 +146,7 @@ Deleting a group deletes its access grants. Grants left behind by a deleted grou
 Deleting a user in **Settings > Users** (or through [SCIM](/features/authentication-access/auth/scim)) removes that user from every access list they were on, so the list shows no leftover rows for the deleted account.
 
 :::tip Knowledge Scoping for Models
-Beyond visibility, knowledge access is also scoped by model configuration. When a model has **attached knowledge bases**, it can only access those specific KBs (not all user-accessible KBs). See [Knowledge Scoping with Native Function Calling](/features/workspace/knowledge#scoped-access-keeps-things-organized) for details.
+Beyond visibility, knowledge access is also scoped by model configuration. When a model has **attached knowledge bases**, it can only access those specific KBs (not all user-accessible KBs). See [Knowledge Scoping with Native Function Calling](/features/knowledge/knowledge-bases#which-knowledge-can-the-model-search) for details.
 :::
 
 ### What Private Means for Each Resource Type

@@ -1,0 +1,138 @@
+---
+title: "Voice & Audio"
+sidebar_position: 1
+---
+
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
+# Voice & Audio
+
+<ThemedImage
+  alt="Audio: a speaker box with its drivers marked"
+  sources={{
+    light: useBaseUrl('/images/banners/chat-conversations-audio-light.svg'),
+    dark: useBaseUrl('/images/banners/chat-conversations-audio-dark.svg'),
+  }}
+  style={{ width: '100%', margin: '0.25rem 0 1.75rem' }}
+/>
+
+Speak a message instead of typing it, have replies read aloud, or hold a hands-free conversation with a model. Users do all three from the chat. Admins choose the engines that turn speech into text and text into speech in **Settings > Audio** (admin section).
+
+## Dictate a message
+
+1. Click the microphone (**Dictate**) in the message box and allow microphone access when the browser asks.
+2. Speak. A live waveform shows that you are being recorded.
+3. Click the checkmark (**Confirm recording**) to put the text in the message box, or **Cancel** to throw the recording away.
+
+With **Instant Auto-Send After Voice Transcription** turned on in **Settings > Audio**, the message is sent as soon as the text is ready.
+
+![The message box while recording, with a live waveform, a cancel button and a confirm button](/images/tutorials/stt/stt-in-progress.png)
+
+Browsers only allow the microphone on HTTPS or `localhost`. If the button does nothing, see [Microphone Access Issues](/troubleshooting/feature-not-working#microphone-access-issues). The **Dictate** button shows for admins and for users with the **Allow Speech to Text** permission.
+
+## Have a reply read aloud
+
+Click **Read Aloud** under a response. Click it again to stop. To hear every reply without clicking, turn on **Auto-Playback Response** in **Settings > Audio**. Both need the **Allow Text to Speech** permission.
+
+## Talk hands-free
+
+[Voice Mode](/features/voice/voice-mode) turns a chat into a spoken conversation: you talk, the model answers out loud, and you can add your camera or screen.
+
+## Your audio settings {#your-audio-settings}
+
+Open **Settings > Audio**, the **Audio** entry under **Personal**. The tab shows for admins and for users who have at least one of **Allow Speech to Text**, **Allow Text to Speech** or **Allow Call** (see [Chat Permissions](/features/authentication-access/rbac/permissions#3-chat-permissions)).
+
+| Setting | What it does |
+| :--- | :--- |
+| **Speech-to-Text Engine** | **Default** sends your recordings to the engine your admin chose. **Web API** uses your browser's own speech recognition, so the recording never reaches the server. Hidden when the admin engine is already **Web API**. |
+| **Language** | The language you speak, as an ISO 639-1 code such as `en`. Leave it blank to detect the language automatically. Hidden when the admin engine is **Web API**. An admin-set `WHISPER_LANGUAGE` takes its place, and the Azure engine ignores it. |
+| **Instant Auto-Send After Voice Transcription** | Sends the message as soon as dictation finishes. |
+| **Text-to-Speech Engine** | **Default** uses the admin's engine. **Kokoro.js (Browser)** generates speech in your browser instead. It uses the GPU when the browser offers one and the CPU otherwise. |
+| **Kokoro.js Dtype** | Shown with **Kokoro.js (Browser)**. Sets the precision of the Kokoro model (`onnx-community/Kokoro-82M-v1.0-ONNX`) your browser downloads and runs: `fp32` (full precision), `fp16`, `q8` or `q4`. Until you pick one, no model loads and the **Voice** section stays on **Loading Kokoro.js...**. After you pick one, the message shows a percentage. Keep the settings open until the voice list appears, then click **Save**. With no saved dtype, **Read Aloud** and voice calls use `fp32`. |
+| **Auto-Playback Response** | Saves as soon as you switch it. When a response finishes, Open WebUI presses that message's **Read Aloud** button, so playback uses the same engine and voice. During a voice call, the call speaks replies itself. |
+| **Speech Playback Speed** | How fast replies are read, for example `1.25`. |
+| **Set Voice** | Your voice. The list comes from Kokoro.js, from your browser, or from the admin's engine, depending on which engine is speaking. See [Which voice is used](#voice-priority). |
+| **Allow non-local voices** | Shown when the admin engine is **Web API** and yours is **Default**. Off by default, so **Set Voice** lists only voices the browser reports as local. Turn it on to list the others too, then click **Save**. |
+
+## Set up speech for everyone (admins) {#admin-setup}
+
+Open **Settings > Audio** (admin section), the **Audio** entry under **Capabilities**. On a narrow screen the group labels are hidden, so open `/?settings=admin:audio` directly. The page has three sections:
+
+- **Voice calls**: **Call mode** for [Voice Mode](/features/voice/voice-mode), **Standard** or **Realtime**. Realtime has its own page, [Realtime Voice](/features/voice/realtime-voice).
+- **Speech-to-Text**: the **Speech-to-Text Engine** used for dictation and Standard voice calls.
+- **Text-to-Speech**: the **Text-to-Speech Engine**, its **TTS Voice** and **TTS Model**, and **Response Splitting**.
+
+Fill in the fields for the engine you pick and click **Save**. Choosing an engine also saves on its own.
+
+:::info Saved settings win over environment variables
+Every `AUDIO_*` variable only sets the starting value. Once the admin **Audio** settings are saved, every field on the page is stored, empty ones included, and the stored values are used from then on while [`ENABLE_PERSISTENT_CONFIG`](/reference/env-configuration#enable_persistent_config) is `true` (the default). Check the page after changing a variable.
+:::
+
+### Which speech-to-text engine? {#which-stt-engine}
+
+| Engine | `AUDIO_STT_ENGINE` | Where speech is transcribed | Choose it when |
+| :--- | :--- | :--- | :--- |
+| [Whisper (Local)](/features/voice/speech-to-text#whisper-local) | empty (default) | On the Open WebUI server | You want free, private transcription and have CPU or GPU to spare. Not available in the slim image. |
+| [OpenAI](/features/voice/speech-to-text#openai) | `openai` | OpenAI | You want accurate hosted transcription without running a model. |
+| [OpenAI-compatible server](/features/voice/speech-to-text#self-hosted) | `openai` | Your own server, such as LocalAI | You want a self-hosted model outside the Open WebUI container. |
+| [Azure AI Speech](/features/voice/speech-to-text#azure) | `azure` | Azure | Your organization already uses Azure. |
+| [MistralAI](/features/voice/speech-to-text#mistral) | `mistral` | Mistral (Voxtral) | You use Mistral's API. |
+| [Deepgram](/features/voice/speech-to-text#deepgram) | `deepgram` | Deepgram | You use Deepgram. |
+| [Web API](/features/voice/speech-to-text#web-api) | `web` | Each user's browser | You want no server-side transcription at all. Standard voice calls are then unavailable. |
+
+### Which text-to-speech engine? {#which-tts-engine}
+
+| Engine | `AUDIO_TTS_ENGINE` | Where speech is generated | Choose it when |
+| :--- | :--- | :--- | :--- |
+| [Web API](/features/voice/text-to-speech#web-api) | empty (default) | Each user's browser | You want speech with nothing to set up. Voices vary by browser and system. |
+| [OpenAI Realtime](/features/voice/text-to-speech#openai-realtime) | `openai-realtime` | OpenAI's realtime voice models | You want OpenAI voices. This is the OpenAI path that keeps working after OpenAI retires its Speech API models on 2027-01-06. |
+| [OpenAI](/features/voice/text-to-speech#openai) | `openai` | Any server with an OpenAI-style `/audio/speech` endpoint | You use a [self-hosted TTS server](/features/voice/self-hosted-tts) or a provider such as [OpenRouter](/features/voice/text-to-speech#openrouter). |
+| [ElevenLabs](/features/voice/text-to-speech#elevenlabs) | `elevenlabs` | ElevenLabs | You want ElevenLabs voices, including your own. |
+| [Azure AI Speech](/features/voice/text-to-speech#azure) | `azure` | Azure | You want Azure's neural voices in many languages. |
+| [MistralAI](/features/voice/text-to-speech#mistral) | `mistral` | Mistral | You use Mistral's API. |
+| [Transformers (Local)](/features/voice/text-to-speech#transformers) | `transformers` | On the Open WebUI server (SpeechT5) | You need speech fully offline on the server. Not available in the slim image. |
+
+Users can also pick **Kokoro.js (Browser)** for themselves, whatever the admin engine.
+
+### Who can use audio
+
+Three permissions under **Settings > Groups** (admin section), in a group's **Permissions**, control audio for non-admin users. All are on by default.
+
+| Permission | Allows | Environment variable |
+| :--- | :--- | :--- |
+| **Allow Speech to Text** | Dictation and the server transcription that Standard calls need | [`USER_PERMISSIONS_CHAT_STT`](/reference/env-configuration#user_permissions_chat_stt) |
+| **Allow Text to Speech** | **Read Aloud** and **Auto-Playback Response** | [`USER_PERMISSIONS_CHAT_TTS`](/reference/env-configuration#user_permissions_chat_tts) |
+| **Allow Call** | [Voice Mode](/features/voice/voice-mode) in both call modes | [`USER_PERMISSIONS_CHAT_CALL`](/reference/env-configuration#user_permissions_chat_call) |
+
+## How replies are spoken {#how-replies-are-spoken}
+
+These rules apply to every text-to-speech engine.
+
+### Which voice is used {#voice-priority}
+
+1. The model's own **TTS Voice**, if one is set in the **Voice** row when editing the model in [**Workspace > Models**](/features/models). Use it to give each assistant a consistent voice, for example `fable` for a "British butler" model and `nova` for an upbeat helper.
+2. Otherwise, the voice the user picked under **Set Voice** in **Settings > Audio**, but only while the admin's **TTS Voice** is still the one that was set when they picked it. When the admin changes the default, users hear the new default until they pick again.
+3. Otherwise, the admin's **TTS Voice**.
+
+The voice name must exist on the engine that speaks it: an OpenAI name such as `alloy` means nothing to Azure or ElevenLabs. Realtime calls use the model's **Realtime Voice** or the admin's Realtime **Voice** instead, see [Realtime Voice](/features/voice/realtime-voice).
+
+### Response splitting {#response-splitting}
+
+**Response Splitting** in the admin **Text-to-Speech** section decides how much text goes to the engine at once.
+
+| Option | What it does |
+| :--- | :--- |
+| **Punctuation** (default) | Splits after `.`, `!` and `?` and at line breaks. Very short pieces, under four words or 50 characters, are joined to the next one. Audio starts quickly and sounds naturally paced. |
+| **Paragraphs** | Splits at every line break, keeping code blocks in one piece. Fewer, longer requests. Some self-hosted servers, such as Chatterbox, sound better this way. |
+| **None** | Sends the whole reply as one piece. Long replies take a while to start. |
+
+The same setting decides how much a Standard voice call speaks at a time. The variable is [`AUDIO_TTS_SPLIT_ON`](/reference/env-configuration#audio_tts_split_on) (`punctuation`, `paragraphs` or `none`).
+
+### What gets read aloud {#text-cleanup}
+
+Before each piece goes to the engine, Open WebUI drops code blocks, table rows, emoji, reasoning and tool-call details, and footnote markers such as `[^1]`. It removes Markdown syntax such as `**`, `_`, `#`, list markers and `>` but keeps the words they mark. A link is reduced to its text, without the URL. Citation markers such as `[1]` are not removed, so the number can be read out.
+
+One case skips this cleanup and splitting: when the admin engine is **Web API** and the user's own engine is not **Kokoro.js (Browser)**, **Read Aloud** hands the whole response to the browser's voice unchanged. Voice calls clean and split the text with every engine.
+
+Audio made by a server-side engine is cached in `DATA_DIR/cache/audio/speech`, so the same text with the same engine settings plays from the cache the next time.

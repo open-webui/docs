@@ -15,7 +15,7 @@ title: "Langfuse"
 
 ## How to integrate Langfuse with Open WebUI
 
-The integration is a [Filter Function](/features/extensibility/plugin/functions/filter) that runs inside Open WebUI. Its `inlet` starts a Langfuse generation when a message goes to the model, and its `outlet` completes that generation with the reply and its token counts once the reply is finished.
+The integration is a [Filter Function](/reference/plugins/functions#filter) that runs inside Open WebUI. Its `inlet` starts a Langfuse generation when a message goes to the model, and its `outlet` completes that generation with the reply and its token counts once the reply is finished.
 
 ## Quick Start Guide
 
@@ -144,7 +144,7 @@ class Filter:
 
 :::note
 
-The filter stays on version 3 of the Langfuse Python SDK. Version 4 requires newer OpenTelemetry packages than the ones Open WebUI ships, and installing it replaces them, which breaks Open WebUI's own [OpenTelemetry support](/reference/monitoring/otel). Version 3 works with Langfuse server version 4.
+The filter stays on version 3 of the Langfuse Python SDK. Version 4 requires newer OpenTelemetry packages than the ones Open WebUI ships, and installing it replaces them, which breaks Open WebUI's own [OpenTelemetry support](/getting-started/advanced-topics/monitoring/otel). Version 3 works with Langfuse server version 4.
 
 :::
 
@@ -161,7 +161,7 @@ The filter connects to Langfuse on its first traced reply.
 
 :::note
 
-Most OpenAI-compatible providers only report token counts for a streamed reply when asked. Turn on the **Usage** capability of each model you want token counts and costs for, see [Capabilities and bindings](/features/workspace/models#capabilities-and-bindings).
+Most OpenAI-compatible providers only report token counts for a streamed reply when asked. Turn on the **Usage** capability of each model you want token counts and costs for, see [Capabilities and bindings](/features/models#capabilities-and-bindings).
 
 :::
 
@@ -178,5 +178,5 @@ Direct calls to the Open WebUI API are traced too, one trace per call, while [`E
 
 ## Learn more
 
-- [Filter Function](/features/extensibility/plugin/functions/filter) for how filters work in Open WebUI
+- [Filter Function](/reference/plugins/functions#filter) for how filters work in Open WebUI
 - [Langfuse documentation](https://langfuse.com/docs)

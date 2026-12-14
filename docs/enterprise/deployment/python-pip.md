@@ -78,7 +78,7 @@ Place your environment variables in `/etc/open-webui/env` (see [Critical Configu
 - **Horizontal scaling**: Configure your auto-scaling group to add or remove VMs based on CPU utilization or request count.
 - **Health checks**: Point your load balancer health check at `/ready`, which answers once startup has finished and the database and Redis respond. `/health` only shows the process is running.
 - **One process per VM**: Keep `UVICORN_WORKERS=1` and let the auto-scaler manage capacity.
-- **Sticky sessions**: Optional. Required only with `ENABLE_WEBSOCKET_SUPPORT=false`. See [Session Affinity](/troubleshooting/multi-replica#session-affinity-sticky-sessions).
+- **Sticky sessions**: Optional. Required only with `ENABLE_WEBSOCKET_SUPPORT=false`. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions).
 
 ## Key Considerations
 
@@ -88,7 +88,7 @@ Place your environment variables in `/etc/open-webui/env` (see [Critical Configu
 | **Python environment** | Use Python 3.11 or 3.12 (3.12 recommended) in a virtual environment. |
 | **Storage** | Use object storage (such as S3) or a shared filesystem (such as NFS) since VMs in an auto-scaling group do not share a local filesystem. |
 | **Tika sidecar** | Run a Tika server on each VM or as a shared service. A shared instance simplifies management. |
-| **Updates** | Scale the group to one instance, set `ENABLE_DB_MIGRATIONS=true` on it, update the package (`pip install --upgrade "open-webui[postgres]"`) and restart, wait for the migrations to finish, then scale back up with migrations off and the new version on every VM. See [Updates and Migrations](/troubleshooting/multi-replica#updates-and-migrations). |
+| **Updates** | Scale the group to one instance, set `ENABLE_DB_MIGRATIONS=true` on it, update the package (`pip install --upgrade "open-webui[postgres]"`) and restart, wait for the migrations to finish, then scale back up with migrations off and the new version on every VM. See [Updates and Migrations](/troubleshooting/wont-start#updates-and-migrations). |
 
 For pip installation basics, see the [Quick Start guide](/getting-started/quick-start).
 

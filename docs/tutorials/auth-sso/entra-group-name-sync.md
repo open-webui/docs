@@ -5,12 +5,6 @@ title: "Entra ID Group Name Sync"
 
 # Microsoft Entra ID Group Name Sync
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 By default, when you configure Microsoft Entra ID OAuth and automatic group creation with Open WebUI, security groups are synced using their **Group IDs (GUIDs)**, which are hard to read. This is a Microsoft limitation where the ID token doesn't include group display names by default.
 
 This tutorial explains how to configure Microsoft Entra ID to return group **names**, which makes groups much easier to work with in Open WebUI.
@@ -198,7 +192,6 @@ Admin users' group memberships are synced exactly like other users', so an admin
 
 :::
 
-
 ## Hybrid AD Groups (On-Premises Active Directory)
 
 The `cloud_displayname` approach described above works for **cloud-native** Entra ID security groups. However, if your organization syncs groups from an **on-premises Active Directory** to Entra ID, those synced groups may still appear as GUIDs in Open WebUI even after following the steps above.
@@ -226,6 +219,6 @@ If you have **both** cloud-native and on-prem AD-synced groups, using `sAMAccoun
 - [SSO (OAuth, OIDC, Trusted Header)](/features/authentication-access/auth/sso) for the OAuth configuration overview
 - [OAuth Group Management](/features/authentication-access/auth/sso#oauth-group-management) for group synchronization details
 - [Groups](/features/authentication-access/rbac/groups) for group management in Open WebUI
-- [SSO Troubleshooting Guide](/troubleshooting/sso) for common OAuth issues and solutions
+- [SSO Troubleshooting Guide](/troubleshooting/sign-in) for common OAuth issues and solutions
 - [Environment Configuration](/reference/env-configuration) for all environment variables
 - [Microsoft Optional Claims Documentation](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims) for Microsoft's official documentation

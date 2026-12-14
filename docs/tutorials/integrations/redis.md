@@ -5,12 +5,6 @@ title: "Redis Websocket Support"
 
 # Redis Websocket Support
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 ## When is Redis Required?
 
 Redis is required as soon as more than one Open WebUI process runs (several Uvicorn workers or several instances), and it is what makes signing out revoke a token. [Step 2: Add Redis](/getting-started/advanced-topics/scaling#step-2-add-redis) explains what it coordinates and when a single instance needs it.
@@ -234,7 +228,7 @@ WEBSOCKET_MANAGER="redis"
 WebSockets are on by default ([`ENABLE_WEBSOCKET_SUPPORT`](/reference/env-configuration#enable_websocket_support)). The websocket layer uses `REDIS_URL` and follows `REDIS_CLUSTER`. Set [`WEBSOCKET_REDIS_URL`](/reference/env-configuration#websocket_redis_url) (and `WEBSOCKET_REDIS_CLUSTER`) only to put websocket traffic on a different Redis server or database, for example `redis://redis:6379/1`.
 
 :::warning CORS and websockets
-If you set [`CORS_ALLOW_ORIGIN`](/reference/env-configuration#cors_allow_origin), include every origin users open Open WebUI from, for example `https://chat.example.com`, separated by semicolons. Websocket connections from any other origin are refused. See [Connection Errors](/troubleshooting/connection-error#https-tls-cors--websocket-issues).
+If you set [`CORS_ALLOW_ORIGIN`](/reference/env-configuration#cors_allow_origin), include every origin users open Open WebUI from, for example `https://chat.example.com`, separated by semicolons. Websocket connections from any other origin are refused. See [Connection Errors](/troubleshooting/broken-page-or-replies#https-tls-cors--websocket-issues).
 :::
 
 ### Optional Configuration

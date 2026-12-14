@@ -1,0 +1,169 @@
+---
+title: "Can't Sign In"
+sidebar_position: 2
+---
+
+# Can't Sign In
+
+Forgotten admin password, login loops, and SSO or OAuth errors. For SSO, the browser message is often generic; the backend log names the real cause, so set `GLOBAL_LOG_LEVEL=DEBUG` and read it first.
+
+## I forgot the admin password {#reset-the-admin-password}
+
+Write a new bcrypt hash into the database. Replace `your-new-password`, `HASH` (the generated hash) and `admin@example.com`. Emails are stored lower-case; a mixed-case address matches zero rows and sqlite3 prints nothing, so confirm with `SELECT changes();`.
+
+**Docker**, in a temporary Alpine container with the data volume mounted:
+
+```bash
+docker run -it --rm -v open-webui:/data alpine
+apk add apache2-utils sqlite
+htpasswd -bnBC 10 "" your-new-password | tr -d ':'
+sqlite3 /data/webui.db
+```
+
+```sql
+SELECT email, role FROM user WHERE role = 'admin';
+UPDATE auth SET password='HASH' WHERE email='admin@example.com';
+```
+
+Exit sqlite with `Ctrl+D`.
+
+**Local install:** generate the hash with `htpasswd -bnBC 10 "" your-new-password | tr -d ':\n'`, then find `webui.db`:
+
+- `DATA_DIR` set (the uv quick start uses `~/.open-webui`): `webui.db` in that folder.
+- pip without `DATA_DIR`: inside the package. With the same virtual environment active, run `python -c "import open_webui, os; print(os.path.join(os.path.dirname(open_webui.__file__), 'data', 'webui.db'))"`. `No module named 'open_webui'` means the environment is not active.
+- git clone: `backend/data/webui.db`.
+
+```bash
+sqlite3 /path/to/webui.db "SELECT email, role FROM user WHERE role = 'admin';"
+sqlite3 /path/to/webui.db "UPDATE auth SET password='HASH' WHERE email='admin@example.com';"
+```
+
+To start completely fresh instead, delete `webui.db`. That removes every account, setting and chat.
+
+## Login loops or `401 Unauthorized` across replicas {#login-loops-or-401-unauthorized-across-replicas}
+
+You sign in, the next click signs you out, the console shows `401`, and the log shows `Error decrypting tokens`. The replicas use different `WEBUI_SECRET_KEY` values, so one rejects tokens another signed; without the variable, each container generates its own key.
+
+Set [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key) to the same random string on every replica. If you set [`OAUTH_SESSION_TOKEN_ENCRYPTION_KEY`](/reference/env-configuration#oauth_session_token_encryption_key), it must match everywhere too. For the rest of a multi-replica setup (Redis, PostgreSQL, shared storage), see [Running Several Replicas](/troubleshooting/broken-page-or-replies#several-replicas).
+
+## Sign-in succeeds, then returns to the login page {#redirect-loop-after-sign-in}
+
+Usually cookies. A reverse proxy rewriting cookie flags (for example `proxy_cookie_path / "/; Secure; HttpOnly; SameSite=None";` in NGINX Proxy Manager) breaks the session; remove it or use `proxy_cookie_flags ~ secure samesite=lax;`. Then check:
+
+```bash
+WEBUI_SESSION_COOKIE_SAME_SITE=lax
+WEBUI_AUTH_COOKIE_SAME_SITE=lax
+WEBUI_SESSION_COOKIE_SECURE=true   # false when serving over plain HTTP
+WEBUI_AUTH_COOKIE_SECURE=true      # false when serving over plain HTTP
+```
+
+A proxy that caches `/api`, `/oauth`, `/callback`, `/login`, `/ws` or `/websocket` causes random, intermittent failures and stale tokens. Exclude them:
+
+```nginx
+location ~* ^/(api|oauth|callback|login|ws|websocket) {
+    proxy_no_cache 1;
+    proxy_cache_bypass 1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+    proxy_set_header Accept-Encoding "";
+}
+```
+
+To tell the proxy from Open WebUI, point the provider's redirect URI at Open WebUI's port directly and test. In browser developer tools, look for the `oauth_session_id` cookie and check its domain and path. Clearing cookies for the site also helps after a reconfiguration.
+
+## `CSRF Warning! State not equal in request and response` or `mismatching_state` {#csrf-state-mismatch}
+
+The session cookie did not survive the round trip to the provider, or the handshake timed out. Check, in order:
+
+- [`WEBUI_URL`](/reference/env-configuration#webui_url), or **WebUI URL** in **Settings > General**, matches the address users open exactly, including `https://`.
+- `WEBUI_SECRET_KEY` is set, and is identical on every replica along with `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY`. Several replicas also need `REDIS_URL` and `WEBSOCKET_MANAGER=redis`.
+- The cookie and caching settings in the [previous section](#redirect-loop-after-sign-in).
+- If the log also shows `httpcore.ReadTimeout`, the provider is slow: raise [`OAUTH_TIMEOUT`](/reference/env-configuration#oauth_timeout), for example `OAUTH_TIMEOUT=60`.
+
+## `404` on the callback, or the provider rejects the redirect URI {#redirect-uri-mismatch}
+
+The redirect URI registered at the provider must match exactly:
+
+- OIDC: `https://your-domain/oauth/oidc/callback`
+- Microsoft: `https://your-domain/oauth/microsoft/callback`
+- Google: `https://your-domain/oauth/google/callback`
+
+`/oauth/callback/oidc` and `/callback` are wrong. Also confirm the client ID and secret match, the `authorization_code` grant is allowed, and check the provider's own logs. If **WebUI URL** in **Settings > General** is empty or wrong behind a proxy, set it to your public address. Set `OPENID_REDIRECT_URI` or `MICROSOFT_REDIRECT_URI` if you need to pin the URI.
+
+## The SSO button is missing or settings changes have no effect {#oauth-settings-ignored}
+
+An OAuth variable is misnamed, missing, or overridden. These names do not exist: `OIDC_CONFIG` (use `OPENID_PROVIDER_URL`), `WEBUI_OIDC_CLIENT_ID`, `OPENID_CLIENT_ID` (use `OAUTH_CLIENT_ID`), `OPENID_CLIENT_SECRET` (use `OAUTH_CLIENT_SECRET`), `WEBUI_ENABLE_SSO` and `WEBUI_AUTH_TYPE`. OAuth is on by default through `ENABLE_OAUTH`. Required per provider:
+
+- OIDC: `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, [`OPENID_PROVIDER_URL`](/reference/env-configuration#openid_provider_url) (the `.well-known/openid-configuration` URL, for example `https://accounts.google.com/.well-known/openid-configuration` or `https://your-authentik-domain/application/o/your-app-slug/.well-known/openid-configuration`). Optional: `OAUTH_PROVIDER_NAME`, `OAUTH_SCOPES=openid email profile`.
+- Microsoft Entra ID: `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_CLIENT_TENANT_ID`, optional `MICROSOFT_OAUTH_SCOPE`. `OPENID_PROVIDER_URL` is not needed; the tenant's own discovery URL is used.
+- Google: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+
+In Kubernetes YAML, a quoted key with a trailing space (`name: 'OAUTH_CLIENT_ID '`) defines a different variable; remove the space. Restart after any change.
+
+OAuth settings come from the environment while [`ENABLE_OAUTH_PERSISTENT_CONFIG`](/reference/env-configuration#enable_oauth_persistent_config) is `false` (the default), and the OAuth section of Settings is read-only then. Values saved earlier stay in the database and load again if you set it to `true`, which makes Settings the source instead. Extra `/authorize` parameters such as `prompt`, `login_hint`, `domain_hint` or `resource` go in [`OAUTH_AUTHORIZE_PARAMS`](/reference/env-configuration#oauth_authorize_params) as JSON (`GOOGLE_OAUTH_AUTHORIZE_PARAMS` for Google).
+
+## `Account Activation Pending` after the first SSO sign-in {#first-sso-sign-in-is-pending}
+
+New accounts get **Default User Role** from **Settings > Authentication** ([`DEFAULT_USER_ROLE`](/reference/env-configuration#default_user_role), default `pending`). With two-factor sign-in on, the page shows `Your account is awaiting administrator approval.` instead. The first account on an empty instance becomes `admin`.
+
+- Change the account's role to `user` in **Settings > Users**.
+- Or set **Default User Role** to `user`. This also applies to sign-up form and LDAP accounts.
+- Or turn on **Role Mapping** ([`ENABLE_OAUTH_ROLE_MANAGEMENT`](/reference/env-configuration#enable_oauth_role_management)) so the provider's roles decide. See [OAuth Role Management](/features/authentication-access/auth/sso#oauth-role-management).
+
+## `You do not have permission to access this resource` on SSO sign-in {#first-sso-sign-in-is-pending-or-refused}
+
+No account is linked to that provider and `sub`, and Open WebUI may not create or merge one:
+
+- [`ENABLE_OAUTH_SIGNUP`](/reference/env-configuration#enable_oauth_signup) is off (the default). This also refuses people who already have a local account with the same email. Set `ENABLE_OAUTH_SIGNUP=true` (**OAuth Signup** in **Settings > Authentication**).
+- To link SSO to existing accounts by email, set [`OAUTH_MERGE_ACCOUNTS_BY_EMAIL=true`](/reference/env-configuration#oauth_merge_accounts_by_email) (**Merge Accounts by Email**). It matches on email alone, admin accounts included, so use it only with providers that verify email.
+- With **Role Mapping** on, the provider's roles matched neither **Allowed Roles** nor **Admin Roles**. See [`OAUTH_ALLOWED_ROLES`](/reference/env-configuration#oauth_allowed_roles).
+
+While `ENABLE_OAUTH_PERSISTENT_CONFIG` is `false`, these toggles are read-only in Settings; set the variables and restart.
+
+If the provider sends roles under another claim, such as `groups`, set **Roles Claim** ([`OAUTH_ROLES_CLAIM`](/reference/env-configuration#oauth_roles_claim), default `roles`) to it and list its values in **Allowed Roles** and **Admin Roles**. The claim is read from the ID token merged with userinfo; it can be a list or a string split on [`OAUTH_ROLES_SEPARATOR`](/reference/env-configuration#oauth_roles_separator) (default `,`), and a dotted name such as `user.roles` reads a nested claim. When the claim is missing, a new account gets **Default User Role** and an existing one keeps its role.
+
+## `Uh-oh! This email is already registered` {#email-already-registered}
+
+`ENABLE_OAUTH_SIGNUP` is on and an account with that email already exists, unlinked to this provider. Set `OAUTH_MERGE_ACCOUNTS_BY_EMAIL=true` (see the [previous section](#first-sso-sign-in-is-pending-or-refused) for the caveat), or sign in with the existing account.
+
+## `Sign-in with your identity provider failed. Please contact your administrator for assistance.` {#identity-provider-failed}
+
+A generic message for any callback failure: the provider denied access, the account has no email, or its email domain is not allowed. The backend log has the cause; other exceptions log `Error during OAuth process`. Specific log lines:
+
+- `AADSTS7000215` in `OAuth callback error during authorize_access_token for provider microsoft`: [invalid client secret](https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes). `MICROSOFT_CLIENT_SECRET` must be the secret's **Value**, not its **Secret ID**. Microsoft shows the Value only once; if lost, create a new one under **App registrations > Certificates & secrets > Client secrets**.
+- `OAuth callback failed: decode_error: Invalid JSON Web Signature`: the provider encrypts the ID token (JWE), and Open WebUI reads only signed tokens. Turn off ID token encryption for the Open WebUI client at the provider.
+
+## `Unsupported {'app_id'} in header` {#providers-that-add-their-own-parameters-to-the-id-token}
+
+The browser says `The email or password provided is incorrect`, and the log shows `OAuth callback failed: Unsupported {'app_id'} in header` (the parameter name varies). The provider adds a vendor parameter to the ID token header. Update Open WebUI; newer versions ignore unknown parameters while still verifying the signature and algorithm.
+
+## `Input should be a valid dictionary` after a long-delayed upgrade {#oauth-dict-type-after-upgrade}
+
+After upgrading an instance older than v0.6.41, accounts that had used SSO cannot sign in by SSO or password, and the log shows:
+
+```
+ERROR - Error during OAuth process: 1 validation error for UserModel
+oauth
+  Input should be a valid dictionary [type=dict_type, input_value='{"oidc": {"sub": "..."}}', input_type=str]
+```
+
+The migration that moved the provider subject encoded it twice. Update Open WebUI; a repair migration rewrites only the affected rows on startup.
+
+## A new account is named after its email {#username-claim-missing}
+
+The log shows `Username claim is missing, using email as name`: the claim in [`OAUTH_USERNAME_CLAIM`](/reference/env-configuration#oauth_username_claim) was missing or empty. Point it at a claim your provider sends.
+
+## A signed-out session still works {#signed-out-token-still-valid}
+
+:::warning
+Without Redis, a signed-out token stays valid until it expires ([`JWT_EXPIRES_IN`](/reference/env-configuration#jwt_expires_in), default `4w`), and OIDC back-channel logout cannot revoke tokens either.
+:::
+
+Configure Redis or shorten `JWT_EXPIRES_IN`. Without Redis, an admin can still end all of an account's sessions with **Sign out all devices** in the user's edit dialog. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).

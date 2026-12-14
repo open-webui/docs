@@ -117,7 +117,7 @@ Create an ECS service using the **application** task definition, with `ENABLE_DB
 
 Set the target group's health-check path to `/ready`, which answers once startup has finished and the database and Redis respond. Start with a service health-check grace period of 300 seconds and adjust it to the measured startup time. `/health` serves as a separate process-liveness check. Verify model API access and S3 permissions with the checks under [Verify Before Adding Users](#verify-before-adding-users).
 
-Set ALB idle timeouts for your streaming workload. Target-group stickiness is optional. It is required only with `ENABLE_WEBSOCKET_SUPPORT=false`. See [Session Affinity](/troubleshooting/multi-replica#session-affinity-sticky-sessions). Verify WebSockets and streamed responses through the ALB. Socket.IO is served under `/ws/socket.io/`.
+Set ALB idle timeouts for your streaming workload. Target-group stickiness is optional. It is required only with `ENABLE_WEBSOCKET_SUPPORT=false`. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). Verify WebSockets and streamed responses through the ALB. Socket.IO is served under `/ws/socket.io/`.
 
 Use the AWS CLI to wait and inspect service events, replacing the identifiers:
 
@@ -137,7 +137,7 @@ Open the HTTPS hostname configured in `WEBUI_URL`. The initial administrator cre
 - Replace an application instance and confirm the same account, conversation and uploaded file remain available.
 - With multiple instances, test repeated requests and WebSocket reconnection through the real ingress, checking for login loops and inconsistent state.
 
-The initial administrator environment variables only create an account when the database has no users, and they leave an existing password untouched after that. Rotate the initial password in the application after setup. Many application settings persist after first launch; review [configuration persistence](/reference/env-configuration#important-note-on-configvar-environment-variables) before expecting an environment change to replace a saved setting.
+The initial administrator environment variables only create an account when the database has no users, and they leave an existing password untouched after that. Rotate the initial password in the application after setup. Many application settings persist after first launch; review [configuration persistence](/reference/env-configuration) before expecting an environment change to replace a saved setting.
 
 For enterprise deployments, verify license status separately from service health. See [licensing and branding](./kubernetes#enterprise-licensing-and-branding) for the application settings and license network requirements. Inject the key through Secrets Manager as described in section 2.
 

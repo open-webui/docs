@@ -96,7 +96,7 @@ A stats sync sends:
 
 The stats sync covers only the fields listed above.
 
-Your instance's own [Evaluation](/features/administration/evaluation) leaderboard, built from your users' ratings, never leaves your instance.
+Your instance's own [Evaluation](/features/analytics/evaluation) leaderboard, built from your users' ratings, never leaves your instance.
 
 ### Turn it off
 
@@ -119,6 +119,6 @@ The stats export behind that dialog still answers admins through the API, and re
 
 ## Where to go next
 
-- **[Community Plugins](/features/extensibility/community)**: find a plugin by what you want it to do.
+- **[Community Plugins](/ecosystem/community/plugins)**: find a plugin by what you want it to do.
 - **[Starting with Functions](/getting-started/quick-start/connect-a-provider/starting-with-functions)**: a first Function import, from finding it to setting its Valves.
-- **[Sharing chats](/features/chat-conversations/chat-features/chatshare#sharing-to-open-webui-community)**: share links, and who can see a chat you share to the site.
+- **[Sharing chats](/features/chat/sharing#sharing-to-open-webui-community)**: share links, and who can see a chat you share to the site.

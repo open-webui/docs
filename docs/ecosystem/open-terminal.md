@@ -46,7 +46,7 @@ People get to work through Open WebUI. Operators maintain the templates, access 
 
 ## Make Useful Work Repeatable
 
-Build a reporting script in a personal or shared workspace, then give an Open WebUI [automation](/features/chat-conversations/chat-features/automations) that machine and working folder. Schedule a prompt to run it against new data and summarize the results. The workspace can serve both interactive work and recurring jobs, using a model or a supported agent.
+Build a reporting script in a personal or shared workspace, then give an Open WebUI [automation](/features/automations/) that machine and working folder. Schedule a prompt to run it against new data and summarize the results. The workspace can serve both interactive work and recurring jobs, using a model or a supported agent.
 
 Terminals can stop idle environments while retaining their persisted files, then start them again on demand. Set CPU and memory limits for each template. A workspace can stay available for the next task without keeping its container running all day.
 

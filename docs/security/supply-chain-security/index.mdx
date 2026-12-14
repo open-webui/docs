@@ -63,7 +63,7 @@ Evaluators often ask whether Open WebUI executes code "without enforced sandboxi
 - **Authoring server-side Tools and Functions is treated as equivalent to granting server code execution.** It is restricted by the `workspace.tools` permission, which is **disabled by default** for non-administrators, and granting it is documented as equivalent to giving that user shell access to the server.
 - **Isolating the execution environment is a documented deployment responsibility.** Where an administrator enables a server-side execution engine, running it within appropriate container, network and filesystem boundaries is covered in our [hardening guidance](/getting-started/advanced-topics/hardening).
 
-This is intentional, layered design: server-side code execution is gated behind explicit administrator configuration and an off-by-default permission, rather than available to every user. See the [Tools and Functions security model](/features/extensibility/plugin/tools) and the [Security Policy](/security/security-policy) for the full model.
+This is intentional, layered design: server-side code execution is gated behind explicit administrator configuration and an off-by-default permission, rather than available to every user. See the [Tools and Functions security model](/features/tools) and the [Security Policy](/security/security-policy) for the full model.
 
 ## For enterprise evaluators
 
@@ -81,6 +81,6 @@ Useful starting points:
 
 - [Security Policy](/security/security-policy): the reporting process, threat model and what is and is not treated as a vulnerability.
 - [Vendor Dispositions](/security/vendor-dispositions): our formal assessments of specific externally reported CVEs.
-- [Tools and Functions](/features/extensibility/plugin/tools): the code-execution and permission model.
+- [Tools and Functions](/features/tools): the code-execution and permission model.
 
 If you believe a scanner flag corresponds to a genuine security issue rather than a behavioral heuristic, please report it through [GitHub Security Advisories](https://github.com/open-webui/open-webui/security) so it can be validated and, if confirmed, published.

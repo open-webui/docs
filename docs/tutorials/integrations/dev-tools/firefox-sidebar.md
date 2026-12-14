@@ -7,12 +7,6 @@ title: "Firefox Sidebar"
 
 # Integrating Open WebUI as a Local AI Chatbot Browser Assistant in Mozilla Firefox
 
-:::warning
-
-This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
-
-:::
-
 ## Prerequisites
 
 Before integrating Open WebUI as an AI chatbot browser assistant in Mozilla Firefox, ensure you have:
@@ -52,7 +46,7 @@ To add custom prompts, follow these steps:
 
 ## URL Parameters for Open WebUI
 
-Open WebUI reads URL parameters such as `model`, `tools` and `q` to set up a chat. The full list is on the [URL parameters](/features/chat-conversations/chat-features/url-params) page. The [document attachments in temporary chats](/features/chat-conversations/rag/document-extraction#document-attachments-in-temporary-chats) section explains what the browser extracts and what goes to the backend when you use `temporary-chat`.
+Open WebUI reads URL parameters such as `model`, `tools` and `q` to set up a chat. The full list is on the [URL parameters](/features/chat/url-parameters) page. The [document attachments in temporary chats](/features/knowledge/document-extraction#document-attachments-in-temporary-chats) section explains what the browser extracts and what goes to the backend when you use `temporary-chat`.
 
 ## Accessing the AI Chatbot Sidebar
 

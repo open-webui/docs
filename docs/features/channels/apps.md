@@ -135,7 +135,7 @@ When an app stays on **Connecting** or **Disconnected**, turn its switch off and
 - The switch disables an enabled app at once. Turning it back on opens the settings, where **Connect** connects it again.
 - **Uninstall**, at the bottom of the **Configure** dialog, removes the API key, the connection credential and the app's channel memberships. Messages the app already posted stay in the channels. The app stays in the list as **Uninstalled**, with its handle, scopes and access. To use it again, turn its switch on, enter the API key, click **Connect** and add it to its channels again.
 
-Rolling the database back past the Apps migration (`c92da83b017f`) is refused while any message posted by an app exists. See [Downgrade (Rollback)](/troubleshooting/manual-database-migration#downgrade-rollback).
+Rolling the database back past the Apps migration (`c92da83b017f`) is refused while any message posted by an app exists. See [Downgrade (Rollback)](/getting-started/advanced-topics/database-migration#downgrade-rollback).
 
 ---
 

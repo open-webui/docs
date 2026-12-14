@@ -1,0 +1,158 @@
+---
+title: "Events & Rich UI"
+sidebar_position: 5
+---
+
+# Events & Rich UI
+
+While a plugin runs it can talk to the open chat. `__event_emitter__` sends a one-way update (a status line, a citation, a toast). `__event_call__` asks the browser something and waits for the answer. Tools, Pipes, Filters and Actions get both; Event functions get neither.
+
+```python
+async def lookup(self, query: str, __event_emitter__=None) -> str:
+    """
+    Looks something up.
+    :param query: What to look up
+    """
+    await __event_emitter__({"type": "status", "data": {"description": "Searching...", "done": False}})
+    result = await search(query)
+    await __event_emitter__({"type": "status", "data": {"description": "Done", "done": True}})
+    return result
+```
+
+Every event is `{"type": ..., "data": ...}`, and Open WebUI attaches the chat and message ids. End a status sequence with `done: True`, or the last line keeps shimmering.
+
+## Interactive events {#interactive-events}
+
+```python
+result = await __event_call__({
+    "type": "confirmation",
+    "data": {"title": "Delete the file?", "message": "This cannot be undone."},
+})
+if isinstance(result, dict) and result.get("error"):
+    return f"Could not ask the user: {result['error']}"
+if result is not True:
+    return "Cancelled."
+```
+
+Failures are return values, not exceptions. With no live browser session (closed tab, plain API call) you get `{"error": "Client session disconnected."}` at once. By default the call waits forever; set [`WEBSOCKET_EVENT_CALLER_TIMEOUT`](/reference/env-configuration#websocket_event_caller_timeout) to bound it, after which it returns `{"error": "Event call timed out. ..."}`. An error dict is truthy, so compare `confirmation` results with `True`. If the connection drops while a dialog is open in a saved chat, the call waits up to 60 seconds for the user to reopen the chat and shows the dialog again.
+
+## Which event types are there? {#event-types}
+
+| `type` | Effect | `data` |
+| :--- | :--- | :--- |
+| `status` | Status line, added to the message's status history | `{description, done, hidden}` |
+| `message`, `chat:message:delta` | Append to the content (Legacy mode only) | `{content}` |
+| `replace`, `chat:message` | Replace the content (Legacy mode only) | `{content}` |
+| `files`, `chat:message:files` | Add files to the message | `{files: [...]}` |
+| `embeds`, `chat:message:embeds` | Attach [Rich UI embeds](#rich-ui-embeds) | `{embeds: [...], replace: bool}` |
+| `source`, `citation` | Add a citation, or with `"type": "code_execution"` in `data`, a code execution result | `{source: {name, id}, document: [...], metadata: [{source, name, url}]}` |
+| `notification` | Toast. Dropped for internal requests such as automations | `{type: "info" \| "success" \| "warning" \| "error", content}` |
+| `chat:message:error` | Mark the message failed | `{error: {content}}` |
+| `chat:message:follow_ups` | Follow-up suggestions | `{follow_ups: [...]}` |
+| `chat:message:favorite` | Set the favorite state the browser holds. An Action that writes `favorite` to the database should also emit this, or the browser's next save overwrites it | `{favorite: bool}` |
+| `chat:title` | Set the title | the title string itself |
+| `chat:tags` | Reload tags from the server; write them first with `Chats.update_chat_tags_by_id` | ignored |
+| `chat:reload` | Reload the chat from the server | ignored |
+| `confirmation` | OK/Cancel dialog, `__event_call__` only. Returns `True` or `False` | `{title, message}` |
+| `input` | Input dialog, `__event_call__` only. Returns the text, or `False` on cancel. `"type": "password"` masks it; `"input": {"type": "select", "options": [...]}` offers choices | `{title, message, placeholder, value}` |
+| `execute` | Run JavaScript in the page. Through `__event_call__` it returns the code's return value; through `__event_emitter__` it does not wait | `{code}` |
+
+A `type` the chat does not know is forwarded through socket.io unchanged, so your own frontend code (a userscript, say) can listen for it.
+
+`execute` runs as an async function in the main page with full access to the DOM, cookies and the user's session, with no sandbox. Never pass it untrusted code. If the code throws, the browser never answers and `__event_call__` waits for the timeout, so wrap it in `try`/`catch` and return an error value. For downloads use `__event_emitter__`: on iOS Safari PWAs a blob download through `__event_call__` can fail with `TypeError: Load failed`.
+
+In Native function calling, the default, the server streams the reply as full snapshots that overwrite `message` and `replace` content. Return the content instead; see [Which calling mode should I write for?](/reference/plugins/tools#native-mode). A Pipe's reply likewise comes from what it returns or yields.
+
+In a [channel](/features/channels), only `files` and `chat:message:error` have an effect.
+
+## What survives a closed tab? {#what-persists}
+
+A chat request runs as a background task that keeps going when the tab closes, with no execution timeout; it stops when the code returns, the user presses stop, or the server restarts. Events to the browser then reach nobody, but the emitter itself writes these short names to a saved chat:
+
+| Type | Saved as |
+| :--- | :--- |
+| `status` | Appended to `statusHistory` |
+| `message` | Appended to `content` |
+| `replace` | Overwrites `content` |
+| `embeds` | Merged into `embeds`, newest first, or replaced with `data.replace: true` |
+| `files` | Merged into `files`, newest first |
+| `source` / `citation` | Appended to `sources`, only when `data` has no `type` of its own |
+
+The `chat:message:*` aliases, `chat:message:error`, `follow_ups`, `favorite`, `chat:title`, `chat:tags` and `notification` reach the browser only. Use the short names when an update must survive.
+
+Return values: a Pipe's final reply is saved when it returns or its generator ends. A Tool's result is saved, and an inline `HTMLResponse` becomes an `embeds` event. An Action's `{"messages": [...]}` is applied and saved by the browser, so it is lost if the tab is gone; an inline `HTMLResponse` from an Action is saved server-side.
+
+## External tool events {#external-tool-events}
+
+OpenAPI and MCP tool servers cannot call the helpers, but can post the same `{"type", "data"}` body to:
+
+```
+POST /api/v1/chats/{chat_id}/messages/{message_id}/event
+```
+
+With [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) on, every external tool request carries `X-OpenWebUI-Chat-Id` and `X-OpenWebUI-Message-Id` (renamed with [`FORWARD_SESSION_INFO_HEADER_CHAT_ID`](/reference/env-configuration#forward_session_info_header_chat_id) and [`FORWARD_SESSION_INFO_HEADER_MESSAGE_ID`](/reference/env-configuration#forward_session_info_header_message_id)). Without it, a global tool server can get them from a custom header using `{{CHAT_ID}}` and `{{MESSAGE_ID}}`; user-added tool servers are called from the browser and get no custom headers.
+
+The endpoint needs an Open WebUI API key or session token of the chat's owner, or of an admin while [`ENABLE_ADMIN_CHAT_ACCESS`](/reference/env-configuration#enable_admin_chat_access) is on. Open WebUI does not forward one, so in practice create a service admin account, generate a key and store it on the tool server.
+
+Supported: `status`, `notification`, `message` / `chat:message:delta`, `replace` / `chat:message`, `files`, `embeds` (with `replace`) and `source` / `citation`. Interactive events need the WebSocket and work for Python plugins only.
+
+## Rich UI embeds {#rich-ui-embeds}
+
+Return HTML with `Content-Disposition: inline` and it renders as an interactive iframe in the chat:
+
+```python
+from fastapi.responses import HTMLResponse
+
+
+class Tools:
+    async def render_checklist(self, items: list[str]):
+        """
+        Shows an interactive checklist.
+        :param items: The items to show
+        """
+        lis = "".join(f'<li><label><input type="checkbox"> {i}</label></li>' for i in items)
+        html = f"""<ul style="list-style:none;font-family:system-ui">{lis}</ul>
+        <script>
+          const report = () => parent.postMessage(
+            {{ type: 'iframe:height', height: document.documentElement.scrollHeight }}, '*');
+          window.addEventListener('load', report);
+          new ResizeObserver(report).observe(document.body);
+        </script>"""
+        context = {"shown": "checklist", "items": items}
+        return HTMLResponse(content=html, headers={"Content-Disposition": "inline"}), context
+```
+
+- **Tools** may return the `HTMLResponse` alone, or a tuple `(HTMLResponse, context)`. Without context the model is told only `<tool name>: Embedded UI result is active and visible to the user.`; a `str` context is sent as is, a `dict` or `list` as JSON. Tool embeds render at the tool call line.
+- **Actions** return an `HTMLResponse`, or a tuple `(html, headers)` with `Content-Disposition: inline`. Action embeds render above the message text.
+- **Pipes and anything else** emit an `embeds` event. Each entry is raw HTML, or a URL when it starts with `http://`, `https://` or `//`. The live view shows the latest payload; `replace: True` keeps a single refreshed widget (a progress bar) instead of piling entries up in the saved message.
+- **A Pipe that runs its own tool loop** bypasses the middleware that turns tool `HTMLResponse` results into embeds. Check each result yourself: if it is an inline `HTMLResponse`, emit `result.body.decode()` as an `embeds` event and give the model a short text summary instead of the HTML.
+
+### How do I size the iframe?
+
+With **iframe Sandbox Allow Same Origin** off (the default), the parent cannot read the iframe's height, so the HTML must report it with the `iframe:height` script in the example; without it the embed stays small and is cut off. With it on, the parent resizes the iframe itself.
+
+### Sandbox and security {#sandbox-and-security}
+
+Embeds in tool results and on assistant messages always allow scripts, downloads and popups. Two user settings in **Settings > Preferences** control the rest:
+
+| Setting | Default | Effect |
+| :--- | :--- | :--- |
+| iframe Sandbox Allow Same Origin | Off | Lets the iframe reach the parent page's context: cookies, storage, DOM and the Open WebUI API |
+| iframe Sandbox Allow Forms | On | Lets embedded content submit forms. Tool results and grouped blocks allow forms only once the setting has been set explicitly |
+
+Keep same-origin off unless you trust the content. With it off, the embed is isolated and talks to the page only through `postMessage`. With it on, auto-resizing works without a script, `window.args` is set, and Alpine.js (any `x-data`, `x-show` and similar directive) and Chart.js (`new Chart(` or `Chart.`) are injected when detected. HTML in the citation popup follows all four iframe sandbox settings and never gets popups.
+
+### What can the embed send to the page? {#parent-messaging}
+
+| Message from the iframe | Effect |
+| :--- | :--- |
+| `{type: 'iframe:height', height}` | Resize the iframe |
+| `{type: 'input:prompt', text}` | Fill the chat input |
+| `{type: 'input:prompt:submit', text}` | Fill and submit. With same-origin off, the user confirms first |
+| `{type: 'action:submit'}` | Submit what is already in the input |
+| `{type: 'payload', requestId}` | Parent answers `{type: 'payload', requestId, payload}`. Only embeds opened from a citation in the Preview tab get a payload (the citation object); others get `null` |
+| `{type: 'pong'}` | Parent answers `{type: 'pong:ack'}` |
+
+A Tool's own embed also gets the model's arguments as `window.args`, a JSON string, but only with same-origin on; otherwise it is `undefined`. Embeds from `embeds` events and Actions never get it.
+
+Use an embed for content that stays in the conversation. Use `execute` for a transient dialog, a download or reading page state, accepting that it runs unsandboxed and is gone on reload.
