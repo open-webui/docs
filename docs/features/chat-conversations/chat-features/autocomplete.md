@@ -1,7 +1,6 @@
 ---
 sidebar_position: 5
 title: "Autocomplete"
-description: "Enable inline AI ghost-text completions as you type prompts in the Open WebUI chat input."
 ---
 
 # Autocomplete

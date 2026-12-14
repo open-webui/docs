@@ -1,7 +1,6 @@
 ---
 sidebar_position: 2
 title: "Mistral Voxtral STT"
-description: "Use Mistral's Voxtral model for cloud speech-to-text transcription in Open WebUI."
 ---
 
 # Using Mistral Voxtral for Speech-to-Text

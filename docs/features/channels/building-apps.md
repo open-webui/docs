@@ -1,7 +1,6 @@
 ---
 sidebar_position: 3
 title: "Building Apps"
-description: "Build custom Open WebUI channel Apps using the oix Python SDK or the app protocol."
 ---
 
 # Building Apps

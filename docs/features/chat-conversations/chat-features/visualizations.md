@@ -1,7 +1,6 @@
 ---
 sidebar_position: 19
 title: "Visualizations"
-description: "Enable interactive HTML, SVG and Chart.js visualizations rendered inline by models in chat."
 ---
 
 # Visualizations

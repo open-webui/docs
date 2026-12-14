@@ -1,7 +1,6 @@
 ---
 sidebar_position: 6
 title: "Google PSE"
-description: "Configure Google Programmable Search Engine for existing projects in Open WebUI before the legacy JSON API sunset."
 ---
 
 :::warning
@@ -12,7 +11,23 @@ Existing projects have an end date too. Google's [Custom Search JSON API overvie
 
 :::
 
-See [Web Search environment variables](/reference/env-configuration#web-search) for shared settings and [Web Search troubleshooting](/troubleshooting/web-search) for common issues.
+:::warning
+
+This tutorial is a contributed guide and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing tutorial](/tutorials/contributing-tutorial).
+
+:::
+
+:::tip
+
+For a comprehensive list of all environment variables related to Web Search (including concurrency settings, result counts, and more), please refer to the [Environment Configuration documentation](/reference/env-configuration#web-search).
+
+:::
+
+:::tip Troubleshooting
+
+Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts, and empty content.
+
+:::
 
 ## Google PSE API
 

@@ -1,7 +1,6 @@
 ---
 sidebar_position: 14
 title: "Translations"
-description: "Translate workspace content per language and customize Open WebUI interface labels and text."
 ---
 
 # Translations

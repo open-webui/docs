@@ -1,7 +1,6 @@
 ---
 sidebar_position: 2
 title: "Notes"
-description: "Create, organize and edit markdown notes in Open WebUI and attach them to chats, folders or models."
 ---
 
 import ThemedImage from '@theme/ThemedImage';

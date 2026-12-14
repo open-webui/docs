@@ -1,7 +1,6 @@
 ---
 sidebar_position: 4
 title: "Encrypted Chats"
-description: "Start temporary end-to-end encrypted conversations inside direct messages and private channels."
 ---
 
 # Encrypted Chats

@@ -1,7 +1,6 @@
 ---
 sidebar_position: 2
 title: "Mistral TTS Integration"
-description: "Configure Mistral's Text-to-Speech API for spoken responses in Open WebUI."
 ---
 
 # Using Mistral for Text-to-Speech

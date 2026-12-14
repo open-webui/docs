@@ -1,7 +1,6 @@
 ---
 sidebar_position: 12
 title: "Default Interface Settings"
-description: "Set instance-wide starting values for user preferences through Admin Settings or DEFAULT_INTERFACE_SETTINGS."
 ---
 
 ## Overview

@@ -1,11 +1,18 @@
 ---
 sidebar_position: 27
 title: "OpenSERP"
-description: "Self-host OpenSERP and connect it to Open WebUI for local web search."
 ---
 
 :::tip
-See [Web Search environment variables](/reference/env-configuration#web-search) for shared settings and [Web Search troubleshooting](/troubleshooting/web-search) for common issues.
+
+For a comprehensive list of all environment variables related to Web Search (including concurrency settings, result counts, and more), please refer to the [Environment Configuration documentation](/reference/env-configuration#web-search).
+
+:::
+
+:::tip Troubleshooting
+
+Having issues with web search? Check out the [Web Search Troubleshooting Guide](/troubleshooting/web-search) for solutions to common problems like proxy configuration, connection timeouts and empty content.
+
 :::
 
 [OpenSERP](https://github.com/karust/openserp) is a self-hosted scraper that returns results from several major search engines. Like [SearXNG](./searxng.md) and [YaCy](./yacy.md), it runs on your own infrastructure and needs **no API key**, so the only setting Open WebUI requires is a reachable base URL.

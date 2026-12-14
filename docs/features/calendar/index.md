@@ -1,7 +1,6 @@
 ---
 sidebar_position: 2
 title: "Calendar"
-description: "Manage personal and shared calendars, events and reminders directly inside Open WebUI."
 ---
 
 import ThemedImage from '@theme/ThemedImage';

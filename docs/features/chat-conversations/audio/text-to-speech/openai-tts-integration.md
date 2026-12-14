@@ -1,7 +1,6 @@
 ---
 sidebar_position: 0
 title: "OpenAI TTS Integration"
-description: "Configure OpenAI's Text-to-Speech API for spoken model responses in Open WebUI."
 ---
 
 # Using OpenAI for Text-to-Speech
