@@ -680,7 +680,7 @@ Turn it on only for a server you control that authenticates the person behind th
 
 :::info OAuth auth type
 
-With **Auth** set to **OAuth**, Open WebUI sends the access token from the user's SSO sign-in to this server as a bearer token. A chat in the browser uses the sign-in of that browser session. When that session has no token, or the request has no browser session at all (an API call with an API key or bearer token), the user's most recent SSO sign-in is used. A user who never signed in through SSO sends no token.
+With **Auth** set to **OAuth**, Open WebUI sends the access token from the user's SSO sign-in to this server as a bearer token. A chat in the browser uses the sign-in of that browser session. When that session has no token, or the request has no browser session at all (an API call with an API key or bearer token), the user's most recent SSO sign-in is used. A user who never signed in through SSO sends no token. Request `offline_access` from your provider so this token keeps refreshing after it expires. See [Keeping Provider Tokens Refreshable](/features/authentication-access/auth/sso#keeping-provider-tokens-refreshable).
 
 :::
 

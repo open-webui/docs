@@ -104,6 +104,25 @@ This system is enabled by default but can be fine-tuned with the environment var
 
 For more information, check out the [environment variable docs page](https://docs.openwebui.com/reference/env-configuration/).
 
+#### Keeping Provider Tokens Refreshable
+
+Some features send the provider token from the user's SSO sign-in. These are connections and MCP tool servers with **Auth** set to **OAuth**. Tools and functions that read the user's OAuth token use it too. The provider token expires after a set time, one hour with Microsoft and Google. Open WebUI then gets a new one with the refresh token when one of these features needs it. When there is no refresh token, or the provider rejects it, Open WebUI deletes the stored session. The log shows these warnings.
+
+```
+WARNING | No refresh token available for session xxx
+WARNING | Token refresh failed for user xxx, provider oidc, deleting session xxx
+```
+
+The user stays signed in to Open WebUI, but these features fail until they sign out and back in.
+
+Request the `offline_access` scope to get a refresh token that keeps working. Microsoft and Okta only return a refresh token when you request it. Keycloak returns one by default, but it stops working when the user's Keycloak session times out. A user who comes back from a break then finds these features broken. With `offline_access`, the refresh token outlives that session.
+
+- **OIDC**: `OAUTH_SCOPES=openid email profile offline_access`
+- **Microsoft**: `MICROSOFT_OAUTH_SCOPE=openid email profile offline_access`
+- **Google**: set `access_type` and `prompt`, see [Google](#google).
+
+Keep [`JWT_EXPIRES_IN`](/reference/env-configuration#jwt_expires_in) shorter than the time the provider keeps an unused refresh token valid. The user then has to sign in to Open WebUI again before the refresh token runs out. That sign-in stores a fresh one. The [Keycloak](/features/authentication-access/auth/sso/keycloak) and [Okta](/tutorials/auth-sso/okta-oidc-sso) guides cover the provider side.
+
 ### OAuth Token Exchange for External Applications
 
 Open WebUI also supports **OAuth Token Exchange**, allowing external applications to authenticate with Open WebUI by exchanging an OAuth provider's access token for an Open WebUI JWT session token. This is useful for programmatic access from scripts, CLI tools, or services that already have OAuth tokens from your identity provider.
@@ -162,6 +181,12 @@ Optional Google-specific setting:
 GOOGLE_OAUTH_AUTHORIZE_PARAMS={"prompt":"consent","login_hint":"user@example.com","hd":"example.com"}
 ```
 
+Google returns a refresh token only when `access_type` is `offline`. On later sign-ins it returns one again only when `prompt` is `consent`. Set both values when users rely on connections or tools with **Auth** set to **OAuth**, so these keep working after the first hour. Users then see Google's consent screen at every sign-in. See [Keeping Provider Tokens Refreshable](#keeping-provider-tokens-refreshable).
+
+```bash
+GOOGLE_OAUTH_AUTHORIZE_PARAMS={"access_type":"offline","prompt":"consent"}
+```
+
 ### Microsoft
 
 To configure a Microsoft OAuth client, please refer to [Microsoft's documentation](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app) on how to create a Microsoft OAuth client for a **web application**.
@@ -179,32 +204,13 @@ The following environment variables are required:
 
 #### Token Refresh (`offline_access`)
 
-By default, Microsoft's identity platform only returns an `access_token`, which expires after approximately 1 hour. To enable automatic token refresh (preventing users from needing to re-authenticate) add the `offline_access` scope:
+By default, Microsoft's identity platform only returns an `access_token`, which expires after approximately 1 hour. Add the `offline_access` scope so Microsoft also returns a refresh token.
 
 ```
 MICROSOFT_OAUTH_SCOPE=openid email profile offline_access
 ```
 
-The `offline_access` scope instructs Microsoft to also return a **refresh token**, which Open WebUI's server-side session middleware uses to automatically obtain new access tokens before they expire.
-
-:::warning Symptoms of Missing `offline_access`
-
-Without `offline_access`, you may see repeated log warnings after users have been logged in for more than 1 hour:
-
-```
-WARNING | No refresh token available for session xxx
-WARNING | Token refresh failed for user xxx, provider microsoft, deleting session xxx
-```
-
-Basic chat functionality (which uses Open WebUI's JWT) is **not** affected, but the following features **will** fail:
-
-- MCP tool servers using `auth_type: "system_oauth"`
-- Model connections using **Auth** set to **OAuth**
-- OneDrive / SharePoint file access
-
-Profile pictures are unaffected: the picture is fetched during the login callback with the access token just issued, so it needs no refresh token.
-
-:::
+Without it, connections, tool servers and tools that use the provider token stop working about an hour after sign-in. See [Keeping Provider Tokens Refreshable](#keeping-provider-tokens-refreshable) for the log warnings and the full list.
 
 :::tip
 
@@ -241,7 +247,7 @@ The following environment variables are used:
 1. `OAUTH_CLIENT_SECRET`: OIDC client secret
 1. `OPENID_PROVIDER_URL`: **Required.** OIDC well known URL, for example `https://accounts.google.com/.well-known/openid-configuration`
 1. `OAUTH_PROVIDER_NAME`: Name of the provider to show on the UI, defaults to SSO
-1. `OAUTH_SCOPES`: Scopes to request. Defaults to `openid email profile`
+1. `OAUTH_SCOPES`: Scopes to request. Defaults to `openid email profile`. Add `offline_access` to keep [provider tokens refreshable](#keeping-provider-tokens-refreshable).
 1. [`OAUTH_TOKEN_ENDPOINT_AUTH_METHOD`](/reference/env-configuration#oauth_token_endpoint_auth_method): Optional. How Open WebUI authenticates to the provider's token endpoint (`client_secret_basic`, `client_secret_post` or `none`). Set it when the provider accepts only one method. Sign-in and token refresh both use this method, so with `client_secret_basic` the client ID and secret go in the HTTP Basic header on refresh too.
 1. `OPENID_REDIRECT_URI`: Optional override of the redirect URI. When empty, Open WebUI derives `<open-webui>/oauth/oidc/callback` from the incoming request, and that is the value to register with your provider.
 1. `OAUTH_AUDIENCE`: Optional `audience` value that will be passed to the oauth provider's authorization endpoint as an additional query parameter.
