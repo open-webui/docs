@@ -2098,7 +2098,7 @@ See [Feishu SSO](https://open.feishu.cn/document/sso/web-application-sso/login-o
 - Type: `str`
 - Default: `openid email profile`
 - Persistence: This environment variable is a `ConfigVar` variable while [`ENABLE_OAUTH_PERSISTENT_CONFIG`](#enable_oauth_persistent_config) is `True`. Stored at config key `oauth.scopes`.
-- Description: Sets the scope for OIDC authentication. `openid` and `email` are required.
+- Description: Sets the scope for OIDC authentication. `openid` and `email` are required. Add `offline_access` so connections and tools with **Auth** set to **OAuth** keep working after the provider token expires. See [Keeping Provider Tokens Refreshable](/features/authentication-access/auth/sso#keeping-provider-tokens-refreshable).
 
 #### `OAUTH_TOKEN_ENDPOINT_AUTH_METHOD`
 

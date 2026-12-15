@@ -33,6 +33,7 @@ First, you need to configure an OIDC application within your Okta organization a
     ![Okta Client Key](/images/tutorials/okta/okta-auth-clientkey.png)
 
 6.  Ensure the correct users or groups are assigned to this application under the **Assignments** tab.
+7.  **(Optional)** If users will use connections or MCP tool servers with **Auth** set to **OAuth**, check **Refresh Token** under **Grant type** on the **General** tab. Also add `offline_access` to `OAUTH_SCOPES` in the configuration below. Okta returns a refresh token only when both are set. Without one, these features stop working once the provider token expires. See [Keeping Provider Tokens Refreshable](/features/authentication-access/auth/sso#keeping-provider-tokens-refreshable).
 
 ### 2. Add a Groups Claim to the ID Token
 

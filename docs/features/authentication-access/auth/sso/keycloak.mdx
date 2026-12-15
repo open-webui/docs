@@ -151,3 +151,16 @@ ENABLE_OAUTH_GROUP_CREATION=true
 
 # The claim key for groups in the token
 OAUTH_GROUPS_CLAIM=groups
+```
+
+## 10. Keep Tokens Working for OAuth Connections
+
+Connections and MCP tool servers with **Auth** set to **OAuth** send the provider token from the user's Keycloak sign-in. Open WebUI gets a new one with the refresh token when it expires. A normal Keycloak refresh token stops working when the user's Keycloak session ends. That session ends after **SSO Session Idle** or **SSO Session Max** (**Realm settings > Sessions**). A client can also set its own **Client Session Idle** and **Client Session Max**. A user who comes back after a break is still signed in to Open WebUI, but these connections fail until they sign out and back in.
+
+Request an offline token, Keycloak's long-lived refresh token. Keycloak keeps it valid as long as it is used at least once per **Offline Session Idle** (30 days by default), whatever the normal session timeouts are.
+
+```env
+OAUTH_SCOPES=openid email profile offline_access
+```
+
+Keep [`JWT_EXPIRES_IN`](/reference/env-configuration#jwt_expires_in) shorter than **Offline Session Idle**. If the client sets its own **Client Offline Session Idle**, keep `JWT_EXPIRES_IN` shorter than that. The default `4w` fits the default 30 days. The user then has to sign in to Open WebUI again before the offline token runs out. That sign-in gets a fresh one. See [Keeping Provider Tokens Refreshable](/features/authentication-access/auth/sso#keeping-provider-tokens-refreshable) for the log warnings.
