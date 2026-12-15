@@ -42,7 +42,7 @@ An MCP server is stateful and capability-rich (sampling, elicitation, persistent
 | **None** | No credentials | Local servers or internal networks with no token. |
 | **Bearer** | The **Key** you enter, the same for every user | The server needs one API token. Bearer with an empty key sends no Authorization header, so servers that require one reject the connection. |
 | **Session** | The user's own Open WebUI session token | The server authenticates against Open WebUI itself. |
-| **OAuth** | The access token from the user's Open WebUI SSO sign-in | Users sign in to Open WebUI through the same provider and their token carries the scopes the server needs. |
+| **OAuth** | The access token from the user's Open WebUI SSO sign-in | Users sign in to Open WebUI through the same provider and their token carries the scopes the server needs. Request `offline_access` at sign-in so the token [keeps refreshing](/features/authentication-access/auth/sso#keeping-provider-tokens-refreshable). |
 | **OAuth 2.1** | A per-user token from the server's authorization server, client registered by Dynamic Client Registration (DCR) | The server supports DCR. If registration is refused, the connection switches to **OAuth 2.1 (Static)** and asks for a client ID and secret. |
 | **OAuth 2.1 (Static)** | Same, with a **Client ID** and **Client Secret** you created at the provider | The provider does not support DCR, or your security team manages credentials by hand. |
 | **OAuth 2.1 (CIMD)** | Same, with a Client ID Metadata Document that Open WebUI serves | The authorization server supports CIMD. No DCR or client secret is needed. Set **WebUI URL** to Open WebUI's public HTTPS address and make it reachable by the authorization server. |
