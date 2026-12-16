@@ -39,7 +39,7 @@ Database session sharing overwhelms SQLite and small machines (Raspberry Pi, con
 DATABASE_ENABLE_SESSION_SHARING=false
 ```
 
-On PostgreSQL with adequate hardware it can help. See [`DATABASE_ENABLE_SESSION_SHARING`](/reference/env-configuration#database_enable_session_sharing).
+Turn it on only when taking a connection from the pool is slow. See [Decide on database session sharing](/getting-started/advanced-topics/performance-tuning#database-session-sharing).
 
 ## Fast locally, slow on AKS, EKS or GKE {#cloud-infrastructure-latency}
 

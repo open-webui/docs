@@ -75,14 +75,20 @@ Open WebUI records presence by writing each user's `last_active_at`. Unthrottled
 With [`DATABASE_POOL_SIZE`](/reference/env-configuration#database_pool_size) unset, PostgreSQL uses SQLAlchemy's default of 5 connections plus 10 overflow. If you see `QueuePool limit reached` or connection timeouts, raise it:
 
 - `DATABASE_POOL_SIZE=15`
-- `DATABASE_POOL_MAX_OVERFLOW=20` (applies once `DATABASE_POOL_SIZE` is set; default `0`)
+- `DATABASE_POOL_MAX_OVERFLOW=20` (applies once `DATABASE_POOL_SIZE` is set; default `0`, `-1` for no limit)
 - `DATABASE_POOL_TIMEOUT` (seconds to wait for a free connection; default `30`)
 
 Count the synchronous pool, the asynchronous pool and any pgvector pool on the same server, multiply by workers across replicas, and leave room for other clients. SQLite sizes its pool differently; see [The container is OOM-killed](/troubleshooting/slow-or-cut-off#sqlite-memory-footprint-on-constrained-containers).
 
 ## Decide on database session sharing {#database-session-sharing}
 
-[`DATABASE_ENABLE_SESSION_SHARING`](/reference/env-configuration#database_enable_session_sharing) (default `False`) lets a database call reuse its request's session. Keep it off on SQLite and low-spec hardware (Raspberry Pi, containers capped around 250m CPU), where it causes slow admin pages, timeouts and an unresponsive UI. Consider turning it on for PostgreSQL with adequate resources and many users.
+[`DATABASE_ENABLE_SESSION_SHARING`](/reference/env-configuration#database_enable_session_sharing) (default `False`) sets how long a request keeps its database connection. Leave it off.
+
+With it off, each database call in a request takes a connection from the pool and returns it as soon as the call finishes. Calls nested inside that call reuse its connection, so they add no extra connections. Under load, connections go back to the pool quickly.
+
+With it on, a request runs all its calls on one connection and keeps it until the request ends or saves its changes. A request then saves a few database round trips per call. The connection stays taken while the request does other work, so fewer requests fit in the same pool. Behind a connection pooler in transaction mode, such as PgBouncer, a request also holds one of the pooler's server connections for that whole time.
+
+Turn it on only when taking a connection from the pool is slow, for example when the database runs in another region. Keep it off on SQLite and low-spec hardware (Raspberry Pi, containers capped around 250m CPU), where it causes slow admin pages, timeouts and an unresponsive UI.
 
 ## Choose a vector database {#vector-database}
 

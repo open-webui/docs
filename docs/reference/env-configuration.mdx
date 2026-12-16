@@ -758,13 +758,13 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 
 - Type: `int`
 - Default: `0`
-- Description: Sets how many extra connections PostgreSQL may open beyond `DATABASE_POOL_SIZE` during traffic spikes. Applies to PostgreSQL only, once `DATABASE_POOL_SIZE` is set.
+- Description: Sets how many extra connections PostgreSQL may open beyond `DATABASE_POOL_SIZE` during traffic spikes. Applies to PostgreSQL only, once `DATABASE_POOL_SIZE` is set. Extra connections close when they are returned. `-1` removes the limit, so a request never waits for a pool connection. PostgreSQL rejects connections beyond its `max_connections`. With `-1`, put a connection pooler such as PgBouncer in front of PostgreSQL.
 
 #### `DATABASE_POOL_TIMEOUT`
 
 - Type: `int`
 - Default: `30`
-- Description: Specifies the database pool timeout in seconds to get a connection.
+- Description: Sets how many seconds a request waits for a free pool connection. After that it fails with `QueuePool limit of size N overflow M reached`.
 
 #### `DATABASE_POOL_RECYCLE`
 
@@ -824,7 +824,7 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 
 - Type: `bool`
 - Default: `False`
-- Description: Controls database session sharing behavior. When enabled (`True`), the async database context manager reuses a session passed to it instead of opening a new one, which can improve performance and scalability in high-concurrency environments. When disabled (`False`), new sessions are always created. Leave it off for SQLite and on small hardware. On PostgreSQL it can help under high concurrency.
+- Description: When `True`, a request runs all its database calls on one connection and keeps that connection until the request ends or saves its changes. When `False`, each call returns its connection to the pool as soon as it finishes. Calls nested inside it reuse that connection. Turning it on saves a few round trips per call. Each request then keeps its connection longer, so the same pool serves fewer requests at once. Leave it off. See [Decide on database session sharing](/getting-started/advanced-topics/performance-tuning#database-session-sharing).
 
 ### Redis
 
