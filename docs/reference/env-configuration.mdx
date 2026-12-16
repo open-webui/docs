@@ -758,13 +758,13 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 
 - Type: `int`
 - Default: `0`
-- Description: Sets how many extra connections PostgreSQL may open beyond `DATABASE_POOL_SIZE` during traffic spikes. Applies to PostgreSQL only, once `DATABASE_POOL_SIZE` is set. Extra connections close when they are returned. `-1` removes the limit, so a request never waits for a pool connection. PostgreSQL rejects connections beyond its `max_connections`. With `-1`, put a connection pooler such as PgBouncer in front of PostgreSQL.
+- Description: Sets how many extra connections PostgreSQL may open beyond `DATABASE_POOL_SIZE` during traffic spikes. Applies to PostgreSQL only, once `DATABASE_POOL_SIZE` is set. Extra connections close when they are returned. With `-1`, Open WebUI has no limit on extra connections and opens as many as it needs. A request then **never has to wait for a pool connection**. PostgreSQL rejects connections beyond its `max_connections`, so use `-1` only with a connection pooler such as PgBouncer in front of PostgreSQL. With a connection pooler in front, set `-1`.
 
 #### `DATABASE_POOL_TIMEOUT`
 
 - Type: `int`
 - Default: `30`
-- Description: Sets how many seconds a request waits for a free pool connection. After that it fails with `QueuePool limit of size N overflow M reached`.
+- Description: Sets how many seconds a request waits for a free pool connection. After that it fails with `QueuePool limit of size N overflow M reached`. The default of `30` is fine for most cases.
 
 #### `DATABASE_POOL_RECYCLE`
 
