@@ -685,7 +685,7 @@ SQLite on NFS, SMB, Azure Files, CephFS or any network-backed volume is not supp
 
 - Type: `str`
 - Default: the value of `DATABASE_URL`
-- Description: Sets the connection URL that database migrations use. When `DATABASE_URL` points at a connection pooler such as PgBouncer, point this at the same database directly, so migrations connect straight to PostgreSQL. Set it on the instance that runs migrations (see [`ENABLE_DB_MIGRATIONS`](#enable_db_migrations)). With [`DATABASE_ENABLE_IAM_TOKEN_AUTH`](#database_enable_iam_token_auth), the IAM token signs in to the host and user of `DATABASE_URL`. A migration URL with a different host or user signs in with the password in its own URL. See [Put PgBouncer in front of PostgreSQL](/getting-started/advanced-topics/scaling#put-pgbouncer-in-front-of-postgresql).
+- Description: Sets the connection URL that database migrations use. When `DATABASE_URL` points at a connection pooler such as PgBouncer, point this at the same database directly, so migrations connect straight to PostgreSQL. Only the migrating replica uses it (see [`ENABLE_DB_MIGRATIONS`](#enable_db_migrations)), so every replica can share the same value. With [`DATABASE_ENABLE_IAM_TOKEN_AUTH`](#database_enable_iam_token_auth), the IAM token signs in to the host and user of `DATABASE_URL`. A migration URL with a different host or user signs in with the password in its own URL. See [Put PgBouncer in front of PostgreSQL](/getting-started/advanced-topics/scaling#put-pgbouncer-in-front-of-postgresql).
 
 #### `DATABASE_TYPE`
 

@@ -92,12 +92,14 @@ DATABASE_ENABLE_SESSION_SHARING=false
 - Keep [session sharing](/getting-started/advanced-topics/performance-tuning#database-session-sharing) off. With it on, a request holds one of PgBouncer's PostgreSQL connections while it does other work. Turn it on only when Open WebUI reaches PgBouncer over a high-latency connection.
 - Open WebUI can open replicas × workers × 2 pools (sync and async) × pool size connections, plus overflow. 100 replicas with 2 workers each and a pool of 50 come to 20,000. Set `max_client_conn` above that.
 
-**Migrations.** Let migrations connect straight to PostgreSQL and skip PgBouncer. On the replica that runs migrations, keep `ENABLE_DB_MIGRATIONS=true`. Set [`DATABASE_MIGRATION_URL`](/reference/env-configuration#database_migration_url) there to the direct address. Set `ENABLE_DB_MIGRATIONS=false` on every other replica.
+**Migrations.** Let migrations connect straight to PostgreSQL and skip PgBouncer. Set `ENABLE_DB_MIGRATIONS=true` on one replica and `false` on all others. Set [`DATABASE_MIGRATION_URL`](/reference/env-configuration#database_migration_url) to the direct address on every replica. Only the migrating replica uses it, so one shared value works everywhere.
 
 ```bash
-# Migrating replica only
-ENABLE_DB_MIGRATIONS=true
+# Every replica
 DATABASE_MIGRATION_URL=postgresql://user:password@db-host:5432/openwebui
+
+# true on the migrating replica, false on all others
+ENABLE_DB_MIGRATIONS=true
 ```
 
 ### Why SQLite on network storage fails the moment you scale (or upgrade)
