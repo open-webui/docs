@@ -59,6 +59,47 @@ Use a plain `postgresql://` URL. Open WebUI picks the async driver (psycopg 3) i
 
 For credential handling and encryption at rest, see the [Database section of the Hardening guide](/getting-started/advanced-topics/hardening#database).
 
+### Put PgBouncer in front of PostgreSQL
+
+Each Open WebUI worker keeps its own connection pools, so with many replicas the connections add up fast and can pass PostgreSQL's `max_connections`. PostgreSQL also runs fastest with a few busy connections. [PgBouncer](https://www.pgbouncer.org/) solves both. It accepts thousands of cheap connections from Open WebUI and runs their queries over a small number of PostgreSQL connections, shared by all replicas.
+
+**PgBouncer** (`pgbouncer.ini`):
+
+```ini
+pool_mode = transaction
+max_client_conn = 10000
+default_pool_size = 20
+max_prepared_statements = 200
+```
+
+- Run PgBouncer on the database server, so it reaches PostgreSQL with almost no delay.
+- `pool_mode = transaction` lends a PostgreSQL connection to Open WebUI for one transaction at a time. The default, `session`, ties one PostgreSQL connection to each Open WebUI connection for as long as it stays open.
+- `max_client_conn` defaults to `100`. Set it well above the number of connections all Open WebUI replicas can open together. PgBouncer handles each idle connection cheaply. Each one still uses a file descriptor. Raise the open-file limit (`ulimit -n`, `LimitNOFILE` in systemd or `ulimits` in Docker) above `max_client_conn` plus `default_pool_size`.
+- `default_pool_size` sets how many PostgreSQL connections PgBouncer opens per database and user. 20 to 50 is typical. Size it to your PostgreSQL server's cores and `max_connections`.
+- Keep `max_prepared_statements` above `0`. Open WebUI's database driver prepares queries it runs often. At `0`, a restart fails with `prepared statement "_pg3_0" already exists`. Current PgBouncer releases default to `200`.
+
+**Open WebUI** (every replica):
+
+```bash
+DATABASE_URL=postgresql://user:password@pgbouncer-host:6432/openwebui
+DATABASE_POOL_SIZE=50
+DATABASE_POOL_MAX_OVERFLOW=-1
+DATABASE_ENABLE_SESSION_SHARING=false
+```
+
+- `DATABASE_POOL_SIZE` keeps that many connections to PgBouncer open for reuse. 30 to 100 is a good range.
+- `DATABASE_POOL_MAX_OVERFLOW=-1` lets Open WebUI open extra connections on demand, so a request never waits for a pool connection. Requests queue in PgBouncer, which hands each freed PostgreSQL connection to the next one right away.
+- Keep [session sharing](/getting-started/advanced-topics/performance-tuning#database-session-sharing) off. With it on, a request holds one of PgBouncer's PostgreSQL connections while it does other work. Turn it on only when Open WebUI reaches PgBouncer over a high-latency connection.
+- Open WebUI can open replicas × workers × 2 pools (sync and async) × pool size connections, plus overflow. 100 replicas with 2 workers each and a pool of 50 come to 20,000. Set `max_client_conn` above that.
+
+**Migrations.** Let migrations connect straight to PostgreSQL and skip PgBouncer. On the replica that runs migrations, keep `ENABLE_DB_MIGRATIONS=true`. Set [`DATABASE_MIGRATION_URL`](/reference/env-configuration#database_migration_url) there to the direct address. Set `ENABLE_DB_MIGRATIONS=false` on every other replica.
+
+```bash
+# Migrating replica only
+ENABLE_DB_MIGRATIONS=true
+DATABASE_MIGRATION_URL=postgresql://user:password@db-host:5432/openwebui
+```
+
 ### Why SQLite on network storage fails the moment you scale (or upgrade)
 
 SQLite on NFS, CephFS, Azure Files or a network-backed Kubernetes PVC works at low load and then fails under concurrency: connection pool timeouts, `database is locked` and simple queries that stall for seconds or minutes. Every commit waits on a slow network `fsync`, and SQLite's file locking is [unreliable over network filesystems](https://www.sqlite.org/faq.html#q5). A bigger pool makes it worse.

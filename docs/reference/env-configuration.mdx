@@ -681,6 +681,12 @@ SQLite on NFS, SMB, Azure Files, CephFS or any network-backed volume is not supp
 
 :::
 
+#### `DATABASE_MIGRATION_URL`
+
+- Type: `str`
+- Default: the value of `DATABASE_URL`
+- Description: Sets the connection URL that database migrations use. When `DATABASE_URL` points at a connection pooler such as PgBouncer, point this at the same database directly, so migrations connect straight to PostgreSQL. Set it on the instance that runs migrations (see [`ENABLE_DB_MIGRATIONS`](#enable_db_migrations)). With [`DATABASE_ENABLE_IAM_TOKEN_AUTH`](#database_enable_iam_token_auth), the IAM token signs in to the host and user of `DATABASE_URL`. A migration URL with a different host or user signs in with the password in its own URL. See [Put PgBouncer in front of PostgreSQL](/getting-started/advanced-topics/scaling#put-pgbouncer-in-front-of-postgresql).
+
 #### `DATABASE_TYPE`
 
 - Type: `str`
@@ -727,7 +733,7 @@ SQLite on NFS, SMB, Azure Files, CephFS or any network-backed volume is not supp
 
 - Type: `str`
 - Default: `None`
-- Description: Specifies the database schema to connect to. On PostgreSQL, migrations run inside this schema, so a fresh install can start in it. Startup stops with an error when:
+- Description: Puts all Open WebUI tables into this PostgreSQL schema. Unset, they go into the default schema, usually `public`. Use it when one PostgreSQL database also holds the tables of other apps, so Open WebUI's tables stay apart, for example as `owui.chat` and `owui.user`. Create the schema before the first start. Migrations then run inside it. Startup stops with an error when:
   - the schema does not exist yet;
   - the schema holds tables but no `alembic_version` table (keep the application tables and `alembic_version` in the same schema);
   - the schema has no migration record while the default schema (usually `public`) already holds Open WebUI tables, which protects an existing install from being pointed at a new, empty schema.
