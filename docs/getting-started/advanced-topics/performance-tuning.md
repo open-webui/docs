@@ -84,11 +84,11 @@ Count the synchronous pool, the asynchronous pool and any pgvector pool on the s
 
 [`DATABASE_ENABLE_SESSION_SHARING`](/reference/env-configuration#database_enable_session_sharing) (default `False`) sets how long a request keeps its database connection. Leave it off.
 
-With it off, each database call in a request takes a connection from the pool and returns it as soon as the call finishes. Calls nested inside that call reuse its connection, so they add no extra connections. Under load, connections go back to the pool quickly.
+With it off, each database call in a request takes a connection from the pool and returns it as soon as the call finishes. Calls nested inside that call reuse its connection, so they need no extra connection.
 
-With it on, a request runs all its calls on one connection and keeps it until the request ends or saves its changes. A request then saves a few database round trips per call. The connection stays taken while the request does other work, so fewer requests fit in the same pool. Behind a connection pooler in transaction mode, such as PgBouncer, a request also holds one of the pooler's server connections for that whole time.
+With it on, a request runs all its calls on one connection and keeps it until the request ends or saves its changes. The request skips a few round trips to the database per call. It also keeps the connection while it does other work, so fewer requests fit in the same pool. Behind a connection pooler in transaction mode, such as PgBouncer, the request holds one of the pooler's PostgreSQL connections for that whole time.
 
-Turn it on only when taking a connection from the pool is slow, for example when the database runs in another region. Keep it off on SQLite and low-spec hardware (Raspberry Pi, containers capped around 250m CPU), where it causes slow admin pages, timeouts and an unresponsive UI.
+Turn it on only when Open WebUI reaches the database over a high-latency connection, for example a database in another region. Keep it off on SQLite and on small hardware such as a Raspberry Pi or a container capped at about 250m CPU. On those, it makes admin pages slow and the UI unresponsive.
 
 ## Choose a vector database {#vector-database}
 

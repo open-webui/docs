@@ -33,13 +33,13 @@ If the model list is still slow, check for actions or filters with base64-encode
 
 ## Slow pages and API timeouts on low-spec hardware {#slow-performance-or-timeouts-on-low-spec-hardware}
 
-Database session sharing overwhelms SQLite and small machines (Raspberry Pi, containers capped at around 250m CPU), causing slow admin pages, API timeouts and an unresponsive UI. It is off by default; if you turned it on, turn it off:
+Database session sharing overwhelms SQLite and small hardware (Raspberry Pi, containers capped at around 250m CPU), causing slow admin pages, API timeouts and an unresponsive UI. It is off by default; if you turned it on, turn it off:
 
 ```bash
 DATABASE_ENABLE_SESSION_SHARING=false
 ```
 
-Turn it on only when taking a connection from the pool is slow. See [Decide on database session sharing](/getting-started/advanced-topics/performance-tuning#database-session-sharing).
+Turn it on only when Open WebUI reaches the database over a high-latency connection. See [Decide on database session sharing](/getting-started/advanced-topics/performance-tuning#database-session-sharing).
 
 ## Fast locally, slow on AKS, EKS or GKE {#cloud-infrastructure-latency}
 
