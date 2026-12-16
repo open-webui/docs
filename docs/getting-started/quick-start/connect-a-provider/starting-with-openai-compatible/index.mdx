@@ -43,7 +43,7 @@ Saving a connection only stores it. Clicking the **Verify Connection** button be
 |---|---|---|
 | Anthropic | Yes, built-in compatibility layer | Auto-detection works |
 | GitHub Models | No, uses non-standard path | Add model IDs manually to the whitelist |
-| Perplexity | No, endpoint doesn't exist | Add model IDs manually to the whitelist |
+| Perplexity | Yes, at `https://api.perplexity.ai/v1` | Auto-detection works |
 | MiniMax | No, endpoint doesn't exist | Add model IDs manually to the whitelist |
 | OpenRouter | Yes, but returns thousands of models | Strongly recommend adding a filtered allowlist |
 | Vercel AI Gateway | Yes | Auto-detection works; filtering is recommended if you only want specific gateway models |
@@ -175,16 +175,17 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   </TabItem>
   <TabItem value="perplexity" label="Perplexity">
 
-  **Perplexity** offers search-augmented AI models via an OpenAI-compatible chat completions endpoint.
+  **Perplexity** offers the Agent API, an OpenAI Responses-compatible endpoint that runs models from several providers.
 
   | Setting | Value |
   |---|---|
-  | **URL** | `https://api.perplexity.ai` |
-  | **API Key** | Your API key from [perplexity.ai/settings](https://www.perplexity.ai/settings) (under API tab) |
-  | **Model IDs** | **Required**, add manually (e.g., `sonar-pro`, `sonar-reasoning-pro`, `sonar-deep-research`) |
+  | **URL** | `https://api.perplexity.ai/v1` |
+  | **API Type** | **Responses** |
+  | **API Key** | Your API key from [console.perplexity.ai](https://console.perplexity.ai) |
+  | **Model IDs** | Auto-detected (e.g., `anthropic/claude-opus-5-5`, `openai/gpt-6.2-sol`) |
 
   :::caution
-  Perplexity does **not** have a `/models` endpoint. You must manually add model IDs to the allowlist. Some Perplexity models may also reject certain parameters like `stop` or `frequency_penalty`.
+  Perplexity returns a 400 error for some Advanced Params, such as **Seed**, **Reasoning Effort**, `top_k` and `min_p`, because they are not Responses API fields. Leave them unset for Perplexity models.
   :::
 
   </TabItem>
