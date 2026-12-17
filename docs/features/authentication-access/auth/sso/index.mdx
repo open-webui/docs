@@ -1,15 +1,16 @@
 ---
 sidebar_position: 1
 title: "SSO (OAuth, OIDC, Trusted Header)"
-description: "Connect Open WebUI to an identity provider using OAuth, OpenID Connect, or trusted-header authentication, with links to provider setup guides."
+description: "Connect Open WebUI to an identity provider using OAuth, OpenID Connect, SAML 2.0 or trusted-header authentication, with links to provider setup guides."
 ---
 
-Open WebUI supports provider sign-in through OAuth and OpenID Connect (OIDC), or trusted-header authentication behind an authentication proxy. Choose the approach used by your organization, then configure account creation, roles and group access for your users.
+Open WebUI supports provider sign-in through OAuth, OpenID Connect (OIDC), SAML 2.0 or trusted-header authentication behind an authentication proxy. Choose the approach used by your organization, then configure account creation, roles and group access for your users.
 
 ## Choose your setup
 
 - **Built-in providers:** [Google](#google), [Microsoft](#microsoft), or [GitHub](#github).
 - **Other OpenID Connect providers:** start with [OIDC](#oidc), or follow the [Okta](/tutorials/auth-sso/okta-oidc-sso) or [Keycloak](/features/authentication-access/auth/sso/keycloak) tutorial.
+- **SAML 2.0 identity providers:** start with [SAML 2.0](#saml-20).
 - **Authentication handled by a proxy:** use [Trusted Header](#trusted-header) and ensure only the trusted proxy can reach Open WebUI.
 
 :::danger Only One OIDC Provider Supported
@@ -97,7 +98,7 @@ Open WebUI stores OAuth sessions on the server. This avoids cookie size limits w
 To remove stored sessions completely:
 
 - The person can call `DELETE /api/v1/auths/oauth/sessions/{provider}`, where `{provider}` is the provider name (`google`, `microsoft`, `github`, `oidc` or `feishu`). This removes all of their stored sessions for that provider. The **Disconnect OAuth** button next to a connected MCP tool server calls the same endpoint for that server only.
-- An admin can list a user's stored sessions with `GET /api/v1/users/{user_id}/oauth/sessions`. An admin can only list a user's sessions. Deleting them is done by the user or by OIDC Back-Channel Logout. [OIDC Back-Channel Logout](#oidc-back-channel-logout) deletes all of them when the provider sends a logout token.
+- An admin can list a user's stored sessions with `GET /api/v1/users/{user_id}/oauth/sessions`, or remove all of them by [archiving the user](/features/authentication-access/rbac/roles#archiving-a-user). Otherwise, deleting them is done by the user or by OIDC Back-Channel Logout. [OIDC Back-Channel Logout](#oidc-back-channel-logout) deletes all of them when the provider sends a logout token.
 - Revoking the user's refresh token at the provider ends the stored session the next time Open WebUI needs a new token: the refresh fails and the session is deleted. Until then, the stored access token is still sent until it is within five minutes of expiring. A network error or timeout during the refresh keeps the session.
 
 This system is enabled by default but can be fine-tuned with the environment variables detailed above.
@@ -266,6 +267,27 @@ The following environment variables are used:
 Some providers add a vendor-specific parameter of their own to the header of the ID token they issue. Open WebUI ignores parameters it does not recognize there, so sign-in through such a provider completes normally, and the token's signature and signing algorithm are still verified as before.
 
 :::
+
+### SAML 2.0
+
+Connect any SAML 2.0 identity provider to sign users in without an OIDC layer. Open WebUI enables SAML only at startup, so set `SAML_IDP_METADATA_URL` in the environment before starting it and leave `ENABLE_OAUTH` set to `true` (the default).
+
+Register Open WebUI as a service provider in your identity provider with these values (when `WEBUI_URL` is empty, Open WebUI uses the incoming request URL).
+
+- **Service Provider Metadata URL:** `<WEBUI_URL>/oauth/saml/metadata`
+- **Assertion Consumer Service (ACS) URL (HTTP-POST binding):** `<WEBUI_URL>/oauth/saml/acs`
+
+Configure SAML 2.0 with the environment variables below. See [SAML](/reference/env-configuration#saml) for the full variable reference.
+
+1. `SAML_IDP_METADATA_URL`: **Required at startup.** URL of your identity provider's SAML metadata.
+1. `SAML_SP_ENTITY_ID`: Optional entity ID for Open WebUI. Defaults to `<WEBUI_URL>/oauth/saml/metadata`.
+1. `SAML_SP_CERT`: Optional X.509 certificate for the service provider. Set both `SAML_SP_CERT` and `SAML_SP_PRIVATE_KEY` together when your provider requires signed requests (declared as `WantAuthnRequestsSigned="true"` in its metadata) or encrypted assertions.
+1. `SAML_SP_PRIVATE_KEY`: Optional private key that matches `SAML_SP_CERT` (set together with `SAML_SP_CERT`).
+1. `SAML_PROVIDER_NAME`: Optional name shown on the sign-in button. Defaults to `SSO`.
+
+Open WebUI runs SAML in strict mode and requires signed assertions. Every assertion must include a `NotOnOrAfter` timestamp so Open WebUI can block replayed assertions until they expire. Open WebUI tracks used assertions in Redis when configured and per process otherwise.
+
+Open WebUI fetches the identity provider's metadata on each sign-in and callback using [`OAUTH_TIMEOUT`](/reference/env-configuration#oauth_timeout), so rotating a certificate at the provider needs no restart. Open WebUI passes SAML attributes (turning single-value lists into plain values) through your existing OAuth settings, including email, name, role and group claim mappings, `ENABLE_OAUTH_SIGNUP` and `OAUTH_MERGE_ACCOUNTS_BY_EMAIL`. When the provider sends the NameID in the email address format, Open WebUI uses it for `OAUTH_EMAIL_CLAIM` if that attribute is missing.
 
 ### OAuth Role Management
 

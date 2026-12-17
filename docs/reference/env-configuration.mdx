@@ -1502,7 +1502,7 @@ These settings change what admins see in the product. They are not a security bo
 
 - Type: `bool`
 - Default: `True`
-- Description: Controls whether admins can open other users' chats inside Open WebUI. It hides chats in the product only. See [Chat Data Privacy](/security/chat-data-privacy-and-encryption#admin-users). When enabled, an admin can read any user's chat, which opens read-only. Through the API the admin can also edit or delete its messages, delete the chat, change its share settings and clone it. Replying, regenerating, stopping replies and approving tool calls stay with the owner and anyone the chat is shared with through [Allow replies](/features/chat/sharing#allowing-replies). When disabled, the admin settings hide other users' chats, the **Sessions** view and the **Chats** tab of a model in [Analytics](/features/analytics/) are hidden and their endpoints return `403`, and the chat endpoints give an admin only what a share gives them. The admin-only run endpoints still list and cancel any running reply, whatever this setting says. If you disable this, consider also disabling `ENABLE_ADMIN_EXPORT` (especially on SQLite), since exports include user chats.
+- Description: Controls whether admins can open other users' chats inside Open WebUI. It hides chats in the product only. See [Chat Data Privacy](/security/chat-data-privacy-and-encryption#admin-users). When enabled, an admin can read any user's chat, which opens read-only. Through the API the admin can also edit or delete its messages, delete the chat, change its share settings and clone it. Replying, regenerating, stopping replies and approving tool calls stay with the owner and anyone the chat is shared with through [Allow replies](/features/chat/sharing#allowing-replies). When disabled, the admin settings hide other users' chats, the **Sessions** view and the **Chats** tab of a model in [Analytics](/features/analytics/) are hidden and their endpoints return `403`, and the chat endpoints give an admin only what a share gives them. It also hides the **Chats** tab and omits chat items from the **Activity** tab in **Edit User**. The admin-only run endpoints still list and cancel any running reply, whatever this setting says. If you disable this, consider also disabling `ENABLE_ADMIN_EXPORT` (especially on SQLite), since exports include user chats.
 
   **Internal chats** are the ones Open WebUI creates on a user's behalf: [sub-agent](/features/chat/agent-tools#sub-agents) chats, [timer](/features/chat/agent-tools#timers) chats and note-attached chats. They follow this setting like every other chat. They are **left out of the chat listing surfaces**, meaning chat lists, search, counts, exports and the admin chat list. Apart from the **Sessions** view in Analytics, which lists them with every other chat, an admin reaches one only by id.
 
@@ -1900,7 +1900,7 @@ Empty means the issuing client is not checked at all. Set it whenever the token 
 - Type: `int`
 - Default: Empty string (the HTTP client's own default)
 - Persistence: This environment variable is a `ConfigVar` variable while [`ENABLE_OAUTH_PERSISTENT_CONFIG`](#enable_oauth_persistent_config) is `True`. Stored at config key `oauth.timeout`.
-- Description: Timeout in seconds for the requests the sign-in flow sends to the provider: loading the OpenID discovery document, exchanging the login code for tokens and fetching user info. Applies to Google, Microsoft, GitHub, Feishu and the generic OIDC provider. The sign-in client reads this variable once at startup, so set it in the environment and restart. A value saved through the admin API is not used.
+- Description: Timeout in seconds for the requests the sign-in flow sends to the provider: loading the OpenID discovery document, exchanging the login code for tokens and fetching user info. Applies to Google, Microsoft, GitHub, Feishu and the generic OIDC provider. The OAuth and OIDC sign-in clients read this variable once at startup, so set it in the environment and restart. SAML 2.0 also uses `OAUTH_TIMEOUT` for IdP metadata fetches on each sign-in and callback, and reads updates saved through the admin API without a restart.
 
 ### Google
 
@@ -2298,7 +2298,7 @@ environment:
 - Type: `str`
 - Default: Empty string
 - Persistence: This environment variable is a `ConfigVar` variable while [`ENABLE_OAUTH_PERSISTENT_CONFIG`](#enable_oauth_persistent_config) is `True`. Stored at config key `oauth.saml.idp_metadata_url`.
-- Description: URL of your identity provider's SAML metadata. Setting it turns on SAML sign-in: the routes under `/oauth/saml` are mounted at startup and a sign-in button appears. The metadata is fetched on each sign-in, so a rotated provider certificate needs no restart. The service provider metadata is served at `<WEBUI_URL>/oauth/saml/metadata` and assertions are received at `/oauth/saml/acs`.
+- Description: URL of your identity provider's SAML metadata. Setting it in the environment at startup turns on SAML sign-in while `ENABLE_OAUTH` is enabled. The routes under `/oauth/saml` are mounted at startup and a sign-in button appears. Open WebUI fetches the metadata on each sign-in and callback, so a rotated provider certificate needs no restart. The service provider metadata is served at `<WEBUI_URL>/oauth/saml/metadata` and assertions are received at `/oauth/saml/acs`.
 
 #### `SAML_SP_ENTITY_ID`
 
@@ -2386,7 +2386,7 @@ environment:
 - Type: `str`
 - Default: Empty string
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `ldap.server.app_dn`.
-- Description: Sets the distinguished name for the LDAP application. Open WebUI binds as this account to search for the user before checking their password. Left empty, it binds anonymously. A failed bind ends the sign-in with `Application account bind failed`.
+- Description: Sets the distinguished name for the LDAP application. Open WebUI binds as this account to search for the user before checking their password. Left empty, it binds anonymously. A failed bind ends the sign-in with `Application account bind failed`. Include `%s` to bind directly as the signing-in user, where a failed bind returns the invalid credentials message (`The email or password provided is incorrect. Please check for typos and try logging in again.`). See [Direct User Bind](/features/authentication-access/auth/ldap#direct-user-bind).
 - Also a field: **Application DN** in the **LDAP** section of **Settings > Authentication** (admin section).
 
 #### `LDAP_APP_PASSWORD`
@@ -2714,7 +2714,21 @@ environment:
 - Type: `bool`
 - Default: `True`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `user.permissions`.
-- Description: Enables or disables the visibility of the Notes feature to users. Without it, non-admins also do not see **Attach Notes** in the chat input's **+** menu under **Attachments**.
+- Description: Enables or disables the visibility of the Notes feature to users. Without it, non-admins cannot attach notes from **Attach from Library** in the chat input's **+** menu under **Attachments**.
+
+#### `USER_PERMISSIONS_FEATURES_CANVAS`
+
+- Type: `bool`
+- Default: `True`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `user.permissions`.
+- Description: Enables or disables Canvas access for non-admin users. Admins always have access while `ENABLE_CANVAS` is enabled.
+
+#### `USER_PERMISSIONS_FEATURES_ARTIFACTS`
+
+- Type: `bool`
+- Default: `True`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `user.permissions`.
+- Description: Enables or disables saved artifacts access for non-admin users. Admins always have access while `ENABLE_ARTIFACTS` is enabled.
 
 #### `USER_PERMISSIONS_FEATURES_CHANNELS`
 
@@ -2750,6 +2764,13 @@ environment:
 - Default: `False`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `user.permissions`.
 - Description: Sets the permission for API key creation feature for users. When enabled, users will have the ability to create and manage API keys for programmatic access. API keys must also be on globally with `ENABLE_API_KEYS`. Admins can always create keys while it is on.
+
+#### `USER_PERMISSIONS_FEATURES_TETHER`
+
+- Type: `bool`
+- Default: `True`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `user.permissions`.
+- Description: Lets non-admin users connect their computers with the [Tether](/ecosystem/tether) desktop app while `ENABLE_TETHER` is enabled. Open WebUI re-checks active connections for this permission and `ENABLE_TETHER` every 15 seconds and closes them with code `4001` if revoked. Admins always have access while `ENABLE_TETHER` is enabled.
 
 ### Workspace Permissions
 
@@ -2857,6 +2878,20 @@ A sharing change the user may not make is refused with `403`. Admins are exempt,
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `user.permissions`.
 - Description: Lets non-admins share notes. Parent of [`USER_PERMISSIONS_NOTES_ALLOW_PUBLIC_SHARING`](#user_permissions_notes_allow_public_sharing).
 
+#### `USER_PERMISSIONS_CANVAS_ALLOW_SHARING`
+
+- Type: `bool`
+- Default: `False`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `user.permissions`.
+- Description: Lets non-admins share canvases with specific users, groups or teams. Parent of [`USER_PERMISSIONS_CANVAS_ALLOW_PUBLIC_SHARING`](#user_permissions_canvas_allow_public_sharing).
+
+#### `USER_PERMISSIONS_ARTIFACTS_ALLOW_SHARING`
+
+- Type: `bool`
+- Default: `False`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `user.permissions`.
+- Description: Lets non-admins share saved artifacts with specific users, groups or teams. Parent of [`USER_PERMISSIONS_ARTIFACTS_ALLOW_PUBLIC_SHARING`](#user_permissions_artifacts_allow_public_sharing).
+
 #### `USER_PERMISSIONS_FOLDERS_ALLOW_SHARING`
 
 - Type: `bool`
@@ -2866,7 +2901,7 @@ A sharing change the user may not make is refused with `403`. Admins are exempt,
 
 ### Sharing (Public)
 
-These settings control whether users can share workspace items **publicly**. All default to `False`, and each has a parent permission that must be on before its toggle appears. The parent is the matching private-sharing setting above for workspace items and notes, `USER_PERMISSIONS_CHAT_SHARE` for chats and `USER_PERMISSIONS_FEATURES_CALENDAR` for calendars.
+These settings control whether users can share workspace items **publicly**. All default to `False`, and each has a parent permission that must be on before its toggle appears. The parent is the matching private-sharing setting above for workspace items, notes, canvases and artifacts, `USER_PERMISSIONS_CHAT_SHARE` for chats and `USER_PERMISSIONS_FEATURES_CALENDAR` for calendars.
 
 #### `USER_PERMISSIONS_WORKSPACE_MODELS_ALLOW_PUBLIC_SHARING`
 
@@ -2909,6 +2944,20 @@ These settings control whether users can share workspace items **publicly**. All
 - Default: `False`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `user.permissions`.
 - Description: Enables or disables **public sharing** of notes. Requires `USER_PERMISSIONS_NOTES_ALLOW_SHARING`. With that off, neither the **Public** option nor this toggle is shown. Configurable per-group as **Notes Public Sharing**.
+
+#### `USER_PERMISSIONS_CANVAS_ALLOW_PUBLIC_SHARING`
+
+- Type: `bool`
+- Default: `False`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `user.permissions`.
+- Description: Enables or disables **public sharing** of canvases with all signed-in users. Requires [`USER_PERMISSIONS_CANVAS_ALLOW_SHARING`](#user_permissions_canvas_allow_sharing).
+
+#### `USER_PERMISSIONS_ARTIFACTS_ALLOW_PUBLIC_SHARING`
+
+- Type: `bool`
+- Default: `False`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `user.permissions`.
+- Description: Enables or disables **public sharing** of saved artifacts with all signed-in users. Requires [`USER_PERMISSIONS_ARTIFACTS_ALLOW_SHARING`](#user_permissions_artifacts_allow_sharing).
 
 #### `USER_PERMISSIONS_CHAT_ALLOW_PUBLIC_SHARING`
 
@@ -5172,7 +5221,7 @@ Strictly return in JSON format:
 - Default: unset (no limit)
 - Alias: `RAG_FILE_MAX_SIZE`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `rag.file.max_size`.
-- Description: Sets the maximum size of a file in megabytes that can be uploaded for document ingestion. The limit applies to documents Open WebUI fetches itself as well, so a page or file retrieved from a URL is rejected once it exceeds the same size. Office and EPUB documents are checked a second time against their contents, since those formats are archives. A file whose contents unpack to far more than the file itself is refused before extraction, which stops a small upload from consuming the whole machine's memory. This value doubles as the default ceiling on extracted metadata, so leaving it unset removes that protection as well. See [`VECTOR_METADATA_MAX_VALUE_CHARS`](#vector_metadata_max_value_chars).
+- Description: Sets the maximum size of a file in megabytes that can be uploaded for document ingestion. The limit applies to documents Open WebUI fetches itself as well, so a page or file retrieved from a URL is rejected once it exceeds the same size. It is also enforced before loading into memory for stored and remote image-edit and video reference images, returning HTTP `413` when oversized. Office and EPUB documents are checked a second time against their contents, since those formats are archives. A file whose contents unpack to far more than the file itself is refused before extraction, which stops a small upload from consuming the whole machine's memory. This value doubles as the default ceiling on extracted metadata, so leaving it unset removes that protection as well. See [`VECTOR_METADATA_MAX_VALUE_CHARS`](#vector_metadata_max_value_chars).
 
 #### `FILE_MAX_COUNT`
 

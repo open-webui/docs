@@ -25,7 +25,7 @@ An API key acts as you. It inherits your role and group permissions, and those p
 
 ### Revocable and auditable
 
-A key can be replaced or removed outright. Creating a new key overwrites the old one, and deleting a key leaves the account with none, so a leaked credential can be retired in one step either way and the change takes effect instantly. Admins can also kill every key at once by turning the global **API Keys** toggle off, or kill a non-admin user's key by removing their feature permission (an admin's key ignores that permission) or [deleting it for them](#managing-a-users-key-admin). Key creation and deletion are recorded as authentication events. Open WebUI stores a SHA-256 hash and a partial hint for each key. Keys stay valid through a password change or a sign-out. With [audit logging](/getting-started/advanced-topics/hardening#audit-logging) on, requests made with a key appear in the audit log under the key's owner, whether the key arrives as a Bearer token or in the `x-api-key` header (renamed with [`CUSTOM_API_KEY_HEADER`](/reference/env-configuration#custom_api_key_header)).
+A key can be replaced or removed outright. Creating a new key overwrites the old one, and deleting a key leaves the account with none, so a leaked credential can be retired in one step either way and the change takes effect instantly. Admins can also kill every key at once by turning the global **API Keys** toggle off, or kill a non-admin user's key by removing their feature permission (an admin's key ignores that permission) or [deleting it for them](#managing-a-users-key-admin). Key creation and deletion are recorded as authentication events. Open WebUI stores a non-reversible SHA-256 hash and a masked hint (`sk-…xxxx`) for each key. Keys stay valid through a password change or a sign-out. [Archiving a user](/features/authentication-access/rbac/roles#archiving-a-user) blocks their API key from authenticating while the user is archived, though the key stays stored until deleted. With [audit logging](/getting-started/advanced-topics/hardening#audit-logging) on, requests made with a key appear in the audit log under the key's owner, whether the key arrives as a Bearer token or in the `x-api-key` header (renamed with [`CUSTOM_API_KEY_HEADER`](/reference/env-configuration#custom_api_key_header)).
 
 ---
 
@@ -79,7 +79,7 @@ Create a dedicated "API Users" or "Monitoring" group and add only the accounts t
 4. Click **Create new secret key**
 5. Copy the key with the copy button next to the field
 
-Store the key when you create it. When you reopen the settings, Open WebUI shows only a partial hint. If you lose the key, create a new one.
+Store the key when you create it. When you reopen the settings, Open WebUI shows only the masked hint (`sk-…xxxx`). If you lose the key, create a new one.
 
 Once a key exists, the menu beside it holds **Create new key**, which replaces it, and **Delete**, which removes it after a confirmation. Deleting leaves the account with no key until you create another, and anything still presenting the old one is refused from that moment.
 
@@ -95,8 +95,8 @@ Treat your API key like a password. Store it in a secrets manager, never commit 
 
 Admins can replace or remove any user's key. Open the user in **Settings > Users** and use **Rotate** or **Delete** next to **API Key** in the edit dialog.
 
-- **Rotate** issues a new key and shows it once, so copy it before closing the dialog. It needs the global **API Keys** toggle on and a user who is allowed to have a key.
-- **Delete** removes the key and works even while API keys are turned off.
+- **Rotate** issues a new key and shows it once, so copy it before closing the dialog. It needs the global **API Keys** toggle on and an unarchived user who is allowed to have a key.
+- **Delete** removes the key and works even while API keys are turned off or the user is archived.
 - Only the [primary administrator](/features/authentication-access/rbac/roles#the-primary-administrator) can change the primary administrator's key.
 
 Scripts can do the same with an administrator's API key through the users API.
@@ -177,7 +177,7 @@ Retire an integration for good with **Delete**, which ends the account's access.
 
 - Verify the key is formatted correctly: `Authorization: Bearer sk-...`
 - Check that the key has not been replaced by a newer one on the same account
-- Confirm the account still exists and is not pending
+- Confirm the account still exists and is neither pending nor archived
 
 **Getting `403 Forbidden` responses?**
 

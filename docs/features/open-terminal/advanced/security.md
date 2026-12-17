@@ -84,6 +84,8 @@ A machine a user adds in Tether is listed under **Your devices** and is reached 
 
 Commands and coding agents on a machine call Open WebUI as the user who started them, through a connection Open WebUI opens to the machine. They get what that user's [API key](/features/authentication-access/api-keys#endpoint-restrictions) could reach, and admins can narrow it with API key endpoint restrictions.
 
+Turn off **Open WebUI Access** in the machine's connection settings (on by default) to stop commands and coding agents from using the tunnel Open WebUI opens to the machine. Once saved, Open WebUI checks **Open WebUI Access** on every incoming tunnel request across workers and returns `403` on existing tunnels. Turning it off also stops **Content Extraction**.
+
 ---
 
 ## Limit resources
@@ -239,7 +241,9 @@ Mounting the socket hands the container the same control over Docker that you ha
 
 When the agent starts a server, the [Browser tab](../use-cases/web-development.md#the-browser-tab) shows it inside a sandboxed frame. Scripts, forms, popups, modals and downloads are permitted, so an ordinary app behaves normally, but the frame is treated as a separate origin from Open WebUI by default, which keeps whatever is running in the terminal away from your session.
 
-**Settings > Preferences > Machine Preview Allow Same Origin** relaxes that, and it is off unless you turn it on. Switch it on only for something you wrote and trust that genuinely needs same-origin browser APIs, such as storage or cookies, and remember that the code being previewed is often code the agent has just written.
+**Settings > Preferences > Machine Preview Allow Same Origin** relaxes that for sandboxed frame previews only, and it is off unless you turn it on. Switch it on only for something you wrote and trust that genuinely needs same-origin browser APIs, such as storage or cookies, and remember that the code being previewed is often code the agent has just written.
+
+Browser sessions run only in Chrome or Chromium on the connected machine. Open WebUI returns `403` for web-page HTTP requests on browser session paths, while read-only file previews and port previews keep working. A machine without Chrome or Chromium shows an error when opening a browser session.
 
 ## Multi-user mode is a workspace split
 
@@ -254,6 +258,7 @@ When users need to be protected from each other, give each one their own contain
 - [ ] Use Docker, not bare metal
 - [ ] Set a strong API key
 - [ ] Use admin-configured connections
+- [ ] Turn off **Open WebUI Access** on machines that do not need to call Open WebUI
 - [ ] Set memory and CPU limits
 - [ ] Use network isolation (internal Docker network)
 - [ ] Enable egress filtering if internet access isn't needed
