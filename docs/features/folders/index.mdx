@@ -5,7 +5,7 @@ title: "Folders"
 
 # Folders
 
-Folders group chats in the sidebar. A folder can also give every chat inside it a default model, a system prompt, knowledge and a working directory, has its own page with notes, automations and tasks, and can be shared with people and groups.
+Folders group chats in the sidebar. A folder can also give every chat inside it a default model, a system prompt, knowledge and a working directory, has its own page with a library, automations and tasks, and can be shared with people and groups.
 
 ## Create a folder
 
@@ -16,8 +16,8 @@ To work on a project that lives on a machine, choose **Open directory** in the s
 
 ## Move chats and folders
 
-- **Drag** a chat from the sidebar onto a folder, or use **Move** in the chat's three-dot menu (shown once at least one folder exists). A folder highlights while you drag a chat over it when you are allowed to file the chat there.
-- **Subfolders:** **Create Folder** in a folder's three-dot menu makes one inside it, and dragging a folder onto another makes it a subfolder. Subfolder names must be unique within their parent. Folders are re-parented by drag and drop only.
+- **Drag** a chat from the sidebar onto a folder, or use **Move** in the chat's three-dot menu (shown once at least one folder exists, and **Move > No folder** takes it out). A folder highlights while you drag a chat over it when you are allowed to file the chat there.
+- **Subfolders:** **Create Folder** in a folder's three-dot menu makes one inside it, and dragging a folder onto another makes it a subfolder. Subfolder names must be unique within their parent. On your own folders, you can also use **Move** in the folder's three-dot menu in the sidebar to change its parent.
 - **Reorder:** drag a folder just above or below another to place it at that folder's level, while **Sort by** is **Manual**. The order is saved with your settings, and folders you have not placed yet sort by name at the end. [Shared folders](#sharing-folders) sit among your own at the top level.
 - **Export** in a folder's three-dot menu downloads the folder's chats. It needs the [Allow Chat Export](/features/authentication-access/rbac/permissions#3-chat-permissions) permission.
 
@@ -25,7 +25,7 @@ To work on a project that lives on a machine, choose **Open directory** in the s
 
 The three-dot menu on the **Folders** header shapes the list of top-level folders. **Owner** shows all folders, only yours or only those shared with you. **Machine** appears when some folders have a machine and narrows the list to one machine or to folders without one. **Group by** splits the list under collapsible headings per owner or per machine. **Sort by** orders it manually or by name, last activity or **Created**.
 
-To keep related folders together, choose **New section** in the same menu and type a name. Drag a folder onto a section to put it there, or drop it beside a folder already in one. Drag a section by its heading to move it. A section's menu has **Rename** and **Delete**, and deleting a section puts its folders back in the main list. Sections show and drag only while **Group by** is **Default** and **Sort by** is **Manual**.
+To keep related folders together, choose **New section** in the same menu and type a name. Drag a folder onto a section to put it there, or drop it beside a folder already in one. Drag a section by its heading to move it. A section's menu has **Rename** and **Delete**, and deleting a section puts its folders back in the main list. Sections show whenever **Group by** is **Default** (drag to reorder when **Sort by** is **Manual**). When sections exist and **Group by** is **Default**, a folder's three-dot menu in the sidebar also offers a **Section** submenu (with **No section** to remove it) for your own folders (moving a subfolder to the top level) and top-level shared folders.
 
 ## Unread badge {#unread-badge}
 
@@ -35,9 +35,11 @@ A folder shows a count of the chats inside it, subfolders included, that you hav
 
 Click a folder in the sidebar, or choose **New Chat** in its menu, and new chats you start are created inside it with the folder's default model, machine, working directory, system prompt and knowledge. Each folder in the sidebar is a link to its page, so a middle click or `Ctrl`/`Cmd` click opens it in a new tab.
 
-A folder keeps its own tabs for you, so opening it again brings back the chats, files and terminals you left open there. While you are on a folder's page, clicking one of its chats in the sidebar opens it as a tab on that page. The new chat page lists up to three folders with work in progress under **Continue** (a chat running or waiting for your approval, or tabs left open): those waiting for approval first, then those with a chat running, then the most recently used.
+A folder keeps its own tabs for you, so opening it again brings back the chats, files and terminals you left open there. While you are on a folder's page, clicking one of its chats in the sidebar opens it as a tab on that page. The **Activity** widget on the new chat page lists folders with work in progress at the top, showing those waiting for approval first, then those with a chat running, then the most recently used.
 
 Putting a chat in a folder needs **write access** to it: the folder is yours, or it is shared with you with write access, directly or through a folder above it. The same check applies when creating a chat through the API, moving a chat and sending the first message of a chat started inside a folder. A folder that does not exist is refused the same way.
+
+Notes, canvases, artifacts and automations created from a saved chat inside a folder you can edit are placed in that folder by default, so everyone with access to the folder can see them. Items created from a temporary chat stay private. You can also ask the model to keep a new item outside the folder.
 
 ## Folder settings
 
@@ -65,7 +67,7 @@ Added to every chat in the folder, including chats moved into it later. It is se
 
 ### Memory
 
-Memories saved in the folder's chats belong to the folder. Manage them under **Personalization** in the folder's **Edit** dialog, where **Folder only** keeps the folder's chats to the folder's own memories. See [Folder Memory](/features/memory#folder-memory).
+Memories saved in the folder's chats belong to the folder, and everyone with access to the folder shares them. Manage them under **Personalization** in the folder's **Edit** dialog, where **Folder only** keeps the folder's chats to the folder's own memories. See [Folder Memory](/features/memory/#folder-memory).
 
 ### Attached knowledge {#attached-knowledge}
 
@@ -78,13 +80,13 @@ Attaching needs both your access and the **folder owner's**, and every chat in t
 
 ## The folder page {#the-folder-page}
 
-Click a folder and its page opens on **Overview**. Next to it are **Chats** and **Knowledge**, plus **Notes** and **Automations** for users who can use those features, **Tasks** when [Tasks](#tasks) are on, and **Files** when the folder has a [machine](#default-machine-and-working-directory) you can use, which browses its working directory. The page reopens on the tab and directory you left. Drag the tabs to reorder them, or hide one under **Tabs** (**⋯**). **Overview** always stays, and your choices apply to every folder. Double-click the folder's tab at the top to rename the folder, with edit access.
+Click a folder and its page opens on **Overview**. Next to it are **Chats** and **Knowledge**, plus **Library** for users who can use notes, canvases or artifacts and **Tasks** when [Tasks](#tasks) are on. The page reopens on the tab you left. Drag the tabs to reorder them, or hide one under **Tabs** (**⋯**). **Overview** always stays, and your choices apply to every folder. Double-click the folder's tab at the top to rename the folder, with edit access.
 
 ### Overview
 
-Anyone who can edit the folder can write a one-line summary under its name (**Add a short summary…**) and a longer **Description**, and pick an emoji for it. The Overview lists up to ten recent chats, notes and automations, the folder's default models and knowledge, and, while Tasks are on, up to ten open tasks. Click a group's heading to fold it.
+Anyone who can edit the folder can write a summary under its name (**Add a short summary…**), along with a longer **Description** and an emoji. The Overview lists up to ten recent chats, library items, machine files (when a machine you can use and a working directory are set) and automations, the folder's default models and knowledge and, while Tasks are on, up to ten open tasks. Click a group's heading to fold it. On desktop, editors can drag section headings to reorder them for everyone.
 
-The right-hand column starts with **Access**: **Everyone** when the folder is shared with all users, the number of users (owner included) and groups, and each team on its own row. Hover a row to see each name and whether they can view or edit. The owner or an admin can click a row to open the **Access** dialog, and a team's row opens that team. Below are the **Working Directory**, **Go to** (the **Chats** tab or **Edit Folder**) and **Folders**, which lists the subfolders.
+The right-hand column starts with **Access**, showing **Everyone** when the folder is shared with all users, the number of users (owner included) and groups and each team on its own row. Hover a row to see each name and whether they can view or edit. The owner or an admin can click a row to open the **Access** dialog, and a team's row opens that team. Below are **Working Directory** (as text when set without a usable machine), **Go to** (**Files** when a usable machine is set, **Automations** and **Edit Folder** for editors) and **Folders**, which lists the subfolders.
 
 ### List and board
 
@@ -97,7 +99,7 @@ The right-hand column starts with **Access**: **Everyone** when the folder is sh
 
 **Activity** is what a chat is doing now: **Unread**, **Generating**, **Waiting for approval** or **Read**. Rows and cards mark the first three with a dot, a spinner or a yellow dot, and the page updates by itself. Opening a chat from the page clears its dot immediately.
 
-**Search Chats** under the tabs matches chat titles and message text, and `/` jumps to it. The **Notes**, **Knowledge** and **Automations** tabs have their own search. The filter icon, or `f`, filters by **Status**, **Tags** and more. Status, priority, tags and users accept several values, and the tag list includes **Untagged**. Each chat has the same three-dot menu as in the sidebar. In a chat someone else started the menu has only **Rename**, and in a folder shared with you as read-only only your own chats have a menu.
+**Search Chats** under the tabs matches chat titles and message text, and `/` jumps to it. The **Library** and **Knowledge** tabs have their own search. The filter icon, or `f`, filters by **Status**, **Tags** and more. Status, priority, tags and users accept several values, and the tag list includes **Untagged**. Each chat has the same three-dot menu as in the sidebar. In a chat someone else started the menu has only **Rename**, and in a folder shared with you as read-only only your own chats have a menu.
 
 ### Statuses and priority
 
@@ -115,11 +117,11 @@ A system model can tag your chats automatically. Turn that off for yourself with
 
 ### Notes
 
-A folder can hold [notes](/features/notes) next to its chats, such as a project brief. The **Notes** tab lists the folder's notes, whoever wrote them. Add one with **+** in the folder page header, **+** (**New Note**) at the end of the **Notes** search row, or **New Note** in the folder's **⋯** menu in the sidebar. You can also drag a note from the Notes list onto the folder, or pick the folder under **Move** in the note's **⋯** menu (**Move > No folder** takes it out). Adding notes needs write access. Deleting the folder with **Delete all contents inside this folder** ticked deletes the owner's notes in it, and notes other people put there move out of the folder and stay theirs.
+A folder's **Library** tab holds its [notes](/features/notes/), [canvases](/features/canvas/) and [artifacts](/features/artifacts/) in one list, whoever created them. Add an item with **New Note** or **New canvas** under **+** in the tab, or **New Note** in the folder's **⋯** menu in the sidebar. You can also drag a note from the Notes list onto the folder, or for your own items, pick one of your folders under **Move** in the item's **⋯** menu (**Move > No folder** takes it out). Adding items needs write access. Deleting the folder with **Delete all contents inside this folder** ticked deletes the owner's notes, canvases and artifacts in it, and notes, canvases and artifacts other people put there move out of the folder and stay theirs.
 
 ### Automations
 
-The **Automations** tab, for users who have [Automations](/features/automations/), lists the folder's automations and has a **New automation** button. See [Folders](/features/automations/#folders) on the Automations page.
+A folder's automations appear on its **Overview** for users who have [Automations](/features/automations/). Click **Automations** under **Go to** to open the full list in a tab and create new ones. See [Folders](/features/automations/#folders) on the Automations page.
 
 ## Tasks {#tasks}
 
@@ -128,7 +130,7 @@ Tasks track work that belongs to a project and outlives a single chat, such as b
 Tasks are off by default. An admin turns them on with **Tasks** in **Settings > Features** (admin section) or [`ENABLE_TASKS`](/reference/env-configuration#enable_tasks). They also need folders enabled and the Folders permission. Once on:
 
 - Folders get a **Tasks** tab with the same list and board views as chats, grouped by status, priority, tags, assignee or folder. Statuses come from the folder's own, or **Backlog**, **To do**, **In progress**, **Done** and **Canceled** while it has none.
-- Click **New task**, enter a title and description, and click **Create task**. Each task has a folder-specific number, status, priority, assignee, due date and tags. The due date menu offers **Today**, **Tomorrow**, **End of this week** and **In one week**, or a day picked on the month grid. Open a task to edit it, see its history and [comments](/features/chat/sharing#comments), and start a chat for it. The chat is created in the task's folder with the task number, title and description in the message box, and the task lists the chats started for it.
+- Click **New task**, enter a title and a rich-text description and click **Create task**. Each task has a folder-specific number, status, priority, assignee, due date and tags. The due date menu offers **Today**, **Tomorrow**, **End of this week** and **In one week**, or a day picked on the month grid. Open a task to edit it, see its history and [comments](/features/chat/sharing#comments) and start a chat for it. The chat is created in the task's folder with the task number, title and description in the message box, and the task lists the chats started for it.
 - The **Tasks** page in the user menu lists tasks assigned to you and tasks you created, on its **Assigned** and **Created** tabs. It can be pinned to the sidebar.
 
 A task is open to everyone with access to its folder, and edit access lets you change it. An assignee must be able to edit the folder and is removed from the task if they lose that access, and gets an [inbox](/features/chat#inbox) entry when assigned. Only the task's creator, the folder's owner and admins can delete it. Deleting a folder deletes its tasks and those of its subfolders, even when **Delete all contents inside this folder** is not ticked.

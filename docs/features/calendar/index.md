@@ -94,7 +94,7 @@ Manage the automations themselves on the [Automations](/features/automations/) p
 
 ## Let a model manage your calendar
 
-With [native function calling](/features/tools#tool-calling-modes-default-vs-native) and the model's **Calendar** built-in tool category on (both the default), a model can list your calendars, search events and create, update or delete them, in your time zone:
+With [native function calling](/features/tools#tool-calling-modes-default-vs-native) and the model's **Calendar** built-in tool category on (both the default), a model can list your calendars, search events and create, update, move between editable calendars or delete them, in your time zone.
 
 > **You:** Schedule a team standup every weekday at 9am starting next Monday.
 >

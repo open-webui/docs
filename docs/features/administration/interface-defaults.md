@@ -159,13 +159,17 @@ With **Collapse Intermediate Steps** on, a finished reply that used tools folds 
 
 ### Artifacts
 
+This section is labeled **Previews** in **Settings > Preferences**.
+
 | Key | Label in Settings > Preferences | Built-in default |
 | --- | --- | --- |
-| `detectArtifacts` | Detect Artifacts Automatically | `true` |
+| `detectArtifacts` | Open Previews Automatically | `true` |
 | `iframeSandboxAllowScripts` | iframe Sandbox Allow Scripts | `true` |
 | `iframeSandboxAllowSameOrigin` | iframe Sandbox Allow Same Origin | `false` |
 | `iframeSandboxAllowForms` | iframe Sandbox Allow Forms | `true` |
 | `iframeSandboxAllowDownloads` | iframe Sandbox Allow Downloads | `true` |
+
+In **Visible controls**, the chat preview tab is labeled **Previews**. **iframe Sandbox Allow Scripts** and **iframe Sandbox Allow Downloads** also apply to interactive [visualizations](/features/chat/code-execution#visualizations).
 
 ### Voice
 

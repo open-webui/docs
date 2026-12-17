@@ -27,7 +27,7 @@ A built-in tool reaches the model only when every layer allows it:
 | **Memory** | `search_memories`, `list_memory_paths`, `read_memory_path`, `list_memories`, `update_memory` | Memory | `features.memories` |
 | **Chat History** | `search_chats`, `view_chat` | | |
 | **Users** | `search_users` | | |
-| **Notes** | `search_notes`, `view_note`, `manage_note` | `ENABLE_NOTES` | `features.notes` |
+| **Notes** | `search_notes`, `manage_note` | `ENABLE_NOTES` | `features.notes` |
 | **Knowledge Base** | knowledge tools, or `kb_exec` | | |
 | **Files** | `list_chat_files`, `query_chat_files`, `grep_chat_files`, `view_file`, `display_file` | | `chat.file_upload` |
 | **Channels** | `search_channels`, `search_channel_messages`, `view_channel_message` | `ENABLE_CHANNELS` | `features.channels` |
@@ -38,11 +38,13 @@ A built-in tool reaches the model only when every layer allows it:
 | **Code Interpreter** | `execute_code` | Code interpreter | `features.code_interpreter` |
 | **To-dos** | `write_todos` | | |
 | **Tasks** | `search_tasks`, `manage_task` | `ENABLE_TASKS` and folders | `features.folders` |
+| **Canvas** | `search_canvases`, `manage_canvas` | `ENABLE_CANVAS` | `features.canvas` |
+| **Artifacts** | `search_artifacts`, `manage_artifact` | `ENABLE_ARTIFACTS` | `features.artifacts` |
 | **Automations** | `manage_automation`, `list_automations` | `ENABLE_AUTOMATIONS` | `features.automations` |
 | **Calendar** | `list_calendars`, `search_calendar_events`, `manage_calendar_event` | `ENABLE_CALENDAR` | `features.calendar` |
 | **Sub-agents** | `delegate_task`, `send_message`, `timer` | `ENABLE_SUBAGENTS` | `features.subagents` |
 | **Skills** | `view_skill`, `read_skill_file`, `grep_skill_files`, `update_skill_files`, `create_skill` | | Skills workspace access for `create_skill` |
-| **Tool Creation** | `create_tool` | `ENABLE_TOOLS` | **Tools Access** |
+| **Tool Creation** | `manage_tool` | `ENABLE_TOOLS` | **Tools Access** |
 | **Model Creation** | `manage_model` | | **Models Access** |
 | **Visualizations** (off by default) | `render_visualization` | | |
 
@@ -50,7 +52,7 @@ Three tools have no category of their own: `run_program` ([Programmatic Tool Cal
 
 **What it costs.** Every request from the chat interface carries the definitions of all enabled built-in tools, whether the model calls one or not, so they add to the input of every message. To send fewer, turn off categories the model does not need, turn on [Tool Search](/features/tools/#tool-search) with **Defer Built-in Tools**, or turn the **Builtin Tools** capability off. Typical reasons to turn it off: a model that mishandles the `tools` parameter, wanting the model to work only with preloaded context, keeping it away from memories, chats and knowledge, or saving context. A privacy-focused model might drop **Memory** and **Chat History**, and a knowledge bot might keep only **Knowledge Base** and **Time & Calculation**.
 
-**Note chats are different.** The chat opened from a note is an internal chat of type `note`. There the note tools load even when the model's **Notes** category is off (the instance switch and `features.notes` still apply), and the whole built-in tool set is switched on even without a UI session, with Function Calling set to Legacy, or with the model's **Builtin Tools** capability off. Each category's own gate still applies. `view_note` and `manage_note` skip the owner and grant check for admins. Every file on the note page the user has open is also added as retrieval context on every message in that chat.
+**Note chats are different.** The chat opened from a note is an internal chat of type `note`. There the note tools load even when the model's **Notes** category or **Builtin Tools** capability is off (the instance switch and `features.notes` still apply). While **Builtin Tools** is on, the rest of the enabled built-in tools also load without a UI session or with Function Calling set to Legacy. Each category's own gate still applies. `manage_note` skips the owner and grant check for admins. Every file on the note page the user has open is also added as retrieval context on every message in that chat.
 
 Open WebUI detects and stores your timezone from the browser on every app load, so time tools give local times without setup.
 
@@ -77,7 +79,7 @@ With knowledge to search, the model uses the **Knowledge Base** category's tools
 | `grep_knowledge_files` | Attached only | All accessible | Exact text or regex search, returning matching lines with line numbers |
 | `view_file` | When a knowledge base or file is attached | Yes | Read a file by character page or line range |
 | `display_file` | When a knowledge base or file is attached | Yes | Show a file inline in the chat, optionally at a page or slide |
-| `view_note` | When a note is attached | No | Read a note. It also comes with the separate **Notes** category in every chat |
+| `manage_note` | When a note is attached | No | Read a note (limited to `view` whenever the **Notes** tools are unavailable, such as when the **Notes** category, `ENABLE_NOTES` or `features.notes` is off). The full tool comes with the separate **Notes** category in every chat |
 
 "Attached knowledge" pools three sources, de-duplicated: knowledge attached to the model in its editor, knowledge attached to the chat's [folder](/features/folders/), and knowledge bases and notes attached to the chat itself (counted only while the model's **Preload files** capability is off, since otherwise the content is already in the conversation). See [Which knowledge can the model search?](/features/knowledge/knowledge-bases#which-knowledge-can-the-model-search).
 
@@ -104,7 +106,7 @@ A typical flow is `query_knowledge_files` to find the document, `grep_knowledge_
 
 With [`ENABLE_KB_EXEC`](/reference/env-configuration#enable_kb_exec) set to `True`, the model gets `kb_exec`, a filesystem-style interface over knowledge bases. It is off by default and experimental, and recommended for capable models in Native mode, especially frontier models that already "think in shell" and chain `ls`, `grep` and `cat` more reliably than many specialised tools. It has no effect in Legacy mode.
 
-It replaces `list_knowledge` (`ls`), `search_knowledge_files` (`find`), `grep_knowledge_files` (`grep`) and `view_file` (`cat`, `head`, `tail`, `sed`). Still injected alongside it: `query_knowledge_files` and `display_file` always, `view_note` when a note is attached (`kb_exec` covers files only), and `query_knowledge_bases` and `search_knowledge_bases` when nothing is attached.
+It replaces `list_knowledge` (`ls`), `search_knowledge_files` (`find`), `grep_knowledge_files` (`grep`) and `view_file` (`cat`, `head`, `tail`, `sed`). Still injected alongside it: `query_knowledge_files` and `display_file` always, `manage_note` when a note is attached because `kb_exec` covers files only (limited to `view` whenever the **Notes** tools are unavailable), and `query_knowledge_bases` and `search_knowledge_bases` when nothing is attached.
 
 | Command | Purpose |
 | :--- | :--- |
@@ -121,7 +123,7 @@ It replaces `list_knowledge` (`ls`), `search_knowledge_files` (`find`), `grep_kn
 
 One pipeline per call, so commands compose: `grep "auth" | head -5`, `grep -l "TODO" docs/`, `find docs/ "*.md" | head -10`. Files can be named by path relative to the knowledge base root (`docs/api/auth.md`), by filename (`auth.md`, which errors as ambiguous when the name exists in several places) or by the file ID returned by `ls`, `find` or `grep`. Listings are sorted by path unless `-t`, `-S` or `-r` is given, so `ls -tr` is oldest first, and `ls -a -t | head -20` answers "what changed lately".
 
-With nothing attached, `ls` lists the knowledge bases the user can read. With knowledge attached, it lists only those, followed by attached single files under **Attached Files**. Notes never appear: an attached note is read with `view_note` or found with `query_knowledge_files`, and with only notes attached `ls` answers `No knowledge bases found.` Files the user cannot read are left out. One command returns at most 30,000 characters ([`KB_EXEC_MAX_OUTPUT_CHARS`](/reference/env-configuration#kb_exec_max_output_chars)) for the whole pipeline, and the model is told to narrow it. A `grep` across more than 200 files ([`KB_EXEC_MAX_GREP_FILES`](/reference/env-configuration#kb_exec_max_grep_files)) is refused with a prompt to scope it, and `grep` returns at most 50 lines. `kb_exec` is the only tool that fully reflects the directory structure created in the UI.
+With nothing attached, `ls` lists the knowledge bases the user can read. With knowledge attached, it lists only those, followed by attached single files under **Attached Files**. Notes never appear. An attached note is read with `manage_note` (`view`) or found with `query_knowledge_files`, and with only notes attached `ls` answers `No knowledge bases found.` Files the user cannot read are left out. One command returns at most 30,000 characters ([`KB_EXEC_MAX_OUTPUT_CHARS`](/reference/env-configuration#kb_exec_max_output_chars)) for the whole pipeline, and the model is told to narrow it. A `grep` across more than 200 files ([`KB_EXEC_MAX_GREP_FILES`](/reference/env-configuration#kb_exec_max_grep_files)) is refused with a prompt to scope it, and `grep` returns at most 50 lines. `kb_exec` is the only tool that fully reflects the directory structure created in the UI.
 
 To steer the model per knowledge base, name the bases and the tool to favour in the system prompt. Prose and PDFs suit `query_knowledge_files`, which matches meaning even over imperfect extracted text. Code, configs and logs suit `kb_exec`, which pulls exact lines. For example: "Two knowledge bases are attached. Handbook is PDF documentation: use query_knowledge_files for questions about it. Codebase is source files: use kb_exec (grep, cat, ls) to find and read exact code." Without `kb_exec`, the same split applies between `query_knowledge_files` and `grep_knowledge_files`.
 
@@ -133,7 +135,7 @@ To steer the model per knowledge base, name the bases and the tool to favour in 
 | `query_knowledge_bases` | `query` (required), `count` (default 5) | Array of `{id, name, description}` by similarity |
 | `search_knowledge_bases` | `query` (default empty, which lists accessible bases), `count` (default 5), `skip` (default 0) | Array of `{id, name, description, file_count}` |
 | `query_knowledge_files` | `query` (required), `knowledge_ids` (optional; picks the bases when nothing is attached, otherwise the attached set is searched), `count` (default 5) | Array of chunks like `{content, source, file_id, distance?}`; note hits include `{note_id, type: "note"}` |
-| `search_knowledge_files` | `query` (required), `knowledge_id` (optional), `count` (default 5), `skip` (default 0) | Array of `{id, filename, knowledge_id, knowledge_name}` |
+| `search_knowledge_files` | `query` (default empty, which lists all files), `knowledge_id` (optional), `count` (default 5), `skip` (default 0) | Array of `{id, filename, knowledge_id, knowledge_name}` |
 | `grep_knowledge_files` | `pattern` (required; regex detected automatically), `file_id` (optional, one file), `case_insensitive` (default false), `count_only` (default false) | Matching lines with file IDs, filenames and line numbers, capped at 50 by default |
 | `view_file` | `file_id` (required), `offset` (default 0), `max_chars` (default 10000, cap 100000), `line_numbers` (default false), `start_line` / `end_line` (optional; override `offset`/`max_chars`) | `{id, filename, content, updated_at, created_at}`, plus `knowledge_id` and `knowledge_name` when an accessible base contains the file, `truncated`, `total_chars` and `next_offset` when paged, or `total_lines`, `showing_lines` and `next_start_line` in line mode |
 | `display_file` | `path` (required; a file ID or `/api/v1/files/<file_id>/content`), `page` (optional; 1-based page or slide for PDF, DOCX and PPTX previews) | `{type, source, exists, displayed, path, name, content_type}`; the file shows inline in the chat |
@@ -159,8 +161,8 @@ The model works the files like a knowledge base: `list_chat_files` to see what i
 
 | Tool | Parameters | Returns |
 | :--- | :--- | :--- |
-| `generate_image`: generate an image from a prompt, or edit source images | `prompt` (required), `size` (optional, `WIDTHxHEIGHT` such as `1536x1024`; omit for the default), `image_urls` (source image URLs, or absolute file paths in the selected terminal). `image_urls` is offered when editing is enabled and required when generation is disabled | `{status, message, images}`, shown automatically. With a terminal selected, each image also carries `machine_path` |
-| `generate_video`: generate a video from a prompt, optionally starting from an image | `prompt` (required), `seconds` (optional), `size` (optional), `image_url` (optional starting image) | `{status: "success", videos}`, shown in the chat |
+| `generate_image`: generate an image from a prompt, or edit source images | `prompt` (required), `size` (optional, `WIDTHxHEIGHT` such as `1536x1024`; omit for the default), `image_urls` (source image URLs, or absolute file paths in the selected machine). `image_urls` is offered when editing is enabled and required when generation is disabled | `{status, message, images}`, shown automatically. With a machine selected, each image also carries `machine_path` |
+| `generate_video`: generate a video from a prompt, optionally from reference images, videos and audio | `prompt` (required), `seconds` (optional), `size` (optional), `image_urls` (optional list of URLs or absolute machine paths up to 50 MiB each), `video_urls` (optional list of reference video URLs or absolute machine paths up to 50 MiB each), `audio_urls` (optional list of reference audio URLs or absolute machine paths up to 50 MiB each) | `{status, message, videos}`, shown in the chat. With a machine selected, each video also carries `machine_path` |
 
 ## Code interpreter
 
@@ -172,7 +174,7 @@ On when the code interpreter is enabled ([`ENABLE_CODE_INTERPRETER`](/reference/
 
 ## Programmatic tool calling {#programmatic-tool-calling}
 
-Added for every model and user once an administrator turns on [Programmatic Tool Calling](/features/tools/#programmatic-tool-calling), in Native mode with **Builtin Tools** on. No category of its own.
+Added for every model and user once an administrator turns on [Programmatic Tool Calling](/features/tools/#programmatic-tool-calling), in Native mode with **Builtin Tools** on. No category of its own. A program may make at most 500 tool calls one after another.
 
 | Tool | Parameters | Returns |
 | :--- | :--- | :--- |
@@ -188,24 +190,32 @@ Needs Memory turned on for the instance, the model's **Memory** capability and c
 | `list_memory_paths`: list the paths memories are filed under | `query` (default `""`), `count` (default 100), `type` (default `all`) | The paths |
 | `read_memory_path`: read the memories under one path | `path` (required), `count` (default 50), `type` (default `all`), `include_children` (default `true`) | The memories under that path |
 | `list_memories`: the memories the chat can use, the user's plus the folder's in a folder chat | None | Array of `{id, type, path, content, created_at, updated_at}` |
-| `update_memory`: apply a batch of changes | `operations` (required; `add`, `replace`, `move` or `remove` entries) | Per-operation results |
+| `update_memory`: apply a batch of changes | `operations` (required; `add`, `replace`, `move` or `remove` entries). Omitting `path` on `replace` keeps the saved path, and an empty `path` clears it | Per-operation results |
 
 ## Notes {#notes}
 
-Needs `ENABLE_NOTES`, the model's **Notes** category (skipped in a note chat) and the user's `features.notes` permission. The tools are offered in every chat, attached knowledge or not. Read tools reach notes the user can read, and `manage_note` also needs write access. See [Notes](/features/notes/#agentic-note-management).
+Needs `ENABLE_NOTES`, the model's **Notes** category (skipped in a note chat) and the user's `features.notes` permission. The tools are offered in every chat, attached knowledge or not. Reading reaches notes the user can read, and `manage_note` also needs write access for updates. When a note is attached as knowledge while the **Notes** tools are unavailable (for example when the **Notes** category, `ENABLE_NOTES` or `features.notes` is off), `manage_note` is limited to `view` and other methods return a `read_only` error. See [Notes](/features/notes/#agentic-note-management).
 
 | Tool | Parameters | Returns |
 | :--- | :--- | :--- |
-| `search_notes`: search the user's notes by title and content | `query` (required), `count` (default 5), `start_timestamp`, `end_timestamp` | Array of `{id, title, snippet, page_id, page_title, url, updated_at}`, with snippet and link from the best matching page |
-| `view_note`: read one page, or the whole note with its page list | `note_id` (required), `page_id` (optional; omit to read the whole note) | `{id, title, content, page_id, page_title, pages: [{id, title, parent_id}], updated_at, created_at}`. Without `page_id`, `content` holds every page under its own heading |
-| `manage_note`: create a private note, or update one page | See below | See below |
+| `search_notes`: search the user's notes by title and content | `query` (required), `count` (default 5), `start_timestamp`, `end_timestamp` (Unix seconds, on `updated_at`) | Array of `{id, title, snippet, page_id, page_title, url, updated_at}`, with snippet and link from the best matching page |
+| `manage_note`: view a note, create a standalone note or update one existing page | See below | See below |
 
-`manage_note` parameters: `method` (required, `create` or `update`); `note_id` (required on update); `page_id` (required on notes with several pages); `title` (required on create, optional on update); `content` (required with `title` to create; on update, the new markdown for the whole page); `operations` (optional, on update).
+Parameters for `manage_note`:
 
-`manage_note` edits one page, and the model must have read that page with `view_note` earlier in the same reply. An edit to a page that changed since that read is refused. Passing whole `content` replaces the entire page, so anything left out is gone. Passing `replace_text` operations changes only part of the page. Each operation names the text to change one of two ways:
+- `method` (required): `view`, `create` or `update`.
+- `note_id`: required on `view` and `update`.
+- `page_id`: optional on `view` to read one page, required on `update` for notes with several pages.
+- `title`: required on `create`, optional on `update`.
+- `content`: required with `title` on `create`, or the full replacement Markdown on `update`.
+- `operations`: optional partial edits on `update`.
+- `folder`: for `create`, defaults to `true` to place the note in a saved chat's writable folder where folder members can read it. Set `false` to keep it private outside the folder.
+- `open`: optional boolean to open the note beside the chat. `create` and `update` open it unless `false`, and `view` opens it only when `true`.
+
+`manage_note` creates standalone notes and updates existing pages only. Use the note editor to add, rename or delete pages. The model must read the target page with `manage_note` (`method` set to `view`) earlier in the same reply before updating it. An edit to a page that changed since that read is refused. Passing whole `content` replaces the entire page, so anything left out is gone. Passing `replace_text` operations changes only part of the page. Each operation names the text to change in one of two ways:
 
 - **By text:** `{"action": "replace_text", "find", "content", "occurrence", "replace_all"}`. `find` is literal and case sensitive. With several matches, `occurrence` picks one (0-based) and `replace_all: true` replaces all. With neither, nothing changes and the error lists every match.
-- **By position:** `{"action": "replace_text", "start", "end", "content", "expected"}`. `start` and `end` are zero-based character offsets into the original Markdown from `view_note`, end exclusive. Ranges in one request must not overlap, and every operation uses the original offsets even if an earlier one changes the length. The optional `expected` holds the current text of that range, and a mismatch rejects the edit. `replace_range` is a deprecated alias of this form.
+- **By position:** `{"action": "replace_text", "start", "end", "content", "expected"}`. `start` and `end` are zero-based character offsets into the original Markdown from `manage_note` (`view`), end exclusive. Ranges in one request must not overlap, and every operation uses the original offsets even if an earlier one changes the length. The optional `expected` holds the current text of that range, and a mismatch rejects the edit. `replace_range` is a deprecated alias of this form.
 
 `{"action": "replace", "content": ...}` replaces the whole page. To change `red blue` to `green navy`:
 
@@ -216,13 +226,13 @@ Needs `ENABLE_NOTES`, the model's **Notes** category (skipped in a note chat) an
 ]
 ```
 
-On create it returns `{status: "success", id, title, created_at}`. On update, `{status: "success", id, page_id, title, updated_at, applied_operation_count, applied_ranges}`. Errors carry a machine-readable `code`: `not_found`, `write_access_denied`, `read_required` (the page was not read with `view_note` earlier in the same reply), `page_conflict` (no `page_id` on a note with several pages, the page is gone, or it changed since it was read), `text_not_found`, `ambiguous_match`, `invalid_find`, `invalid_occurrence`, `invalid_range`, `range_out_of_bounds`, `expected_mismatch`, `overlapping_operations`, `content_required` and others. An `ambiguous_match` error carries `matches`, each with `start`, `end` and `context` (the match with up to 50 characters either side).
+On `view`, `manage_note` returns `{id, title, content, page_id, page_title, pages: [{id, title, parent_id}], properties, links, backlinks, updated_at, created_at}`. On a multi-page note without `page_id`, `content` holds every page under its own heading. On `create`, it returns `{status: "success", id, title, folder_id, created_at}`. On `update`, it returns `{status: "success", id, page_id, title, updated_at, applied_operation_count, applied_ranges}`. Errors carry a machine-readable `code`, including `not_found`, `page_not_found` (on `update`), `read_only`, `write_access_denied`, `read_required` (the page was not read with `manage_note` earlier in the same reply), `page_conflict` (no `page_id` on a note with several pages, the page is gone, or it changed since it was read), `text_not_found`, `ambiguous_match`, `invalid_find`, `invalid_occurrence`, `invalid_range`, `range_out_of_bounds`, `expected_mismatch`, `overlapping_operations` and `content_required`. An `ambiguous_match` error carries `matches`, each with `start`, `end` and `context` (the match with up to 50 characters either side).
 
 ## Chat history
 
 | Tool | Parameters | Returns |
 | :--- | :--- | :--- |
-| `search_chats`: text search across chat titles and messages, skipping the current chat. All words must match, in any order, with exact phrases ranked first | `query` (required), `count` (default 5), `start_timestamp`, `end_timestamp` | Array of `{id, title, snippet, updated_at}`. `snippet` is `Title match: <title>` when only the title matched |
+| `search_chats`: text search across chat titles and messages, skipping the current chat. All words must match, in any order, with exact phrases ranked first | `query` (default `""`, lists recent chats), `count` (default 5), `start_timestamp`, `end_timestamp` (Unix seconds, on `updated_at`) | Array of `{id, title, snippet, updated_at}`. `snippet` is `Title match: <title>` when only the title matched |
 | `view_chat`: read a chat's messages by ID | `chat_id` (required) | `{id, title, messages: [{role, content}], updated_at, created_at}`. With [`VIEW_CHAT_MAX_CHARS`](/reference/env-configuration#view_chat_max_chars) set, the newest messages up to that size, plus `truncated: true`, `total_messages` and `returned_messages` |
 
 ## Users
@@ -255,8 +265,26 @@ Needs [`ENABLE_TASKS`](/reference/env-configuration#enable_tasks), folders enabl
 
 | Tool | Parameters | Returns |
 | :--- | :--- | :--- |
-| `search_tasks`: search tasks the user can open by title or number such as `#12` | `query` (optional), `folder` (optional name; empty searches the chat's folder, or every folder outside one), `status` (`backlog`, `todo`, `in_progress`, `waiting`, `done` or `canceled`), `assignee` (`me`), `tag`, `count` (default 10, at most 50) | Array of `{number, folder, title, status, priority, assignee, due_date, tags, url}` |
+| `search_tasks`: search tasks the user can open by title or number such as `#12` | `query` (optional), `folder` (optional name; empty searches the chat's folder, or every folder outside one), `status` (`backlog`, `todo`, `in_progress`, `waiting`, `done` or `canceled`), `assignee` (name or email of someone who can edit that folder, which needs `folder` outside a folder chat, `me` or `none` for unassigned), `tag`, `count` (default 10, at most 50) | Array of `{number, folder, title, status, priority, assignee, due_date, tags, url}` |
 | `manage_task`: view, create or update a task; without a number, view and update use the task the chat was started from | `method` (required: `view`, `create` or `update`), `number` (optional), `folder` (optional name; empty means the chat's folder), `task` (`title`, `description`, `status`, `priority` (`urgent`, `high`, `medium` or `low`), `assignee` (name, email or `me`), `due_date` (`YYYY-MM-DD`), comma-separated `tags`). Create needs a title and a writable folder. Updates change only given fields, and an empty value clears priority, assignee, due date or tags | The task summary; view adds `description` |
+
+## Canvas
+
+Needs `ENABLE_CANVAS` (on by default), the model's **Canvas** category and `features.canvas`. Reading (`view` and `screenshot`) needs read access, updating needs write access and deleting needs owner or admin access. See [Canvas](/features/canvas/).
+
+| Tool | Parameters | Returns |
+| :--- | :--- | :--- |
+| `search_canvases`: find accessible canvases by title or text | `query` (default `""`, lists most recently changed), `count` (default 10, at most 50) | Array of `{id, title, url, updated_at}` |
+| `manage_canvas`: view, screenshot, create, update or delete a canvas | `method` (required, `view`, `screenshot`, `create`, `update` or `delete`), `id` (required except on `create`), `title` (required on `create`, renames on `update`), `operations` (optional element list for `create` or `update`, applied all or none, with `mermaid`, `add_node`, `add_edge`, `draw`, `update`, `remove`, `clear` and `layout`), `ids` (optional element IDs for `screenshot`), `folder` (for `create`, default `true`, places it in a saved chat's writable folder where members can see it, `false` keeps it private), `open` (optional boolean to open beside the chat, where `create` and `update` open unless `false` and `view` opens only when `true`) | `view` returns nodes, edges, changes since the last view, selected IDs and comments. `screenshot` returns an image, exact while open in the browser or drawn from saved data with a note otherwise. `create` and `update` return `{status, id, title, applied}`. `delete` returns `{status, id}` |
+
+## Artifacts
+
+Needs `ENABLE_ARTIFACTS` (on by default), the model's **Artifacts** category and `features.artifacts`. Viewing needs read access, updating needs write access and deleting needs owner or admin access. Every change to the title, files or tools saves a version and returns a conflict error if another save finishes while the update is running. State updates replace keys without creating a version. See [Artifacts](/features/artifacts/).
+
+| Tool | Parameters | Returns |
+| :--- | :--- | :--- |
+| `search_artifacts`: find accessible artifacts (saved pages and small apps) by title | `query` (default `""`, lists most recently changed), `count` (default 10, at most 50) | Array of `{id, title, url, updated_at}` |
+| `manage_artifact`: view, create, update or delete an artifact | `method` (required, `view`, `create`, `update` or `delete`), `id` (required except on `create`), `title` (required on `create`, renames on `update`), `operations` (file list for `create` or `update`, must include `index.html` on `create`, optional on `update`, applied all or none, with `put`, `edit` and `delete`), `tools` (optional list of `connector.tool` names the page may call, replaces the previous list), `state` (optional key-value data saved with the artifact, where `null` removes a key), `path` (for `view`, returns one UTF-8 text file), `commit_message` (optional history note), `folder` (for `create`, default `true`, places it in a saved chat's writable folder where members can see it, `false` keeps it private), `open` (optional boolean to open beside the chat, where `create` and `update` open unless `false` and `view` opens only when `true`) | `view` returns `{status, id, title, files, tools, state}`, or the file text when `path` is set. `create` and `update` return `{status, id, title, files, tools}`. `delete` returns `{status, id}` |
 
 ## Automations
 
@@ -264,7 +292,7 @@ Needs `ENABLE_AUTOMATIONS` and `features.automations`. See [Automations](/featur
 
 | Tool | Parameters | Returns |
 | :--- | :--- | :--- |
-| `manage_automation`: create, update, pause, resume or delete an automation. A new code action runs once as a preview, and nothing is saved if it fails. Deleting removes its run history | `method` (required: `create`, `update` or `delete`), `id` (required for delete, and for update outside an automation run), `automation` (`name`, `action`, `triggers`, `folder_id`, `expires_at`, `next_run_at`, `is_active`). Create needs `name` and `action`: a prompt `{type: "prompt", prompt, new_chat}` or code `{type: "code", code, args, new_chat}`. `triggers` holds `{rrule}` schedules in the user's local time; omit it for manual runs. `folder_id` files generated chats in one of the user's folders. `expires_at` takes a duration such as `8h` or an RFC 3339 time with a timezone. On update, `is_active` pauses or resumes, a blank `folder_id` keeps the folder, `null` clears it, an empty `expires_at` removes expiry, and `triggers: []` removes schedules while keeping a webhook | The automation and its next runs; a new code action also returns its preview. Delete returns a status and message |
+| `manage_automation`: view, create, update, pause, resume or delete an automation. A new code action runs once as a preview, and nothing is saved if it fails. Deleting removes its run history | `method` (required: `view`, `create`, `update` or `delete`), `id` (required for `delete`, and for `view` or `update` outside an automation run), `automation` (`name`, `action`, `triggers`, `folder`, `expires_at`, `next_run_at`, `is_active`). Create needs `name` and `action`: a prompt `{type: "prompt", prompt, new_chat}` or code `{type: "code", code, args, new_chat}`. `triggers` holds `{rrule}` schedules in the user's local time; omit it for manual runs. `folder` is a boolean (defaults to `true` on `create` to file the automation and its runs in a saved chat's writable folder where members can read them, `false` keeps it outside any folder, omit on `update` to keep it in place). `expires_at` takes a duration such as `8h` or an RFC 3339 time with a timezone. On update, `is_active` pauses or resumes, an empty `expires_at` removes expiry, and `triggers: []` removes schedules while keeping a webhook | `view` returns the automation with its full action (prompt or code) and schedule triggers. `create` and `update` return the automation and its next runs, and a new code action also returns its preview. `delete` returns a status and message |
 | `list_automations`: list the user's automations | `status` (optional, `active` or `paused`), `folder_id` (optional, one of the user's folders; empty lists all), `count` (default 10) | `{automations: [{id, name, folder_id, action_type, snippet, model_id, target, schedules, webhook, is_active, last_run_at, next_runs}], total}` |
 
 ## Calendar
@@ -275,7 +303,7 @@ Needs `ENABLE_CALENDAR` and `features.calendar`. See [Calendar](/features/calend
 | :--- | :--- | :--- |
 | `list_calendars`: the calendars the user can see, including shared ones | None | `{calendars: [{id, name, color, is_default, writable}]}` |
 | `search_calendar_events`: search events by text and date range. With `start` or `end`, a repeating event is listed once per occurrence in the range, and a text-only search lists the series once | `query` (optional), `start` and `end` (optional datetime strings such as `"2026-04-20 00:00"`), `count` (default 10) | `{events: [{id, calendar_id, title, description, start, end, rrule, all_day, location, color, is_cancelled}], total}` |
-| `manage_calendar_event`: create, update or delete an event or reminder. A change to a repeating event applies to the whole series. Deletion is permanent | `method` (required: `create`, `update` or `delete`), `id` (for update or delete), `event` (`title`, `start`, `end`, `description`, `calendar_id`, `all_day`, `location`, `reminder_minutes`, `rrule`, `is_cancelled`). Create needs `title` and `start`; `calendar_id` defaults to the user's default calendar, `all_day` to false, a timed event without `end` lasts one hour, and `reminder_minutes` defaults to 10 (`0` at the event time, `-1` none). Use an RFC 5545 `rrule` such as `FREQ=WEEKLY;BYDAY=MO,WE`; an empty value stops a repeat | Event details, or a status and message on deletion |
+| `manage_calendar_event`: create, update or delete an event or reminder. A change to a repeating event applies to the whole series. Deletion is permanent | `method` (required: `create`, `update` or `delete`), `id` (for update or delete), `event` (`title`, `start`, `end`, `description`, `calendar_id`, `all_day`, `location`, `reminder_minutes`, `rrule`, `is_cancelled`). Create needs `title` and `start`; `calendar_id` defaults to the user's default calendar, and setting it on `update` moves the event to another calendar the user can write to. `all_day` defaults to false, a timed event without `end` lasts one hour, and `reminder_minutes` defaults to 10 (`0` at the event time, `-1` none). Use an RFC 5545 `rrule` such as `FREQ=WEEKLY;BYDAY=MO,WE`; an empty value stops a repeat | Event details, or a status and message on deletion |
 
 ## Skills
 
@@ -295,7 +323,9 @@ Needs [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools) and the user's
 
 | Tool | Parameters | Returns |
 | :--- | :--- | :--- |
-| `create_tool`: create a private Python workspace tool from chat | `id` (required; lowercase Python identifier), `name`, `description`, `content` (all required; the full source with a `Tools` class) | `{id, url}`, or `{error}` |
+| `manage_tool`: create a private Python workspace tool, or view and update one you can edit | `method` (required, `view`, `create` or `update`), `id` (required toolkit ID, lowercase Python identifier on `create`, workspace tools only), `tool` (object with `name` and `content`, required on `create`, and optional `description`, where only given fields change on `update`), `commit_message` (optional note on `update`) | `view` returns `{id, tool: {name, description, content}}`. `create` and `update` return `{id, url}`, or `{error}` |
+
+Viewing or updating needs write access to the tool. If the tool changes after `view`, the update is rejected until it is viewed again.
 
 ## Model creation
 
@@ -327,7 +357,7 @@ Needs [`ENABLE_SUBAGENTS`](/reference/env-configuration#enable_subagents) (off b
 
 | Tool | Parameters | Returns |
 | :--- | :--- | :--- |
-| `delegate_task`: hand a focused task to a parallel sub-agent with the same tools | `task` (required), `context` (optional decisions, findings or paths), `file_ids` (optional attachments from the parent chat; the sub-agent otherwise gets no files, and an ID not attached to the parent fails the call), `model_id` (optional; one of the model's sub-agent models, offered only when some are set), `title` (optional, 3 to 6 words) | In a saved chat, `{status: "dispatched", delegation_id, subagent_chat_id, mode, task}`, with the result posted into the chat later. In a channel or automation run, the final answer as text, cut at [`SUBAGENTS_MAX_OUTPUT`](/reference/env-configuration#subagents_max_output). Errors come back as `Error: ...` |
+| `delegate_task`: hand a focused task to a parallel sub-agent with the same tools | `task` (required), `context` (optional decisions, findings or paths), `file_ids` (optional attachments from the parent chat; the sub-agent otherwise gets no files, and an ID not attached to the parent fails the call), `background` (default `true`, set `false` to wait for the result before finishing this reply), `model_id` (optional; one of the model's sub-agent models, offered only when some are set), `title` (optional, 3 to 6 words) | In a saved chat with `background` set to `true`, `{status: "dispatched", delegation_id, subagent_chat_id, mode, task}`, with the result posted into the chat later. With `background` set to `false`, or in a channel or automation run, the final answer as text, cut at [`SUBAGENTS_MAX_OUTPUT`](/reference/env-configuration#subagents_max_output). Errors come back as `Error: ...` |
 | `send_message`: send a message to another of the user's chats, such as a sub-agent or the parent (saved chats only) | `chat_id` (required), `message` (required) | `Sent.`, or `Error: ...` when the chat is missing, is the current chat or is waiting for the user |
 | `timer`: set a one-shot timer that sends a prompt back into this chat | `prompt` (required), `at` (required; `10s`, `5m`, `1h`, `2d`, `+10s`, `in 10 seconds`, or an RFC 3339 time that must carry a timezone; in the future), `cancel_on` (optional: `chat.read`, `chat.user_message`) | `{"status": "set", "at": "<RFC 3339 UTC>", "cancel_on": [...]}` as a JSON string, or a plain `Error: ...` |
 

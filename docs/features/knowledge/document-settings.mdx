@@ -75,7 +75,7 @@ The three reranking engines differ only in what they call:
 
 | Engine | Setting value | Needs | Notes |
 |---|---|---|---|
-| <Anchor id="reranker-default" />**Default (SentenceTransformers)** | empty | **Reranking Model**: a Hugging Face model ID or a local path | Loaded as a CrossEncoder (`jinaai/jina-colbert-v2` as ColBERT), so an Ollama model tag does not work. Not available on slim. If it fails to load when you save, hybrid search is turned off again and the log shows `Error loading reranking model:`. |
+| <Anchor id="reranker-default" />**Default (SentenceTransformers)** | empty | **Reranking Model**: a Hugging Face model ID or a local path | Loaded as a CrossEncoder, or as ColBERT for `jinaai/jina-colbert-v2` (run `pip install colbert-ai==0.2.22` first), so an Ollama model tag does not work. Not available on slim. If it fails to load when you save, hybrid search is turned off again and the log shows `Error loading reranking model:`. |
 | <Anchor id="reranker-external" />**External** | `external` | **API Base URL** as the full rerank endpoint (for example `https://api.yourprovider.com/v1/rerank`), optional **API Key** | Open WebUI posts JSON with `model`, `query`, `documents` and `top_n`, and reads `results[].index` and `results[].relevance_score`. A chat or embeddings endpoint does not answer in that shape. |
 | <Anchor id="reranker-decisions" />**Decisions API** | `decisions` | **API Base URL** as the base URL, **Reranking Model** | Open WebUI appends `/decisions`. Choosing it fills in `https://api.openai.com/v1` and `gpt-6-luna`. It works on the slim image. If the service cannot rank all passages in one question, Open WebUI asks about each passage separately, and a passage it cannot score ranks last. |
 
@@ -143,6 +143,8 @@ Embeddings are stored in the database set by [`VECTOR_DB`](/reference/env-config
 | `elasticsearch`, `mariadb-vector`, `milvus`, `opengauss`, `opensearch`, `oracle23ai`, `pinecone`, `qdrant`, `s3vector`, `valkey`, `weaviate` | Community contributors, as non-core integrations |
 
 Embedded ChromaDB keeps its data in local SQLite files that only one process may write, so it is not safe with several workers or replicas. For those, use `pgvector`, `mariadb-vector`, `milvus` or `qdrant`, or run ChromaDB as a server ([`CHROMA_HTTP_HOST`](/reference/env-configuration#chroma_http_host)). Switching databases does not move existing vectors: re-index afterward.
+
+To inspect what is stored, click **View** next to **Vector Database** at the end of **Retrieval**. The read-only viewer lists collections with their type, including unlinked ones. Open a collection to read its stored chunk text and metadata 50 chunks at a time. Searching or filtering inside a collection matches only the chunks loaded so far, and pauses loading more until cleared. The viewer works on every backend above except `pinecone`, and `milvus` when [`ENABLE_MILVUS_MULTITENANCY_MODE`](/reference/env-configuration#enable_milvus_multitenancy_mode) is enabled.
 
 ## Use an existing vector database as a knowledge base
 

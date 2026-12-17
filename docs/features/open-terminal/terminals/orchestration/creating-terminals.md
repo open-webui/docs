@@ -36,13 +36,13 @@ Admins can also do this in **Settings > Integrations** (admin section). The **+*
 | **Server** | The Terminals connection that runs the machine. Shown only when you create a machine and more than one Terminals connection is available |
 | **Separate instances** | A switch. When on, a dropdown next to it picks **User**, **Chat** or **Model** and starts on **User**. When off, everyone with access shares one instance. See [Machine Scope](#machine-scope). Locked while instances exist, so delete all instances to change it |
 | **Start directory** | Under **Advanced**. Folder where commands start. It must be inside the home folder, otherwise commands start in the home folder. Stored as `OPEN_TERMINAL_START_DIR` |
-| **Setup script** | Under **Advanced**. Shell script that runs in the start directory every time an instance starts, before it is ready. Only the home folder is kept between restarts, so write the script to be safe to run again. Stored as `OPEN_TERMINAL_SETUP_SCRIPT`. Progress and failures, with the exit code and the end of the log, show in **System info** |
+| **Setup script** | Under **Advanced**. Shell script that runs in the start directory every time an instance starts, before it is ready. Only the home folder is kept between restarts, so write the script to be safe to run again. Stored as `OPEN_TERMINAL_SETUP_SCRIPT`. Progress and failures, with the exit code and the end of the log, show in **Settings > System info** |
 | **Advanced** | **Start directory**, **Setup script**, **Image**, **CPU**, **Memory**, **Storage**, **Network** and **Environment variables**. Empty fields use the server default. Values are checked against the server maximums |
 
 A new machine is private. After creating it, open **Machine settings** from the machine menu and click the **Private** button at the top of the dialog to open **Access**, where you can share the machine with chosen users and groups. An admin can also make it public, which shares it with every user. Shared access is for use only.
 
 :::warning Write access reaches other people's instances
-A person with **Write** access to a Terminals connection can open **System info** and the files of any running instance on it, with full access to those files. Give **Write** only to people you trust with everyone's workspaces.
+A person with **Write** access to a Terminals connection can open **Settings** and **View files** for any running instance on it, with full access to those files. Give **Write** only to people you trust with everyone's workspaces.
 :::
 
 See [Environment Variables](/features/open-terminal/terminals/orchestration/environment-variables) for raw values and reserved keys and [Custom Images](/features/open-terminal/terminals/orchestration/custom-images) for the **Image** field.
@@ -67,11 +67,11 @@ People with access to a machine can run commands in it. With **Separate instance
 
 ## Manage Machines
 
-The **Instances** list in the dialog shows every instance of the machine with its name and whether it is running or stopped. Open the **More options** menu of a row to act on it. A running instance offers **Restart** and **Stop**, plus **System info** and **View files**. A stopped one offers **Start**. Every instance offers **Delete instance**. **Delete machine** removes the machine and its instances and files.
+The **Instances** list in the dialog shows every instance of the machine with its name and whether it is running or stopped. Open the **More options** menu of a row to act on it. A running instance offers **Restart** and **Stop**, plus **Settings** and **View files**. A stopped one offers **Start**. Every instance offers **Delete instance**. **Delete machine** removes the machine and its instances and files.
 
 ## Machine Menu
 
-The **More** menu of each machine has **Restart** and **Stop** while the instance runs or **Start** while it is stopped, as under [Manage Machines](#manage-machines). While the instance runs it also lists **System info**, **View files** and **Sessions**. **Machine settings** is there too, except while a reply is generating. During a reply the menu still opens, but you cannot pick another machine and the **More** menu lists only **System info**, **View files** and **Sessions**. **Sessions** lists the shells and commands you have running on the machine, see [Select a machine in chat](/features/open-terminal/setup/connecting#7-select-a-machine-in-chat). **View files** opens the [file browser](/features/open-terminal/file-browser) for that machine without selecting it for the chat. **System info** shows CPU, memory, disk and network use, uptime and top processes, and refreshes every 5 seconds while open.
+The **More** menu of each machine offers **Restart** and **Stop** while the instance runs or **Start** while it is stopped, as under [Manage Machines](#manage-machines). While the instance runs it also lists **Settings** and **View files**. **Machine settings** appears there too, except while a reply is generating. During a reply the menu still opens. You cannot pick another machine, and the **More** menu lists only **Settings** and **View files**. See [Select a machine in chat](/features/open-terminal/setup/connecting#7-select-a-machine-in-chat).
 
 ## Chats
 

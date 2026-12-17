@@ -469,4 +469,4 @@ One process's pool is too small for its load, or all pools together exceed Postg
 
 ## High CPU on replicas handling live updates (several replicas) {#use-the-faster-json-encoder}
 
-Every Socket.IO event is encoded and decoded through Redis, making JSON one of the largest costs. Keep [`ENABLE_ORJSON=True`](/reference/env-configuration#enable_orjson) (the default), which uses the bundled orjson across the app. Payloads orjson rejects fall back to the standard library. Two differences remain: `NaN` and `Infinity` in a response body become `null` (the standard library fails instead), and output carries raw UTF-8 instead of `\uXXXX` escapes, which matters only to something that checksums encoded JSON. Switching needs no migration.
+Every Socket.IO event is encoded and decoded through Redis, making JSON a major cost. Keep [`ENABLE_JITER=True`](/reference/env-configuration#enable_jiter) (the default), which parses JSON with the bundled Jiter across the app while keeping Python's standard library `json` module for serializing.

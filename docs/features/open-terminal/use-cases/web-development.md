@@ -71,7 +71,7 @@ You don't need to do anything special for the server to show up. Behind the scen
 1. The AI starts a web server (like `python -m http.server 3000` or any other server)
 2. Open Terminal monitors for new network ports
 3. When it detects the server is running, it reports the port to Open WebUI
-4. The **Ports** list of the Browser tab shows it, and Open WebUI proxies the traffic through its own connection
+4. The **Ports** list of the Browser tab shows it. Clicking a port loads `http://localhost:<port>/` in Chrome or Chromium on the terminal, while **Open in new tab** uses Open WebUI's proxy
 
 :::tip Multiple servers
 If the AI starts more than one server (say, a frontend on port 3000 and a backend API on port 5000), each one gets its own row in the **Ports** list. Open each in its own Browser tab.
@@ -81,7 +81,7 @@ If the AI starts more than one server (say, a frontend on port 3000 and a backen
 
 On terminals that support browser sessions, the **+** menu of the **Tabs** offers **Browser**. Its start page lists the **Ports** the terminal is serving. Click one to load it, or type any http or https address.
 
-The options menu (**...**) picks how pages load. **Chrome** runs Chrome on the terminal and streams it to the tab as a remote view, with **Mobile view** and a quality setting. **Proxy** loads pages through the terminal. A new Browser tab starts in Chrome when the terminal offers it, and in Proxy otherwise. If Chrome fails, the tab switches to Proxy and shows **Chrome failed. Switched to Proxy.** A live session stops when you or the terminal loses access.
+The Browser tab runs Chrome or Chromium on the terminal and streams it as a remote view. The options menu (**...**) offers **Mobile view** and a quality setting. A live session stops when you or the terminal loses access.
 
 ## The Desktop tab
 

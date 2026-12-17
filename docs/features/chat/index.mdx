@@ -21,7 +21,7 @@ Pick a model at the top of a new chat, type in the message box and press `Enter`
 
 ![A new chat with the model selector and prompt suggestions](/images/features/chat/new-chat-placeholder.png)
 
-The other pages in this section go deeper: [code execution and artifacts](/features/chat/code-execution), [folders](/features/folders/), [sharing and comments](/features/chat/sharing), [files, import and export](/features/chat/files-import-export) and [sub-agents, to-dos and timers](/features/chat/agent-tools). [System prompts and parameters](/features/models/system-prompts-and-parameters) and [reasoning models](/features/models/reasoning-models) are under Models.
+The other pages in this section go deeper: [code execution and artifacts](/features/chat/code-execution), [folders](/features/folders/), [sharing and comments](/features/chat/sharing), [files, import and export](/features/chat/files-import-export) and [subagents, to-dos and timers](/features/chat/agent-tools). [System prompts and parameters](/features/models/system-prompts-and-parameters) and [reasoning models](/features/models/reasoning-models) are under Models.
 
 ## Compare models side by side {#compare-models}
 
@@ -47,6 +47,7 @@ The **+** button in the message box holds attachments and per-chat switches such
 
 - **Attach a file.** How it is handled starts from **Settings > Preferences > File > Default Upload Mode**: **Relevant passages** (the default) chunks the file and searches it by relevance, and **Full text** puts its whole content into the conversation. Click an attached file's **Full text** switch to change that one file. See [Retrieval Modes](/features/knowledge/#retrieval-modes).
 - **Attach another chat.** Pick it from **+ > Attachments > Reference Chats**, which lists your own chats, or drag a chat out of the sidebar onto the message box, which also works for a chat that is not yours. The conversation goes in whole, as plain text, with no chunking and no vector search. Any chat you can read can be attached, including one [shared with you](/features/chat/sharing#using-a-shared-chat-as-context) and one in a [folder shared with you](/features/folders/#sharing-folders).
+- **Attach from Library.** Pick a [note](/features/notes/), [canvas](/features/canvas/) or [artifact](/features/artifacts/) from **+ > Attachments > Attach from Library** to include it in your message.
 - **Compare two versions of a prompt.** **Compare text** in the **+** menu, or `/compare`, opens your prompt next to an empty **Proposed revision** pane. Paste a revised version there, for example one a model wrote, and click **Compare** to see the two side by side with the changes marked. **Use in prompt** puts the right-hand pane into the message box. The same view opens from **Compare revision** in the [skill](/features/skills#supporting-files) and [prompt](/features/prompts#create-a-prompt) editors and on the [model editor's](/features/models#editor-layout) system prompt, where **Apply to draft** puts the right-hand pane into the editor and you still save it yourself.
 
 ### Trigger characters
@@ -66,7 +67,7 @@ Typing one of these in the message box opens a suggestion menu:
 | Command | What it does |
 |---|---|
 | `/compact` | Compacts the conversation now. Offered when [Context Compaction](/troubleshooting/slow-or-cut-off#the-built-in-option-context-compaction) is enabled. |
-| `/status` | Opens a status panel for the chat showing **Context**, **Queued messages**, the number of **To-dos** on the chat's checklist, and the **Chat ID**. The **Status** button in the chat's top bar shows the same, plus the chat's [sub-agents and timers](/features/chat/agent-tools#following-sub-agents). When chats are open side by side, each chat's **Status** button sits in its own tab bar. |
+| `/status` | Opens a status panel for the chat showing **Context**, **Queued messages**, the number of **To-dos** on the chat's checklist, and the **Chat ID**. The **Status** button in the chat's top bar shows the same, plus the chat's [subagents and timers](/features/chat/agent-tools#following-sub-agents). When chats are open side by side, each chat's **Status** button sits in its own tab bar. |
 | `/fork` | Copies the conversation up to the current message into a new chat. See [Fork a chat](#fork-a-chat). |
 | `/side` | Opens a [side chat](#side-chats) on the current conversation. `/btw` does the same. Text after the command becomes its first message. |
 | `/comments` | Opens the chat's [Comments](/features/chat/sharing#comments) tab. Offered in a saved chat when comments are turned on. |
@@ -149,7 +150,9 @@ Every pause in typing triggers a model call. On local hardware this competes wit
 
 **Edit** on a reply that contains tool calls, reasoning blocks or code-interpreter output opens a structured editor. Each output item (text, thought, tool call, code block, web, file or computer search) becomes its own collapsible field, and a **JSON** toggle exposes the underlying [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) payload for direct editing. A plain text reply opens the normal text box.
 
-In your own chats, a code block in a reply can be edited in place. Click **Save** on the block, or press `Ctrl+S` or `Cmd+S` while editing it, to write the new code into that reply and save the chat. **Copy** takes the code elsewhere. Edits in a temporary chat last only until the chat closes. In a chat someone else owns, including one opened from a share link, the block is read-only.
+In your own chats, a code block in a reply can be edited in place. Click **Save** on the block, or press `Ctrl+S` or `Cmd+S` while editing it, to write the new code into that reply and save the chat. **Copy** takes the code elsewhere. Edits in a temporary chat last only until the chat closes. In a chat someone else owns, including one opened from a share link, the block is read-only. When a machine is selected, file paths in replies open directly and shell code blocks include a **Run** button that runs the command in the terminal. See [Open Terminal](/features/open-terminal/).
+
+When a reply creates or updates a note, canvas or artifact, a clickable card appears below the folded tool steps. While subagents, running commands or a scheduled timer remain active for a chat, a summary row appears below the messages and opens the **Status** panel when clicked. See [Agent Tools](/features/chat/agent-tools).
 
 The view follows a reply down the page while it is generated. Turn **Response Auto-Scroll** off in **Settings > Preferences** to keep the scroll position where you put it, for example to read the start of a long answer while the rest streams.
 
@@ -196,15 +199,15 @@ Running code, artifacts, Mermaid diagrams and interactive visualizations are cov
 
 The **Tabs** button (split panel icon) in the top bar opens the tabs. On a large screen the workspace is always full width and the chat is its first tab, which shows the chat title and its actions menu and cannot be closed. On a small screen the tabs open as a panel next to the chat.
 
-The **+** menu opens most tabs and also holds **Overview**, the conversation map. The panel holds these tabs when they apply: **Files** for the [Open Terminal](/features/open-terminal) or [Code Interpreter](/features/chat/code-execution#files) files, **Artifacts**, **Preview** for embeds, opened citations and files you click in the chat, **Voice** for a running [voice call](/features/voice/voice-mode) and **Comments** for a saved chat with [comments](/features/chat/sharing#comments) turned on. An audio file, or a video that was transcribed when you uploaded it, plays in the **Preview** tab with its transcript below the player.
+The **+** menu opens most tabs, offers **New Note** and **New Canvas** when those features are enabled and also holds **Overview**, the conversation map. The panel holds these tabs when they apply: **Files** for the [Open Terminal](/features/open-terminal) or [Code Interpreter](/features/chat/code-execution#files) files, **Preview** for generated HTML and SVG pages, **Source** for embeds, opened citations and files you click in the chat, **Voice** for a running [voice call](/features/voice/voice-mode) and **Comments** for a saved chat with [comments](/features/chat/sharing#comments) turned on. An audio file, or a video that was transcribed when you uploaded it, plays in the **Source** tab with its transcript below the player.
 
-Pages from the sidebar and the user menu open as tabs beside the chat: [Notes](/features/notes), [Channels](/features/channels), [Workspace](/features/models), [Automations](/features/automations/), [Calendar](/features/calendar), [Tasks](/features/folders/#tasks), the Playground and Home. Links in a message to one of these pages, note cards and `#` channel mentions open the same way. Links to a chat or a folder still open in its place. Opening a page as a tab adds a browser history entry, so Back and Forward move between the chat and the pages you opened. Pinned models open as chat tabs.
+Pages from the sidebar and the user menu open as tabs beside the chat: **Library** ([Notes](/features/notes), [Canvas](/features/canvas/) and [Artifacts](/features/artifacts/)), [Channels](/features/channels), [Workspace](/features/models), [Automations](/features/automations/), [Calendar](/features/calendar), [Tasks](/features/folders/#tasks), the Playground and Home. Links in a message to one of these pages, note, canvas and artifact cards and `#` channel mentions open the same way. Links to a chat or a folder still open in its place. Opening a page as a tab adds a browser history entry, so Back and Forward move between the chat and the pages you opened. Pinned models open as chat tabs.
 
 **New Chat** in the sidebar, including the one in a sidebar folder, the **New Chat** button in the top bar on mobile and the temporary chat shortcut all start the new chat without the previous chat's tabs. Double-click the chat's tab to rename the chat. On a [folder page](/features/folders/#the-folder-page) the same double-click renames the folder when you own it, are an admin or have write access.
 
 Without a machine selected, the **Files**, **New File**, **New Terminal**, **Browser**, **Desktop** and **Voice Note** entries in the **+** menu open a machine picker first. With [Code Interpreter](/features/chat/code-execution#files) on, **Files** opens the Code Interpreter files directly. With a machine selected, the **+** menu adds **Files** for another [file browser](/features/open-terminal/file-browser#browsing) tab, **New File** for a file you write and store on the machine with **Save As**, and **New Terminal** for another shell. **Browser** and **Desktop** show on machines that support them (see [The Browser tab](/features/open-terminal/use-cases/web-development#the-browser-tab)), and **Git** shows when the machine supports it and the working folder is inside a repository (see [Git](/features/open-terminal/file-browser#git)). A file opened from the file browser gets its own tab, with a dot for unsaved changes.
 
-Drag tabs to reorder them, or press `Alt+Shift+Left/Right` on a selected tab, and close one with its **x**. On a large screen the **Split screen** button splits the workspace into panes or merges them again. You can also drag a tab, a chat from the sidebar or a folder page, or a note from the Notes page to the edge of a pane to split the view side by side or stacked.
+Drag tabs to reorder them, or press `Alt+Shift+Left/Right` on a selected tab, and close one with its **x**. On a large screen the **Split screen** button splits the workspace into panes or merges them again. You can also drag a tab, a chat from the sidebar or a folder page, or a note from **Library > Notes** to the edge of a pane to split the view side by side or stacked.
 
 Each saved chat remembers its tabs and split layout and restores them on any device. Terminal and Browser tabs reconnect to their session, or show **Session no longer available** once it has ended.
 
@@ -227,9 +230,9 @@ A temporary chat is not saved: it never appears in your chat list or search, and
 - Type [`/temporary`](#slash-commands) in the message box.
 - Open a link with `?temporary-chat=true`, such as `https://your-instance/?temporary-chat=true`. See [URL Parameters](/features/chat/url-parameters).
 
-To make every new chat start as temporary, turn on **Temporary Chat by Default** in **Settings > Preferences** under **Chat**. The button still switches a single new chat back. A [side chat](#side-chats) can also be temporary, with the **Temporary Chat** toggle in its tab.
+To make every new chat start as temporary, including chats opened from pinned models and new embedded chat tabs, turn on **Temporary Chat by Default** in **Settings > Preferences** under **Chat**. The button still switches a single new chat back. A [side chat](#side-chats) can also be temporary, with the **Temporary Chat** toggle in its tab.
 
-Once a chat has messages, it cannot switch between saved and temporary, except by saving it: click **Save Chat** in the top bar of a temporary chat that has messages, and Open WebUI creates a saved chat from the conversation and turns temporary mode off. The saved chat is first named after your first message, then retitled from the conversation when **Title Auto-Generation** is on. For users, the button is unavailable when temporary chats are enforced or the **Allow Temporary Chat** permission is off. Admins can always use it.
+Once a chat has messages, it cannot switch between saved and temporary, except by saving it: click **Save Chat** in the top bar of a temporary chat that has messages, and Open WebUI creates a saved chat from the conversation and turns temporary mode off. Embedded and side temporary chats include the same **Save Chat** button once they have messages. The saved chat is first named after your first message, then retitled from the conversation when **Title Auto-Generation** is on. For users, the button is unavailable when temporary chats are enforced or the **Allow Temporary Chat** permission is off. Admins can always use it.
 
 ### What a temporary chat keeps and leaves out
 
@@ -237,7 +240,7 @@ A temporary chat lives under a per-session ID with no stored chat record, so not
 
 Features that need a saved chat are unavailable:
 
-- [To-dos](/features/chat/agent-tools#to-dos), [sub-agents](/features/chat/agent-tools#sub-agents) and [timers](/features/chat/agent-tools#timers).
+- [To-dos](/features/chat/agent-tools#to-dos), [subagents](/features/chat/agent-tools#sub-agents) and [timers](/features/chat/agent-tools#timers).
 - [Terminals with an instance per chat](/features/open-terminal/terminals/orchestration/creating-terminals#machine-scope).
 - [Forking](#fork-a-chat): there is no **Fork chat** under replies and no `/fork` in the `/` menu.
 - [Comments](/features/chat/sharing#comments).
@@ -263,13 +266,21 @@ Two permissions under **Settings > Groups** (the **Everyone** defaults, or a gro
 | **Allow Temporary Chat** ([`USER_PERMISSIONS_CHAT_TEMPORARY`](/reference/env-configuration#user_permissions_chat_temporary)) | On | Off hides the **Temporary Chat** button, `/temporary`, the **New Temporary Chat** shortcut and **Save Chat** |
 | **Enforce Temporary Chat** ([`USER_PERMISSIONS_CHAT_TEMPORARY_ENFORCED`](/reference/env-configuration#user_permissions_chat_temporary_enforced)) | Off | Every chat the user starts is temporary, side chats included. The toggle, `/temporary` and **Save Chat** are hidden because there is nothing to switch. Offered only while **Allow Temporary Chat** is on |
 
+## Customize the home screen
+
+Click **Edit Home** on the new chat screen to arrange it as a grid of widgets. Choose **Edit layout** to drag and resize widgets, **Add widget** to add one or **Reset to Defaults** to restore the starting layout. Removing a widget from Home keeps the underlying item intact.
+
+Available built-in widgets depend on the features enabled for your account. They include **Greeting**, **Activity** (which also lists folders with work in progress), **Tasks**, **Calendar**, **Waiting for you**, **Automation**, **Note** (editable inline with write access), **Clock** (a timezone or major city, digital or analog) and **Usage** (daily token heatmap). Open **More** on **Activity** to filter or group entries by item. When a model defines prompt suggestions, **Activity** shows those suggestions.
+
+You can also add a saved [artifact](/features/artifacts/) as a widget from **Add widget** or with **Add to Home** on the artifact page. When an artifact includes a `widget.html` file, Home displays that file inside the widget.
+
 ## The sidebar
 
-Your chats are listed in the sidebar; group them with [Folders](/features/folders/).
+Your chats are listed in the sidebar, and you can group them with [Folders](/features/folders/). Use **Move** in a chat's menu to file it in a folder, or choose **Move > No folder** to move it out.
 
-- **Activity.** The home screen can show recent activity, with new items marked, so you can pick up where you left off. Open **More** to filter by type with **Show** or by who acted with **From**. Under **Sort by**, **Last activity** groups activity by item. A model's own prompt suggestions take its place.
+- **Pinned.** The **Pinned** section holds chats, folders, notes, canvases and artifacts in one list. Drag a chat, folder or note onto the section to pin it, drag within the list to reorder, or use **Pin** (for chats), **Pin to Sidebar** (for other items) and **Unpin** from an item's menu.
 - **Hover previews.** Resting the pointer on a chat opens a small preview of its most recent messages, scrolled to the end, with the number of turns in its header. Turn it off with **Chat Hover Previews** in **Settings > Preferences > Chat**, for example while sharing your screen or on a slow connection. Previews need a pointer, so they do not appear on a touchscreen.
-- **Reorder.** Drag a section such as **Folders** or **Chats** by its header to move it. On a desktop you can also drag **New Chat**, **Search** and the pages you pinned, such as **Notes** or **Workspace**. The order is saved to your account.
+- **Reorder.** Drag a section such as **Folders** or **Chats** by its header to move it. On a desktop you can also drag **New Chat**, **Search** and the pages you pinned, such as **Library** or **Workspace**. The order is saved to your account.
 - **Hide a section.** Open the three-dot menu (⋯) on a section's header and choose **Hide from sidebar**. To bring it back, open **Sidebar** in any section's three-dot menu or in the user menu and select it again.
 - **On a phone or tablet.** Drag right with one finger to pull the sidebar in and left to push it away. Every chat row carries an always-visible three-dot menu. On a phone, swipe left across the conversation to open the side panel and right to close it. These directions reverse in a right-to-left layout.
 

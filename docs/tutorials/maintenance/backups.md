@@ -19,7 +19,7 @@ Firstly, before deploying your stack with Docker, ensure that your Docker Compos
 
 :::note
 
-The **Database** download in **Settings > Database** (admin section) copies `webui.db` as it sits on disk. With SQLite WAL mode, recent writes can still sit in `webui.db-wal`, so the download can miss recent data. Copy the database file yourself as described in [Exporting & Importing DB](/tutorials/maintenance/database) or use `pg_dump` on PostgreSQL.
+The **Database** download in **Settings > Database** (admin section) takes a SQLite snapshot that includes recent WAL changes. It covers only the SQLite database. Back up uploaded files, the vector database and caches separately, and use `pg_dump` on PostgreSQL. See [Exporting & Importing DB](/tutorials/maintenance/database) for manual copies.
 
 :::
 

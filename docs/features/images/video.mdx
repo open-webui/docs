@@ -10,7 +10,7 @@ Create a short video from a text prompt, or from a starting image, in the chat. 
 ## Create a video in chat
 
 1. Switch **Video** on in the **+** menu of the message input. Pick the video model there too if several are available.
-2. Describe the video and send. Attach an image first to use it as the first frame.
+2. Describe the video and send. Attach an image to use it as the first frame, or attach multiple reference images, videos and audio clips for a ComfyUI workflow that maps them. OpenAI compatible and OpenRouter connections use only the first image. When a [connected machine](/features/open-terminal) is selected in the chat, the model can also read reference files up to 50 MiB from it.
 3. The video appears in the reply when the provider has finished it.
 
 Videos are made by a built-in tool, so the chat model needs **Native** function calling (see [Tools](/features/tools/)). Keep your normal chat model selected, as with [images](/features/images/#generate-an-image-in-chat).
@@ -53,14 +53,16 @@ Choose **ComfyUI** as the **Connection Type** to generate videos with your own w
 3. Map the workflow's nodes. Each row takes the input **Key** and the **Node Ids** it belongs to, as explained in [Map the workflow nodes](/features/images/comfyui#map-the-workflow-nodes). Only **Prompt** is required.
 4. Save the connection.
 
-Each request fills the mapped nodes. Anything you leave unmapped, or that the request does not set, keeps the value saved in the workflow.
+Each request fills the mapped nodes. Anything you leave unmapped, or that the request does not set, keeps the value saved in the workflow, except empty **Image**, **Video** and **Audio** loader nodes. For those three rows, list one loader node ID per slot in order. Open WebUI removes any mapped loader node a request leaves empty along with its links, so one workflow handles optional inputs.
 
 | Row | Default key | Receives |
 | :--- | :--- | :--- |
 | **Prompt** | `text` | The prompt from the chat. |
 | **Negative_prompt** | `text` | Nothing from the chat; the workflow's own value stays. |
 | **Model** | `unet_name` | The model picked in chat, when **Model IDs** is set. |
-| **Image** | `image` | The image attached in the chat, as the first frame. |
+| **Image** | `image` | The starting frame or reference images attached in the chat, filled in order. |
+| **Video** | `file` | Reference videos attached in the chat, filled in order. |
+| **Audio** | `audio` | Reference audio clips attached in the chat, filled in order. |
 | **Width** and **Height** | `width`, `height` | The video size. |
 | **Length** | `length` | The number of frames, when **Video Length** is set. |
 | **Fps** | `fps` | The **Frame Rate** of the connection, when you set one. |

@@ -84,7 +84,7 @@ Now that we have Open-WebUI and Jupyter running, we need to configure Open-WebUI
 
 These are persisted admin settings. An environment variable only takes effect on the first start against a fresh database. After that, the value saved in the database wins, unless `ENABLE_PERSISTENT_CONFIG=False`. Change it in **Settings > Code Execution**, which is under **Legacy** in the admin section. `CODE_EXECUTION_JUPYTER_AUTH` accepts exactly `token` or `password`. Any other value sends no credentials. Password mode logs in through Jupyter's `/login` form. The `CODE_INTERPRETER_JUPYTER_*` variables default to their `CODE_EXECUTION_JUPYTER_*` twins. `CODE_INTERPRETER_ENGINE` does not, as it defaults to `pyodide`, so set both engine variables.
 
-Once Jupyter is the engine, [`ENABLE_ORJSON`](/reference/env-configuration#enable_orjson), on by default, gets the output of a run into the chat faster, which is most noticeable when the code prints a lot or generates images. Leave it at `True`. It is read once at startup, so restart after changing it.
+Once Jupyter is the engine, [`ENABLE_JITER`](/reference/env-configuration#enable_jiter), on by default, parses run output faster, which helps when code prints a lot or generates images. Leave it at `True`.
 
 ## Step 3: Test the Connection
 

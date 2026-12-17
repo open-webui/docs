@@ -116,7 +116,7 @@ Set your variables in one of these ways:
 
 - Type: `bool`
 - Default: `False`
-- Description: Set to `true` by the slim Docker image build. It marks a build without the local machine-learning stack: CUDA detection is skipped, [`VECTOR_DB`](#vector_db) defaults to `pgvector`, audio preprocessing with pydub is bypassed and the evaluation leaderboard's local embedding model is not loaded.
+- Description: Set to `true` by the slim Docker image build. It marks a build without the local machine-learning stack. CUDA detection is skipped, [`VECTOR_DB`](#vector_db) defaults to `pgvector`, audio preprocessing with ffmpeg is bypassed and the evaluation leaderboard's local embedding model is not loaded.
 
 #### `EXTERNAL_PWA_MANIFEST_URL`
 
@@ -152,7 +152,7 @@ Set your variables in one of these ways:
 
 - Type: `bool`
 - Default: `False`
-- Description: Disables Open WebUI's network connections for update checks and automatic model downloads. It turns off update checks, Hugging Face downloads and model auto-updates, and `pip` installs from plugin frontmatter. External model APIs, OAuth and web search keep working. Download the embedding model before turning it on, or the first upload on a fresh install fails with `No embedding model is loaded`. See the [offline mode guide](/tutorials/maintenance/offline-mode).
+- Description: Disables Open WebUI's network connections for update checks and automatic model downloads. It turns off update checks, Hugging Face downloads, model auto-updates and `pip` installs from plugin frontmatter. It also sets the default of [`ENABLE_RUNTIMES`](#enable_runtimes) to `False`. External model APIs, OAuth and web search keep working. Download the embedding model before turning it on, or the first upload on a fresh install fails with `No embedding model is loaded`. See the [offline mode guide](/tutorials/maintenance/offline-mode).
 
 #### `HF_HUB_OFFLINE`
 
@@ -237,13 +237,13 @@ With `*`, any client that reaches the backend directly can set its own address i
 - **Upside**: Frees the CPU that compression uses on every worker.
 - **Downside**: Responses leave the backend uncompressed. Small JSON responses gain only a few kilobytes, which is negligible on most connections. The first page load of the web UI and large JSON payloads, such as long chat histories or large model lists, grow substantially, which is noticeable on slow or mobile links.
 
-#### `ENABLE_ORJSON`
+#### `ENABLE_JITER`
 
 - Type: `bool`
 - Default: `True`
-- Description: Swaps the application-wide JSON encoder and decoder from the standard library's `json` module to [orjson](https://pypi.org/project/orjson/). Requests that orjson cannot handle fall back to the standard library automatically. Set it to `False` to go back to the standard library. Read once at startup, so a restart is required.
+- Description: Parses JSON with [Jiter](https://pypi.org/project/jiter/) across HTTP request bodies, upstream responses, Socket.IO payloads and database JSON columns. Serializing uses Python's standard library `json` module either way. Payloads Jiter rejects fall back to Python's standard library `json` module. Set it to `False` to parse with the standard library. Read once at startup, so a restart is required.
 
-- Details: [Multi-Replica > Use the Faster JSON Encoder](/troubleshooting/slow-or-cut-off#use-the-faster-json-encoder) for the full behaviour and trade-offs, [Scaling](/getting-started/advanced-topics/scaling#switch-the-json-encoder-to-orjson) for where it sits in a scaled rollout, and [Performance & RAM](/getting-started/advanced-topics/performance-tuning#json-encoder) for how it compares to the other tuning knobs.
+- Details: [High CPU on replicas handling live updates](/troubleshooting/slow-or-cut-off#use-the-faster-json-encoder) for replica details, [Scaling](/getting-started/advanced-topics/scaling#switch-the-json-encoder-to-orjson) for scaled rollouts and [Performance Tuning](/getting-started/advanced-topics/performance-tuning#json-encoder) for how it compares with other tuning knobs.
 
 #### `CACHE_CONTROL`
 
@@ -1496,7 +1496,7 @@ These settings change what admins see in the product. They are not a security bo
 
 - Type: `bool`
 - Default: `True`
-- Description: Controls whether the **export** action in **Settings** is available (data, chats and database export). When disabled, the export endpoints reject requests. Database exports work only for SQLite databases. The database download copies the live `webui.db` file without its `-wal` file, so use the [backups guide](/tutorials/maintenance/backups) for a complete backup. Admins can still dump the database directly through deployment access. This toggle controls the in-product export surface. Requires a restart to take effect.
+- Description: Controls whether the **export** action in **Settings** is available (data, chats and database export). When disabled, the export endpoints reject requests. Database exports work only for SQLite databases. The database download takes a SQLite snapshot that includes recent WAL changes. See the [backups guide](/tutorials/maintenance/backups) for full data directory backups. Admins can still dump the database directly through deployment access. This toggle controls the in-product export surface. Requires a restart to take effect.
 
 #### `ENABLE_ADMIN_CHAT_ACCESS`
 
@@ -3065,6 +3065,14 @@ These settings control whether users can share workspace items **publicly**. All
 
 ## Models and Connections
 
+### Runtimes
+
+#### `ENABLE_RUNTIMES`
+
+- Type: `bool`
+- Default: `True` (`False` when [`OFFLINE_MODE`](#offline_mode) is `true`)
+- Description: Enables **Settings > Connections > Runtimes** (admin section) so admins can install and manage Ollama and llama.cpp on the Open WebUI server or a remote machine over SSH. Read once at startup, so a restart is required. See [Runtimes](/getting-started/quick-start/connect-a-provider/runtimes).
+
 ### Ollama
 
 #### `ENABLE_OLLAMA_API`
@@ -3106,7 +3114,7 @@ These settings control whether users can share workspace items **publicly**. All
 
 - Type: `bool`
 - Default: `False`
-- Description: Builds the Docker image with a bundled Ollama instance.
+- Description: Builds the Docker image with a bundled Ollama instance. Deprecated. Add Ollama under [Runtimes](/getting-started/quick-start/connect-a-provider/runtimes) or run Ollama in a separate container.
 
 #### `K8S_FLAG`
 
@@ -4043,6 +4051,13 @@ Settings for the experimental long-term memory system in **Settings > Personaliz
 
   Note: do **not** add `allow-same-origin` to the `sandbox` directive. That keyword nullifies the origin-isolation that makes the sandbox effective against `localStorage` exfiltration. The example above intentionally omits it.
 
+#### `ENABLE_TETHER`
+
+- Type: `bool`
+- Default: `True`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `tether.enable`.
+- Description: Enables [Tether](/ecosystem/tether), allowing users to connect their computers with the Tether desktop app. Also set in **Settings > Features > Tether** (admin section).
+
 ### Plugins
 
 #### `ENABLE_PLUGINS`
@@ -4249,6 +4264,8 @@ The code interpreter runs on the same legacy engines as [Code Execution](#code-e
 | Control ID | Label in **Visible controls** | What it hides |
 | :--- | :--- | :--- |
 | `model_editor.capabilities.vision` | Vision | **Vision** under **Features** in the model editor |
+| `model_editor.capabilities.audio_input` | Audio Input | **Audio Input** under **Features** in the model editor |
+| `model_editor.capabilities.video_input` | Video Input | **Video Input** under **Features** in the model editor |
 | `model_editor.capabilities.file_upload` | File Upload | **File Upload** under **Features** in the model editor |
 | `model_editor.capabilities.file_context` | Preload files | **Preload files** under **Features** in the model editor |
 | `model_editor.capabilities.web_search` | Web Search | **Web Search** under **Features** in the model editor |
@@ -4260,6 +4277,9 @@ The code interpreter runs on the same legacy engines as [Code Execution](#code-e
 | `model_editor.capabilities.citations` | Citations | **Citations** under **Features** in the model editor |
 | `model_editor.capabilities.status_updates` | Status Updates | **Status Updates** under **Features** in the model editor |
 | `model_editor.capabilities.memory` | Memory | **Memory** under **Features** in the model editor |
+| `model_editor.capabilities.follow_up_generation` | Follow Up Generation | **Follow Up Generation** under **Features** in the model editor |
+| `model_editor.capabilities.title_generation` | Title Generation | **Title Generation** under **Features** in the model editor |
+| `model_editor.capabilities.tags_generation` | Tags Generation | **Tags Generation** under **Features** in the model editor |
 | `model_editor.capabilities.builtin_tools` | Builtin Tools | **Builtin Tools** under **Features** in the model editor |
 | `model_editor.defaults.web_search` | Web Search | **Web Search** under **Default Features** in the model editor |
 | `model_editor.defaults.image_generation` | Image Generation | **Image Generation** under **Default Features** in the model editor |
@@ -4281,6 +4301,8 @@ The code interpreter runs on the same legacy engines as [Code Execution](#code-e
 | `model_editor.tools.code_interpreter` | Code Interpreter | **Code Interpreter** under **Builtin Tools** in the model editor |
 | `model_editor.tools.todos` | To-dos | **To-dos** under **Builtin Tools** in the model editor |
 | `model_editor.tools.tasks` | Tasks | **Tasks** under **Builtin Tools** in the model editor |
+| `model_editor.tools.canvas` | Canvas | **Canvas** under **Builtin Tools** in the model editor |
+| `model_editor.tools.artifacts` | Artifacts | **Artifacts** under **Builtin Tools** in the model editor |
 | `model_editor.tools.automations` | Automations | **Automations** under **Builtin Tools** in the model editor |
 | `model_editor.tools.calendar` | Calendar | **Calendar** under **Builtin Tools** in the model editor |
 | `model_editor.tools.subagents` | Sub-agents | **Sub-agents** under **Builtin Tools** in the model editor |
@@ -4292,7 +4314,7 @@ The code interpreter runs on the same legacy engines as [Code Execution](#code-e
 | `chat.compare` | Compare text | **Compare text** in the **+** menu and the `/compare` command |
 | `chat.attach_webpage` | Attach Webpage | **Attach Webpage** in the **+** menu |
 | `chat.attach_files` | Attach Files | **Attach Files** in the **+** menu |
-| `chat.attach_notes` | Attach Notes | **Attach Notes** in the **+** menu under **Attachments** |
+| `chat.attach_notes` | Attach from Library | **Attach from Library** in the **+** menu under **Attachments** |
 | `chat.attach_knowledge` | Attach Knowledge | **Attach Knowledge** in the **+** menu |
 | `chat.reference_chats` | Reference Chats | **Reference Chats** in the **+** menu under **Attachments** |
 | `chat.selected_tools` | Selected Tools | The selected tools indicator in the chat input |
@@ -4309,7 +4331,7 @@ The code interpreter runs on the same legacy engines as [Code Execution](#code-e
 | `chat.merge` | Merge Responses | **Merge Responses** under multi-model responses |
 | `chat.code_preview` | Preview | **Preview** on code blocks |
 | `chat.fork` | Fork chat | **Fork chat** under a response and the `/fork` command |
-| `chat.artifacts` | Artifacts | **Artifacts** in the **+** menu of the tab bar and the **Artifacts** tab |
+| `chat.artifacts` | Previews | **Preview** in the **+** menu of the tab bar and the **Preview** tab |
 | `chat.archive` | Archive | **Archive** in the chat menus and for chats selected in the sidebar, **Unarchive Chat** and **Unarchive All** in **Settings > Archived Chats** and **Archive All Chats** in **Settings > Data Controls** |
 | `chat.tags` | Tags | **Tags** in the chat's top-bar menu |
 | `models.set_default` | Set as default | **Set as default** in the model selector |
@@ -4323,7 +4345,7 @@ The code interpreter runs on the same legacy engines as [Code Execution](#code-e
 | `settings.floating_action_buttons` | Floating Quick Actions | **Floating Quick Actions** in **Settings > Preferences** |
 | `settings.rich_text_input` | Rich Text Input for Chat | **Rich Text Input for Chat** in **Settings > Preferences** |
 | `settings.large_text_as_file` | Paste Large Text as File | **Paste Large Text as File** in **Settings > Preferences** |
-| `settings.detect_artifacts` | Detect Artifacts Automatically | **Detect Artifacts Automatically** in **Settings > Preferences** |
+| `settings.detect_artifacts` | Open Previews Automatically | **Open Previews Automatically** in **Settings > Preferences** |
 | `settings.iframe_sandbox_allow_scripts` | iframe Sandbox Allow Scripts | **iframe Sandbox Allow Scripts** in **Settings > Preferences** |
 | `settings.iframe_sandbox_allow_same_origin` | iframe Sandbox Allow Same Origin | **iframe Sandbox Allow Same Origin** in **Settings > Preferences** |
 | `settings.iframe_sandbox_allow_forms` | iframe Sandbox Allow Forms | **iframe Sandbox Allow Forms** in **Settings > Preferences** |
@@ -4483,6 +4505,20 @@ In a `.env` file, wrap the whole value in double quotes and escape the inner quo
 - Default: `True`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `notes.enable`.
 - Description: Enables or disables the [notes feature](/features/notes), allowing users to create and manage personal notes within Open WebUI. Set to `False`, it hides Notes in the interface and the notes API (`/api/v1/notes`) answers every request with a `403` error, for administrators too, so existing notes are also out of reach for scripts and integrations.
+
+#### `ENABLE_CANVAS`
+
+- Type: `bool`
+- Default: `True`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `canvas.enable`.
+- Description: Enables [Canvas](/features/canvas/), shared whiteboards of boxes, arrows and ink that models can read and edit. Also set in **Settings > Features > Canvas** (admin section).
+
+#### `ENABLE_ARTIFACTS`
+
+- Type: `bool`
+- Default: `True`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `artifacts.enable`.
+- Description: Enables [Artifacts](/features/artifacts/), saved pages and small apps that models build and users can share and reuse. Also set in **Settings > Features > Artifacts** (admin section).
 
 #### `ENABLE_COMMENTS`
 
@@ -4926,8 +4962,8 @@ If the sources don't contain the answer, say so, then answer from your own knowl
 - Description: When enabled, adds a `kb_exec` tool that lets the model interact with knowledge bases through shell-style commands (`ls`, `tree`, `cat`, `head`, `tail`, `sed`, `grep`, `find`, `wc`, `stat`) with pipe support (e.g. `grep "auth" | head -5`). Directory-aware: `ls docs/` lists a subdirectory, `tree` renders a recursive view, `grep "text" docs/` scopes the search, and files can be referenced by path (`docs/api/auth.md`), filename, or file ID.
 
   Turning this on **replaces** the file-oriented per-purpose tools (`list_knowledge`, `search_knowledge_files`, `grep_knowledge_files`, `view_file`): they would overlap with the equivalent `kb_exec` commands. Tools that do something `kb_exec` can't are **kept** alongside it:
-  - `query_knowledge_files` (semantic / RAG search), always
-  - `view_note`, when notes are attached to the model
+  - `query_knowledge_files` (semantic / RAG search) and `display_file`, always
+  - `manage_note`, when notes are attached to the model (view-only when notes tools are off)
   - `query_knowledge_bases` and `search_knowledge_bases`, when no knowledge is attached, so the model can still discover KBs by name/description
 
   **Recommended for an enhanced, agentic RAG experience.** The shell-style interface lets a capable model explore a knowledge base (list, grep, read by line range) the way it would a local filesystem, which it tends to chain more reliably than a fan-out of separate search tools, so it lands on the right passage more often. It applies only with **native function calling** (the default, where it is a native-mode builtin tool). Still experimental, and best paired with capable frontier models that handle shell-style tool chaining well. See [Filesystem-style access](/features/tools/built-in-tools#knowledge).
@@ -4992,7 +5028,7 @@ Turn it on only if you need to fetch internal resources and trust every user of 
 - Default: Empty string
 - Alias: `RAG_RERANKING_MODEL`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `rag.reranking_model`.
-- Description: Sets a model for reranking results. For local reranking, the model is loaded as a Sentence-Transformer CrossEncoder, except `jinaai/jina-colbert-v2`, which is loaded as a ColBERT model. For the local engine, use a Hugging Face model ID such as `BAAI/bge-reranker-v2-m3` or a local path; an Ollama model tag cannot be loaded. If the model fails to load when the settings are saved, Open WebUI logs `Error loading reranking model:` and turns hybrid search off. With the `external` or `decisions` engine, the value is sent as `model` in the request.
+- Description: Sets a model for reranking results. For local reranking, the model is loaded as a Sentence-Transformer CrossEncoder, except `jinaai/jina-colbert-v2`, which is loaded as a ColBERT model (run `pip install colbert-ai==0.2.22` first). For the local engine, use a Hugging Face model ID such as `BAAI/bge-reranker-v2-m3` or a local path; an Ollama model tag cannot be loaded. If the model fails to load when the settings are saved, Open WebUI logs `Error loading reranking model:` and turns hybrid search off. With the `external` or `decisions` engine, the value is sent as `model` in the request.
 
 #### `RERANKING_TOP_K`
 
@@ -6294,7 +6330,7 @@ Turning it on disconnects collections created without it, so run **Reindex Vecto
 
 ### Oracle 23ai Vector Search (oracle23ai)
 
-The chunk details stored with each vector are read back on every knowledge base search, which [`ENABLE_ORJSON`](#enable_orjson) makes faster.
+The chunk details stored with each vector are read back on every knowledge base search, which [`ENABLE_JITER`](#enable_jiter) makes faster.
 
 #### `ORACLE_DB_USE_WALLET`
 
@@ -7087,7 +7123,7 @@ In **Settings > Web Search** (admin section), turn on **Web Search** to see **Do
 
 - Type: `bool`
 - Default: `False` (always `True` on the slim image)
-- Description: When enabled, skips pydub-based preprocessing (format conversion to MP3, compression and chunked splitting by size) before audio is sent to the Speech-to-Text engine. Useful when the upstream provider already handles these steps, when ffmpeg is unavailable on the host or when you want to pass audio through untouched. Applies to all STT engines.
+- Description: When enabled, skips ffmpeg-based preprocessing (format conversion to MP3, compression and chunked splitting by size) before audio is sent to the Speech-to-Text engine. Useful when the upstream provider already handles these steps, when ffmpeg is unavailable on the host or when you want to pass audio through untouched. Applies to all STT engines.
 
 ### Whisper Speech-to-Text (Local)
 

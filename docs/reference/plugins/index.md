@@ -5,7 +5,7 @@ sidebar_position: 1
 
 # Plugin Development
 
-Open WebUI runs two kinds of Python plugin. A **Tool** is something the model decides to call. A **Function** changes Open WebUI itself: it adds a model, rewrites requests, puts a button under replies or reacts to server events. Both run inside the server process with full access, so read [Is it safe to install tools and functions?](/features/tools/#security) before giving anyone the right to create them.
+Open WebUI runs two kinds of Python plugin. A **Tool** is something the model decides to call. A **Function** changes Open WebUI itself: it adds a model, rewrites requests, puts a button under replies or reacts to server events. Both run inside the server process with full access, so read [Is it safe to install tools and functions?](/features/tools/#security) before giving anyone the right to create them. The editor formats Python code in your browser with Ruff on save and with `Ctrl+Shift+F` (`Cmd+Shift+F` on macOS).
 
 ```python
 """

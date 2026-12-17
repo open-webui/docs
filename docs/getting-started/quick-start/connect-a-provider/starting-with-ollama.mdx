@@ -5,7 +5,11 @@ title: "Ollama"
 
 ## Overview
 
-Open WebUI makes it easy to connect and manage your **Ollama** instance. This guide will walk you through setting up the connection, managing models, and getting started.
+Open WebUI makes it easy to connect and manage your **Ollama** instance. This guide walks through connecting an existing Ollama server, managing models and getting started. If you want Open WebUI to install and manage Ollama for you on this server or over SSH, see [Runtimes](/getting-started/quick-start/connect-a-provider/runtimes).
+
+:::caution Bundled `:ollama` Docker image is deprecated
+The bundled `open-webui:ollama` Docker image is deprecated and will stop receiving new builds in a future release. Add Ollama through [Runtimes](/getting-started/quick-start/connect-a-provider/runtimes) or run Ollama in its own container.
+:::
 
 ---
 
@@ -35,7 +39,8 @@ To manage your Ollama instance in Open WebUI, follow these steps:
 
 1. Go to **Settings > Connections** (admin section) in Open WebUI.
 2. Find your instance in the connection list and click **Manage** (the download icon).
-   From here, you can download models, configure settings, and manage your connection to Ollama.
+
+The dialog shows two panes. On the left, type a tag to filter installed models or pull a new one from Ollama.com, browse installed models under **Models** or open **Create a model** and **Upload a GGUF model**. Click any model in the list to inspect its capabilities, size and parameters on the right, or to update and delete it.
 
 ### Connection Tips
 
@@ -89,7 +94,7 @@ Ollama can also download GGUF models straight from Hugging Face. In **Pull a mod
 
 ### Uploading a GGUF File
 
-To use a GGUF file you already have, open the connection's **Manage** dialog and click **Show** next to the **Experimental** badge at the bottom. The mode button under **Upload a GGUF model** picks the source. **File Mode** uploads a `.gguf` file from your computer, and **URL Mode** takes a Hugging Face resolve (download) URL. Open WebUI sends the file to that Ollama server and creates a model named after the file without its extension, then shows **Model created successfully!**. To give it a system prompt or parameters, base a new model on it as described in [Creating a Model](#creating-a-model).
+To use a GGUF file you already have, open the connection's **Manage** dialog and click **Upload a GGUF model** in the left pane. **File Mode** uploads a `.gguf` file from your computer, and **URL Mode** takes a Hugging Face resolve (download) URL. Open WebUI sends the file to that Ollama server and creates a model named after the file without its extension, then shows **Model created successfully!**. URL downloads and transfers to Ollama use [`AIOHTTP_CLIENT_TIMEOUT`](/reference/env-configuration#aiohttp_client_timeout), with no total time limit by default. Retrying a failed URL download resumes a partial file when the server supports byte ranges. To give the model a system prompt or parameters, base a new model on it as described in [Creating a Model](#creating-a-model).
 
 ---
 
@@ -99,24 +104,24 @@ Both live in the same **Manage** dialog as downloading (see [Step 2](#step-2-man
 
 ### Updating All Models
 
-Next to **Pull a model from Ollama.com**, the **Update All Models** button pulls every model on that server again, one at a time, which brings each one up to the latest version of its tag. Ollama only downloads what changed, so a model that is already current finishes quickly.
+Next to **Models**, the **Update All Models** button pulls every model on that server again, one at a time, which brings each one up to the latest version of its tag. Ollama only downloads what changed, so a model that is already current finishes quickly. To update one model on its own, select it in the list and click **Update** at the top right of its details pane.
 
-While it runs, the dialog shows **Updating "model-name"** with a progress bar. **Cancel** stops the model that is downloading and skips the rest. If a model cannot be pulled, for example one you created yourself rather than downloaded from Ollama.com, Open WebUI shows an error with the model's name and moves on to the next one. When the run ends, **All models are up to date** appears only if every model was pulled.
+While it runs, the dialog shows **Updating "model-name"** with progress. **Stop** cancels the model that is downloading and skips the rest. If a model cannot be pulled, for example one you created yourself, Open WebUI shows an error with the model's name and moves on to the next one. When the run ends, **All models are up to date** appears only if every model was pulled.
 
 After an update, a model that was already loaded keeps running the old version until it is unloaded. See [Unloading Loaded Models](#unloading-loaded-models).
 
 ### Deleting a Model
 
-1. Under **Delete a model**, pick the model from **Select a model**. Each entry shows its size on disk.
-2. Click **Delete Model** and confirm.
+1. In the **Models** list, hover a model and click **Delete** (the trash icon), or select the model and click **Delete** at the top right of its details pane.
+2. Confirm the deletion.
 
-Deleting removes the model from the Ollama server itself and frees its disk space, so it disappears for every user of that connection. To stop offering a model without deleting it, list only the models you want to offer in the connection's **Model IDs** instead (see [Advanced Configuration](#advanced-configuration)).
+Deleting removes the model from the Ollama server itself and frees its disk space, so it disappears for every user of that connection. To stop offering a model without deleting it, list only the models you want to offer in the connection's **Model IDs** (see [Advanced Configuration](#advanced-configuration)).
 
 ---
 
 ## Creating a Model
 
-**Create a model**, also in the **Manage** dialog, makes a new model on that Ollama server from one it already has, with its own system prompt or parameters. Nothing new is downloaded, so it takes a few seconds.
+Click **Create a model** in the left pane of the **Manage** dialog to make a new model on that Ollama server from one it already has, with its own system prompt or parameters. Nothing new is downloaded, so it takes a few seconds.
 
 1. Enter a name for the new model, for example `pirate-gemma`.
 2. In the box below it, describe the model as JSON, using the fields of Ollama's [create API](https://docs.ollama.com/api/create). `from` is the model to build on, and must already be on that server. For example:
@@ -125,7 +130,7 @@ Deleting removes the model from the Ollama server itself and frees its disk spac
    {"from": "gemma3:270m", "system": "You answer in one short sentence.", "parameters": {"temperature": 0.3, "num_ctx": 8192}}
    ```
 
-3. Click **Create Model**, the button next to the name. It stays disabled until both the name and the JSON are filled in.
+3. Click **Create**. It stays disabled until both the name and the JSON are filled in.
 
 When Ollama finishes, Open WebUI shows **success**, and the new model appears in the model selector as `pirate-gemma:latest`. If the JSON can't be read, the error is shown and nothing is sent. If the `from` model isn't on that server, Ollama tries to download it from Ollama.com instead and fails with **pull model manifest: file does not exist** when no such model exists there.
 

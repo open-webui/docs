@@ -84,9 +84,9 @@ The other settings in the dialog:
 | **Auth** | **Bearer** sends your API key. **None** calls the server without a key. **Session**, **OAuth** and **Entra ID** forward the signed-in user's credentials or an Azure identity. **AWS SigV4** signs each request for Amazon Bedrock with the server's AWS credentials. |
 | **API Type** | **Chat Completions** is the default. **Responses** switches the connection to the Responses API, and is picked for you when you enter an `api.openai.com` URL. |
 | **Forward cookies** | Sends the cookies of the Open WebUI request on to this server. |
-| **Headers** | Extra request headers in JSON format. |
+| **Headers** | Extra request headers in JSON format. Values can include [user variables](/features/models/system-prompts-and-parameters#user-variables) such as `{{user.variables.gateway_token}}`, filled from each user's **Settings > Profile > Advanced > User Variables**. An unset variable becomes an empty string. |
 | **Prefix ID** | Adds a prefix and a dot to the ID and the display name of every model of this connection, for example `work.gpt-5.6`, so two connections that offer the same model stay apart. A name saved for the model in **Settings > Models** (admin section) replaces the prefixed name. |
-| **Model IDs** | A list of the models to show. Leave it empty to show every model the server reports. |
+| **Model IDs** | A list of the models to show, entered as chips. Leave it empty to show every model the server reports. When you edit a non-Azure OpenAI-Compatible connection, or after verifying a new one, the field suggests the provider's model IDs as you type. |
 | **Upload** (image) | Sets a picture for the connection. Models from it that have no picture of their own show this one, and so do workspace models built on them. |
 
 ---
@@ -105,7 +105,7 @@ Hosted APIs that require an account and API key. No hardware needed.
 
 ## Local Servers
 
-Run downloaded models on your own hardware. Authentication depends on how you configure the local server.
+Run downloaded models on your own hardware. Authentication depends on how you configure the local server. If you want Open WebUI to install and manage **Ollama** or **llama.cpp** for you on this server or over SSH, use [Runtimes](/getting-started/quick-start/connect-a-provider/runtimes).
 
 | Server | Description | Guide |
 |--------|-------------|-------|

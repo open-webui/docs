@@ -13,7 +13,7 @@ When Open Terminal is connected, the **Files** tab of the [**Tabs**](/features/c
 
 ## Browsing
 
-Click folders to navigate, and click files to preview them. A breadcrumb bar at the top shows where you are. Click the path to type a folder or file to open.
+Click folders to navigate, and click files to preview them. A breadcrumb bar at the top shows where you are. Click the path to type a folder or file to open. With a machine selected, you can also click an absolute Unix or Windows path in a chat reply to open that file or folder on the machine.
 
 **Files** in the **+** menu of the Tabs opens another Files tab, so you can keep several folders open side by side. Each Files tab is named after the folder it shows.
 
@@ -120,7 +120,7 @@ Uploading is switched off in a folder marked **Read-only**, and dropping files o
 
 ### From the chat input
 
-Files attached in the chat input normally go to Open WebUI, where their text is extracted for the model to read. With the connection's **Chat Uploads** set to `Filesystem`, they go to the machine instead. Attachments then land in the chat's working folder (the machine's default folder when none is set) and show up here like anything else. The model opens them with the machine's own tools. See [Chat Uploads](/features/open-terminal/setup/connecting#chat-uploads).
+Files attached in the chat input normally go to Open WebUI, where their text is extracted for the model to read. With the connection's **Chat Uploads** set to `Filesystem`, they go to the machine instead. Attachments then land in the chat's working folder (the machine's default folder when none is set) and show up here like anything else. The model opens them with the machine's own tools. Images attached this way (except SVG) are also kept in Open WebUI for preview, editing and vision models. Editing an image before sending replaces its copy on the machine. See [Chat Uploads](/features/open-terminal/setup/connecting#chat-uploads).
 
 ### Attaching terminal files to a message
 
@@ -220,23 +220,23 @@ With a machine selected, the **Working Directory** button (folder icon) next to 
 
 ### Cloning a repository
 
-When the machine supports Git, the **Open folder** dialog and the folder picker in the [folder settings](/features/folders/#default-machine-and-working-directory) have **Clone repository**. Enter an HTTP(S) or SSH repository URL and it is cloned into a new folder named after the repository, inside the folder you are in, which then becomes the chosen folder. The clone runs `git clone` on the terminal, so the terminal needs Git, network access to the remote and, for a private repository, credentials already set up on the terminal. Git runs without prompts, so an SSH host must already be in the terminal's known hosts.
+When the machine supports Git, the **Open folder** dialog and the folder picker in the [folder settings](/features/folders/#default-machine-and-working-directory) have **Clone repository**. Enter an HTTP(S) or SSH repository URL and it is cloned into a new folder named after the repository, inside the folder you are in, which then becomes the chosen folder. The clone runs `git clone` on the terminal, so the terminal needs Git, network access to the remote and, for a private repository, credentials already set up on the terminal or, for HTTPS, saved in the machine's **Settings > Git accounts** (see [Select a machine in chat](/features/open-terminal/setup/connecting#7-select-a-machine-in-chat)). Git runs without prompts, so an SSH host must already be in the terminal's known hosts.
 
 ---
 
 ## Git
 
-The Git panel lets you review, commit and publish what the AI changed in a project, and, for GitHub repositories, work through issues and pull requests without leaving the chat. Use it when the AI works on a code project on your machine. Check its changes, commit them, then hand it the next issue in one click that fills the message input for you to review and send. Anyone who uses a machine with a Git repository can use it.
+The Git panel lets you review, commit and publish what the AI changed in a project, and work through issues and pull requests on GitHub, GitLab, Gitea and Forgejo repositories (including self-hosted servers) without leaving the chat. Use it when the AI works on a code project on your machine. Check its changes, commit them, then hand it the next issue in one click that fills the message input for you to review and send. Anyone who uses a machine with a Git repository can use it.
 
 When the folder open in the file browser is inside a Git repository, a **Git** panel sits at the bottom of the Files tab. It needs tool servers turned on and an Open Terminal that supports Git. Click it to expand. To give it a whole tab, click **Open in tab** on the panel, or pick **Git** in the tab bar's **+** menu (`Ctrl+Shift+G`) when the working folder is inside a repository. A Git tab whose folder is no longer inside a repository says **Not a Git repository**. When Git cannot be detected, the panel says **Git unavailable** with a button to retry.
 
 - **Changes**: unified or split diffs and **Hide whitespace**. Stage, unstage or discard files, commit with a summary and description and **Undo last commit**.
   **Discard changes** works for staged, unstaged and new files. Pick several changed files with **Ctrl** or **Shift**-click (**Cmd** on macOS) to discard them together, or use **Discard all changes** in the Changes menu. It drops all changes to a file after a confirmation, and deletes a file that is not in the last commit.
 - **History**: past commits and their diffs.
-- **Issues**, for GitHub repositories when the machine supports them: search, filter by **Open**, **Closed** or **All**, create, edit, comment, close as completed or not planned and reopen.
-- **Pull requests**, for GitHub repositories when the machine supports them: search, filter, create, review, merge and update them, and see whether a pull request has conflicts.
+- **Issues**, for GitHub, GitLab, Gitea and Forgejo repositories when the machine supports them: search, filter by **Open**, **Closed** or **All**, create, edit, comment, close (with completed or not planned reasons on GitHub) and reopen.
+- **Pull requests**, for GitHub, GitLab, Gitea and Forgejo repositories when the machine supports them: search, filter, create, review, merge and update pull or merge requests, and see whether one has conflicts.
 
-For GitHub repositories, **Issues** and **Pull requests** run the GitHub CLI (`gh`) on the machine, so it needs to be installed there. Signing in to GitHub from the panel uses it too.
+For GitHub repositories, **Issues** and **Pull requests** need the GitHub CLI (`gh`) installed on the machine. GitLab, Gitea and Forgejo support requires Open Terminal 0.19.1 or newer. Manage your accounts from the Git panel menu or in the machine's **Settings > Git accounts** (see [Select a machine in chat](/features/open-terminal/setup/connecting#7-select-a-machine-in-chat)).
 
 **Work on this** on an issue, **Fix** on a failing check, **Address feedback** on a pull request and **Resolve conflicts in chat** on a conflicting one write a request into the message input. **Add to chat** on a comment or review (in a pull request's **Activity** or on an issue) writes that comment's text there. Review it and send it to hand the work to the AI. **Address feedback** shows on an open pull request that has comments or failing checks.
 

@@ -15,7 +15,7 @@ Typical uses:
 
 ## Create a router model
 
-Open **Settings > Models** (admin section). Below the model list, find **Router Models** and click **+** (**Add Router Model**). Once saved, router models are also listed under **View > Router Models** in the model list's filter. Give it a name and ID like any model, then add rules. The model shows up in the model selector once you save it.
+Open **Settings > Models** (admin section). Below the model list, find **Router Models** and click **+** (**Add Router Model**). Once saved, router models are also listed under **Source > Router Models** in the model list's filter. Give it a name and ID like any model, then add rules. The model shows up in the model selector once you save it.
 
 People also need access to the models a router model uses. Set the router model's access control for who can pick it, and make sure the same people can use the models it routes to.
 
@@ -32,6 +32,8 @@ A router model checks its rules in this order, and the first rule that applies d
 Patterns are checked before conditions, each in list order.
 
 Add at least one default model. A request that matches nothing and has no default model fails.
+
+When a router picks a model in a chat, that turn adds the picked model's tools and default filters and uses its function calling mode, streaming setting, compaction threshold and background task switches. The chat keeps its own [Tool Permissions](/features/tools#tool-approval) mode for that turn. After a background command, subagent or timer finishes, the next turn stays on the router model so it routes again.
 
 ### Default models
 
