@@ -97,7 +97,7 @@ If `TERMINALS_API_KEY` is unset, `terminals serve` generates a key and prints it
 
 With Helm the chart generates the shared key and configures it on both sides. With Docker Compose set `TERMINALS_API_KEY` in a `.env` file next to the Compose file, see [Deployment](#deployment).
 
-The key covers every call from Open WebUI: **Verify Connection**, the terminals API and terminal traffic, which also carry the user's ID and the `X-Machine-*` [headers](/features/open-terminal/terminals/orchestration/api-troubleshooting#headers-sent-to-the-terminals-server).
+The key covers **Verify Connection**, the terminals API and terminal traffic. Terminal traffic also carries the user's ID and the `X-Machine-*` [headers](/features/open-terminal/terminals/orchestration/api-troubleshooting#headers-sent-to-the-terminals-server).
 
 ---
 

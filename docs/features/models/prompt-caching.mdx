@@ -18,6 +18,8 @@ Hosted providers cache the KV state of a request's **prefix**: when two requests
 
 Caching has to be supported and on for your requests. OpenAI, Gemini, DeepSeek and most OpenAI-compatible gateways cache identical leading tokens automatically, with no opt-in. **Anthropic** caches only when each request asks for it, for both its explicit (cache breakpoints) and implicit caching, and bills cache writes, so it is never on silently. Anthropic models behind OpenAI-compatible gateways such as OpenRouter or LiteLLM keep the prefix cached through tool loops, since a cache marker on a tool result reaches the gateway. If your endpoint does not cache prompts at all, none of the settings here change cost or latency.
 
+Open WebUI preserves `cache_control` markers when merging system prompt blocks and when converting requests to the Responses API (across messages, tools, tool calls and tool results). For OpenAI and Azure OpenAI connections, Open WebUI strips `cache_control` markers before sending the request.
+
 To check, watch the cached-token counts in your provider's usage response (for example cache-read and cache-creation input tokens). With a correct setup the cached portion grows with the conversation while the uncached input per turn stays roughly constant.
 
 ## What breaks the cache in Open WebUI?
@@ -28,7 +30,7 @@ Anything that changes the system message, the tool list or an earlier user messa
 |---|---|---|
 | **Preload files** | Retrieves file and knowledge chunks and injects them, with the RAG template, into the latest message on every turn | High: injected content changes per query |
 | **Full text** switch | Injects a whole file into every message | Very high. It is a **Preload files** sub-mode, so it does nothing while Preload files is off |
-| **Citations** | With Native function calling, appends source markers to the tool result that produced them, saved with it. With Legacy, adds the sources with the RAG template to your message on every turn (to the system message with `RAG_SYSTEM_CONTEXT`) | None with Native. High with Legacy |
+| **Citations** | With Native function calling, appends source markers to the tool result that produced them, saved with it. With Legacy, adds the sources with the RAG template to your message on every turn (to the system message with `RETRIEVAL_SYSTEM_CONTEXT`) | None with Native. High with Legacy |
 | **Memory** | With Native function calling, adds recalled memories the chat has not received yet as a hidden `recall_memories` tool result after your message. Otherwise appends them to your message on every turn | None with Native. High with Legacy: changes whenever memories change |
 | **Voice mode prompt** | Prepends a short voice instruction to the system message | Low: constant while voice mode is on |
 | **Attachment metadata block** | Lists the files, knowledge bases, notes and chats attached to a message as metadata (ids and names, no content) in that message | Low: stable as long as the attachments don't change |
@@ -67,7 +69,7 @@ Every resource a chat can carry has builtin tools, all of which need **Native** 
 |---|---|---|
 | Files attached to the chat | `list_chat_files`, `query_chat_files`, `grep_chat_files`, `view_file`, `display_file` | **Files** |
 | Knowledge bases, including the knowledge of the folder the chat is in | `query_knowledge_files`, `search_knowledge_files`, `grep_knowledge_files`, `view_file`, `display_file`, plus the discovery tools when no knowledge is attached | **Knowledge Base** |
-| Notes | `search_notes`, `view_note` | **Notes** |
+| Notes | `search_notes`, `manage_note` | **Notes** |
 | The user's chats | `search_chats`, `view_chat` | **Chat History** |
 
 Each tool re-resolves and access-checks the resource on every call, so no content enters the context unless the model asks for it, and an attachment the user can no longer open is skipped. See [Built-in Tools](/features/tools/built-in-tools) and [Knowledge](/features/knowledge/).

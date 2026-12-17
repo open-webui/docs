@@ -26,7 +26,7 @@ docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock nickfedor/wat
    docker pull ghcr.io/open-webui/open-webui:main
    ```
 
-   Pull the same tag you run, such as `:cuda`, `:ollama` or a version tag, and use that same tag in step 3.
+   Pull the same tag you run, such as `:cuda`, `:ollama` (deprecated) or a version tag, and use that same tag in step 3.
 
 3. Start the container again:
 

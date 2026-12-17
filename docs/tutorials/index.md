@@ -45,6 +45,7 @@ Connect Open WebUI to LLM providers, monitoring platforms, developer tools and e
 | [Browser Search Engine](/tutorials/integrations/dev-tools/browser-search-engine) | Add Open WebUI as a browser search engine | User · 5 min |
 | [Notion (MCP)](/tutorials/integrations/mcp-notion) | Connect Notion via Model Context Protocol | User · 5 min |
 | [OneDrive & SharePoint](/tutorials/integrations/onedrive-sharepoint) | Pull Microsoft 365 documents into Open WebUI | Admin · 30 min |
+| [Xberg Document Extraction](/tutorials/integrations/xberg) | Extract text from uploads with a self-hosted Xberg server | Admin · 15 min |
 
 [Browse all integration tutorials →](/tutorials/integrations)
 

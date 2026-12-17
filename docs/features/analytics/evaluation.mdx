@@ -76,7 +76,7 @@ And here's an example of setting up a multi-model comparison, similar to an aren
 
 ## Feedback
 
-Every rating is listed under **Feedback** in the menu in the page title of **Settings > Analytics** (admin section). The **Search** box matches the rater's name or email, the model, and the rating's reason and comment. The filter menu narrows the list to one **Model** and sorts it by **Result**, **Model** or **User**. **Export as JSON** and **Export as CSV** in the **Actions** menu download the ratings.
+Every rating is listed under **Feedback** in the menu in the page title of **Settings > Analytics** (admin section). The **Search** box matches the rater's name or email, the model, and the rating's reason and comment. The filter menu narrows the list to one **Model** and sorts it by **Result**, **Model** or **User**. **Export as JSON** and **Export as CSV** in the **Actions** menu download the ratings. Admins can also export through the API with `GET /api/v1/evaluations/feedbacks/all/export`, limited to one model with `model_id` and to a time range with `start_date` and `end_date` in Unix seconds.
 
 ## Leaderboard
 
@@ -88,7 +88,7 @@ This is a sample leaderboard layout:
 
 ### Model Activity Tracking
 
-In addition to overall Elo ratings, you can view a model's performance history through the **Model Activity Chart**. This feature provides a chronological view of how a model's evaluation has evolved over time.
+In addition to overall Elo ratings, you can view a model's performance history through the **Activity** chart in its leaderboard window. This feature provides a chronological view of how a model's evaluation has evolved over time.
 
 - **Diverging Chart**: The chart displays wins (positive) and losses (negative) daily or weekly, giving you a clear visual indicator of the model's reliability over time.
 - **Time Ranges**: You can toggle between different time horizons: **30D**, **1Y** or **All**.

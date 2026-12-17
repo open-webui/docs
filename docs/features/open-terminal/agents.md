@@ -60,7 +60,7 @@ Select a machine in the chat, then open the model picker. Each agent model is na
 
 ## Chat Tools for the Agent
 
-Claude Code, Codex and ACP agents get the chat's tools as an MCP server named `open-webui`. With [API key endpoint restrictions](/features/authentication-access/api-keys#endpoint-restrictions) on, allow `/api/v1/mcp` so the agent can reach them. The requirements and the `owui` command are covered in [Open WebUI from the machine](/features/open-terminal#open-webui-from-the-machine).
+Claude Code and Codex get the chat's tools as an MCP server named `open-webui`, and so do ACP agents that support HTTP MCP. It carries the chat's workspace tools, OpenAPI tool servers and MCP connectors, and the built-in tools except those the agent already has or that only work inside a chat's own turn: `ask_user`, `execute_code`, `run_program`, `display_file`, `write_todos`, `timer` and the skill tools. With [API key endpoint restrictions](/features/authentication-access/api-keys#endpoint-restrictions) on, allow `/api/v1/mcp` so the agent can reach them. The requirements and the `owui` command are covered in [Open WebUI from the machine](/features/open-terminal#open-webui-from-the-machine). That server also includes the machine's browser, terminal and desktop tab tools so the agent can open a shared session beside the chat (see [Shared tabs](./terminal-pane.md#shared-tabs)).
 
 ## Reading the Steps
 

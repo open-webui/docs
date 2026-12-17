@@ -18,7 +18,7 @@ What to change depends on the deployment. On weak hardware kept fully local (a R
 
 **Single user, best quality** (local plus external APIs):
 
-1. **Embeddings**: `RAG_EMBEDDING_ENGINE=openai`, or `ollama` with `nomic-embed-text` on a fast server.
+1. **Embeddings**: `EMBEDDING_ENGINE=openai`, or `ollama` with `nomic-embed-text` on a fast server.
 2. **System model**: `gpt-5.6-luna` or `gemini-3.5-flash-lite`.
 3. **Caching**: `MODELS_CACHE_TTL=300`.
 4. **Vector DB**: PGVector or ChromaDB; either is fine short of massive data.
@@ -27,7 +27,7 @@ What to change depends on the deployment. On weak hardware kept fully local (a R
 
 1. **Database**: PostgreSQL.
 2. **Content extraction**: Tika, Docling or another external loader. The default pypdf extractor leaks memory. See [Move content extraction out of the process](#content-extraction-engine).
-3. **Embeddings**: `RAG_EMBEDDING_ENGINE=openai`, `azure_openai` or `ollama`. See [Offload embeddings](#embedding-engine).
+3. **Embeddings**: `EMBEDDING_ENGINE=openai`, `azure_openai` or `ollama`. See [Offload embeddings](#embedding-engine).
 4. **Tool calling**: Native mode on every model (the default). Legacy mode is unsupported and breaks the KV cache. See [Tool Calling Modes](/features/tools#tool-calling-modes-default-vs-native).
 5. **Thread pool**: `THREAD_POOL_SIZE=500`.
 6. **Streaming**: `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE=7`.
@@ -39,7 +39,7 @@ What to change depends on the deployment. On weak hardware kept fully local (a R
 12. **Compression**: `ENABLE_COMPRESSION_MIDDLEWARE=False` if your load balancer, ingress or CDN compresses. See [Turn off app-side compression](#http-response-compression).
 13. **WebSocket heartbeats**: `WEBSOCKET_HEARTBEAT_INTERVAL=60`. See [Lengthen WebSocket heartbeats](#websocket-heartbeats).
 14. **WebSocket compression**: `UVICORN_WS_PER_MESSAGE_DEFLATE=false`. See [Turn off WebSocket frame compression](#websocket-frame-compression).
-15. **JSON encoder**: `ENABLE_ORJSON=True`, the default. See [Keep the fast JSON encoder](#json-encoder).
+15. **JSON parser**: `ENABLE_JITER=True`, the default. See [Keep the fast JSON encoder](#json-encoder).
 
 ## Give background tasks a small model {#dedicated-system-models}
 
@@ -75,14 +75,20 @@ Open WebUI records presence by writing each user's `last_active_at`. Unthrottled
 With [`DATABASE_POOL_SIZE`](/reference/env-configuration#database_pool_size) unset, PostgreSQL uses SQLAlchemy's default of 5 connections plus 10 overflow. If you see `QueuePool limit reached` or connection timeouts, raise it:
 
 - `DATABASE_POOL_SIZE=15`
-- `DATABASE_POOL_MAX_OVERFLOW=20` (applies once `DATABASE_POOL_SIZE` is set; default `0`)
+- `DATABASE_POOL_MAX_OVERFLOW=20` (applies once `DATABASE_POOL_SIZE` is set; default `0`, `-1` for no limit)
 - `DATABASE_POOL_TIMEOUT` (seconds to wait for a free connection; default `30`)
 
 Count the synchronous pool, the asynchronous pool and any pgvector pool on the same server, multiply by workers across replicas, and leave room for other clients. SQLite sizes its pool differently; see [The container is OOM-killed](/troubleshooting/slow-or-cut-off#sqlite-memory-footprint-on-constrained-containers).
 
 ## Decide on database session sharing {#database-session-sharing}
 
-[`DATABASE_ENABLE_SESSION_SHARING`](/reference/env-configuration#database_enable_session_sharing) (default `False`) lets a database call reuse its request's session. Keep it off on SQLite and low-spec hardware (Raspberry Pi, containers capped around 250m CPU), where it causes slow admin pages, timeouts and an unresponsive UI. Consider turning it on for PostgreSQL with adequate resources and many users.
+[`DATABASE_ENABLE_SESSION_SHARING`](/reference/env-configuration#database_enable_session_sharing) (default `False`) sets how long a request keeps its database connection. Leave it off.
+
+With it off, each database call in a request takes a connection from the pool and returns it as soon as the call finishes. Calls nested inside that call reuse its connection, so they need no extra connection.
+
+With it on, a request runs all its calls on one connection and keeps it until the request ends or saves its changes. The request skips a few round trips to the database per call. It also keeps the connection while it does other work, so fewer requests fit in the same pool. Behind a connection pooler in transaction mode, such as PgBouncer, the request holds one of the pooler's PostgreSQL connections for that whole time.
+
+Turn it on only when Open WebUI reaches the database over a high-latency connection, for example a database in another region. Keep it off on SQLite and on small hardware such as a Raspberry Pi or a container capped at about 250m CPU. On those, it makes admin pages slow and the UI unresponsive.
 
 ## Choose a vector database {#vector-database}
 
@@ -134,9 +140,9 @@ The default extractor uses Python libraries including pypdf that leak memory dur
 
 ## Offload embeddings {#embedding-engine}
 
-The default SentenceTransformers engine (all-MiniLM-L6-v2) loads PyTorch and the model into every replica at startup. Fine for personal use; for multi-user deployments set [`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#embedding_engine) to `openai`, `azure_openai` or `ollama` (for example with `nomic-embed-text`), and no embedding model is loaded in Open WebUI. On a Raspberry Pi, the default is still lighter than running a full Ollama on the same device. This is set in **Settings > Documents** under **Embedding Model Engine**.
+The default SentenceTransformers engine (all-MiniLM-L6-v2) loads PyTorch and the model into every replica at startup. Fine for personal use; for multi-user deployments set [`EMBEDDING_ENGINE`](/reference/env-configuration#embedding_engine) to `openai`, `azure_openai` or `ollama` (for example with `nomic-embed-text`), and no embedding model is loaded in Open WebUI. On a Raspberry Pi, the default is still lighter than running a full Ollama on the same device. This is set in **Settings > Documents** under **Embedding Model Engine**.
 
-If you keep the local engine, raise **Embedding Batch Size** in **Settings > Documents** or [`RAG_EMBEDDING_BATCH_SIZE`](/reference/env-configuration#embedding_batch_size). The default `1` embeds one chunk at a time, which makes large CSV, XLSX and multi-file uploads slow. Larger batches use more memory.
+If you keep the local engine, raise **Embedding Batch Size** in **Settings > Documents** or [`EMBEDDING_BATCH_SIZE`](/reference/env-configuration#embedding_batch_size). The default `1` embeds one chunk at a time, which makes large CSV, XLSX and multi-file uploads slow. Larger batches use more memory.
 
 ## Chunk documents well {#document-chunking}
 
@@ -177,7 +183,7 @@ Every open tab pings the server every 30 seconds by default. [`WEBSOCKET_HEARTBE
 
 ### Keep the fast JSON encoder {#json-encoder}
 
-All JSON (request bodies, responses, saved chats, provider requests, streamed chunks, Socket.IO events including those over Redis) goes through [orjson](https://pypi.org/project/orjson/), several times faster than the standard `json` module. It matters most in clustered deployments, for parsing streamed chunks and for long chats. Leave [`ENABLE_ORJSON=True`](/reference/env-configuration#enable_orjson) on. Anything orjson cannot encode falls back to the standard library; `NaN` and `Infinity` serialize as `null` where the standard library raises.
+Incoming JSON (HTTP request bodies, upstream responses, streamed chunks, database JSON columns and Socket.IO events including those over Redis) is parsed with [Jiter](https://pypi.org/project/jiter/), while serializing stays on Python's standard `json` module. This helps most in clustered deployments, when parsing streamed chunks and for long chats. Leave [`ENABLE_JITER=True`](/reference/env-configuration#enable_jiter) on.
 
 ### Raise the log level {#log-level}
 
@@ -239,10 +245,10 @@ The amd64 download is about 200 MB against about 1.6 GB, memory stays at the app
 
 | Feature | Setting |
 |---|---|
-| Embeddings | `RAG_EMBEDDING_ENGINE=openai`, `azure_openai` or `ollama`. The local engine is unavailable |
+| Embeddings | `EMBEDDING_ENGINE=openai`, `azure_openai` or `ollama`. The local engine is unavailable |
 | Vector database | `VECTOR_DB` defaults to `pgvector`. Set `PGVECTOR_DB_URL`, or use a PostgreSQL `DATABASE_URL` with the pgvector extension. Other stores fail on first use |
 | Documents | `CONTENT_EXTRACTION_ENGINE` for PDFs and Office files. Text, Markdown, CSV, HTML and XML are read in-process |
-| Reranking | `RAG_RERANKING_ENGINE=external`, or leave the reranking model empty for cosine scoring |
+| Reranking | `RERANKING_ENGINE=external` or `decisions`, or leave the reranking model empty for cosine scoring |
 | Speech | An external `AUDIO_STT_ENGINE`, or `web` for browser recognition. An external `AUDIO_TTS_ENGINE`, or the default browser voice. `BYPASS_PYDUB_PREPROCESSING` is always on |
 | Database and files | `DATABASE_URL` on SQLite or PostgreSQL, `STORAGE_PROVIDER=local` or `s3`. Anything else stops startup |
 
@@ -250,8 +256,8 @@ The tiktoken encoding downloads on first use of the `token` text splitter (cache
 
 ### Keep models out of the process on the standard image {#offload-auxiliary-models}
 
-- **Speech-to-text**: local Whisper, the default, loads on first transcription and stays. Use the browser with **Settings > Audio > Speech-to-Text Engine** or [`AUDIO_STT_ENGINE=web`](/reference/env-configuration#audio_stt_engine). With an external STT engine (OpenAI, Deepgram, Azure, Mistral) that accepts raw audio, [`BYPASS_PYDUB_PREPROCESSING=true`](/reference/env-configuration#bypass_pydub_preprocessing) skips the CPU-heavy pydub conversion, compression and splitting. Only use it if the provider handles unprocessed audio.
-- **Reranking**: with hybrid search on (`ENABLE_RAG_HYBRID_SEARCH=True`) and a local `RAG_RERANKING_MODEL`, every worker loads the reranker at startup. Use [`RAG_RERANKING_ENGINE=external`](/reference/env-configuration#reranking_engine) or leave the model empty.
+- **Speech-to-text**: local Whisper, the default, loads on first transcription and stays. Use the browser with **Settings > Audio > Speech-to-Text Engine** or [`AUDIO_STT_ENGINE=web`](/reference/env-configuration#audio_stt_engine). With an external STT engine (OpenAI, Deepgram, Azure, Mistral) that accepts raw audio, [`BYPASS_PYDUB_PREPROCESSING=true`](/reference/env-configuration#bypass_pydub_preprocessing) skips the CPU-heavy ffmpeg conversion, compression and splitting. Only use it if the provider handles unprocessed audio.
+- **Reranking**: with hybrid search on (`ENABLE_HYBRID_SEARCH=True`) and a local `RERANKING_MODEL`, every worker loads the reranker at startup. Use [`RERANKING_ENGINE=external`](/reference/env-configuration#reranking_engine) or `decisions`, or leave the model empty.
 - **Text-to-speech**: `AUDIO_TTS_ENGINE=transformers` loads a speech model on first use. Pick an external engine.
 
 Image generation and the code interpreter run externally or in the browser and hold no model in server memory.
@@ -263,7 +269,7 @@ Highest impact first, all in **Settings > System Model**:
 1. **Autocomplete Generation**: [`ENABLE_AUTOCOMPLETE_GENERATION=False`](/reference/env-configuration#enable_autocomplete_generation), the default. Keep it off; it triggers on every keystroke.
 2. **Follow Up Generation**: `ENABLE_FOLLOW_UP_GENERATION=False`.
 3. **Title Generation**: `ENABLE_TITLE_GENERATION=False`.
-4. **Tag Generation**: `ENABLE_TAGS_GENERATION=False`.
+4. **Tags Generation**: `ENABLE_TAGS_GENERATION=False`.
 
 ## Tune Redis {#redis-tuning}
 

@@ -158,10 +158,11 @@ Signing an account out of every device is stored in the database and works with 
 - An administrator clicks **Sign out all devices** in the user's edit dialog (see [Signing a User Out of Every Device](/features/authentication-access/rbac/roles#signing-a-user-out-of-every-device)).
 - The user sets up or replaces their authenticator or generates new recovery codes, or an operator resets their MFA.
 - An administrator changes the [two-factor sign-in](#two-factor-sign-in) settings, which signs out every account.
+- An administrator archives the account in **Settings > Users**, or SCIM sets `active` to `false` for a non-admin (see [Archiving a User](/features/authentication-access/rbac/roles#archiving-a-user)).
 
 From then on, every token issued to the account before that moment is refused. The account's live connections are closed, and automation and sub-agent runs in progress for that user lose access. Every open live connection is also rechecked every 30 seconds and closed once its session has been revoked or has expired. API keys stay valid. Delete or regenerate the key to cut it off. The check reads the database on every request, and requests are refused while the database cannot be reached.
 
-Deactivating an account keeps the tokens already issued to it, with the account's role rechecked on every request. Use **Sign out all devices** as well to end its sessions.
+Archiving an account (in **Settings > Users** or through SCIM `active=false` for non-admins) revokes its tokens and stored OAuth sessions right away without Redis, and blocks sign-in and API keys. See [Archiving a User](/features/authentication-access/rbac/roles#archiving-a-user).
 
 :::warning Signing Out of a Single Session Requires Redis
 
@@ -286,7 +287,7 @@ FORWARDED_ALLOW_IPS=192.168.1.100
 
 ## OAuth and SSO
 
-If you use an OAuth/OIDC provider for authentication, several options help you control access.
+If you use an OAuth/OIDC provider for authentication, several options help you control access. For SAML 2.0 sign-in, set [`SAML_IDP_METADATA_URL`](/reference/env-configuration#saml_idp_metadata_url) in the environment at startup and review strict-mode and replay-protection details in [SAML 2.0](/features/authentication-access/auth/sso#saml-20).
 
 ### Domain and group restrictions
 
@@ -394,7 +395,7 @@ Total connections across your deployment can reach (pool size + max overflow) x 
 
 ## API Keys
 
-API keys provide programmatic access to Open WebUI with the same permissions as the user who created them.
+API keys provide programmatic access to Open WebUI with the same permissions as the user who created them. Open WebUI stores a SHA-256 hash and a masked hint for each key. See [API Keys](/features/authentication-access/api-keys).
 
 ```bash
 # Enable API key creation (default: disabled for non-admin users)
@@ -410,7 +411,7 @@ ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS=true
 API_KEYS_ALLOWED_ENDPOINTS=/api/chat/completions,/api/v1/models
 ```
 
-This is useful when distributing keys to external services or automations, where you want to limit what a compromised key can access. With endpoint restrictions on, the same list also limits what a connected [Open Terminal machine](/features/open-terminal#open-webui-from-the-machine) can reach, since commands and coding agents on it call Open WebUI as your user.
+This is useful when distributing keys to external services or automations, where you want to limit what a compromised key can access. With endpoint restrictions on, the same list also limits what a connected [Open Terminal machine](/features/open-terminal#open-webui-from-the-machine) can reach, since commands and coding agents on it call Open WebUI as your user. To block a machine from calling Open WebUI altogether, turn off **Open WebUI Access** in its connection settings. See [What `owui` can reach](/features/open-terminal/advanced/security#what-owui-can-reach).
 
 ### User permissions
 
@@ -571,7 +572,7 @@ Offline mode covers only the connections Open WebUI makes on its own behalf. Con
 The RAG web loader can fetch content from URLs. By default, it cannot access local network addresses:
 
 ```bash
-ENABLE_RAG_LOCAL_WEB_FETCH=false
+ENABLE_LOCAL_WEB_FETCH=false
 ```
 
 Setting this to `true` allows the web loader to fetch content from private IP ranges, which may be necessary in some environments but introduces SSRF risk.
@@ -610,15 +611,21 @@ Profile images stored as base64 `data:` URIs are also constrained to a MIME-type
 PROFILE_IMAGE_ALLOWED_MIME_TYPES=image/png,image/jpeg
 ```
 
+Open WebUI checks uploaded tool and model icon files, icon data URIs and tool server connection icon reads against `PROFILE_IMAGE_ALLOWED_MIME_TYPES`. It also validates tool and model icon URLs for safe schemes and paths, clearing or rejecting disallowed icons.
+
 ### Iframe content-security-policy
 
-Open WebUI renders LLM-generated and user-uploaded HTML inside `srcdoc` iframes for Artifacts, code/HTML previews, file previews, citation modals and Visualizations. The `sandbox` attribute on those iframes provides the baseline isolation. For deployments that want a stronger limit on what the rendered HTML can do, particularly outbound network requests, set a CSP that is injected into every iframe document:
+Open WebUI renders LLM-generated and user-uploaded HTML inside `srcdoc` iframes for Previews, code/HTML previews, file previews, citation modals and Visualizations. The `sandbox` attribute on those iframes provides the baseline isolation. For deployments that want a stronger limit on what the rendered HTML can do, particularly outbound network requests, set a CSP that is injected into every iframe document:
 
 ```bash
 IFRAME_CSP=default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'
 ```
 
-The example above lets inline scripts run inside the sandbox (needed for most artifacts) but blocks all `fetch`/`XMLHttpRequest`/`WebSocket` traffic, useful when you do not want a model to be able to exfiltrate session data through a generated artifact. Tighten or relax as appropriate. An overly strict policy will break legitimate artifacts.
+The example above lets inline scripts run inside the sandbox (needed for most previews) but blocks all `fetch`/`XMLHttpRequest`/`WebSocket` traffic, useful when you do not want a model to be able to exfiltrate session data through a generated preview. Tighten or relax as appropriate. An overly strict policy will break legitimate previews.
+
+**iframe Sandbox Allow Downloads** is a per-user setting in **Settings > Preferences** (on by default, with the default set in **Settings > Interface**). It controls `allow-downloads` on Previews, HTML/code previews, file previews, citation modals and visualization iframes, while saved artifacts follow the rules below.
+
+**Saved artifacts** run in sandboxed iframes loaded with session-stamped view tokens and have no origin of their own. Artifacts with tools use `allow-scripts allow-forms allow-modals` and a strict CSP built on `default-src 'none'` that blocks external fetches and CDNs. Artifacts without tools add `allow-downloads allow-popups` and inherit `IFRAME_CSP`. Calling a tool requires the viewer's approval. Once approved, read-only tools run without asking again, while `search_web`, `fetch_url` and every other tool prompt on each call.
 
 ### File upload limits
 
@@ -626,14 +633,16 @@ By default, there are no size or count limits on uploaded files. To prevent stor
 
 ```bash
 # Maximum file size in MB (no default limit)
-RAG_FILE_MAX_SIZE=50
+FILE_MAX_SIZE=50
 
 # Maximum number of files per upload operation (no default limit)
-RAG_FILE_MAX_COUNT=10
+FILE_MAX_COUNT=10
 
 # Restrict allowed file extensions (empty = all allowed)
-RAG_ALLOWED_FILE_EXTENSIONS=pdf,txt,md,docx,csv
+ALLOWED_FILE_EXTENSIONS=pdf,txt,md,docx,csv
 ```
+
+Open WebUI checks `FILE_MAX_SIZE` before loading uploads and referenced images into server memory. Oversized stored and remote chat images are skipped. Oversized stored and remote images used for image editing or video generation are rejected with HTTP `413`.
 
 ---
 
@@ -659,7 +668,7 @@ ENABLE_FUNCTIONS=false
 ENABLE_TOOL_SERVERS=false
 ```
 
-This is stronger than [Safe Mode](#safe-mode). Safe Mode deactivates all Functions but leaves the feature in place. `ENABLE_PLUGINS=false` hides the workspace **Tools** and admin **Functions** pages and stops Tools, Functions, OpenAPI and MCP tool servers, Open Terminal machines, Tether machines and Tether tool servers from loading or running. [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools), [`ENABLE_FUNCTIONS`](/reference/env-configuration#enable_functions) and [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) switch off one of those parts each. All four need a restart.
+This is stronger than [Safe Mode](#safe-mode). Safe Mode deactivates all Functions but leaves the feature in place. `ENABLE_PLUGINS=false` hides the workspace **Tools** and admin **Functions** pages and stops Tools, Functions, OpenAPI and MCP tool servers, Open Terminal machines, Tether machines and Tether tool servers from loading or running. [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools), [`ENABLE_FUNCTIONS`](/reference/env-configuration#enable_functions) and [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) switch off one of those parts each. All four need a restart. To disable Tether desktop connections on their own, turn off `ENABLE_TETHER` (a persisted runtime setting, so changing it needs no restart and drops active connections on the 15-second permission check), or restrict non-admins with [`USER_PERMISSIONS_FEATURES_TETHER`](/reference/env-configuration#user_permissions_features_tether).
 
 ### Code execution
 

@@ -75,7 +75,7 @@ snapshot_download(
 )
 ```
 
-Copy the contents of that cache directory to `/app/backend/data/cache/embedding/models/` in the target deployment, preserving its structure. Set [`RAG_EMBEDDING_MODEL`](/reference/env-configuration#embedding_model) to the matching model identifier. If you use a separate local embedding service, prepare its model cache according to that service's instructions instead. Prepare any enabled reranking or extraction models in the same way using their service's cache requirements.
+Copy the contents of that cache directory to `/app/backend/data/cache/embedding/models/` in the target deployment, preserving its structure. Set [`EMBEDDING_MODEL`](/reference/env-configuration#embedding_model) to the matching model identifier. If you use a separate local embedding service, prepare its model cache according to that service's instructions instead. Prepare any enabled reranking or extraction models in the same way using their service's cache requirements.
 
 ## Enable offline settings {#how-to-enable-offline-mode}
 
@@ -84,12 +84,12 @@ After preparing the models and dependencies, set these variables using your depl
 ```bash
 OFFLINE_MODE=true
 HF_HUB_OFFLINE=1
-RAG_EMBEDDING_MODEL_AUTO_UPDATE=false
-RAG_RERANKING_MODEL_AUTO_UPDATE=false
+EMBEDDING_MODEL_AUTO_UPDATE=false
+RERANKING_MODEL_AUTO_UPDATE=false
 WHISPER_MODEL_AUTO_UPDATE=false
 ```
 
-`OFFLINE_MODE=true` on its own sets `HF_HUB_OFFLINE=1`, disables the version check, hides **Search providers** and **Search connectors** (they fetch lists from `catalog.openwebui.com`) and forces all three `*_AUTO_UPDATE` flags to false. The four extra lines repeat that, so they are optional. `ENABLE_VERSION_UPDATE_CHECK=false` is the standalone switch for the version check alone. `WHISPER_MODEL_AUTO_UPDATE=false` only blocks the first attempt. If the Whisper model is missing from the cache, Open WebUI retries with downloads enabled, and only `HF_HUB_OFFLINE=1` blocks that retry, so prepare the cache first. See the [offline configuration reference](/reference/env-configuration#offline_mode) for the full behavior.
+`OFFLINE_MODE=true` on its own sets `HF_HUB_OFFLINE=1`, disables the version check, hides **Search providers** and **Search connectors** (they fetch lists from `catalog.openwebui.com`), forces all three `*_AUTO_UPDATE` flags to `false` and sets the default of [`ENABLE_RUNTIMES`](/reference/env-configuration#enable_runtimes) to `false`. The four extra lines repeat that, so they are optional. `ENABLE_VERSION_UPDATE_CHECK=false` is the standalone switch for the version check alone. `WHISPER_MODEL_AUTO_UPDATE=false` only blocks the first attempt. If the Whisper model is missing from the cache, Open WebUI retries with downloads enabled, and only `HF_HUB_OFFLINE=1` blocks that retry, so prepare the cache first. See the [offline configuration reference](/reference/env-configuration#offline_mode) for the full behavior.
 
 :::warning Prepare caches before enabling offline settings
 
@@ -114,10 +114,10 @@ services:
     environment:
       - OFFLINE_MODE=true
       - HF_HUB_OFFLINE=1
-      - RAG_EMBEDDING_MODEL_AUTO_UPDATE=false
-      - RAG_RERANKING_MODEL_AUTO_UPDATE=false
+      - EMBEDDING_MODEL_AUTO_UPDATE=false
+      - RERANKING_MODEL_AUTO_UPDATE=false
       - WHISPER_MODEL_AUTO_UPDATE=false
-      - RAG_EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+      - EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
       # Optional: only needed when using local speech-to-text.
       - WHISPER_MODEL=Systran/faster-whisper-large-v3
     volumes:

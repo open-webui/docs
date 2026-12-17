@@ -45,7 +45,7 @@ Spotted an error or outdated information? [Let us know](https://github.com/open-
 - **Full AI platform** with Chat, Notes, Channels, Automations, Open Terminal, voice/video calls and image generation
 - **Cloud storage in chat** with Google Drive, OneDrive (personal and business) and SharePoint file pickers
 - **Deploy anywhere** on your own infrastructure, fully air-gapped if needed
-- **Free community edition** with unlimited users, OIDC/OAuth SSO, LDAP, RBAC and SCIM 2.0 included
+- **Free community edition** with unlimited users, OIDC/OAuth SSO, SAML 2.0, LDAP, RBAC and SCIM 2.0 included
 - **Any model, any provider** including Ollama, OpenAI, Anthropic, Google, Azure, Bedrock and any OpenAI-compatible API
 - **Knowledge & RAG** with 13 vector databases, 8 content extraction engines and hybrid BM25 + vector search with cross-encoder reranking
 
@@ -66,7 +66,7 @@ Open WebUI's free edition against Onyx's Community Edition, the part carrying th
 | Capability | Open WebUI (free) | Onyx Community Edition (free) |
 | :--- | :--- | :--- |
 | OIDC / OAuth single sign-on | Included | Enterprise Edition |
-| SAML single sign-on | Via a [trusted-header proxy](/features/authentication-access/auth/sso#trusted-header) that terminates SAML | Enterprise Edition native support |
+| SAML single sign-on | Included ([SAML 2.0](/reference/env-configuration#saml)) | Enterprise Edition native support |
 | LDAP / Active Directory | Included | Not documented |
 | User groups and role-based access control | Included | Business tier or above |
 | Per-resource access grants (users and groups) | Included | Business tier or above |

@@ -131,7 +131,7 @@ The model editor lists what it found under **Detected Variables**, split into **
 
 ## User variables
 
-User variables let one shared system prompt produce a different result for each person. The system prompt carries a placeholder, and every user fills in their own value once, under **Settings > Profile > Advanced > User Variables**, as a list of key and value pairs:
+User variables let one shared system prompt produce a different result for each person. Custom connection headers also accept `{{user.variables.key_name}}` (see [Choose the Right Connection Settings](/getting-started/quick-start/connect-a-provider/#choose-the-right-connection-settings)). The system prompt carries a placeholder, and every user fills in their own value once, under **Settings > Profile > Advanced > User Variables**, as a list of key and value pairs:
 
 ```txt
 {{user.variables.key_name}}
@@ -140,8 +140,8 @@ User variables let one shared system prompt produce a different result for each 
 For example, a single shared model can carry `Address the user as {{user.variables.preferred_name}} and answer in {{user.variables.language}}.` and behave correctly for everyone. A key the user has not set becomes an empty string, so the raw placeholder never shows.
 
 - Keys follow the same rule as chat variables (`preferred_name`, `team2`). Keys that do not match are rejected.
-- Values are plain text, with the same length limits as chat variables, stored per user and only substituted into that user's own requests.
-- Values go into the prompt sent to the chat's model, so do not put secrets in them.
+- Values are stored per user, unencrypted in plain text, with the same length limits as chat variables, and substituted only into that user's own requests.
+- Any key referenced in a model's system prompt is sent to that model, so never reuse a header-token key in a system prompt.
 - A definition after the pipe has no effect on a user variable, and the model editor flags it.
 
 | | Chat variables | User variables |

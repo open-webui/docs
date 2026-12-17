@@ -204,7 +204,7 @@ Create a private `backends.env`, protected like `secrets.env`, and replace the p
 ```ini title="backends.env"
 DATABASE_URL=postgresql://REPLACE_USER:REPLACE_PASSWORD@postgres.example.com:5432/openwebui
 REDIS_URL=rediss://default:REPLACE_PASSWORD@redis.example.com:6379/0
-RAG_OPENAI_API_KEY=REPLACE_WITH_EMBEDDING_API_KEY
+EMBEDDING_OPENAI_API_KEY=REPLACE_WITH_EMBEDDING_API_KEY
 S3_ACCESS_KEY_ID=REPLACE_WITH_STORAGE_ACCESS_KEY
 S3_SECRET_ACCESS_KEY=REPLACE_WITH_STORAGE_SECRET_KEY
 ```
@@ -257,14 +257,14 @@ extraEnvVars:
         key: DATABASE_URL
   VECTOR_DB: pgvector
   PGVECTOR_CREATE_EXTENSION: 'false'
-  RAG_EMBEDDING_ENGINE: openai
-  RAG_EMBEDDING_MODEL: REPLACE_WITH_EMBEDDING_MODEL_ID
-  RAG_OPENAI_API_BASE_URL: https://embeddings.example.com/v1
-  RAG_OPENAI_API_KEY:
+  EMBEDDING_ENGINE: openai
+  EMBEDDING_MODEL: REPLACE_WITH_EMBEDDING_MODEL_ID
+  EMBEDDING_OPENAI_API_BASE_URL: https://embeddings.example.com/v1
+  EMBEDDING_OPENAI_API_KEY:
     valueFrom:
       secretKeyRef:
         name: openwebui-backends
-        key: RAG_OPENAI_API_KEY
+        key: EMBEDDING_OPENAI_API_KEY
   CONTENT_EXTRACTION_ENGINE: tika
   TIKA_SERVER_URL: http://tika.example.com:9998
   ENABLE_DB_MIGRATIONS: 'false'
@@ -341,7 +341,7 @@ This disables migrations on all replicas, applies the desired replica count and 
 
 Configure your controller for WebSockets, streamed responses without buffering, suitable request/idle timeouts and your required upload size. Socket.IO is served under `/ws/socket.io/`, so a path-based ingress must forward that prefix with upgrade headers. See [connection troubleshooting](/troubleshooting/broken-page-or-replies).
 
-Open WebUI enforces a size limit only when **Max Upload Size** (`RAG_FILE_MAX_SIZE`) or a knowledge base file limit is set. Its own `413` carries the message `Oops! The file you're trying to upload is too large.` Any other `413` on a knowledge upload comes from the ingress controller or another proxy in front of it, such as a service mesh or CDN. Raise its body size limit as described under [Key configuration notes](/getting-started/advanced-topics/https/requirements#which-open-webui-settings-go-with-the-proxy). On the NGINX Ingress Controller, that is the [`nginx.ingress.kubernetes.io/proxy-body-size`](https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-max-body-size) annotation, or `proxy-body-size` in its ConfigMap for all Ingress rules.
+Open WebUI enforces a size limit only when **Max Upload Size** (`FILE_MAX_SIZE`) or a knowledge base file limit is set. Its own `413` carries the message `Oops! The file you're trying to upload is too large.` Any other `413` on a knowledge upload comes from the ingress controller or another proxy in front of it, such as a service mesh or CDN. Raise its body size limit as described under [Key configuration notes](/getting-started/advanced-topics/https/requirements#which-open-webui-settings-go-with-the-proxy). On the NGINX Ingress Controller, that is the [`nginx.ingress.kubernetes.io/proxy-body-size`](https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-max-body-size) annotation, or `proxy-body-size` in its ConfigMap for all Ingress rules.
 
 Session affinity is optional with WebSockets on and required with [`ENABLE_WEBSOCKET_SUPPORT=false`](/reference/env-configuration#enable_websocket_support). See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). On the NGINX Ingress Controller, add these annotations to the Ingress resource:
 

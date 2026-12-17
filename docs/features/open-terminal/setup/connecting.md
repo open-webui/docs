@@ -44,10 +44,12 @@ Add Open Terminal in the **Machines** section, not in the **Tools** section unde
 | Field | What to enter |
 | :--- | :--- |
 | **URL** | `http://localhost:8000` (or `http://open-terminal:8000` if using Docker Compose) |
+| **Name** | Starts as the host of the **URL**, or **My Machine**. Type your own to replace it |
 | **API Key** | The password you chose during installation |
 | **Auth** | Leave as `Bearer` (the default). [Auth](#auth) covers why the other options break the interactive terminal |
 | **Chat Uploads** | Under **Advanced**, starts on `Filesystem` for a new connection. [Chat Uploads](#chat-uploads) covers what each option does |
 | **Working Directory Context** | Under **Advanced**, on by default. [Working Directory Context](#working-directory-context) covers when to turn it off |
+| **Content Extraction** | Under **Advanced**, shown while **Open WebUI Access** is on, off by default. [Content Extraction](#content-extraction) covers how it reads documents |
 | **User Shell Tools** | Under **Advanced**. Leave as `Automatic`. [User Shell Tools](#user-shell-tools) covers what `Always Include` changes |
 | **Forward cookies** | Under **Advanced**, off by default. Only turn it on for a machine that authenticates by cookie, since every cookie the browser holds for your Open WebUI domain travels with the request |
 
@@ -77,9 +79,11 @@ In the chat input area, click the cloud icon. Your machines appear under **Machi
 
 The selected machine name appears next to the cloud icon. The AI can now execute commands, read files, and run code through it. You can pick another machine at any time except while a reply is generating.
 
-Hover over a machine in the menu, click its **More** button and choose **System info** to see the CPU, memory, disk and network use, the uptime and the top processes it reports. The view refreshes every 5 seconds while it is open. For a machine with a separate instance per chat, **System info** appears once the chat is saved.
+Hover over a machine in the menu, click its **More** button and choose **Settings** to open its settings window. For a machine with a separate instance per chat, **Settings** appears once the chat is saved.
 
-Shells and commands keep running after you leave the chat that started them. **Sessions** in the same menu lists the ones you have running on the machine across all your chats, each with the chat it belongs to. Click the chat to open it, or stop a shell or command from the list, or all of them with **Stop all**.
+- **System info** shows CPU, memory, disk and network use, uptime, top processes and setup script progress or errors. It refreshes every 5 seconds while open.
+- **Sessions** lists shells and commands still running on the machine across all your chats, each with the chat it belongs to. Click a chat to open it. Stop a single shell or command, or stop all of them with **Stop all**.
+- **Git accounts** manages sign-ins for GitHub, GitLab, Gitea and Forgejo, including other public and self-hosted servers added with **Add server**. GitHub needs the GitHub CLI (`gh`) on the machine and accepts a one-time browser code or an access token. GitLab, Gitea and Forgejo accept an access token. Open WebUI saves those sign-ins on the machine so HTTPS clones, pulls, pushes, terminals, agents and the Git panel reuse them. This requires Open Terminal 0.19.1 or newer.
 
 ### 8. Enable native function calling
 
@@ -156,7 +160,7 @@ Four things change with it:
 
 - **The model does not need to support file upload.** With `Default`, attaching a file while a model without that capability is selected reports "Model(s) do not support file upload" and nothing uploads. With `Filesystem` the file never reaches the model as an attachment, so that check does not run.
 - **The model is told the path only when it can act on it.** Open WebUI passes the paths of attached files to the model alongside the message when the model is using native function calling in a saved conversation. Set the model to [Legacy](#8-enable-native-function-calling) function calling, or turn its **Builtin Tools** capability off, and the file still reaches the terminal while the model is left without its location.
-- **Images go the same way.** An image attached to a saved conversation is written to the working directory, and the model receives its path. Open WebUI still checks it against the selected models' image support first, so a model with no vision support turns it away at the input.
+- **Images go the same way.** An image attached to a saved conversation is written to the working directory, and the model receives its path. Open WebUI still checks it against the selected models' image support first, so a model with no vision support turns it away at the input. See [From the chat input](../file-browser.md#from-the-chat-input) for how raster images are kept and edited.
 - **Upload limits still apply.** The maximum file size and the maximum number of attachments configured for Open WebUI are both checked before anything is sent, so `Filesystem` does not lift them.
 
 On a machine with a [separate instance per chat](/features/open-terminal/terminals/orchestration/creating-terminals#machine-scope), a file attached to a new chat's first message uploads into that chat's instance when you send it.
@@ -172,6 +176,10 @@ The field is on every machine an administrator adds.
 **Working Directory Context** is under **Advanced** on connections an administrator adds. It is on by default. While it is on, Open WebUI asks the terminal for its current working directory on every message and writes it into the instructions of the command tool, so the model knows where its commands run.
 
 Tool instructions are part of the cached prefix of every request, so each change of directory starts the provider's [prompt cache](/features/models/prompt-caching) over. Turn the switch off to keep the instructions identical from message to message.
+
+## Content Extraction
+
+**Content Extraction** sits under **Advanced** on connections an administrator adds and is off by default. It appears and runs only while **Open WebUI Access** is turned on (see [Security Best Practices](/features/open-terminal/advanced/security)). When you turn it on, `read_file` extracts text from PDFs and other non-text, non-image documents using the [Content Extraction Engine](/features/knowledge/document-extraction) in **Settings > Documents** (admin section). Open WebUI checks its configured file size and allowed extension limits before extracting. If a file falls outside those limits or extraction fails, the machine reads it with its own reader.
 
 ## User Shell Tools
 

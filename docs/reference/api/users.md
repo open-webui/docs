@@ -11,7 +11,7 @@ Sign in, manage API keys, and administer users and groups. Admin-only endpoints 
 | :--- | :--- |
 | `POST /api/v1/auths/signin` | Sign in with `{"email", "password"}`. Returns a session `token` (JWT), or a two-factor challenge when the account uses MFA. |
 | `POST /api/v1/auths/api_key` | Create or replace your API key. Returns `{"api_key": "sk-..."}`. |
-| `GET /api/v1/auths/api_key` | Read your API key. |
+| `GET /api/v1/auths/api_key` | Read the hint for your API key, its first three and last four characters. Only `POST` returns the full key, when it is created. |
 | `DELETE /api/v1/auths/api_key` | Revoke your API key. |
 | `GET /api/v1/users/user/settings` | Read your settings. |
 | `POST /api/v1/users/user/settings/update` | Change your settings. `ui` is patched field by field: fields you leave out keep their value, and `null` resets a field to the instance default. |

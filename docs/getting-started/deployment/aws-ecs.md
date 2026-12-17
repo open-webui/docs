@@ -53,9 +53,9 @@ WEBSOCKET_MANAGER=redis
 VECTOR_DB=pgvector
 PGVECTOR_CREATE_EXTENSION=false
 OPENAI_API_BASE_URL=https://models.example.com/v1
-RAG_EMBEDDING_ENGINE=openai
-RAG_EMBEDDING_MODEL=REPLACE_WITH_EMBEDDING_MODEL_ID
-RAG_OPENAI_API_BASE_URL=https://embeddings.example.com/v1
+EMBEDDING_ENGINE=openai
+EMBEDDING_MODEL=REPLACE_WITH_EMBEDDING_MODEL_ID
+EMBEDDING_OPENAI_API_BASE_URL=https://embeddings.example.com/v1
 CONTENT_EXTRACTION_ENGINE=tika
 TIKA_SERVER_URL=http://REPLACE_WITH_PRIVATE_TIKA_ENDPOINT:9998
 STORAGE_PROVIDER=s3
@@ -71,7 +71,7 @@ Create the credentials in Secrets Manager and map them into the container's **Se
 | `DATABASE_URL` | The PostgreSQL connection URL, with your provider's required TLS parameters. PGVector uses it too unless you set `PGVECTOR_DB_URL`. |
 | `REDIS_URL` | The Redis connection URL, including authentication and TLS where configured. WebSockets use it too unless you set `WEBSOCKET_REDIS_URL`. |
 | `OPENAI_API_KEY` | Chat provider API key. |
-| `RAG_OPENAI_API_KEY` | Embedding provider API key. Defaults to `OPENAI_API_KEY` when unset. |
+| `EMBEDDING_OPENAI_API_KEY` | Embedding provider API key. When unset, it uses the key paired with `https://api.openai.com/v1` in `OPENAI_API_BASE_URLS` and `OPENAI_API_KEYS`, if there is one. |
 | `WEBUI_ADMIN_EMAIL` and `WEBUI_ADMIN_PASSWORD` | Initial administrator credentials for an empty database. Keep the password in the secret store. |
 | `LICENSE_KEY` | Optional issued Enterprise license key. |
 

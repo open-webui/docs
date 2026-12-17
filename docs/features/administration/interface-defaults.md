@@ -141,7 +141,7 @@ With **Copy Formatted Text** enabled, the assistant response's **Copy** action t
 
 `title.auto` is nested, so in the environment variable it is written `{"title": {"auto": false}}`.
 
-With **Collapse Intermediate Steps** on, a finished reply that used tools folds its thinking and tool calls into one row above the final answer. The row reads **Worked for** and the time the reply took. A reply still waiting on a tool approval is not folded.
+With **Collapse Intermediate Steps** on, a finished reply that used tools folds its thinking and tool calls into one row above the final answer. The row reads **Worked for** and the time the reply took. While the reply is still being written, the row reads **Working for** and the time so far. A reply still waiting on a tool approval is not folded.
 
 ### Input
 
@@ -159,13 +159,17 @@ With **Collapse Intermediate Steps** on, a finished reply that used tools folds 
 
 ### Artifacts
 
+This section is labeled **Previews** in **Settings > Preferences**.
+
 | Key | Label in Settings > Preferences | Built-in default |
 | --- | --- | --- |
-| `detectArtifacts` | Detect Artifacts Automatically | `true` |
+| `detectArtifacts` | Open Previews Automatically | `true` |
 | `iframeSandboxAllowScripts` | iframe Sandbox Allow Scripts | `true` |
 | `iframeSandboxAllowSameOrigin` | iframe Sandbox Allow Same Origin | `false` |
 | `iframeSandboxAllowForms` | iframe Sandbox Allow Forms | `true` |
 | `iframeSandboxAllowDownloads` | iframe Sandbox Allow Downloads | `true` |
+
+In **Visible controls**, the chat preview tab is labeled **Previews**. **iframe Sandbox Allow Scripts** and **iframe Sandbox Allow Downloads** also apply to interactive [visualizations](/features/chat/code-execution#visualizations).
 
 ### Voice
 

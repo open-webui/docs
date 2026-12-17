@@ -46,7 +46,7 @@ The dashboard opens in the settings window next to your personal settings. If [`
 
 The dashboard described here is the instance-wide admin view. Separately, **every user has a personal usage view of their own activity** at **Settings > Usage**. It requires no admin role and no configuration.
 
-Choose a year and select **Download image** to save a PNG of your usage for that year.
+Choose a year and select **Download image** to save a PNG of your usage for that year. The image also shows your busiest weekday and month.
 
 It is scoped strictly to the signed-in user's own data:
 
@@ -159,7 +159,7 @@ Clicking on any model row opens a detailed modal with two tabs:
 
 The Overview tab provides:
 
-- **Feedback Activity Chart**: Visual history of user feedback (thumbs up/down) over time
+- **Feedback Activity**: Visual history of user feedback (thumbs up/down) over time
   - Toggle between **30D**, **1Y** or **All** views
   - Weekly aggregation for longer time ranges
 - **Tags**: Most common chat tags associated with this model (top 10)
@@ -268,11 +268,10 @@ The request for token counts is added server-side, so a model with **Usage** ena
 
 ### Token Usage Metrics
 
-The **Token Usage** section provides:
+Token figures appear in two places:
 
-- **Per-model token breakdown**: Input, output and total tokens for each model
-- **Total token consumption**: Instance-wide token usage
-- **Message count correlation**: Tokens per message for efficiency analysis
+- **Per model**: the **Input**, **Output** and **Total** columns, and **Token share**, in the **Models** view of the table
+- **Instance-wide**: the **Tokens**, **Input** and **Output** figures above the chart, next to **Messages**
 
 :::tip Cost Estimation
 To estimate costs, multiply the token counts by your provider's pricing:
@@ -292,7 +291,7 @@ Example for GPT-5.6:
 
 ### 1. Resource Planning
 
-To plan capacity for a team, use the **Message Timeline** to find peak usage hours, **Model Usage** to see which models need more resources and **User Activity** to plan for team growth.
+To plan capacity for a team, use the usage chart to find peak usage hours, the **Models** view of the table to see which models need more resources and the **Users** view to plan for team growth.
 
 ### 2. Model Evaluation
 

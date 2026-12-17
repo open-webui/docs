@@ -23,9 +23,9 @@ Memory lets models remember things about you and your work across chats. Each me
 
 Open **Settings > Personalization** and switch **Memory** on. It starts in the position the administrator set as the default for everyone.
 
-- **Saved Memories** lists your memories while the switch is on. Use the search box to filter them, and the edit and delete buttons on each one.
+- **Saved Memories** lists only your personal account memories while the switch is on. Use the search box to filter them, and the edit and delete buttons on each one.
 - **Add Memory**, in the **Actions** menu above the list, asks for the memory's text, its [type](#user-or-context) and an optional path.
-- **Clear memory**, in the same menu, deletes every memory on your account, including any the search box hides. There is no undo. To remove only some, delete them one at a time.
+- **Clear memory**, in the same menu, deletes only your personal account memories, including any the search box hides, and leaves [folder memories](#folder-memory) intact. There is no undo. To remove only some, delete them one at a time.
 
 Turning the switch off hides the list and stops memories from reaching your chats. The memories stay saved, and turning the switch back on brings them back.
 
@@ -52,15 +52,15 @@ Before each reply, Open WebUI adds your memories to the request:
 
 With **Native** function calling they arrive as a hidden `recall_memories` tool result after your message, and memories the chat already received are not sent again, so a message that brings up nothing new adds nothing. In Legacy mode they are appended to your message on every turn. Either way the model needs its **Memory** capability on.
 
-Memories are sorted alphabetically, path first, and text past a budget is cut off without a warning. With many **User** memories, the ones that sort last never reach the model.
+When memories exceed a budget, Open WebUI keeps whole entries without cutting mid-memory. For the User budget, Open WebUI keeps the most recently updated personal User memories first. For the Context budget, it keeps the most recently updated folder User memories first, then path-matched Context memories, then the strongest meaning-matched Context memories. If a memory is too long for the remaining space, Open WebUI skips it so shorter memories can still fit.
 
-The match by meaning uses the **Relevance Threshold** from **Settings > Documents** (admin section), or [`RAG_RELEVANCE_THRESHOLD`](/reference/env-configuration#retrieval_relevance_threshold). Above `0`, weaker matches are dropped without a warning. No reranker runs on memories, and the threshold applies even while **Hybrid Search** is off, so a value tuned for a reranker's scores can stop every Context memory from matching. If Context memories never reach the model, lower the threshold or set it to `0`.
+The match by meaning uses the **Relevance Threshold** from **Settings > Documents** (admin section), or [`RETRIEVAL_RELEVANCE_THRESHOLD`](/reference/env-configuration#retrieval_relevance_threshold). Above `0`, weaker matches are dropped without a warning. No reranker runs on memories, and the threshold applies even while **Hybrid Search** is off, so a value tuned for a reranker's scores can stop every Context memory from matching. If Context memories never reach the model, lower the threshold or set it to `0`.
 
 How well memories are saved and recalled depends on the model. Frontier models manage memory well; small local models may store or retrieve it inconsistently.
 
 ## Let the model save memories itself
 
-With **Function Calling** set to **Native**, the model gets memory tools and decides on its own what to save, fix or look up. It might say *"I'll remember that you prefer dark mode for your UI projects"* and save that behind the scenes. Every memory it adds shows up in **Settings > Personalization**, where you can edit or delete it.
+With **Function Calling** set to **Native**, the model gets memory tools and decides on its own what to save, fix or look up. It might say *"I'll remember that you prefer dark mode for your UI projects"* and save that behind the scenes. Every personal memory it adds shows up in **Settings > Personalization**, where you can edit or delete it. Memories added in a folder's chat appear in the **Personalization** tab of that folder's **Edit** dialog.
 
 | Tool | What the model does with it |
 | --- | --- |
@@ -91,13 +91,13 @@ A memory saved in a chat that sits in a [folder](/features/folders/) belongs to 
 To manage them, open the folder's **Edit** dialog and pick **Personalization**. It lists the folder's memories, adds new ones with **Add Memory**, and has a **Memory** setting:
 
 - **Default**: the folder's chats use the folder's memories and your account memories.
-- **Folder only**: the folder's chats use only the folder's memories. Their chat search tools look only at the folder's own past chats, and chats elsewhere cannot look up the folder's chats.
+- **Folder only**: the folder's chats use only the folder's memories. Their chat search tools look only at the folder's own past chats. Chat search tools used outside the folder exclude chats in any **Folder only** folder, including shared folders owned by other users.
 
-Folder memories are your own, also in a folder shared with you. **Settings > Personalization** lists them with your account memories, each with its folder's name. Deleting a folder deletes its memories and those of its subfolders, also when you keep its chats. A folder's **User** memories reach its chats like account ones but count toward the Context budget, before any Context matches, so a folder with many of them leaves less room for those.
+Folder memories are shared with everyone who can open the folder, and each entry shows who added it. Adding, editing or deleting a folder memory requires folder write access or admin privileges. Your personal account memories stay private in **Settings > Personalization**. Deleting a folder deletes its memories and those of its subfolders, also when you keep its chats. A folder's **User** memories reach its chats like account ones and count toward the Context budget before Context matches, so a folder with many of them leaves less room for those.
 
 ## Where are memories stored?
 
-In the Open WebUI database, scoped to your account. Their text is also indexed in the vector database with the configured embedding model, so adding a memory or changing its text needs a working embedding model and vector database. The slim image needs an external embedding engine and PostgreSQL with pgvector: if adding or editing a memory returns `Configure PGVECTOR_DB_URL for remote vector storage`, set up the vector database connection. See [What Slim Leaves Out](/getting-started/quick-start#what-slim-leaves-out) and [Switch to an External Vector Database](/getting-started/advanced-topics/scaling#step-4-switch-to-an-external-vector-database).
+In the Open WebUI database, scoped to your account for personal memories or to the folder for folder memories. Their text is also indexed in the vector database with the configured embedding model, so adding a memory or changing its text needs a working embedding model and vector database. The slim image needs an external embedding engine and PostgreSQL with pgvector: if adding or editing a memory returns `Configure PGVECTOR_DB_URL for remote vector storage`, set up the vector database connection. See [What Slim Leaves Out](/getting-started/quick-start#what-slim-leaves-out) and [Switch to an External Vector Database](/getting-started/advanced-topics/scaling#step-4-switch-to-an-external-vector-database).
 
 ## Turn Memory on or off for everyone
 

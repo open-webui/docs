@@ -40,7 +40,7 @@ The Jupyter fields appear once a section is switched on and its engine is set to
 | **Token** | **Jupyter Token** | The token as a `token` query parameter on the kernel API calls and on the kernel WebSocket URL |
 | **Password** | **Jupyter Password** | A `GET login` to read the `_xsrf` cookie, then a `POST login` form with the password. The kernel API calls and the WebSocket then carry the session cookies and an `X-XSRFToken` header |
 
-Only the credential for the selected mode is sent. A token saved earlier stays unused while **Password** is selected. Each run starts a new Jupyter kernel and deletes it when the run ends, so variables and imports last only for that run. [`ENABLE_ORJSON`](/reference/env-configuration#enable_orjson) (on by default) gets the output of a run into the chat faster, which is most noticeable when the code prints a lot or generates images.
+Only the credential for the selected mode is sent. A token saved earlier stays unused while **Password** is selected. Each run starts a new Jupyter kernel and deletes it when the run ends, so variables and imports last only for that run.
 
 :::warning Jupyter is legacy and shared by every user
 Jupyter is kept for existing setups. For new ones, use Pyodide for Python in the browser or Open Terminal for a real machine. Open WebUI connects to a single Jupyter instance with no per-user isolation. All users share the same Python runtime and filesystem, and without careful configuration code can reach system resources or other users' data. Use Jupyter for single-user, development or trusted-user setups only. For a multi-user instance, use Open Terminal.
@@ -142,38 +142,38 @@ Open WebUI detects the `data:image/png;base64,...` line in the output, uploads t
 
 ## Work with artifacts {#artifacts}
 
-When a reply contains a single-page HTML site, an SVG image, a complete web page (HTML, JavaScript and CSS together, with HTML required) or a ThreeJS, D3.js or other JavaScript visualization, Open WebUI can show it as an artifact: a live preview in the **Artifacts** tab beside the chat. Only these formats render as artifacts.
+When a reply contains a single-page HTML site, an SVG image, a complete web page (HTML, JavaScript and CSS together, with HTML required) or a ThreeJS, D3.js or other JavaScript visualization, Open WebUI shows it in the **Preview** tab beside the chat. Only these formats render there.
 
-Open **Artifacts** from the **+** menu in the [tab bar](/features/chat/#tabs-side-panel). The entry appears when the chat contains a renderable artifact and the Artifacts control is visible for your account. **Detect Artifacts Automatically** in **Settings > Preferences > Artifacts**, on by default, opens the tab as a new artifact is generated. Automatic opening skips mobile and compact previews, and the tab menu works with it off.
+Open **Preview** from the **+** menu in the [tab bar](/features/chat/#tabs-side-panel). The entry appears when the chat contains a renderable preview and the **Previews** control is visible for your account. **Open Previews Automatically** in **Settings > Preferences > Previews**, on by default, opens the tab as a new preview is generated. Automatic opening skips mobile and compact previews, and the tab menu works with it off.
 
-Ask the model to change the content and the update shows in the Artifacts tab. Each edit is a new version, and the version selector at the top left switches between them. Name the part to change and quote text near it for a targeted update ("Change the color of the bar in the chart from blue to red"), or ask for a full rewrite for larger changes ("Rewrite this single-page HTML website to be a landing page instead").
+Ask the model to change the content and the update shows in the **Preview** tab. Each edit is a new version, and the version selector at the top left switches between them. Name the part to change and quote text near it for a targeted update ("Change the color of the bar in the chart from blue to red"), or ask for a full rewrite for larger changes ("Rewrite this single-page HTML website as a landing page").
 
-The toolbar above the preview copies or downloads the selected version. HTML previews have **Open in full screen** at the right end of the toolbar, and SVG previews have pan and zoom controls. Tool output rendered as a Rich UI embed has its own viewer without the Artifacts toolbar.
+The toolbar above the preview copies or downloads the selected version. On an HTML preview, click **Save** to save it as a standalone [artifact](/features/artifacts/) with its own page and version history, placed in the chat's folder when you can edit it. HTML previews also have **Open in full screen** at the right end of the toolbar, and SVG previews have pan and zoom controls. Tool output rendered as a Rich UI embed has its own viewer without the preview toolbar.
 
 ### What a preview is allowed to do {#what-a-preview-is-allowed-to-do}
 
-Artifact previews render inside a sandboxed `srcdoc` iframe. Four settings in **Settings > Preferences** build its sandbox:
+HTML previews render inside a sandboxed `srcdoc` iframe. Four settings in **Settings > Preferences** build its sandbox:
 
 | Setting | Default | What it allows |
 | :--- | :--- | :--- |
-| **iframe Sandbox Allow Scripts** | On | JavaScript runs inside the preview. Most artifacts need this, and turning it off leaves anything interactive inert. |
+| **iframe Sandbox Allow Scripts** | On | JavaScript runs inside the preview. Most previews need this, and turning it off leaves anything interactive inert. |
 | **iframe Sandbox Allow Forms** | On | Forms inside the preview can be submitted. |
 | **iframe Sandbox Allow Downloads** | On | The preview can start a file download. |
 | **iframe Sandbox Allow Same Origin** | Off | The preview is treated as sharing your Open WebUI origin. |
 
 Switch the first three off to render something you do not trust while keeping it inert. Leave **Allow Same Origin** off unless something requires it: with it on, script inside a preview is same-origin with the application and can reach your session. The one error that legitimately calls for it is below.
 
-To control what the generated HTML can reach (outbound network calls, scripts, styles), set [`IFRAME_CSP`](/reference/env-configuration#iframe_csp), a Content Security Policy separate from the main app's `CONTENT_SECURITY_POLICY`. It is empty by default, since the sandbox already gives baseline isolation, and it applies to every `srcdoc` iframe in the interface: artifacts, code and HTML previews, file previews, citation modals, MCP Apps and visualizations. When set, Open WebUI prepends a `<meta http-equiv="Content-Security-Policy">` tag to the iframe document, and because the first policy wins, it overrides any CSP the generated HTML declares. A reasonable starting point:
+To control what the generated HTML can reach (outbound network calls, scripts, styles), set [`IFRAME_CSP`](/reference/env-configuration#iframe_csp), a Content Security Policy separate from the main app's `CONTENT_SECURITY_POLICY`. It is empty by default, since the sandbox already gives baseline isolation, and it applies to every `srcdoc` iframe in the interface: code and HTML previews, file previews, citation modals, MCP Apps and visualizations. It also applies to saved [artifacts](/features/artifacts/) without declared tools. When set, Open WebUI prepends a `<meta http-equiv="Content-Security-Policy">` tag to the iframe document, and because the first policy wins, it overrides any CSP the generated HTML declares. A reasonable starting point:
 
 ```bash
 IFRAME_CSP=default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'
 ```
 
-That keeps inline scripts and styles working, which most artifacts need, while blocking `fetch`, `XMLHttpRequest` and `WebSocket`, so an artifact cannot quietly call out to the network. A policy that is too strict can leave a preview blank, so start permissive and narrow it. `IFRAME_CSP` is read at startup, so changing it needs a restart. See [Hardening](/getting-started/advanced-topics/hardening#iframe-content-security-policy) for the security walkthrough.
+That keeps inline scripts and styles working, which most previews need, while blocking `fetch`, `XMLHttpRequest` and `WebSocket`, so a preview cannot quietly call out to the network. A policy that is too strict can leave a preview blank, so start permissive and narrow it. `IFRAME_CSP` is read at startup, so changing it needs a restart. See [Hardening](/getting-started/advanced-topics/hardening#iframe-content-security-policy) for the security walkthrough.
 
 ### Why isn't the preview showing? {#artifacts-preview-not-working-uncaught-securityerror}
 
-- **The preview does not appear and the browser console shows `Artifacts.svelte:40 Uncaught SecurityError`.** Cross-origin iframe restrictions in some setups cause this. Turn on **iframe Sandbox Allow Same Origin** in **Settings > Preferences** and save.
+- **The preview does not appear and the browser console shows an `Uncaught SecurityError` in `Preview.svelte`.** Cross-origin iframe restrictions in some setups cause this. Turn on **iframe Sandbox Allow Same Origin** in **Settings > Preferences** and save.
 - **The preview went blank after setting `IFRAME_CSP`.** The policy blocks something the HTML needs. Look for CSP violation messages in the browser console and relax the policy for that resource type or origin, commonly inline `script` or `style`, `eval`, or a specific image, font or `connect` origin. To rule the CSP out, unset `IFRAME_CSP` and restart, which falls back to sandbox-only isolation.
 
 ## Draw diagrams with Mermaid {#mermaid}
@@ -202,6 +202,6 @@ Visualizations are off by default. Turn them on per model under **Builtin Tools 
 
 Admins can rewrite the instructions that decide when and how the model draws in the **Visualization Prompt** field of the **Tools** section in **Settings > Features** (admin section), or with [`VISUALIZATION_PROMPT_TEMPLATE`](/reference/env-configuration#visualization_prompt_template). An empty value uses the default.
 
-A visualization renders in an isolated frame. [`IFRAME_CSP`](/reference/env-configuration#iframe_csp) applies to it like any other `srcdoc` iframe, and its scripts run only while **iframe Sandbox Allow Scripts** is on (see [What a preview is allowed to do](#what-a-preview-is-allowed-to-do)). When a visualization wants to send a message to the chat, you must confirm it first.
+A visualization renders in an isolated frame. [`IFRAME_CSP`](/reference/env-configuration#iframe_csp) applies to it like any other `srcdoc` iframe, and its scripts and downloads follow **iframe Sandbox Allow Scripts** and **iframe Sandbox Allow Downloads** (see [What a preview is allowed to do](#what-a-preview-is-allowed-to-do)). When a visualization wants to send a message to the chat, you must confirm it first.
 
 If nothing renders, check that **Visualizations** is on for the model you are chatting with and that the model uses native function calling with the **Builtin Tools** capability. The feature draws only when the model calls `render_visualization`: SVG or HTML the model writes as plain text in its reply stays text.

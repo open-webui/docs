@@ -31,7 +31,7 @@ The **+** button in the message box holds everything you can attach:
 | **Capture** | An audio recording, or a screenshot (a camera photo on mobile). |
 | **Attachments > Attach Files** | A file you uploaded before. |
 | **Attachments > Attach Knowledge** | A whole [knowledge base](/features/knowledge/knowledge-bases), or single files from one with **Show Files**. |
-| **Attachments > Attach Notes** | One of your [notes](/features/notes), as its full text. |
+| **Attachments > Attach from Library** | A [note](/features/notes/), [canvas](/features/canvas/) or [artifact](/features/artifacts/) from your Library. |
 | **Attachments > Attach Webpage** | A web page or a YouTube video. See [Ask about a web page or a YouTube video](#ask-about-a-web-page-or-a-youtube-video). |
 | **Attachments > Reference Chats** | Another of your chats, as plain text. |
 | **Attachments > Google Drive**, **Microsoft OneDrive** | Files picked from those services, when an admin has [turned the pickers on](/features/knowledge/document-settings#let-users-pick-files-from-google-drive-or-onedrive). |
@@ -91,7 +91,7 @@ When an answer draws on a file, numbered markers in the text point to the source
 - A marker such as `[1#4]` cites one paragraph of source 1. Clicking it opens the file at that paragraph and highlights the sentences that match the answer. A plain `[1]` cites the source as a whole. Files the model reads with its file tools are numbered the same way.
 - In a saved chat, a source keeps its number for the whole conversation: a document cited as `[3]` is still `[3]` in later answers, and a new source takes the next free number.
 
-Page numbers come from the extraction engine. The default PDF reader cites `(page N)` in its default **Page** mode. Admins can pass more chunk metadata to the model with [`RAG_SOURCE_METADATA_KEYS`](/reference/env-configuration#retrieval_source_metadata_keys), and the default [RAG template](/features/knowledge/document-settings#rag-template) is what tells the model how to cite paragraphs.
+Page numbers come from the extraction engine. The default PDF reader cites `(page N)` in its default **Page** mode. Admins can pass more chunk metadata to the model with [`RETRIEVAL_SOURCE_METADATA_KEYS`](/reference/env-configuration#retrieval_source_metadata_keys), and the default [RAG template](/features/knowledge/document-settings#rag-template) is what tells the model how to cite paragraphs. With native function calling, a marker opens at the cited page only when `page` is in that list, for example `page,page_label`.
 
 ## Ask about a web page or a YouTube video
 

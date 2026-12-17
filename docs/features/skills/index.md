@@ -76,7 +76,7 @@ On a machine an admin configured, Open WebUI sends the user's identity with each
 
 ## Create a skill
 
-Navigate to **Workspace > Skills** and click the **+** button (**Create**) at the right of the search row.
+Navigate to **Workspace > Skills** and click the **+** button (**Create**) at the right of the search row. Use the filter button next to the search box to narrow the list by ownership or access.
 
 | Field | Description |
 | :--- | :--- |
@@ -211,7 +211,7 @@ From the Skills workspace list, use the ellipsis menu (**...**) on a skill you c
 
 **Bulk export**: Click **Export ZIP** or **Export JSON** in the chevron menu beside **Create** to export all accessible skills as one file. The ZIP holds one folder per skill. Both need the **Skills Access** and **Export Skills** permissions.
 
-**Active/Inactive toggle**: Inactive skills are left out of the skills list and `$` mentions, even when bound to a model. Users with write access can still have the model load them (see [Skill tools](#skill-tools)).
+**Enabled switch**: A skill switched off shows an **Inactive** badge and is left out of the skills list and `$` mentions, even when bound to a model. Users with write access can still have the model load them (see [Skill tools](#skill-tools)).
 
 ### Community skills
 

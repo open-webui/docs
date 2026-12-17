@@ -33,13 +33,13 @@ If the model list is still slow, check for actions or filters with base64-encode
 
 ## Slow pages and API timeouts on low-spec hardware {#slow-performance-or-timeouts-on-low-spec-hardware}
 
-Database session sharing overwhelms SQLite and small machines (Raspberry Pi, containers capped at around 250m CPU), causing slow admin pages, API timeouts and an unresponsive UI. It is off by default; if you turned it on, turn it off:
+Database session sharing overwhelms SQLite and small hardware (Raspberry Pi, containers capped at around 250m CPU), causing slow admin pages, API timeouts and an unresponsive UI. It is off by default; if you turned it on, turn it off:
 
 ```bash
 DATABASE_ENABLE_SESSION_SHARING=false
 ```
 
-On PostgreSQL with adequate hardware it can help. See [`DATABASE_ENABLE_SESSION_SHARING`](/reference/env-configuration#database_enable_session_sharing).
+Turn it on only when Open WebUI reaches the database over a high-latency connection. See [Decide on database session sharing](/getting-started/advanced-topics/performance-tuning#database-session-sharing).
 
 ## Fast locally, slow on AKS, EKS or GKE {#cloud-infrastructure-latency}
 
@@ -145,8 +145,8 @@ The default content extraction engine uses Python libraries including pypdf, whi
 
 Processing a document holds its chunks and embeddings in memory while they are written to the vector database.
 
-- [`RAG_EMBEDDING_BUFFER_SIZE`](/reference/env-configuration#embedding_buffer_size) (default `1000`): chunks are embedded and saved in steps of this many. Lower it to cut the peak on small devices.
-- [`RAG_FILE_MAX_SIZE`](/reference/env-configuration#file_max_size) (MB, unset by default): rejects larger uploads before extraction.
+- [`EMBEDDING_BUFFER_SIZE`](/reference/env-configuration#embedding_buffer_size) (default `1000`): chunks are embedded and saved in steps of this many. Lower it to cut the peak on small devices.
+- [`FILE_MAX_SIZE`](/reference/env-configuration#file_max_size) (MB, unset by default): rejects larger uploads before extraction.
 
 For large CSV, XLSX or multi-file uploads that are slow on the local embedding model, raise **Embedding Batch Size** (see [Offload embeddings](/getting-started/advanced-topics/performance-tuning#embedding-engine)).
 
@@ -191,7 +191,7 @@ How it behaves:
 - **Fails safe.** An empty summary falls back to a short mechanical one (the previous summary plus truncated excerpts). If compaction errors, it is logged and the full history is sent.
 - **Can skip a request.** At the start of a turn the cut is placed at a user message. If none sits far enough back (one enormous exchange), that request is sent uncompacted, silently, and compaction tries again next turn; within a long run of tool calls it can still cut between rounds. So a request can exceed the threshold. For a hard bound, use a filter.
 
-In chat, `/status` shows the **Context** row against the threshold, and the **Status** button in the chat header has a **Compact** button that compacts right away.
+In chat, `/status` shows the **Context** row against the threshold, and the **Status** button in the chat header has a **Compact** button that compacts right away. Below **Context**, a bar splits the estimate into **System prompt**, **Tools**, **Summary** and **Conversation**, and **Compact at** shows the threshold, followed by the model's context window when it is known.
 
 ### Trim the history with a filter {#trim-the-history-with-a-filter}
 
@@ -469,4 +469,4 @@ One process's pool is too small for its load, or all pools together exceed Postg
 
 ## High CPU on replicas handling live updates (several replicas) {#use-the-faster-json-encoder}
 
-Every Socket.IO event is encoded and decoded through Redis, making JSON one of the largest costs. Keep [`ENABLE_ORJSON=True`](/reference/env-configuration#enable_orjson) (the default), which uses the bundled orjson across the app. Payloads orjson rejects fall back to the standard library. Two differences remain: `NaN` and `Infinity` in a response body become `null` (the standard library fails instead), and output carries raw UTF-8 instead of `\uXXXX` escapes, which matters only to something that checksums encoded JSON. Switching needs no migration.
+Every Socket.IO event is encoded and decoded through Redis, making JSON a major cost. Keep [`ENABLE_JITER=True`](/reference/env-configuration#enable_jiter) (the default), which parses JSON with the bundled Jiter across the app while keeping Python's standard library `json` module for serializing.

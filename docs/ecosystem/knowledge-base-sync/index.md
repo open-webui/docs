@@ -238,7 +238,7 @@ sources:
       max-size: 50mb                        # skip anything larger
 ```
 
-`max-size` accepts `b`, `kb`, `mb`, `gb`. Oversized files are warned about and skipped before the diff, so they never upload. It is also available as a CLI flag: `oikb sync ./docs --kb-id abc --max-file-size 50mb`. Open WebUI also enforces its own limits when an admin has set them. Both are unset by default. Files larger than the admin's Max Upload Size (`RAG_FILE_MAX_SIZE`, in MB) are rejected with HTTP 413. Extensions outside Allowed File Extensions (`RAG_ALLOWED_FILE_EXTENSIONS`) are rejected with HTTP 400. Such files fail on every sync until you filter them out here.
+`max-size` accepts `b`, `kb`, `mb`, `gb`. Oversized files are warned about and skipped before the diff, so they never upload. It is also available as a CLI flag: `oikb sync ./docs --kb-id abc --max-file-size 50mb`. Open WebUI also enforces its own limits when an admin has set them. Both are unset by default. Files larger than the admin's Max Upload Size (`FILE_MAX_SIZE`, in MB) are rejected with HTTP 413. Extensions outside Allowed File Extensions (`ALLOWED_FILE_EXTENSIONS`) are rejected with HTTP 400. Such files fail on every sync until you filter them out here.
 
 To route different parts of one source into different Knowledge Bases, use separate entries with different `filter.include` and `kb-id`:
 

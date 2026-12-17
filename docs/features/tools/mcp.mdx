@@ -18,7 +18,7 @@ Open WebUI connects natively to MCP (Model Context Protocol) servers that speak 
 
 Then, in a chat, open **+ > Tools** and switch the server on. To have it on in every new chat with a model, add it to the model's **Tools** row in **Workspace > Models**.
 
-To connect a well-known server without looking up its URL, click **+** and choose **Search connectors**. It lists MCP servers from the Open WebUI connector catalog. Picking one opens **Add Connection** with its details filled in, and Open WebUI checks which sign-in method the server uses. **Search connectors** is hidden in [offline mode](/reference/env-configuration#offline_mode).
+To connect a well-known server without looking up its URL, click **+** and choose **Search connectors**. It lists MCP servers from the Open WebUI connector catalog. Picking one opens **Add Connection** with its details filled in, and Open WebUI checks which sign-in method the server uses, preferring **OAuth 2.1 (CIMD)** when the server supports it and the instance uses HTTPS, then **OAuth 2.1** (DCR) and **OAuth 2.1 (Static)**. **Search connectors** is hidden in [offline mode](/reference/env-configuration#offline_mode).
 
 The **Connectors** section is greyed out when [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) is `False`. Open WebUI connects to servers on the stateless `2026-07-28` protocol revision and on older revisions, and follows a redirect only when it stays on the same origin.
 
@@ -63,7 +63,7 @@ At the identity provider, allow this redirect URI:
 <WebUI URL>/oauth/clients/mcp:<Connection ID>/callback
 ```
 
-For an instance at `https://ai.example.com` and the **Connection ID** `notion`, that is `https://ai.example.com/oauth/clients/mcp:notion/callback`. `<WebUI URL>` is the **WebUI URL** in **Settings > General** (admin section) ([`WEBUI_URL`](/reference/env-configuration#webui_url)). Set it to the public address before you click **Register Client**. When it is empty, Open WebUI uses the address of the request that registered the client. The saved connection keeps the redirect URI it was registered with, so after changing **WebUI URL** or **Connection ID**, click **Register Client** again, **Save**, and update the URI at the provider. **OAuth 2.1** (DCR) sends the same redirect URI during registration, so you enter it nowhere.
+For an instance at `https://ai.example.com` and the **Connection ID** `notion`, that is `https://ai.example.com/oauth/clients/mcp:notion/callback`. `<WebUI URL>` is the **WebUI URL** in **Settings > General** (admin section) ([`WEBUI_URL`](/reference/env-configuration#webui_url)). Set it to the public address before you click **Register Client**. When it is empty, Open WebUI uses the address of the request that registered the client. The saved connection keeps the redirect URI it was registered with, so after changing **WebUI URL** or **Connection ID**, click **Register Client** again, **Save**, and update the URI at the provider. **OAuth 2.1** (DCR) sends the same redirect URI during registration, so you enter it nowhere. With **OAuth 2.1 (CIMD)**, Open WebUI serves the metadata document at `<WebUI URL>/oauth/clients/mcp:<Connection ID>/metadata`.
 
 Further OAuth 2.1 fields and checks:
 
@@ -74,7 +74,7 @@ Further OAuth 2.1 fields and checks:
 
 ### Connect your account {#connecting-an-account}
 
-Each user connects their own account. The first time someone switches on an OAuth 2.1 server under **+ > Tools** in a chat, Open WebUI sends them to the provider and stores the grant against their account alone. They come back to a new chat with the server switched on.
+Each user connects their own account. The first time someone switches on an OAuth 2.1 server under **+ > Tools** in a chat, Open WebUI sends them to the provider and stores the grant against their account alone. They come back to a new chat with the server switched on. From a tabbed chat, the provider opens in a new browser tab and returns to the home page without switching the server on, while the original chat tab stays open.
 
 The flow must finish in the same browser, signed in as the same person, at the address in [`WEBUI_URL`](/reference/env-configuration#webui_url). Signing out cancels one in progress. Anything else returns to Open WebUI with a notification saying why. Switch the tool on again to retry. An admin can also click **Authorize OAuth** beside **Register Client** on a saved connection to authorize their own account without a chat. The provider returns to the home page afterwards, so reopen **Settings > Integrations** to continue editing. To disconnect, use **Disconnect OAuth** next to the server under **+ > Tools**.
 
@@ -159,6 +159,10 @@ Add each argument of your server's command as its own `command` list item. The s
 When mcpo serves several servers from a config file, each is mounted under its own path, such as `http://localhost:8000/time` and `http://localhost:8000/memory`. Add each path as its own OpenAPI connection. The root URL alone does not work.
 
 Tools behind mcpo can still post status and notification events through the [event endpoint](/reference/plugins/events-and-ui#external-tool-events) when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is on, which forwards the chat and message IDs. Interactive events that wait for user input are only available to Python tools.
+
+## Use Open WebUI as an MCP server {#use-open-webui-as-an-mcp-server}
+
+Any MCP client that speaks Streamable HTTP can call Open WebUI's tools. Connect it to `<your Open WebUI URL>/api/v1/mcp` with an Open WebUI [API key](/features/authentication-access/api-keys) as the Bearer token. It offers the built-in tools that work outside a chat and every MCP connector your account can use, with connector tools named as they are in chats. On `/api/v1/mcp`, when a tool returns a data-URI image, the server returns it as an MCP `image` content block alongside the text. To offer one connector under its own tool names, connect to `/api/v1/mcp/<connector ID>` instead. The server answers only `POST` requests. With [API key endpoint restrictions](/features/authentication-access/api-keys#endpoint-restrictions) on, allow `/api/v1/mcp`. A connector that signs in with OAuth works only after you have connected your account to it in Open WebUI.
 
 ## MCP or OpenAPI?
 

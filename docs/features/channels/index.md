@@ -117,7 +117,7 @@ Point at someone's profile picture next to their messages or in the channel's me
 
 ### Message interactions
 
-Hover any message to react with emoji, pin it for reference, reply inline, or start a threaded side conversation. A thread opens beside the channel when both fit, and takes the channel's whole width when they do not.
+Hover any message to react with emoji, pin it for reference, reply inline, or start a threaded side conversation. The pin button in the channel's top bar opens **Pinned Messages**, which lists everything pinned in that channel. A thread opens beside the channel when both fit, and takes the channel's whole width when they do not.
 
 The **Search** button in the channel header searches the messages of that channel. The channel shows as a filter under the search box. Remove it to search more widely.
 
@@ -137,7 +137,7 @@ External services can also join a channel as [Apps](/features/channels/apps). An
 
 A direct message is a conversation between you and the people you pick, and there is one of them per set of participants. Start one from the **Message** button on someone's profile card in a channel, or from **(+)** in the sidebar's **Channels** section with **Channel Type** set to **Direct Message**. Messaging someone you have messaged before reopens the conversation you already have with them, with its history, so each set of people keeps one conversation. A name is optional on a direct message. Without one, it is listed under the names of the other participants.
 
-Membership is measured against the accounts that still exist. When someone's account is deleted, they stop counting towards the conversation. They are gone from the member list and from the member count next to the people icon in the header, and the participants who remain still land back in that same conversation when they message each other again. Group channels count their members the same way. Two existing conversations for the same set of people stay separate in the sidebar, each with its own messages.
+Membership is measured against the accounts that still exist. When someone's account is deleted, they stop counting towards the conversation. They are gone from the member list and from the member count next to the people icon in the header, and the participants who remain still land back in that same conversation when they message each other again. Group channels count their members the same way. Two existing conversations for the same set of people stay separate in the sidebar, each with its own messages. When every other participant's account is archived, a direct message becomes read-only.
 
 ### Encrypted chats
 

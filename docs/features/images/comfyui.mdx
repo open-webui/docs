@@ -81,7 +81,7 @@ Change a key whenever your node names the input differently. The key follows the
 - **Prompt**: `text` on a `CLIPTextEncode` node; text encoders such as `TextEncodeQwenImageEdit` name it `prompt`.
 - **Seed**: some samplers call it `noise_seed`.
 
-Some workflows, such as Flux ones, need several node IDs in one row. For edits with several input images, list one Load Image node ID per image in the **Image** row: each image goes to one node in order, and images beyond the number of IDs are dropped.
+Some workflows, such as Flux ones, need several node IDs in one row. For edits with several input images, list one **Load Image** node ID per image in the **Image** row. Each image goes to one node in order, and images beyond the number of IDs are dropped. Any mapped loader node left empty is removed with its links, so one workflow handles optional inputs. Video workflows map **Load Image**, **Load Video** and **Load Audio** nodes the same way. See [ComfyUI video connections](/features/images/video#comfyui-video-connections).
 
 ## Example: Qwen-Image
 

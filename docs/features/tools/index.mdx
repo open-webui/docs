@@ -31,9 +31,9 @@ Tools need [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools), which is
 - **From the community:** open the [community library](https://openwebui.com/search), pick a tool, click **Get**, enter your instance's URL (for example `http://localhost:3000`) and click **Import to WebUI**. You land in the tool editor. Review the code and click **Save**. [Community Plugins](/ecosystem/community/plugins) explains how to browse safely.
 - **From a URL:** in **Workspace > Tools**, click **+** and choose **Import from URL**.
 - **From a file:** **Import JSON** in **Workspace > Tools** loads tools exported with **Export JSON**.
-- **Write one:** **+ > Create** opens an empty editor. See [Writing tools](/reference/plugins/tools). A model can also write one from chat with the `create_tool` [built-in tool](/features/tools/built-in-tools#tool-creation).
+- **Write one:** **+ > Create** opens an empty editor. See [Writing tools](/reference/plugins/tools). A model can also view, create or edit one from chat with the `manage_tool` [built-in tool](/features/tools/built-in-tools#tool-creation).
 
-The switch on a tool's row in **Workspace > Tools** turns it on or off. It appears on tools you can edit. A disabled tool is left out of chats, including chats that already have it selected, and its Python requirements are not installed.
+The image button in the tool editor uploads an icon (PNG, JPEG, WebP or GIF) that shows on the tool's row in **Workspace > Tools** and is visible to everyone with read access to the tool. Use the filter button next to the search box to narrow the list by ownership or access. The switch on a tool's row in **Workspace > Tools** turns it on or off. It appears on tools you can edit. A disabled tool is left out of chats, including chats that already have it selected, and its Python requirements are not installed.
 
 The **⋯** menu on a tool has an **Access** entry that opens the tool's [access settings](/features/authentication-access/rbac/groups#resource-access-rbac) without opening the editor. It appears on tools you can edit, and for anyone but an admin only with the **Tools Sharing** permission. The **Access** button in the tool editor follows the same permission.
 
@@ -93,7 +93,7 @@ DeepSeek V3.2 often emits its own DSML markup (`<functionInvoke name="fetch_url"
 
 ### What Open WebUI repairs, and when the loop stops
 
-Before running a call, Open WebUI accepts arguments wrapped in a code fence, encoded twice or written as a Python literal; converts text values to the schema's types (`"5"` to `5`, `"true"` to `true`); drops parameters a non-MCP tool does not declare; and splits several calls glued into one set of arguments.
+Before running a call, Open WebUI accepts parameters wrapped in a code fence, encoded twice or written as a Python literal. It converts text values to the schema's types (`"5"` to `5`, `"true"` to `true`) and splits several calls glued into one set of parameters. It drops undeclared parameters on a workspace, OpenAPI or machine tool and rejects unknown parameters on built-in tools.
 
 A reply made only of tool-call markup runs as tool calls when all of these hold: the whole reply is complete `<tool_call>{"name": ..., "arguments": ...}</tool_call>` blocks (arguments may also be under `parameters` or `args`, or wrapped in a `function` key) or `<function=name><parameter=key>value</parameter></function>` blocks, with only whitespace between; every named tool was sent in that request (only the forced tool counts when one is forced); the reply has no structured tool call and was not cut off; and the request does not set `tool_choice` to `none` or ask for a structured `response_format`. Otherwise the text stays as written, for example with a sentence before the blocks, a `<function=...>` nested in `<tool_call>`, an unclosed block, an unknown tool, a repeated parameter, unreadable arguments or a reply over 65,536 characters. If a model keeps writing calls as text, check the model server's tool call parser setting for that model.
 
@@ -101,7 +101,7 @@ The loop stops when the model repeats a call (same tool, same arguments) that fa
 
 ### Tool results, labels and interleaved thinking {#tool-call-labels}
 
-**Tool Output Limit** in **Settings > Features** (admin section) ([`TOOL_OUTPUT_MAX_CHARS`](/reference/env-configuration#tool_output_max_chars), 100,000 characters by default, empty or `0` for no limit) caps how much of a tool result reaches the model in either mode. A longer result is cut and ends with a note of its original length. When the chat has a [machine](/features/open-terminal), the full result of every tool except the machine's own is also saved as a text file there, and the note gives the model the path.
+**Tool Output Limit** in **Settings > Features** (admin section) ([`TOOL_OUTPUT_MAX_CHARS`](/reference/env-configuration#tool_output_max_chars), 100,000 characters by default, `0` or an empty field for no limit) caps how much of a tool result reaches the model in either mode. A longer result is cut and ends with a note of its original length. When the chat has a [machine](/features/open-terminal), the full result of every tool except the machine's own is also saved as a text file there, and the note gives the model the path.
 
 A finished call shows as **View Result from** and the tool's name. Built-in tools show fixed labels, such as **Searching the web**, **Searched the web** and **Failed to search the web**. With **Tool Call Labels** on in **Settings > Features** (admin section) ([`ENABLE_TOOL_CALL_LABELS`](/reference/env-configuration#enable_tool_call_labels)), the model writes a short label in the user's language for each call, one while it runs and one after. A model-written label replaces a built-in label, except on a failed call.
 
@@ -123,7 +123,7 @@ By default a model runs tool calls as soon as it makes them. Turning on **Tool P
 
 **Allow Tool Call** (`Cmd+Alt+Enter`) and **Deny Tool Call** (`Cmd+Alt+Backspace`) answer from the keyboard and can be rebound under [keyboard shortcuts](/features/chat/#keyboard-shortcuts). Your choice is saved to your settings and to the chat. A denied call is reported to the model as an error and marked as denied in the message. **Stop** on a reply waiting for approval denies whatever is pending. In a saved chat the pending call survives a page reload. In a [temporary chat](/features/chat/#temporary-chat) each call opens a live **Tool Permissions** dialog with the tool name and arguments, and is denied at once when that chat is not open in the tab, when the tab is gone, or after 120 seconds (or [`WEBSOCKET_EVENT_CALLER_TIMEOUT`](/reference/env-configuration#websocket_event_caller_timeout) when lower).
 
-**Channel** replies always run with full access and cannot use **Auto**. [Automations](/features/automations/#model-settings-used-by-a-run) use your saved mode. Questions from `ask_user` never need approval.
+**Channel** replies always run with full access and cannot use **Auto**. [Automations](/features/automations/#model-settings-used-by-a-run) use the mode of the chat they continue, or your saved mode without one. Questions from `ask_user` never need approval.
 
 ### Auto {#auto}
 

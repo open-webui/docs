@@ -13,7 +13,7 @@ Follow the steps below to export and import the `webui.db` file, which contains 
 
 :::note
 
-Copy the database file yourself as described below. The **Database** download in **Settings > Database** (admin section) leaves out `webui.db-wal`, so it can miss recent data.
+The **Database** download in **Settings > Database** (admin section) takes a SQLite snapshot that includes recent WAL changes. It covers only the SQLite database. Back up uploaded files, the vector database and caches separately, and use `pg_dump` on PostgreSQL.
 
 :::
 

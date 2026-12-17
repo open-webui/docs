@@ -3,7 +3,7 @@ title: "Knowledge Bases"
 sidebar_position: 2
 ---
 
-A knowledge base is a reusable collection of documents that you attach to a chat or a model instead of uploading the same files every time. Open **Workspace > Knowledge**, click **Create**, give it a name and a description, then add files with the **+** button next to the search box.
+A knowledge base is a reusable collection of documents that you attach to a chat or a model instead of uploading the same files every time. Open **Workspace > Knowledge**, click **Create**, give it a name and a description, then add files with the **+** button next to the search box. In **Workspace > Knowledge**, the filter button next to the search box narrows the list by **Owner** (**Created by you** or **Shared with you**) and by **Source** (**Local** or **Connected**).
 
 ![The knowledge base list](/images/workspace/knowledge-list.png)
 
@@ -23,7 +23,7 @@ The **+** button (**Add Content**) next to **Search Files** offers:
 | **New directory** | Creates a directory. See [Organize files into directories](#organize-files-into-directories). |
 | **Reset** | Empties the knowledge base. See [Reset, export or delete a knowledge base](#reset-export-or-delete-a-knowledge-base). |
 
-Each file is extracted and indexed after upload. Wait until it has finished processing before asking about it. A file whose extracted text is already in the knowledge base is rejected with `Duplicate content detected. Please provide unique content to proceed.`
+Each file is extracted and indexed after upload. Wait until it has finished processing before asking about it. A file whose extracted text is already in the knowledge base is rejected with `Duplicate content detected. Please provide unique content to proceed.` Your own uploads that fail to process stay in the file list across reloads with a **Failed** label and an error tooltip. Click one to preview it, or download or delete it from its row menu.
 
 The list in **Workspace > Knowledge** starts sorted by **Updated at**, newest first. Click the **Title** or **Updated at** column header to sort by it, and click it again to reverse the order. The list holds knowledge bases only. Notes live in [Notes](/features/notes).
 
@@ -76,7 +76,7 @@ The buttons above the preview switch between two views:
 
 With write access, click **Edit** in **Indexed text** to correct the extracted text, then **Save**. The new text is processed again for every knowledge base that holds the file, so retrieval uses your correction. The original file is unchanged, and a [re-index](/features/knowledge/document-settings#re-index-after-changing-settings) extracts it again and replaces your edits. The text cannot be empty. While you have unsaved edits, opening another file, closing the preview, deleting, syncing, resetting or leaving the page asks **Discard unsaved changes?** first.
 
-**Search Files** above the tree matches file names across the whole knowledge base, and a match inside a directory shows its path. The filter button next to it adds **Search file content**, which matches the indexed text too. Very large files are searched up to a character limit ([`RAG_FILE_CONTENT_SEARCH_MAX_CHARS`](/reference/env-configuration#file_content_search_max_chars)).
+**Search Files** above the tree matches file names across the whole knowledge base, and a match inside a directory shows its path. The filter button next to it adds **Search file content**, which matches the indexed text too. Very large files are searched up to a character limit ([`FILE_CONTENT_SEARCH_MAX_CHARS`](/reference/env-configuration#file_content_search_max_chars)).
 
 **Download**, in the preview's **⋯** menu and in each file row's menu, saves the original file, or the indexed text as a `.txt` file when there is no original. Rename a file from its row menu. The new name shows everywhere the file is referenced, including citations.
 

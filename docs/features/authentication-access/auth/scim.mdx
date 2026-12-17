@@ -23,7 +23,7 @@ SCIM is configured through environment variables.
 
 Configure SCIM by setting these environment variables:
 
-- **`SCIM_ENABLED`**: Set to `true` to enable SCIM support (default: `false`)
+- **`ENABLE_SCIM`**: Set to `true` to enable SCIM support (default: `false`)
 - **`SCIM_TOKEN`**: The bearer token for SCIM authentication (required when SCIM is enabled)
 - **`SCIM_AUTH_PROVIDER`**: The OAuth provider name to associate with SCIM `externalId` values (e.g., `microsoft`, `oidc`). Required for `externalId` storage and account linking.
 
@@ -43,7 +43,7 @@ Keep this token secure as it provides access to user management operations.
 ```bash
 
 # Enable SCIM
-export SCIM_ENABLED=true
+export ENABLE_SCIM=true
 
 # Set a secure token (replace with your own generated token)
 export SCIM_TOKEN="your-secure-token-here"
@@ -88,7 +88,7 @@ The paths Open WebUI acts on are `userName`, `displayName`, `name.formatted`, `e
 A request that asks for something outside that surface is answered with a SCIM error and changes nothing, since every operation is validated before anything is written: `invalidValue` for a value of the wrong type, `invalidPath` for an attribute that is not listed above, `mutability` for removing anything other than `externalId`, and `noTarget` for a `remove` with no path.
 
 :::info Only externally provisioned accounts are visible over SCIM
-Every user operation is scoped to accounts that arrived through an identity provider, meaning those created by SCIM itself or by an OAuth or OIDC sign-in. A read, update or delete against a locally created account, such as the first administrator or anyone added by hand, answers `404`. Such an account does not appear in a listing.
+Every user operation is scoped to accounts that arrived through an identity provider, meaning those created by SCIM itself or by an OAuth, OIDC or SAML sign-in. A read, update or delete against a locally created account, such as the first administrator or anyone added by hand, answers `404`. Such an account does not appear in a listing.
 
 This keeps the identity provider's view limited to the accounts it owns. A local account that later signs in through the provider becomes visible at that point, since the sign-in records the provider on the account.
 :::
@@ -96,7 +96,9 @@ This keeps the identity provider's view limited to the accounts it owns. A local
 
 :::info Deprovisioning ends live sessions
 
-The `active` flag maps onto Open WebUI roles. `active: false` sets the role to `pending`, and `active: true` sets it back to `user`. Because that is a role change, Open WebUI ends the account's live WebSocket connections as soon as the SCIM update lands, and a `pending` account is then refused on both the API and the WebSocket handshake. Deleting a user through SCIM ends their live connections the same way. An admin account keeps its role whatever `active` says, so a sync cannot demote it. See [When a Role Change Takes Effect](/features/authentication-access/rbac/roles#when-a-role-change-takes-effect).
+Setting `active` to `false` [archives](/features/authentication-access/rbac/roles#archiving-a-user) a non-admin account while keeping its role. Creating a user with `active` set to `false` creates the account with the `user` role and archives it straight away. Setting `active` back to `true` restores access. If an account has the `pending` role, setting `active` to `true` changes its role to `user` as well.
+
+Changing `active` leaves admin accounts unchanged, so a routine directory sync cannot lock out an admin. To archive a non-primary admin other than yourself, use **Settings > Users**. Deleting a user through SCIM ends their live connections as well. See [Archiving a User](/features/authentication-access/rbac/roles#archiving-a-user) for everything archiving revokes and blocks.
 
 :::
 
@@ -162,7 +164,7 @@ If `SCIM_AUTH_PROVIDER` is not set while SCIM is enabled, any operation that req
 ### Common Issues
 
 1. **401 Unauthorized Errors**
-   - Verify that `SCIM_ENABLED` is set to `true`
+   - Verify that `ENABLE_SCIM` is set to `true`
    - Check that the bearer token in your identity provider matches `SCIM_TOKEN`
    - Ensure the Authorization header format is: `Bearer <token>`
 

@@ -21,19 +21,15 @@ Two instance-wide settings decide which model or models a user starts out with.
 Both accept more than one model, so you can hand users a small starting set. To give one group different starting models, set **Default models** in that group's editor, see [Default Models per Group](/features/authentication-access/rbac/groups#default-models-per-group).
 
 1. Go to **Settings > Models** (admin section).
-2. Find the model with **Search Models**, or narrow the list with the filter button's **View** list.
+2. Find the model with **Search Models**, which matches its name or its model ID, or narrow the list with the filter button.
 3. Click the ellipsis (**...**) at the end of the model's row.
 4. Choose **Set as Selected Model** or **Set as Pinned Model**.
 
 ![Set as Selected Model and Set as Pinned Model in a model's ellipsis menu](/images/features/models/model-row-menu.png)
 
-The change is saved immediately, no separate save step, and the row picks up a **Selected** or **Pinned** label next to the model name. Repeat on as many models as you want. To take one back out, open the same menu and choose **Remove Selected Model** or **Remove Pinned Model**. Holding **Shift** while the model list is open shows inline quick-action icons on each row, which is faster for many models.
+The change is saved immediately, no separate save step, and the row picks up a **Selected** or **Pinned** label next to the model name. Repeat on as many models as you want. To take one back out, open the same menu and choose **Remove Selected Model** or **Remove Pinned Model**.
 
-![Inline quick-action icons revealed by holding Shift](/images/features/models/model-quick-actions.png)
-
-To review what is configured, open the filter button next to the search box, point to **View** (it starts on **Available**) and pick **Selected** or **Pinned**.
-
-![The view filter with the Selected and Pinned options](/images/features/models/model-view-filter.png)
+To review what is configured, open the filter button next to the search box and pick **Selected** or **Pinned** under **Default**.
 
 Selected only sets the starting model. Users can switch to any model they have access to. To control what a user can reach, use per-model access control or **Hide**, see [Give users a curated model](#curated-models).
 
@@ -88,7 +84,9 @@ If knowledge bases attached to models suddenly stop being used, check the defaul
 
 ## Manage many models at once
 
-The **View** list in the filter button decides which models the list shows. It opens on **Available**: every base model a connection currently offers, plus every workspace model. **Unavailable** lists the base models that no connection offers anymore but that still have saved settings, for example after a provider retired a model or a connection was removed. The other views narrow the list to **Base Models**, **Workspace Models**, **Router Models**, **Enabled**, **Disabled**, **Visible**, **Hidden**, **Public**, **Private**, **Selected** or **Pinned**. The **Private** view lists shared models too.
+The filter button next to the search box narrows the list by **Source**, **Availability**, **Status**, **Visibility**, **Access**, **Default** and **Tags** (once tags exist). You can combine one pick from each section. **Availability** starts on **Available**, showing every base model a connection currently offers plus every workspace model. Switch it to **Unavailable** to find saved base models that no connection offers anymore, for example after a provider retired a model or a connection was removed. **Private** under **Access** includes shared models too.
+
+To act on several models at once, **Shift**-click a row to start selecting, then click individual rows or **Shift**-click another row to select the range between them. An action bar opens at the bottom of the list to enable, disable, show, hide, make public, make private or export the selected models. Press **Escape** to clear the selection.
 
 Each model's ellipsis (**...**) menu starts with one of two actions, and both ask for confirmation first:
 
@@ -130,7 +128,7 @@ Both default to **Current Model**, which means background work runs on the chat'
 
 Pick something small, fast and **non-reasoning**. A reasoning model spends seconds thinking before producing a three-word title, and you pay for those thinking tokens. For example `gpt-5.4-nano`, `gemini-3.5-flash-lite` or `claude-haiku-4-5-20251001` as the External System Model, and `qwen3.5:2b`, `gemma4:e2b` or `llama3.2:3b` as the Local System Model. The main chat experience does not change.
 
-Individual tasks can run on their own model. While a task is switched on, its section shows a picker: **Title Generation Model**, **Follow Up Generation Model** and **Tags Generation Model** under **Chats**, **Query Generation Model** under **Search** (for both retrieval and web search queries) and **Autocomplete Generation Model** under **Input**. A task's selected model takes precedence over the system model. **Default** uses the system model, or the chat model when no system model is set. If the selected task model is unavailable or is an agent, Open WebUI falls back to the system model. Context compaction has its own **Context Compaction Model** picker under **Chats** in **Settings > Features** ([`CONTEXT_COMPACTION_MODEL`](/reference/env-configuration#context_compaction_model), default **Current Model**), and only that picker sets its model.
+Individual tasks can run on their own model. **Title Generation Model**, **Follow Up Generation Model** and **Tags Generation Model** under **Chats** and **Autocomplete Generation Model** under **Input** show while their task is switched on. **Query Generation Model** under **Search** always shows, and it is used for both retrieval and web search queries. A task's selected model takes precedence over the system model. **Default** uses the system model, or the chat model when no system model is set. If the selected task model is unavailable or is an agent, Open WebUI falls back to the system model. Context compaction has its own **Context Compaction Model** picker under **Chats** in **Settings > Features** ([`CONTEXT_COMPACTION_MODEL`](/reference/env-configuration#context_compaction_model), default **Current Model**), and only that picker sets its model.
 
 :::warning Users need read access to the system model
 The fallbacks above do not cover a model that a user cannot read. A system model or task model that exists but that a user cannot read is still picked for that user's chats, and each background request then fails the access check with `Model not found`. Admins skip that check, so the setup works when an admin tests it and fails only for accounts with the **User** role. Picking a model that is not public shows **This model is not publicly available. Please select another model.** as a reminder. For the affected users:
@@ -182,11 +180,11 @@ Each background task has a switch in the **Chats**, **Search** and **Input** sec
 
 On weak hardware, turn off autocomplete first. It fires as users type, so a slow system model makes the message box lag. While it is on, **Autocomplete Generation Input Max Length** limits how much of the draft is sent ([`AUTOCOMPLETE_GENERATION_INPUT_MAX_LENGTH`](/reference/env-configuration#autocomplete_generation_input_max_length), `-1` for no limit).
 
-Turning off **Title Generation**, **Tags Generation** or **Follow Up Generation** also hides the matching switch in each user's **Settings > Preferences**. **Web Search Query Generation** shows only while web search is on. Image prompt generation is switched off in **Settings > Images & Videos** (admin section) instead ([`ENABLE_IMAGE_PROMPT_GENERATION`](/reference/env-configuration#enable_image_prompt_generation)).
+Turning off **Title Generation**, **Tags Generation** or **Follow Up Generation** also hides the matching switch in each user's **Settings > Preferences** and in each model's [Features](/features/models/#capabilities-and-bindings) row. **Web Search Query Generation** shows only while web search is on. Image prompt generation is switched off in **Settings > Images & Videos** (admin section) instead ([`ENABLE_IMAGE_PROMPT_GENERATION`](/reference/env-configuration#enable_image_prompt_generation)).
 
 ### Change a task's prompt
 
-Each task's prompt sits next to its switch, empty by default, meaning the built-in prompt is used: **Title Generation Prompt**, **Follow Up Generation Prompt** and **Tags Generation Prompt** under **Chats**, one shared **Query Generation Prompt** under **Search** and **Autocomplete Generation Prompt** under **Input**. The **Prompts** section holds the **Image Prompt Generation Prompt**, the **Voice Mode Prompt** switch with its **Prompt Template** ([`ENABLE_VOICE_MODE_PROMPT`](/reference/env-configuration#enable_voice_mode_prompt)) and the **Tools Function Calling Prompt**. The **Context Compaction Prompt** is under **Chats** in **Settings > Features**. The [Tasks section of the environment configuration reference](/reference/env-configuration#tasks) has the full text of each built-in prompt and the placeholders it accepts.
+Each task's prompt sits next to its switch, empty by default, meaning the built-in prompt is used: **Title Generation Prompt**, **Follow Up Generation Prompt** and **Tags Generation Prompt** under **Chats**, one shared **Query Generation Prompt** under **Search** and **Autocomplete Generation Prompt** under **Input**. The **Prompts** section holds the **Image Prompt Generation Prompt**, the **Voice Mode Prompt** switch with its **Prompt Template** ([`ENABLE_VOICE_MODE_PROMPT`](/reference/env-configuration#enable_voice_mode_prompt)) and the **Tools Function Calling Prompt**. The **Context Compaction Prompt** is under **Chats** in **Settings > Features**. The [Tasks section of the environment configuration reference](/reference/env-configuration#system-model) has the full text of each built-in prompt and the placeholders it accepts.
 
 A prompt saved in one of these fields is sent as is, and the built-in prompt is used only while the field is empty. A saved prompt stays in use until its field is cleared, even after the built-in prompt changes. The same applies to a prompt set through the matching environment variable, such as [`TITLE_GENERATION_PROMPT_TEMPLATE`](/reference/env-configuration#title_generation_prompt_template).
 

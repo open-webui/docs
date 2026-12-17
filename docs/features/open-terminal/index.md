@@ -72,7 +72,7 @@ Point the agent at a folder of PDFs, Word docs, spreadsheets or emails. It can s
 
 ### Web development with live preview
 
-Describe a site or app. The agent can create the files, install dependencies, start a dev server and render the result inside Open WebUI. Iterate by describing changes in chat.
+Describe a site or app. The agent can create the files, install dependencies, start a dev server and render the result inside a Browser tab (requires Chrome or Chromium on the machine). Iterate by describing changes in chat.
 
 ![A chat beside a live preview of the event site the AI is serving](/images/open-terminal-live-site-preview.png)
 
@@ -88,11 +88,15 @@ Bulk rename, sort, deduplicate, convert, compress and organize files. Manage dis
 
 ### Long-running commands
 
-A command still running when the model's call returns keeps running. When it exits, its result appears in the chat and starts the model's next reply, so the model can start a build or a server and carry on with other work. This works in saved chats only. Very long output is cut to the end, and the model can read the log for the rest.
+A command still running when the model's call returns keeps running. When it exits, its result appears in the chat and starts the model's next reply, so the model can start a build or a server and carry on with other work. This works in saved chats only. Very long output is cut to the end, and the model can read the log for the rest. You can follow live output inside the command's chat card and click the terminal icon (**View session**) for a read-only view. See [Terminal Pane](/features/open-terminal/terminal-pane#a-tab-per-command).
+
+### Shared tabs
+
+Models and coding agents can open a browser, terminal or desktop tab beside your chat so you can watch and interact with the same session. This requires Open Terminal 0.19.3 or newer. See [Shared tabs](/features/open-terminal/terminal-pane#shared-tabs).
 
 ### Open WebUI from the machine
 
-Commands the model runs and coding agents on the machine can call Open WebUI back with the `owui` command, as your user. It lists and downloads your files, searches knowledge bases, calls tools and connectors, reads skills and updates tasks. Open WebUI opens the connection to the machine itself, and the machine reaches Open WebUI back through that same connection. This needs Open Terminal 0.19.0 or later. Admins can narrow what the machine reaches, see [What `owui` can reach](/features/open-terminal/advanced/security#what-owui-can-reach).
+Commands the model runs and coding agents on the machine can call Open WebUI back with the `owui` command, as your user. Terminal tabs you open yourself can run it too. It lists and downloads your files, searches knowledge bases, calls tools and connectors, reads skills and updates tasks. Open WebUI opens the connection to the machine itself, and the machine reaches Open WebUI back through that same connection. This needs Open Terminal 0.19.0 or later. Admins can narrow what the machine reaches, see [What `owui` can reach](/features/open-terminal/advanced/security#what-owui-can-reach).
 
 ---
 

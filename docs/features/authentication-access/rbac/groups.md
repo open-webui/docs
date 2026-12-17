@@ -79,13 +79,14 @@ Inheritance applies everywhere Open WebUI checks group membership: resource acce
 *   **Parent group**: In the group editor's **General** tab, pick a parent from the **Parent group** dropdown, or **No parent** for a top-level group. You can also choose the parent when creating a group.
 *   **Drag and drop**: In **Settings > Groups**, the list shows the hierarchy as a tree. Drag a group onto another to make it a subgroup, or onto **Move to top level** to take it out of its parent. Each group with subgroups has an arrow to expand or collapse them.
 *   **Search**: The search box matches the full path (for example `Engineering / Backend`) and keeps the parents of every match visible.
+*   **Filter**: The filter button next to the search box narrows the list by **Permissions** (**Custom permissions** or **Uses defaults**), **Members** (**Has members** or **Empty**), **Parent group** (once subgroups exist), **Default models** (**Custom** or **Inherit**) and **Sharing** (**No one**, **Members** or **Anyone**).
 *   **Loops are blocked**: The **Parent group** dropdown and the drag targets offer only groups outside the group's own branch, and the server rejects a move under the group itself or one of its subgroups.
 
 ![The groups list showing the hierarchy as a tree: Staff with Engineering and Sales inside it, and Platform inside Engineering](/images/features/auth/nested-groups-tree.webp)
 
 ### Direct and Inherited Members
 
-The member count in the group list counts **direct members**, the people added to that group itself. The group editor's **Users** tab lists every user, with the group's direct members ticked and shown first. Tick or clear the box beside a person to add or remove them. The **Filter** button narrows the list by **Role**, orders it under **Sort**, and has two choices under **Members**:
+The member count in the group list counts **direct members**, the people added to that group itself. The group editor's **Users** tab lists every active user, with the group's direct members ticked and shown first. Tick or clear the box beside a person to add or remove them. [Archived users](./roles.md#archiving-a-user) keep their existing group memberships and appear (marked **Archived**) only when you filter under **Members** to **Members** or **Inherited**. The **Filter** button narrows the list by **Role**, orders it under **Sort**, and has two choices under **Members**:
 
 *   **Members**: the people in this group, including those who belong through a subgroup.
 *   **Inherited**: the people in its subgroups, who share this group's access. The **Inherited via** column names the subgroup each person comes through, with a link to it, and the table is searchable and paged at 30 people. Manage these people in the subgroup they were added to.
@@ -143,7 +144,7 @@ Their row in the **Access List** is where you change what someone already has. E
 
 Deleting a group deletes its access grants. Grants left behind by a deleted group show in the access list under the group's ID, with no member count, so you can remove them with **✕**.
 
-Deleting a user in **Settings > Users** (or through [SCIM](/features/authentication-access/auth/scim)) removes that user from every access list they were on, so the list shows no leftover rows for the deleted account.
+Deleting a user in **Settings > Users** (or through [SCIM](/features/authentication-access/auth/scim)) removes that user from every access list they were on, so the list shows no leftover rows for the deleted account. [Archiving a user](./roles.md#archiving-a-user) keeps their existing access grants while blocking new ones.
 
 :::tip Knowledge Scoping for Models
 Beyond visibility, knowledge access is also scoped by model configuration. When a model has **attached knowledge bases**, it can only access those specific KBs (not all user-accessible KBs). See [Knowledge Scoping with Native Function Calling](/features/knowledge/knowledge-bases#which-knowledge-can-the-model-search) for details.
@@ -179,7 +180,7 @@ A grant gives a group or a user one of two levels of access to a resource.
 
 When access grants span many groups and resources, it's easy to lose track of who can see what. Open WebUI ships an admin-only **Preview Access** view that resolves every access grant for a specific user or group and lists the result in one place, no need to crawl through individual resource pages.
 
-**For a user**: In **Settings > Users**, open the **More** menu on a non-admin user row and choose **Preview Access**. The modal shows every model, knowledge base and tool the user can read, aggregated across all of their group memberships (including groups inherited through parent groups) and any direct user grants, **plus the resources they own themselves**, which they can always read without a grant existing for them. Models that have been deactivated are left out, since nobody reaches them.
+**For a user**: In **Settings > Users**, open the row menu on a non-admin user, choose **Edit User** and open the **Preview** tab. The tab shows every model, knowledge base and tool the user can read, aggregated across all of their group memberships (including groups inherited through parent groups) and any direct user grants, **plus the resources they own themselves**, which they can always read without a grant existing for them. Models that have been deactivated are left out, since nobody reaches them.
 
 **For a group**: In **Settings > Groups**, open the group editor and use its **Preview** tab. The output is the same shape (models, knowledge, tools), scoped to the grants given to that group and to its parent groups.
 

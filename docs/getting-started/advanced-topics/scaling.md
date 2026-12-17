@@ -59,6 +59,51 @@ Use a plain `postgresql://` URL. Open WebUI picks the async driver (psycopg 3) i
 
 For credential handling and encryption at rest, see the [Database section of the Hardening guide](/getting-started/advanced-topics/hardening#database).
 
+### Put PgBouncer in front of PostgreSQL
+
+Each Open WebUI worker keeps its own connection pools, so with many replicas the connections add up fast and can pass PostgreSQL's `max_connections`. PostgreSQL also runs fastest with a few busy connections. [PgBouncer](https://www.pgbouncer.org/) solves both. It accepts thousands of cheap connections from Open WebUI and runs their queries over a small number of PostgreSQL connections, shared by all replicas.
+
+**PgBouncer** (`pgbouncer.ini`):
+
+```ini
+pool_mode = transaction
+max_client_conn = 10000
+default_pool_size = 20
+max_prepared_statements = 200
+```
+
+- Run PgBouncer on the database server, so it reaches PostgreSQL with almost no delay.
+- `pool_mode = transaction` lends a PostgreSQL connection to Open WebUI for one transaction at a time. The default, `session`, ties one PostgreSQL connection to each Open WebUI connection for as long as it stays open.
+- `max_client_conn` defaults to `100`. Set it well above the number of connections all Open WebUI replicas can open together. PgBouncer handles each idle connection cheaply. Each one still uses a file descriptor. Raise the open-file limit (`ulimit -n`, `LimitNOFILE` in systemd or `ulimits` in Docker) above `max_client_conn` plus `default_pool_size`.
+- `default_pool_size` sets how many PostgreSQL connections PgBouncer opens per database and user. 20 to 50 is typical. Size it to your PostgreSQL server's cores and `max_connections`.
+- Keep `max_prepared_statements` above `0`. Open WebUI's database driver prepares some of its queries. At `0`, a restart fails with `prepared statement "_pg3_0" already exists`. Current PgBouncer releases default to `200`.
+- After a migration, PgBouncer can keep old query plans on its PostgreSQL connections. Run `RECONNECT` on the PgBouncer admin console after a migration to clear them. PgBouncer replaces each PostgreSQL connection once its current transaction ends. Open WebUI's connections stay open, so users see no downtime. Without it, requests can fail with `cached plan must not change result type` until the old PostgreSQL connections close.
+
+**Open WebUI** (every replica):
+
+```bash
+DATABASE_URL=postgresql://user:password@pgbouncer-host:6432/openwebui
+DATABASE_POOL_SIZE=50
+DATABASE_POOL_MAX_OVERFLOW=-1
+# Already the default, so this line can be left out
+DATABASE_ENABLE_SESSION_SHARING=false
+```
+
+- `DATABASE_POOL_SIZE` keeps that many connections to PgBouncer open for reuse. 30 to 100 is a good range.
+- `DATABASE_POOL_MAX_OVERFLOW=-1` lets Open WebUI open extra connections on demand, so a request never waits for a pool connection. Requests queue in PgBouncer, which hands each freed PostgreSQL connection to the next one right away.
+- Keep [session sharing](/getting-started/advanced-topics/performance-tuning#database-session-sharing) off. With it on, a request holds one of PgBouncer's PostgreSQL connections while it does other work. Turn it on only when Open WebUI reaches PgBouncer over a high-latency connection.
+- Open WebUI can open replicas × workers × 2 pools (sync and async) × pool size connections, plus overflow. 100 replicas with 2 workers each and a pool of 50 come to 20,000. Set `max_client_conn` above that.
+
+**Migrations.** Let migrations connect straight to PostgreSQL and skip PgBouncer. Set `ENABLE_DB_MIGRATIONS=true` on one replica and `false` on all others. Set [`DATABASE_MIGRATION_URL`](/reference/env-configuration#database_migration_url) to the direct address on every replica. Only the migrating replica uses it, so one shared value works everywhere.
+
+```bash
+# Every replica
+DATABASE_MIGRATION_URL=postgresql://user:password@db-host:5432/openwebui
+
+# true on the migrating replica, false on all others
+ENABLE_DB_MIGRATIONS=true
+```
+
 ### Why SQLite on network storage fails the moment you scale (or upgrade)
 
 SQLite on NFS, CephFS, Azure Files or a network-backed Kubernetes PVC works at low load and then fails under concurrency: connection pool timeouts, `database is locked` and simple queries that stall for seconds or minutes. Every commit waits on a slow network `fsync`, and SQLite's file locking is [unreliable over network filesystems](https://www.sqlite.org/faq.html#q5). A bigger pool makes it worse.
@@ -177,7 +222,7 @@ location ^~ /_app/immutable/ {
 
 ### Switch the JSON Encoder to orjson
 
-With several instances, every live update crosses Redis and is encoded and decoded as JSON. [`ENABLE_ORJSON`](/reference/env-configuration#enable_orjson) (default `True`) uses the much faster [orjson](https://pypi.org/project/orjson/) library for this and for the rest of the app. Keep it on. For the behaviour differences, see [Use the Faster JSON Encoder](/troubleshooting/slow-or-cut-off#use-the-faster-json-encoder).
+With several instances, every live update crosses Redis and is serialized and parsed as JSON. [`ENABLE_JITER`](/reference/env-configuration#enable_jiter) (default `True`) parses JSON with the faster [Jiter](https://pypi.org/project/jiter/) library across the app while keeping Python's standard library `json` module for serializing. Keep it on.
 
 ### Per-Room Redis Channels
 
@@ -370,9 +415,9 @@ To route different file types to different backends, run your own service and se
 2. **Switch the embedding engine** to an external provider:
 
 ```
-RAG_EMBEDDING_ENGINE=openai
+EMBEDDING_ENGINE=openai
 # or for self-hosted:
-RAG_EMBEDDING_ENGINE=ollama
+EMBEDDING_ENGINE=ollama
 ```
 
 **Key things to know:**
@@ -475,8 +520,8 @@ WEBSOCKET_MANAGER=redis
 # Content extraction and embeddings outside the app process
 CONTENT_EXTRACTION_ENGINE=tika
 TIKA_SERVER_URL=http://tika:9998
-RAG_EMBEDDING_ENGINE=openai
-# or: RAG_EMBEDDING_ENGINE=ollama
+EMBEDDING_ENGINE=openai
+# or: EMBEDDING_ENGINE=ollama
 
 # Migrations: false on all but one instance; see Updates and Migrations
 ENABLE_DB_MIGRATIONS=false

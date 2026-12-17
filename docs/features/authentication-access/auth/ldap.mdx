@@ -147,6 +147,10 @@ Open WebUI needs an email address for every account. A user whose mail attribute
 
 `LDAP_ATTRIBUTE_FOR_USERNAME` is used only to find the user's entry from the name typed on the sign-in page. An account created by LDAP sign-in takes its name from the entry's `cn` attribute and its email from the mail attribute, and its Open WebUI username is left empty.
 
+### Direct User Bind
+
+Put `%s` in **Application DN** ([`LDAP_APP_DN`](/reference/env-configuration#ldap_app_dn)), for example `%s@example.com` or `uid=%s,ou=users,dc=example,dc=org`, to bind directly as the person signing in using their own password, without a separate service account. Open WebUI ignores `LDAP_APP_PASSWORD` (**Application DN Password**) when `%s` is present, so you can leave it empty. Make sure the signing-in account has permission to search its own entry under `LDAP_SEARCH_BASE` (**Search Base**).
+
 ### UI Configuration
 
 Alternatively, you can configure these settings directly in the UI:
@@ -154,17 +158,19 @@ Alternatively, you can configure these settings directly in the UI:
 1. Log in as an administrator.
 2. Open **Settings** > **Authentication** (admin section) and find the **LDAP** section.
 3. Turn on the **LDAP** switch.
-4. Fill in the fields corresponding to the environment variables above. Each field's label is listed with its variable under [LDAP](/reference/env-configuration#ldap). Do not copy the **Search Filters** placeholder, `(&(objectClass=inetOrgPerson)(uid=%s))`. Open WebUI does not replace `%s`, so that filter finds no user and sign-in fails with `User not found in the LDAP server`.
+4. Fill in the fields corresponding to the environment variables above. Each field's label is listed with its variable under [LDAP](/reference/env-configuration#ldap). Do not put `%s` in **Search Filters**. Open WebUI replaces `%s` only in **Application DN**, so a `%s` filter finds no user and sign-in fails with `User not found in the LDAP server`.
 5. Save the settings. They apply to the next login attempt, with no restart.
 
 ## 5. Logging In
 
 Open a new incognito browser window and navigate to your Open WebUI instance.
 
--   **Login ID:** `jdoe`
+-   **Username:** `jdoe`
 -   **Password:** `password123` (or the password you set)
 
 Upon successful login, a new user account is created automatically in Open WebUI with the instance's default role, which is `pending` unless an administrator changed it under **Settings** > **Authentication**. The very first account on an instance becomes an administrator. An administrator can later change the user's role if needed.
+
+Open WebUI limits LDAP sign-ins to 15 attempts per username every 3 minutes (ignoring case and extra spaces), checked before it contacts the LDAP server. When MFA is enabled, the account limit under [Attempt Limits](/features/authentication-access/mfa#attempt-limits) applies as well.
 
 ## 6. Syncing Groups from LDAP
 
@@ -231,7 +237,7 @@ ERROR | LDAP authentication error: ("('socket ssl wrapping error: [SSL: UNEXPECT
 openldap | ... conn=1001 op=0 RESULT tag=97 err=49 text=
 ```
 
-**Cause:** The LDAP server rejected the bind attempt because the distinguished name (DN) or the password was incorrect. This happens during the second bind attempt, where Open WebUI tries to authenticate with the user's provided credentials.
+**Cause:** The LDAP server rejected the bind attempt because the distinguished name (DN) or the password was incorrect. This happens during the second bind attempt, where Open WebUI tries to authenticate with the user's provided credentials (with `%s` direct user bind, wrong credentials fail on the first bind).
 
 **Solution:**
 1. **Verify the Password:** Ensure you are using the correct plaintext password. The `userPassword` value in the LDIF file is what the server expects. If it's a hash, you must provide the original plaintext password.
