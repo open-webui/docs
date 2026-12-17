@@ -117,7 +117,7 @@ Point at someone's profile picture next to their messages or in the channel's me
 
 ### Message interactions
 
-Hover any message to react with emoji, pin it for reference, reply inline, or start a threaded side conversation. A thread opens beside the channel when both fit, and takes the channel's whole width when they do not.
+Hover any message to react with emoji, pin it for reference, reply inline, or start a threaded side conversation. The pin button in the channel's top bar opens **Pinned Messages**, which lists everything pinned in that channel. A thread opens beside the channel when both fit, and takes the channel's whole width when they do not.
 
 The **Search** button in the channel header searches the messages of that channel. The channel shows as a filter under the search box. Remove it to search more widely.
 

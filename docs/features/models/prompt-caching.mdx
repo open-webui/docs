@@ -28,7 +28,7 @@ Anything that changes the system message, the tool list or an earlier user messa
 |---|---|---|
 | **Preload files** | Retrieves file and knowledge chunks and injects them, with the RAG template, into the latest message on every turn | High: injected content changes per query |
 | **Full text** switch | Injects a whole file into every message | Very high. It is a **Preload files** sub-mode, so it does nothing while Preload files is off |
-| **Citations** | With Native function calling, appends source markers to the tool result that produced them, saved with it. With Legacy, adds the sources with the RAG template to your message on every turn (to the system message with `RAG_SYSTEM_CONTEXT`) | None with Native. High with Legacy |
+| **Citations** | With Native function calling, appends source markers to the tool result that produced them, saved with it. With Legacy, adds the sources with the RAG template to your message on every turn (to the system message with `RETRIEVAL_SYSTEM_CONTEXT`) | None with Native. High with Legacy |
 | **Memory** | With Native function calling, adds recalled memories the chat has not received yet as a hidden `recall_memories` tool result after your message. Otherwise appends them to your message on every turn | None with Native. High with Legacy: changes whenever memories change |
 | **Voice mode prompt** | Prepends a short voice instruction to the system message | Low: constant while voice mode is on |
 | **Attachment metadata block** | Lists the files, knowledge bases, notes and chats attached to a message as metadata (ids and names, no content) in that message | Low: stable as long as the attachments don't change |

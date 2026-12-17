@@ -34,8 +34,8 @@ services:
       VECTOR_DB: chroma
       CHROMA_HTTP_HOST: chromadb
       CHROMA_HTTP_PORT: 8000
-      RAG_EMBEDDING_ENGINE: ollama
-      RAG_EMBEDDING_MODEL: nomic-embed-text
+      EMBEDDING_ENGINE: ollama
+      EMBEDDING_MODEL: nomic-embed-text
     ports:
       - target: 8080
         published: 8080

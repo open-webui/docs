@@ -12,7 +12,7 @@ Uploading a file extracts its text and indexes it. Knowledge bases group files f
 | Endpoint | What it does |
 | :--- | :--- |
 | `POST /api/v1/files/` | Upload, multipart field `file`. Returns the file object with its `id`. See below for options. |
-| `GET /api/v1/files/?page=1&content=false` | List your files, 50 per page, as `{"items": [...], "total": n}`. `content=false` leaves out the extracted text. |
+| `GET /api/v1/files/?page=1&content=false` | List your files, 50 per page, as `{"items": [...], "total": n}`. `content=false` leaves out the file's `data`: the extracted text, the processing status and any error. To check an upload, use `GET /api/v1/files/{id}/process/status`. |
 | `GET /api/v1/files/search?filename=*.pdf` | Find files by name, wildcards allowed. `404` when nothing matches. |
 | `GET /api/v1/files/{id}` | Read a file's record. |
 | `GET /api/v1/files/{id}/process/status` | Processing status. See [below](#checking-file-processing-status). |

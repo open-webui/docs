@@ -44,6 +44,7 @@ Add Open Terminal in the **Machines** section, not in the **Tools** section unde
 | Field | What to enter |
 | :--- | :--- |
 | **URL** | `http://localhost:8000` (or `http://open-terminal:8000` if using Docker Compose) |
+| **Name** | Starts as the host of the **URL**, or **My Machine**. Type your own to replace it |
 | **API Key** | The password you chose during installation |
 | **Auth** | Leave as `Bearer` (the default). [Auth](#auth) covers why the other options break the interactive terminal |
 | **Chat Uploads** | Under **Advanced**, starts on `Filesystem` for a new connection. [Chat Uploads](#chat-uploads) covers what each option does |

@@ -79,6 +79,10 @@ Terminal connections are now called machines. Your connections and their access 
 Open WebUI converts a plain `def` in tool methods and function hooks to `async def` when it is saved or loaded. A method with a decorator, or one the class calls through `self`, stays plain. Such a tool or function is switched off the first time it fails to load, and saving one fails with an error naming the methods to change. Change them to `async def`, then switch it back on. See [Writing A Custom Toolkit](/reference/plugins/tools#writing-a-custom-toolkit).
 :::
 
+:::info v0.14.0 moves some API paths and renames built-in tools
+Background generation requests such as `/api/v1/tasks/title/completions` move to `/api/v1/system_model/`, for example `/api/v1/system_model/title/completions`. `/api/v1/tasks` now serves folder tasks. The active reply routes under `/api/tasks` are replaced by [`/api/v1/runs`](/reference/api/tools-and-runs#runs). Several built-in tools were merged or renamed, for example `create_automation` into `manage_automation` and `calculate_timestamp` into `get_current_timestamp`. Update MCP clients, scripts and settings that call the old names. See [Built-in Tools](/features/tools/built-in-tools).
+:::
+
 :::info v0.13.5 moves chat messages to their own table
 The first start on v0.13.5 moves every chat's messages into the `chat_message` table, 100 chats at a time, and logs its progress. On a large instance this takes a while. If it is interrupted, the next start carries on with the chats that are left. Back up the database first, and update every instance that shares the database together.
 :::
@@ -97,7 +101,7 @@ Setting `ENABLE_DB_MIGRATIONS=false` on all but one instance only decides **whic
 
 ## Manual Update
 
-In **Settings > General** (admin section), **Check for updates** looks up the latest release at `update.openwebui.com`, and the update notification can show the release notes. To install it in Docker, pull the image and recreate the container using the steps below. The button appears on release-channel builds when [`ENABLE_VERSION_UPDATE_CHECK`](/reference/env-configuration#enable_version_update_check) is enabled (the default). `OFFLINE_MODE=true` disables the check.
+In **Settings > General** (admin section), **Check for updates** looks up the latest release at `update.openwebui.com`, and **See what's new** in the update notification shows the release notes. To install it in Docker, pull the image and recreate the container using the steps below. The button appears on release-channel builds when [`ENABLE_VERSION_UPDATE_CHECK`](/reference/env-configuration#enable_version_update_check) is enabled (the default). `OFFLINE_MODE=true` disables the check.
 
 <Tabs groupId="setup-method">
   <TabItem value="docker-run" label="Docker Run" default>

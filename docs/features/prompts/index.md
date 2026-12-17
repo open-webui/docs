@@ -23,7 +23,7 @@ A prompt is saved text you send with a slash command. Type `/summarize` in any c
 
 ## Create a prompt
 
-Navigate to **Workspace > Prompts** and click the **+** button (**Create**) at the right of the search row.
+Navigate to **Workspace > Prompts** and click the **+** button (**Create**) at the right of the search row. The filter button next to the search box narrows the list by **Owner** (**Created by you** or **Shared with you**) and by **Tags** once tags exist.
 
 | Field | Description |
 | :--- | :--- |

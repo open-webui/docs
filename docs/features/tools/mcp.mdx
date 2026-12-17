@@ -160,6 +160,10 @@ When mcpo serves several servers from a config file, each is mounted under its o
 
 Tools behind mcpo can still post status and notification events through the [event endpoint](/reference/plugins/events-and-ui#external-tool-events) when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is on, which forwards the chat and message IDs. Interactive events that wait for user input are only available to Python tools.
 
+## Use Open WebUI as an MCP server {#use-open-webui-as-an-mcp-server}
+
+Any MCP client that speaks Streamable HTTP can call Open WebUI's tools. Connect it to `<your Open WebUI URL>/api/v1/mcp` with an Open WebUI [API key](/features/authentication-access/api-keys) as the Bearer token. It offers the built-in tools that work outside a chat and every MCP connector your account can use, with connector tools named as they are in chats. To offer one connector under its own tool names, connect to `/api/v1/mcp/<connector ID>` instead. The server answers only `POST` requests. With [API key endpoint restrictions](/features/authentication-access/api-keys#endpoint-restrictions) on, allow `/api/v1/mcp`. A connector that signs in with OAuth works only after you have connected your account to it in Open WebUI.
+
 ## MCP or OpenAPI?
 
 Both work, and many deployments use both. Pick **MCP** when the service already ships an MCP server, or when you need what only MCP offers here: per-user OAuth 2.1 sign-in, server instructions, input requests and MCP Apps. Pick **OpenAPI** when the service is an ordinary REST API with a spec, when you want per-operation `operationId` names and standard HTTP tooling (gateways, caching, tracing). The connection dialog notes that MCP's specification changes often, while OpenAPI support is maintained directly by the Open WebUI team.

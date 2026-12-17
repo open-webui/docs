@@ -18,7 +18,7 @@ What to change depends on the deployment. On weak hardware kept fully local (a R
 
 **Single user, best quality** (local plus external APIs):
 
-1. **Embeddings**: `RAG_EMBEDDING_ENGINE=openai`, or `ollama` with `nomic-embed-text` on a fast server.
+1. **Embeddings**: `EMBEDDING_ENGINE=openai`, or `ollama` with `nomic-embed-text` on a fast server.
 2. **System model**: `gpt-5.6-luna` or `gemini-3.5-flash-lite`.
 3. **Caching**: `MODELS_CACHE_TTL=300`.
 4. **Vector DB**: PGVector or ChromaDB; either is fine short of massive data.
@@ -27,7 +27,7 @@ What to change depends on the deployment. On weak hardware kept fully local (a R
 
 1. **Database**: PostgreSQL.
 2. **Content extraction**: Tika, Docling or another external loader. The default pypdf extractor leaks memory. See [Move content extraction out of the process](#content-extraction-engine).
-3. **Embeddings**: `RAG_EMBEDDING_ENGINE=openai`, `azure_openai` or `ollama`. See [Offload embeddings](#embedding-engine).
+3. **Embeddings**: `EMBEDDING_ENGINE=openai`, `azure_openai` or `ollama`. See [Offload embeddings](#embedding-engine).
 4. **Tool calling**: Native mode on every model (the default). Legacy mode is unsupported and breaks the KV cache. See [Tool Calling Modes](/features/tools#tool-calling-modes-default-vs-native).
 5. **Thread pool**: `THREAD_POOL_SIZE=500`.
 6. **Streaming**: `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE=7`.
@@ -134,9 +134,9 @@ The default extractor uses Python libraries including pypdf that leak memory dur
 
 ## Offload embeddings {#embedding-engine}
 
-The default SentenceTransformers engine (all-MiniLM-L6-v2) loads PyTorch and the model into every replica at startup. Fine for personal use; for multi-user deployments set [`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#embedding_engine) to `openai`, `azure_openai` or `ollama` (for example with `nomic-embed-text`), and no embedding model is loaded in Open WebUI. On a Raspberry Pi, the default is still lighter than running a full Ollama on the same device. This is set in **Settings > Documents** under **Embedding Model Engine**.
+The default SentenceTransformers engine (all-MiniLM-L6-v2) loads PyTorch and the model into every replica at startup. Fine for personal use; for multi-user deployments set [`EMBEDDING_ENGINE`](/reference/env-configuration#embedding_engine) to `openai`, `azure_openai` or `ollama` (for example with `nomic-embed-text`), and no embedding model is loaded in Open WebUI. On a Raspberry Pi, the default is still lighter than running a full Ollama on the same device. This is set in **Settings > Documents** under **Embedding Model Engine**.
 
-If you keep the local engine, raise **Embedding Batch Size** in **Settings > Documents** or [`RAG_EMBEDDING_BATCH_SIZE`](/reference/env-configuration#embedding_batch_size). The default `1` embeds one chunk at a time, which makes large CSV, XLSX and multi-file uploads slow. Larger batches use more memory.
+If you keep the local engine, raise **Embedding Batch Size** in **Settings > Documents** or [`EMBEDDING_BATCH_SIZE`](/reference/env-configuration#embedding_batch_size). The default `1` embeds one chunk at a time, which makes large CSV, XLSX and multi-file uploads slow. Larger batches use more memory.
 
 ## Chunk documents well {#document-chunking}
 
@@ -239,10 +239,10 @@ The amd64 download is about 200 MB against about 1.6 GB, memory stays at the app
 
 | Feature | Setting |
 |---|---|
-| Embeddings | `RAG_EMBEDDING_ENGINE=openai`, `azure_openai` or `ollama`. The local engine is unavailable |
+| Embeddings | `EMBEDDING_ENGINE=openai`, `azure_openai` or `ollama`. The local engine is unavailable |
 | Vector database | `VECTOR_DB` defaults to `pgvector`. Set `PGVECTOR_DB_URL`, or use a PostgreSQL `DATABASE_URL` with the pgvector extension. Other stores fail on first use |
 | Documents | `CONTENT_EXTRACTION_ENGINE` for PDFs and Office files. Text, Markdown, CSV, HTML and XML are read in-process |
-| Reranking | `RAG_RERANKING_ENGINE=external`, or leave the reranking model empty for cosine scoring |
+| Reranking | `RERANKING_ENGINE=external` or `decisions`, or leave the reranking model empty for cosine scoring |
 | Speech | An external `AUDIO_STT_ENGINE`, or `web` for browser recognition. An external `AUDIO_TTS_ENGINE`, or the default browser voice. `BYPASS_PYDUB_PREPROCESSING` is always on |
 | Database and files | `DATABASE_URL` on SQLite or PostgreSQL, `STORAGE_PROVIDER=local` or `s3`. Anything else stops startup |
 
@@ -251,7 +251,7 @@ The tiktoken encoding downloads on first use of the `token` text splitter (cache
 ### Keep models out of the process on the standard image {#offload-auxiliary-models}
 
 - **Speech-to-text**: local Whisper, the default, loads on first transcription and stays. Use the browser with **Settings > Audio > Speech-to-Text Engine** or [`AUDIO_STT_ENGINE=web`](/reference/env-configuration#audio_stt_engine). With an external STT engine (OpenAI, Deepgram, Azure, Mistral) that accepts raw audio, [`BYPASS_PYDUB_PREPROCESSING=true`](/reference/env-configuration#bypass_pydub_preprocessing) skips the CPU-heavy pydub conversion, compression and splitting. Only use it if the provider handles unprocessed audio.
-- **Reranking**: with hybrid search on (`ENABLE_RAG_HYBRID_SEARCH=True`) and a local `RAG_RERANKING_MODEL`, every worker loads the reranker at startup. Use [`RAG_RERANKING_ENGINE=external`](/reference/env-configuration#reranking_engine) or leave the model empty.
+- **Reranking**: with hybrid search on (`ENABLE_HYBRID_SEARCH=True`) and a local `RERANKING_MODEL`, every worker loads the reranker at startup. Use [`RERANKING_ENGINE=external`](/reference/env-configuration#reranking_engine) or `decisions`, or leave the model empty.
 - **Text-to-speech**: `AUDIO_TTS_ENGINE=transformers` loads a speech model on first use. Pick an external engine.
 
 Image generation and the code interpreter run externally or in the browser and hold no model in server memory.
@@ -263,7 +263,7 @@ Highest impact first, all in **Settings > System Model**:
 1. **Autocomplete Generation**: [`ENABLE_AUTOCOMPLETE_GENERATION=False`](/reference/env-configuration#enable_autocomplete_generation), the default. Keep it off; it triggers on every keystroke.
 2. **Follow Up Generation**: `ENABLE_FOLLOW_UP_GENERATION=False`.
 3. **Title Generation**: `ENABLE_TITLE_GENERATION=False`.
-4. **Tag Generation**: `ENABLE_TAGS_GENERATION=False`.
+4. **Tags Generation**: `ENABLE_TAGS_GENERATION=False`.
 
 ## Tune Redis {#redis-tuning}
 

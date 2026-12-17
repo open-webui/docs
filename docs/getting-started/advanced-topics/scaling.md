@@ -370,9 +370,9 @@ To route different file types to different backends, run your own service and se
 2. **Switch the embedding engine** to an external provider:
 
 ```
-RAG_EMBEDDING_ENGINE=openai
+EMBEDDING_ENGINE=openai
 # or for self-hosted:
-RAG_EMBEDDING_ENGINE=ollama
+EMBEDDING_ENGINE=ollama
 ```
 
 **Key things to know:**
@@ -475,8 +475,8 @@ WEBSOCKET_MANAGER=redis
 # Content extraction and embeddings outside the app process
 CONTENT_EXTRACTION_ENGINE=tika
 TIKA_SERVER_URL=http://tika:9998
-RAG_EMBEDDING_ENGINE=openai
-# or: RAG_EMBEDDING_ENGINE=ollama
+EMBEDDING_ENGINE=openai
+# or: EMBEDDING_ENGINE=ollama
 
 # Migrations: false on all but one instance; see Updates and Migrations
 ENABLE_DB_MIGRATIONS=false

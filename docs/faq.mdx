@@ -40,7 +40,7 @@ A custom `WEBUI_NAME` is shown with an " (Open WebUI)" suffix.
 
 ### Q: How can I manage or delete files I've uploaded?
 
-**A:** You can access the **File Manager** by going to **Settings > Data Controls > Manage Files > Manage**. This dashboard allows you to search through all your uploaded documents, view their details, download them and delete them. Deleting a file here also automatically cleans up any associated Knowledge Base entries and vector embeddings.
+**A:** Open the **Files** dialog from **Settings > Data Controls > Manage Files > Manage**. This dashboard allows you to search through all your uploaded documents, view their details, download them and delete them. Deleting a file here also automatically cleans up any associated Knowledge Base entries and vector embeddings.
 
 ### Q: I get "The prompt is too long" / "context length exceeded" after a while in a chat. How do I fix it?
 
@@ -225,14 +225,14 @@ This is also why the same model accessed through different interfaces might give
 
 ### Q: Why am I seeing multiple API requests when I only send one message? Why is my token usage higher than expected?
 
-**A:** Open WebUI uses **System Models** to power background features that enhance your chat experience. When you send a single message, additional API calls may be made for:
+**A:** Open WebUI uses the **System Model** to power background features that enhance your chat experience. When you send a single message, additional API calls may be made for:
 
 - **Title Generation**: Automatically generating a title for new chats
-- **Tag Generation**: Auto-tagging chats for organization
-- **Query Generation**: Creating optimized search queries for RAG (when you attach files or knowledge)
-- **Web Search Queries**: Generating search terms when web search is enabled
-- **Follow-up Suggestions**: Suggesting follow-up questions after each response (on by default)
-- **Autocomplete Suggestions**: If enabled
+- **Tags Generation**: Auto-tagging chats for organization
+- **Retrieval Query Generation**: Creating optimized search queries for RAG (when you attach files or knowledge)
+- **Web Search Query Generation**: Generating search terms when web search is enabled
+- **Follow Up Generation**: Suggesting follow-up questions after each response (on by default)
+- **Autocomplete Generation**: If enabled
 
 By default, these tasks use the **same model** you're chatting with. If you're using an expensive API model (like GPT-6.2 Sol or Claude Opus 5.5), this can significantly increase your costs.
 

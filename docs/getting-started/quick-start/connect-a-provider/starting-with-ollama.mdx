@@ -23,7 +23,9 @@ If your backend is primarily based on the OpenAI standard (like LocalAI or Docke
 
 Once Open WebUI is installed and running, it will automatically attempt to connect to your Ollama instance. If everything goes smoothly, you’ll be ready to manage and use models right away.
 
-However, if you encounter connection issues, the most common cause is a network misconfiguration. You can refer to our [connection troubleshooting guide](/troubleshooting/broken-page-or-replies) for help resolving these problems.
+To add a server yourself, open **Settings > Connections** (admin section), click **+** and choose **Ollama**. The URL field suggests `http://localhost:11434`, `http://host.docker.internal:11434`, `http://ollama:11434` and `http://127.0.0.1:11434`.
+
+However, if you encounter connection issues, the most common cause is a network misconfiguration. See [Open WebUI can't connect to Ollama](/troubleshooting/models-unreachable#connection-to-ollama-server) for help resolving these problems.
 
 ---
 
@@ -39,7 +41,7 @@ To manage your Ollama instance in Open WebUI, follow these steps:
 
 *   **Docker Users**: If Ollama is running on your host machine, use `http://host.docker.internal:11434` as the URL.
 *   **Load Balancing**: You can add **multiple** Ollama instances. Open WebUI will distribute requests between them using a **random selection** strategy, providing basic load balancing for concurrent users.
-    *   **Note**: To enable this, ensure the **Model IDs match exactly** across instances. If you use **Prefix IDs**, they must be identical (or empty) for the models to merge into a single entry.
+    *   **Note**: To enable this, ensure the **Model IDs match exactly** across instances. If you use **Prefix ID**, they must be identical (or empty) for the models to merge into a single entry.
     *   **Pull the same tag on every server**: Models merge by name only, so two servers with different builds under the same name still show as one model, and a chat can land on either. The parameter size, quantization and file size shown in the model selector come from the first connection in the list that has the model. After an update, run **Update All Models** on each connection.
     *   **Each request picks a server**: Open WebUI picks one of the servers that has the model at random for every request, so messages in the same chat can go to different servers.
     *   **Several users on one server**: Open WebUI passes each request straight to Ollama as it arrives. Whether one Ollama server answers several requests for the same model at once or makes them wait is set on the Ollama server by `OLLAMA_NUM_PARALLEL`, which defaults to `1`. Memory use grows with it. See Ollama's [concurrent requests FAQ](https://docs.ollama.com/faq#how-does-ollama-handle-concurrent-requests).
@@ -108,7 +110,7 @@ After an update, a model that was already loaded keeps running the old version u
 1. Under **Delete a model**, pick the model from **Select a model**. Each entry shows its size on disk.
 2. Click **Delete Model** and confirm.
 
-Deleting removes the model from the Ollama server itself and frees its disk space, so it disappears for every user of that connection. To stop offering a model without deleting it, list only the models you want to offer in the connection's **Model IDs (Filter)** instead (see [Advanced Configuration](#advanced-configuration)).
+Deleting removes the model from the Ollama server itself and frees its disk space, so it disappears for every user of that connection. To stop offering a model without deleting it, list only the models you want to offer in the connection's **Model IDs** instead (see [Advanced Configuration](#advanced-configuration)).
 
 ---
 

@@ -133,7 +133,7 @@ The channel's creator, channel managers and **administrators** can create and ma
 5.  Click **New Webhook**. This creates a live webhook named "New Webhook" at once. **Save** only applies later name and image edits.
 6.  Configure the webhook:
     - **Name:** The display name that will appear as the message author
-    - **Profile Image:** (Optional) Upload an image to represent this webhook
+    - The image beside **Name**: (Optional) click it to upload a picture for this webhook
 7.  Click **Save** to apply the name and image.
 8.  Copy the generated webhook URL using the **Copy URL** button.
 
@@ -149,7 +149,7 @@ This URL is unique and contains an authentication token. Anyone with this URL ca
 
 1.  Open the **Webhooks** modal from the channel settings.
 2.  Click on the webhook you want to edit to expand it.
-3.  Modify the **Name** or **Profile Image** as needed.
+3.  Change the **Name**, or click the image beside it to upload a new picture.
 4.  Click **Save** to apply changes.
 
 The webhook URL remains the same when you update the name or image. All messages posted by the webhook, earlier ones included, show its current name and image.

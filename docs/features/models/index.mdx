@@ -25,7 +25,9 @@ Create and edit custom models in **Workspace > Models**. Workspace also holds [K
 
 In **Workspace > Models**, click the **+** button (**Create**) at the right of the search row, or click an existing model's name to open it in the editor. The arrow next to the name opens the model in a new chat.
 
-The chevron beside **+** holds the rest of the section's actions, such as import and export. Entries show only when you hold the matching permission, admins always see all of them, and with only one action available the chevron is dropped. The filter button next to the search box narrows the list by **Owner** (**Created by you** or **Shared with you**) and by **Tags** once tags exist. A dot on the button shows that a filter is on. With [comments](/features/chat/sharing#comments) turned on, each model in the list can be discussed in a popover.
+You can also ask a model in chat to turn the conversation into a new private model, or to update a model you can edit. This needs the model's **Model Creation** builtin tool and your **Models Access** permission. See [Model creation](/features/tools/built-in-tools#model-creation).
+
+The chevron beside **+** holds the rest of the section's actions, such as import and export. Entries show only when you hold the matching permission, admins always see all of them, and with only one action available the chevron is dropped. The search box matches a model's name or its model ID. The filter button next to the search box narrows the list by **Owner** (**Created by you** or **Shared with you**) and by **Tags** once tags exist. A dot on the button shows that a filter is on. With [comments](/features/chat/sharing#comments) turned on, each model in the list can be discussed in a popover.
 
 If you cannot open **Workspace** or one of its tabs, an administrator has to grant it. Each tab has its own [Workspace permission](/features/authentication-access/rbac/permissions#1-workspace-permissions), set in **Settings > Groups > Default permissions** and on each group, and the built-in defaults are off for non-admins. The **Tools** tab also requires Tools to be enabled on the instance.
 
@@ -36,7 +38,7 @@ The editor opens on a banner header with the model's picture, name and ID. Below
 Everything else sits in rows, one per setting, and a row opens when you click it.
 
 - **Switches**: **Features**, **Default Features** and **Builtin Tools** open into switches. Hover over a switch label to see what it does.
-- **Pickers**: **Knowledge**, **Tools**, **Skills**, **Filters** and **Actions** open a searchable picker. **Clear** removes every selected item and **Manage** opens the workspace page where those items are created.
+- **Pickers**: **Knowledge**, **Tools**, **Skills**, **Filters** and **Actions** open a searchable picker. **Clear** removes every selected item and **Manage** opens the workspace page where those items are created. With in-app tabs, **Manage** opens that page in a tab beside the editor.
 - **Advanced Params** shows how many parameters you changed (**N modified**), or **Default** when none.
 - **Prompts** holds the model's prompt suggestions.
 - **Voice** holds the realtime voice, the voice avatar and the TTS voice.

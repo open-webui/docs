@@ -58,7 +58,7 @@ Slim checks these settings at startup and reports an error for unsupported confi
 
 | If you want | Point slim at | Otherwise |
 |---|---|---|
-| **Documents, knowledge or RAG** | An embedding provider: `RAG_EMBEDDING_ENGINE` set to `ollama`, `openai` or `azure_openai` | Embedding calls fail with 503, and Settings refuses to save the local engine |
+| **Documents, knowledge or RAG** | An embedding provider: `EMBEDDING_ENGINE` set to `ollama`, `openai` or `azure_openai` | Embedding calls fail with 503, and Settings refuses to save the local engine |
 | | PostgreSQL with pgvector, slim's default and only vector store. It uses `DATABASE_URL` when that points at PostgreSQL. Otherwise set `PGVECTOR_DB_URL` | 503 the first time retrieval runs. Nothing else is affected, the store is only opened when it is used |
 | **PDFs and Office files** | Tika, Docling, an external extractor or a cloud engine | Uploading one returns 503. Plain text formats are still read by slim itself |
 | **Voice input** | Any external speech-to-text engine: OpenAI, Deepgram, Azure, Mistral and so on | Local Whisper is not offered, and Settings refuses to select it |

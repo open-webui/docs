@@ -92,7 +92,7 @@ A command still running when the model's call returns keeps running. When it exi
 
 ### Open WebUI from the machine
 
-Commands the model runs and coding agents on the machine can call Open WebUI back with the `owui` command, as your user. It lists and downloads your files, searches knowledge bases, calls tools and connectors, reads skills and updates tasks. Open WebUI opens the connection to the machine itself, and the machine reaches Open WebUI back through that same connection. This needs Open Terminal 0.19.0 or later. Admins can narrow what the machine reaches, see [What `owui` can reach](/features/open-terminal/advanced/security#what-owui-can-reach).
+Commands the model runs and coding agents on the machine can call Open WebUI back with the `owui` command, as your user. Terminal tabs you open yourself can run it too. It lists and downloads your files, searches knowledge bases, calls tools and connectors, reads skills and updates tasks. Open WebUI opens the connection to the machine itself, and the machine reaches Open WebUI back through that same connection. This needs Open Terminal 0.19.0 or later. Admins can narrow what the machine reaches, see [What `owui` can reach](/features/open-terminal/advanced/security#what-owui-can-reach).
 
 ---
 

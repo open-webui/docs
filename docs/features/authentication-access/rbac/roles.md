@@ -62,7 +62,7 @@ DEFAULT_USER_ROLE=pending
 *   **admin:** (Use with caution) New users become full administrators.
 
 ## Changing Roles
-Administrators can change a user's role at any time via **Settings > Users**, with three exceptions: the primary administrator cannot be edited or demoted by another admin and cannot demote itself, no admin can change their own role in the interface, and no admin can delete their own account.
+Administrators can change a user's role at any time via **Settings > Users**, with three exceptions: the primary administrator cannot be edited or demoted by another admin and cannot demote itself, no admin can change their own role in the interface, and no admin can delete their own account. To find someone in **Settings > Users**, the filter button next to the search box narrows the list by **Role** or, once groups exist, **Group**, and sorts it by **Name**, **Email**, **Role** or **Last Active**.
 *   Promoting a user to `admin` grants them full control.
 *   Demoting an admin to `user` subjects them to the permission system again.
 

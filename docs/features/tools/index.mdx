@@ -33,7 +33,7 @@ Tools need [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools), which is
 - **From a file:** **Import JSON** in **Workspace > Tools** loads tools exported with **Export JSON**.
 - **Write one:** **+ > Create** opens an empty editor. See [Writing tools](/reference/plugins/tools). A model can also write one from chat with the `create_tool` [built-in tool](/features/tools/built-in-tools#tool-creation).
 
-The switch on a tool's row in **Workspace > Tools** turns it on or off. It appears on tools you can edit. A disabled tool is left out of chats, including chats that already have it selected, and its Python requirements are not installed.
+The image button in the tool editor uploads an icon (PNG, JPEG, WebP or GIF) that shows on the tool's row in **Workspace > Tools**. The filter button next to the search box narrows the list by **Owner** (**Created by you** or **Shared with you**). The switch on a tool's row in **Workspace > Tools** turns it on or off. It appears on tools you can edit. A disabled tool is left out of chats, including chats that already have it selected, and its Python requirements are not installed.
 
 The **⋯** menu on a tool has an **Access** entry that opens the tool's [access settings](/features/authentication-access/rbac/groups#resource-access-rbac) without opening the editor. It appears on tools you can edit, and for anyone but an admin only with the **Tools Sharing** permission. The **Access** button in the tool editor follows the same permission.
 
@@ -101,7 +101,7 @@ The loop stops when the model repeats a call (same tool, same arguments) that fa
 
 ### Tool results, labels and interleaved thinking {#tool-call-labels}
 
-**Tool Output Limit** in **Settings > Features** (admin section) ([`TOOL_OUTPUT_MAX_CHARS`](/reference/env-configuration#tool_output_max_chars), 100,000 characters by default, empty or `0` for no limit) caps how much of a tool result reaches the model in either mode. A longer result is cut and ends with a note of its original length. When the chat has a [machine](/features/open-terminal), the full result of every tool except the machine's own is also saved as a text file there, and the note gives the model the path.
+**Tool Output Limit** in **Settings > Features** (admin section) ([`TOOL_OUTPUT_MAX_CHARS`](/reference/env-configuration#tool_output_max_chars), 100,000 characters by default, `0` or an empty field for no limit) caps how much of a tool result reaches the model in either mode. A longer result is cut and ends with a note of its original length. When the chat has a [machine](/features/open-terminal), the full result of every tool except the machine's own is also saved as a text file there, and the note gives the model the path.
 
 A finished call shows as **View Result from** and the tool's name. Built-in tools show fixed labels, such as **Searching the web**, **Searched the web** and **Failed to search the web**. With **Tool Call Labels** on in **Settings > Features** (admin section) ([`ENABLE_TOOL_CALL_LABELS`](/reference/env-configuration#enable_tool_call_labels)), the model writes a short label in the user's language for each call, one while it runs and one after. A model-written label replaces a built-in label, except on a failed call.
 
@@ -123,7 +123,7 @@ By default a model runs tool calls as soon as it makes them. Turning on **Tool P
 
 **Allow Tool Call** (`Cmd+Alt+Enter`) and **Deny Tool Call** (`Cmd+Alt+Backspace`) answer from the keyboard and can be rebound under [keyboard shortcuts](/features/chat/#keyboard-shortcuts). Your choice is saved to your settings and to the chat. A denied call is reported to the model as an error and marked as denied in the message. **Stop** on a reply waiting for approval denies whatever is pending. In a saved chat the pending call survives a page reload. In a [temporary chat](/features/chat/#temporary-chat) each call opens a live **Tool Permissions** dialog with the tool name and arguments, and is denied at once when that chat is not open in the tab, when the tab is gone, or after 120 seconds (or [`WEBSOCKET_EVENT_CALLER_TIMEOUT`](/reference/env-configuration#websocket_event_caller_timeout) when lower).
 
-**Channel** replies always run with full access and cannot use **Auto**. [Automations](/features/automations/#model-settings-used-by-a-run) use your saved mode. Questions from `ask_user` never need approval.
+**Channel** replies always run with full access and cannot use **Auto**. [Automations](/features/automations/#model-settings-used-by-a-run) use the mode of the chat they continue, or your saved mode without one. Questions from `ask_user` never need approval.
 
 ### Auto {#auto}
 

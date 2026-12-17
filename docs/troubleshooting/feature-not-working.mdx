@@ -32,7 +32,7 @@ If your models use native function calling, [`ENABLE_KB_EXEC=True`](/reference/e
 
 ### The answer ignores what is in the document
 
-The model never received the content because extraction produced little or nothing. Preview the extracted text of an uploaded file. If it is blank or missing sections, change **Content Extraction Engine** in **Settings > Documents** to **Apache Tika**, **Docling** or an extractor suited to your file types.
+The model never received the content because extraction produced little or nothing. Preview the extracted text of an uploaded file. If it is blank or missing sections, change **Content Extraction Engine** in **Settings > Documents** to **Tika**, **Docling** or an extractor suited to your file types.
 
 If extraction is fine, the retriever may be pulling the wrong chunks because the embedding model is weak. Choose a better one in **Settings > Documents** (see [RAG Tuning](/getting-started/advanced-topics/rag-tuning#choose-an-embedding-model)), then reindex all documents so the new embeddings take effect.
 
@@ -92,7 +92,7 @@ Full workflow examples are in the [API Endpoints documentation](/reference/api/f
 The default pypdf extractor reads only each page's text layer, and **PDF Extract Images (OCR)** is off by default, so scanned pages produce no text. If every page is empty, the upload fails with the `The content provided is empty` error above. If at least one page has text, the upload succeeds and the scanned pages are silently absent from search results.
 
 1. Turn on **PDF Extract Images (OCR)** in **Settings > Documents**. OCR uses one processor thread per upload; on an idle many-core server, raise `EngineConfig.onnxruntime.intra_op_num_threads` in [`RAPIDOCR_PARAMS`](/reference/env-configuration#rapidocr_params) to OCR one upload faster.
-2. If the log shows `Skipping unreadable PDF image` followed by the image name and error, the default extractor could not decode that image (the rest of the file is still processed). Switch **Content Extraction Engine** to **Apache Tika** or **Docling**, which bring their own OCR.
+2. If the log shows `Skipping unreadable PDF image` followed by the image name and error, the default extractor could not decode that image (the rest of the file is still processed). Switch **Content Extraction Engine** to **Tika** or **Docling**, which bring their own OCR.
 3. With the default engine, update Open WebUI: each release pins its pypdf version, and pypdf 6.0.0+ handles more PDF formats.
 4. Check that the PDF opens correctly in a normal viewer.
 
@@ -109,10 +109,10 @@ Use a vision model, and turn off **Vision** in **Settings > Models > Edit** for 
 
 These limits apply per upload method:
 
-- **Chat uploads**: [`RAG_FILE_MAX_SIZE`](/reference/env-configuration#file_max_size), [`RAG_FILE_MAX_COUNT`](/reference/env-configuration#file_max_count) and [`RAG_ALLOWED_FILE_EXTENSIONS`](/reference/env-configuration#allowed_file_extensions) (all unlimited by default), set in **Settings > Documents > Files** as **Max Upload Size**, **Max Upload Count** and **Allowed File Extensions**.
+- **Chat uploads**: [`FILE_MAX_SIZE`](/reference/env-configuration#file_max_size), [`FILE_MAX_COUNT`](/reference/env-configuration#file_max_count) and [`ALLOWED_FILE_EXTENSIONS`](/reference/env-configuration#allowed_file_extensions) (all unlimited by default), set in **Settings > Documents > Files** as **Max Upload Size**, **Max Upload Count** and **Allowed File Extensions**.
 - **Office and EPUB files** are archives, so they are also checked by unpacked size. One that unpacks to far more than its own size is refused with a message about the archive being too large after decompression. A genuine document rarely trips this; one that does is corrupt or built to exhaust memory.
 - **Folder uploads**: [`FOLDER_MAX_FILE_COUNT`](/reference/env-configuration#folder_max_file_count) caps the files directly in a folder. No limit by default, and only the browser enforces it.
-- **Knowledge base uploads**: `RAG_FILE_MAX_SIZE` plus the knowledge base [file limits](/features/knowledge/knowledge-bases#file-limits). **Bypass Embedding and Retrieval** skips vector indexing for chat and knowledge uploads alike; text is still extracted and stored. In full-text mode a file-backed knowledge base can send the text of every file, so check the total against the model's context.
+- **Knowledge base uploads**: `FILE_MAX_SIZE` plus the knowledge base [file limits](/features/knowledge/knowledge-bases#file-limits). **Bypass Embedding and Retrieval** skips vector indexing for chat and knowledge uploads alike; text is still extracted and stored. In full-text mode a file-backed knowledge base can send the text of every file, so check the total against the model's context.
 
 ### The worker dies during document upload {#the-worker-dies-during-document-upload}
 
@@ -133,7 +133,7 @@ CUDA out of memory. Tried to allocate X MiB. GPU has a total capacity of Y GiB o
 
 The embedding model competes with the chat model for GPU memory, PyTorch memory fragments over repeated allocations, or a large document spikes usage. Try, in order:
 
-- Lower [`RAG_EMBEDDING_BATCH_SIZE`](/reference/env-configuration#embedding_batch_size) if you raised it from the default `1`.
+- Lower [`EMBEDDING_BATCH_SIZE`](/reference/env-configuration#embedding_batch_size) if you raised it from the default `1`.
 - Set `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` to reduce fragmentation.
 - Pin embedding to another GPU with `CUDA_VISIBLE_DEVICES`.
 - Restart the container between large ingestion jobs to clear CUDA contexts.
@@ -147,21 +147,21 @@ aiohttp.client_exceptions.ClientResponseError: 429, message='Too Many Requests',
 
 With [`ENABLE_ASYNC_EMBEDDING`](/reference/env-configuration#enable_async_embedding) on, Open WebUI sends embedding requests to a remote provider concurrently and can exceed its rate limit during bulk ingestion.
 
-1. Cap concurrency with [`RAG_EMBEDDING_CONCURRENT_REQUESTS`](/reference/env-configuration#embedding_concurrent_requests), for example `5`, or **Embedding Concurrent Requests** in **Settings > Documents** (shown for the Ollama, OpenAI and Azure OpenAI engines). The default `0` is unlimited.
-2. Lower [`RAG_EMBEDDING_BATCH_SIZE`](/reference/env-configuration#embedding_batch_size) to send fewer texts per call.
+1. Cap concurrency with [`EMBEDDING_CONCURRENT_REQUESTS`](/reference/env-configuration#embedding_concurrent_requests), for example `5`, or **Embedding Concurrent Requests** in **Settings > Documents** (shown for the Ollama, OpenAI and Azure OpenAI engines). The default `0` is unlimited.
+2. Lower [`EMBEDDING_BATCH_SIZE`](/reference/env-configuration#embedding_batch_size) to send fewer texts per call.
 3. Set `ENABLE_ASYNC_EMBEDDING=False` to embed sequentially.
 
 ### Large uploads take a long time to embed
 
-A large CSV or XLSX, or many PDFs at once, stays in processing on the **Default (SentenceTransformers)** engine. **Embedding Batch Size** ([`RAG_EMBEDDING_BATCH_SIZE`](/reference/env-configuration#embedding_batch_size)) defaults to `1`, so the local engine embeds one chunk at a time.
+A large CSV or XLSX, or many PDFs at once, stays in processing on the **Default (SentenceTransformers)** engine. **Embedding Batch Size** ([`EMBEDDING_BATCH_SIZE`](/reference/env-configuration#embedding_batch_size)) defaults to `1`, so the local engine embeds one chunk at a time.
 
 1. Raise **Embedding Batch Size** in **Settings > Documents**, for example to `32`. If you then hit `CUDA out of memory`, lower it (see [above](#cuda-out-of-memory-during-embedding)).
-2. Set **Embedding Model Engine** ([`RAG_EMBEDDING_ENGINE`](/reference/env-configuration#embedding_engine)) to **Ollama**, **OpenAI** or **Azure OpenAI**. The batch size then sets chunks per request, so raise it only if the provider accepts several inputs. With **Ollama**, uploads and searches call `/api/embed`; if the embedding and chat models do not fit in memory together, replies stall while Ollama reloads them. Pick an embedding model small enough to stay loaded (check `ollama ps` lists both), or point [`RAG_OLLAMA_BASE_URL`](/reference/env-configuration#embedding_ollama_base_url) at a separate Ollama (see [System model parameters](/features/models/model-settings#system-model-parameters)).
+2. Set **Embedding Model Engine** ([`EMBEDDING_ENGINE`](/reference/env-configuration#embedding_engine)) to **Ollama**, **OpenAI** or **Azure OpenAI**. The batch size then sets chunks per request, so raise it only if the provider accepts several inputs. With **Ollama**, uploads and searches call `/api/embed`; if the embedding and chat models do not fit in memory together, replies stall while Ollama reloads them. Pick an embedding model small enough to stay loaded (check `ollama ps` lists both), or point [`EMBEDDING_OLLAMA_BASE_URL`](/reference/env-configuration#embedding_ollama_base_url) at a separate Ollama (see [System model parameters](/features/models/model-settings#system-model-parameters)).
 3. Turn on **Bypass Embedding and Retrieval** ([`BYPASS_EMBEDDING_AND_RETRIEVAL`](/reference/env-configuration#bypass_embedding_and_retrieval)). Files are stored as text without embeddings and sent whole, so each must fit the context window.
 
 ### Follow-up replies get slower and slower
 
-Retrieved context is injected into the **user message** by default, so each new turn shifts it and the model server (Ollama, llama.cpp, vLLM) or provider (OpenAI, Vertex AI) reprocesses the whole prompt. Set [`RAG_SYSTEM_CONTEXT=True`](/reference/env-configuration#retrieval_system_context) to put it in the system message, which stays fixed and lets KV prefix caching or prompt caching work.
+Retrieved context is injected into the **user message** by default, so each new turn shifts it and the model server (Ollama, llama.cpp, vLLM) or provider (OpenAI, Vertex AI) reprocesses the whole prompt. Set [`RETRIEVAL_SYSTEM_CONTEXT=True`](/reference/env-configuration#retrieval_system_context) to put it in the system message, which stays fixed and lets KV prefix caching or prompt caching work.
 
 ### Retrieval returns tiny, useless fragments
 
