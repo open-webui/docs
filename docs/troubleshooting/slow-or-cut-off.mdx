@@ -145,8 +145,8 @@ The default content extraction engine uses Python libraries including pypdf, whi
 
 Processing a document holds its chunks and embeddings in memory while they are written to the vector database.
 
-- [`RAG_EMBEDDING_BUFFER_SIZE`](/reference/env-configuration#embedding_buffer_size) (default `1000`): chunks are embedded and saved in steps of this many. Lower it to cut the peak on small devices.
-- [`RAG_FILE_MAX_SIZE`](/reference/env-configuration#file_max_size) (MB, unset by default): rejects larger uploads before extraction.
+- [`EMBEDDING_BUFFER_SIZE`](/reference/env-configuration#embedding_buffer_size) (default `1000`): chunks are embedded and saved in steps of this many. Lower it to cut the peak on small devices.
+- [`FILE_MAX_SIZE`](/reference/env-configuration#file_max_size) (MB, unset by default): rejects larger uploads before extraction.
 
 For large CSV, XLSX or multi-file uploads that are slow on the local embedding model, raise **Embedding Batch Size** (see [Offload embeddings](/getting-started/advanced-topics/performance-tuning#embedding-engine)).
 
@@ -191,7 +191,7 @@ How it behaves:
 - **Fails safe.** An empty summary falls back to a short mechanical one (the previous summary plus truncated excerpts). If compaction errors, it is logged and the full history is sent.
 - **Can skip a request.** At the start of a turn the cut is placed at a user message. If none sits far enough back (one enormous exchange), that request is sent uncompacted, silently, and compaction tries again next turn; within a long run of tool calls it can still cut between rounds. So a request can exceed the threshold. For a hard bound, use a filter.
 
-In chat, `/status` shows the **Context** row against the threshold, and the **Status** button in the chat header has a **Compact** button that compacts right away.
+In chat, `/status` shows the **Context** row against the threshold, and the **Status** button in the chat header has a **Compact** button that compacts right away. Below **Context**, a bar splits the estimate into **System prompt**, **Tools**, **Summary** and **Conversation**, and **Compact at** shows the threshold, followed by the model's context window when it is known.
 
 ### Trim the history with a filter {#trim-the-history-with-a-filter}
 

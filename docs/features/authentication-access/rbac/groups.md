@@ -79,6 +79,7 @@ Inheritance applies everywhere Open WebUI checks group membership: resource acce
 *   **Parent group**: In the group editor's **General** tab, pick a parent from the **Parent group** dropdown, or **No parent** for a top-level group. You can also choose the parent when creating a group.
 *   **Drag and drop**: In **Settings > Groups**, the list shows the hierarchy as a tree. Drag a group onto another to make it a subgroup, or onto **Move to top level** to take it out of its parent. Each group with subgroups has an arrow to expand or collapse them.
 *   **Search**: The search box matches the full path (for example `Engineering / Backend`) and keeps the parents of every match visible.
+*   **Filter**: The filter button next to the search box narrows the list by **Permissions** (**Custom permissions** or **Uses defaults**), **Members** (**Has members** or **Empty**), **Parent group** (once subgroups exist), **Default models** (**Custom** or **Inherit**) and **Sharing** (**No one**, **Members** or **Anyone**).
 *   **Loops are blocked**: The **Parent group** dropdown and the drag targets offer only groups outside the group's own branch, and the server rejects a move under the group itself or one of its subgroups.
 
 ![The groups list showing the hierarchy as a tree: Staff with Engineering and Sales inside it, and Platform inside Engineering](/images/features/auth/nested-groups-tree.webp)

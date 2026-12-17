@@ -42,12 +42,12 @@ The editor formats Markdown as you type, with a floating toolbar:
 - Double-click text for bold, italic, underline, strikethrough or inline code.
 - Drag list items to reorder them. Drag the handle (⋮⋮) beside a top-level block to move it, or click it for **Move up** and **Move down**.
 
-The top bar shows the word and character counts and **Undo**/**Redo**. In the **More (...)** menu at the top right:
+The top bar shows the word and character counts and **Undo**/**Redo**. In the **⋯** menu (**Note Menu**) at the top right:
 
 - **Formatting** decides whether the editor formats as you type and paste. It is on, and needs write access to change. Turned off, Markdown characters stay as characters, a pasted URL stays plain text, and pasting brings plain text without the source's styling. What is already formatted stays formatted.
 - **Markdown** switches the page to its Markdown source for editing as plain text.
 
-**Files.** Drop or paste a file into the editor, or pick **Upload files** in the **More (...)** menu, and it lands at the cursor. Images show inline. Other files become a file block that you can drag, click to open or remove with its **✕**. Adding and removing files needs write access. Anyone with read access to a shared note can open the files attached to it, and those files stay read-only for them.
+**Files.** Drop or paste a file into the editor, or pick **Upload files** in the **⋯** menu, and it lands at the cursor. Images show inline. Other files become a file block that you can drag, click to open or remove with its **✕**. Adding and removing files needs write access. Anyone with read access to a shared note can open the files attached to it, and those files stay read-only for them.
 
 **Audio.** The microphone in the note's chat input records audio as it does in the [chat input](/features/chat/). With write access, the recording is saved to the note as soon as it is uploaded, and its transcription finishes on the server.
 
@@ -149,7 +149,7 @@ Only the owner or an admin can change sharing, and non-admins need the **Notes S
 
 A note in a [shared folder](/features/folders/#sharing-folders) is also open to everyone the folder is shared with, at their folder access.
 
-**Share** in the **More (...)** menu offers **Copy link** and **Copy to clipboard** (the open page's content). A copied link opens the note only for someone who already has access.
+**Share** in the **⋯** menu offers **Copy link** and **Copy to clipboard** (the open page's content). A copied link opens the note only for someone who already has access.
 
 People with access edit at the same time and see each other's changes as they type, with each person's name above their cursor. The avatars in the top bar show who else has the note open; click one to jump to their page and cursor. With [comments](/features/chat/sharing#comments) on, anyone with access can discuss the note or a passage in it.
 
@@ -160,11 +160,11 @@ People with access edit at the same time and see each other's changes as they ty
 
 ## Export, back up or delete notes
 
-**Download** in the **More (...)** menu exports the whole note, each page under its own heading, as **Plain text (.txt)**, **Plain text (.md)** (keeps the formatting as Markdown) or **PDF document (.pdf)** (the text as plain body text plus the images pasted into the note, dark mode detected automatically). **Download page** in a page's **⋯** menu exports that page alone.
+**Download** in the **⋯** menu exports the whole note, each page under its own heading, as **Plain text (.txt)**, **Plain text (.md)** (keeps the formatting as Markdown) or **PDF document (.pdf)** (the text as plain body text plus the images pasted into the note, dark mode detected automatically). **Download page** in a page's **⋯** menu exports that page alone.
 
 **Where notes are stored.** Notes live in the Open WebUI database (the `note` table), including images pasted into them, which are stored inline in the note. Other attached files are uploaded to Open WebUI's file storage like any chat upload. There is no bulk export of notes: download them one at a time, or back up the database. On SQLite, an admin can download the whole database with **Database** in **Settings > Database** (admin section), available while [`ENABLE_ADMIN_EXPORT`](/reference/env-configuration#enable_admin_export) is on.
 
-**Deleting a note** is permanent. It also deletes every chat opened from it (every collaborator's), its comments, tags and pins. The owner, an admin or anyone with write access can delete it, from the **More (...)** menu after a confirmation. In the Notes list, holding **Shift** turns each note's **⋯** button into a delete button that deletes straight away, with no confirmation, in both layouts. Release **Shift** and the menu button comes back.
+**Deleting a note** is permanent. It also deletes every chat opened from it (every collaborator's), its comments, tags and pins. The owner, an admin or anyone with write access can delete it, from the **⋯** menu after a confirmation. In the Notes list, holding **Shift** turns each note's **⋯** button into a delete button that deletes straight away, with no confirmation, in both layouts. Release **Shift** and the menu button comes back.
 
 ## Turn Notes on or off {#turn-notes-on-or-off}
 

@@ -66,7 +66,7 @@ Typing one of these in the message box opens a suggestion menu:
 | Command | What it does |
 |---|---|
 | `/compact` | Compacts the conversation now. Offered when [Context Compaction](/troubleshooting/slow-or-cut-off#the-built-in-option-context-compaction) is enabled. |
-| `/status` | Opens a status panel for the chat showing **Context**, **Queued messages**, the number of **To-dos** on the chat's checklist, and the **Chat ID**. The **Status** button in the chat's top bar shows the same, plus the chat's [sub-agents and timers](/features/chat/agent-tools#following-sub-agents). |
+| `/status` | Opens a status panel for the chat showing **Context**, **Queued messages**, the number of **To-dos** on the chat's checklist, and the **Chat ID**. The **Status** button in the chat's top bar shows the same, plus the chat's [sub-agents and timers](/features/chat/agent-tools#following-sub-agents). When chats are open side by side, each chat's **Status** button sits in its own tab bar. |
 | `/fork` | Copies the conversation up to the current message into a new chat. See [Fork a chat](#fork-a-chat). |
 | `/side` | Opens a [side chat](#side-chats) on the current conversation. `/btw` does the same. Text after the command becomes its first message. |
 | `/comments` | Opens the chat's [Comments](/features/chat/sharing#comments) tab. Offered in a saved chat when comments are turned on. |
@@ -165,7 +165,11 @@ The view follows a reply down the page while it is generated. Turn **Response Au
 
 ## What renders in a reply
 
+A timestamp appears above the first message, at the start of each new day, and after a pause of more than an hour since the previous reply finished. Point at it to see the full date and time. Channels show the same timestamps.
+
 ![A response with a syntax-highlighted code block](/images/features/chat/chat-code-answer.png)
+
+**Ruby text.** A reply that uses `<ruby>` with `<rt>`, such as `<ruby>漢字<rt>かんじ</rt></ruby>`, shows the reading above the characters, for example furigana over Japanese kanji.
 
 **Math.** Replies and your own messages render LaTeX with KaTeX. These delimiters are recognized:
 
@@ -196,7 +200,7 @@ The **+** menu opens most tabs and also holds **Overview**, the conversation map
 
 Pages from the sidebar and the user menu open as tabs beside the chat: [Notes](/features/notes), [Channels](/features/channels), [Workspace](/features/models), [Automations](/features/automations/), [Calendar](/features/calendar), [Tasks](/features/folders/#tasks), the Playground and Home. Links in a message to one of these pages, note cards and `#` channel mentions open the same way. Links to a chat or a folder still open in its place. Opening a page as a tab adds a browser history entry, so Back and Forward move between the chat and the pages you opened. Pinned models open as chat tabs.
 
-**New Chat** in the sidebar, including the one in a sidebar folder, keeps the open tabs. The **New Chat** button in the top bar on mobile and the temporary chat shortcut close them. Double-click the chat's tab to rename the chat. On a [folder page](/features/folders/#the-folder-page) the same double-click renames the folder when you own it, are an admin or have write access.
+**New Chat** in the sidebar, including the one in a sidebar folder, the **New Chat** button in the top bar on mobile and the temporary chat shortcut all start the new chat without the previous chat's tabs. Double-click the chat's tab to rename the chat. On a [folder page](/features/folders/#the-folder-page) the same double-click renames the folder when you own it, are an admin or have write access.
 
 Without a machine selected, the **Files**, **New File**, **New Terminal**, **Browser**, **Desktop** and **Voice Note** entries in the **+** menu open a machine picker first. With [Code Interpreter](/features/chat/code-execution#files) on, **Files** opens the Code Interpreter files directly. With a machine selected, the **+** menu adds **Files** for another [file browser](/features/open-terminal/file-browser#browsing) tab, **New File** for a file you write and store on the machine with **Save As**, and **New Terminal** for another shell. **Browser** and **Desktop** show on machines that support them (see [The Browser tab](/features/open-terminal/use-cases/web-development#the-browser-tab)), and **Git** shows when the machine supports it and the working folder is inside a repository (see [Git](/features/open-terminal/file-browser#git)). A file opened from the file browser gets its own tab, with a dot for unsaved changes.
 
@@ -225,7 +229,7 @@ A temporary chat is not saved: it never appears in your chat list or search, and
 
 To make every new chat start as temporary, turn on **Temporary Chat by Default** in **Settings > Preferences** under **Chat**. The button still switches a single new chat back. A [side chat](#side-chats) can also be temporary, with the **Temporary Chat** toggle in its tab.
 
-Once a chat has messages, it cannot switch between saved and temporary, except by saving it: click **Save Chat** in the top bar of a temporary chat that has messages, and Open WebUI creates a saved chat from the conversation and turns temporary mode off. For users, the button is unavailable when temporary chats are enforced or the **Allow Temporary Chat** permission is off. Admins can always use it.
+Once a chat has messages, it cannot switch between saved and temporary, except by saving it: click **Save Chat** in the top bar of a temporary chat that has messages, and Open WebUI creates a saved chat from the conversation and turns temporary mode off. The saved chat is first named after your first message, then retitled from the conversation when **Title Auto-Generation** is on. For users, the button is unavailable when temporary chats are enforced or the **Allow Temporary Chat** permission is off. Admins can always use it.
 
 ### What a temporary chat keeps and leaves out
 

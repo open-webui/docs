@@ -124,7 +124,7 @@ Files attached in the chat input normally go to Open WebUI, where their text is 
 
 ### Attaching terminal files to a message
 
-Drag files from the file browser onto the message input to attach them to your next message. A selection of several files goes in together. On a touch screen, long press a file, then drag it. The files stay on the terminal and the model gets their paths, the same as with **Chat Uploads** set to `Filesystem`. This needs the [Allow File Upload](/features/authentication-access/rbac/permissions#3-chat-permissions) permission, and all terminal files in one message must come from the same terminal.
+Drag files from the file browser onto the message input to attach them to your next message. A selection of several files goes in together. On a touch screen, long press a file, then drag it. The files stay on the terminal and the model gets their paths, the same as with **Chat Uploads** set to `Filesystem`. This needs the [Allow File Upload](/features/authentication-access/rbac/permissions#3-chat-permissions) permission, and all terminal files in one message must come from the same terminal. You can also drag in files from another chat's Files tab, such as a chat open beside this one, when both chats use the same machine. On a machine that gives each chat its own files, only files from this chat or its folder can be sent.
 
 ---
 
@@ -228,7 +228,7 @@ When the machine supports Git, the **Open folder** dialog and the folder picker 
 
 The Git panel lets you review, commit and publish what the AI changed in a project, and, for GitHub repositories, work through issues and pull requests without leaving the chat. Use it when the AI works on a code project on your machine. Check its changes, commit them, then hand it the next issue in one click that fills the message input for you to review and send. Anyone who uses a machine with a Git repository can use it.
 
-When the folder open in the file browser is inside a Git repository, a **Git** panel sits at the bottom of the Files tab. It needs tool servers turned on and an Open Terminal that supports Git. Click it to expand. To give it a whole tab, click **Open in tab** on the panel, or pick **Git** in the tab bar's **+** menu (`Ctrl+Shift+G`) when the working folder is inside a repository.
+When the folder open in the file browser is inside a Git repository, a **Git** panel sits at the bottom of the Files tab. It needs tool servers turned on and an Open Terminal that supports Git. Click it to expand. To give it a whole tab, click **Open in tab** on the panel, or pick **Git** in the tab bar's **+** menu (`Ctrl+Shift+G`) when the working folder is inside a repository. A Git tab whose folder is no longer inside a repository says **Not a Git repository**. When Git cannot be detected, the panel says **Git unavailable** with a button to retry.
 
 - **Changes**: unified or split diffs and **Hide whitespace**. Stage, unstage or discard files, commit with a summary and description and **Undo last commit**.
   **Discard changes** works for staged, unstaged and new files. Pick several changed files with **Ctrl** or **Shift**-click (**Cmd** on macOS) to discard them together, or use **Discard all changes** in the Changes menu. It drops all changes to a file after a confirmation, and deletes a file that is not in the last commit.

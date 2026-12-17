@@ -53,7 +53,7 @@ CONTENT_EXTRACTION_ENGINE=tika
 TIKA_SERVER_URL=http://tika:9998
 
 # Embeddings
-RAG_EMBEDDING_ENGINE=openai
+EMBEDDING_ENGINE=openai
 
 # Storage: choose ONE
 # Option A: shared filesystem (mount the same volume to all instances, no env var needed)

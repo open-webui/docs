@@ -178,7 +178,7 @@ In the Automations list header, **Filter** narrows the list by status or owner. 
 
 The **More** menu in the Automations list header holds **Import JSON** and **Export JSON**, which move automations between instances or accounts.
 
-**Export JSON** downloads your automations and the ones shared directly with you as `automations-export-<timestamp>.json`, regardless of the search box or the status filter. It follows the **Owner** filter, so pick **Mine** first to export only your own. Each entry keeps its name, schedule and other settings, folder assignment and enabled state. IDs, timestamps and run history are not written to the file, so an export holds your definitions only, without past runs.
+**Export JSON** downloads your automations and the ones shared directly with you as `automations-export-<timestamp>.json`, regardless of the search box or the status filter. It follows the **Owner** filter, so pick **Mine** first to export only your own. Each entry keeps its name, schedule and other settings, folder assignment and enabled state. **Expires** is not exported. IDs, timestamps and run history are not written to the file, so an export holds your definitions only, without past runs.
 
 **Import JSON** accepts a `.json` file holding either a bare array of automations or an object with an `automations` key. Anything else is rejected as invalid JSON format.
 
@@ -186,6 +186,7 @@ What import does and does not do:
 
 - Every entry becomes a **new** automation. Nothing is matched against what you already have, so importing the same file twice leaves you with duplicates.
 - Entries are **created active** unless the file sets `is_active` to `false`. Importing can therefore start scheduled runs on the target instance right away. Disable them first if that is not what you want.
+- A file exported before v0.14.0 uses the older format and is rejected, which stops the import at its first entry. Upgrading migrates the automations you already have, so export them again after the upgrade.
 - A folder is kept only if a folder with that ID exists in your own account. Otherwise it is dropped and the automation is imported without one.
 - Each entry goes through the normal create path, so schedule validation and the [admin limits](#admin-limits) still apply. The first entry that is rejected, an invalid `RRULE` or a hit against [`AUTOMATION_MAX_COUNT`](/reference/env-configuration#automation_max_count) for example, aborts the rest of the import. Entries created before it stay.
 
@@ -193,7 +194,7 @@ What import does and does not do:
 
 An automation can post its chats into a folder, so a recurring report or digest lands next to the other work on that topic and the folder's unread badge shows how many runs you have not read yet. Set it with **Destination** in the editor. **New chat** keeps the chats loose, **Folder** lists your own folders and **Channel** posts into a channel (see [Channels](#channels)).
 
-A folder's own page works as a home for its automations. Pick **Automations** in the switch in its header (visible to users who have the Automations permission) to open it. The **Automations** section lists the folder's automations with the schedule, the date of the last run (or **Paused** or **Not run yet**) and an on/off switch, and its **New automation** button creates one that starts in this folder. Chats an automation made carry a small clock mark in the folder's list and board.
+A folder's own page works as a home for its automations. Open its **Automations** tab (shown to users who have the Automations permission). The tab lists the folder's automations with the schedule, the date of the last run (or **Paused** or **Not run yet**) and an on/off switch, and its **New automation** button creates one that starts in this folder. Chats an automation made carry a small clock mark in the folder's list and board.
 
 - An automation can post into any folder its creator can edit, shared folders included. Create it from the shared folder's page. The **Destination** picker lists only your own folders.
 - Everyone with access to the folder sees the automation in the list and can read its runs, read-only access included. Anyone who can edit the folder can also run it, pause it and change its name and schedule. The creator keeps control of everything else and of deleting it.

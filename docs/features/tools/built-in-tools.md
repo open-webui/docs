@@ -91,7 +91,7 @@ The model is told what is attached. While the category is on and something is at
 
 | | `query_knowledge_files` | `grep_knowledge_files` |
 | :--- | :--- | :--- |
-| **Matches** | By meaning, with BM25 and reranking when [`ENABLE_RAG_HYBRID_SEARCH`](/reference/env-configuration#enable_hybrid_search) is on, plain vector search otherwise | Exact text, with regex detected automatically (`error\|warn`, `version \d+`) |
+| **Matches** | By meaning, with BM25 and reranking when [`ENABLE_HYBRID_SEARCH`](/reference/env-configuration#enable_hybrid_search) is on, plain vector search otherwise | Exact text, with regex detected automatically (`error\|warn`, `version \d+`) |
 | **Returns** | Relevant chunks | Matching lines with file ID, filename and 1-based line number |
 | **Use for** | "What does the documentation say about X?" | "Find every place we mention `OPENAI_API_KEY`" |
 | **Cap** | Its `count` argument (default 5) | 50 matches ([`KNOWLEDGE_GREP_MAX_MATCHES`](/reference/env-configuration#knowledge_grep_max_matches)) |
@@ -274,7 +274,7 @@ Needs `ENABLE_CALENDAR` and `features.calendar`. See [Calendar](/features/calend
 | Tool | Parameters | Returns |
 | :--- | :--- | :--- |
 | `list_calendars`: the calendars the user can see, including shared ones | None | `{calendars: [{id, name, color, is_default, writable}]}` |
-| `search_calendar_events`: search events by text and date range; a repeating event is listed once per occurrence | `query` (optional), `start` and `end` (optional datetime strings such as `"2026-04-20 00:00"`), `count` (default 10) | `{events: [{id, calendar_id, title, description, start, end, rrule, all_day, location, color, is_cancelled}], total}` |
+| `search_calendar_events`: search events by text and date range. With `start` or `end`, a repeating event is listed once per occurrence in the range, and a text-only search lists the series once | `query` (optional), `start` and `end` (optional datetime strings such as `"2026-04-20 00:00"`), `count` (default 10) | `{events: [{id, calendar_id, title, description, start, end, rrule, all_day, location, color, is_cancelled}], total}` |
 | `manage_calendar_event`: create, update or delete an event or reminder. A change to a repeating event applies to the whole series. Deletion is permanent | `method` (required: `create`, `update` or `delete`), `id` (for update or delete), `event` (`title`, `start`, `end`, `description`, `calendar_id`, `all_day`, `location`, `reminder_minutes`, `rrule`, `is_cancelled`). Create needs `title` and `start`; `calendar_id` defaults to the user's default calendar, `all_day` to false, a timed event without `end` lasts one hour, and `reminder_minutes` defaults to 10 (`0` at the event time, `-1` none). Use an RFC 5545 `rrule` such as `FREQ=WEEKLY;BYDAY=MO,WE`; an empty value stops a repeat | Event details, or a status and message on deletion |
 
 ## Skills

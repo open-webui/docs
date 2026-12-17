@@ -141,7 +141,7 @@ With **Copy Formatted Text** enabled, the assistant response's **Copy** action t
 
 `title.auto` is nested, so in the environment variable it is written `{"title": {"auto": false}}`.
 
-With **Collapse Intermediate Steps** on, a finished reply that used tools folds its thinking and tool calls into one row above the final answer. The row reads **Worked for** and the time the reply took. A reply still waiting on a tool approval is not folded.
+With **Collapse Intermediate Steps** on, a finished reply that used tools folds its thinking and tool calls into one row above the final answer. The row reads **Worked for** and the time the reply took. While the reply is still being written, the row reads **Working for** and the time so far. A reply still waiting on a tool approval is not folded.
 
 ### Input
 

@@ -127,7 +127,7 @@ extraEnvVars:
     value: "1"
   - name: ENABLE_DB_MIGRATIONS
     value: "false"
-  - name: RAG_EMBEDDING_ENGINE
+  - name: EMBEDDING_ENGINE
     value: "openai"
 ```
 

@@ -104,7 +104,7 @@ Stores per-user API keys.
 | --- | --- | --- | --- |
 | id | Text | primary key | Unique identifier |
 | user_id | Text | not null | Owner of the key |
-| key | Text | not null, unique | The API key itself |
+| key | Text | not null, unique | SHA-256 hash of the API key |
 | data | JSON | nullable | Extensible data payload |
 | expires_at | BigInteger | nullable | Expiry timestamp |
 | last_used_at | BigInteger | nullable | Timestamp of the key's last use |
@@ -116,7 +116,7 @@ Things to know about the api_key table:
 - Deleting a user cascades to delete their keys.
 - Generating a key deletes the account's existing rows first, so an account holds at most one key. Rows carry the fixed id `key_{user_id}`.
 - Key generation, retrieval and deletion all go through `/api/v1/auths/api_key`. All three are refused unless the `auth.enable_api_keys` config key is on, and non-admins additionally need the `features.api_keys` permission.
-- `data`, `expires_at` and `last_used_at` are present in the schema and no code path writes them. Key lookup joins on `key` alone and does not consult `expires_at`.
+- `data` holds `hint`, the key's first three and last four characters, which Settings and the API show in place of the key. `expires_at` and `last_used_at` are present in the schema and no code path writes them. Key lookup joins on `key` alone and does not consult `expires_at`.
 
 Model: `backend/open_webui/models/users.py`
 

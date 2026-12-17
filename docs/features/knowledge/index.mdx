@@ -91,7 +91,7 @@ When an answer draws on a file, numbered markers in the text point to the source
 - A marker such as `[1#4]` cites one paragraph of source 1. Clicking it opens the file at that paragraph and highlights the sentences that match the answer. A plain `[1]` cites the source as a whole. Files the model reads with its file tools are numbered the same way.
 - In a saved chat, a source keeps its number for the whole conversation: a document cited as `[3]` is still `[3]` in later answers, and a new source takes the next free number.
 
-Page numbers come from the extraction engine. The default PDF reader cites `(page N)` in its default **Page** mode. Admins can pass more chunk metadata to the model with [`RAG_SOURCE_METADATA_KEYS`](/reference/env-configuration#retrieval_source_metadata_keys), and the default [RAG template](/features/knowledge/document-settings#rag-template) is what tells the model how to cite paragraphs.
+Page numbers come from the extraction engine. The default PDF reader cites `(page N)` in its default **Page** mode. Admins can pass more chunk metadata to the model with [`RETRIEVAL_SOURCE_METADATA_KEYS`](/reference/env-configuration#retrieval_source_metadata_keys), and the default [RAG template](/features/knowledge/document-settings#rag-template) is what tells the model how to cite paragraphs. With native function calling, a marker opens at the cited page only when `page` is in that list, for example `page,page_label`.
 
 ## Ask about a web page or a YouTube video
 

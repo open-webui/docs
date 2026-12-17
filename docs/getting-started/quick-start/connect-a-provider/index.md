@@ -72,7 +72,7 @@ Most providers work with a URL and an API key. A few need one extra choice in th
 
 The **Provider** setting names the format of the requests Open WebUI sends. Any server that speaks the llama.cpp format can use that option, including DeepSeek's hosted API. **Default** sends plain OpenAI format, which every OpenAI-compatible server accepts. The [Provider Setting](/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible#the-provider-setting) section lists everything each option switches on, and [How Reasoning Is Sent Back](/features/models/reasoning-models#how-reasoning-is-sent-back) shows which provider sends reasoning back in which field.
 
-To change it, open **Settings > Connections** (admin section), click the gear icon next to the connection (or **+**, then **OpenAI-Compatible (Chat Completions)**, for a new one), expand **Advanced** and pick the option from **Provider**. Save the dialog, then save the connection list. The dropdown shows on OpenAI-Compatible connections only.
+To change it, open **Settings > Connections** (admin section), click the gear icon next to the connection (or **+**, then **OpenAI-Compatible (Chat Completions)**, for a new one), expand **Advanced** and pick the option from **Provider**. Save the dialog, then save the connection list. The dropdown shows on OpenAI-Compatible connections only. In the connection list, each OpenAI-compatible connection shows **OpenAI-Compatible**, its provider when one is set, and **Chat Completions** or **Responses** next to its URL.
 
 ![The Advanced section of a connection with Provider set to llama.cpp](/images/getting-started/quick-start/connection-provider-setting.png)
 
@@ -87,6 +87,7 @@ The other settings in the dialog:
 | **Headers** | Extra request headers in JSON format. |
 | **Prefix ID** | Adds a prefix and a dot to the ID and the display name of every model of this connection, for example `work.gpt-5.6`, so two connections that offer the same model stay apart. A name saved for the model in **Settings > Models** (admin section) replaces the prefixed name. |
 | **Model IDs** | A list of the models to show. Leave it empty to show every model the server reports. |
+| **Upload** (image) | Sets a picture for the connection. Models from it that have no picture of their own show this one, and so do workspace models built on them. |
 
 ---
 

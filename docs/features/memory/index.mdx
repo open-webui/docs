@@ -54,7 +54,7 @@ With **Native** function calling they arrive as a hidden `recall_memories` tool 
 
 Memories are sorted alphabetically, path first, and text past a budget is cut off without a warning. With many **User** memories, the ones that sort last never reach the model.
 
-The match by meaning uses the **Relevance Threshold** from **Settings > Documents** (admin section), or [`RAG_RELEVANCE_THRESHOLD`](/reference/env-configuration#retrieval_relevance_threshold). Above `0`, weaker matches are dropped without a warning. No reranker runs on memories, and the threshold applies even while **Hybrid Search** is off, so a value tuned for a reranker's scores can stop every Context memory from matching. If Context memories never reach the model, lower the threshold or set it to `0`.
+The match by meaning uses the **Relevance Threshold** from **Settings > Documents** (admin section), or [`RETRIEVAL_RELEVANCE_THRESHOLD`](/reference/env-configuration#retrieval_relevance_threshold). Above `0`, weaker matches are dropped without a warning. No reranker runs on memories, and the threshold applies even while **Hybrid Search** is off, so a value tuned for a reranker's scores can stop every Context memory from matching. If Context memories never reach the model, lower the threshold or set it to `0`.
 
 How well memories are saved and recalled depends on the model. Frontier models manage memory well; small local models may store or retrieve it inconsistently.
 

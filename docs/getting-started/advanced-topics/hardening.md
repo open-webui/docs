@@ -571,7 +571,7 @@ Offline mode covers only the connections Open WebUI makes on its own behalf. Con
 The RAG web loader can fetch content from URLs. By default, it cannot access local network addresses:
 
 ```bash
-ENABLE_RAG_LOCAL_WEB_FETCH=false
+ENABLE_LOCAL_WEB_FETCH=false
 ```
 
 Setting this to `true` allows the web loader to fetch content from private IP ranges, which may be necessary in some environments but introduces SSRF risk.
@@ -626,13 +626,13 @@ By default, there are no size or count limits on uploaded files. To prevent stor
 
 ```bash
 # Maximum file size in MB (no default limit)
-RAG_FILE_MAX_SIZE=50
+FILE_MAX_SIZE=50
 
 # Maximum number of files per upload operation (no default limit)
-RAG_FILE_MAX_COUNT=10
+FILE_MAX_COUNT=10
 
 # Restrict allowed file extensions (empty = all allowed)
-RAG_ALLOWED_FILE_EXTENSIONS=pdf,txt,md,docx,csv
+ALLOWED_FILE_EXTENSIONS=pdf,txt,md,docx,csv
 ```
 
 ---

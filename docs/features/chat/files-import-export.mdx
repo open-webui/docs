@@ -34,7 +34,7 @@ Deleting a file removes it from the system entirely: from every knowledge base t
 
 Deleting a chat does **not** delete its files. Its messages, comments, view state and share links go, but files uploaded to it and images generated in it stay in this list until you delete them here.
 
-No limit applies to the number of files by default. An admin can set a maximum upload size in MB ([`RAG_FILE_MAX_SIZE`](/reference/env-configuration#file_max_size), checked on upload) and a [chat attachment limit](/reference/env-configuration#file_max_count) (`RAG_FILE_MAX_COUNT`) in **Settings > Documents** (admin section). When you send a message, the attachment limit also counts attachments the chat already holds. Beyond that, capacity depends on your storage (disk or S3) and vector database.
+No limit applies to the number of files by default. An admin can set a maximum upload size in MB ([`FILE_MAX_SIZE`](/reference/env-configuration#file_max_size), checked on upload) and a [chat attachment limit](/reference/env-configuration#file_max_count) (`FILE_MAX_COUNT`) in **Settings > Documents** (admin section). When you send a message, the attachment limit also counts attachments the chat already holds. Beyond that, capacity depends on your storage (disk or S3) and vector database.
 
 ## Download one chat
 

@@ -87,7 +87,7 @@ Switch between **Month**, **Week** and **Day** in the top bar. Use the arrows to
 
 Users with Automations access get a **Scheduled Tasks** calendar, built from their active automations each time the calendar loads. It is not stored and cannot be edited from the calendar.
 
-- **Upcoming runs** are computed from each schedule, in your time zone. Clicking one opens the automation.
+- **Upcoming runs** are computed from each schedule, in your time zone, and stop at the automation's **Expires** date. When a code action moves the next run with `next_run_at`, the calendar shows that time and drops the scheduled runs before it. Clicking one opens the automation.
 - **Past runs** show the automation's name. Clicking one opens the chat the run created.
 
 Manage the automations themselves on the [Automations](/features/automations/) page.
@@ -112,7 +112,7 @@ A subscribed calendar can only be shared for reading. A CalDAV calendar can be s
 
 ## Connect other calendars
 
-The **Calendars** menu has **Subscribe to calendar…** and **Add CalDAV account…**, and editing a calendar of your own offers **Import .ics** and **Publish calendar**. Each is available only while the admin has it on.
+The **Calendars** menu has **Subscribe to calendar…** and **Add CalDAV account…**, and editing a calendar of your own offers **Import .ics** and **Publish calendar**. Each except **Import .ics** is available only while the admin has it on.
 
 ### Does it sync with Google Calendar?
 

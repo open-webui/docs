@@ -1798,13 +1798,13 @@ Custom headers are honored by OpenAI and Ollama connections, tool servers (OpenA
 - Type: `bool`
 - Default: `False`
 - Description: Enables the OAuth token exchange endpoint, allowing external applications to exchange an OAuth provider's access token for an Open WebUI JWT session token. This enables programmatic authentication for external tools and services that already have OAuth tokens from your identity provider.
-- Usage: Set to `true` to enable the token exchange endpoint at `/api/v1/oauth/{provider}/token/exchange`. When enabled, external applications can POST to this endpoint with an OAuth access token to obtain an Open WebUI session token. Set [`OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS`](#oauth_token_exchange_trusted_client_ids) alongside it: **leaving it empty performs no client check at all**, so any token your provider recognises is accepted. Neither setting is per-provider: the same trusted client list applies whichever provider the request names, so a provider without introspection support is refused entirely once the list is set.
+- Usage: Set to `true` to enable the token exchange endpoint at `/api/v1/auths/oauth/{provider}/token/exchange`. When enabled, external applications can POST to this endpoint with an OAuth access token to obtain an Open WebUI session token. Set [`OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS`](#oauth_token_exchange_trusted_client_ids) alongside it: **leaving it empty performs no client check at all**, so any token your provider recognises is accepted. Neither setting is per-provider: the same trusted client list applies whichever provider the request names, so a provider without introspection support is refused entirely once the list is set.
 
 - Roles and groups: once the provider's userinfo endpoint has accepted the token, Open WebUI decodes the token without verifying its signature and reads the roles and groups claims from it when userinfo lacks them. With [`ENABLE_OAUTH_ROLE_MANAGEMENT`](#enable_oauth_role_management) on and [`OAUTH_ALLOWED_ROLES`](#oauth_allowed_roles) restricting roles (no `*`), an exchange whose token and userinfo carry no readable roles claim is refused with `403`.
 
 **Request Example:**
 ```bash
-curl -X POST "http://localhost:8080/api/v1/oauth/oidc/token/exchange" \
+curl -X POST "http://localhost:8080/api/v1/auths/oauth/oidc/token/exchange" \
   -H "Content-Type: application/json" \
   -d '{"token": "<access token issued to a trusted client>"}'
 ```
@@ -2758,7 +2758,7 @@ environment:
 - Type: `bool`
 - Default: `False`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `user.permissions`.
-- Description: Enables or disables user permission to access workspace models.
+- Description: Enables or disables user permission to access workspace models. It also lets the user's models create and edit workspace models from chat through the **Model Creation** builtin tool.
 
 #### `USER_PERMISSIONS_WORKSPACE_KNOWLEDGE_ACCESS`
 
@@ -3202,7 +3202,7 @@ This caches the external model lists retrieved from configured OpenAI-compatible
 - Default: `False`
 - Description: Enables stateful session handling for the Responses API by forwarding `previous_response_id` to the upstream endpoint. When enabled, Open WebUI anchors each response to the previous one, allowing the upstream provider to maintain conversation state server-side. Turn it on only for an endpoint that stores responses server-side, such as OpenAI. Most proxies are stateless and break with it on.
 
-### Tasks
+### System Model
 
 #### `SYSTEM_MODEL`
 
@@ -4238,6 +4238,7 @@ The code interpreter runs on the same legacy engines as [Code Execution](#code-e
 | `model_editor.tools.visualizations` | Visualizations | **Visualizations** under **Builtin Tools** in the model editor |
 | `model_editor.tools.skills` | Skills | **Skills** under **Builtin Tools** in the model editor |
 | `model_editor.tools.tools` | Tool Creation | **Tool Creation** under **Builtin Tools** in the model editor |
+| `model_editor.tools.models` | Model Creation | **Model Creation** under **Builtin Tools** in the model editor |
 | `chat.capture` | Capture | **Screenshot** (**Camera** on mobile) under **Capture** in the chat input's **+** menu |
 | `chat.compare` | Compare text | **Compare text** in the **+** menu and the `/compare` command |
 | `chat.attach_webpage` | Attach Webpage | **Attach Webpage** in the **+** menu |
@@ -4797,7 +4798,7 @@ In a `.env` file, wrap the whole value in double quotes and escape the inner quo
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `rag.template`.
 - Description: Template to use when injecting RAG documents into chat completion. The template wraps the retrieved context (use the `{{CONTEXT}}` placeholder). The user's query is appended automatically, so do **not** add a `{{QUERY}}` / `[query]` placeholder or the query will appear twice in the final prompt. See [RAG Template Customization](/features/knowledge/document-settings#rag-template).
 
-`DEFAULT_RAG_TEMPLATE`:
+`DEFAULT_RETRIEVAL_PROMPT_TEMPLATE`:
 
 ```
 Answer the user's message using the sources inside <context> below. They were retrieved automatically for this conversation and may be incomplete or irrelevant.
@@ -6887,7 +6888,7 @@ In **Settings > Web Search** (admin section), turn on **Web Search** to see **Do
 #### `YOUCOM_API_KEY`
 
 - Type: `str`
-- Default: Empty string (' ')
+- Default: Empty string
 - Alias: `YDC_API_KEY`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `web.search.youcom_api_key`.
 - Description: Sets the API key for [You.com](https://you.com/) YDC Index API web search. Required when `WEB_SEARCH_ENGINE` is set to `youcom`. Obtain an API key from [You.com API](https://you.com/api).

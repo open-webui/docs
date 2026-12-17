@@ -91,7 +91,7 @@ The right-hand column starts with **Access**: **Everyone** when the folder is sh
 **Display options** (the sliders icon beside search and filter) picks a **Layout**:
 
 - **List** shows one row per chat. **Grouping** splits it by **Status**, **Priority**, **Tags** or **Activity**, or **None**. Empty groups stay hidden until you turn on **Show empty groups**.
-- **Board** shows each chat as a card. **Columns** picks **Status**, **Priority**, **Tags** or **Activity**, and **Rows** adds lanes from one of the others. With statuses as columns it works as a kanban board. Click a column header to fold it into a strip, and click the strip to open it again.
+- **Board** shows each chat as a card. **Columns** picks **Status**, **Priority**, **Tags** or **Activity**, and **Rows** adds lanes from one of the others. With statuses as columns it works as a kanban board. Empty columns start folded. Click a column header to fold it into a strip, and click the strip to open it again.
 
 **Ordering** sorts by **Updated**, **Title** or **Priority**. Layout, grouping, columns, rows, ordering and collapsed groups are remembered in your browser. Filters start empty on every visit.
 
@@ -127,8 +127,8 @@ Tasks track work that belongs to a project and outlives a single chat, such as b
 
 Tasks are off by default. An admin turns them on with **Tasks** in **Settings > Features** (admin section) or [`ENABLE_TASKS`](/reference/env-configuration#enable_tasks). They also need folders enabled and the Folders permission. Once on:
 
-- Folders get a **Tasks** tab with the same list and board views as chats, grouped by status, priority, assignee or folder. Statuses come from the folder's own, or **Backlog**, **To do**, **In progress**, **Done** and **Canceled** while it has none.
-- Click **New task**, enter a title and description, and click **Create task**. Each task has a folder-specific number, status, priority, assignee, due date and tags. Open a task to edit it, see its history and [comments](/features/chat/sharing#comments), and start a chat for it. The chat is created in the task's folder with the task number, title and description in the message box, and the task lists the chats started for it.
+- Folders get a **Tasks** tab with the same list and board views as chats, grouped by status, priority, tags, assignee or folder. Statuses come from the folder's own, or **Backlog**, **To do**, **In progress**, **Done** and **Canceled** while it has none.
+- Click **New task**, enter a title and description, and click **Create task**. Each task has a folder-specific number, status, priority, assignee, due date and tags. The due date menu offers **Today**, **Tomorrow**, **End of this week** and **In one week**, or a day picked on the month grid. Open a task to edit it, see its history and [comments](/features/chat/sharing#comments), and start a chat for it. The chat is created in the task's folder with the task number, title and description in the message box, and the task lists the chats started for it.
 - The **Tasks** page in the user menu lists tasks assigned to you and tasks you created, on its **Assigned** and **Created** tabs. It can be pinned to the sidebar.
 
 A task is open to everyone with access to its folder, and edit access lets you change it. An assignee must be able to edit the folder and is removed from the task if they lose that access, and gets an [inbox](/features/chat#inbox) entry when assigned. Only the task's creator, the folder's owner and admins can delete it. Deleting a folder deletes its tasks and those of its subfolders, even when **Delete all contents inside this folder** is not ticked.
