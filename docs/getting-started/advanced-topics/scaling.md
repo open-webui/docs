@@ -85,7 +85,8 @@ max_prepared_statements = 200
 DATABASE_URL=postgresql://user:password@pgbouncer-host:6432/openwebui
 DATABASE_POOL_SIZE=50
 DATABASE_POOL_MAX_OVERFLOW=-1
-DATABASE_ENABLE_SESSION_SHARING=false  # already the default, can be left out
+# Already the default, so this line can be left out
+DATABASE_ENABLE_SESSION_SHARING=false
 ```
 
 - `DATABASE_POOL_SIZE` keeps that many connections to PgBouncer open for reuse. 30 to 100 is a good range.
