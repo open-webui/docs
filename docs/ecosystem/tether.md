@@ -72,7 +72,7 @@ Personal, non-commercial use is free under the [personal-use exception](https://
 
 ## Requirements and Help {#requirements}
 
-Administrators can turn Tether on or off in **Settings > Features** (admin section) or with [`ENABLE_TETHER`](/reference/env-configuration#enable_tether) (default `true`). They can also restrict non-admin access in default or group permissions with the **Tether** toggle (default controlled by `USER_PERMISSIONS_FEATURES_TETHER`, default `true`). See [Permissions](/features/authentication-access/rbac/permissions).
+Administrators can turn Tether on or off in **Settings > Features** (admin section) or with [`ENABLE_TETHER`](/reference/env-configuration#enable_tether) (default `True`). See [Permissions](/features/authentication-access/rbac/permissions).
 
 <details>
 <summary>Connection requirements and troubleshooting</summary>

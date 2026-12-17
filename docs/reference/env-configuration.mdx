@@ -116,7 +116,7 @@ Set your variables in one of these ways:
 
 - Type: `bool`
 - Default: `False`
-- Description: Set to `true` by the slim Docker image build. It marks a build without the local machine-learning stack: CUDA detection is skipped, [`VECTOR_DB`](#vector_db) defaults to `pgvector`, audio preprocessing with ffmpeg is bypassed and the evaluation leaderboard's local embedding model is not loaded.
+- Description: Set to `true` by the slim Docker image build. It marks a build without the local machine-learning stack. CUDA detection is skipped, [`VECTOR_DB`](#vector_db) defaults to `pgvector`, audio preprocessing with ffmpeg is bypassed and the evaluation leaderboard's local embedding model is not loaded.
 
 #### `EXTERNAL_PWA_MANIFEST_URL`
 
@@ -241,7 +241,7 @@ With `*`, any client that reaches the backend directly can set its own address i
 
 - Type: `bool`
 - Default: `True`
-- Description: Parses JSON with [Jiter](https://pypi.org/project/jiter/) across HTTP request bodies, upstream responses, Socket.IO payloads and database JSON columns. Serializing uses Python's standard library `json` module either way. Payloads Jiter rejects fall back to Python's standard library `json` module. Set it to `False` to parse with the standard library. `ENABLE_ORJSON` is removed and ignored. Read once at startup, so a restart is required.
+- Description: Parses JSON with [Jiter](https://pypi.org/project/jiter/) across HTTP request bodies, upstream responses, Socket.IO payloads and database JSON columns. Serializing uses Python's standard library `json` module either way. Payloads Jiter rejects fall back to Python's standard library `json` module. Set it to `False` to parse with the standard library. Read once at startup, so a restart is required.
 
 - Details: [High CPU on replicas handling live updates](/troubleshooting/slow-or-cut-off#use-the-faster-json-encoder) for replica details, [Scaling](/getting-started/advanced-topics/scaling#switch-the-json-encoder-to-orjson) for scaled rollouts and [Performance Tuning](/getting-started/advanced-topics/performance-tuning#json-encoder) for how it compares with other tuning knobs.
 
@@ -4913,7 +4913,7 @@ If the sources don't contain the answer, say so, then answer from your own knowl
 - Description: When enabled, adds a `kb_exec` tool that lets the model interact with knowledge bases through shell-style commands (`ls`, `tree`, `cat`, `head`, `tail`, `sed`, `grep`, `find`, `wc`, `stat`) with pipe support (e.g. `grep "auth" | head -5`). Directory-aware: `ls docs/` lists a subdirectory, `tree` renders a recursive view, `grep "text" docs/` scopes the search, and files can be referenced by path (`docs/api/auth.md`), filename, or file ID.
 
   Turning this on **replaces** the file-oriented per-purpose tools (`list_knowledge`, `search_knowledge_files`, `grep_knowledge_files`, `view_file`): they would overlap with the equivalent `kb_exec` commands. Tools that do something `kb_exec` can't are **kept** alongside it:
-  - `query_knowledge_files` (semantic / RAG search), always
+  - `query_knowledge_files` (semantic / RAG search) and `display_file`, always
   - `manage_note`, when notes are attached to the model (view-only when notes tools are off)
   - `query_knowledge_bases` and `search_knowledge_bases`, when no knowledge is attached, so the model can still discover KBs by name/description
 

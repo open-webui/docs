@@ -115,8 +115,8 @@ Things to know about the api_key table:
 
 - Deleting a user cascades to delete their keys.
 - Generating a key deletes the account's existing rows first, so an account holds at most one key. Rows carry the fixed id `key_{user_id}`.
-- Key generation, retrieval and deletion all go through `/api/v1/auths/api_key`. All three are refused unless the `auth.enable_api_keys` config key is on, and non-admins additionally need the `features.api_keys` permission.
-- `data` holds `hint`, the key's first three and last four characters, which Settings and the API show in place of the key. `expires_at` and `last_used_at` are present in the schema and no code path writes them. Key lookup joins on `key` alone and does not consult `expires_at`.
+- Users generate, retrieve and delete their own key through `/api/v1/auths/api_key`. All three are refused unless the `auth.enable_api_keys` config key is on, and non-admins additionally need the `features.api_keys` permission. Admins can also rotate or revoke another user's key (except the primary admin's), and revocation works even when API keys or the user's permission are disabled.
+- `data` holds `hint`, the key's first three and last four characters, which Settings and the API show after creation. `expires_at` and `last_used_at` are present in the schema and no code path writes them. Key lookup joins on `key` alone and does not consult `expires_at`.
 
 Model: `backend/open_webui/models/users.py`
 
@@ -166,7 +166,7 @@ Keys and indexes: index `ix_artifact_user_id` on (user_id); index `ix_artifact_f
 Things to know about the artifact table:
 
 - Access control is stored in `access_grant` with `resource_type = 'artifact'`.
-- Past versions live in the [Artifact History Table](#artifact_history), and `version_id` points at the active version.
+- Saved versions live in the [Artifact History Table](#artifact_history), and `version_id` points at the active version.
 
 Model: `backend/open_webui/models/artifacts.py`
 
@@ -634,12 +634,12 @@ Stores comments and replies on workspace items, notes and chats.
 | --- | --- | --- | --- |
 | id | Text | primary key | Unique identifier (UUID) |
 | user_id | Text | nullable | Author; empty once the comment is deleted |
-| resource_type | Text | not null | Type of the commented item: `model`, `knowledge`, `prompt`, `skill`, `tool`, `note` or `chat` |
+| resource_type | Text | not null | Type of the commented item: `model`, `knowledge`, `prompt`, `skill`, `tool`, `note`, `chat`, `task` or `canvas` |
 | resource_id | Text | not null | ID of the commented item |
 | parent_id | Text | nullable | Top-level comment of the thread; empty on a top-level comment |
 | reply_to_id | Text | nullable | Comment this reply answers |
 | content | Text | not null | Comment text |
-| target_type | Text | nullable | Part of the item the comment points at: `note_page` or `chat_message` |
+| target_type | Text | nullable | Part of the item the comment points at: `note_page`, `chat_message` or `canvas_node` |
 | target_id | Text | nullable | ID of that part |
 | meta | JSON | nullable | The quoted text range (`anchor`) of a comment on selected text |
 | created_at | BigInteger | not null | Creation timestamp (nanoseconds) |
@@ -1079,7 +1079,7 @@ Stores user-created notes and annotations.
 
 Keys and indexes: index `ix_note_folder_id` on (folder_id).
 
-Each note's pages live in `data.pages`, and each page holds its markdown body under `content.md`. Some rows hold an object or an array there, because a model can pass structured data to the note tools. Open WebUI shows that content as a fenced `json` code block and rewrites the row the next time the note is saved.
+Each note's pages live in `data.pages`, and each page holds its markdown body under `content.md`. Top-level `data.content` is kept as a derived copy, and if top-level `data.content.md` holds an object or an array, Open WebUI converts it to a fenced `json` code block on save.
 
 Pin state is stored in the [Resource Pin Table](#resource_pin). The API returns `is_pinned` per request from the calling user's rows.
 
@@ -1339,7 +1339,7 @@ Keys and indexes: primary key (id, user_id).
 
 Things to know about the tag table:
 
-- A tag row belongs to one user and is shared by that user's chats and notes. It is deleted once no chat or note carries it any more.
+- A tag row belongs to one user and is shared by that user's chats, notes and tasks (in folders they own). It is deleted once no chat, note or task carries it any more.
 
 Model: `backend/open_webui/models/tags.py`
 
@@ -1523,7 +1523,7 @@ Maintains user profiles and account information.
 | oauth | JSON | nullable | Identity provider subjects, keyed by provider |
 | scim | JSON | nullable | SCIM provisioning data |
 | archived_at | BigInteger | nullable | Archive timestamp (seconds), null when active |
-| archived_by | Text | nullable | User ID of the admin who archived the account, `scim` when deactivated through SCIM, or null when active or migrated from a disabled account |
+| archived_by | Text | nullable | User ID of the admin who archived the account, `scim` when deactivated through SCIM, or null when active or no actor is recorded |
 | last_active_at | BigInteger | nullable | Last activity timestamp |
 | updated_at | BigInteger | nullable | Last update timestamp |
 | created_at | BigInteger | nullable | Creation timestamp |

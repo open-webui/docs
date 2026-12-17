@@ -19,7 +19,7 @@ All three are [built-in tools](/features/tools/built-in-tools), so they need nat
 | User permission | None | **Subagents** under **Features** in the [group permissions](/features/authentication-access/rbac/permissions#4-features-permissions) ([`USER_PERMISSIONS_FEATURES_SUBAGENTS`](/reference/env-configuration#user_permissions_features_subagents), on by default). Admins always pass |
 | Where they work | Saved chats | Saved chats, channels and automation runs. Timers: saved chats started from the interface |
 
-Timers have no switch, category or permission of their own. The `timer` tool comes with subagents. Turning subagents off stops new timers (and removes `delegate_task`, `send_message` and `timer` for users without the permission), while [timers already set still fire](#operator-notes).
+Timers have no switch, category or permission of their own. The `timer` tool comes with subagents. Turning subagents off removes `delegate_task`, `send_message` and `timer` for everyone, admins included, and stops new timers. Removing the **Subagents** permission removes them for those users. [Timers already set still fire](#operator-notes).
 
 None of them work in a [temporary chat](/features/chat/#temporary-chat), which has no chat record to store their state in.
 

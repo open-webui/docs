@@ -27,7 +27,7 @@
 				"created_at": "Creation timestamp",
 				"updated_at": "Last update timestamp"
 			},
-			"notes": "Things to know about the api_key table:\n\n- Deleting a user cascades to delete their keys.\n- Generating a key deletes the account's existing rows first, so an account holds at most one key. Rows carry the fixed id `key_{user_id}`.\n- Key generation, retrieval and deletion all go through `/api/v1/auths/api_key`. All three are refused unless the `auth.enable_api_keys` config key is on, and non-admins additionally need the `features.api_keys` permission.\n- `data` holds `hint`, the key's first three and last four characters, which Settings and the API show in place of the key. `expires_at` and `last_used_at` are present in the schema and no code path writes them. Key lookup joins on `key` alone and does not consult `expires_at`."
+			"notes": "Things to know about the api_key table:\n\n- Deleting a user cascades to delete their keys.\n- Generating a key deletes the account's existing rows first, so an account holds at most one key. Rows carry the fixed id `key_{user_id}`.\n- Users generate, retrieve and delete their own key through `/api/v1/auths/api_key`. All three are refused unless the `auth.enable_api_keys` config key is on, and non-admins additionally need the `features.api_keys` permission. Admins can also rotate or revoke another user's key (except the primary admin's), and revocation works even when API keys or the user's permission are disabled.\n- `data` holds `hint`, the key's first three and last four characters, which Settings and the API show after creation. `expires_at` and `last_used_at` are present in the schema and no code path writes them. Key lookup joins on `key` alone and does not consult `expires_at`."
 		},
 		"app": {
 			"summary": "Installed [Apps](/features/channels/apps) and their encrypted credentials.",
@@ -60,7 +60,7 @@
 				"created_at": "Creation timestamp (nanoseconds)",
 				"updated_at": "Last update timestamp (nanoseconds)"
 			},
-			"notes": "Things to know about the artifact table:\n\n- Access control is stored in `access_grant` with `resource_type = 'artifact'`.\n- Past versions live in the [Artifact History Table](#artifact_history), and `version_id` points at the active version."
+			"notes": "Things to know about the artifact table:\n\n- Access control is stored in `access_grant` with `resource_type = 'artifact'`.\n- Saved versions live in the [Artifact History Table](#artifact_history), and `version_id` points at the active version."
 		},
 		"artifact_history": {
 			"summary": "Stores immutable saved versions of artifacts.",
@@ -365,12 +365,12 @@
 			"columns": {
 				"id": "Unique identifier (UUID)",
 				"user_id": "Author; empty once the comment is deleted",
-				"resource_type": "Type of the commented item: `model`, `knowledge`, `prompt`, `skill`, `tool`, `note` or `chat`",
+				"resource_type": "Type of the commented item: `model`, `knowledge`, `prompt`, `skill`, `tool`, `note`, `chat`, `task` or `canvas`",
 				"resource_id": "ID of the commented item",
 				"parent_id": "Top-level comment of the thread; empty on a top-level comment",
 				"reply_to_id": "Comment this reply answers",
 				"content": "Comment text",
-				"target_type": "Part of the item the comment points at: `note_page` or `chat_message`",
+				"target_type": "Part of the item the comment points at: `note_page`, `chat_message` or `canvas_node`",
 				"target_id": "ID of that part",
 				"meta": "The quoted text range (`anchor`) of a comment on selected text",
 				"created_at": "Creation timestamp (nanoseconds)",
@@ -660,7 +660,7 @@
 				"updated_at": "Last update timestamp",
 				"folder_id": "Parent folder ID"
 			},
-			"notes": "Each note's pages live in `data.pages`, and each page holds its markdown body under `content.md`. Some rows hold an object or an array there, because a model can pass structured data to the note tools. Open WebUI shows that content as a fenced `json` code block and rewrites the row the next time the note is saved.\n\nPin state is stored in the [Resource Pin Table](#resource_pin). The API returns `is_pinned` per request from the calling user's rows."
+			"notes": "Each note's pages live in `data.pages`, and each page holds its markdown body under `content.md`. Top-level `data.content` is kept as a derived copy, and if top-level `data.content.md` holds an object or an array, Open WebUI converts it to a fenced `json` code block on save.\n\nPin state is stored in the [Resource Pin Table](#resource_pin). The API returns `is_pinned` per request from the calling user's rows."
 		},
 		"note_history": {
 			"summary": "Stores saved snapshots of note pages.",
@@ -841,7 +841,7 @@
 				"user_id": "Tag owner",
 				"meta": "Tag metadata"
 			},
-			"notes": "Things to know about the tag table:\n\n- A tag row belongs to one user and is shared by that user's chats and notes. It is deleted once no chat or note carries it any more."
+			"notes": "Things to know about the tag table:\n\n- A tag row belongs to one user and is shared by that user's chats, notes and tasks (in folders they own). It is deleted once no chat, note or task carries it any more."
 		},
 		"task": {
 			"summary": "Stores tasks tracked inside a folder.",
@@ -984,7 +984,7 @@
 				"oauth": "Identity provider subjects, keyed by provider",
 				"scim": "SCIM provisioning data",
 				"archived_at": "Archive timestamp (seconds), null when active",
-				"archived_by": "User ID of the admin who archived the account, `scim` when deactivated through SCIM, or null when active or migrated from a disabled account"
+				"archived_by": "User ID of the admin who archived the account, `scim` when deactivated through SCIM, or null when active or no actor is recorded"
 			},
 			"notes": "Things to know about the user table:\n\n- Uses UUID for primary key\n- One-to-One relationship with `auth` table (shared id)\n- One-to-Many relationship with `oauth_session` table (via `user_id` foreign key), one row per sign-in\n- `email` is unique case-insensitively, enforced by the partial unique index `uq_user_email_lower` on `lower(email)` where `email` is not null. Duplicate emails are covered in [Duplicate Emails](/getting-started/advanced-topics/database-migration#duplicate-emails-migration-failure).\n- `variables` holds the user's own [user variables](/features/models/system-prompts-and-parameters#user-variables) as a flat map of string keys to string values, substituted into system prompts at request time. It is excluded from user API responses and is read through its own endpoints instead.\n- `oauth` holds one subject per identity provider, so one account can hold a subject from several providers at once. It stores `{\"<provider>\": {\"sub\": \"<subject>\"}}`.\n- API keys are rows in the [API Key Table](#api_key).\n- `timezone` holds an IANA zone name (for example `Europe/Vienna`), written by `POST /api/v1/auths/update/timezone`. Calendar recurrence expansion, automation scheduling and the per-user usage statistics read it. An unset or unrecognised value falls back to the server's zone for calendars and automations, and to UTC for usage statistics.\n- `status_emoji`, `status_message` and `status_expires_at` hold the status a user sets for themselves. They are written through `POST /api/v1/users/user/status/update`, which is refused unless the `users.enable_status` config key is on, and they are returned with the signin response and with channel member listings.\n- `presence_state` is returned in channel member listings and in the socket session payload.\n\nThe `scim` field's expected structure:\n\n```python\n{\n    \"<provider>\": {\n        \"external_id\": string,  # externalId from the identity provider\n    },\n    # Multiple providers can be stored simultaneously\n    # Example:\n    # \"microsoft\": { \"external_id\": \"abc-123\" },\n    # \"okta\": { \"external_id\": \"def-456\" }\n}\n```\n\n**What it is for:**\n\n- **SCIM account linking**: Stores per-provider `externalId` values from SCIM provisioning, enabling identity providers (like Azure AD, Okta) to match users by their external identifiers, not only by email.\n- **Multi-provider support**: The per-provider key structure allows a single user to be provisioned from multiple identity providers simultaneously, each storing their own `externalId`.\n- **OAuth fallback**: When looking up a user by `externalId`, the system falls back to matching it against the subject stored in the `oauth` field for the same provider if no `scim` entry is found, enabling seamless linking of SCIM-provisioned and OAuth-authenticated accounts."
 		}

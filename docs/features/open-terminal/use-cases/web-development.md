@@ -81,7 +81,7 @@ If the AI starts more than one server (say, a frontend on port 3000 and a backen
 
 On terminals that support browser sessions, the **+** menu of the **Tabs** offers **Browser**. Its start page lists the **Ports** the terminal is serving. Click one to load it, or type any http or https address.
 
-The Browser tab runs Chrome or Chromium on the terminal and streams it as a remote view. The options menu (**...**) offers **Mobile view** and a quality setting. A terminal without Chrome or Chromium shows an error, and a live session stops when you or the terminal loses access.
+The Browser tab runs Chrome or Chromium on the terminal and streams it as a remote view. The options menu (**...**) offers **Mobile view** and a quality setting. A live session stops when you or the terminal loses access.
 
 ## The Desktop tab
 

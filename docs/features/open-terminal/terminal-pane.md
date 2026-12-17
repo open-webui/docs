@@ -36,7 +36,7 @@ With a machine selected, `bash`, `sh`, `shell` and `zsh` code blocks in chat sho
 
 ## Shared tabs
 
-A model or coding agent can open a **Browser**, **Terminal** or **Desktop** tab beside your chat so you can watch and interact with the same session. New browser and terminal sessions open beside the chat by default, and the model can open an existing session or the desktop when you ask. If you have switched away from the chat tab, Open WebUI adds the new tab without switching your view. Shared tabs require Open Terminal 0.19.3 or newer.
+A model or coding agent can open a **Browser**, **Terminal** or **Desktop** tab beside your chat so you can watch and interact with the same session. New browser and terminal sessions open beside the chat by default, and the model can open an existing session or the desktop when you ask. Shared tabs require Open Terminal 0.19.3 or newer.
 
 **Browser** tabs require Chrome or Chromium on the connected machine. See [The Browser tab](./use-cases/web-development.md#the-browser-tab).
 

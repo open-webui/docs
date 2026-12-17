@@ -71,7 +71,7 @@ The **Instances** list in the dialog shows every instance of the machine with it
 
 ## Machine Menu
 
-The **More** menu of each machine offers **Restart** and **Stop** while the instance runs or **Start** while it is stopped, as under [Manage Machines](#manage-machines). While the instance runs it also lists **Settings** and **View files**. **Machine settings** appears there too, except while a reply is generating. During a reply the menu still opens, you cannot pick another machine and the **More** menu lists only **Settings** and **View files**. See [Select a machine in chat](/features/open-terminal/setup/connecting#7-select-a-machine-in-chat).
+The **More** menu of each machine offers **Restart** and **Stop** while the instance runs or **Start** while it is stopped, as under [Manage Machines](#manage-machines). While the instance runs it also lists **Settings** and **View files**. **Machine settings** appears there too, except while a reply is generating. During a reply the menu still opens. You cannot pick another machine, and the **More** menu lists only **Settings** and **View files**. See [Select a machine in chat](/features/open-terminal/setup/connecting#7-select-a-machine-in-chat).
 
 ## Chats
 

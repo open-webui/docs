@@ -25,7 +25,7 @@ The log line `Waiting for application startup.` appears on every normal start. O
 | `:cuda126` | Same as `:cuda`, built against CUDA 12.6 |
 | `:ollama` | Deprecated. Bundles Ollama inside the container for an all-in-one setup. Add Ollama from [Runtimes](/getting-started/quick-start/connect-a-provider/runtimes) or run a separate Ollama container. |
 
-Each variant also has a development build: `:dev-slim`, `:dev-cuda`, `:dev-cuda126` and `:dev-ollama` (deprecated). The short tags `:slim`, `:cuda`, `:cuda126` and `:ollama` follow `main`. Choose one variant. Slim does not combine with CUDA or bundled Ollama.
+The development builds are `:dev-slim`, `:dev-cuda`, `:dev-cuda126` and `:dev-ollama` (deprecated). The short tags `:slim`, `:cuda`, `:cuda126` and `:ollama` follow `main`. Choose one variant. Slim does not combine with CUDA or bundled Ollama.
 
 ### Why choose slim? {#what-slim-leaves-out}
 

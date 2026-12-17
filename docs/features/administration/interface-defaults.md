@@ -169,7 +169,7 @@ This section is labeled **Previews** in **Settings > Preferences**.
 | `iframeSandboxAllowForms` | iframe Sandbox Allow Forms | `true` |
 | `iframeSandboxAllowDownloads` | iframe Sandbox Allow Downloads | `true` |
 
-In **Visible controls**, the chat preview tab uses the ID `chat.artifacts` and is labeled **Previews**. **iframe Sandbox Allow Downloads** also applies to interactive [visualizations](/features/chat/code-execution#visualizations).
+In **Visible controls**, the chat preview tab is labeled **Previews**. **iframe Sandbox Allow Scripts** and **iframe Sandbox Allow Downloads** also apply to interactive [visualizations](/features/chat/code-execution#visualizations).
 
 ### Voice
 

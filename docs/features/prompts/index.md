@@ -136,7 +136,7 @@ Switching to another version or leaving the editor while you have unsaved change
 
 The export file holds each prompt's command, name, content and tags, along with its other settings and access grants.
 
-**Import JSON** reads `command`, `name` (or `title` from older exports when `name` is missing), `content` and `tags`, and ignores everything else. An imported prompt is enabled and is private to you. Add the sharing again after the import. A file that is not valid JSON shows **Invalid JSON file** and imports nothing.
+**Import JSON** reads `command`, `name`, `content` and `tags`, and ignores everything else. An imported prompt is enabled and is private to you. Add the sharing again after the import. A file that is not valid JSON shows **Invalid JSON file** and imports nothing.
 
 A prompt whose command already exists on the instance, for any user, is skipped with `Uh-oh! This command is already registered. Please choose another command string.`, and the rest of the file is still imported.
 

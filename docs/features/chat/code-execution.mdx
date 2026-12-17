@@ -152,24 +152,24 @@ The toolbar above the preview copies or downloads the selected version. On an HT
 
 ### What a preview is allowed to do {#what-a-preview-is-allowed-to-do}
 
-Artifact previews render inside a sandboxed `srcdoc` iframe. Four settings in **Settings > Preferences** build its sandbox:
+HTML previews render inside a sandboxed `srcdoc` iframe. Four settings in **Settings > Preferences** build its sandbox:
 
 | Setting | Default | What it allows |
 | :--- | :--- | :--- |
-| **iframe Sandbox Allow Scripts** | On | JavaScript runs inside the preview. Most artifacts need this, and turning it off leaves anything interactive inert. |
+| **iframe Sandbox Allow Scripts** | On | JavaScript runs inside the preview. Most previews need this, and turning it off leaves anything interactive inert. |
 | **iframe Sandbox Allow Forms** | On | Forms inside the preview can be submitted. |
 | **iframe Sandbox Allow Downloads** | On | The preview can start a file download. |
 | **iframe Sandbox Allow Same Origin** | Off | The preview is treated as sharing your Open WebUI origin. |
 
 Switch the first three off to render something you do not trust while keeping it inert. Leave **Allow Same Origin** off unless something requires it: with it on, script inside a preview is same-origin with the application and can reach your session. The one error that legitimately calls for it is below.
 
-To control what the generated HTML can reach (outbound network calls, scripts, styles), set [`IFRAME_CSP`](/reference/env-configuration#iframe_csp), a Content Security Policy separate from the main app's `CONTENT_SECURITY_POLICY`. It is empty by default, since the sandbox already gives baseline isolation, and it applies to every `srcdoc` iframe in the interface: artifacts, code and HTML previews, file previews, citation modals, MCP Apps and visualizations. When set, Open WebUI prepends a `<meta http-equiv="Content-Security-Policy">` tag to the iframe document, and because the first policy wins, it overrides any CSP the generated HTML declares. A reasonable starting point:
+To control what the generated HTML can reach (outbound network calls, scripts, styles), set [`IFRAME_CSP`](/reference/env-configuration#iframe_csp), a Content Security Policy separate from the main app's `CONTENT_SECURITY_POLICY`. It is empty by default, since the sandbox already gives baseline isolation, and it applies to every `srcdoc` iframe in the interface: code and HTML previews, file previews, citation modals, MCP Apps and visualizations. It also applies to saved [artifacts](/features/artifacts/) without declared tools. When set, Open WebUI prepends a `<meta http-equiv="Content-Security-Policy">` tag to the iframe document, and because the first policy wins, it overrides any CSP the generated HTML declares. A reasonable starting point:
 
 ```bash
 IFRAME_CSP=default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'none'
 ```
 
-That keeps inline scripts and styles working, which most artifacts need, while blocking `fetch`, `XMLHttpRequest` and `WebSocket`, so an artifact cannot quietly call out to the network. A policy that is too strict can leave a preview blank, so start permissive and narrow it. `IFRAME_CSP` is read at startup, so changing it needs a restart. See [Hardening](/getting-started/advanced-topics/hardening#iframe-content-security-policy) for the security walkthrough.
+That keeps inline scripts and styles working, which most previews need, while blocking `fetch`, `XMLHttpRequest` and `WebSocket`, so a preview cannot quietly call out to the network. A policy that is too strict can leave a preview blank, so start permissive and narrow it. `IFRAME_CSP` is read at startup, so changing it needs a restart. See [Hardening](/getting-started/advanced-topics/hardening#iframe-content-security-policy) for the security walkthrough.
 
 ### Why isn't the preview showing? {#artifacts-preview-not-working-uncaught-securityerror}
 

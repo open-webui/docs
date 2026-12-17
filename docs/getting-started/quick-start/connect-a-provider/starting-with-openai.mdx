@@ -55,7 +55,7 @@ Once Open WebUI is running:
 *   **Model IDs** (under **Advanced**):
     *   *Default (Empty)*: Auto-detects the models the provider lists. For `api.openai.com`, models such as DALL-E, TTS, Whisper, embedding, babbage and davinci are left out.
     *   *Set*: Replaces the fetched list. Open WebUI stops calling the provider's `/models` for that connection and lists exactly the IDs you typed, so provider-reported names, sizes and loaded states are gone. Use it to hide older or expensive models, or to name models a provider does not list.
-    *   *One entry per ID*: Type an ID and press **Enter** to add it as a chip. When you edit an OpenAI-Compatible connection, the field suggests the provider's model IDs as you type. Leading and trailing spaces are stripped, and duplicate IDs are ignored.
+    *   *One entry per ID*: Type an ID and press **Enter** to add it as a chip. After a successful **Verify Connection** on a non-Azure OpenAI-Compatible connection, or when you reopen it to edit, the field suggests the provider's model IDs as you type. Leading and trailing spaces are stripped, and duplicate IDs are ignored.
 
 *   **Prefix ID**:
     *   If you connect multiple providers that have models with the same name (e.g., two providers both offering `qwen3.6`), add a prefix here (e.g., `groq`) to distinguish them. Open WebUI joins the prefix and the model ID with a dot, so the model appears as `groq.qwen3.6`, and strips the prefix again before the request goes upstream. Without a prefix, Open WebUI keeps one model per ID. When two connections return the same ID, it lists only the copy from the connection higher in the list and drops the other.

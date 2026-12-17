@@ -186,7 +186,7 @@ What import does and does not do:
 
 - Every entry becomes a **new** automation. Nothing is matched against what you already have, so importing the same file twice leaves you with duplicates.
 - Entries are **created active** unless the file sets `is_active` to `false`. Importing can therefore start scheduled runs on the target instance right away. Disable them first if that is not what you want.
-- A file exported before v0.14.0 uses the older format and is rejected, which stops the import at its first entry. Upgrading migrates the automations you already have, so export them again after the upgrade.
+- Files using an older export format are rejected, which stops the import at the first invalid entry.
 - A folder is kept when a folder with that ID exists and you have write access to it, including shared folders. The same check applies when duplicating an automation.
 - Each entry goes through the normal create path, so schedule validation and the [admin limits](#admin-limits) still apply. The first entry that is rejected, an invalid `RRULE` or a hit against [`AUTOMATION_MAX_COUNT`](/reference/env-configuration#automation_max_count) for example, aborts the rest of the import. Entries created before it stay.
 
