@@ -52,7 +52,7 @@ Saving a connection only stores it. Clicking the **Verify Connection** button be
 | Mistral | Yes | Auto-detection works |
 | Groq | Yes | Auto-detection works |
 
-**How to add models manually**: In the connection settings, find **Model IDs**, type the model ID, and click the **+** icon, then save. The models will then appear in your model selector even though the connection verification showed an error.
+**How to add models manually**: In the connection settings, find **Model IDs**, type the model ID and press **Enter** to add it as a chip, then save. The models will then appear in your model selector even though the connection verification showed an error.
 
 :::
 
@@ -64,7 +64,7 @@ Saving a connection only stores it. Clicking the **Verify Connection** button be
 2. Go to **Settings > Connections** (admin section) and click **+**.
 3. Choose **OpenAI-Compatible (Chat Completions)**.
 4. Fill in the **URL** and **API Key** for your provider (see tabs below). The URL field will **suggest common provider endpoints** as you type.
-5. If your provider doesn't support `/models` auto-detection, add your model IDs to the **Model IDs** allowlist. After a successful **Verify Connection**, the **Model IDs** field suggests the provider's model IDs as you type.
+5. If your provider doesn't support `/models` auto-detection, add your model IDs to the **Model IDs** allowlist. After a successful **Verify Connection**, or when you reopen the connection to edit it, the **Model IDs** field suggests the provider's model IDs as you type.
 6. Click **Save**.
 
 :::tip
@@ -232,7 +232,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   2. Click **+** and choose **OpenAI-Compatible (Chat Completions)**.
   3. Enter the URL and API Key from the table above.
   4. **Important**: MiniMax does not expose a `/models` endpoint, so you must add the model manually.
-  5. In the **Model IDs**, type `MiniMax-M3` and click the **+** icon.
+  5. In the **Model IDs**, type `MiniMax-M3` and press **Enter**.
   6. Click **Verify Connection** (you should see a success alert).
   7. Click **Save**.
 
@@ -417,10 +417,10 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   RAG embeddings:
 
   ```bash
-  RAG_EMBEDDING_ENGINE=openai
-  RAG_OPENAI_API_BASE_URL=YOUR_STDAPI_URL/v1
-  RAG_OPENAI_API_KEY=YOUR_STDAPI_KEY
-  RAG_EMBEDDING_MODEL=cohere.embed-v4:0
+  EMBEDDING_ENGINE=openai
+  EMBEDDING_OPENAI_API_BASE_URL=YOUR_STDAPI_URL/v1
+  EMBEDDING_OPENAI_API_KEY=YOUR_STDAPI_KEY
+  EMBEDDING_MODEL=cohere.embed-v4:0
   ```
 
   For image generation and editing, in **Settings** > **Images & Videos** (admin section), add an **OpenAI compatible** [image connection](/features/images#set-up-a-connection) with the URL `YOUR_STDAPI_URL/v1` and your stdapi.ai key. Under **Model IDs**, add `stability.stable-image-core-v1:1` for generation and `stability.stable-image-control-structure-v1:0` for editing. Both models sit on one connection, so pick `stability.stable-image-control-structure-v1:0` as **Default Edit Model** under **Default Models**.

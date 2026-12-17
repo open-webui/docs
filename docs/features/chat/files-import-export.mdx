@@ -25,7 +25,7 @@ Your files, chat backups and share links are managed in **Settings > Data Contro
 Open **Settings > Data Controls** and click **Manage** on the **Manage Files** row. The list holds every file you have uploaded, to a chat or to a [knowledge base](/features/knowledge/knowledge-bases). It lists only your own files, for admins too.
 
 - **Search and sort.** Search by file name, and sort by **Filename** or **Created at**. Each file shows its size and upload date.
-- **Open a file.** Clicking a file opens the file viewer with its metadata. Word documents, presentations, spreadsheets, PDFs, audio, code and Markdown open on a **Content** tab with the extracted text, and the **Preview** tab renders the file itself. The same viewer opens for files attached to a note. A file attached in a chat opens in the **Preview** tab beside the conversation instead.
+- **Open a file.** Clicking a file opens the file viewer with its metadata. Word documents, presentations, spreadsheets, PDFs, audio, code and Markdown open on a **Content** tab with the extracted text, and the **Preview** tab renders the file itself. The same viewer opens for files attached to a note. A file attached in a chat opens in the **Source** tab beside the conversation. When you open an `.xlsx` spreadsheet, any sheet over 200,000 cells or 32 MiB uncompressed shows a size notice while smaller sheets in the same workbook remain viewable, and editable in the file browser.
 - **Select.** Tick files, or use **Select all matching files** to select everything that matches the search.
 - **Download.** **Download** in a file's menu, or in the **Actions** menu for a selection. Several files download as one `files.zip`.
 - **Delete.** From a file's menu, or **Actions** for a selection, after a confirmation. Shift-click **Delete** to skip it. **Stop** ends a running delete or download.
@@ -56,10 +56,10 @@ In a saved chat, images and other files you attach are uploaded to the server as
 
 ## Import chats
 
-Click **Import** on the **Import Chats** row and select a JSON file. You can also drag a JSON export onto the sidebar. Open WebUI imports:
+Click **Import** on the **Import Chats** row and select a JSON file, or drag one onto the sidebar. Both single exported chats and arrays of chats are accepted. Open WebUI imports:
 
 - its own exports
-- ChatGPT exports, detected and converted automatically
+- ChatGPT exports, detected and converted automatically, preserving edited messages and regenerated replies as branches and opening on the active branch
 - any JSON file in the [Chat Export Format](/features/chat/chat-export-format), which is how to bring in chats from other platforms
 
 Imported chats are added next to your existing ones, never replacing them. Each gets a new ID, so importing the same file twice creates duplicates. Tags your account does not have yet are created from the file. An export stores each tag in lowercase with underscores, so a tag named Import Test comes back as `import_test`. There is no fixed size limit, but very large files take longer, depending on server memory.

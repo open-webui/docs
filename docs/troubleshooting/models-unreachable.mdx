@@ -94,7 +94,7 @@ Open WebUI lists only the models that the Ollama URLs in **Settings > Connection
 
 - **Two Ollama installs**, such as a native install plus an Ollama container, or one in WSL plus one on Windows. Each has its own models. Run `ollama list` inside the install the URL points to, for example `docker exec ollama ollama list`.
 - **A renamed or missing Docker volume.** Ollama keeps models in the volume mounted at `/root/.ollama`. A container started with a different volume name starts empty.
-- **The bundled `:ollama` image run without `-v ollama:/root/.ollama`.** Models pulled into it are gone after the container is recreated.
+- **The bundled `:ollama` image (deprecated) run without `-v ollama:/root/.ollama`.** Models pulled into it are gone after the container is recreated. For new setups, add Ollama under [Runtimes](/getting-started/quick-start/connect-a-provider/runtimes) or run a separate Ollama container.
 
 If models disappeared after switching between `docker run` and Compose or renaming the Compose project, inspect the mount (use `open-webui` for the bundled image):
 

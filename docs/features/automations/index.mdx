@@ -21,7 +21,7 @@ Admins always have Automations. Other users need the **Automations** permission 
    - **Triggers**, one or more. A new automation starts with one daily schedule. Click **Add trigger** for more, or the **x** on a trigger to remove it. With no trigger the automation runs only when you click **Run now**. See [Scheduling](#scheduling) and [Webhooks](#webhooks).
    - **Expires** (optional), a date and time after which the triggers stop starting runs
    - **Action**, **Prompt** with your instructions or **Code** for a [code action](#code-actions)
-   - **Model**, **Destination** and **Machine** under **Properties**. **Destination** is **New chat**, a **Folder** or a **Channel**. The folder picker lists your own folders. To post into a shared folder, create the automation from that folder's page instead (see [Folders](#folders)).
+   - **Model**, **Destination** and **Machine** under **Properties**. **Destination** is **New chat**, a **Folder** or a **Channel**. The folder picker lists every folder you can edit, including shared folders (see [Folders](#folders)).
 4. Click **Create**
 
 After you create an automation from the Automations list, Open WebUI opens its editor page.
@@ -121,7 +121,7 @@ Here are the values the program has ready to use.
 | `trigger` | `{"type": "schedule"}`, `{"type": "webhook"}` or `{"type": "manual"}`. |
 | `event` | The query parameters and JSON body of a [webhook](#webhooks) call. `None` for other triggers. |
 
-It calls a tool with `await call_tool("namespace.name", {arguments})`. The namespace is the tool's ID or the MCP server's ID. `machine` stands for the tools of the automation's machine and `builtin` for `fetch_url`. The path has to be written out as text, for example `call_tool("mail.search_emails", {...})`. At the end the program returns nothing to stay quiet, or a result with any of these keys.
+It calls a tool with `await call_tool("namespace.name", {arguments})`. The namespace is the tool's ID or the MCP server's ID. `machine` stands for the tools of the automation's machine and `builtin` stands for built-in tools you can use in chat, such as `builtin.fetch_url`, `builtin.search_web` and `builtin.notify`. Built-in tools that require an interactive chat are excluded (along with skill management tools other than `create_skill`). See [Built-in Tools](/features/tools/built-in-tools). The path has to be written out as text, for example `call_tool("mail.search_emails", {...})`. At the end the program returns nothing to stay quiet, or a result with any of these keys.
 
 | Key | Effect |
 |-----|--------|
@@ -172,13 +172,13 @@ For a channel, **Reply in thread** (on by default) decides where the model answe
 
 ### Filter and switch several at once
 
-In the Automations list header, **Filter** narrows the list by status or owner. **Enable All** and **Disable All** in the **More** menu switch the automations that match the current search and filters and that you can change.
+In the Automations list header, open **Filter** (or press `f`) to narrow the list by **Show**, **Owner** or **Status**. **Enable All** and **Disable All** in the **More** menu switch the automations that match the current search and filters and that you can change.
 
 ## Export and Import
 
 The **More** menu in the Automations list header holds **Import JSON** and **Export JSON**, which move automations between instances or accounts.
 
-**Export JSON** downloads your automations and the ones shared directly with you as `automations-export-<timestamp>.json`, regardless of the search box or the status filter. It follows the **Owner** filter, so pick **Mine** first to export only your own. Each entry keeps its name, schedule and other settings, folder assignment and enabled state. **Expires** is not exported. IDs, timestamps and run history are not written to the file, so an export holds your definitions only, without past runs.
+**Export JSON** downloads your automations and the ones shared directly with you as `automations-export-<timestamp>.json`, regardless of the search box or the status filter. It follows the **Show** and **Owner** filters, so pick **Created by you** under **Show** first to export only your own. Each entry keeps its name, schedule and other settings, folder assignment and enabled state. **Expires** is not exported. IDs, timestamps and run history are not written to the file, so an export holds your definitions only, without past runs.
 
 **Import JSON** accepts a `.json` file holding either a bare array of automations or an object with an `automations` key. Anything else is rejected as invalid JSON format.
 
@@ -187,16 +187,16 @@ What import does and does not do:
 - Every entry becomes a **new** automation. Nothing is matched against what you already have, so importing the same file twice leaves you with duplicates.
 - Entries are **created active** unless the file sets `is_active` to `false`. Importing can therefore start scheduled runs on the target instance right away. Disable them first if that is not what you want.
 - A file exported before v0.14.0 uses the older format and is rejected, which stops the import at its first entry. Upgrading migrates the automations you already have, so export them again after the upgrade.
-- A folder is kept only if a folder with that ID exists in your own account. Otherwise it is dropped and the automation is imported without one.
+- A folder is kept when a folder with that ID exists and you have write access to it, including shared folders. The same check applies when duplicating an automation.
 - Each entry goes through the normal create path, so schedule validation and the [admin limits](#admin-limits) still apply. The first entry that is rejected, an invalid `RRULE` or a hit against [`AUTOMATION_MAX_COUNT`](/reference/env-configuration#automation_max_count) for example, aborts the rest of the import. Entries created before it stay.
 
 ## Folders
 
-An automation can post its chats into a folder, so a recurring report or digest lands next to the other work on that topic and the folder's unread badge shows how many runs you have not read yet. Set it with **Destination** in the editor. **New chat** keeps the chats loose, **Folder** lists your own folders and **Channel** posts into a channel (see [Channels](#channels)).
+An automation can post its chats into a folder, so a recurring report or digest lands next to the other work on that topic and the folder's unread badge shows how many runs you have not read yet. Set it with **Destination** in the editor. **New chat** keeps the chats loose, **Folder** lists every folder you can edit, including shared folders, and **Channel** posts into a channel (see [Channels](#channels)).
 
-A folder's own page works as a home for its automations. Open its **Automations** tab (shown to users who have the Automations permission). The tab lists the folder's automations with the schedule, the date of the last run (or **Paused** or **Not run yet**) and an on/off switch, and its **New automation** button creates one that starts in this folder. Chats an automation made carry a small clock mark in the folder's list and board.
+A folder's **Overview** shows its recent automations (for users who have the Automations permission), and **Automations** under **Go to** opens the full list in a tab with a **New automation** button that starts in this folder. Chats an automation made carry a small clock mark in the folder's list and board.
 
-- An automation can post into any folder its creator can edit, shared folders included. Create it from the shared folder's page. The **Destination** picker lists only your own folders.
+- An automation can post into any folder its creator can edit, shared folders included.
 - Everyone with access to the folder sees the automation in the list and can read its runs, read-only access included. Anyone who can edit the folder can also run it, pause it and change its name and schedule. The creator keeps control of everything else and of deleting it.
 - Runs keep landing in the folder for as long as the creator can still edit it. When the creator loses that access, the next run clears the folder and creates its chat outside any folder, and the automation keeps running.
 - The folder is a filing destination. The folder's system prompt and attached knowledge apply to the chat as they do to any other chat there.
@@ -223,7 +223,7 @@ Admins control webhooks with **Automation Webhooks** in **Settings > Features** 
 
 An automation can be shared with specific users and groups, so a team follows a report without each person creating their own. Use **Share** in the automation's header and pick people and groups, like for other [shared items](/features/authentication-access/rbac/permissions#2-sharing-permissions). Non-admin users need the **Automations Sharing** permission to share.
 
-- **Read** lets people open the automation, see its schedule and read the chats its runs created. To list the automations shared directly with you, open **Filter** in the Automations list header and pick **Shared with me** under **Owner**.
+- **Read** lets people open the automation, see its schedule and read the chats its runs created. To list the automations shared directly with you, open **Filter** in the Automations list header and pick **Shared with you** under **Show**.
 - **Write** adds running it, pausing it and changing its name and schedule.
 - Only the creator changes the action, model, destination and webhook, because runs always use the creator's account. The creator and admins can share and delete.
 
@@ -276,7 +276,7 @@ With a capable model whose **Function Calling** is set to **Native**, automation
 
 ### Available tools
 
-Two tools cover the lifecycle: `manage_automation` creates, updates, pauses, resumes or deletes an automation, and `list_automations` lists them. Creating one uses the current chat model. A code action also uses the current machine when available and runs once right away as a preview, so nothing is saved if that first run fails. Inside a run of an automation, `manage_automation` can update that automation. The [Builtin Tools reference](/features/tools/built-in-tools) lists every tool with its parameters.
+Two tools cover the lifecycle. `manage_automation` views, creates, updates, pauses, resumes or deletes an automation, and `list_automations` lists them. Calling `manage_automation` with `method="view"` returns the full prompt or code of an automation you can read, without its webhook trigger. Creating one uses the current chat model. A code action also uses the current machine when available and runs once right away as a preview, so nothing is saved if that first run fails. Inside a run of an automation, `manage_automation` can view or update that automation. The [Builtin Tools reference](/features/tools/built-in-tools) lists every tool with its parameters.
 
 A code action created from a chat may call the tools that are available in that chat. See [Code actions](#code-actions) for what the program can do.
 
@@ -290,8 +290,7 @@ For chat-based automation tools to be available:
 4. **`ENABLE_AUTOMATIONS`** must be enabled globally (enabled by default)
 5. The user must have the **Features > Automations** permission (admins always pass)
 
-The folder argument these tools accept is a folder ID, checked against the folders you own. A folder that is not yours, or no longer exists, comes back as an error and is not applied.
+In `manage_automation`, `automation.folder` controls whether the automation and its runs go into the current chat's folder when the chat is in one, where everyone who can open the folder can read them. On create, `folder` defaults to `true`. On update, omit `folder` to keep the current folder, pass `false` to move it out of the folder or pass `true` to assign it to the current chat's folder. The automation keeps its current model and its machine when it has one.
 
-- On a `manage_automation` update, omitting `folder_id` or passing a blank string keeps the automation's current folder. Passing `null` clears it. The automation keeps its current model, and its machine when it has one.
-- On `list_automations`, omitting the argument or passing a blank string lists across all folders.
+In `list_automations`, pass `folder_id` to filter to one folder, or omit it to list across all folders.
 

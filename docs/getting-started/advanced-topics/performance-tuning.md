@@ -39,7 +39,7 @@ What to change depends on the deployment. On weak hardware kept fully local (a R
 12. **Compression**: `ENABLE_COMPRESSION_MIDDLEWARE=False` if your load balancer, ingress or CDN compresses. See [Turn off app-side compression](#http-response-compression).
 13. **WebSocket heartbeats**: `WEBSOCKET_HEARTBEAT_INTERVAL=60`. See [Lengthen WebSocket heartbeats](#websocket-heartbeats).
 14. **WebSocket compression**: `UVICORN_WS_PER_MESSAGE_DEFLATE=false`. See [Turn off WebSocket frame compression](#websocket-frame-compression).
-15. **JSON encoder**: `ENABLE_ORJSON=True`, the default. See [Keep the fast JSON encoder](#json-encoder).
+15. **JSON parser**: `ENABLE_JITER=True`, the default. See [Keep the fast JSON encoder](#json-encoder).
 
 ## Give background tasks a small model {#dedicated-system-models}
 
@@ -183,7 +183,7 @@ Every open tab pings the server every 30 seconds by default. [`WEBSOCKET_HEARTBE
 
 ### Keep the fast JSON encoder {#json-encoder}
 
-All JSON (request bodies, responses, saved chats, provider requests, streamed chunks, Socket.IO events including those over Redis) goes through [orjson](https://pypi.org/project/orjson/), several times faster than the standard `json` module. It matters most in clustered deployments, for parsing streamed chunks and for long chats. Leave [`ENABLE_ORJSON=True`](/reference/env-configuration#enable_orjson) on. Anything orjson cannot encode falls back to the standard library; `NaN` and `Infinity` serialize as `null` where the standard library raises.
+Incoming JSON (HTTP request bodies, upstream responses, streamed chunks, database JSON columns and Socket.IO events including those over Redis) is parsed with [Jiter](https://pypi.org/project/jiter/), while serializing stays on Python's standard `json` module. This helps most in clustered deployments, when parsing streamed chunks and for long chats. Leave [`ENABLE_JITER=True`](/reference/env-configuration#enable_jiter) on.
 
 ### Raise the log level {#log-level}
 
@@ -256,7 +256,7 @@ The tiktoken encoding downloads on first use of the `token` text splitter (cache
 
 ### Keep models out of the process on the standard image {#offload-auxiliary-models}
 
-- **Speech-to-text**: local Whisper, the default, loads on first transcription and stays. Use the browser with **Settings > Audio > Speech-to-Text Engine** or [`AUDIO_STT_ENGINE=web`](/reference/env-configuration#audio_stt_engine). With an external STT engine (OpenAI, Deepgram, Azure, Mistral) that accepts raw audio, [`BYPASS_PYDUB_PREPROCESSING=true`](/reference/env-configuration#bypass_pydub_preprocessing) skips the CPU-heavy pydub conversion, compression and splitting. Only use it if the provider handles unprocessed audio.
+- **Speech-to-text**: local Whisper, the default, loads on first transcription and stays. Use the browser with **Settings > Audio > Speech-to-Text Engine** or [`AUDIO_STT_ENGINE=web`](/reference/env-configuration#audio_stt_engine). With an external STT engine (OpenAI, Deepgram, Azure, Mistral) that accepts raw audio, [`BYPASS_PYDUB_PREPROCESSING=true`](/reference/env-configuration#bypass_pydub_preprocessing) skips the CPU-heavy ffmpeg conversion, compression and splitting. Only use it if the provider handles unprocessed audio.
 - **Reranking**: with hybrid search on (`ENABLE_HYBRID_SEARCH=True`) and a local `RERANKING_MODEL`, every worker loads the reranker at startup. Use [`RERANKING_ENGINE=external`](/reference/env-configuration#reranking_engine) or `decisions`, or leave the model empty.
 - **Text-to-speech**: `AUDIO_TTS_ENGINE=transformers` loads a speech model on first use. Pick an external engine.
 

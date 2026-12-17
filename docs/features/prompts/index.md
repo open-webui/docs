@@ -23,7 +23,7 @@ A prompt is saved text you send with a slash command. Type `/summarize` in any c
 
 ## Create a prompt
 
-Navigate to **Workspace > Prompts** and click the **+** button (**Create**) at the right of the search row. The filter button next to the search box narrows the list by **Owner** (**Created by you** or **Shared with you**) and by **Tags** once tags exist.
+Navigate to **Workspace > Prompts** and click the **+** button (**Create**) at the right of the search row. Use the filter button next to the search box to narrow the list by ownership, access or tags.
 
 | Field | Description |
 | :--- | :--- |
@@ -136,7 +136,7 @@ Switching to another version or leaving the editor while you have unsaved change
 
 The export file holds each prompt's command, name, content and tags, along with its other settings and access grants.
 
-**Import JSON** reads only the `command`, `name`, `content` and `tags` of each prompt in the file and ignores everything else. An imported prompt is enabled and is private to you. Add the sharing again after the import. A file that is not valid JSON shows **Invalid JSON file** and imports nothing.
+**Import JSON** reads `command`, `name` (or `title` from older exports when `name` is missing), `content` and `tags`, and ignores everything else. An imported prompt is enabled and is private to you. Add the sharing again after the import. A file that is not valid JSON shows **Invalid JSON file** and imports nothing.
 
 A prompt whose command already exists on the instance, for any user, is skipped with `Uh-oh! This command is already registered. Please choose another command string.`, and the rest of the file is still imported.
 

@@ -17,9 +17,11 @@ Open WebUI sends these headers with requests that run in a terminal:
 | :--- | :--- |
 | `X-User-Id` | The verified ID of the user making the request |
 | `X-Session-Id` | The chat ID, when the request belongs to a chat |
-| `X-Terminal-Template-Id` | The ID of the terminal on the Terminals server |
-| `X-Terminal-Chat-Id` | The saved chat ID, whenever the request belongs to a saved chat |
-| `X-Terminal-Model-Id` | The model ID, for a **Model** terminal |
+| `X-Machine-Template-Id` | The ID of the terminal on the Terminals server |
+| `X-Machine-Chat-Id` | The saved chat ID, whenever the request belongs to a saved chat |
+| `X-Machine-Model-Id` | The model ID, for a **Model** terminal |
+
+The `X-Machine-*` headers need Terminals v0.5.0 or newer. Update Terminals before you update Open WebUI.
 
 ## Troubleshooting
 

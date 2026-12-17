@@ -22,11 +22,23 @@ Every command the AI runs appears as its own tab, labelled with the command itse
 
 Hovering a tab spells the same thing out in words, including the exit code. Select a tab to watch that command's output as it arrives. A command that has produced more output than the pane keeps starts with a line saying earlier output was omitted.
 
-Tabs for commands that have finished carry a **✕** that dismisses them. Only finished commands can be dismissed, since the tab is the only place a running command's output is shown. A tab you dismiss stays gone, even though the command itself is still listed by the terminal.
+Tabs for commands that have finished carry a **✕** that dismisses them. Only finished commands can be dismissed. A tab you dismiss stays gone, even though the command itself is still listed by the terminal.
+
+A command still running when the model's call returns also streams live output inside its chat card. Click the terminal icon (**View session**) on the card to open a read-only view of the session's output.
 
 ## Naming of shell tabs
 
 A **New Terminal** tab is named after the title the running program sets, so a tab with an editor, a dev server or an agent in it says so, and an idle shell shows its own title. Next to the name, an icon shows what the tab is running. Well-known programs such as Claude Code or Python get their own icon, and any other program gets the plain terminal icon. The icon follows the program that Open Terminal reports as running in the foreground, which it does on Unix-like systems. Keep Open Terminal up to date, see [Updating](/features/open-terminal/setup/updating).
+
+## Running commands from chat
+
+With a machine selected, `bash`, `sh`, `shell` and `zsh` code blocks in chat show a **Run** button. Click it to open a new terminal tab and run the block there.
+
+## Shared tabs
+
+A model or coding agent can open a **Browser**, **Terminal** or **Desktop** tab beside your chat so you can watch and interact with the same session. New browser and terminal sessions open beside the chat by default, and the model can open an existing session or the desktop when you ask. If you have switched away from the chat tab, Open WebUI adds the new tab without switching your view. Shared tabs require Open Terminal 0.19.3 or newer.
+
+**Browser** tabs require Chrome or Chromium on the connected machine. See [The Browser tab](./use-cases/web-development.md#the-browser-tab).
 
 ---
 

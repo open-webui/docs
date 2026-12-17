@@ -36,10 +36,10 @@ For stability, pin a specific release tag:
 ```
 ghcr.io/open-webui/open-webui:vX.Y.Z
 ghcr.io/open-webui/open-webui:vX.Y.Z-cuda
-ghcr.io/open-webui/open-webui:vX.Y.Z-ollama
+ghcr.io/open-webui/open-webui:vX.Y.Z-ollama  # deprecated
 ```
 
-The `-ollama` images install Ollama when the image is built. The bundled Ollama changes only when you pull a newer Open WebUI image, and a pinned `vX.Y.Z-ollama` tag keeps the Ollama version it was built with. To update Ollama on its own schedule, run it as a separate container, as shown in [Ollama's Docker guide](https://docs.ollama.com/docker).
+The `-ollama` images are deprecated and will stop being published in a future release. They install Ollama when the image is built, so the bundled Ollama updates only when you pull a newer Open WebUI image, and a pinned `vX.Y.Z-ollama` tag keeps that build's version. Add Ollama under **Settings > Connections > Runtimes** (admin section) (see [Runtimes](/getting-started/quick-start/connect-a-provider/runtimes)) or run it in a separate container following [Ollama's Docker guide](https://docs.ollama.com/docker).
 
 Browse all available tags on the [GitHub releases page](https://github.com/open-webui/open-webui/releases).
 
@@ -77,6 +77,24 @@ Terminal connections are now called machines. Your connections and their access 
 
 :::info Tools and functions must use async def
 Open WebUI converts a plain `def` in tool methods and function hooks to `async def` when it is saved or loaded. A method with a decorator, or one the class calls through `self`, stays plain. Such a tool or function is switched off the first time it fails to load, and saving one fails with an error naming the methods to change. Change them to `async def`, then switch it back on. See [Writing A Custom Toolkit](/reference/plugins/tools#writing-a-custom-toolkit).
+:::
+
+:::info v0.14.1 configuration, browser and UI changes
+**JSON parser.** `ENABLE_ORJSON` is removed and ignored. Open WebUI now parses JSON with [Jiter](https://pypi.org/project/jiter/) through [`ENABLE_JITER`](/reference/env-configuration#enable_jiter), on by default.
+
+**ColBERT reranking.** `colbert-ai==0.2.22` is now optional and commented out of the default requirements. Install it manually if you use ColBERT reranking (`jinaai/jina-colbert-v2`).
+
+**Browser tab.** Proxy mode is removed from the Browser tab, so the target machine needs Chrome or Chromium. Existing Proxy tabs switch to Chrome mode when reopened, and machines without Chrome or Chromium show an error.
+
+**Routes and labels.** `/home` redirects to `/` with HTTP 308. Inline chat **Artifacts** are now named **Preview** (**Previews** in interface settings), and the citation **Preview** tab is now named **Source**.
+:::
+
+:::info v0.14.1 API, header and built-in tool changes
+**Machine routing headers.** Open WebUI now sends `X-Machine-Template-Id`, `X-Machine-Chat-Id` and `X-Machine-Model-Id` (replacing `X-Terminal-*`), and still sends `X-User-Id` to the machine. Clients sending a user ID or model ID to Open WebUI now use `X-Machine-User-Id` and `X-Machine-Model-Id`. Upgrade Terminals to v0.5.0 or later before updating, since earlier releases read only `X-Terminal-*`.
+
+**API paths and responses.** `/api/v1/folders/shared` is merged into `/api/v1/folders/`, where `write_access` (boolean) replaces `permission`. `/api/v1/utils/code/format` is removed. The OpenAI proxy endpoints (`/openai/responses` and `/openai/embeddings`) return HTTP 404 for a model ID that no connection lists, because they no longer fall back to the first connection.
+
+**Built-in tools.** `create_tool` is replaced by `manage_tool` and `view_note` is replaced by `manage_note`. In `manage_automation`, the boolean `automation.folder` field replaces `automation.folder_id`. In `generate_video`, the `image_urls` list replaces `image_url`.
 :::
 
 :::info v0.14.0 moves some API paths and renames built-in tools
@@ -122,7 +140,7 @@ docker run -d -p 3000:8080 \
   ghcr.io/open-webui/open-webui:main
 ```
 
-For NVIDIA GPU support, add `--gpus all` to the `docker run` command and use the `:cuda` tag. Pull the same tag you run, in step 2 and step 3. A container started from `:cuda`, `:ollama` or a version tag starts its old version again after a pull of `:main`.
+For NVIDIA GPU support, add `--gpus all` to the `docker run` command and use the `:cuda` tag. Pull the same tag you run, in step 2 and step 3. A container started from `:cuda`, `:ollama` (deprecated) or a version tag starts its old version again after a pull of `:main`.
 
   </TabItem>
   <TabItem value="docker-compose" label="Docker Compose">

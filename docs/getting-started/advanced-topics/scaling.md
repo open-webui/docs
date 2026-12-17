@@ -222,7 +222,7 @@ location ^~ /_app/immutable/ {
 
 ### Switch the JSON Encoder to orjson
 
-With several instances, every live update crosses Redis and is encoded and decoded as JSON. [`ENABLE_ORJSON`](/reference/env-configuration#enable_orjson) (default `True`) uses the much faster [orjson](https://pypi.org/project/orjson/) library for this and for the rest of the app. Keep it on. For the behaviour differences, see [Use the Faster JSON Encoder](/troubleshooting/slow-or-cut-off#use-the-faster-json-encoder).
+With several instances, every live update crosses Redis and is serialized and parsed as JSON. [`ENABLE_JITER`](/reference/env-configuration#enable_jiter) (default `True`) parses JSON with the faster [Jiter](https://pypi.org/project/jiter/) library across the app while keeping Python's standard library `json` module for serializing. Keep it on.
 
 ### Per-Room Redis Channels
 

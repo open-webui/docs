@@ -6,20 +6,20 @@ sidebar_label: "Agent Tools"
 
 # Agent Tools: Sub-agents, To-dos & Timers
 
-Three built-in tools help a model with longer, multi-step work in a chat. **Sub-agents** let it hand a focused job to a second agent running in parallel. **To-dos** let it keep a visible checklist of its plan. **Timers** let it come back to the chat later.
+Three built-in tools help a model with longer, multi-step work in a chat. **Subagents** let it hand a focused job to a second agent running in parallel. **To-dos** let it keep a visible checklist of its plan. **Timers** let it come back to the chat later.
 
 ## Turn them on {#enable-sub-agents}
 
 All three are [built-in tools](/features/tools/built-in-tools), so they need native function calling: **Function Calling** must not be set to **Legacy**, and the model's **Builtin Tools** capability must be on. Each tool is a category under **Builtin Tools** in the model editor (**Workspace > Models** for your own models, **Settings > Models** (admin section) for any model).
 
-| | To-dos | Sub-agents and timers |
+| | To-dos | Subagents and timers |
 |---|---|---|
-| Instance switch | None | **Settings > Sub-agents** (admin section) or [`ENABLE_SUBAGENTS`](/reference/env-configuration#enable_subagents), **off by default** |
-| Model category | **To-dos**, on by default | **Sub-agents**, on by default once the instance switch is on |
-| User permission | None | **Sub-agents** under **Features** in the [group permissions](/features/authentication-access/rbac/permissions#4-features-permissions) ([`USER_PERMISSIONS_FEATURES_SUBAGENTS`](/reference/env-configuration#user_permissions_features_subagents), on by default). Admins always pass |
+| Instance switch | None | **Settings > Subagents** (admin section) or [`ENABLE_SUBAGENTS`](/reference/env-configuration#enable_subagents), **off by default** |
+| Model category | **To-dos**, on by default | **Subagents**, on by default once the instance switch is on |
+| User permission | None | **Subagents** under **Features** in the [group permissions](/features/authentication-access/rbac/permissions#4-features-permissions) ([`USER_PERMISSIONS_FEATURES_SUBAGENTS`](/reference/env-configuration#user_permissions_features_subagents), on by default). Admins always pass |
 | Where they work | Saved chats | Saved chats, channels and automation runs. Timers: saved chats started from the interface |
 
-Timers have no switch, category or permission of their own: the `timer` tool comes with sub-agents. Turning sub-agents off stops new timers (and removes `delegate_task`, `send_message` and `timer` for users without the permission), while [timers already set still fire](#operator-notes).
+Timers have no switch, category or permission of their own. The `timer` tool comes with subagents. Turning subagents off stops new timers (and removes `delegate_task`, `send_message` and `timer` for users without the permission), while [timers already set still fire](#operator-notes).
 
 None of them work in a [temporary chat](/features/chat/#temporary-chat), which has no chat record to store their state in.
 
@@ -31,60 +31,60 @@ The list is stored on the chat, so in a temporary chat or a [channel](/features/
 
 ## Sub-agents {#sub-agents}
 
-A model delegates by calling `delegate_task`. The sub-agent is a full chat completion of its own: it runs with the same tools, skills and filters as the chat that started it, works through the task on its own and hands back its final answer. Its work happens in a separate chat kept out of your chat list, so only the result comes back. That gives each task a clean context, lets several tasks run at the same time when the model requests several in one reply, and keeps intermediate tool calls and dead ends out of the main thread.
+A model delegates by calling `delegate_task`. The subagent is a full chat completion of its own. It runs with the same tools, skills and filters as the chat that started it, works through the task on its own and hands back its final answer. Its work happens in a separate chat kept out of your chat list, so only the result comes back. That gives each task a clean context, lets several tasks run at the same time when the model requests several in one reply and keeps intermediate tool calls and dead ends out of the main thread.
 
 ### Background and foreground
 
-In a normal chat, sub-agents run in the **background**. The model carries on, and when a sub-agent finishes, its result is posted into the parent chat and **the chat continues on its own, without you sending anything**. The result appears as a collapsible row with the sub-agent's status, the task's title and how long it ran. Expand it to read the result, and click **Open thread** to open the sub-agent's chat. If the parent chat is busy, the result waits until it is free.
+In a normal chat, subagents run in the **background** by default. The model carries on, and when a subagent finishes, its result is posted into the parent chat and **the chat continues on its own, without you sending anything**. The result appears as a collapsible row with the subagent's status, the task's title and how long it ran. Expand it to read the result and click **Open thread** to open the subagent's chat. If the parent chat is busy, a background result waits until it is free.
 
-In a channel and in an automation run, sub-agents run in the **foreground**: the reply waits and receives the sub-agent's answer as the tool result.
+In a channel and in an automation run, subagents run in the **foreground**. In a normal chat, the model can also pass `background: false` to `delegate_task` when the current reply needs the subagent's answer before finishing. The reply waits and receives the subagent's answer as the tool result.
 
 ### Following sub-agents {#following-sub-agents}
 
-The **Status** button in the chat's top bar lists the chat's sub-agents and pending timers under **Threads**. Click a sub-agent to open its chat in a tab, or **Stop** it. **Cancel** removes a timer before it fires.
+The **Status** button in the chat's top bar lists the chat's subagents and pending timers under **Threads**. Click a subagent to open its chat in a tab, or **Stop** it. **Cancel** removes a timer before it fires. While a chat has active subagents, running commands or a scheduled timer, a summary row also appears below the messages. Click it to open the **Status** panel.
 
-With sub-agents on, the model in a saved chat also gets `send_message`, which sends a message to another of your chats, such as a sub-agent or the parent chat. A chat that is working reads it between tool calls, and an idle one wakes up to read it. It shows in the receiving chat as a collapsible row with the sending chat's title and an **Open thread** link. A chat waiting for you to approve a tool does not take messages.
+With subagents on, the model in a saved chat also gets `send_message`, which sends a message to another of your chats, such as a subagent or the parent chat. A chat that is working reads it between tool calls, and an idle one wakes up to read it. It shows in the receiving chat as a collapsible row with the sending chat's title and an **Open thread** link. A chat waiting for you to approve a tool does not take messages.
 
 ### What a sub-agent is told
 
-A sub-agent builds its instructions like a new chat message, from the parent chat's setup: the chat's own system prompt (from **Model controls > Controls** or your **Settings**), the model's system prompt, the chat's variables and the full text of any skills mentioned in the message. The folder's system prompt, tool server and terminal instructions apply to its run, along with the sub-agent system prompt (see [admin limits](#admin-limits)). A background sub-agent's result continues the parent chat with instructions built the same way.
+A subagent builds its instructions like a new chat message, from the parent chat's setup. It uses the chat's own system prompt (from **Model controls > Controls** or your **Settings**), the model's system prompt, the chat's variables and the full text of any skills mentioned in the message. The folder's system prompt, tool server and terminal instructions apply to its run, along with the subagent system prompt (see [admin limits](#admin-limits)). A background subagent's result continues the parent chat with instructions built the same way.
 
-`delegate_task` takes the `task`, optional `context` to carry across (decisions, file paths, findings), optional `file_ids`, an optional `model_id` and a short `title`, which names the sub-agent's chat. `send_message` takes the receiving `chat_id` and the `message`.
+`delegate_task` takes the `task`, optional `context` to carry across (decisions, file paths, findings), optional `file_ids`, optional `background`, an optional `model_id` and a short `title`, which names the subagent's chat. `send_message` takes the receiving `chat_id` and the `message`.
 
 ### Which model a sub-agent runs on
 
-A model's own **Sub-agents** list in the [model editor](/features/models#capabilities-and-bindings) sets the models its sub-agents can run on. When that list is empty, the admin default **Models** list applies, and when both are empty the sub-agent runs on the current model. A call that omits `model_id` runs on the current model even if the list has others. Only listed models the user can access are offered, and with none the tool has no `model_id` parameter. If an expected target is missing, check that it is in one of the lists and available to the user.
+A model's own **Subagents** list in the [model editor](/features/models#capabilities-and-bindings) sets the models its subagents can run on. When that list is empty, the admin default **Models** list applies, and when both are empty the subagent runs on the current model. A call that omits `model_id` runs on the current model even if the list has others. Only listed models the user can access are offered, and with none the tool has no `model_id` parameter. If an expected target is missing, check that it is in one of the lists and available to the user.
 
 ### Handing over files
 
-A sub-agent starts with no attachments, so a long conversation's files are not dragged into a second model call. The model passes a file by naming it in `file_ids`. Those files are attached to the sub-agent's opening message as if you had attached them: an image is handed over as an image, so a vision model can look at it, and a document is injected when **Preload files** is on or read with the **Files** built-in tools when it is off.
+A subagent starts with no attachments, so a long conversation's files are not dragged into a second model call. The model passes a file by naming it in `file_ids`. Those files are attached to the subagent's opening message as if you had attached them. An image is handed over as an image, so a vision model can look at it, and a document is injected when **Preload files** is on or read with the **Files** built-in tools when it is off.
 
-Only files already attached in the parent chat can be passed, and every ID is checked first. An unknown or unavailable one returns `Error: file_ids not attached or unavailable: <ids>` and no sub-agent starts. A file ID written into `context` is only text, so anything the sub-agent has to open belongs in `file_ids`.
+Only files already attached in the parent chat can be passed, and every ID is checked first. An unknown or unavailable one returns `Error: file_ids not attached or unavailable: <ids>` and no subagent starts. A file ID written into `context` is only text, so anything the subagent has to open belongs in `file_ids`.
 
 ### What a sub-agent cannot do
 
-- **Delegate further.** Only the parent chat starts sub-agents and sets timers.
-- **Ask you directly.** `ask_user` stays with the parent chat. A tool call that needs approval waits for you, and a sub-agent can message the parent chat.
+- **Delegate further.** Only the parent chat starts subagents and sets timers.
+- **Ask you directly.** `ask_user` stays with the parent chat. A tool call that needs approval waits for you, and a subagent can message the parent chat.
 - **Change memories.** It reads your memories but never edits them.
-- **Use Pyodide in the background.** Background sub-agents run the code interpreter only with the Jupyter engine, because Pyodide needs a live browser session.
+- **Use Pyodide in the background.** Background subagents run the code interpreter only with the Jupyter engine, because Pyodide needs a live browser session.
 - **Use your open terminal tab.** It only uses the terminal tools that do not read or type into the terminal tab you have open.
 
-Sub-agent chats are hidden from chat lists and search and are deleted with the parent chat. Admins can read them by ID only while [`ENABLE_ADMIN_CHAT_ACCESS`](/reference/env-configuration#enable_admin_chat_access) is on, as for other chats.
+Subagent chats are hidden from chat lists and search and are deleted with the parent chat. Admins can read them by ID only while [`ENABLE_ADMIN_CHAT_ACCESS`](/reference/env-configuration#enable_admin_chat_access) is on, as for other chats.
 
 ### Admin limits {#admin-limits}
 
-Every delegation is another full chat completion with the same tools, possibly looping up to the iteration limit, and each background result restarts the parent chat for another turn. No limits are set by default, so on a metered API set them in **Settings > Sub-agents** (admin section) or with the variables below. The cost shows up in [Analytics](/features/analytics/).
+Every delegation is another full chat completion with the same tools, possibly looping up to the iteration limit, and each background result restarts the parent chat for another turn. No limits are set by default, so on a metered API set them in **Settings > Subagents** (admin section) or with the variables below. The cost shows up in [Analytics](/features/analytics/).
 
-![Sub-agent settings](/images/admin/admin-subagents.png)
+![Subagent settings](/images/admin/admin-subagents.png)
 
 | Setting | Variable | Default | Purpose |
 |---|---|---|---|
-| Max concurrent | [`SUBAGENTS_MAX_CONCURRENT`](/reference/env-configuration#subagents_max_concurrent) | Empty (unlimited) | Foreground sub-agents (channels and automation runs) at once. Extra ones wait for a slot. Changing it needs a restart |
-| Max background | [`SUBAGENTS_MAX_ASYNC`](/reference/env-configuration#subagents_max_async) | Empty (unlimited) | Background sub-agents at once. Extra ones are refused immediately. Applies at once |
-| Max iterations | [`SUBAGENTS_MAX_ITERATIONS`](/reference/env-configuration#subagents_max_iterations) | Empty (unlimited) | Tool-call rounds per sub-agent. At the limit it writes a final answer without tools, which goes back to the parent |
+| Max concurrent | [`SUBAGENTS_MAX_CONCURRENT`](/reference/env-configuration#subagents_max_concurrent) | Empty (unlimited) | Foreground subagents (channels, automation runs and `background: false` calls) at once. Extra ones wait for a slot. Changing it needs a restart |
+| Max background | [`SUBAGENTS_MAX_ASYNC`](/reference/env-configuration#subagents_max_async) | Empty (unlimited) | Background subagents at once. Extra ones are refused immediately. Applies at once |
+| Max iterations | [`SUBAGENTS_MAX_ITERATIONS`](/reference/env-configuration#subagents_max_iterations) | Empty (unlimited) | Tool-call rounds per subagent. At the limit it writes a final answer without tools, which goes back to the parent |
 | Max output | [`SUBAGENTS_MAX_OUTPUT`](/reference/env-configuration#subagents_max_output) | Empty (unlimited) | Characters returned to the parent. Longer results are truncated |
-| Models | [`SUBAGENTS_MODEL_IDS`](/reference/env-configuration#subagents_model_ids) | Empty (current model) | Default models a sub-agent can run on, when the parent model has no list. Users need access to them |
-| System prompt | [`SUBAGENTS_SYSTEM_PROMPT`](/reference/env-configuration#subagents_system_prompt) | Built-in | Replaces the built-in sub-agent prompt. The result is added to the model's own system prompt |
+| Models | [`SUBAGENTS_MODEL_IDS`](/reference/env-configuration#subagents_model_ids) | Empty (current model) | Default models a subagent can run on, when the parent model has no list. Users need access to them |
+| System prompt | [`SUBAGENTS_SYSTEM_PROMPT`](/reference/env-configuration#subagents_system_prompt) | Built-in | Replaces the built-in subagent prompt. The result is added to the model's own system prompt |
 
 The limits count per worker process, so with several workers or replicas the real ceiling is the limit times the number of processes. A limit is a positive whole number, and empty or `0` means no limit.
 
@@ -112,7 +112,7 @@ A timer never interrupts you: if the chat is busy, it waits and fires once the c
 ### Operator notes {#operator-notes}
 
 - **Timers survive restarts.** They are stored in the database, and the scheduler resumes on boot. A timer whose time passed while the server was down fires shortly after startup.
-- **Pending timers still fire after sub-agents are turned off.** The setting only gates creating timers.
+- **Pending timers still fire after subagents are turned off.** The setting only gates creating timers.
 - **The scheduler checks every second** and claims up to 10 due timers per poll across all users, so a backlog drains a few at a time. [`TIMER_POLL_INTERVAL`](/reference/env-configuration#timer_poll_interval) can raise the interval, trading punctuality for less idle polling, but not below one second.
 - **There is no limit** on how many timers a user can set, how far ahead or how close together. Automations have [`AUTOMATION_MAX_COUNT`](/reference/env-configuration#automation_max_count) and [`AUTOMATION_MIN_INTERVAL`](/reference/env-configuration#automation_min_interval), timers have no equivalent.
 - **Each fired timer costs a model call**, since it produces a real reply.

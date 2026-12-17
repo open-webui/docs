@@ -144,6 +144,50 @@ Things to know about the app table:
 
 Model: `backend/open_webui/models/apps.py`
 
+### artifact
+
+Stores saved interactive pages and small apps ([Artifacts](/features/artifacts/)).
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | not null | Owner of the artifact |
+| title | Text | not null | Display title |
+| data | JSON | not null | Live artifact files and the tools it may call |
+| state | JSON | nullable | Key-value state saved by the artifact |
+| version_id | Text | nullable | Current version (`artifact_history.id`) |
+| meta | JSON | nullable | Artifact metadata |
+| folder_id | Text | nullable | Parent folder ID, null when outside a folder |
+| created_at | BigInteger | not null | Creation timestamp (nanoseconds) |
+| updated_at | BigInteger | not null | Last update timestamp (nanoseconds) |
+
+Keys and indexes: index `ix_artifact_user_id` on (user_id); index `ix_artifact_folder_id` on (folder_id).
+
+Things to know about the artifact table:
+
+- Access control is stored in `access_grant` with `resource_type = 'artifact'`.
+- Past versions live in the [Artifact History Table](#artifact_history), and `version_id` points at the active version.
+
+Model: `backend/open_webui/models/artifacts.py`
+
+### artifact_history
+
+Stores immutable saved versions of artifacts.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| artifact_id | Text | not null, indexed | Artifact the version belongs to |
+| parent_id | Text | nullable | Previous version this one was saved on top of |
+| snapshot | JSON | not null | Saved artifact snapshot payload |
+| user_id | Text | not null | User who saved the version |
+| commit_message | Text | nullable | Description entered when saving |
+| created_at | BigInteger | not null | Creation timestamp (seconds) |
+
+The active version referenced by `artifact.version_id` cannot be deleted.
+
+Model: `backend/open_webui/models/artifact_history.py`
+
 ### auth
 
 Stores user authentication credentials and login information.
@@ -153,7 +197,6 @@ Stores user authentication credentials and login information.
 | id | String | primary key | Unique identifier |
 | email | String | nullable | User's email |
 | password | Text | nullable | Hashed password |
-| active | Boolean | nullable | Account status |
 | mfa | JSON | nullable | Two-factor sign-in state: encrypted authenticator secret, hashed recovery codes, pending sign-in steps and attempt counters |
 | session_stamp | Text | nullable | Marker carried by every session token; replacing it signs the account out of every device |
 
@@ -323,6 +366,27 @@ Things to know about the calendar_event_attendee table:
 - Deleting an event cascades to delete all attendee records.
 
 Model: `backend/open_webui/models/calendar.py`
+
+### canvas
+
+Stores shared whiteboards ([Canvas](/features/canvas/)).
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| user_id | Text | not null | Owner of the canvas |
+| title | Text | not null | Display title |
+| data | JSON | nullable | Canvas content and elements |
+| meta | JSON | nullable | Canvas metadata |
+| folder_id | Text | nullable | Parent folder ID, null when outside a folder |
+| created_at | BigInteger | not null | Creation timestamp (nanoseconds) |
+| updated_at | BigInteger | not null | Last update timestamp (nanoseconds) |
+
+Keys and indexes: index `ix_canvas_user_id` on (user_id); index `ix_canvas_folder_id` on (folder_id).
+
+Access control is stored in `access_grant` with `resource_type = 'canvas'`.
+
+Model: `backend/open_webui/models/canvases.py`
 
 ### channel
 
@@ -1015,9 +1079,51 @@ Stores user-created notes and annotations.
 
 Keys and indexes: index `ix_note_folder_id` on (folder_id).
 
-The note body lives in `data` under `content.md` and is markdown text. Some rows hold an object or an array there, because a model can pass structured data to the note tools. Open WebUI shows that content as a fenced `json` code block and rewrites the row the next time the note is saved.
+Each note's pages live in `data.pages`, and each page holds its markdown body under `content.md`. Some rows hold an object or an array there, because a model can pass structured data to the note tools. Open WebUI shows that content as a fenced `json` code block and rewrites the row the next time the note is saved.
 
-Pin state is stored in the [Pinned Note Table](#pinned_note). The API shows `is_pinned` as a per-request join against the calling user's rows.
+Pin state is stored in the [Resource Pin Table](#resource_pin). The API returns `is_pinned` per request from the calling user's rows.
+
+Model: `backend/open_webui/models/notes.py`
+
+### note_history
+
+Stores saved snapshots of note pages.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| note_id | Text | not null, FK `note.id`, on delete cascade | Note the snapshot belongs to |
+| page_id | Text | not null | Page within the note |
+| title | Text | not null | Page title at the time of the snapshot |
+| snapshot | JSON | not null | Saved page content |
+| created_at | BigInteger | not null | Creation timestamp (nanoseconds) |
+
+Keys and indexes: index `ix_note_history_note_id_page_id_created_at` on (note_id, page_id, created_at).
+
+Snapshots are saved when an editing session ends and before page content is replaced. Deleting a note cascades to delete its history rows.
+
+Model: `backend/open_webui/models/notes.py`
+
+### note_link
+
+Stores links and embeds extracted from note pages on every write.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| source_note_id | Text | not null, FK `note.id`, on delete cascade | Note containing the link or embed |
+| source_page_id | Text | not null | Page containing the link or embed |
+| source_block_id | Text | nullable | Block containing the link or embed, when present |
+| target_note_id | Text | not null | Linked or embedded note ID |
+| target_page_id | Text | nullable | Linked or embedded page ID, when present |
+| target_block_id | Text | nullable | Linked or embedded block ID, when present |
+| kind | Text | not null | `link` or `embed` |
+| context | Text | nullable | Surrounding text snippet for the link |
+| created_at | BigInteger | not null | Creation timestamp (nanoseconds) |
+
+Keys and indexes: index `ix_note_link_source_note_id` on (source_note_id); index `ix_note_link_target` on (target_note_id, target_page_id).
+
+Target columns carry no foreign key, so links to deleted pages remain stored as unresolved. Deleting a source note cascades to delete its outgoing links.
 
 Model: `backend/open_webui/models/notes.py`
 
@@ -1078,21 +1184,6 @@ Things to know about the oauth_session table:
 
 Model: `backend/open_webui/models/oauth_sessions.py`
 
-### pinned_note
-
-Tracks per-user note pins (each row = one user pinning one note). Per-user note pins. Each row records that one user has pinned one note for their own sidebar. Pinning is private. A pin changes only the sidebar of the user who pinned the note.
-
-| Column | Type | Constraints | Description |
-| --- | --- | --- | --- |
-| id | Text | primary key | Unique identifier (UUID) |
-| user_id | Text | not null | The user who pinned the note |
-| note_id | Text | not null, FK `note.id`, on delete cascade | The pinned note |
-| created_at | BigInteger | not null | Pin creation timestamp (used for ordering) |
-
-A `UNIQUE(user_id, note_id)` constraint prevents duplicate pins for the same user/note pair. The pinned-note list is ordered by `created_at DESC` per user, so the most recently pinned note appears first. Deleting a note cascades through this table. Toggling a pin only writes to this table.
-
-Model: `backend/open_webui/models/notes.py`
-
 ### prompt
 
 Stores templates and configurations for AI prompts.
@@ -1130,26 +1221,42 @@ Tracks version history and snapshots for prompts.
 
 Model: `backend/open_webui/models/prompt_history.py`
 
-### resource_tag
+### resource_pin
 
-Links tags to the chats and notes that carry them. Links a tag to each chat and note that carries it.
+Tracks per-user pinned folders, notes, canvases and artifacts. Each row records one resource pinned by one user to their own sidebar.
 
 | Column | Type | Constraints | Description |
 | --- | --- | --- | --- |
 | id | Text | primary key | Unique identifier (UUID) |
-| resource_type | Text | not null | `chat` or `note` |
-| resource_id | Text | not null | ID of the chat or note |
+| user_id | Text | not null | User who pinned the resource |
+| resource_type | Text | not null | `folder`, `note`, `canvas` or `artifact` |
+| resource_id | Text | not null | ID of the pinned resource |
+| created_at | BigInteger | not null | Pin creation timestamp (nanoseconds) |
+
+Keys and indexes: unique (user_id, resource_type, resource_id); index `ix_resource_pin_resource` on (resource_type, resource_id).
+
+Model: `backend/open_webui/models/pins.py`
+
+### resource_tag
+
+Links tags to the chats, notes and tasks that carry them.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique identifier (UUID) |
+| resource_type | Text | not null | `chat`, `note` or `task` |
+| resource_id | Text | not null | ID of the chat, note or task |
 | tag_id | Text | not null | Normalized tag identifier, as in the `tag` table |
-| user_id | Text | not null | Owner of the chat or note, whose tag this is |
+| user_id | Text | not null | Owner of the chat, note or task's folder, whose tag this is |
 | created_at | BigInteger | not null | Creation timestamp, which keeps the tags in order |
 
 Keys and indexes: unique (resource_type, resource_id, tag_id); index `ix_resource_tag_user_id_tag_id` on (user_id, tag_id).
 
 Things to know about the resource tag table:
 
-- A tag can be linked to the same chat or note only once.
-- The tags of a chat or note are stored in this table.
-- Deleting a chat or note removes its links here.
+- A tag can be linked to the same item only once.
+- The tags of a chat, note or task are stored in this table.
+- Deleting an item removes its links here.
 
 Model: `backend/open_webui/models/tags.py`
 
@@ -1415,6 +1522,8 @@ Maintains user profiles and account information.
 | settings | JSON | nullable | User preferences |
 | oauth | JSON | nullable | Identity provider subjects, keyed by provider |
 | scim | JSON | nullable | SCIM provisioning data |
+| archived_at | BigInteger | nullable | Archive timestamp (seconds), null when active |
+| archived_by | Text | nullable | User ID of the admin who archived the account, `scim` when deactivated through SCIM, or null when active or migrated from a disabled account |
 | last_active_at | BigInteger | nullable | Last activity timestamp |
 | updated_at | BigInteger | nullable | Last update timestamp |
 | created_at | BigInteger | nullable | Creation timestamp |

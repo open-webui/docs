@@ -42,7 +42,7 @@ A `WEBHOOK_URL` environment variable is migrated once at startup into a **Defaul
 
 ### Payload Format
 
-When a matching event fires, Open WebUI sends a `POST` request to the configured URL. A form sign-up fires `user.created` and then `auth.signed_up`, so a webhook subscribed to every event posts twice. Users created through OAuth, LDAP, SCIM or by an admin fire only `user.created`, with `source` set accordingly. Generic URLs receive the event envelope. Slack and Google Chat get `{"text": ...}`, Discord `{"content": ...}` and Teams a MessageCard.
+When a matching event fires, Open WebUI sends a `POST` request to the configured URL. A form sign-up fires `user.created` and then `auth.signed_up`, so a webhook subscribed to every event posts twice. Users created through OAuth, LDAP, SCIM or by an admin fire only `user.created`, with `source` set accordingly. Generic URLs receive the event envelope. Slack and Google Chat get `{"text": ...}`, Discord gets `{"content": ...}` and legacy Microsoft Teams connector URLs get a MessageCard. Microsoft Teams Workflows webhooks (`logic.azure.com` and `environment.api.powerplatform.com`) receive an Adaptive Card (version `1.4`) alongside the raw event fields.
 
 **Payload Example:**
 

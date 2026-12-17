@@ -28,7 +28,7 @@ Fields Open WebUI adds to the OpenAI request:
 | :--- | :--- |
 | `POST /api/chat/completions` | Base model, system prompt, parameters and filters apply. Tools, knowledge and default features apply only when the request asks for them. |
 | `POST /openai/chat/completions` | Swaps in the base model and applies the system prompt and parameters. |
-| `POST /openai/responses` | Nothing applies. Send the provider's own model ID. A workspace model ID goes to the first OpenAI connection, which usually rejects it. |
+| `POST /openai/responses` | Nothing applies. Send the provider's own model ID. Unlisted model IDs return `404`. |
 
 On both `/openai` routes, a non-admin asking for a model that has no saved model record gets `403` with `Model not found`, unless [`BYPASS_MODEL_ACCESS_CONTROL`](/reference/env-configuration#bypass_model_access_control) is on.
 

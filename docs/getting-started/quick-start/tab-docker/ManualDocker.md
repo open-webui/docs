@@ -23,9 +23,9 @@ The log line `Waiting for application startup.` appears on every normal start. O
 | `:slim`, `:main-slim` | About **197 MB** to download, **88% smaller** than `:main` (1.62 GB) on Linux/amd64. Same chat experience with your model provider. See [Why choose slim?](#what-slim-leaves-out) |
 | `:cuda` | Runs Open WebUI's own local models (embeddings, reranking, local Whisper) on an Nvidia GPU, CUDA 12.8 (add `--gpus all` to `docker run`). Chat speed depends on the model server. See [GPU support](#gpu-support-nvidia) |
 | `:cuda126` | Same as `:cuda`, built against CUDA 12.6 |
-| `:ollama` | Bundles Ollama inside the container for an all-in-one setup |
+| `:ollama` | Deprecated. Bundles Ollama inside the container for an all-in-one setup. Add Ollama from [Runtimes](/getting-started/quick-start/connect-a-provider/runtimes) or run a separate Ollama container. |
 
-Each variant also has a development build: `:dev-slim`, `:dev-cuda`, `:dev-cuda126` and `:dev-ollama`. The short tags `:slim`, `:cuda`, `:cuda126` and `:ollama` follow `main`. Choose one variant. Slim does not combine with CUDA or bundled Ollama.
+Each variant also has a development build: `:dev-slim`, `:dev-cuda`, `:dev-cuda126` and `:dev-ollama` (deprecated). The short tags `:slim`, `:cuda`, `:cuda126` and `:ollama` follow `main`. Choose one variant. Slim does not combine with CUDA or bundled Ollama.
 
 ### Why choose slim? {#what-slim-leaves-out}
 
@@ -115,7 +115,7 @@ For production environments, pin a specific version, because floating tags move 
 docker pull ghcr.io/open-webui/open-webui:vX.Y.Z
 docker pull ghcr.io/open-webui/open-webui:vX.Y.Z-slim
 docker pull ghcr.io/open-webui/open-webui:vX.Y.Z-cuda
-docker pull ghcr.io/open-webui/open-webui:vX.Y.Z-ollama
+docker pull ghcr.io/open-webui/open-webui:vX.Y.Z-ollama  # deprecated
 ```
 
 :::info Docker Hub
@@ -139,6 +139,10 @@ The `:cuda` image runs the local embedding model, the local reranking model and 
 There is no ROCm image of Open WebUI. With an AMD GPU, run the `:main` image and give the GPU to Ollama's `rocm` image, as shown in [Ollama's Docker guide](https://docs.ollama.com/docker).
 
 ### Bundled with Ollama
+
+:::caution Deprecated
+The `:ollama` image is deprecated and will stop being published in a future release. Add Ollama under **Settings > Connections > Runtimes** (admin section) (see [Runtimes](/getting-started/quick-start/connect-a-provider/runtimes)) or run Ollama in a separate container.
+:::
 
 A single container with Open WebUI and Ollama together:
 

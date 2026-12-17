@@ -21,19 +21,15 @@ Two instance-wide settings decide which model or models a user starts out with.
 Both accept more than one model, so you can hand users a small starting set. To give one group different starting models, set **Default models** in that group's editor, see [Default Models per Group](/features/authentication-access/rbac/groups#default-models-per-group).
 
 1. Go to **Settings > Models** (admin section).
-2. Find the model with **Search Models**, which matches its name or its model ID, or narrow the list with the filter button's **View** list.
+2. Find the model with **Search Models**, which matches its name or its model ID, or narrow the list with the filter button.
 3. Click the ellipsis (**...**) at the end of the model's row.
 4. Choose **Set as Selected Model** or **Set as Pinned Model**.
 
 ![Set as Selected Model and Set as Pinned Model in a model's ellipsis menu](/images/features/models/model-row-menu.png)
 
-The change is saved immediately, no separate save step, and the row picks up a **Selected** or **Pinned** label next to the model name. Repeat on as many models as you want. To take one back out, open the same menu and choose **Remove Selected Model** or **Remove Pinned Model**. Holding **Shift** while the model list is open shows inline quick-action icons on each row, which is faster for many models.
+The change is saved immediately, no separate save step, and the row picks up a **Selected** or **Pinned** label next to the model name. Repeat on as many models as you want. To take one back out, open the same menu and choose **Remove Selected Model** or **Remove Pinned Model**.
 
-![Inline quick-action icons revealed by holding Shift](/images/features/models/model-quick-actions.png)
-
-To review what is configured, open the filter button next to the search box, point to **View** (it starts on **Available**) and pick **Selected** or **Pinned**.
-
-![The view filter with the Selected and Pinned options](/images/features/models/model-view-filter.png)
+To review what is configured, open the filter button next to the search box and pick **Selected** or **Pinned** under **Default**.
 
 Selected only sets the starting model. Users can switch to any model they have access to. To control what a user can reach, use per-model access control or **Hide**, see [Give users a curated model](#curated-models).
 
@@ -88,7 +84,9 @@ If knowledge bases attached to models suddenly stop being used, check the defaul
 
 ## Manage many models at once
 
-The **View** list in the filter button decides which models the list shows. It opens on **Available**: every base model a connection currently offers, plus every workspace model. **Unavailable** lists the base models that no connection offers anymore but that still have saved settings, for example after a provider retired a model or a connection was removed. The other views narrow the list to **Base Models**, **Workspace Models**, **Router Models**, **Enabled**, **Disabled**, **Visible**, **Hidden**, **Public**, **Private**, **Selected** or **Pinned**. The **Private** view lists shared models too.
+The filter button next to the search box narrows the list by **Source**, **Availability**, **Status**, **Visibility**, **Access**, **Default** and **Tags** (once tags exist). You can combine one pick from each section. **Availability** starts on **Available**, showing every base model a connection currently offers plus every workspace model. Switch it to **Unavailable** to find saved base models that no connection offers anymore, for example after a provider retired a model or a connection was removed. **Private** under **Access** includes shared models too.
+
+To act on several models at once, **Shift**-click a row to start selecting, then click individual rows or **Shift**-click another row to select the range between them. An action bar opens at the bottom of the list to enable, disable, show, hide, change visibility of or export the selected models. Press **Escape** to clear the selection.
 
 Each model's ellipsis (**...**) menu starts with one of two actions, and both ask for confirmation first:
 
@@ -182,7 +180,7 @@ Each background task has a switch in the **Chats**, **Search** and **Input** sec
 
 On weak hardware, turn off autocomplete first. It fires as users type, so a slow system model makes the message box lag. While it is on, **Autocomplete Generation Input Max Length** limits how much of the draft is sent ([`AUTOCOMPLETE_GENERATION_INPUT_MAX_LENGTH`](/reference/env-configuration#autocomplete_generation_input_max_length), `-1` for no limit).
 
-Turning off **Title Generation**, **Tags Generation** or **Follow Up Generation** also hides the matching switch in each user's **Settings > Preferences**. **Web Search Query Generation** shows only while web search is on. Image prompt generation is switched off in **Settings > Images & Videos** (admin section) instead ([`ENABLE_IMAGE_PROMPT_GENERATION`](/reference/env-configuration#enable_image_prompt_generation)).
+Turning off **Title Generation**, **Tags Generation** or **Follow Up Generation** also hides the matching switch in each user's **Settings > Preferences** and in each model's [Features](/features/models/#capabilities-and-bindings) row. **Web Search Query Generation** shows only while web search is on. Image prompt generation is switched off in **Settings > Images & Videos** (admin section) instead ([`ENABLE_IMAGE_PROMPT_GENERATION`](/reference/env-configuration#enable_image_prompt_generation)).
 
 ### Change a task's prompt
 
