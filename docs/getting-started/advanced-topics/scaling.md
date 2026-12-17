@@ -77,7 +77,7 @@ max_prepared_statements = 200
 - `max_client_conn` defaults to `100`. Set it well above the number of connections all Open WebUI replicas can open together. PgBouncer handles each idle connection cheaply. Each one still uses a file descriptor. Raise the open-file limit (`ulimit -n`, `LimitNOFILE` in systemd or `ulimits` in Docker) above `max_client_conn` plus `default_pool_size`.
 - `default_pool_size` sets how many PostgreSQL connections PgBouncer opens per database and user. 20 to 50 is typical. Size it to your PostgreSQL server's cores and `max_connections`.
 - Keep `max_prepared_statements` above `0`. Open WebUI's database driver prepares some of its queries. At `0`, a restart fails with `prepared statement "_pg3_0" already exists`. Current PgBouncer releases default to `200`.
-- After a migration, PgBouncer can keep old query plans on its PostgreSQL connections. If requests then fail with `cached plan must not change result type`, run `RECONNECT` on the PgBouncer admin console or restart PgBouncer.
+- After a migration, PgBouncer can keep old query plans on its PostgreSQL connections. Run `RECONNECT` on the PgBouncer admin console after a migration to clear them. PgBouncer replaces each PostgreSQL connection once its current transaction ends. Open WebUI's connections stay open, so users see no downtime. Without it, requests can fail with `cached plan must not change result type` until the old PostgreSQL connections close.
 
 **Open WebUI** (every replica):
 
