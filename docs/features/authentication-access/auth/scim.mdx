@@ -98,7 +98,7 @@ This keeps the identity provider's view limited to the accounts it owns. A local
 
 Setting `active` to `false` [archives](/features/authentication-access/rbac/roles#archiving-a-user) a non-admin account while keeping its role. Creating a user with `active` set to `false` creates the account with the `user` role and archives it straight away. Setting `active` back to `true` restores access. If an account has the `pending` role, setting `active` to `true` changes its role to `user` as well.
 
-Changing `active` leaves admin accounts unchanged, so a routine directory sync cannot lock out an admin. Archive another non-primary admin in **Settings > Users**. Deleting a user through SCIM ends their live connections as well. See [Archiving a User](/features/authentication-access/rbac/roles#archiving-a-user) for everything archiving revokes and blocks.
+Changing `active` leaves admin accounts unchanged, so a routine directory sync cannot lock out an admin. To archive a non-primary admin other than yourself, use **Settings > Users**. Deleting a user through SCIM ends their live connections as well. See [Archiving a User](/features/authentication-access/rbac/roles#archiving-a-user) for everything archiving revokes and blocks.
 
 :::
 

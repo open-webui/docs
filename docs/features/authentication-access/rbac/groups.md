@@ -86,7 +86,7 @@ Inheritance applies everywhere Open WebUI checks group membership: resource acce
 
 ### Direct and Inherited Members
 
-The member count in the group list counts **direct members**, the people added to that group itself. The group editor's **Users** tab lists every active user, with the group's direct members ticked and shown first. Tick or clear the box beside a person to add or remove them. [Archived users](./roles.md#archiving-a-user) keep their existing group memberships and appear (marked **Archived**) only when you filter under **Members** to **Members** or **Inherited**. Admin edits and sign-in sync cannot add them to new groups (SCIM group provisioning does not filter archived accounts). The **Filter** button narrows the list by **Role**, orders it under **Sort**, and has two choices under **Members**:
+The member count in the group list counts **direct members**, the people added to that group itself. The group editor's **Users** tab lists every active user, with the group's direct members ticked and shown first. Tick or clear the box beside a person to add or remove them. [Archived users](./roles.md#archiving-a-user) keep their existing group memberships and appear (marked **Archived**) only when you filter under **Members** to **Members** or **Inherited**. The **Filter** button narrows the list by **Role**, orders it under **Sort**, and has two choices under **Members**:
 
 *   **Members**: the people in this group, including those who belong through a subgroup.
 *   **Inherited**: the people in its subgroups, who share this group's access. The **Inherited via** column names the subgroup each person comes through, with a link to it, and the table is searchable and paged at 30 people. Manage these people in the subgroup they were added to.

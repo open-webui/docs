@@ -84,7 +84,7 @@ A machine a user adds in Tether is listed under **Your devices** and is reached 
 
 Commands and coding agents on a machine call Open WebUI as the user who started them, through a connection Open WebUI opens to the machine. They get what that user's [API key](/features/authentication-access/api-keys#endpoint-restrictions) could reach, and admins can narrow it with API key endpoint restrictions.
 
-Turn off **Open WebUI Access** in the machine's connection settings (on by default) to stop commands and coding agents from using the tunnel Open WebUI opens to the machine. Once saved, Open WebUI checks **Open WebUI Access** on every incoming tunnel request across workers, returns `403` on existing tunnels and cancels a worker's cached tunnel the next time a terminal, tool or agent tries to open it. Turning it off also stops **Content Extraction**.
+Turn off **Open WebUI Access** in the machine's connection settings (on by default) to stop commands and coding agents from using the tunnel Open WebUI opens to the machine. Once saved, Open WebUI checks **Open WebUI Access** on every incoming tunnel request across workers and returns `403` on existing tunnels. Turning it off also stops **Content Extraction**.
 
 ---
 

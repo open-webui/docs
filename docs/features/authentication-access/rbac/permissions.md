@@ -151,7 +151,7 @@ Controls access to broad platform capabilities.
 | **Calendar** | Access to the Calendar feature for creating calendars, managing events, and viewing shared calendars. |
 | **Sub-agents** | Ability to use the `delegate_task`, `timer` and `send_message` tools ([`USER_PERMISSIONS_FEATURES_SUBAGENTS`](/reference/env-configuration#user_permissions_features_subagents)). The switch shows while [sub-agents](/features/chat/agent-tools#sub-agents) are enabled. |
 | **User Webhooks** | Ability for users to set their own personal notification targets (under **Settings > Notifications**). Disabled by default. |
-| **Tether** | Ability to connect computers with the [Tether](/ecosystem/tether) desktop app ([`USER_PERMISSIONS_FEATURES_TETHER`](/reference/env-configuration#user_permissions_features_tether)). On by default. Open WebUI re-checks `ENABLE_TETHER` and this permission every 15 seconds on active connections. If either is turned off, it closes the connection. |
+| **Tether** | Ability to connect computers with the [Tether](/ecosystem/tether) desktop app ([`USER_PERMISSIONS_FEATURES_TETHER`](/reference/env-configuration#user_permissions_features_tether)). On by default. Turning this permission off closes a non-admin user's active connections within 15 seconds. |
 
 :::info Image Generation and the Active Model
 

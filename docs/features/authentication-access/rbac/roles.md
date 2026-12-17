@@ -109,7 +109,7 @@ When you archive a user, Open WebUI stops their access immediately.
 - **Live connections and runs:** Disconnects active WebSocket connections and stops running chats for that user.
 - **Sign-in and API keys:** Blocks password, OAuth, SAML, LDAP, trusted-header and MFA sign-in, and rejects [API key](/features/authentication-access/api-keys) requests. Open WebUI rejects archived accounts before syncing groups, updating roles or linking OAuth identities by email. Existing API keys remain stored and cannot be rotated while archived, though an admin can delete them in **Edit User**.
 - **Background work:** Stops the user's automations, sub-agents and timers from running.
-- **Collaboration and sharing:** Excludes the user from mentions and blocks new direct messages, new access grants, new group (through admin edits and sign-in sync, while SCIM group provisioning does not filter archived accounts), channel or team memberships, new task assignments and new calendar event invitations. Direct messages where every other participant is archived become read-only.
+- **Collaboration and sharing:** Excludes the user from mentions and blocks new direct messages, new access grants, new group memberships added by admins or sign-in sync, new channel or team memberships, new task assignments and new calendar event invitations. Direct messages where every other participant is archived become read-only.
 
 ## Editing a User
 

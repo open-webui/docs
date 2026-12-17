@@ -149,7 +149,7 @@ Open WebUI needs an email address for every account. A user whose mail attribute
 
 ### Direct User Bind
 
-Put `%s` in **Application DN** ([`LDAP_APP_DN`](/reference/env-configuration#ldap_app_dn)), for example `%s@example.com` or `uid=%s,ou=users,dc=example,dc=org`, to bind directly as the person signing in using their own password, without a separate service account. Open WebUI escapes the username for an RDN before replacing `%s`. Open WebUI ignores `LDAP_APP_PASSWORD` (**Application DN Password**) when `%s` is present, so you can leave it empty. Make sure the signing-in account has permission to search its own entry under `LDAP_SEARCH_BASE` (**Search Base**).
+Put `%s` in **Application DN** ([`LDAP_APP_DN`](/reference/env-configuration#ldap_app_dn)), for example `%s@example.com` or `uid=%s,ou=users,dc=example,dc=org`, to bind directly as the person signing in using their own password, without a separate service account. Open WebUI ignores `LDAP_APP_PASSWORD` (**Application DN Password**) when `%s` is present, so you can leave it empty. Make sure the signing-in account has permission to search its own entry under `LDAP_SEARCH_BASE` (**Search Base**).
 
 ### UI Configuration
 

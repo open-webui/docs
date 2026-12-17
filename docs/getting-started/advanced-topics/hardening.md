@@ -611,7 +611,7 @@ Profile images stored as base64 `data:` URIs are also constrained to a MIME-type
 PROFILE_IMAGE_ALLOWED_MIME_TYPES=image/png,image/jpeg
 ```
 
-Open WebUI validates workspace tool and model icon URLs and uploaded image files against `PROFILE_IMAGE_ALLOWED_MIME_TYPES`. It clears unsafe icon URLs on tool creates, tool updates, model saves and model version restores, and rejects them on tool version restores. It clears invalid or inaccessible uploaded icon files on tool create, and rejects them on tool updates, tool version restores and model saves or version restores. It also limits tool server connection icon reads to allowed MIME types.
+Open WebUI checks uploaded tool and model icon files, icon data URIs and tool server connection icon reads against `PROFILE_IMAGE_ALLOWED_MIME_TYPES`. It also validates tool and model icon URLs for safe schemes and paths, clearing or rejecting disallowed icons.
 
 ### Iframe content-security-policy
 

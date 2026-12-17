@@ -285,7 +285,7 @@ Configure SAML 2.0 with the environment variables below. See [SAML](/reference/e
 1. `SAML_SP_PRIVATE_KEY`: Optional private key that matches `SAML_SP_CERT` (set together with `SAML_SP_CERT`).
 1. `SAML_PROVIDER_NAME`: Optional name shown on the sign-in button. Defaults to `SSO`.
 
-Open WebUI runs SAML in strict mode and requires signed assertions. Every assertion must include a `NotOnOrAfter` timestamp so Open WebUI can block replayed assertions until they expire. Replay tracking uses Redis when configured and stays per process otherwise.
+Open WebUI runs SAML in strict mode and requires signed assertions. Every assertion must include a `NotOnOrAfter` timestamp so Open WebUI can block replayed assertions until they expire. Open WebUI tracks used assertions in Redis when configured and per process otherwise.
 
 Open WebUI fetches the identity provider's metadata on each sign-in and callback using [`OAUTH_TIMEOUT`](/reference/env-configuration#oauth_timeout), so rotating a certificate at the provider needs no restart. Open WebUI passes SAML attributes (turning single-value lists into plain values) through your existing OAuth settings, including email, name, role and group claim mappings, `ENABLE_OAUTH_SIGNUP` and `OAUTH_MERGE_ACCOUNTS_BY_EMAIL`. When the provider sends the NameID in the email address format, Open WebUI uses it for `OAUTH_EMAIL_CLAIM` if that attribute is missing.
 
