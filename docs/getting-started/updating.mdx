@@ -55,14 +55,6 @@ Browse all available tags on the [GitHub releases page](https://github.com/open-
 The first new message in an agent chat started before this update begins a new agent session. The agent receives the chat so far as text.
 :::
 
-:::warning Sharing and account changes before upgrading
-Review these changes before upgrading to v0.14.1.
-
-- **Folder memories are now shared.** Memories already saved in a shared folder become visible to everyone who can open the folder after upgrading. Delete any folder memory you want to keep private before you upgrade. See [Memory](/features/memory#folder-memory).
-- **Assistant items in shared folders.** When the assistant creates a note, canvas, artifact or automation in a saved chat inside a folder you can edit, it saves the item in that folder by default. Everyone who can open the folder can read it. Ask the assistant to keep an item outside the folder when needed.
-- **Disabled users and API keys.** Users disabled directly in the database are archived on upgrade, blocking their sign-in and API keys until an admin unarchives them. If you are upgrading from before v0.14.0, the database migration also converts existing API keys to non-reversible SHA-256 hashes.
-:::
-
 :::info Direct Connections replaced by Tether
 Direct Connections and the personal tool servers and terminals in user settings are removed. Connections added in the Tether app keep URLs and keys on your computer, see [Bring Your Own Models and Tools](/ecosystem/tether#bring-your-own-models-and-tools). Shared connections are added by an admin under **Settings > Admin**.
 :::
