@@ -84,6 +84,10 @@ A sharing change that asks for an audience the user may not add is refused with 
 | **Skills Public Sharing** | *(Requires Skills Sharing)* Ability to make skills public. |
 | **Notes Sharing** | **(Parent)** Ability to share notes. |
 | **Notes Public Sharing** | *(Requires Notes Sharing)* Ability to make Notes public. |
+| **Canvas Sharing** | **(Parent)** Ability to share canvases with specific users or groups ([`USER_PERMISSIONS_CANVAS_ALLOW_SHARING`](/reference/env-configuration#user_permissions_canvas_allow_sharing)). Sharing a canvas also grants read access to images uploaded to it. Removing a user's access disconnects them from an open canvas immediately. |
+| **Canvas Public Sharing** | *(Requires Canvas Sharing)* Ability to make canvases visible to all signed-in users ([`USER_PERMISSIONS_CANVAS_ALLOW_PUBLIC_SHARING`](/reference/env-configuration#user_permissions_canvas_allow_public_sharing)). |
+| **Artifacts Sharing** | **(Parent)** Ability to share saved artifacts with specific users or groups ([`USER_PERMISSIONS_ARTIFACTS_ALLOW_SHARING`](/reference/env-configuration#user_permissions_artifacts_allow_sharing)). Readers see the artifact's shared saved state, and editors can update it. |
+| **Artifacts Public Sharing** | *(Requires Artifacts Sharing)* Ability to make saved artifacts visible to all signed-in users ([`USER_PERMISSIONS_ARTIFACTS_ALLOW_PUBLIC_SHARING`](/reference/env-configuration#user_permissions_artifacts_allow_public_sharing)). |
 | **Automations Sharing** | Ability to share automations with specific users or groups. See [Sharing](/features/automations/#sharing) ([`USER_PERMISSIONS_AUTOMATIONS_ALLOW_SHARING`](/reference/env-configuration#user_permissions_automations_allow_sharing)). |
 | **Folders Sharing** | Ability to share chat folders, and the chats inside them, with specific users or groups. See [Sharing Folders](/features/folders/#sharing-folders). |
 | **Chats Public Sharing** | *(Requires Allow Chat Share)* Ability to make a chat share link reachable by every signed-in user of the instance. Opening the link still requires logging in. When disabled, users can still share chats with specific users or groups via the access-control selector, but the "Public" option is hidden for non-admins. Admins are always exempt. |
@@ -131,7 +135,9 @@ Controls access to broad platform capabilities.
 | Permission | Description |
 | :--- | :--- |
 | **API Keys** | Ability for non-admin users to generate Personal Access Tokens (API Keys) in User Settings. |
-| **Notes** | Access to the "Notes" feature, including **Attach Notes** in the chat input. |
+| **Notes** | Access to the Notes feature, including notes in **Attach from Library** in the chat input. |
+| **Canvas** | Access to Canvas ([`USER_PERMISSIONS_FEATURES_CANVAS`](/reference/env-configuration#user_permissions_features_canvas)). On by default. |
+| **Artifacts** | Access to saved artifacts ([`USER_PERMISSIONS_FEATURES_ARTIFACTS`](/reference/env-configuration#user_permissions_features_artifacts)). On by default. |
 | **Channels** | Access to the "Channels" feature ([`USER_PERMISSIONS_FEATURES_CHANNELS`](/reference/env-configuration#user_permissions_features_channels)), including live channel messages and channel automations. |
 | **Encrypted Channels** | Ability to use [encrypted chats](/features/channels/encrypted-chats) in direct messages and private group channels ([`USER_PERMISSIONS_FEATURES_ENCRYPTED_CHANNELS`](/reference/env-configuration#user_permissions_features_encrypted_channels)). Also needs **Channels**. Off by default. |
 | **Create Teams** | *(Requires Teams to be enabled)* Ability to create [teams](/features/teams) ([`USER_PERMISSIONS_FEATURES_TEAMS`](/reference/env-configuration#user_permissions_features_teams)). Off by default. Joining a team or being added to one does not need it. |
@@ -145,6 +151,7 @@ Controls access to broad platform capabilities.
 | **Calendar** | Access to the Calendar feature for creating calendars, managing events, and viewing shared calendars. |
 | **Sub-agents** | Ability to use the `delegate_task`, `timer` and `send_message` tools ([`USER_PERMISSIONS_FEATURES_SUBAGENTS`](/reference/env-configuration#user_permissions_features_subagents)). The switch shows while [sub-agents](/features/chat/agent-tools#sub-agents) are enabled. |
 | **User Webhooks** | Ability for users to set their own personal notification targets (under **Settings > Notifications**). Disabled by default. |
+| **Tether** | Ability to connect computers with the [Tether](/ecosystem/tether) desktop app ([`USER_PERMISSIONS_FEATURES_TETHER`](/reference/env-configuration#user_permissions_features_tether)). On by default. Open WebUI re-checks `ENABLE_TETHER` and this permission every 15 seconds on active connections. If either is turned off, it closes the connection. |
 
 :::info Image Generation and the Active Model
 
