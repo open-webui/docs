@@ -681,6 +681,12 @@ SQLite on NFS, SMB, Azure Files, CephFS or any network-backed volume is not supp
 
 :::
 
+#### `DATABASE_MIGRATION_URL`
+
+- Type: `str`
+- Default: the value of `DATABASE_URL`
+- Description: Sets the connection URL that database migrations use. When `DATABASE_URL` points at a connection pooler such as PgBouncer, point this at the same database directly, so migrations connect straight to PostgreSQL. Only the migrating replica uses it (see [`ENABLE_DB_MIGRATIONS`](#enable_db_migrations)), so every replica can share the same value. With [`DATABASE_ENABLE_IAM_TOKEN_AUTH`](#database_enable_iam_token_auth), the IAM token signs in to the host and user of `DATABASE_URL`. A migration URL with a different host or user signs in with the password in its own URL. See [Put PgBouncer in front of PostgreSQL](/getting-started/advanced-topics/scaling#put-pgbouncer-in-front-of-postgresql).
+
 #### `DATABASE_TYPE`
 
 - Type: `str`
@@ -727,7 +733,7 @@ SQLite on NFS, SMB, Azure Files, CephFS or any network-backed volume is not supp
 
 - Type: `str`
 - Default: `None`
-- Description: Specifies the database schema to connect to. On PostgreSQL, migrations run inside this schema, so a fresh install can start in it. Startup stops with an error when:
+- Description: Puts all Open WebUI tables into this PostgreSQL schema. Unset, they go into the default schema, usually `public`. Use it when one PostgreSQL database also holds the tables of other apps, so Open WebUI's tables stay apart, for example as `owui.chat` and `owui.user`. Create the schema before the first start. Migrations then run inside it. Startup stops with an error when:
   - the schema does not exist yet;
   - the schema holds tables but no `alembic_version` table (keep the application tables and `alembic_version` in the same schema);
   - the schema has no migration record while the default schema (usually `public`) already holds Open WebUI tables, which protects an existing install from being pointed at a new, empty schema.
@@ -758,13 +764,13 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 
 - Type: `int`
 - Default: `0`
-- Description: Sets how many extra connections PostgreSQL may open beyond `DATABASE_POOL_SIZE` during traffic spikes. Applies to PostgreSQL only, once `DATABASE_POOL_SIZE` is set.
+- Description: Sets how many extra connections PostgreSQL may open beyond `DATABASE_POOL_SIZE` during traffic spikes. Applies to PostgreSQL only, once `DATABASE_POOL_SIZE` is set. Extra connections close when they are returned. With `-1`, Open WebUI has no limit on extra connections and opens as many as it needs. A request then **never has to wait for a pool connection**. PostgreSQL rejects connections beyond its `max_connections`, so use `-1` only with a connection pooler such as PgBouncer in front of PostgreSQL. With a connection pooler in front, set `-1`.
 
 #### `DATABASE_POOL_TIMEOUT`
 
 - Type: `int`
 - Default: `30`
-- Description: Specifies the database pool timeout in seconds to get a connection.
+- Description: Sets how many seconds a request waits for a free pool connection. After that it fails with `QueuePool limit of size N overflow M reached`. The default of `30` is fine for most cases.
 
 #### `DATABASE_POOL_RECYCLE`
 
@@ -824,7 +830,7 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 
 - Type: `bool`
 - Default: `False`
-- Description: Controls database session sharing behavior. When enabled (`True`), the async database context manager reuses a session passed to it instead of opening a new one, which can improve performance and scalability in high-concurrency environments. When disabled (`False`), new sessions are always created. Leave it off for SQLite and on small hardware. On PostgreSQL it can help under high concurrency.
+- Description: When `True`, a request runs all its database calls on one connection and keeps that connection until the request ends or saves its changes. When `False`, each call returns its connection to the database connection pool as soon as it finishes. With it on, a request skips a few round trips per call. It also keeps its connection longer than it needs to, so the same pool serves fewer requests at once. When a request holds a pool connection it is not using at that moment, other requests wait for one. Under load, the app slows down. Keep it off if the connection to your database server has a latency of a few milliseconds or less. Turn it on only when Open WebUI reaches the database server over a high-latency connection. On such a connection, each round trip takes dozens or hundreds of milliseconds. With fewer round trips, each request runs noticeably faster. See [Decide on database session sharing](/getting-started/advanced-topics/performance-tuning#database-session-sharing).
 
 ### Redis
 
