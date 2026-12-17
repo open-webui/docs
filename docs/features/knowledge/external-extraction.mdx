@@ -50,7 +50,7 @@ Placeholders available in **Headers**:
 
 For example, `{"X-User-Email": "{{USER_EMAIL}}", "X-Original-Name": "{{FILE_NAME}}"}`.
 
-Open WebUI sets no timeout on this request, so a slow or stuck service holds the upload open. Enforce a deadline in your service, and give any reverse proxy in front of it a read timeout at least as long.
+Open WebUI sets no timeout on this request, so a slow or stuck service leaves the file processing until it answers. Enforce a deadline in your service, and give any reverse proxy in front of it a read timeout at least as long.
 
 ## The response
 
@@ -72,9 +72,9 @@ Any other outcome fails the upload with an error the user sees:
 - a JSON value that is neither an object nor a list: `Error loading document: Unable to parse content`,
 - no connection: `Error connecting to endpoint: ...`.
 
-For page citations, set an integer `page` in each entry's `metadata`, counted from 0. Clicking the citation opens a PDF at page N+1.
+For page citations, set an integer `page` in each entry's `metadata`, counted from 0. Clicking the citation opens the file at page N+1.
 
-With Native function calling and the model's **Preload files** capability off, the model reads attachments with the [Files tools](/features/tools/built-in-tools#files) instead. A citation from `query_chat_files` keeps the page, but one from `view_file` has none and opens the PDF at its first page. With **Preload files** on, the relevant pages are retrieved before the model answers, and their citations keep the page.
+With Default or Native function calling and the model's **Preload files** capability off, the model reads attachments with the [Files tools](/features/tools/built-in-tools#files) instead. A citation from `query_chat_files` keeps the page only when `page` is listed in [`RETRIEVAL_SOURCE_METADATA_KEYS`](/reference/env-configuration#retrieval_source_metadata_keys), which is empty by default. A citation from `view_file` never has a page and opens the file at its first page. With **Preload files** on, the relevant pages are retrieved before the model answers, and their citations keep the page.
 
 A file included in full, because its text fits within the [**Full Text Threshold**](/features/knowledge/document-settings#retrieval-settings) or its **Full text** switch is on, is cited by file name only, without a page.
 
