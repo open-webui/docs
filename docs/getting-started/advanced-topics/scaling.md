@@ -161,7 +161,7 @@ Complete **Steps 1, 2, 4 and 5** first. All replicas also need the same `WEBUI_S
 
 Keep one worker per instance ([`UVICORN_WORKERS=1`](/reference/env-configuration#uvicorn_workers), the default) and scale by changing the number of replicas. Each replica then has its own memory limit and can be restarted on its own.
 
-- **Docker Compose** (one host): set `deploy.replicas` on the Open WebUI service, or run `docker compose up -d --scale open-webui=3`. Remove the fixed host port mapping (such as `3000:8080`) from that service, because only one container can bind a host port. Put a reverse proxy (Nginx, Traefik or Caddy) in the same Compose project and point it at `open-webui:8080`; Docker's DNS returns every replica for the service name, and the proxy spreads requests across them round-robin. With WebSockets on (the default), plain round-robin works. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions) for when sticky sessions help. Nginx resolves that name only at startup, so reload it after changing the replica count.
+- **Docker Compose** (one host): set `deploy.replicas` on the Open WebUI service, or run `docker compose up -d --scale open-webui=3`. Remove the fixed host port mapping (such as `3000:8080`) from that service, because only one container can bind a host port. Put a reverse proxy (Nginx, Traefik or Caddy) in the same Compose project and point it at `open-webui:8080`; Docker's DNS returns every replica for the service name, and the proxy spreads requests across them round-robin. When every browser connects over WebSocket, plain round-robin works. If browsers can fall back to HTTP long-polling, or when you set `ENABLE_WEBSOCKET_SUPPORT=false`, enable sticky sessions ([Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions)). Nginx resolves that name only at startup, so reload it after changing the replica count.
 - **Docker Swarm** or **Kubernetes** (several hosts): set the replica count of the service or Deployment, or let an autoscaler manage it. See [Docker Swarm](/deployment/docker-swarm) and [Kubernetes](/deployment/kubernetes).
 
 Let only one process run database migrations. See [Updates and Migrations](/troubleshooting/wont-start#updates-and-migrations). Compose gives every replica the same settings, so `ENABLE_DB_MIGRATIONS` cannot pick one of them. Upgrade by scaling down to one replica (`docker compose up -d --scale open-webui=1`), wait until it is healthy, then scale back up.
@@ -211,6 +211,7 @@ location ^~ /_app/immutable/ {
     proxy_cache OPENWEBUI_STATIC;
     proxy_cache_valid 200 7d;
     proxy_cache_lock on;
+    proxy_hide_header Cache-Control;
     add_header Cache-Control "public, max-age=31536000, immutable" always;
 }
 ```
@@ -539,10 +540,10 @@ THREAD_POOL_SIZE=500
 # WEBSOCKET_HEARTBEAT_INTERVAL=60
 
 # Grow streamed responses in place; helps long answers under concurrency
-ENABLE_CHAT_RESPONSE_STREAM_INPLACE_APPEND=True
+# ENABLE_CHAT_RESPONSE_STREAM_INPLACE_APPEND=True
 
 # Faster name lookups; verify your names still resolve after enabling
-AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER=True
+# AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER=True
 ```
 
 :::warning Don't skip THREAD_POOL_SIZE

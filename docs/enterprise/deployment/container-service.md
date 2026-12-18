@@ -8,7 +8,7 @@ title: "Container Service"
 Run the official `ghcr.io/open-webui/open-webui` image on a managed container platform such as AWS ECS/Fargate, Azure Container Apps or Google Cloud Run.
 
 :::info Prerequisites
-Before proceeding, ensure you have configured the [shared infrastructure requirements](/enterprise/deployment#shared-infrastructure-requirements): PostgreSQL, Redis, a vector database, shared storage and content extraction.
+Before proceeding, ensure you have configured the [shared infrastructure requirements](/enterprise/deployment#shared-infrastructure-requirements): PostgreSQL, Redis, a vector database, shared storage, content extraction and an embedding engine.
 :::
 
 ## When to Choose This Pattern
@@ -46,7 +46,7 @@ flowchart TB
 Use **versioned tags** for production stability:
 
 ```
-ghcr.io/open-webui/open-webui:v0.x.x
+ghcr.io/open-webui/open-webui:v0.x.y
 ```
 
 Avoid the rolling `:main` and `:latest` tags in production. Pin a `v0.x.y` tag from the [Open WebUI releases](https://github.com/open-webui/open-webui/releases). With PostgreSQL, PGVector, S3 storage and external embedding and extraction services, the `v0.x.y-slim` variant is enough and much smaller. See [image variants](/getting-started/quick-start#image-variants).
@@ -56,7 +56,7 @@ Avoid the rolling `:main` and `:latest` tags in production. Pin a `v0.x.y` tag f
 - **Platform-native auto-scaling**: Configure your container service to scale on CPU utilization, memory or request count.
 - **Health checks**: Use `/health` for liveness and `/ready` for readiness. `/ready` waits for startup to finish and checks database and Redis connectivity.
 - **Task-level env vars**: Pass all shared infrastructure configuration as environment variables or secrets in your task definition.
-- **Session affinity**: Optional. It is required only with `ENABLE_WEBSOCKET_SUPPORT=false`. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). With `WEBSOCKET_MANAGER=redis`, Redis carries live updates between instances either way.
+- **Session affinity**: Optional when every browser uses WebSocket. Enable it whenever browsers use HTTP long-polling, including with `ENABLE_WEBSOCKET_SUPPORT=false` or during fallback from WebSocket. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). With `WEBSOCKET_MANAGER=redis`, Redis carries live updates between instances either way.
 
 ## Key Considerations
 
@@ -65,7 +65,7 @@ Avoid the rolling `:main` and `:latest` tags in production. Pin a `v0.x.y` tag f
 | **Storage** | Use object storage (S3, GCS, Azure Blob) or a shared filesystem (such as EFS). Container-local storage is ephemeral and not shared across tasks. |
 | **Tika sidecar** | Run Tika as a sidecar container in the same task definition, or as a separate service. A sidecar keeps extraction traffic local. |
 | **Secrets management** | Use your platform's secrets manager (AWS Secrets Manager, Azure Key Vault, GCP Secret Manager) for `DATABASE_URL`, `REDIS_URL` and `WEBUI_SECRET_KEY`. |
-| **Updates** | Scale the service down to a single task, deploy the new image on it (`ENABLE_DB_MIGRATIONS=true`), wait for it to become healthy, then scale the remaining tasks back up (`ENABLE_DB_MIGRATIONS=false`). Releases that change the schema need this procedure, since old and new tasks must never serve traffic at the same time. See [Updates and Migrations](/troubleshooting/wont-start#updates-and-migrations). |
+| **Updates** | Stop all running tasks (scale to zero or deactivate old revisions), run one standalone migration task with the new image and `ENABLE_DB_MIGRATIONS=true` until it exits cleanly, then start the service on the new image with `ENABLE_DB_MIGRATIONS=false`. Releases that change the schema need this procedure, since old and new tasks must never serve traffic at the same time. See [Updates and Migrations](/troubleshooting/wont-start#updates-and-migrations). |
 
 ## Anti-Patterns to Avoid
 

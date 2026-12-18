@@ -77,13 +77,13 @@ In the chat input area, click the cloud icon. Your machines appear under **Machi
 
 ![The machine menu in the chat input listing Open Terminal](/images/open-terminal-chat-dropdown.png)
 
-The selected machine name appears next to the cloud icon. The AI can now execute commands, read files, and run code through it. You can pick another machine at any time except while a reply is generating.
+The selected machine name appears next to the cloud icon. The AI can now execute commands, read files and run code through it. You can pick another machine at any time except while a reply is generating or when the chat is in a folder tied to a machine.
 
 Hover over a machine in the menu, click its **More** button and choose **Settings** to open its settings window. For a machine with a separate instance per chat, **Settings** appears once the chat is saved.
 
-- **System info** shows CPU, memory, disk and network use, uptime, top processes and setup script progress or errors. It refreshes every 5 seconds while open.
+- **System info** shows CPU, memory and disk use, network interfaces, uptime, top processes and setup script progress or errors. It refreshes every 5 seconds while open.
 - **Sessions** lists shells and commands still running on the machine across all your chats, each with the chat it belongs to. Click a chat to open it. Stop a single shell or command, or stop all of them with **Stop all**.
-- **Git accounts** manages sign-ins for GitHub, GitLab, Gitea and Forgejo, including other public and self-hosted servers added with **Add server**. GitHub needs the GitHub CLI (`gh`) on the machine and accepts a one-time browser code or an access token. GitLab, Gitea and Forgejo accept an access token. Open WebUI saves those sign-ins on the machine so HTTPS clones, pulls, pushes, terminals, agents and the Git panel reuse them. This requires Open Terminal 0.19.1 or newer.
+- **Git accounts** manages sign-ins for GitHub, GitLab, Gitea and Forgejo, including other public and self-hosted servers added with **Add server**. GitHub needs the GitHub CLI (`gh`) on the machine and accepts a one-time browser code or an access token. GitLab, Gitea and Forgejo accept an access token. Open WebUI saves those sign-ins on the machine so HTTPS clones, pulls, pushes, terminals, agents and the Git panel reuse them. This requires a recent Open Terminal. When the machine's Open Terminal supports it, save the name and email used on commits made on that machine under **Commit as**.
 
 ### 8. Enable native function calling
 

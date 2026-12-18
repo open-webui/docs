@@ -39,11 +39,11 @@ The exception is a chat model that creates images itself on a connection whose *
 
 **Image** shows only when all of these hold:
 
-- **Image Generation** is on in **Settings > Images & Videos** (admin section), and at least one connection you have access to offers a generating model.
+- **Image Generation** is on in **Settings > Images & Videos** (admin section).
 - Your role has the **Image Generation** feature [permission](/features/authentication-access/rbac/permissions) ([`USER_PERMISSIONS_FEATURES_IMAGE_GENERATION`](/reference/env-configuration#user_permissions_features_image_generation), on by default). Admins always pass this check.
-- The model has the **Image Generation** capability checked in **Workspace > Models > Edit**. Outside Legacy mode its **Builtin Tools** capability and the **Image Generation** category under **Builtin Tools** must stay on too. All of these are on by default.
+- Every selected model has the **Image Generation** capability checked in **Workspace > Models > Edit** (on by default).
 
-A wrong URL or key does not hide the switch. It shows up when you generate: the toggle stays on and generation fails. See [Image Generation troubleshooting](/troubleshooting/feature-not-working#image-generation).
+A wrong URL or key, missing accessible generating connection or disabled **Builtin Tools** (and its **Image Generation** category) outside Legacy mode does not hide the switch. Generating requires those too, so the toggle stays on and generation fails. See [Image Generation troubleshooting](/troubleshooting/feature-not-working#image-generation).
 
 ## Edit or combine images {#edit-an-image}
 
@@ -59,7 +59,7 @@ With an [Open Terminal](/features/open-terminal) that an administrator added, or
 
 ## Use a different image model
 
-When several image models are available to you, the **+** menu shows the current one next to **Image**. Click the arrow to pick another for this chat. **Default** uses the chat model's **Default image model**, or the administrator's default when the model has none.
+When several image models are available to you, the **+** menu shows the current one next to **Image**. Click the arrow to pick another for this chat. **Default** uses the chat model's **Image model** (under **Images & Videos** in the model editor), or the administrator's default when the model has none.
 
 ## What happens when I send with Image on?
 
@@ -74,7 +74,7 @@ Only Legacy mode uses it. The switch is **Image Prompt Generation** under **Lega
 
 ## Add a Generate Image button to messages
 
-To generate an image from any message with one click, for example after iterating on a prompt with the assistant, import the community **[Generate Image Action](https://openwebui.com/posts/3fadc3ca-c955-4c9e-9582-7438f0911b62)**: click **Get** on the community page (or paste its code into your instance), then make sure **Generate Image** is enabled in **Settings > Functions** (admin section). It adds a **Generate Image** icon to the message action bar. See [Functions](/features/functions/).
+To generate an image from any message with one click, for example after iterating on a prompt with the assistant, import the published **[Generate Image Action](https://openwebui.com/posts/3fadc3ca-c955-4c9e-9582-7438f0911b62)** from openwebui.com. Click **Get** on its page (or paste its code into your instance), then make sure **Generate Image** is enabled in **Settings > Functions** (admin section). It adds a **Generate Image** icon to the message action bar. See [Functions](/features/functions/).
 
 ## Set up a connection
 
@@ -92,7 +92,7 @@ To generate an image from any message with one click, for example after iteratin
 | ComfyUI | [Your own ComfyUI workflows](/features/images/comfyui) | With an edit workflow |
 | AUTOMATIC1111 | [A local Stable Diffusion WebUI](#automatic1111) | No |
 
-One server that both generates and edits needs only one connection. OpenAI compatible connections have the same **Auth** choices as model connections (key, session, OAuth or Entra ID forwarding, or none) plus custom **Headers**. The other types take a key or nothing.
+One server that both generates and edits needs only one connection. OpenAI compatible connections have the same **Auth** choices as model connections (key, session, OAuth or Entra ID forwarding, or none) plus custom **Headers**. Gemini and ComfyUI take a key (**Bearer**) or **None**. AUTOMATIC1111 takes **Basic** (`username:password`) or **None**.
 
 ### Choose models and defaults
 
@@ -105,9 +105,9 @@ One server that both generates and edits needs only one connection. OpenAI compa
 
 Add model IDs when the server offers several, such as `gpt-image-1.5` next to `gpt-image-2`.
 
-Under **Default Models**, **Default Generation Model** and **Default Edit Model** are used when neither the chat nor the chat model picks one. **First available** takes the first model the user may use. A model can carry its own **Default image model** in the model editor, a row that appears once **Image Generation** is on for the model and more than one image model exists.
+**Default Generation Model** and **Default Edit Model** are used when neither the chat nor the chat model picks one. **First available** takes the first model the user may use. A model can carry its own **Image model** under **Images & Videos** in the model editor, which appears once **Image Generation** is on for both the instance and the model and more than one image model exists.
 
-**Advanced** in each connection holds optional settings that depend on the type: **Image Size** (without one, engines that need a size generate at `512x512`) and **Edit Image Size**, **Steps** (ComfyUI and AUTOMATIC1111), **API Version**, **Headers** and **Additional Parameters** (OpenAI compatible), **Endpoint Method** (Gemini). Each engine page names the ones it needs.
+**Advanced** in each connection holds optional settings that depend on the type, including **Image Size** (without one, engines that need a size generate at `512x512`), **Edit Image Size** (all types except AUTOMATIC1111), **Steps** (ComfyUI and AUTOMATIC1111), **API Version** and **Headers** (OpenAI compatible), **Additional Parameters** (OpenAI compatible and AUTOMATIC1111) and **Endpoint Method** (Gemini). Each engine page names the ones it needs.
 
 ### AUTOMATIC1111
 
