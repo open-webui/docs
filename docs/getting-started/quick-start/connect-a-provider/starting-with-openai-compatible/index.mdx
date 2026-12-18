@@ -43,7 +43,7 @@ Saving a connection only stores it. Clicking the **Verify Connection** button be
 |---|---|---|
 | Anthropic | Yes, built-in compatibility layer | Auto-detection works |
 | GitHub Models | No, uses non-standard path | Add model IDs manually to the whitelist |
-| Perplexity | Yes, at `https://api.perplexity.ai/v1` | Auto-detection works |
+| Perplexity | Yes, at `https://api.perplexity.ai/orchestrator/v1` | Auto-detection works |
 | MiniMax | No, endpoint doesn't exist | Add model IDs manually to the whitelist |
 | OpenRouter | Yes, but returns thousands of models | Strongly recommend adding a filtered allowlist |
 | Vercel AI Gateway | Yes | Auto-detection works; filtering is recommended if you only want specific gateway models |
@@ -175,17 +175,16 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   </TabItem>
   <TabItem value="perplexity" label="Perplexity">
 
-  **Perplexity** offers the Agent API, an OpenAI Responses-compatible endpoint that runs models from several providers.
+  **Perplexity** offers the Orchestrator API, an OpenAI-compatible chat completions endpoint that serves models from several providers.
 
   | Setting | Value |
   |---|---|
-  | **URL** | `https://api.perplexity.ai/v1` |
-  | **API Type** | **Responses** |
+  | **URL** | `https://api.perplexity.ai/orchestrator/v1` |
   | **API Key** | Your API key from [console.perplexity.ai](https://console.perplexity.ai) |
-  | **Model IDs** | Auto-detected (e.g., `anthropic/claude-opus-5-5`, `openai/gpt-6.2-sol`) |
+  | **Model IDs** | Auto-detected (e.g., `perplexity/glm-5.3`, `anthropic/claude-opus-5-5`) |
 
   :::caution
-  Perplexity returns a 400 error for some Advanced Params, such as **Seed**, **Reasoning Effort**, `top_k` and `min_p`, because they are not Responses API fields. Leave them unset for Perplexity models.
+  Model access depends on your Perplexity usage tier. OpenAI and Anthropic models need Tier 1 or Tier 2. Below the required tier, Perplexity returns a 402 error. See [Access by Usage Tier](https://docs.perplexity.ai/docs/orchestrator/models#access-by-usage-tier).
   :::
 
   </TabItem>
