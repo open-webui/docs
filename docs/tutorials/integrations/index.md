@@ -43,6 +43,7 @@ These contributed guides cover specific integration scenarios with step-by-step 
 
 | Tutorial | What you'll achieve | Details |
 |----------|-------------------|---------|
+| [Nace Document Extraction](/tutorials/integrations/nace) | Extract scanned PDFs page by page, with citations that open on the right page | Admin · 15 min |
 | [Notion (MCP)](/tutorials/integrations/mcp-notion) | Connect Notion via Model Context Protocol | User · 5 min |
 | [OneDrive & SharePoint](/tutorials/integrations/onedrive-sharepoint) | Pull Microsoft 365 documents into Open WebUI | Admin · 30 min |
 | [Xberg Document Extraction](/tutorials/integrations/xberg) | Extract text from uploads with a self-hosted Xberg server | Admin · 15 min |
