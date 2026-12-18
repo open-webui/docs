@@ -68,7 +68,7 @@ docker network create openwebui-network
 ```
 
 :::tip Do not skip `--maxclients` and `--timeout`
-With the default `timeout 0`, idle connections never close and accumulate until they hit the limit, which locks every user out with a 500 on login. See [Critical: Redis Server Configuration](/tutorials/integrations/redis#critical-redis-server-configuration), which applies to Valkey as well.
+With the default `timeout 0`, idle connections never close and accumulate until they hit the limit, breaking WebSocket coordination, SAML sign-in and OAuth token refreshes (and server-side `owui-session` requests when `ENABLE_STAR_SESSIONS_MIDDLEWARE` is enabled). See [Critical: Redis Server Configuration](/tutorials/integrations/redis#critical-redis-server-configuration), which applies to Valkey as well.
 :::
 
 ## Connecting Open WebUI

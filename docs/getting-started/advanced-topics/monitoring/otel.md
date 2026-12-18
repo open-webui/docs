@@ -66,7 +66,7 @@ Traces cover:
 - Outgoing calls through **requests**, **httpx**, **httpx2** and **aiohttp**.
 - **logging** (trace and span IDs on log records).
 
-Spans carry attributes such as `db.statement`, `redis.args`, `http.url`, `http.method`, `http.status_code`, and `error.message` and `error.kind` on exceptions.
+Spans carry attributes such as `db.statement`, `db.operation`, `http.url`, `http.method` and `http.status_code`, plus `error.message` on `aiohttp` request exceptions. Authenticated spans also include `client.user.id`, `client.user.email`, `client.user.role` and `client.auth.type`, and Redis spans store the full command arguments in `db.statement`.
 
 Metrics:
 

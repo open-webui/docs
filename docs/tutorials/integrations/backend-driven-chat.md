@@ -140,7 +140,7 @@ Then start the reply as in step 1, with `"chat_id": "'"$CHAT_ID"'"` in place of 
 
 ## Follow the reply live {#stream-the-reply}
 
-While the reply is generated, Open WebUI pushes it over Socket.IO. The socket needs a session token, not an API key, so sign in first. This sketch uses [python-socketio](https://pypi.org/project/python-socketio/):
+While the reply is generated, Open WebUI pushes it over Socket.IO. The socket needs a session access token, so sign in first. Non-browser sign-in requires [`ENABLE_BEARER_SESSIONS`](/reference/env-configuration#enable_bearer_sessions) (enabled by default) and returns a short-lived session access token ([`ACCESS_TOKEN_MAX_AGE`](/reference/env-configuration#access_token_max_age), default `15m`). The server disconnects the socket shortly after the access token expires, so long-running scripts must sign in again and reconnect (and cannot use this password call directly when MFA is required). This sketch uses [python-socketio](https://pypi.org/project/python-socketio/):
 
 ```python
 import requests

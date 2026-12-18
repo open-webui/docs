@@ -142,7 +142,7 @@ Similar to rule "Default Configuration Testing": If you believe you have found a
 
 :::
 
-9. **Tools & Functions Code Execution Is Intended Behavior:** Tools and Functions execute user-provided Python code on the server with the same access as the Open WebUI backend. This is core, intended functionality (see 'Threat Model Understanding'). Only administrators can create Functions. Creating Tools needs the `workspace.tools` permission, which is off by default for non-admin users. <ins>**Granting it is equivalent to giving shell access to the server**</ins>, so granting it to an untrusted user is a misconfiguration covered by 'Admin Actions Are Out of Scope'. **Reports describing any attack chain through Tools or Functions (code execution, file access, network requests, environment variable access, frontmatter `pip install` and the like) are closed as intended behavior.** Deployments that do not need them can switch them off with [`ENABLE_PLUGINS`](/reference/env-configuration#enable_plugins) and the related switches.
+9. **Tools & Functions Code Execution Is Intended Behavior:** By default, Tools and Functions execute user-provided Python code on the server with the same access as the Open WebUI backend. This is core, intended functionality (see 'Threat Model Understanding'). Only administrators can create Functions. Creating Tools needs the `workspace.tools` permission, which is off by default for non-admin users. <ins>**Granting it is equivalent to giving shell access to the server**</ins>, so granting it to an untrusted user is a misconfiguration covered by 'Admin Actions Are Out of Scope'. **Reports describing any attack chain through Tools or Functions (code execution, file access, network requests, environment variable access, frontmatter `pip install` and the like) are closed as intended behavior.** Deployments that do not need them can switch them off with [`ENABLE_PLUGINS`](/reference/env-configuration#enable_plugins) and the related switches.
 
 10. **Legacy Code Paths Are Out of Scope:** Open WebUI maintains some code paths that are explicitly marked as legacy in the official documentation, which is authoritative as to what is legacy. Legacy paths remain available (sometimes still the default) purely for backwards-compatibility reasons, not because they are the supported or maintained surface. The supported replacement is the migration target, and security and functional work happens on the replacement, not the legacy path. Reports describing a security boundary issue on a legacy code path that does not also reproduce on the supported replacement are usually out of scope under this rule.
 
@@ -259,8 +259,8 @@ For questions about our security process, write to [security@openwebui.com](mail
 
 Open WebUI is designed for private, trusted networks and ships with defaults optimized for ease of setup. Production deployments handling sensitive data should review the [Hardening Guide](../getting-started/advanced-topics/hardening.md) for a comprehensive checklist.
 
-A key consideration: **without Redis, signing out does not revoke the JWT token of that session**. It remains valid until it expires (default: 4 weeks). Password changes and an administrator's **Sign out all devices** end every session of an account with or without Redis. For production deployments, either configure [Redis](../tutorials/integrations/redis.md) or shorten `JWT_EXPIRES_IN` to limit the window of exposure. See [Token Revocation](../getting-started/advanced-topics/hardening.md#token-revocation) for details.
+Open WebUI stores sessions in the database, so single-session sign-out, OIDC back-channel logout, password changes and an administrator's **Sign out all devices** revoke sessions with or without Redis. See [Token Revocation](../getting-started/advanced-topics/hardening.md#token-revocation) for details.
 
 ---
 
-_Last updated on **2026-11-15**._
+_Last updated on **2026-12-18**._

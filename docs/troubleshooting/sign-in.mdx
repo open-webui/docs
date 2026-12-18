@@ -57,6 +57,8 @@ WEBUI_SESSION_COOKIE_SECURE=true   # false when serving over plain HTTP
 WEBUI_AUTH_COOKIE_SECURE=true      # false when serving over plain HTTP
 ```
 
+Open WebUI sets `Secure` automatically on browser session and device cookies when `X-Forwarded-Proto` is `https`, so make sure the proxy does not send `X-Forwarded-Proto: https` over plain HTTP. See [Cookie settings](/getting-started/advanced-topics/hardening#cookie-settings).
+
 A proxy that caches `/api`, `/oauth`, `/callback`, `/login`, `/ws` or `/websocket` causes random, intermittent failures and stale tokens. Exclude them:
 
 ```nginx
@@ -140,30 +142,16 @@ A generic message for any callback failure: the provider denied access, the acco
 - `AADSTS7000215` in `OAuth callback error during authorize_access_token for provider microsoft`: [invalid client secret](https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes). `MICROSOFT_CLIENT_SECRET` must be the secret's **Value**, not its **Secret ID**. Microsoft shows the Value only once; if lost, create a new one under **App registrations > Certificates & secrets > Client secrets**.
 - `OAuth callback failed: decode_error: Invalid JSON Web Signature`: the provider encrypts the ID token (JWE), and Open WebUI reads only signed tokens. Turn off ID token encryption for the Open WebUI client at the provider.
 
-## `Unsupported {'app_id'} in header` {#providers-that-add-their-own-parameters-to-the-id-token}
-
-The browser says `The email or password provided is incorrect`, and the log shows `OAuth callback failed: Unsupported {'app_id'} in header` (the parameter name varies). The provider adds a vendor parameter to the ID token header. Update Open WebUI; newer versions ignore unknown parameters while still verifying the signature and algorithm.
-
-## `Input should be a valid dictionary` after a long-delayed upgrade {#oauth-dict-type-after-upgrade}
-
-After upgrading an instance older than v0.6.41, accounts that had used SSO cannot sign in by SSO or password, and the log shows:
-
-```
-ERROR - Error during OAuth process: 1 validation error for UserModel
-oauth
-  Input should be a valid dictionary [type=dict_type, input_value='{"oidc": {"sub": "..."}}', input_type=str]
-```
-
-The migration that moved the provider subject encoded it twice. Update Open WebUI; a repair migration rewrites only the affected rows on startup.
-
 ## A new account is named after its email {#username-claim-missing}
 
 The log shows `Username claim is missing, using email as name`: the claim in [`OAUTH_USERNAME_CLAIM`](/reference/env-configuration#oauth_username_claim) was missing or empty. Point it at a claim your provider sends.
 
 ## A signed-out session still works {#signed-out-token-still-valid}
 
-:::warning
-Without Redis, a signed-out token stays valid until it expires ([`JWT_EXPIRES_IN`](/reference/env-configuration#jwt_expires_in), default `4w`), and OIDC back-channel logout cannot revoke tokens either.
-:::
+Open WebUI tracks sessions in the database, so single-session sign-out and OIDC back-channel logout revoke sessions with or without Redis. If access continues after signing out, confirm the caller uses a session cookie or bearer session and check that every replica shares the same database. API keys stay valid until you delete or regenerate them. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
 
-Configure Redis or shorten `JWT_EXPIRES_IN`. Without Redis, an admin can still end all of an account's sessions with **Sign out all devices** in the user's edit dialog. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
+## Browser session binding fails on HTTPS sign-in
+
+If sign-in over HTTPS fails with `Browser session binding requires Web Crypto and access to site storage.`, the browser could not use Web Crypto or IndexedDB. [`ENABLE_BROWSER_SESSION_BINDING`](/reference/env-configuration#enable_browser_session_binding) is `true` by default for new HTTPS browser logins.
+
+Allow site storage for the Open WebUI domain (for example, turn off strict private-browsing storage blocks or extensions that block IndexedDB) and sign in again. Set `ENABLE_BROWSER_SESSION_BINDING=false` only if your clients cannot support it.

@@ -96,11 +96,11 @@ Images display inline at a comfortable size.
 
 ### HTML
 
-HTML files render in a **sandboxed** iframe. Scripts and downloads work, but the page is given a unique origin of its own, so it cannot read cookies or `localStorage`, and same-origin requests back to Open WebUI fail.
+HTML files render in a **sandboxed** iframe. Scripts, forms and downloads work by default. The page gets a unique origin of its own, so it cannot read cookies or `localStorage` and same-origin requests back to Open WebUI fail.
 
 That isolation is the point. A previewed file is untrusted content, and giving it your origin would let it act as you. A page that needs same-origin behaviour fails quietly, with no error. That is usually the explanation when a preview looks broken but the file is fine.
 
-If you understand the risk and need it, the per-user **Settings > Preferences > iframe Sandbox Allow Same Origin** toggle grants it. It is **off by default** and also applies to embeds shown from tool results and messages, to artifacts and to HTML in a citation popup. See [Rich UI](/reference/plugins/events-and-ui#sandbox-and-security) for the full trade-off.
+Open WebUI keeps proxied machine files on a unique origin even when **Settings > Preferences > iframe Sandbox Allow Same Origin** is on (see [Security Best Practices](./advanced/security.md#port-previews-run-sandboxed)). To test a page that needs same-origin browser APIs, serve it on the machine and open it in a [Browser tab](./use-cases/web-development.md#the-browser-tab).
 
 ---
 

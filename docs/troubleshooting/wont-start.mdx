@@ -53,7 +53,7 @@ Free space or grow the filesystem, then retry. Keep the Open WebUI data volume; 
 On an M-series Mac the container freezes right after migrations, at:
 
 ```text
-WARNING: CORS_ALLOW_ORIGIN IS SET TO '*' - NOT RECOMMENDED FOR PRODUCTION DEPLOYMENTS.
+SECURITY WARNING: CORS_ALLOW_ORIGIN IS '*'. OTHER SITES CAN READ YOUR USERS' PRIVATE DATA.
 ```
 
 No `Started server process`, no banner, no error, even on an empty data volume, and `OFFLINE_MODE` makes no difference. `Ctrl+C` does not stop it. Use `docker kill`. Only Python imports of native dependencies (`pycrdt`, vector libraries) run at this point, and one of them wedges because the x86_64 image is running under Rosetta, usually because `DOCKER_DEFAULT_PLATFORM=linux/amd64` is set globally. Emulation is unsupported.

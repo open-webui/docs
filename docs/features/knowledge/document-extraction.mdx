@@ -71,6 +71,8 @@ Pick **Single** when sentences or tables often continue onto the next page and y
 
 **PDF Extract Images (OCR)** is off by default, so scanned pages produce no text. If every page is empty, the upload fails with `The content provided is empty. Please ensure that there is text or data present before proceeding.` If some pages have text, the upload succeeds and the scanned pages are silently missing from search. With OCR on, an image the extractor cannot decode is skipped with `Skipping unreadable PDF image` in the log. OCR uses one processor thread per upload; on an idle many-core server, raise `EngineConfig.onnxruntime.intra_op_num_threads` in `RAPIDOCR_PARAMS`.
 
+To cap decompressed page content and extracted text layer characters per PDF on the default engine, set [`PDF_LOADER_MAX_CONTENT_BYTES`](/reference/env-configuration#pdf_loader_max_content_bytes) and [`PDF_LOADER_MAX_TEXT_CHARS`](/reference/env-configuration#pdf_loader_max_text_chars).
+
 ## Which file types work with the default engine?
 
 The default engine reads `.epub`, `.odt`, `.msg` (without the message's attachments), `.docx`, `.pptx` and Excel files with loaders that ship with Open WebUI, so no system package is needed. The slim image has none of these loaders (nor the PDF loader) and needs one of the other engines for them. On slim, a file without a local reader fails with `This file type requires an external document extractor in slim. Configure one that supports it.`

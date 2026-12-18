@@ -5,7 +5,7 @@ title: "Quickstart"
 
 # Quickstart
 
-Open WebUI serves an OpenAI-compatible API and its own REST API from the same host. Every call takes a bearer token, and every call runs as the user who owns that token, with that user's models, files and permissions.
+Open WebUI serves an OpenAI-compatible API and its own REST API from the same host. Authenticated calls accept a bearer token, an API key header or a browser session cookie, and each call runs as that user with their models, files and permissions.
 
 ## How do I get an API key? {#authentication}
 
@@ -13,9 +13,9 @@ Open WebUI serves an OpenAI-compatible API and its own REST API from the same ho
 2. Non-admin users also need the **API Keys** feature permission, set under **Settings > Groups** in **Default permissions** or in a group.
 3. In **Settings > Profile**, find **API keys**, click **Show** next to **Secrets**, then **Create new secret key**. Copy the `sk-...` key.
 
-Send the key as `Authorization: Bearer sk-...`. Behind a reverse proxy that uses `Authorization` itself, send it in `x-api-key` instead, or rename that header with [`CUSTOM_API_KEY_HEADER`](/reference/env-configuration#custom_api_key_header). The session token shown as **JWT Token** in the same place works too, and the [real-time socket](/reference/api/chats#real-time-events) accepts only that token. [API Keys](/features/authentication-access/api-keys) covers rotation and the proxy setup.
+Send the key as `Authorization: Bearer sk-...`. Behind a reverse proxy that uses `Authorization` itself, send it in `x-api-key`, or rename that header with [`CUSTOM_API_KEY_HEADER`](/reference/env-configuration#custom_api_key_header). A short-lived session access token from a non-browser sign-in (`POST /api/v1/auths/signin`) or a [native-client session](/reference/api/users#native-clients) works too when [`ENABLE_BEARER_SESSIONS`](/reference/env-configuration#enable_bearer_sessions) is enabled. The [real-time socket](/reference/api/chats#real-time-events) accepts only a session access token or a same-origin browser session cookie. [API Keys](/features/authentication-access/api-keys) covers rotation and the proxy setup.
 
-When **API Key Endpoint Restrictions** is on in **Settings > Authentication**, a key can call only the paths listed in **Allowed Endpoints**. The check uses the exact path called, so `/api/chat/completions` does not cover its alias `/api/v1/chat/completions`.
+When **API Key Endpoint Restrictions** is on in **Settings > Authentication**, a key can call only the paths listed in **Allowed Endpoints**. The check matches the exact path called or any subpath beneath it, so listing `/api/v1/chats` also allows `/api/v1/chats/...`, while `/api/chat/completions` does not cover its alias `/api/v1/chat/completions`.
 
 ## Quickstart
 
