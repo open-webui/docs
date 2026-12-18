@@ -40,13 +40,13 @@ Each signed-in app has a separate renewable session (requires [`ENABLE_BEARER_SE
 | --- | --- | --- |
 | `POST` | `/api/v1/auths/sessions/requests` | Starts a browser sign-in. Send the app `name`, a loopback `redirect_uri` such as `http://127.0.0.1:<port>/callback` (host `127.0.0.1`, explicit port, no query or fragment), a `state` of 32 to 256 URL-safe characters and a PKCE `code_challenge` (S256, 43 characters). The request is valid for 10 minutes. Returns the `session_id` to open at `/auth/sessions/<id>`. |
 | `GET` | `/api/v1/auths/sessions/{id}/request` | Returns the name and expiry of a waiting request. |
-| `POST` | `/api/v1/auths/sessions/{id}/authorize` | Pass `?confirm=true` to approve the request as the signed-in user and return the callback address with a one-time `code` valid for 60 seconds (returns HTTP `403` `confirm_device_login` without it). The `/auth/sessions/<id>` page prompts the user to confirm the app name and [reauthenticate](/features/authentication-access#reauthentication) when required. |
+| `POST` | `/api/v1/auths/sessions/{id}/authorize` | Pass `?confirm=true` to approve the request as the signed-in user and return the callback address with a one-time `code` valid for 60 seconds (without it, returns HTTP `403` with `detail.code` set to `confirm_device_login`). The `/auth/sessions/<id>` page prompts the user to confirm the app name and [reauthenticate](/features/authentication-access#reauthentication) when required. |
 | `POST` | `/api/v1/auths/sessions/exchange` | Trades the `session_id`, `code`, `redirect_uri` and `code_verifier` for an access token and a refresh token. |
-| `POST` | `/api/v1/auths/sessions/refresh` | Trades a refresh token for new tokens. Send an optional `request_id` to recover the new tokens when the response was lost. Repeating the call with the same `request_id` returns them again. |
-| `POST` | `/api/v1/auths/sessions` | Creates a session directly from a non-browser request that is already signed in. Requires recent [reauthentication](/features/authentication-access#reauthentication) when enabled. |
+| `POST` | `/api/v1/auths/sessions/refresh` | Trades a refresh token for new tokens. Send an optional UUID `request_id` to recover the new tokens when the response was lost. Repeating the call with the same `request_id` returns them again. |
+| `POST` | `/api/v1/auths/sessions` | Creates a session directly from a non-browser request that is already signed in. Requires a recent verified sign-in within the [reauthentication](/features/authentication-access#reauthentication) window when enabled. |
 | `GET` | `/api/v1/auths/sessions` | Lists your sessions. |
 | `DELETE` | `/api/v1/auths/sessions/{id}` | Revokes one of your sessions. |
 
 ### How does a client connect? {#connection}
 
-A client connects to the websocket `/api/v1/tether/connect` and sends a `hello` message with `version` (`1` or `2`), the access `token` of a session, a `connection_id`, a `name` and a list of `services`. Setting `notifications` to `true` opts the connection in to notifications. The server answers with `ready`.
+A client connects to the websocket `/api/v1/tether/connect` and sends a `hello` message with `version` (`1` or `2`), the access `token` of a non-browser renewable session, a UUID `connection_id`, a `name` and a list of `services`. Setting `notifications` to `true` opts the connection in to notifications. The server answers with `ready`.

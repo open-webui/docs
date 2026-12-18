@@ -28,7 +28,7 @@ While MFA is on, Open WebUI checks all of this at startup and refuses to start w
 1. Open **Settings > Authentication** (admin section).
 2. In the **Multi-factor authentication** section, turn on **Require an authenticator for all users**.
 3. Optionally turn on one or both exemptions that appear below it:
-   - **Allow OAuth sign-in without an authenticator**: users who sign in through your OAuth or OIDC provider skip the code. Use this when the provider already enforces its own second factor.
+   - **Allow OAuth sign-in without an authenticator**: users who sign in through your OAuth, OIDC or SAML 2.0 provider skip the code. Use this when the provider already enforces its own second factor.
    - **Allow trusted-header sign-in without an authenticator**: users who arrive through [trusted-header authentication](/features/authentication-access/auth/sso#trusted-header) skip the code. Use this when your authenticating proxy already enforces a second factor.
 4. Click **Save**.
 
@@ -113,10 +113,10 @@ While MFA is on, Open WebUI limits how fast sign-ins can be tried:
 
 | Limit | Applies to |
 |---|---|
-| 10 per account per 15 minutes | Password and LDAP sign-ins. Successful ones count too. Each valid device cookie for the account has a separate limit of the same size, see [Sign-in lockout](/security/accepted-risks/signin-lockout). |
+| 10 per account per 15 minutes | Password and LDAP sign-ins. Successful ones count too. For password sign-ins, each valid device cookie for the account has a separate limit of the same size (see [Sign-in lockout](/security/accepted-risks/signin-lockout)). |
 | 10 per account per 15 minutes | Authenticator and recovery codes entered for the account. |
 | 5 per sign-in | Codes entered in one sign-in. After that, the user starts again from the password. |
-| 100 per IP address per 15 minutes | Requests that change something on the authentication API: sign-ins, sign-ups, MFA steps, password changes and the other account actions under `/api/v1/auths`. |
+| 100 per IP address per 15 minutes | `POST` requests under `/api/v1/auths`, including sign-ins, sign-ups, MFA steps, password changes, session refreshes and activity updates. `DELETE` requests are excluded. |
 
 The per-address limit is shared across workers and replicas through Redis when it is configured, and counted per process otherwise. It relies on the real client address, so set [`FORWARDED_ALLOW_IPS`](/reference/env-configuration#forwarded_allow_ips) to your reverse proxy's address.
 

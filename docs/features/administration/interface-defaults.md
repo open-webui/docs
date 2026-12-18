@@ -83,6 +83,8 @@ Every option on the **Settings > Preferences** page, in the order it appears the
 
 ### UI
 
+This section is labeled **Display** in **Settings > Preferences**.
+
 | Key | Label in Settings > Preferences | Built-in default |
 | --- | --- | --- |
 | `textScale` | UI Scale | `null` (shown as **Default**), otherwise a number from `1` to `1.5` |
@@ -132,7 +134,7 @@ With **Copy Formatted Text** enabled, the assistant response's **Copy** action t
 | `collapseIntermediateSteps` | Collapse Intermediate Steps | `false` |
 | `chatHoverPreview` | Chat Hover Previews | `true` |
 | `displayMultiModelResponsesInTabs` | Display Multi-model Responses in Tabs | `false` |
-| `machineFileDisplay` | Machine File Display | `sidebar` |
+| `machineFileDisplay` | Machine File Display | `"sidebar"` (**Sidebar**), or `"inline"` (**Inline**) |
 | `stylizedPdfExport` | Stylized PDF Export | `true` |
 | `showFloatingActionButtons` | Floating Quick Actions | `true` |
 | `floatingActionButtons` | Floating Quick Actions > **Manage** | `null` |
@@ -187,7 +189,7 @@ In **Visible controls**, the chat preview tab is labeled **Previews**. **iframe 
 | `imageCompressionInChannels` | Compress Images in Channels | `true` |
 
 :::note Rows that are not always on screen
-A few controls only appear when they can apply, for example the terminal settings once the user can reach a terminal, or **Web Search in Chat** while web search is on and allowed. Setting a default for them still works; it takes effect for the people who see the control.
+A few controls only appear when they can apply, for example **Machine File Display** once a machine is available, or **Web Search in Chat** while web search is on and allowed. Setting a default for them still works, and it takes effect for the people who see the control.
 :::
 
 ---

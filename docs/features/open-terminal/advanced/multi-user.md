@@ -16,11 +16,11 @@ When multiple people on your team need access to a machine through Open WebUI, y
 | **Included in** | Open Terminal (free) | [Terminals](https://github.com/open-webui/terminals) (enterprise) |
 
 :::danger Required for multi-user Open WebUI deployments
-If your Open WebUI instance has **more than one user account** and the same machine is shared across users, you **must** use one of the two options below. A single Open Terminal container without `OPEN_TERMINAL_MULTI_USER=true` (or without per-user containers via Terminals) places every user inside the same shell, the same filesystem, and the same network namespace, which means any user can read, modify, or replace any other user's files, run commands as the shared user, and bind shared ports. Multi-user Open WebUI needs one of the two options below.
+If your Open WebUI instance has **more than one user account** and the same machine is shared across users, you **must** use one of the two options below. A single Open Terminal container without `OPEN_TERMINAL_MULTI_USER=true` (or without per-user containers via Terminals) places every user inside the same shell, the same filesystem, and the same network namespace, which means any user can read, modify, or replace any other user's files, run commands as the shared user and bind shared ports.
 
 **Option 1 separates workspaces for users who trust each other.** Everyone still shares one kernel, one process list, one network namespace and one set of system resources, and provisioning the per-user accounts requires elevated privileges inside that container, so a user who sets out to reach root inside it will get there. Run it where every user on the instance is trusted at the same level.
 
-For deployments with **untrusted users** (open signup, public-facing portals, users who are not trusted with each other's data), use **Option 2 (per-user containers via Terminals)** on its Kubernetes backend with a NetworkPolicy, which is the setup that puts a real boundary between users. Layering `MACHINE_PROXY_HEADERS` on top of Option 1 restricts what a proxied response can do in the user's browser, and it only affects the browser side of each proxied response.
+For deployments with **untrusted users** (open signup, public-facing portals, users who are not trusted with each other's data), use **Option 2 (per-user containers via Terminals)** on its Kubernetes backend with a NetworkPolicy, which is the setup that puts a real boundary between users. Open WebUI already sends a sandbox `Content-Security-Policy` header on proxied responses, and [`MACHINE_PROXY_HEADERS`](/reference/env-configuration#machine_proxy_headers) adds stricter browser headers on top, which only affect the browser side of each response.
 :::
 
 ---
@@ -37,8 +37,6 @@ docker run -d --name open-terminal -p 8000:8000 \
   ghcr.io/open-webui/open-terminal
 ```
 
-{/* TODO: Screenshot: Docker run command in terminal with the MULTI_USER=true flag highlighted. */}
-
 ### What happens
 
 When someone uses a machine through Open WebUI, Open Terminal automatically:
@@ -49,8 +47,6 @@ When someone uses a machine through Open WebUI, Open Terminal automatically:
 4. Keeps each user's files under their own folder
 
 Each user sees only their own files in the file browser.
-
-{/* TODO: Screenshot: Two views side by side: User A's file browser showing /home/user-a/ with their files, and User B's file browser showing /home/user-b/ with completely different files. */}
 
 ### Home folders on network storage
 
@@ -135,7 +131,7 @@ Three deployment backends are available:
 - **[Kubernetes Operator](../terminals/#deployment)**: production-grade deployment using a CRD-based operator. Deploys alongside Open WebUI via the Helm chart.
 
 :::info Enterprise license required
-Terminals requires an [Open WebUI Enterprise License](https://docs.openwebui.com/enterprise). See the [Terminals repository](https://github.com/open-webui/terminals) for license details.
+Terminals requires an [Open WebUI Enterprise License](/enterprise). See the [Terminals repository](https://github.com/open-webui/terminals) for license details.
 :::
 
 ## Related

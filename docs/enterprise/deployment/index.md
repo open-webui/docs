@@ -24,7 +24,7 @@ Regardless of which deployment pattern you choose, every scaled Open WebUI deplo
 | Component | Why It's Required | Options |
 | :--- | :--- | :--- |
 | **PostgreSQL** | Multi-instance deployments require a real database. SQLite does not support concurrent writes from multiple processes. | Self-managed, Amazon RDS, Azure Database for PostgreSQL, Google Cloud SQL |
-| **Redis** | WebSocket coordination and shared caches across instances (configuration and session revocation are stored in PostgreSQL). | Self-managed, Amazon ElastiCache, Azure Cache for Redis, Google Memorystore |
+| **Redis** | WebSocket coordination and shared caches across instances (Open WebUI stores configuration and session revocation in PostgreSQL). | Self-managed, Amazon ElastiCache, Azure Cache for Redis, Google Memorystore |
 | **Vector Database** | The default ChromaDB uses a local SQLite backend that is not safe for multi-process access. | PGVector (shares PostgreSQL), Milvus, Qdrant, or ChromaDB in HTTP server mode |
 | **Shared Storage** | Uploaded files must be accessible from every instance. | Shared filesystem (NFS, EFS, CephFS) or object storage (`S3`, `GCS`, `Azure Blob`) |
 | **Content Extraction** | The default extractor parses documents inside the Open WebUI process, on its CPU and memory. | Apache Tika or Docling as a separate service |

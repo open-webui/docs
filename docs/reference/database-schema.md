@@ -42,7 +42,7 @@ The tables below are generated from the SQLAlchemy models, so they show the cons
 
 ## Which tables are legacy?
 
-Older databases may still contain `chatidtag`, `document` and `migrate_history`. Nothing reads or writes them, and current code has no model for them. Chat tags moved to `resource_tag`, documents to `knowledge`, and migration history to `alembic_version`.
+Older databases may still contain `chatidtag`, `config_old`, `document` and `migrate_history`. Nothing reads or writes them, and current code has no model for them. Chat tags moved to `resource_tag`, old single-row settings to `config`, documents to `knowledge` and migration history to `alembic_version`.
 
 ## Can the database be encrypted?
 
@@ -122,7 +122,7 @@ Model: `backend/open_webui/models/users.py`
 
 ### app
 
-Installed [Apps](/features/channels/apps) and their encrypted credentials. The app table backs [Apps](/features/channels/apps).
+Installed [Apps](/features/channels/apps) and their encrypted credentials.
 
 | Column | Type | Constraints | Description |
 | --- | --- | --- | --- |
@@ -306,7 +306,7 @@ Things to know about the calendar table:
 
 - A default "Personal" calendar is auto-created on first access.
 - The "Scheduled Tasks" calendar is **virtual**. It is not stored in this table. Instead, the API synthesizes it at response time (with constant ID `__scheduled_tasks__`) for users who have Automations access. Automation RRULE future runs and past execution records are rendered as virtual events on this calendar.
-- Access control is managed via the `access_grant` table with `resource_type = 'calendar'`, enabling calendar sharing between users and groups.
+- Access control is managed via the `access_grant` table with `resource_type = 'calendar'`, enabling calendar sharing between users, groups and teams (see [Access Grant Table](#access_grant)).
 - A user can only delete non-default calendars. Deleting a calendar cascades to all its events, attendees, and access grants.
 
 Model: `backend/open_webui/models/calendar.py`
@@ -479,14 +479,14 @@ Things to know about the channel_member table:
 - `is_channel_muted` is the member's [**Mentions only**](/features/channels#muting-a-channel) setting, written by `POST /api/v1/channels/{id}/members/mute`. Muting a standard channel the member has never opened creates their membership row. While it is true, channel notification webhooks reach the member only for messages that mention them.
 - `joined_at` is NOT NULL in the database while the SQLAlchemy model omits the flag. The database constraint is the one that applies.
 - Removing an app from a channel, or uninstalling the app, sets `is_active` to false and stamps `left_at`. `status` stays `joined`. Adding the app again reactivates the same row.
-- A check constraint requires exactly one of the two on every row, and (`channel_id`, `app_id`) is unique.
+- A check constraint (`ck_channel_member_identity`) requires exactly one of `user_id` or `app_id` on every row.
 - Deleting a user account leaves their `channel_member` rows in place. Member listings skip rows whose user no longer exists.
 
 Model: `backend/open_webui/models/channels.py`
 
 ### channel_webhook
 
-Stores per-channel incoming webhooks for unauthenticated posting. Incoming webhooks that post messages into one channel without a signed-in user.
+Stores per-channel incoming webhooks for unauthenticated posting.
 
 | Column | Type | Constraints | Description |
 | --- | --- | --- | --- |
@@ -898,7 +898,7 @@ Model: `backend/open_webui/models/knowledge.py`
 
 ### knowledge_directory
 
-Nestable folders that organize files within a knowledge base. Nestable folders that organize the files inside one knowledge base. The `directory_id` column on the [Knowledge File Table](#knowledge_file) links files to them.
+Nestable folders that organize files within a knowledge base. The `directory_id` column on the [Knowledge File Table](#knowledge_file) links files to them.
 
 | Column | Type | Constraints | Description |
 | --- | --- | --- | --- |
@@ -941,8 +941,6 @@ Things to know about the knowledge_file table:
 - Foreign key relationships with CASCADE delete
 - Indexed on `knowledge_id`, `file_id` and `user_id` for performance
 - `directory_id` is the one foreign key here that sets null on delete while the others cascade. Deleting a directory keeps its files and sets their `directory_id` to null, which puts them at the root of their knowledge base.
-
-Access control for resources (models, knowledge bases, tools, prompts, notes, files, channels) is managed through the `access_grant` table. Each grant entry specifies a resource, a principal (user or group), and a permission level (read or write). See the [Access Grant Table](#access_grant) section above for details.
 
 Model: `backend/open_webui/models/knowledge.py`
 

@@ -136,7 +136,7 @@ Open WebUI uses ordinary Redis commands, so a Redis-protocol server such as [**V
 
 **Key things to know:**
 
-- Single instances work without Redis. Sessions and sign-out revocation are stored in the database. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
+- Single instances work without Redis. Open WebUI stores sessions and sign-out revocation in the database. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
 - [Tether](/ecosystem/tether) connections need Redis when [`UVICORN_WORKERS`](/reference/env-configuration#uvicorn_workers) is above 1. See its [requirements](/ecosystem/tether#requirements).
 - **Redis Sentinel:** set [`REDIS_SENTINEL_HOSTS`](/reference/env-configuration#redis_sentinel_hosts) and [`WEBSOCKET_SENTINEL_HOSTS`](/reference/env-configuration#websocket_sentinel_hosts) (the websocket manager reads only the second). The host part of `REDIS_URL` is the master's service name. Set `REDIS_SOCKET_CONNECT_TIMEOUT=5` so failover does not hang.
 - **Redis Cluster** (for example AWS ElastiCache in cluster mode): set [`REDIS_CLUSTER=true`](/reference/env-configuration#redis_cluster). The websocket manager follows it.
@@ -424,7 +424,7 @@ EMBEDDING_ENGINE=ollama
 
 - For details and options, see [Content Extraction Engine](/getting-started/advanced-topics/performance-tuning#content-extraction-engine) and [Embedding Engine](/getting-started/advanced-topics/performance-tuning#embedding-engine).
 - The slim image has no local embedding or reranking models, so it requires an external embedding engine.
-- External Tika, Docling or embedding endpoints are new outbound destinations. Reach them over the internal network only, and review [Network and outbound requests](/getting-started/advanced-topics/hardening#network-and-outbound-requests) in the Hardening guide (`AIOHTTP_CLIENT_ALLOW_REDIRECTS=false`, `WEB_FETCH_FILTER_LIST`).
+- External Tika, Docling or embedding endpoints are new outbound destinations. Reach them over the internal network only, and review [Network and outbound requests](/getting-started/advanced-topics/hardening#network-and-outbound-requests) in the Hardening guide (keep `AIOHTTP_CLIENT_ALLOW_REDIRECTS` at its default `false` and review `WEB_FETCH_FILTER_LIST`).
 
 ---
 

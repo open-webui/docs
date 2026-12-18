@@ -142,29 +142,13 @@ A generic message for any callback failure: the provider denied access, the acco
 - `AADSTS7000215` in `OAuth callback error during authorize_access_token for provider microsoft`: [invalid client secret](https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes). `MICROSOFT_CLIENT_SECRET` must be the secret's **Value**, not its **Secret ID**. Microsoft shows the Value only once; if lost, create a new one under **App registrations > Certificates & secrets > Client secrets**.
 - `OAuth callback failed: decode_error: Invalid JSON Web Signature`: the provider encrypts the ID token (JWE), and Open WebUI reads only signed tokens. Turn off ID token encryption for the Open WebUI client at the provider.
 
-## `Unsupported {'app_id'} in header` {#providers-that-add-their-own-parameters-to-the-id-token}
-
-The browser says `The email or password provided is incorrect`, and the log shows `OAuth callback failed: Unsupported {'app_id'} in header` (the parameter name varies). The provider adds a vendor parameter to the ID token header. Update Open WebUI; newer versions ignore unknown parameters while still verifying the signature and algorithm.
-
-## `Input should be a valid dictionary` after a long-delayed upgrade {#oauth-dict-type-after-upgrade}
-
-After upgrading an instance older than v0.6.41, accounts that had used SSO cannot sign in by SSO or password, and the log shows:
-
-```
-ERROR - Error during OAuth process: 1 validation error for UserModel
-oauth
-  Input should be a valid dictionary [type=dict_type, input_value='{"oidc": {"sub": "..."}}', input_type=str]
-```
-
-The migration that moved the provider subject encoded it twice. Update Open WebUI; a repair migration rewrites only the affected rows on startup.
-
 ## A new account is named after its email {#username-claim-missing}
 
 The log shows `Username claim is missing, using email as name`: the claim in [`OAUTH_USERNAME_CLAIM`](/reference/env-configuration#oauth_username_claim) was missing or empty. Point it at a claim your provider sends.
 
 ## A signed-out session still works {#signed-out-token-still-valid}
 
-Sessions are tracked in the database, so single-session sign-out and OIDC back-channel logout revoke sessions with or without Redis. If access continues after signing out, confirm the caller uses a session cookie or bearer session and check that every replica shares the same database. API keys stay valid until you delete or regenerate them. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
+Open WebUI tracks sessions in the database, so single-session sign-out and OIDC back-channel logout revoke sessions with or without Redis. If access continues after signing out, confirm the caller uses a session cookie or bearer session and check that every replica shares the same database. API keys stay valid until you delete or regenerate them. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
 
 ## Browser session binding fails on HTTPS sign-in
 

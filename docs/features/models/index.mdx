@@ -218,7 +218,7 @@ From the model list, click the ellipsis (**...**) on any model:
 | **Share** | Share to the Open WebUI community |
 | **Delete** | Permanently remove the model |
 
-Rows you can edit also carry an **Enabled** switch, in **Workspace > Models** and in **Settings > Models** (admin section) alike. Switching a model off removes it from the model list for everyone and causes requests for it to fail with **"Model not found"**. Switching off a base model also blocks custom models built on it, unless chat completions fall back to a default model when [`ENABLE_CUSTOM_MODEL_FALLBACK`](/reference/env-configuration#enable_custom_model_fallback) is enabled. Switching a model off still applies when [`BYPASS_MODEL_ACCESS_CONTROL`](/reference/env-configuration#bypass_model_access_control) is enabled. Nothing is deleted, and switching it back on restores the model.
+Rows you can edit also carry an **Enabled** switch, in **Workspace > Models** and in **Settings > Models** (admin section) alike. Switching a model off removes it from the model list for everyone and causes requests for it to fail with **"Model not found"**. Switching off a base model also blocks custom models built on it, unless chat completions fall back to the first Selected Model when [`ENABLE_CUSTOM_MODEL_FALLBACK`](/reference/env-configuration#enable_custom_model_fallback) is enabled. Switching a model off still applies when [`BYPASS_MODEL_ACCESS_CONTROL`](/reference/env-configuration#bypass_model_access_control) is enabled. Nothing is deleted, and switching it back on restores the model.
 
 **Hide** is the lighter option. It keeps the model in the list and only takes it out of the selector, which is why a hidden base model still powers the custom models built on it. A hidden model still comes back from `/api/models` with `info.meta.hidden` set to `true`, and still answers API requests that name it.
 
@@ -239,7 +239,7 @@ Setting a version as Production checks everything it points to, because an older
 - its base model is no longer available.
 - a knowledge base, knowledge file, note, skill, tool or machine it binds is missing or not accessible to you.
 - a filter or action function it binds is missing or switched off.
-- its background image or voice avatar files are no longer accessible to you.
+- its uploaded avatar, background image, voice avatar or voice animation files are no longer accessible to you.
 
 To go ahead, bring the missing item back or get access to it, or pick another version.
 
@@ -269,16 +269,16 @@ A model change is saved with the chat right away, so the chat reopens on that mo
 
 Open WebUI answers **"Model not found"** both when a model does not exist and when the user may not use it, so the same message has several causes. The server log names the cause for access problems as `Model access denied: ... reason=<reason>`.
 
-**The user cannot read the base model.** This is the most common cause on a shared custom model. When a user runs a custom model, Open WebUI checks access to the custom model **and** to its base model, at every hop if one custom model is built on another. A shared wrapper can never grant access that the base model withholds, otherwise anyone could reach a restricted model by wrapping it and sharing the wrapper.
+**The user cannot read the base model.** This is the most common cause on a shared custom model. When a user runs a custom model, Open WebUI checks access to the custom model **and** to its base model. Only a base model's own saved entry grants access to it. A shared wrapper can never grant access that the base model withholds, otherwise anyone could reach a restricted model by wrapping it and sharing the wrapper.
 
-- `reason=base_model_unregistered`: the base model comes straight from a connection and was never saved in **Settings > Models** (admin section). Such a base model is admin-only, so the custom model works for admins, still shows in other users' selector, and fails for them.
+- `reason=base_model_unregistered`: the base model has no saved base-model entry in **Settings > Models** (admin section), either because it comes straight from a connection and was never saved or because the base model ID points to a custom model. Such a base model is admin-only, so the custom model works for admins, still shows in other users' selector, and fails for them.
 - `reason=base_model_read_denied`: the base model has a saved entry, but the user's groups have no read access to it.
 
 To fix either, an admin chooses **Make Public** in the base model's ellipsis (**...**) menu in **Settings > Models** (admin section). This saves an entry for the base model and gives every user read access. To limit it to some groups instead, change its **Access** afterwards. Then **Hide** the base model if users should not pick it directly. The full setup is in [Give users a curated model](/features/models/model-settings#curated-models).
 
 **The user cannot read the model itself** (`reason=model_read_denied`, or `reason=model_unregistered` for a base model with no saved entry). Share it with them, see [Share a model](#share-a-model). A link such as `/?model=<id>` does not grant access.
 
-**The model is switched off.** A model whose **Enabled** switch is off fails every request (logged as `reason=model_inactive` on direct provider endpoints). When a base model is switched off, custom models built on it also fail (logged as `reason=base_model_inactive` on direct provider endpoints), unless chat completions fall back to a default model when [`ENABLE_CUSTOM_MODEL_FALLBACK`](/reference/env-configuration#enable_custom_model_fallback) is enabled. **Hide** leaves the model reachable. See [Manage your models](#manage-your-models).
+**The model is switched off.** A model whose **Enabled** switch is off fails every request (logged as `reason=model_inactive` on provider endpoints). When a base model is switched off, custom models built on it also fail (logged as `reason=base_model_inactive` on provider endpoints), unless chat completions fall back to the first Selected Model when [`ENABLE_CUSTOM_MODEL_FALLBACK`](/reference/env-configuration#enable_custom_model_fallback) is enabled. **Hide** leaves the model reachable. See [Manage your models](#manage-your-models).
 
 **The base model is gone.** When no connection offers the base model anymore, for example after a provider retired it, a connection was removed or a connection is unreachable, every custom model built on it fails. With [`ENABLE_CUSTOM_MODEL_FALLBACK`](/reference/env-configuration#enable_custom_model_fallback) set to `True`, it falls back to the first [Selected Model](/features/models/model-settings#set-a-default-model-for-everyone) instead, as long as one is set and the user can read it. Point the custom model at an available base model to fix it for good.
 

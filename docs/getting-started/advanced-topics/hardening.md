@@ -39,7 +39,7 @@ If you are deploying Open WebUI for the first time, start with the [Quick Refere
 
 ## Secret Key
 
-The `WEBUI_SECRET_KEY` is used to sign JWTs (login tokens) and derive encryption keys for OAuth session data.
+The `WEBUI_SECRET_KEY` signs session tokens and the `owui-session` cookie, and derives encryption keys for OAuth session data, installed apps and (when `MFA_ENCRYPTION_KEY` is unset) MFA secrets.
 
 **When you need to set it explicitly:**
 
@@ -94,7 +94,7 @@ If all authentication is handled by an OAuth/OIDC provider, you can hide the loc
 ENABLE_LOGIN_FORM=false
 ```
 
-This removes the email/password form from the UI and refuses local sign-ups, steering all users through your SSO flow. The same switch is **Login Form** in **Settings > Authentication** (admin section), so it can be turned off without a restart once SSO works. You can also disable local password authentication at the backend level:
+This removes the email/password form from the UI and refuses local sign-ups, steering all users through your SSO flow. The same switch is **Login Form** in **Settings > Authentication** (admin section), so it can be turned off without a restart once SSO works. You can also disable password authentication at the backend level (this blocks both local password sign-in and LDAP sign-in, and also trusted-header sign-in, so keep it enabled if you use LDAP or trusted headers).
 
 ```bash
 ENABLE_PASSWORD_AUTH=false
@@ -126,17 +126,18 @@ The same switch is **Require an authenticator for all users** in the **Multi-fac
 
 Browser sessions use `HttpOnly` access and refresh cookies. Open WebUI sets `Secure` on browser session cookies and the sign-in device cookie automatically when requests arrive over HTTPS, so behind a TLS-terminating proxy you must forward `X-Forwarded-Proto`.
 
-When serving Open WebUI over HTTPS (see [HTTPS Configuration](/getting-started/advanced-topics/https)), set `WEBUI_SESSION_COOKIE_SECURE=true` (and set `WEBUI_AUTH_COOKIE_SECURE=true` if overridden, or leave it unset to inherit) so `owui-session`, OAuth and MFA cookies carry `Secure`, and review `SameSite`.
+When serving Open WebUI over HTTPS (see [HTTPS Configuration](/getting-started/advanced-topics/https)), set `WEBUI_SESSION_COOKIE_SECURE=true` so `owui-session`, OAuth and MFA cookies carry `Secure`. Also review `SameSite` below.
 
 ```bash
 WEBUI_SESSION_COOKIE_SECURE=true
+# Use lax if you use OAuth sign-in or OAuth MCP tool servers
 WEBUI_SESSION_COOKIE_SAME_SITE=strict
 ```
 
 | Variable | Default | What it does |
 |---|---|---|
-| `WEBUI_SESSION_COOKIE_SECURE` | `false` | When `true`, sends the `owui-session` cookie only over HTTPS and sets the default for `WEBUI_AUTH_COOKIE_SECURE`. |
-| `WEBUI_SESSION_COOKIE_SAME_SITE` | `lax` | Controls whether cookies are sent with cross-site requests. `strict` offers the most protection. |
+| `WEBUI_SESSION_COOKIE_SECURE` | `false` | When `true`, sends the `owui-session` cookie only over HTTPS. |
+| `WEBUI_SESSION_COOKIE_SAME_SITE` | `lax` | Controls whether cookies are sent with cross-site requests. `strict` offers the most protection. Keep `lax` when using OAuth sign-in or OAuth MCP tool servers, since `strict` breaks their redirects. |
 | [`ENABLE_BROWSER_SESSION_BINDING`](/reference/env-configuration#enable_browser_session_binding) | `true` | Binds new HTTPS browser logins to a key in the browser. Requires Web Crypto and IndexedDB. |
 
 `WEBUI_SESSION_COOKIE_SECURE` and `WEBUI_SESSION_COOKIE_SAME_SITE` also apply to auth cookies unless overridden with `WEBUI_AUTH_COOKIE_SECURE` and `WEBUI_AUTH_COOKIE_SAME_SITE`.
@@ -164,9 +165,9 @@ BROWSER_SESSION_IDLE_TIMEOUT=4h
 
 ### Token revocation
 
-Every browser and native-app session is stored in the database and verified on every request. Single-session sign-out, deleting a session through the [Session API](/reference/api/users#session-api) and account-wide revocation all take effect in the database with or without Redis.
+Open WebUI stores every browser and native-app session in the database and verifies it on every request. Single-session sign-out, deleting a session through the [Session API](/reference/api/users#session-api) and account-wide revocation all take effect in the database with or without Redis.
 
-Signing an account out of every device happens when:
+Open WebUI signs an account out of every device in these cases.
 
 - The user changes their password, or an administrator sets a new one for them.
 - An administrator clicks **Sign out all devices** in the user's edit dialog (see [Signing a User Out of Every Device](/features/authentication-access/rbac/roles#signing-a-user-out-of-every-device)).
@@ -185,7 +186,7 @@ Archiving an account (in **Settings > Users** or through SCIM `active=false` for
 
 Cross-Origin Resource Sharing (CORS) controls which websites can make requests to your Open WebUI API from a browser. For example, if your Open WebUI instance is at `https://chat.yourcompany.com`, CORS determines whether a script running on a different domain can interact with it.
 
-The default `CORS_ALLOW_ORIGIN` is `*`, which allows any origin. Open WebUI logs a startup warning when it is set to `*`. With `*`, any page on a sibling subdomain or on another port of the same host can silently read a signed-in user's chats and other private data simply by being open in their browser. With `WEBUI_AUTH_COOKIE_SAME_SITE=none`, any website may be able to read that data. Always set `CORS_ALLOW_ORIGIN` to the exact URL people use to open Open WebUI in production.
+The default `CORS_ALLOW_ORIGIN` is `*`, which allows any origin. Open WebUI logs a startup warning when it is set to `*`. With `*`, any page on a sibling subdomain or on another port of the same host can silently read a signed-in user's chats and other private data simply by being open in their browser. With `WEBUI_AUTH_COOKIE_SAME_SITE=none` (or `WEBUI_SESSION_COOKIE_SAME_SITE=none` when unset), any website may be able to read that data. Always set `CORS_ALLOW_ORIGIN` to the exact URL people use to open Open WebUI in production.
 
 To restrict it to your domain:
 
@@ -277,7 +278,7 @@ HSTS=max-age=31536000;includeSubDomains
 
 ### Trusted proxy IPs
 
-[`FORWARDED_ALLOW_IPS`](/reference/env-configuration#forwarded_allow_ips) determines which proxies are trusted to send `X-Forwarded-For` and `X-Forwarded-Proto` headers. The Docker image, `open-webui serve` and `open-webui dev` all read it. By default, this is set to `*` (trust all), which is appropriate only when a reverse proxy that overwrites these headers sits in front and nothing else can reach the backend. Otherwise any client can claim any address or scheme, which defeats the per-address sign-in limit and falsifies the address in audit logs. Restrict it to your proxy's IP:
+[`FORWARDED_ALLOW_IPS`](/reference/env-configuration#forwarded_allow_ips) determines which proxies are trusted to send `X-Forwarded-For` and `X-Forwarded-Proto` headers. The Docker image, `open-webui serve` and `open-webui dev` all read it. By default, this is set to `*` (trust all), which is appropriate only when a reverse proxy that overwrites these headers sits in front and nothing else can reach the backend. Otherwise any client can claim any address or scheme. A spoofed address defeats the per-address sign-in limit and falsifies audit logs, and a spoofed scheme lets a client toggle automatic `Secure` session cookies and browser session binding. Restrict it to your proxy's IP.
 
 ```bash
 FORWARDED_ALLOW_IPS=192.168.1.100
@@ -398,7 +399,7 @@ Total connections across your deployment can reach (pool size + max overflow) x 
 API keys provide programmatic access to Open WebUI with the same permissions as the user who created them. Open WebUI stores a SHA-256 hash and a masked hint for each key. See [API Keys](/features/authentication-access/api-keys).
 
 ```bash
-# Enable API key creation (default: disabled for non-admin users)
+# Enable API key creation and use (default: false, disabled for all users including admins)
 ENABLE_API_KEYS=true
 ```
 
@@ -415,7 +416,7 @@ This is useful when distributing keys to external services or automations, where
 
 ### User permissions
 
-By default, only admins can create API keys. To allow regular users:
+Once `ENABLE_API_KEYS` is `true`, only admins can create API keys by default. Set this variable to allow regular users.
 
 ```bash
 USER_PERMISSIONS_FEATURES_API_KEYS=true
@@ -441,7 +442,7 @@ Open WebUI uses a layered permission system with roles, groups and per-resource 
 # Default role for new users (default: pending)
 DEFAULT_USER_ROLE=pending
 
-# Whether admins bypass resource-level access control (default: true)
+# Whether admins see all users' items in lists/selectors and bypass grants on skills (default: true)
 BYPASS_ADMIN_ACCESS_CONTROL=true
 
 # Whether admins can view all user chats (default: true)
@@ -450,6 +451,8 @@ ENABLE_ADMIN_CHAT_ACCESS=true
 # Whether all users can access all models regardless of group restrictions (default: false)
 BYPASS_MODEL_ACCESS_CONTROL=false
 ```
+
+See [`BYPASS_ADMIN_ACCESS_CONTROL`](/reference/env-configuration#bypass_admin_access_control) for its scope when set to `false` (it controls lists, selectors and skill access, and is not a full security boundary for admins who know an item's ID).
 
 ### OpenAI API passthrough
 
@@ -668,7 +671,7 @@ ENABLE_FUNCTIONS=false
 ENABLE_TOOL_SERVERS=false
 ```
 
-This is stronger than [Safe Mode](#safe-mode). Safe Mode deactivates all Functions but leaves the feature in place. `ENABLE_PLUGINS=false` hides the workspace **Tools** and admin **Functions** pages and stops Tools, Functions, OpenAPI and MCP tool servers, Open Terminal machines, Tether machines and Tether tool servers from loading or running. [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools), [`ENABLE_FUNCTIONS`](/reference/env-configuration#enable_functions) and [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) switch off one of those parts each. All four need a restart. To disable Tether desktop connections on their own, turn off `ENABLE_TETHER` (a persisted runtime setting, so changing it needs no restart and drops active connections on the 15-second permission check), or restrict non-admins with [`USER_PERMISSIONS_FEATURES_TETHER`](/reference/env-configuration#user_permissions_features_tether).
+This is stronger than [Safe Mode](#safe-mode). Safe Mode deactivates all Functions but leaves the feature in place. `ENABLE_PLUGINS=false` hides the workspace **Tools** and admin **Functions** pages and stops Tools, Functions, OpenAPI and MCP tool servers, Open Terminal machines, Tether machines and Tether tool servers from loading or running. [`ENABLE_TOOLS`](/reference/env-configuration#enable_tools), [`ENABLE_FUNCTIONS`](/reference/env-configuration#enable_functions) and [`ENABLE_TOOL_SERVERS`](/reference/env-configuration#enable_tool_servers) switch off one of those parts each. All four need a restart. To disable Tether desktop connections themselves (and Tether-hosted model connections), turn off `ENABLE_TETHER` (a persisted runtime setting, so changing it needs no restart and drops active connections on the 15-second permission check), or restrict non-admins with [`USER_PERMISSIONS_FEATURES_TETHER`](/reference/env-configuration#user_permissions_features_tether).
 
 ### Code execution
 
@@ -709,7 +712,7 @@ Disabling this prevents uploaded Tools from pulling in arbitrary packages at run
 
 ### Workspace access
 
-Control who can create, import, and share Tools and Functions:
+Control who can create and import Tools and access Skills (Functions are always admin-only).
 
 ```bash
 USER_PERMISSIONS_WORKSPACE_TOOLS_ACCESS=false
@@ -717,7 +720,7 @@ USER_PERMISSIONS_WORKSPACE_TOOLS_IMPORT=false
 USER_PERMISSIONS_WORKSPACE_SKILLS_ACCESS=false
 ```
 
-All default to `false`, meaning only administrators can manage Tools and Functions. Keep these restrictive unless you have a specific need and trust the users being granted access.
+All default to `false`, meaning only administrators can manage Tools and Skills (Functions remain admin-only). Keep these restrictive unless you have a specific need and trust the users being granted access.
 
 ---
 
@@ -803,7 +806,7 @@ Running the latest version of Open WebUI helps keep your deployment up to date w
 For Docker deployments, pull the latest image and recreate the container:
 
 ```bash
-docker pull ghcr.io/open-webui/open-webui:main
+docker pull ghcr.io/open-webui/open-webui:<version>
 ```
 
 For multi-replica deployments, update every instance at the same time. Stop all replicas, let one instance run the migrations, then bring the rest back on the new version. See [Updates and migrations](/troubleshooting/wont-start#updates-and-migrations).
@@ -821,7 +824,7 @@ The table below summarizes the key hardening actions covered in this guide. Each
 | [Set `WEBUI_SECRET_KEY`](#secret-key) (multi-replica) | Auto-generated | Explicit shared key |
 | [Review signup policy](#registration) | Disabled after first user | Keep disabled or use `pending` role |
 | [Enable password validation](#password-validation) | Disabled | `ENABLE_PASSWORD_VALIDATION=true` |
-| [Secure cookies](#cookie-settings) | Browser session and device cookies get `Secure` on HTTPS. OAuth, MFA and `owui-session` cookies default to `Secure=false`. `SameSite` defaults to `lax`. | `WEBUI_SESSION_COOKIE_SECURE=true`, `SameSite=strict` |
+| [Secure cookies](#cookie-settings) | Browser session and device cookies get `Secure` on HTTPS. OAuth, MFA and `owui-session` cookies default to `Secure=false`. `SameSite` defaults to `lax`. | `WEBUI_SESSION_COOKIE_SECURE=true`, `SameSite=strict` (`lax` with OAuth) |
 | [Require two-factor sign-in](#two-factor-sign-in) | Disabled | `ENABLE_MFA=true` |
 | [Token revocation](#token-revocation) | Tracked in the database | Automatic with PostgreSQL or SQLite |
 | [Restrict CORS](#cors) | `*` | Your specific domain(s) |
@@ -849,13 +852,13 @@ For organizations where security is a priority, the following practices define t
 
 1. **Place Open WebUI behind a VPN, reverse proxy, or zero-trust access layer with rate limiting and IP allowlisting.** Open WebUI is built for private, trusted networks. Do not expose it directly to the public internet without an additional access control layer in front of it. Configure your proxy to throttle connection rates, limit repeated authentication attempts, restrict access to known IP ranges and use tools like fail2ban to block abusive sources. Restrict `FORWARDED_ALLOW_IPS` to your proxy's IP to prevent header spoofing. [Details](#network-placement)
 
-2. **Serve all traffic over HTTPS and enable all security headers.** Use a reverse proxy that terminates TLS and forwards `X-Forwarded-Proto`. Configure session cookies with `Secure=true` and `SameSite=strict` (or `lax` when using OAuth sign-in). Never serve Open WebUI over plain HTTP in production. Enable HSTS, Content Security Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy and Permissions-Policy. Do not leave CORS set to `*`. Restrict it to only the exact domains that need access. [Details](#https-and-tls)
+2. **Serve all traffic over HTTPS and enable all security headers.** Use a reverse proxy that terminates TLS and forwards `X-Forwarded-Proto`. Configure session cookies with `Secure=true` and `SameSite=strict` (or `lax` when using OAuth sign-in or OAuth MCP tool servers). Never serve Open WebUI over plain HTTP in production. Enable HSTS, Content Security Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy and Permissions-Policy. Do not leave CORS set to `*`. Restrict it to only the exact domains that need access. [Details](#https-and-tls)
 
 ### Authentication and Access Control
 
 3. **Keep registration disabled.** Open WebUI automatically disables signup after the first user registers. The default role for any new account is `pending`, which requires explicit admin approval before the account can access any functionality. Do not re-enable open registration on instances that are accessible beyond a trusted network. [Details](#registration)
 
-4. **Use SSO with your identity provider and disable local authentication.** Integrate with your organization's OAuth/OIDC or LDAP provider. Restrict access to specific email domains and IdP groups, map IdP roles to Open WebUI roles and disable the local login form and password authentication entirely. Limit concurrent sessions per user, enable backchannel logout so sessions are revoked immediately when users are deprovisioned, and do not enable OAuth account merging unless your provider guarantees email verification. [Details](#oauth-and-sso)
+4. **Use SSO with your identity provider and disable local authentication.** Integrate with your organization's OAuth/OIDC or LDAP provider. Restrict access to specific email domains and IdP groups, map IdP roles to Open WebUI roles and disable the local login form (plus password authentication when using OAuth/OIDC without LDAP or trusted headers). Limit concurrent sessions per user, enable backchannel logout so sessions are revoked immediately when users are deprovisioned, and do not enable OAuth account merging unless your provider guarantees email verification. [Details](#oauth-and-sso)
 
 5. **Enforce password complexity and shorten session lifetime.** If local accounts are used, enable password validation and two-factor sign-in. Shorten `BROWSER_SESSION_MAX_AGE` from the 4-week default to a duration appropriate for your environment (for example 8 to 24 hours), and set `BROWSER_SESSION_IDLE_TIMEOUT` if idle sessions should expire. [Details](#password-validation)
 
@@ -869,7 +872,7 @@ For organizations where security is a priority, the following practices define t
 
 ### Data Protection
 
-9. **Restrict data sharing, file uploads and API key access.** Set maximum file sizes, file count limits and restrict allowed file extensions. Disable community sharing (`ENABLE_COMMUNITY_SHARING=false`) and admin bulk export (`ENABLE_ADMIN_EXPORT=false`) if not operationally needed. Keep API key creation restricted to administrators and enable endpoint restrictions to limit which routes each key can access. [Details](#data-sharing-and-export)
+9. **Restrict data sharing, file uploads and API key access.** Set maximum file sizes, file count limits and restrict allowed file extensions. Disable community sharing (`ENABLE_COMMUNITY_SHARING=false`) and admin bulk export (`ENABLE_ADMIN_EXPORT=false`) if not operationally needed. Keep API keys disabled if unused, or restricted to administrators when enabled, and enable endpoint restrictions to limit which routes each key can access. [Details](#data-sharing-and-export)
 
 10. **Encrypt data at rest and maintain regular backups.** For SQLite, use an encrypted filesystem. For PostgreSQL, use disk-level or Transparent Data Encryption. Maintain regular backups, store them in a separate security domain and periodically test your restore procedure. [Details](#sqlcipher)
 

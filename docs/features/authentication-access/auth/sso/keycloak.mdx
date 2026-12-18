@@ -15,7 +15,6 @@ Keycloak also uses port `8080` by default, which causes a conflict. Change the K
 ```bash
 bin/kc.sh start-dev --http-port=9090
 ```
-{/* TODO: Insert image of Keycloak port change console output */}
 
 ## 2. Create a Keycloak Realm
 
@@ -39,23 +38,20 @@ Make sure you have selected the `openwebui` realm. The default is `master`.
 1. Ensure the `openwebui` realm you just created is selected.
 2. In the left menu, click **Clients** → **Create client**.
 3. Set **Client ID** to `open-webui`.
-4. Keep **Client protocol** as `openid-connect`.
-5. Set **Access Type** to `confidential` and click **Save**.
+4. Keep **Client type** (or **Client protocol**) as **OpenID Connect** and click **Next**.
+5. Under **Capability config**, turn on **Client authentication** and click **Next**.
+6. Under **Login settings**, add `http://localhost:8080/oauth/oidc/callback` to **Valid redirect URIs** and click **Save**.
 
 ![access-setting-client](/images/features/auth/keycloak/access-setting-client.png)
 
 ## 4. Enable Client Authentication and Get Credentials
 
-By default, Keycloak 26.x sets Client Authentication to "None", so it needs to be configured manually.
+If you did not turn on **Client authentication** when creating the client, enable it here before copying the secret.
 
-1. Go to **Clients** → **open-webui** → **Settings**.
-2. Check the **Client Authenticator** dropdown.
-3. Change "None" to **Client ID and secret** and click **Save**.
-4. Click the **Advanced** tab.
-5. In the **Client authentication** section, click **Reveal secret** and copy the secret.
-6. Paste this secret into the `OAUTH_CLIENT_SECRET` variable in your `.env` file.
-
-{/* TODO: Insert image of Advanced tab Client Authenticator settings */}
+1. Go to **Clients** → **open-webui** → **Settings** and confirm **Client authentication** is turned on.
+2. Open the **Credentials** tab.
+3. Keep **Client Authenticator** set to **Client Id and Secret** and copy **Client Secret**.
+4. Paste this secret into the `OAUTH_CLIENT_SECRET` variable in your `.env` file.
 
 ## 5. Create a Test User
 
@@ -108,8 +104,6 @@ OPENID_REDIRECT_URI=http://localhost:8080/oauth/oidc/callback
 2. Click the button. You should be redirected to the Keycloak login page.
 3. Log in with `testuser` / `Test1234!`. You should be successfully redirected back to Open WebUI.
 
-{/* TODO: Insert image of the actual login screen */}
-
 ## 9. Configure Keycloak Group Mapping
 
 ### 9.1. Overview
@@ -136,7 +130,6 @@ Configure the mapper with the appropriate settings to include group membership.
 
 ### 9.5. Save and Apply
 -   **Save** the mapper configuration.
--   **Restart** the Open WebUI server to apply the changes.
 
 ### 9.6. Configure Open WebUI Environment Variables
 Add or modify these variables in your `.env` file:
@@ -152,6 +145,8 @@ ENABLE_OAUTH_GROUP_CREATION=true
 # The claim key for groups in the token
 OAUTH_GROUPS_CLAIM=groups
 ```
+
+**Restart Open WebUI after saving `.env`, then sign out and back in to refresh group claims.**
 
 ## 10. Keep Tokens Working for OAuth Connections
 

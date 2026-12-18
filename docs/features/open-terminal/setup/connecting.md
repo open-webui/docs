@@ -36,7 +36,7 @@ Scroll down until you see the **Machines** section with the **Open Terminal** co
 ![The Machines section under Integrations with an Open Terminal connection](/images/open-terminal-connected.png)
 
 :::warning Don't confuse it with "Tools"
-Add Open Terminal in the **Machines** section, not in the **Tools** section under **Connectors**. Only the **Machines** section gives you the built-in file browser and terminal sidebar.
+Add Open Terminal in the **Machines** section. Do not add it under **Connectors** in the **Tools** section. Only the **Machines** section gives you the built-in file browser and terminal sidebar.
 :::
 
 ### 4. Click + and fill in the details
@@ -139,7 +139,7 @@ Without admin access, add a machine in the Tether app. It is yours alone and its
 | `Session` | The user's own Open WebUI token as a bearer token | An empty token |
 | `OAuth` | The user's OAuth access token as a bearer token, when they have an OAuth sign-in session | An empty token |
 
-`Bearer` is the only option that sends the **API Key**, and the only one that authenticates both paths. With `Session` or `OAuth` the model's tools and the file browser can work against a terminal server that accepts that token, while every websocket feature reaches the server with an empty token. Those features work only if the terminal server accepts a connection with no key. Open Terminal is set up with an API key, so keep `Bearer` for it.
+`Bearer` is the only option that sends the **API Key**, and the only one that authenticates both paths. With `Session` or `OAuth` the model's tools and the file browser can work against a terminal server that accepts that token, while the websocket features above reach the server with an empty token. Those features work only if the terminal server accepts a connection with no key. Open Terminal is set up with an API key, so keep `Bearer` for it.
 
 Terminals created from a [Terminals orchestrator](/features/open-terminal/terminals/) connection always use `Bearer` with the connection's **API Key**, whatever **Auth** is set to.
 

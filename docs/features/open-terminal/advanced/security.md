@@ -45,7 +45,7 @@ Without Docker (bare metal mode), the AI can run any command with your user's pe
 
 ## Always set a password
 
-An API key gates all access: anyone who can reach the port and present the key can run commands, read files and control the machine. The server refuses to start without a key. Running `uvicorn` directly requires `OPEN_TERMINAL_API_KEY` to be set, and the CLI generates one when you don't supply your own. Set a strong key of your own so you never depend on the generated one.
+An API key gates all access. Anyone who can reach the port and present the key can run commands, read files and control the machine. Running `uvicorn` directly requires `OPEN_TERMINAL_API_KEY` and refuses to start without it, while the CLI and Docker image generate one when you do not supply your own. Set a strong key of your own so you never depend on the generated one.
 
 ```bash
 -e OPEN_TERMINAL_API_KEY=a-strong-password-here
@@ -53,7 +53,7 @@ An API key gates all access: anyone who can reach the port and present the key c
 
 For production, use a [config file](./configuration.md#config-file) or [Docker secrets](./configuration.md#docker-secrets) so the key stays off the command line.
 
-When you do not supply a key, the server generates one and prints it at startup:
+When you do not supply a key, Open Terminal generates one and prints it at startup.
 
 ```bash
 docker logs open-terminal
@@ -84,7 +84,7 @@ A machine a user adds in Tether is listed under **Your devices** and is reached 
 
 **Open WebUI Access** (under **Advanced** in a machine's connection settings) is off by default for new connections and for existing connections without a saved setting. Turn it on when you want commands and coding agents on the machine to reach Open WebUI as the user who started them, or when you want to use **Content Extraction**. [Tether](/ecosystem/tether) machines always have it on.
 
-When **Open WebUI Access** is on, Open WebUI opens a tunnel to the machine. Commands and coding agents get what that user's [API key](/features/authentication-access/api-keys#endpoint-restrictions) can reach, and admins can narrow that scope with API key endpoint restrictions. Open WebUI blocks tunnel requests for sign-in, OAuth, account and authentication settings with `403`, even when **Open WebUI Access** is on.
+When **Open WebUI Access** is on, Open WebUI opens a tunnel to the machine. Commands and coding agents act as that user and follow the same [API key endpoint restrictions](/features/authentication-access/api-keys#endpoint-restrictions), even when `ENABLE_API_KEYS` or that user's API key permission is off. Open WebUI blocks tunnel requests for sign-in, OAuth, account and authentication settings with `403`, even when **Open WebUI Access** is on.
 
 Once saved, Open WebUI checks **Open WebUI Access** on every incoming tunnel request across workers and returns `403` on existing tunnels when it is off.
 
@@ -126,7 +126,7 @@ For the most secure setup, put Open Terminal on a **private Docker network** tha
 ```yaml title="docker-compose.yml"
 services:
   open-webui:
-    image: ghcr.io/open-webui/open-webui:latest
+    image: ghcr.io/open-webui/open-webui:main
     ports:
       - "3000:8080"
     networks:
@@ -265,7 +265,7 @@ In shared chats, only the machine owner or people with reply access granted by t
 - [ ] Keep **Open WebUI Access** off on machines that do not need to call Open WebUI
 - [ ] Set memory and CPU limits
 - [ ] Use network isolation (internal Docker network)
-- [ ] Enable egress filtering if internet access isn't needed
+- [ ] Enable egress filtering when only specific domains are needed
 - [ ] Don't mount the Docker socket unless necessary
 - [ ] Use `slim` or `alpine` images if you don't need runtime package installs
 - [ ] Give each user their own container when users must be protected from each other

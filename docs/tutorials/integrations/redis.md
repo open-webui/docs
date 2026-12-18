@@ -7,7 +7,7 @@ title: "Redis Websocket Support"
 
 ## When is Redis Required?
 
-Redis is required as soon as more than one Open WebUI process runs (several Uvicorn workers or several instances). [Step 2: Add Redis](/getting-started/advanced-topics/scaling#step-2-add-redis) explains what it coordinates. User sessions and sign-out revocation are stored in the database and work without Redis.
+Redis is required as soon as more than one Open WebUI process runs (several Uvicorn workers or several instances). [Step 2: Add Redis](/getting-started/advanced-topics/scaling#step-2-add-redis) explains what it coordinates. Open WebUI stores user sessions and sign-out revocation in the database, so they work without Redis.
 
 ### Prerequisites
 
@@ -21,20 +21,20 @@ Redis is required as soon as more than one Open WebUI process runs (several Uvic
 
 **Prevent "Max Number of Clients Reached" Errors**
 
-Before configuring Open WebUI to use Redis, you **must** make sure your Redis server itself is properly configured. A common misconfiguration causes connections to accumulate over time, eventually exhausting the connection limit and breaking WebSocket coordination and Redis-backed auth flows (SAML sign-in and OAuth token refreshes) and server-side `owui-session` requests when `ENABLE_STAR_SESSIONS_MIDDLEWARE` is enabled.
+Before configuring Open WebUI to use Redis, you **must** make sure your Redis server itself is properly configured. A common misconfiguration causes connections to accumulate over time, eventually exhausting the connection limit. That breaks WebSocket coordination, SAML sign-in and OAuth token refreshes. If `ENABLE_STAR_SESSIONS_MIDDLEWARE` is enabled, requests using server-side `owui-session` state also fail.
 
 **The Problem:**
 
 Open WebUI uses Redis for:
 - Rate limiting, distributed locks and SAML assertion replay keys
 - WebSocket management (real-time updates)
-- Session storage (if `ENABLE_STAR_SESSIONS_MIDDLEWARE` is enabled)
+- Server-side `owui-session` middleware state for OAuth login, reauthentication and device login flows (when `ENABLE_STAR_SESSIONS_MIDDLEWARE` is enabled). It connects straight to `REDIS_URL` without Sentinel or Cluster settings.
 
-With default Redis settings on some distributions (`maxclients 1000`, `timeout 0`), connections are never closed. Over days or weeks, they accumulate silently until the limit is reached, breaking WebSocket coordination and Redis-backed auth flows (session validation still reads the database and rate limiting falls back to in-memory).
+With default Redis settings on some distributions (a low `maxclients` cap or open-file limit and `timeout 0`), connections are never closed. Over days or weeks, they accumulate silently until the limit is reached, breaking WebSocket coordination and Redis-backed auth flows (session validation still reads the database and rate limiting falls back to in-memory).
 
 **The Symptoms:**
 - Application works fine for days/weeks
-- Suddenly, WebSocket updates stop and Redis-backed auth flows (SAML sign-in and OAuth token refreshes) fail, as do server-side `owui-session` requests when `ENABLE_STAR_SESSIONS_MIDDLEWARE` is enabled
+- Suddenly, WebSocket updates stop, and SAML sign-in and OAuth token refreshes fail. If `ENABLE_STAR_SESSIONS_MIDDLEWARE` is enabled, requests using server-side `owui-session` state also fail
 - Error in logs: `redis.exceptions.ConnectionError: max number of clients reached`
 - May temporarily "fix itself" as old connections eventually die, then fail again
 
@@ -65,7 +65,7 @@ services:
 
 The timeout only affects idle Redis TCP connections. When a connection times out:
 - User sessions are not affected
-- The next request simply opens a new Redis connection (adds ~1-5ms, imperceptible)
+- Standalone Redis connections retry once automatically when opening a replacement connection (adding ~1 to 5 ms). For Sentinel, Cluster and other Redis connections that can otherwise return `ConnectionError` on the first request after an idle disconnect, configure [`REDIS_HEALTH_CHECK_INTERVAL`](#connection-health-checks) below
 
 **Monitoring:**
 
@@ -92,7 +92,7 @@ Open WebUI uses Redis as a **stateful store**. Its keys fall into two groups:
 Under an `allkeys-lru`, `allkeys-lfu` or `allkeys-random` policy, Redis evicts **any** key when memory fills, including the two groups above. That can:
 
 - **drop SAML replay keys, rate limits and locks early**, which lets an unexpired SAML assertion be replayed, resets rate limits and can break concurrent OAuth token refreshes, and
-- **break websockets, session tracking, and configuration** by evicting the persistent pools.
+- **break websockets, presence tracking and cached tool or machine lists** by evicting the persistent keys.
 
 Use **`noeviction`** (the safe default). When memory is exhausted, Redis rejects new writes with an error. That error is loud and recoverable, and auth and session state stay in place:
 
@@ -236,7 +236,7 @@ If you set [`CORS_ALLOW_ORIGIN`](/reference/env-configuration#cors_allow_origin)
 REDIS_KEY_PREFIX="open-webui"
 ```
 
-The `REDIS_KEY_PREFIX` allows multiple Open WebUI instances to share the same Redis instance without key conflicts. `open-webui` is already the default, so this line only matters when you change it, and the prefix is used verbatim in cluster mode too.
+`REDIS_KEY_PREFIX` separates stored keys and task command channels when multiple Open WebUI instances share a Redis server. Socket.IO Pub/Sub still uses the shared `socketio` and `socketio#*` channels across all databases on a Redis server, so run separate Redis servers for separate installations that use `WEBSOCKET_MANAGER=redis`. `open-webui` is already the default, so this line only matters when you change it, and the prefix is used verbatim in cluster mode too.
 
 ### Sentinel Failover Configuration
 
@@ -439,7 +439,7 @@ You can also verify that Open WebUI is actually writing data to Redis:
 docker exec -it redis redis-cli --scan --pattern "open-webui*"
 ```
 
-If Redis is configured correctly, you should see keys with your configured prefix, such as `open-webui:session_pool` and `open-webui:usage_pool` once someone has the UI open and `open-webui:ratelimit:*` after a password sign-in. If you set `WEBSOCKET_REDIS_URL` to another database, the two pools live there (add `-n <db>` to the command). Persisted configuration lives in the database.
+If Redis is configured correctly, you should see keys with your configured prefix, such as `open-webui:session_pool` once someone has the UI open, `open-webui:usage_pool` once a model is in use and `open-webui:ratelimit:*` after a password sign-in. If you set `WEBSOCKET_REDIS_URL` to another database, the two pools live there (add `-n <db>` to the command). Persisted configuration lives in the database.
 
 The `/ready` endpoint also returns 503 while Redis does not answer, so a readiness probe on it catches a lost Redis connection.
 
@@ -486,7 +486,7 @@ The `/ready` endpoint also returns 503 while Redis does not answer, so a readine
 - Active-user counts or model lists of one installation show up in the other
 
 **Solution:**
-Use different `REDIS_KEY_PREFIX` values for each installation:
+Use separate Redis servers when running separate installations with `WEBSOCKET_MANAGER=redis`, because Socket.IO Pub/Sub shares `socketio` and `socketio#*` channels across all databases regardless of `REDIS_KEY_PREFIX`. For stored keys and task command channels, set different `REDIS_KEY_PREFIX` values for each installation.
 
 ```bash
 # Instance 1
@@ -528,14 +528,14 @@ Continuously growing memory usually means key growth. Investigate the cause befo
    maxmemory-policy noeviction
    ```
 
-4. Avoid `FLUSHDB`/`FLUSHALL` on a live instance. It wipes live websocket state, locks, rate limits and SAML replay keys. Restart the Redis container during a maintenance window to clear accumulated state.
+4. Avoid `FLUSHDB`/`FLUSHALL` on a live instance. It wipes live websocket state, locks, rate limits and SAML replay keys. Stop Open WebUI and run `FLUSHDB` (or recreate the Redis data volume) during a maintenance window if you need to clear accumulated keys.
 
 #### Issue: "max number of clients reached" after days/weeks of operation
 
 **Symptoms:**
 
 - Application worked fine for an extended period, then suddenly fails
-- WebSocket coordination fails and Redis-backed auth flows (SAML sign-in and OAuth token refreshes) and server-side `owui-session` requests when `ENABLE_STAR_SESSIONS_MIDDLEWARE` is enabled return errors
+- WebSocket coordination fails, and SAML sign-in and OAuth token refreshes return errors. If `ENABLE_STAR_SESSIONS_MIDDLEWARE` is enabled, requests using server-side `owui-session` state also return errors
 - Error in logs: `redis.exceptions.ConnectionError: max number of clients reached`
 - May temporarily recover, then fail again
 

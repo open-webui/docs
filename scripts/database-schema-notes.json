@@ -31,7 +31,7 @@
 		},
 		"app": {
 			"summary": "Installed [Apps](/features/channels/apps) and their encrypted credentials.",
-			"intro": "The app table backs [Apps](/features/channels/apps).",
+			"intro": "",
 			"columns": {
 				"id": "Unique identifier (UUID), the `app_id` sent to the app",
 				"slug": "The app handle chosen at install",
@@ -89,18 +89,18 @@
 			"notes": "Things to know about the auth table:\n\n- Uses UUID for primary key\n- One-to-One relationship with the `user` table (shared id)\n- Some accounts have an auth row with an empty `password`, which never matches a login."
 		},
 		"auth_session": {
-			"summary": "Renewable sign-in sessions for native apps such as [Tether](/ecosystem/tether).",
+			"summary": "Renewable sign-in sessions for browsers, native apps such as [Tether](/ecosystem/tether) and API clients.",
 			"intro": "",
 			"columns": {
 				"id": "Unique session identifier (UUID)",
 				"user_id": "The signed-in user; empty while a browser sign-in request waits for approval",
 				"refresh_token_id": "Identifier of the current refresh token; empty until the sign-in is completed",
-				"data": "The app's name and the state of a pending sign-in request",
+				"data": "Session metadata such as the app name, session type, browser binding data and the state of a pending sign-in request",
 				"created_at": "Session creation timestamp",
 				"updated_at": "Session last update timestamp",
 				"expires_at": "Expiration timestamp"
 			},
-			"notes": "Things to know about the auth_session table:\n\n- A row is either a session created by a signed-in user or a pending sign-in request that becomes a session once the app completes the sign-in. See [native client sign-in](/reference/api/users#native-clients) for the sign-in flow.\n- `user_id` carries no foreign key. The relationship to `user` is one-to-many. A user can hold several sessions, one per signed-in app.\n- `expires_at` of a pending request is 10 minutes after its creation. Of a session it is [`SESSION_EXPIRES_IN`](/reference/env-configuration#session_expires_in) after its creation or last token refresh. Expired rows are deleted whenever a new row is created.\n- Signing out and deleting the session through the API remove the row."
+			"notes": "Things to know about the auth_session table:\n\n- A row is either a session created by a signed-in user or a pending sign-in request that becomes a session once the app completes the sign-in. See [native client sign-in](/reference/api/users#native-clients) for the sign-in flow.\n- `user_id` carries no foreign key. The relationship to `user` is one-to-many. A user can hold several sessions, one per signed-in browser, app or client.\n- `expires_at` of a pending request is 10 minutes after its creation. Of a session, it is fixed when the session is created using [`BROWSER_SESSION_MAX_AGE`](/reference/env-configuration#browser_session_max_age) for browsers (or [`SESSION_MAX_AGE`](/reference/env-configuration#session_max_age) when set to `-1` or `0`) and [`SESSION_MAX_AGE`](/reference/env-configuration#session_max_age) for bearer sessions. When [`ENABLE_BROWSER_SESSION_BINDING`](/reference/env-configuration#enable_browser_session_binding) is on, a new HTTPS browser session starts with a 2-minute `expires_at` (capped at the full deadline) until its first refresh writes the full deadline calculated at creation. Later refreshes keep `expires_at` unchanged. When [`BROWSER_SESSION_IDLE_TIMEOUT`](/reference/env-configuration#browser_session_idle_timeout) is enabled, `updated_at` tracks browser user interaction. Expired rows are deleted whenever a new row is created.\n- Signing out and deleting the session through the API remove the row."
 		},
 		"automation": {
 			"summary": "Stores user-defined scheduled automations.",
@@ -150,7 +150,7 @@
 				"created_at": "Creation timestamp",
 				"updated_at": "Last update timestamp"
 			},
-			"notes": "Things to know about the calendar table:\n\n- A default \"Personal\" calendar is auto-created on first access.\n- The \"Scheduled Tasks\" calendar is **virtual**. It is not stored in this table. Instead, the API synthesizes it at response time (with constant ID `__scheduled_tasks__`) for users who have Automations access. Automation RRULE future runs and past execution records are rendered as virtual events on this calendar.\n- Access control is managed via the `access_grant` table with `resource_type = 'calendar'`, enabling calendar sharing between users and groups.\n- A user can only delete non-default calendars. Deleting a calendar cascades to all its events, attendees, and access grants."
+			"notes": "Things to know about the calendar table:\n\n- A default \"Personal\" calendar is auto-created on first access.\n- The \"Scheduled Tasks\" calendar is **virtual**. It is not stored in this table. Instead, the API synthesizes it at response time (with constant ID `__scheduled_tasks__`) for users who have Automations access. Automation RRULE future runs and past execution records are rendered as virtual events on this calendar.\n- Access control is managed via the `access_grant` table with `resource_type = 'calendar'`, enabling calendar sharing between users, groups and teams (see [Access Grant Table](#access_grant)).\n- A user can only delete non-default calendars. Deleting a calendar cascades to all its events, attendees, and access grants."
 		},
 		"calendar_event": {
 			"summary": "Stores calendar events with recurrence (RRULE) support.",
@@ -264,11 +264,11 @@
 				"created_at": "Timestamp when membership was created",
 				"updated_at": "Last update timestamp (nanoseconds)"
 			},
-			"notes": "Things to know about the channel_member table:\n\n- `status` is written as `joined` when the membership is created. Leaving a channel writes `left`, sets `is_active` to false and stamps `left_at`. The row survives.\n- `is_active` is the flag that channel listings and member listings filter on, so a membership someone has left drops out of those results while remaining in the table. It is also written by `POST /api/v1/channels/{id}/members/active`.\n- `last_read_at` is stamped when the membership is created and updated over the socket connection when the user reads the channel.\n- `role` is read in one place, to test whether a member is a `manager`. Nothing writes `manager`. User memberships leave `role` null and app memberships are written as `member`, so that test never matches. Manager-only actions such as viewing and creating channel webhooks fall through to the other two branches of the check: the channel's own `user_id`, or an instance admin.\n- `is_channel_muted` is the member's [**Mentions only**](/features/channels#muting-a-channel) setting, written by `POST /api/v1/channels/{id}/members/mute`. Muting a standard channel the member has never opened creates their membership row. While it is true, channel notification webhooks reach the member only for messages that mention them.\n- `joined_at` is NOT NULL in the database while the SQLAlchemy model omits the flag. The database constraint is the one that applies.\n- Removing an app from a channel, or uninstalling the app, sets `is_active` to false and stamps `left_at`. `status` stays `joined`. Adding the app again reactivates the same row.\n- A check constraint requires exactly one of the two on every row, and (`channel_id`, `app_id`) is unique.\n- Deleting a user account leaves their `channel_member` rows in place. Member listings skip rows whose user no longer exists."
+			"notes": "Things to know about the channel_member table:\n\n- `status` is written as `joined` when the membership is created. Leaving a channel writes `left`, sets `is_active` to false and stamps `left_at`. The row survives.\n- `is_active` is the flag that channel listings and member listings filter on, so a membership someone has left drops out of those results while remaining in the table. It is also written by `POST /api/v1/channels/{id}/members/active`.\n- `last_read_at` is stamped when the membership is created and updated over the socket connection when the user reads the channel.\n- `role` is read in one place, to test whether a member is a `manager`. Nothing writes `manager`. User memberships leave `role` null and app memberships are written as `member`, so that test never matches. Manager-only actions such as viewing and creating channel webhooks fall through to the other two branches of the check: the channel's own `user_id`, or an instance admin.\n- `is_channel_muted` is the member's [**Mentions only**](/features/channels#muting-a-channel) setting, written by `POST /api/v1/channels/{id}/members/mute`. Muting a standard channel the member has never opened creates their membership row. While it is true, channel notification webhooks reach the member only for messages that mention them.\n- `joined_at` is NOT NULL in the database while the SQLAlchemy model omits the flag. The database constraint is the one that applies.\n- Removing an app from a channel, or uninstalling the app, sets `is_active` to false and stamps `left_at`. `status` stays `joined`. Adding the app again reactivates the same row.\n- A check constraint (`ck_channel_member_identity`) requires exactly one of `user_id` or `app_id` on every row.\n- Deleting a user account leaves their `channel_member` rows in place. Member listings skip rows whose user no longer exists."
 		},
 		"channel_webhook": {
 			"summary": "Stores per-channel incoming webhooks for unauthenticated posting.",
-			"intro": "Incoming webhooks that post messages into one channel without a signed-in user.",
+			"intro": "",
 			"columns": {
 				"id": "Unique identifier (UUID)",
 				"channel_id": "Channel the webhook posts into",
@@ -541,7 +541,7 @@
 		},
 		"knowledge_directory": {
 			"summary": "Nestable folders that organize files within a knowledge base.",
-			"intro": "Nestable folders that organize the files inside one knowledge base. The `directory_id` column on the [Knowledge File Table](#knowledge_file) links files to them.",
+			"intro": "The `directory_id` column on the [Knowledge File Table](#knowledge_file) links files to them.",
 			"columns": {
 				"id": "Unique identifier (UUID)",
 				"knowledge_id": "Parent knowledge base",
@@ -565,7 +565,7 @@
 				"created_at": "Creation timestamp",
 				"updated_at": "Last update timestamp"
 			},
-			"notes": "Things to know about the knowledge_file table:\n\n- Foreign key relationships with CASCADE delete\n- Indexed on `knowledge_id`, `file_id` and `user_id` for performance\n- `directory_id` is the one foreign key here that sets null on delete while the others cascade. Deleting a directory keeps its files and sets their `directory_id` to null, which puts them at the root of their knowledge base.\n\nAccess control for resources (models, knowledge bases, tools, prompts, notes, files, channels) is managed through the `access_grant` table. Each grant entry specifies a resource, a principal (user or group), and a permission level (read or write). See the [Access Grant Table](#access_grant) section above for details."
+			"notes": "Things to know about the knowledge_file table:\n\n- Foreign key relationships with CASCADE delete\n- Indexed on `knowledge_id`, `file_id` and `user_id` for performance\n- `directory_id` is the one foreign key here that sets null on delete while the others cascade. Deleting a directory keeps its files and sets their `directory_id` to null, which puts them at the root of their knowledge base."
 		},
 		"memory": {
 			"summary": "Maintains chat history and context memory.",
@@ -646,6 +646,15 @@
 				"created_at": "Creation timestamp"
 			},
 			"notes": "Things to know about the model history table:\n\n- The snapshot holds `name`, `base_model_id`, `params` and `meta`. The hidden flag, the enabled switch and the access grants stay on the live model."
+		},
+		"nonce": {
+			"summary": "Stores one-time keys until they expire when Redis is not configured, such as SAML assertion IDs used to block replay across workers and restarts.",
+			"intro": "",
+			"columns": {
+				"id": "Unique one-time key, for example `auth:saml:<assertion id>`",
+				"expires_at": "Expiration timestamp (epoch seconds)"
+			},
+			"notes": "Expired rows are deleted whenever a new key is claimed."
 		},
 		"note": {
 			"summary": "Stores user-created notes and annotations.",

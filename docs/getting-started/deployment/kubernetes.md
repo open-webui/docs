@@ -176,7 +176,7 @@ extraEnvVars:
 
 The PVC stores SQLite, local vector data, uploads and model caches at `/app/backend/data`. Keep both the replica count and worker count at one. The keep annotation retains this PVC during Helm uninstall.
 
-Local embedding models may download during the first startup. Allow the necessary model-download access or prepare those assets in advance. Session revocation is stored in the database, so Redis is optional for this path.
+Local embedding models may download during the first startup. Allow the necessary model-download access or prepare those assets in advance. Open WebUI stores session revocation in the database, so Redis is optional for this path.
 
 ### Production {#production}
 
