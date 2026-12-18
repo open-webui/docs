@@ -62,9 +62,9 @@ Click **Save**. The connection appears under **Open Terminal** with its toggle s
 
 ![The saved Open Terminal connection listed and enabled](/images/open-terminal-connected.png)
 
-### 6. (Optional) Restrict access to specific groups
+### 6. Give users access
 
-Click **Access** at the top of the form and pick the users or groups who may use the machine.
+A new machine is available only to admins. Click **Access** at the top of the form and pick the users or groups who may use the machine, or make it public.
 
 ![The access control panel listing user groups with checkboxes](/images/open-terminal-access-grants.png)
 

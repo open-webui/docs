@@ -54,7 +54,7 @@ Click **Install**. Open WebUI shows the host key fingerprint of the machine. Com
 The current installation step appears as Open WebUI works. When it reaches **Ready**, the machine appears under **Machines** and works like any other machine. Open Terminal lives in `~/.open-webui/` in the home directory of the SSH user. If a package fails to install, the machine still works and shows a warning with the command to run on the machine yourself.
 
 :::warning Who can use it
-Everyone who has access to the machine can run commands and see every file the SSH user can. Use a dedicated user for machines you share, and set who gets access with the **Access** button on the machine, as in [Connecting Open Terminal](./connecting.md#6-optional-restrict-access-to-specific-groups).
+Everyone who has access to the machine can run commands and see every file the SSH user can. Use a dedicated user for machines you share, and set who gets access with the **Access** button on the machine, as in [Connecting Open Terminal](./connecting.md#6-give-users-access).
 :::
 
 ---
