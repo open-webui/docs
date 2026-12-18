@@ -17,6 +17,7 @@ These contributed guides cover specific integration scenarios with step-by-step 
 |----------|-------------------|---------|
 | [Azure OpenAI (Entra ID)](/tutorials/integrations/llm-providers/azure-openai) | Keyless authentication to Azure OpenAI via Entra ID | Admin · 30 to 60 min |
 | [DeepSeek R1 Dynamic](/tutorials/integrations/llm-providers/deepseekr1-dynamic) | Run the full 671B DeepSeek-R1 model via llama.cpp | Developer · 45 min |
+| [GenMagic (Chat, Images & TTS)](/tutorials/integrations/llm-providers/genmagic) | Connect 450+ chat, image, and speech models with one API key | Admin · 5 min |
 
 ---
 

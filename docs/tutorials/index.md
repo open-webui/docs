@@ -39,6 +39,7 @@ Connect Open WebUI to LLM providers, monitoring platforms, developer tools and e
 |----------|-------------------|---------|
 | [Azure OpenAI (Entra ID)](/tutorials/integrations/llm-providers/azure-openai) | Keyless authentication to Azure OpenAI | Admin · 30 to 60 min |
 | [DeepSeek R1 Dynamic](/tutorials/integrations/llm-providers/deepseekr1-dynamic) | Run the full 671B DeepSeek-R1 via llama.cpp | Developer · 45 min |
+| [GenMagic (Chat, Images & TTS)](/tutorials/integrations/llm-providers/genmagic) | Connect 450+ chat, image, and speech models with one API key | Admin · 5 min |
 | [Langfuse](/tutorials/integrations/monitoring/langfuse) | Trace LLM usage and evaluate prompt quality | Admin · 10 min |
 | [Jupyter Notebooks](/tutorials/integrations/dev-tools/jupyter) | Code interpreter with Jupyter integration | Developer · 20 min |
 | [Firefox Sidebar](/tutorials/integrations/dev-tools/firefox-sidebar) | Pin Open WebUI in Firefox's AI sidebar | User · 5 min |
