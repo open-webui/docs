@@ -259,7 +259,7 @@ For questions about our security process, write to [security@openwebui.com](mail
 
 Open WebUI is designed for private, trusted networks and ships with defaults optimized for ease of setup. Production deployments handling sensitive data should review the [Hardening Guide](../getting-started/advanced-topics/hardening.md) for a comprehensive checklist.
 
-A key consideration: **without Redis, signing out does not revoke the JWT token of that session**. It remains valid until it expires (default: 4 weeks). Password changes and an administrator's **Sign out all devices** end every session of an account with or without Redis. For production deployments, either configure [Redis](../tutorials/integrations/redis.md) or shorten `JWT_EXPIRES_IN` to limit the window of exposure. See [Token Revocation](../getting-started/advanced-topics/hardening.md#token-revocation) for details.
+Sessions are stored in the database, so single-session sign-out, OIDC back-channel logout, password changes and an administrator's **Sign out all devices** revoke sessions with or without Redis. See [Token Revocation](../getting-started/advanced-topics/hardening.md#token-revocation) for details.
 
 ---
 

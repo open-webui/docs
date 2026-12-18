@@ -90,4 +90,28 @@ Models, Knowledge bases, Tools and Skills all support fine-grained access contro
 
 There are two primary roles. **Admins** have full system access. **Users** have capabilities defined by default permissions plus group memberships. A third role, **Pending**, holds new sign-ups in a queue for admin approval.
 
+### Sessions
+
+Browser sign-ins store a short-lived access token and a rotating refresh token in `HttpOnly` cookies. Signing out in one tab signs out every other tab in that browser and revokes the session in the database straight away. On HTTPS, Open WebUI binds each new browser session to a key stored in that browser so refreshing requires the same browser ([`ENABLE_BROWSER_SESSION_BINDING`](/reference/env-configuration#enable_browser_session_binding), enabled by default). Behind a TLS proxy, forward the HTTPS scheme so binding turns on.
+
+Every session has a fixed maximum lifetime measured from sign-in, and refreshing keeps that original deadline. Set **Browser Session Max Age** in **Settings > Authentication** (admin section) ([`BROWSER_SESSION_MAX_AGE`](/reference/env-configuration#browser_session_max_age), default `4w`) to control how long browser sessions last. Setting it to `-1` or `0` applies [`SESSION_MAX_AGE`](/reference/env-configuration#session_max_age) (default `90d`) to browsers as well. To sign out inactive browser sessions after a period without clicks, typing, scrolling or touch, set [`BROWSER_SESSION_IDLE_TIMEOUT`](/reference/env-configuration#browser_session_idle_timeout) (default `-1`, off).
+
+Non-browser clients and native apps use bearer sessions capped by `SESSION_MAX_AGE` when [`ENABLE_BEARER_SESSIONS`](/reference/env-configuration#enable_bearer_sessions) is enabled (the default). Scripts and integrations can use an [API key](/features/authentication-access/api-keys) or sign in as a non-browser client for a short-lived bearer token.
+
+### Reauthentication
+
+In **Settings > Authentication** (admin section), **Require reauthentication** ([`ENABLE_REAUTHENTICATION`](/reference/env-configuration#enable_reauthentication), enabled by default) asks users to confirm their identity again when their last verified sign-in is older than **Reauthentication window** ([`REAUTHENTICATION_MAX_AGE`](/reference/env-configuration#reauthentication_max_age), default `5m`). Refreshing a session leaves that sign-in time unchanged.
+
+Open WebUI checks reauthentication before these actions.
+
+- Creating or replacing your own API key
+- Rotating another user's API key as an administrator
+- Creating a bearer session or approving a new device or app sign-in
+- Replacing an authenticator or generating new recovery codes
+- Changing **Require reauthentication** or **Reauthentication window**
+
+For OIDC sessions, Open WebUI accepts the `auth_time` claim from a verified ID token or MFA verification. For trusted-header, SAML and non-OIDC OAuth sessions, only MFA verification provides a verified sign-in time. A silent OIDC sign-in keeps the earlier `auth_time` from the ID token when the provider sends one, and has no verified sign-in time when the provider omits it. An OAuth token exchange without an MFA step has no verified sign-in time, so a non-browser session needs a separate interactive sign-in for protected actions, while a browser session can confirm identity through a supported method. For sessions signed in with OIDC, Google or Microsoft when Open WebUI MFA is not required, the confirmation dialog offers a button that opens a sign-in pop-up. For SSO or trusted-header sessions with no verified sign-in time, users can select **Sign in again** on the device confirmation page to approve that single device.
+
+When a native app requests access, Open WebUI shows a confirmation prompt naming the requesting app before completing the sign-in.
+
 [**Roles →**](/features/authentication-access/rbac/roles) · [**Permissions →**](/features/authentication-access/rbac/permissions) · [**Groups →**](/features/authentication-access/rbac/groups)

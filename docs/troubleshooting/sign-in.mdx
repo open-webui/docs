@@ -57,6 +57,8 @@ WEBUI_SESSION_COOKIE_SECURE=true   # false when serving over plain HTTP
 WEBUI_AUTH_COOKIE_SECURE=true      # false when serving over plain HTTP
 ```
 
+Open WebUI sets `Secure` automatically on browser session and device cookies when `X-Forwarded-Proto` is `https`, so make sure the proxy does not send `X-Forwarded-Proto: https` over plain HTTP. See [Cookie settings](/getting-started/advanced-topics/hardening#cookie-settings).
+
 A proxy that caches `/api`, `/oauth`, `/callback`, `/login`, `/ws` or `/websocket` causes random, intermittent failures and stale tokens. Exclude them:
 
 ```nginx
@@ -162,8 +164,10 @@ The log shows `Username claim is missing, using email as name`: the claim in [`O
 
 ## A signed-out session still works {#signed-out-token-still-valid}
 
-:::warning
-Without Redis, a signed-out token stays valid until it expires ([`JWT_EXPIRES_IN`](/reference/env-configuration#jwt_expires_in), default `4w`), and OIDC back-channel logout cannot revoke tokens either.
-:::
+Sessions are tracked in the database, so single-session sign-out and OIDC back-channel logout revoke sessions with or without Redis. If access continues after signing out, confirm the caller uses a session cookie or bearer session and check that every replica shares the same database. API keys stay valid until you delete or regenerate them. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
 
-Configure Redis or shorten `JWT_EXPIRES_IN`. Without Redis, an admin can still end all of an account's sessions with **Sign out all devices** in the user's edit dialog. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
+## Browser session binding fails on HTTPS sign-in
+
+If sign-in over HTTPS fails with `Browser session binding requires Web Crypto and access to site storage.`, the browser could not use Web Crypto or IndexedDB. [`ENABLE_BROWSER_SESSION_BINDING`](/reference/env-configuration#enable_browser_session_binding) is `true` by default for new HTTPS browser logins.
+
+Allow site storage for the Open WebUI domain (for example, turn off strict private-browsing storage blocks or extensions that block IndexedDB) and sign in again. Set `ENABLE_BROWSER_SESSION_BINDING=false` only if your clients cannot support it.

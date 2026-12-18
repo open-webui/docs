@@ -54,7 +54,7 @@ In a chat with replies allowed:
 - Anyone who can write into the chat and has **Allow Regenerate Response** can **Regenerate** any reply. The new version belongs to whoever generated it, and each person continues, stops and rates only their own versions.
 - Anyone who can write and has [**Allow Chat Edit**](/features/authentication-access/rbac/permissions#3-chat-permissions) can edit any prompt. **Send** adds the edited prompt as a new branch with a new reply and leaves the original. Others stay on the branch they had selected.
 - Only the owner can save an edit in place, and only on their own messages and the reply versions they generated. On someone else's message the editor offers **Send** on a prompt and **Save As Copy** on a reply. **Delete** on a reply shows only to the owner, on versions the owner generated, once the reply has more than one version.
-- Anyone who can write can change and save the chat's model, terminal and working folder, and use the chat's own terminal.
+- Anyone who can write can change and save the chat's model, terminal and working folder, and use the chat's own terminal. Only the machine's owner, or people they shared the chat with for replies (directly or in a folder with write access), reuse a chat's [Open Terminal agent](/features/open-terminal/agents) machine.
 - Only the owner's messages generate titles and tags or change the chat's attached files and chat variables. Other people's turns run without the chat's variables.
 - Someone who reaches the chat only through an **Open** link sees the snapshot.
 - When someone loses access, the chat closes for them at once.

@@ -59,6 +59,8 @@ The editor saves with **Save & Update** (**Save & Create** for a new model). Whe
 | **Access** | The **Access** button at the top right sets who can use the model. See [Share a model](#share-a-model) |
 | **Language** | The globe selector at the top right, next to **Access**, switches the editor to a translation of the name, description, prompt suggestions and model controls. See [Translations](#translations) |
 
+When you set an uploaded avatar, background, voice avatar or animation owned by someone other than the model owner, Open WebUI saves a copy under the model owner's account. The original owner can then revoke access to the original file independently.
+
 ### Write the system prompt
 
 The system prompt defines the model's behavior and persona. Plain text, Markdown lists and short structured sections all work. How closely the model follows it depends on the base model and on any extra instructions added by tools, files, RAG, skills, memory or filters. If a model still ignores a rule, try a stronger model first.
@@ -216,7 +218,7 @@ From the model list, click the ellipsis (**...**) on any model:
 | **Share** | Share to the Open WebUI community |
 | **Delete** | Permanently remove the model |
 
-Rows you can edit also carry an **Enabled** switch, in **Workspace > Models** and in **Settings > Models** (admin section) alike. Switching it off pulls that one model out of the model list for everyone. It leaves the selector, and a request that names it fails with **"Model not found"**. Nothing is deleted, every other model stays where it was, and switching it back on brings the model straight back.
+Rows you can edit also carry an **Enabled** switch, in **Workspace > Models** and in **Settings > Models** (admin section) alike. Switching a model off removes it from the model list for everyone and causes requests for it to fail with **"Model not found"**. Switching off a base model also blocks custom models built on it, unless chat completions fall back to a default model when [`ENABLE_CUSTOM_MODEL_FALLBACK`](/reference/env-configuration#enable_custom_model_fallback) is enabled. Switching a model off still applies when [`BYPASS_MODEL_ACCESS_CONTROL`](/reference/env-configuration#bypass_model_access_control) is enabled. Nothing is deleted, and switching it back on restores the model.
 
 **Hide** is the lighter option. It keeps the model in the list and only takes it out of the selector, which is why a hidden base model still powers the custom models built on it. A hidden model still comes back from `/api/models` with `info.meta.hidden` set to `true`, and still answers API requests that name it.
 
@@ -276,7 +278,7 @@ To fix either, an admin chooses **Make Public** in the base model's ellipsis (**
 
 **The user cannot read the model itself** (`reason=model_read_denied`, or `reason=model_unregistered` for a base model with no saved entry). Share it with them, see [Share a model](#share-a-model). A link such as `/?model=<id>` does not grant access.
 
-**The model is switched off.** A model whose **Enabled** switch is off is gone from the model list, so every request that names it fails. **Hide** does not cause this.
+**The model is switched off.** A model whose **Enabled** switch is off fails every request (logged as `reason=model_inactive` on direct provider endpoints). When a base model is switched off, custom models built on it also fail (logged as `reason=base_model_inactive` on direct provider endpoints), unless chat completions fall back to a default model when [`ENABLE_CUSTOM_MODEL_FALLBACK`](/reference/env-configuration#enable_custom_model_fallback) is enabled. **Hide** leaves the model reachable. See [Manage your models](#manage-your-models).
 
 **The base model is gone.** When no connection offers the base model anymore, for example after a provider retired it, a connection was removed or a connection is unreachable, every custom model built on it fails. With [`ENABLE_CUSTOM_MODEL_FALLBACK`](/reference/env-configuration#enable_custom_model_fallback) set to `True`, it falls back to the first [Selected Model](/features/models/model-settings#set-a-default-model-for-everyone) instead, as long as one is set and the user can read it. Point the custom model at an available base model to fix it for good.
 

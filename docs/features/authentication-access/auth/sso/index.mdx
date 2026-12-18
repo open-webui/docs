@@ -50,9 +50,9 @@ Check out our [troubleshooting guide](/troubleshooting/sign-in)
 | `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY`  | `WEBUI_SECRET_KEY` | A secret key for encrypting OAuth tokens stored on the server. Must be shared across all instances in a cluster. |
 | `OAUTH_CLIENT_INFO_ENCRYPTION_KEY`    | `WEBUI_SECRET_KEY` | A secret key for encrypting OAuth client information stored on the server, used for OAuth 2.1 authentication for MCP servers. |
 | `ENABLE_OAUTH_ID_TOKEN_COOKIE`        | `true`             | For backward compatibility. Controls if the legacy `oauth_id_token` cookie is set. Recommended to set to `false`. The cookie is set on OAuth sign-ins that skip the MFA step. With MFA on, an integration that depends on it needs [`MFA_ALLOW_OAUTH_BYPASS=true`](/reference/env-configuration#mfa_allow_oauth_bypass). |
-| `ENABLE_OAUTH_TOKEN_EXCHANGE`         | `false`            | Enables the token exchange endpoint for external apps to exchange OAuth tokens for Open WebUI JWTs. Pair it with `OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS`. |
+| `ENABLE_OAUTH_TOKEN_EXCHANGE`         | `false`            | Enables the token exchange endpoint for external apps to exchange OAuth tokens for short-lived Open WebUI bearer tokens. Pair it with `OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS`. |
 | `OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS` | *empty*        | Comma-separated OAuth client IDs whose tokens the exchange endpoint accepts. Empty performs no client check, accepting any token the provider validates. |
-| `ENABLE_OAUTH_BACKCHANNEL_LOGOUT`     | `false`            | Enables OIDC Back-Channel Logout endpoint (`POST /oauth/backchannel-logout`) for IdP-initiated logout. Requires Redis for JWT revocation. |
+| `ENABLE_OAUTH_BACKCHANNEL_LOGOUT`     | `false`            | Enables OIDC Back-Channel Logout endpoint (`POST /oauth/backchannel-logout`) for IdP-initiated logout. Revokes user sessions in the database and deletes stored OAuth sessions. |
 | `OAUTH_MAX_SESSIONS_PER_USER`         | `10`               | Maximum concurrent OAuth sessions per user per provider. Prevents unbounded growth while allowing multi-device usage. |
 
 :::warning
@@ -68,6 +68,8 @@ Check out our [troubleshooting guide](/troubleshooting/sign-in)
    With the default `ENABLE_OAUTH_PERSISTENT_CONFIG=false`, the **OAuth / OIDC** section of **Settings > Authentication** (admin section) is read-only, so you can edit it only after you set the variable to `true`. See [Read-only OAuth settings](#read-only-oauth-settings).
 
 3. **Required Variables**: Always verify you're using the exact variable names from the [environment configuration documentation](https://docs.openwebui.com/reference/env-configuration/). Common mistakes include using non-existent variables like `OIDC_CONFIG`.
+
+4. **TLS certificates**: Open WebUI trusts the system certificate store and honors `SSL_CERT_FILE` for outbound requests to OAuth and OIDC providers. If your provider uses a private CA, see [Add your CA to the container's trust store](/troubleshooting/models-unreachable#custom-ca-store).
 
 :::
 
@@ -122,15 +124,15 @@ Request the `offline_access` scope to get a refresh token that keeps working. Mi
 - **Microsoft**: `MICROSOFT_OAUTH_SCOPE=openid email profile offline_access`
 - **Google**: set `access_type` and `prompt`, see [Google](#google).
 
-Keep [`JWT_EXPIRES_IN`](/reference/env-configuration#jwt_expires_in) shorter than the time the provider keeps an unused refresh token valid. The user then has to sign in to Open WebUI again before the refresh token runs out. That sign-in stores a fresh one. The [Keycloak](/features/authentication-access/auth/sso/keycloak) and [Okta](/tutorials/auth-sso/okta-oidc-sso) guides cover the provider side.
+Keep [`BROWSER_SESSION_MAX_AGE`](/reference/env-configuration#browser_session_max_age) shorter than the time the provider keeps an unused refresh token valid. The user then has to sign in to Open WebUI again before the refresh token runs out. That sign-in stores a fresh one. The [Keycloak](/features/authentication-access/auth/sso/keycloak) and [Okta](/tutorials/auth-sso/okta-oidc-sso) guides cover the provider side.
 
 ### OAuth Token Exchange for External Applications
 
-Open WebUI also supports **OAuth Token Exchange**, allowing external applications to authenticate with Open WebUI by exchanging an OAuth provider's access token for an Open WebUI JWT session token. This is useful for programmatic access from scripts, CLI tools, or services that already have OAuth tokens from your identity provider.
+Open WebUI also supports **OAuth Token Exchange**, allowing external applications to authenticate with Open WebUI by exchanging an OAuth provider's access token for a short-lived Open WebUI bearer token. This is useful for programmatic access from scripts, CLI tools or services that already have OAuth tokens from your identity provider.
 
 **Example use case:** A CLI tool that has obtained an OAuth access token from your identity provider can exchange it for an Open WebUI token to make API calls to Open WebUI.
 
-To enable this feature, set `ENABLE_OAUTH_TOKEN_EXCHANGE=true` and list the OAuth clients you trust in `OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS`. See the [`ENABLE_OAUTH_TOKEN_EXCHANGE`](/reference/env-configuration#enable_oauth_token_exchange) environment variable documentation for details on usage, request/response examples, and security considerations. With two-factor sign-in on, the endpoint returns an [MFA step](/features/authentication-access/mfa#api-access-and-automation) in place of a session token unless [`MFA_ALLOW_OAUTH_BYPASS`](/reference/env-configuration#mfa_allow_oauth_bypass) is `true`.
+To enable this feature, set `ENABLE_OAUTH_TOKEN_EXCHANGE=true` and list the OAuth clients you trust in `OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS`. See the [`ENABLE_OAUTH_TOKEN_EXCHANGE`](/reference/env-configuration#enable_oauth_token_exchange) environment variable documentation for details on usage, request/response examples and security considerations. With two-factor sign-in on, the endpoint returns an [MFA step](/features/authentication-access/mfa#api-access-and-automation) in place of a session token unless [`MFA_ALLOW_OAUTH_BYPASS`](/reference/env-configuration#mfa_allow_oauth_bypass) is `true`. Sessions issued directly without an MFA step carry no verified sign-in time, so actions that need [reauthentication](/features/authentication-access#reauthentication) require an interactive sign-in.
 
 :::danger
 
@@ -150,16 +152,7 @@ When enabled, Open WebUI exposes:
 
 - `POST /oauth/backchannel-logout`
 
-The endpoint expects a form-encoded `logout_token` issued by your IdP and validates it against your configured OAuth/OIDC provider metadata and JWKS.
-
-:::warning
-
-Redis is strongly recommended and effectively required for full logout enforcement.
-
-- With Redis configured, Open WebUI revokes existing JWTs for affected users and removes stored OAuth sessions.
-- Without Redis, Open WebUI can delete stored OAuth sessions, but already issued JWTs remain valid until expiration.
-
-:::
+The endpoint expects a form-encoded `logout_token` issued by your IdP and validates it against your configured OAuth/OIDC provider metadata and JWKS. Open WebUI revokes the user's sessions in the database and deletes their stored OAuth sessions.
 
 See [`ENABLE_OAUTH_BACKCHANNEL_LOGOUT`](/reference/env-configuration#enable_oauth_backchannel_logout) for implementation details and behavior notes.
 
@@ -239,7 +232,7 @@ The following environment variables are required:
 
 Any authentication provider that supports OIDC can be configured.
 The `email` claim is required.
-`name` and `picture` claims are used if available.
+`name` and `picture` claims are used if available. Include the `auth_time` claim in the ID token so users can complete [reauthentication](/features/authentication-access#reauthentication) for sensitive actions.
 The allowed redirect URI should include `<open-webui>/oauth/oidc/callback`.
 
 The following environment variables are used:
@@ -285,7 +278,7 @@ Configure SAML 2.0 with the environment variables below. See [SAML](/reference/e
 1. `SAML_SP_PRIVATE_KEY`: Optional private key that matches `SAML_SP_CERT` (set together with `SAML_SP_CERT`).
 1. `SAML_PROVIDER_NAME`: Optional name shown on the sign-in button. Defaults to `SSO`.
 
-Open WebUI runs SAML in strict mode and requires signed assertions. Every assertion must include a `NotOnOrAfter` timestamp so Open WebUI can block replayed assertions until they expire. Open WebUI tracks used assertions in Redis when configured and per process otherwise.
+Open WebUI runs SAML in strict mode and requires signed assertions. Every assertion must include a `NotOnOrAfter` timestamp so Open WebUI can block replayed assertions until they expire. Open WebUI tracks used assertions in Redis when configured and in the database otherwise, so replay protection spans multiple workers and survives restarts when using the database or persistent Redis.
 
 Open WebUI fetches the identity provider's metadata on each sign-in and callback using [`OAUTH_TIMEOUT`](/reference/env-configuration#oauth_timeout), so rotating a certificate at the provider needs no restart. Open WebUI passes SAML attributes (turning single-value lists into plain values) through your existing OAuth settings, including email, name, role and group claim mappings, `ENABLE_OAUTH_SIGNUP` and `OAUTH_MERGE_ACCOUNTS_BY_EMAIL`. When the provider sends the NameID in the email address format, Open WebUI uses it for `OAUTH_EMAIL_CLAIM` if that attribute is missing.
 

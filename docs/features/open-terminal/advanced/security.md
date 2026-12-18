@@ -82,9 +82,11 @@ A machine a user adds in Tether is listed under **Your devices** and is reached 
 
 ## What `owui` can reach
 
-Commands and coding agents on a machine call Open WebUI as the user who started them, through a connection Open WebUI opens to the machine. They get what that user's [API key](/features/authentication-access/api-keys#endpoint-restrictions) could reach, and admins can narrow it with API key endpoint restrictions.
+**Open WebUI Access** (under **Advanced** in a machine's connection settings) is off by default for new connections and for existing connections without a saved setting. Turn it on when you want commands and coding agents on the machine to reach Open WebUI as the user who started them, or when you want to use **Content Extraction**. [Tether](/ecosystem/tether) machines always have it on.
 
-Turn off **Open WebUI Access** in the machine's connection settings (on by default) to stop commands and coding agents from using the tunnel Open WebUI opens to the machine. Once saved, Open WebUI checks **Open WebUI Access** on every incoming tunnel request across workers and returns `403` on existing tunnels. Turning it off also stops **Content Extraction**.
+When **Open WebUI Access** is on, Open WebUI opens a tunnel to the machine. Commands and coding agents get what that user's [API key](/features/authentication-access/api-keys#endpoint-restrictions) can reach, and admins can narrow that scope with API key endpoint restrictions. Open WebUI blocks tunnel requests for sign-in, OAuth, account and authentication settings with `403`, even when **Open WebUI Access** is on.
+
+Once saved, Open WebUI checks **Open WebUI Access** on every incoming tunnel request across workers and returns `403` on existing tunnels when it is off.
 
 ---
 
@@ -239,17 +241,19 @@ Mounting the socket hands the container the same control over Docker that you ha
 
 ## Port previews run sandboxed
 
-When the agent starts a server, the [Browser tab](../use-cases/web-development.md#the-browser-tab) shows it inside a sandboxed frame. Scripts, forms, popups, modals and downloads are permitted, so an ordinary app behaves normally, but the frame is treated as a separate origin from Open WebUI by default, which keeps whatever is running in the terminal away from your session.
+Local ports and web previews open in Chrome or Chromium on the connected machine inside a [Browser tab](../use-cases/web-development.md#the-browser-tab). Running apps stay inside the machine's browser and off Open WebUI's origin. A machine without Chrome or Chromium shows an error when you open a browser session.
 
-**Settings > Preferences > Machine Preview Allow Same Origin** relaxes that for sandboxed frame previews only, and it is off unless you turn it on. Switch it on only for something you wrote and trust that genuinely needs same-origin browser APIs, such as storage or cookies, and remember that the code being previewed is often code the agent has just written.
-
-Browser sessions run only in Chrome or Chromium on the connected machine. Open WebUI returns `403` for web-page HTTP requests on browser session paths, while read-only file previews and port previews keep working. A machine without Chrome or Chromium shows an error when opening a browser session.
+Open WebUI returns `403` for proxied requests to machine port paths and for non-file HTTP requests on browser view paths. Every response Open WebUI proxies from a machine carries `Content-Security-Policy: sandbox allow-scripts allow-downloads allow-forms`, which keeps proxied files in a unique origin. Setting [`CONTENT_SECURITY_POLICY`](/reference/env-configuration#security-headers) appends that header alongside the machine proxy policy.
 
 ## Multi-user mode is a workspace split
 
 `OPEN_TERMINAL_MULTI_USER=true` gives each Open WebUI user their own Linux account and home folder inside one container, which keeps people and their agents out of each other's files while they work. Everyone still shares the kernel, the process list, the network namespace and the system, and provisioning those accounts requires elevated privileges inside the container, so root in there is within reach of any account. Run it only where every user on that instance is trusted at the same level.
 
 When users need to be protected from each other, give each one their own container with [Terminals](../terminals/). See [Multi-user setup](./multi-user.md) for both options side by side.
+
+## Shared chats
+
+In shared chats, only the machine owner or people with reply access granted by the owner can reuse a coding agent's machine (see [Agents](../agents.md#working-with-an-agent)).
 
 ---
 
@@ -258,13 +262,12 @@ When users need to be protected from each other, give each one their own contain
 - [ ] Use Docker, not bare metal
 - [ ] Set a strong API key
 - [ ] Use admin-configured connections
-- [ ] Turn off **Open WebUI Access** on machines that do not need to call Open WebUI
+- [ ] Keep **Open WebUI Access** off on machines that do not need to call Open WebUI
 - [ ] Set memory and CPU limits
 - [ ] Use network isolation (internal Docker network)
 - [ ] Enable egress filtering if internet access isn't needed
 - [ ] Don't mount the Docker socket unless necessary
 - [ ] Use `slim` or `alpine` images if you don't need runtime package installs
-- [ ] Leave **Machine Preview Allow Same Origin** off unless a preview genuinely needs it
 - [ ] Give each user their own container when users must be protected from each other
 
 ## Related

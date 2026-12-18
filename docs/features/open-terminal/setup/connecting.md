@@ -49,6 +49,7 @@ Add Open Terminal in the **Machines** section, not in the **Tools** section unde
 | **Auth** | Leave as `Bearer` (the default). [Auth](#auth) covers why the other options break the interactive terminal |
 | **Chat Uploads** | Under **Advanced**, starts on `Filesystem` for a new connection. [Chat Uploads](#chat-uploads) covers what each option does |
 | **Working Directory Context** | Under **Advanced**, on by default. [Working Directory Context](#working-directory-context) covers when to turn it off |
+| **Open WebUI Access** | Under **Advanced**, off by default. Turn it on to let commands and coding agents reach Open WebUI as the user. See [What `owui` can reach](/features/open-terminal/advanced/security#what-owui-can-reach) |
 | **Content Extraction** | Under **Advanced**, shown while **Open WebUI Access** is on, off by default. [Content Extraction](#content-extraction) covers how it reads documents |
 | **User Shell Tools** | Under **Advanced**. Leave as `Automatic`. [User Shell Tools](#user-shell-tools) covers what `Always Include` changes |
 | **Forward cookies** | Under **Advanced**, off by default. Only turn it on for a machine that authenticates by cookie, since every cookie the browser holds for your Open WebUI domain travels with the request |

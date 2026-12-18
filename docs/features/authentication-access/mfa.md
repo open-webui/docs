@@ -78,7 +78,7 @@ Users find their authenticator under **Settings > Profile > Multi-factor authent
 - **Replace authenticator**: moves the account to a new app or phone. After the new one is confirmed, a fresh set of ten recovery codes is shown.
 - **Generate recovery codes**: issues ten new recovery codes. The old ones stop working.
 
-Both actions need a current authenticator code (or a recovery code) and a sign-in within the last five minutes. If the sign-in is older, Open WebUI asks the user to **Sign in again** first. Both actions sign the account out of every device, including the one making the change.
+Both actions need a current authenticator code (or a recovery code) and, when **Require reauthentication** is on, a verified sign-in within the [reauthentication window](/features/authentication-access#reauthentication). If the sign-in is older, Open WebUI asks the user to **Sign in again** first. Both actions sign the account out of every device, including the one making the change.
 
 ---
 

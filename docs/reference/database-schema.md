@@ -210,14 +210,14 @@ Model: `backend/open_webui/models/auths.py`
 
 ### auth_session
 
-Renewable sign-in sessions for native apps such as [Tether](/ecosystem/tether).
+Renewable sign-in sessions for browsers, native apps such as [Tether](/ecosystem/tether) and API clients.
 
 | Column | Type | Constraints | Description |
 | --- | --- | --- | --- |
 | id | Text | primary key | Unique session identifier (UUID) |
 | user_id | Text | nullable | The signed-in user; empty while a browser sign-in request waits for approval |
 | refresh_token_id | Text | nullable | Identifier of the current refresh token; empty until the sign-in is completed |
-| data | JSON | not null | The app's name and the state of a pending sign-in request |
+| data | JSON | not null | Session metadata such as the app name, session type, browser binding data and the state of a pending sign-in request |
 | created_at | BigInteger | not null | Session creation timestamp |
 | updated_at | BigInteger | not null | Session last update timestamp |
 | expires_at | BigInteger | not null | Expiration timestamp |
@@ -227,8 +227,8 @@ Keys and indexes: index `idx_auth_session_user` on (user_id); index `idx_auth_se
 Things to know about the auth_session table:
 
 - A row is either a session created by a signed-in user or a pending sign-in request that becomes a session once the app completes the sign-in. See [native client sign-in](/reference/api/users#native-clients) for the sign-in flow.
-- `user_id` carries no foreign key. The relationship to `user` is one-to-many. A user can hold several sessions, one per signed-in app.
-- `expires_at` of a pending request is 10 minutes after its creation. Of a session it is [`SESSION_EXPIRES_IN`](/reference/env-configuration#session_expires_in) after its creation or last token refresh. Expired rows are deleted whenever a new row is created.
+- `user_id` carries no foreign key. The relationship to `user` is one-to-many. A user can hold several sessions, one per signed-in browser, app or client.
+- `expires_at` of a pending request is 10 minutes after its creation. Of a session, it is fixed when the session is created using [`BROWSER_SESSION_MAX_AGE`](/reference/env-configuration#browser_session_max_age) for browsers (or [`SESSION_MAX_AGE`](/reference/env-configuration#session_max_age) when set to `-1` or `0`) and [`SESSION_MAX_AGE`](/reference/env-configuration#session_max_age) for bearer sessions. When [`ENABLE_BROWSER_SESSION_BINDING`](/reference/env-configuration#enable_browser_session_binding) is on, a new HTTPS browser session starts with a 2-minute `expires_at` (capped at the full deadline) until its first refresh writes the full deadline calculated at creation. Later refreshes keep `expires_at` unchanged. When [`BROWSER_SESSION_IDLE_TIMEOUT`](/reference/env-configuration#browser_session_idle_timeout) is enabled, `updated_at` tracks browser user interaction. Expired rows are deleted whenever a new row is created.
 - Signing out and deleting the session through the API remove the row.
 
 Model: `backend/open_webui/models/auth_sessions.py`
@@ -1061,6 +1061,21 @@ Things to know about the model history table:
 - The snapshot holds `name`, `base_model_id`, `params` and `meta`. The hidden flag, the enabled switch and the access grants stay on the live model.
 
 Model: `backend/open_webui/models/model_history.py`
+
+### nonce
+
+Stores one-time keys until they expire when Redis is not configured, such as SAML assertion IDs used to block replay across workers and restarts.
+
+| Column | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| id | Text | primary key | Unique one-time key, for example `auth:saml:<assertion id>` |
+| expires_at | BigInteger | not null | Expiration timestamp (epoch seconds) |
+
+Keys and indexes: index `ix_nonce_expires_at` on (expires_at).
+
+Expired rows are deleted whenever a new key is claimed.
+
+Model: `backend/open_webui/models/nonces.py`
 
 ### note
 

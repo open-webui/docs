@@ -118,7 +118,7 @@ No setting fixes this while SQLite stays on network storage. Switch to PostgreSQ
 
 Redis lets all instances coordinate. It has two roles:
 
-- [`REDIS_URL`](/reference/env-configuration#redis_url): token revocation on sign-out, stopping and resuming responses running on another instance, sign-in rate limiting, OAuth token refresh locks and the optional base-model cache.
+- [`REDIS_URL`](/reference/env-configuration#redis_url): stopping and resuming responses running on another instance, sign-in rate limiting, OAuth token refresh locks and the optional base-model cache.
 - [`WEBSOCKET_MANAGER=redis`](/reference/env-configuration#websocket_manager): delivers live updates (streamed tokens, channel messages, note edits) to users connected to other instances, and shares the model list, active users and presence between them. It connects to [`WEBSOCKET_REDIS_URL`](/reference/env-configuration#websocket_redis_url), which defaults to `REDIS_URL`.
 
 **What to do:**
@@ -136,7 +136,7 @@ Open WebUI uses ordinary Redis commands, so a Redis-protocol server such as [**V
 
 **Key things to know:**
 
-- Single instances work without Redis, but then **the session token stays valid after sign-out** until it expires (default: 4 weeks). Password changes and **Sign out all devices** work without Redis. For production or sensitive data, add Redis or shorten `JWT_EXPIRES_IN`. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
+- Single instances work without Redis. Sessions and sign-out revocation are stored in the database. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
 - [Tether](/ecosystem/tether) connections need Redis when [`UVICORN_WORKERS`](/reference/env-configuration#uvicorn_workers) is above 1. See its [requirements](/ecosystem/tether#requirements).
 - **Redis Sentinel:** set [`REDIS_SENTINEL_HOSTS`](/reference/env-configuration#redis_sentinel_hosts) and [`WEBSOCKET_SENTINEL_HOSTS`](/reference/env-configuration#websocket_sentinel_hosts) (the websocket manager reads only the second). The host part of `REDIS_URL` is the master's service name. Set `REDIS_SOCKET_CONNECT_TIMEOUT=5` so failover does not hang.
 - **Redis Cluster** (for example AWS ElastiCache in cluster mode): set [`REDIS_CLUSTER=true`](/reference/env-configuration#redis_cluster). The websocket manager follows it.
@@ -555,7 +555,7 @@ A few defaults that are reasonable for a single-user evaluation matter more once
 
 - **Disable external profile image redirects** with `ENABLE_PROFILE_IMAGE_URL_FORWARDING=false`. By default the profile image endpoints redirect to whatever external URL `profile_image_url` holds, so every browser showing that avatar sends its IP, User-Agent and Referer to that origin. Keep the default only if you want IdP-hosted avatars (for example Google or Gravatar URLs from `OAUTH_PICTURE_CLAIM`) to display. `data:` URI avatars are stored locally either way. See [SSO configuration](/features/authentication-access/auth/sso).
 - **Set `WEBUI_SECRET_KEY`** to the same value on every replica. `OAUTH_SESSION_TOKEN_ENCRYPTION_KEY` defaults to it. If you set it separately, it must also match everywhere. Otherwise sessions break across replicas and OAuth tokens stored by one pod cannot be decrypted by another.
-- **Lower `JWT_EXPIRES_IN`** from the four-week default if your deployment carries sensitive data, especially without Redis for sign-out revocation. See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
+- **Lower [`BROWSER_SESSION_MAX_AGE`](/reference/env-configuration#browser_session_max_age)** from the four-week default for browser sessions if your deployment carries sensitive data. See [Token Expiry](/getting-started/advanced-topics/hardening#token-expiry).
 - **Set `ENABLE_OAUTH_ID_TOKEN_COOKIE=false`.** By default the raw IdP id_token is also sent to the browser as a cookie. Open WebUI keeps the id_token in the server-side OAuth session and uses that copy for sign-out.
 
 Beyond this list, the Hardening guide works through the same concerns by topic: [Network Placement](/getting-started/advanced-topics/hardening#network-placement), [Authentication and Signup](/getting-started/advanced-topics/hardening#authentication-and-signup), [Session and Cookie Security](/getting-started/advanced-topics/hardening#session-and-cookie-security), [Security Headers](/getting-started/advanced-topics/hardening#security-headers), [Access Control](/getting-started/advanced-topics/hardening#access-control), [Tools, Functions, and Pipelines](/getting-started/advanced-topics/hardening#tools-functions-and-pipelines) and the [Security-First Deployment](/getting-started/advanced-topics/hardening#security-first-deployment) checklist.
@@ -569,13 +569,11 @@ Beyond this list, the Hardening guide works through the same concerns by topic: 
 | Scenario | PostgreSQL | Redis | External Vector DB | Ext. Content Extraction | Ext. Embeddings | Shared Storage |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
 | Single user / evaluation | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Small team (< 50 users, single instance) | Optional | Recommended† | ✗ | Recommended | ✗ | ✗ |
+| Small team (< 50 users, single instance) | Optional | Optional | ✗ | Recommended | ✗ | ✗ |
 | Multiple instances / HA | **Required** | **Required** | **Required** | **Strongly Recommended** | **Strongly Recommended** | **Required** (shared filesystem or object storage) |
 | Large scale (1000+ users) | **Required** | **Required** | **Required** | **Strongly Recommended** | **Strongly Recommended** | **Required across replicas** |
 
 </div>
-
-†Without Redis, the session token stays valid after sign-out until `JWT_EXPIRES_IN` expires (default: 4 weeks). See [Token Revocation](/getting-started/advanced-topics/hardening#token-revocation).
 
 :::note About "External Vector DB"
 A client-server database (PGVector, Milvus, Qdrant, Pinecone and others) or ChromaDB running as a separate HTTP server. See [Step 4](#step-4-switch-to-an-external-vector-database).

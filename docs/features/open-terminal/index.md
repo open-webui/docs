@@ -96,7 +96,7 @@ Models and coding agents can open a browser, terminal or desktop tab beside your
 
 ### Open WebUI from the machine
 
-Commands the model runs and coding agents on the machine can call Open WebUI back with the `owui` command, as your user. Terminal tabs you open yourself can run it too. It lists and downloads your files, searches knowledge bases, calls tools and connectors, reads skills and updates tasks. Open WebUI opens the connection to the machine itself, and the machine reaches Open WebUI back through that same connection. This needs Open Terminal 0.19.0 or later. Admins can narrow what the machine reaches, see [What `owui` can reach](/features/open-terminal/advanced/security#what-owui-can-reach).
+Commands the model runs and coding agents on the machine can call Open WebUI back with the `owui` command, as your user. Terminal tabs you open yourself can run it too. It lists and downloads your files, searches knowledge bases, calls tools and connectors, reads skills and updates tasks. Open WebUI opens the connection to the machine itself, and the machine reaches Open WebUI back through that same connection. This needs Open Terminal 0.19.0 or later. Admin connections have **Open WebUI Access** off by default, and [Tether](/ecosystem/tether) connections have it on. See [What `owui` can reach](/features/open-terminal/advanced/security#what-owui-can-reach) for details and restrictions.
 
 ---
 

@@ -128,10 +128,10 @@ Open WebUI pushes reply progress, chat changes and notifications over Socket.IO.
 
 ### Connecting {#connecting}
 
-- Connect a Socket.IO client to the root of your Open WebUI host with the path `/ws/socket.io`, and pass `{"token": "<token>"}` as `auth`.
-- The token must be the session token from sign-in. The socket decodes it as a JWT, so an API key (`sk-...`) cannot connect. Only users with the `user` or `admin` role connect.
+- Connect a Socket.IO client to the root of your Open WebUI host with the path `/ws/socket.io`. Non-browser clients pass `{"token": "<token>"}` as `auth` using a short-lived session access token from a non-browser sign-in or native-client session (requires [`ENABLE_BEARER_SESSIONS`](/reference/env-configuration#enable_bearer_sessions)). Same-origin browser clients omit `auth` and send the `HttpOnly` session cookie automatically.
+- Only an access token or same-origin browser session cookie authenticates a socket. Only users with the `user` or `admin` role connect.
 - The socket joins the room `user:<user id>`, which receives every event for that user from any of their sessions.
-- After connecting, emit `user-join` with `{"auth": {"token": "<token>"}}`. It returns `{"id", "name"}` and joins the `channel:<channel id>` room for each channel the user belongs to.
+- After connecting, emit `user-join` with `{"auth": {"token": "<token>"}}` (cookie-authenticated clients omit `auth`). It returns `{"id", "name"}` and joins the `channel:<channel id>` room for each channel the user belongs to.
 - Every 30 seconds the server checks each socket's token and disconnects sockets whose token is no longer valid.
 
 ### Rooms you join on request {#rooms-you-join-on-request}
@@ -139,7 +139,7 @@ Open WebUI pushes reply progress, chat changes and notifications over Socket.IO.
 | Emit | Payload | Room joined | Condition |
 |---|---|---|---|
 | `events:chat` | `{"chat_id": "<id>", "data": {"type": "join"}}` | `chat:<chat id>` | Read access to a saved chat. The acknowledgement is `true` or `false`. Send `{"type": "leave"}` to leave |
-| `note:join` | `{"note_id": "<id>", "auth": {"token": "<token>"}}` | `note:<note id>` | Notes are enabled, the user has the notes feature, and owns or can read the note. Emit `note:leave` with `{"note_id": "<id>"}` to leave |
+| `note:join` | `{"note_id": "<id>", "auth": {"token": "<token>"}}` (cookie-authenticated clients omit `auth`) | `note:<note id>` | Notes are enabled, the user has the notes feature, and owns or can read the note. Emit `note:leave` with `{"note_id": "<id>"}` to leave |
 | `comments:join` | `{"resource_type": "<type>", "resource_id": "<id>", "subscription_id": "<name>"}` | One comments room for that resource | Comments are enabled and the user can read the resource. `resource_type` is `model`, `knowledge`, `prompt`, `skill`, `tool`, `note` or `chat`. The acknowledgement is `{"ok": true}` or `{"error": "..."}`. A socket can hold up to 10 subscriptions. Emit `comments:leave` with the same `subscription_id` to leave |
 
 ### What does a reply look like on the socket? {#chat-output-events}

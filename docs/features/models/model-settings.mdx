@@ -105,7 +105,7 @@ A common setup presents regular users with a curated model, with its own name, i
 2. **Hide** the base model (ellipsis **...** > **Hide**) so it does not appear in the model selector.
 3. Create a curated model on top of that base in **Workspace > Models**. Give it its own name, avatar, system prompt, knowledge and tools, then share it with your users or leave it public.
 
-Regular users now see only the curated model in the picker. The base model stays reachable under the hood, which is what lets the curated model run. Admins can still open a hidden base model through its direct URL.
+Regular users see only the curated model in the picker. The base model stays reachable under the hood, which lets the curated model run. Switching off the base model's **Enabled** switch blocks the curated model too, unless chat completions fall back to a default model when [`ENABLE_CUSTOM_MODEL_FALLBACK`](/reference/env-configuration#enable_custom_model_fallback) is enabled (see [Manage your models](/features/models/#manage-your-models)). Admins can still open a hidden base model through its direct URL.
 
 When you move to a newer LLM, update the base model on the curated model, and re-point anything else built on the old base. **Export** and **Import** help you carry settings across entries.
 

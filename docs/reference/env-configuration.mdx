@@ -838,7 +838,7 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 
 - Type: `str`
 - Default: Empty string
-- Description: Specifies the URL of the Redis instance or cluster host for storing application state. A Redis-protocol server such as [Valkey](/tutorials/integrations/valkey) or Dragonfly should work in its place, on the same `redis://` and `rediss://` schemes, though neither is officially supported. Use a recent release of whichever you pick. Required with several replicas, together with `WEBSOCKET_MANAGER=redis`. Without Redis, a signed-out session token stays valid until it expires. On the Redis server, set `maxclients` to `10000` or more and `timeout` to about `1800`: with `timeout 0`, idle connections pile up until sign-ins fail with `500` errors.
+- Description: Specifies the URL of the Redis instance or cluster host for storing application state. A Redis-protocol server such as [Valkey](/tutorials/integrations/valkey) or Dragonfly should work in its place, on the same `redis://` and `rediss://` schemes, though neither is officially supported. Use a recent release of whichever you pick. Required with several replicas, together with `WEBSOCKET_MANAGER=redis`. On the Redis server, set `maxclients` to `10000` or more and `timeout` to about `1800`: with `timeout 0`, idle connections pile up until sign-ins fail with `500` errors.
 - Example: s:
   - `redis://localhost:6379/0`
   - `rediss://:password@localhost:6379/0` *(with password and TLS)*
@@ -1369,27 +1369,71 @@ If the key changes, for example because the container is recreated without the k
 - Default: `24`
 - Description: How much randomness goes into an auto-generated `WEBUI_SECRET_KEY`. Only read on the first start, when no key is set in the environment and no key file exists yet. `start.sh` and `open-webui serve` count bytes (the default gives a 32-character key), `start_windows.bat` counts characters. Avoid values that give a key of exactly 44 characters (`33` or `44` on Windows), which stop startup.
 
+#### `BROWSER_SESSION_MAX_AGE`
+
+- Type: `str`
+- Default: `4w`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `auth.jwt_expiry`.
+- Description: Sets the maximum lifetime of a browser session from sign-in, even while the user is active. Accepts a duration of at least 1 second using `ms`, `s`, `m`, `h`, `d` or `w` (for example `4w` or `12h`), or `-1` or `0` to use [`SESSION_MAX_AGE`](#session_max_age). **Settings > Authentication** rejects a value without a unit, such as `30`, with HTTP 422. Open WebUI does not validate the environment variable at startup, so an invalid value fails during sign-in. Falls back to [`JWT_EXPIRES_IN`](#jwt_expires_in) when unset. Shown as **Browser Session Max Age** in **Settings > Authentication** (admin section). Changes apply to new browser sessions.
+
 #### `JWT_EXPIRES_IN`
 
 - Type: `str`
 - Default: `4w`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `auth.jwt_expiry`.
-- Description: Sets how long a sign-in token stays valid, as a number followed by a unit: `ms`, `s`, `m`, `h`, `d` or `w`, for example `4w` or `12h`. Use `-1` for no expiration. A number without a unit, such as `30`, is not valid, and **Settings > Authentication** (admin section) does not save it.
+- Description: Fallback for [`BROWSER_SESSION_MAX_AGE`](#browser_session_max_age), read only when `BROWSER_SESSION_MAX_AGE` is unset.
 
-To check or change the active lifetime, open **Settings > Authentication** and look for **JWT Expiration**. With persistent configuration enabled, a stored value takes precedence over the environment value. Saving a new lifetime applies to newly issued sign-in tokens. Existing tokens keep their original expiration, so sign out and back in to test the new lifetime.
+#### `SESSION_MAX_AGE`
 
-:::warning
-
-With `-1`, a leaked token stays valid forever. Never use it in production. To invalidate tokens already issued that way, change `WEBUI_SECRET_KEY`.
-
-:::
+- Type: `str`
+- Default: `90d`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `auth.session_expiry`.
+- Description: Sets the maximum lifetime of a renewable bearer session for native apps such as [Tether](/ecosystem/tether) and API clients, and for browser sessions when [`BROWSER_SESSION_MAX_AGE`](#browser_session_max_age) is `-1` or `0`. Accepts a duration of at least 1 second using `ms`, `s`, `m`, `h`, `d` or `w` (for example `90d` or `12h`). Refreshing keeps the deadline set when the session starts. Changes apply to new sessions. Falls back to [`SESSION_EXPIRES_IN`](#session_expires_in) when unset.
 
 #### `SESSION_EXPIRES_IN`
 
 - Type: `str`
 - Default: `90d`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `auth.session_expiry`.
-- Description: Sets how long a renewable session of a native app such as [Tether](/ecosystem/tether) stays valid without use, as a number followed by a unit: `ms`, `s`, `m`, `h`, `d` or `w`, for example `90d` or `12h`. The value must be at least 1 second. Each renewal extends the session by this period.
+- Description: Fallback for [`SESSION_MAX_AGE`](#session_max_age), read only when `SESSION_MAX_AGE` is unset.
+
+#### `BROWSER_SESSION_IDLE_TIMEOUT`
+
+- Type: `str`
+- Default: `-1` (disabled)
+- Description: Signs out inactive browser sessions after the given duration, using `ms`, `s`, `m`, `h`, `d` or `w` (for example `30m` or `8h`), at least 1 second. Only user interaction resets the idle timer. Token refreshes leave that timer unchanged.
+
+#### `ACCESS_TOKEN_MAX_AGE`
+
+- Type: `str`
+- Default: `15m`
+- Description: Sets the lifetime of newly issued browser and bearer access tokens, using `ms`, `s`, `m`, `h`, `d` or `w` (for example `5m` or `15m`), at least 1 second. Refreshing issues a new access token capped at the session deadline.
+
+#### `ENABLE_BEARER_SESSIONS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables renewable bearer sessions for native apps and API clients. When `False`, Open WebUI blocks creating, authorizing, refreshing and using bearer sessions.
+
+#### `ENABLE_BROWSER_SESSION_BINDING`
+
+- Type: `bool`
+- Default: `True`
+- Description: Binds session refresh on new HTTPS browser sign-ins to a non-extractable key stored in the browser. Requires Web Crypto and IndexedDB. Behind a TLS proxy, forward the original HTTPS scheme so Open WebUI recognizes the request as HTTPS. Turning this off leaves existing bound sessions bound until sign-out or expiry.
+
+#### `ENABLE_REAUTHENTICATION`
+
+- Type: `bool`
+- Default: `True`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `auth.enable_reauthentication`.
+- Description: Requires recent authentication within [`REAUTHENTICATION_MAX_AGE`](#reauthentication_max_age) before sensitive actions. Those actions are creating an API key (for yourself or another user as an admin), creating or approving a bearer session, replacing an MFA authenticator, regenerating MFA recovery codes and changing the reauthentication settings. Shown as **Require reauthentication** in **Settings > Authentication** (admin section).
+
+#### `REAUTHENTICATION_MAX_AGE`
+
+- Type: `str`
+- Default: `5m`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `auth.reauthentication_max_age`.
+- Description: Sets how long a recent authentication stays valid while [`ENABLE_REAUTHENTICATION`](#enable_reauthentication) is on. Accepts a duration of at least 1 second using `ms`, `s`, `m`, `h`, `d` or `w` (for example `5m` or `1h`). Session refreshes leave this window unchanged. Shown as **Reauthentication window** in **Settings > Authentication** (admin section) when **Require reauthentication** is on.
 
 #### `WEBUI_SESSION_COOKIE_SAME_SITE`
 
@@ -1427,7 +1471,7 @@ requests initiated by third-party websites, but only over HTTPS.
 
 - Type: `bool`
 - Default: `False`
-- Description: Sets the `Secure` attribute for auth cookies if set to `True`. Falls back to `WEBUI_SESSION_COOKIE_SECURE` when unset.
+- Description: Sets the `Secure` attribute for auth cookies if set to `True`. Falls back to `WEBUI_SESSION_COOKIE_SECURE` when unset. Browser session cookies and the sign-in device cookie automatically set `Secure` on HTTPS requests even when this variable is `False`. Set this variable to `True` on any HTTPS deployment (direct or behind a TLS proxy) so OAuth and MFA cookies also carry `Secure`, and so session and device cookies stay `Secure` when a proxy does not forward the HTTPS scheme.
 
 #### `ENABLE_VALVE_ENCRYPTION`
 
@@ -1529,7 +1573,7 @@ These settings change what admins see in the product. They are not a security bo
 
 - Type: `bool`
 - Default: `False`
-- Description: Bypasses model access control. When set to `true`, all users (and admins alike) will have access to all models, regardless of the model's privacy setting (Private, Public, Shared with certain groups). This is useful for smaller or individual Open WebUI installations where model access restrictions may not be needed.
+- Description: Bypasses model access control. When set to `true`, all users (and admins alike) will have access to all enabled models, regardless of the model's privacy setting (Private, Public, Shared with certain groups). A custom model also requires its base model to be enabled, unless chat completions fall back to a default model when [`ENABLE_CUSTOM_MODEL_FALLBACK`](#enable_custom_model_fallback) is on. This is useful for smaller or individual Open WebUI installations where model access restrictions may not be needed.
 
 ### CORS
 
@@ -1538,6 +1582,12 @@ These settings change what admins see in the product. They are not a security bo
 - Type: `str`
 - Default: `*`
 - Description: Sets the allowed origins for Cross-Origin Resource Sharing (CORS). Semicolon-separated list of allowed origins. List every origin users open Open WebUI from, for example `https://chat.example.com;http://localhost:3000`. A missing origin breaks WebSocket connections and logs `... is not an accepted origin`.
+
+:::warning
+
+Avoid `*` in production. With `*`, any page on a sibling subdomain or on another port of the same host can read a signed-in user's chats and other data while open in their browser. With `WEBUI_AUTH_COOKIE_SAME_SITE` set to `none`, any website can do the same.
+
+:::
 
 #### `CORS_ALLOW_CUSTOM_SCHEME`
 
@@ -1564,7 +1614,7 @@ Each variable below adds one HTTP security header to every response Open WebUI s
 | `XDOWNLOAD_OPTIONS` | `X-Download-Options` | `noopen` (any value sends `noopen`) | `noopen` |
 | `XFRAME_OPTIONS` | `X-Frame-Options` | `DENY`, `SAMEORIGIN` | `DENY` |
 | `XPERMITTED_CROSS_DOMAIN_POLICIES` | `X-Permitted-Cross-Domain-Policies` | `none`, `master-only`, `by-content-type`, `by-ftp-filename` | `none` |
-| `CONTENT_SECURITY_POLICY` | `Content-Security-Policy` | Any policy string, sent as given | None (not validated) |
+| `CONTENT_SECURITY_POLICY` | `Content-Security-Policy` | Any policy string, sent as given. Appended alongside a route's own policy (such as a machine proxy sandbox) so both apply, except on artifact view pages which keep only their own policy | None (not validated) |
 | `CONTENT_SECURITY_POLICY_REPORT_ONLY` | `Content-Security-Policy-Report-Only` | Any policy string, sent as given | None (not validated) |
 | `CROSS_ORIGIN_EMBEDDER_POLICY` | `Cross-Origin-Embedder-Policy` | `unsafe-none`, `require-corp`, `credentialless` | `require-corp` |
 | `CROSS_ORIGIN_OPENER_POLICY` | `Cross-Origin-Opener-Policy` | `unsafe-none`, `same-origin-allow-popups`, `same-origin` | `same-origin` |
@@ -1797,8 +1847,8 @@ Custom headers are honored by OpenAI and Ollama connections, tool servers (OpenA
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables the OAuth token exchange endpoint, allowing external applications to exchange an OAuth provider's access token for an Open WebUI JWT session token. This enables programmatic authentication for external tools and services that already have OAuth tokens from your identity provider.
-- Usage: Set to `true` to enable the token exchange endpoint at `/api/v1/auths/oauth/{provider}/token/exchange`. When enabled, external applications can POST to this endpoint with an OAuth access token to obtain an Open WebUI session token. Set [`OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS`](#oauth_token_exchange_trusted_client_ids) alongside it: **leaving it empty performs no client check at all**, so any token your provider recognises is accepted. Neither setting is per-provider: the same trusted client list applies whichever provider the request names, so a provider without introspection support is refused entirely once the list is set.
+- Description: Enables the OAuth token exchange endpoint, allowing external applications to exchange an OAuth provider's access token for a short-lived Open WebUI bearer token. This enables programmatic authentication for external tools and services that already have OAuth tokens from your identity provider.
+- Usage: Set to `true` to enable the token exchange endpoint at `/api/v1/auths/oauth/{provider}/token/exchange`. When enabled, external applications can POST to this endpoint with an OAuth access token to obtain a short-lived Open WebUI bearer token. Set [`OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS`](#oauth_token_exchange_trusted_client_ids) alongside it: **leaving it empty performs no client check at all**, so any token your provider recognises is accepted. Neither setting is per-provider: the same trusted client list applies whichever provider the request names, so a provider without introspection support is refused entirely once the list is set.
 
 - Roles and groups: once the provider's userinfo endpoint has accepted the token, Open WebUI decodes the token without verifying its signature and reads the roles and groups claims from it when userinfo lacks them. With [`ENABLE_OAUTH_ROLE_MANAGEMENT`](#enable_oauth_role_management) on and [`OAUTH_ALLOWED_ROLES`](#oauth_allowed_roles) restricting roles (no `*`), an exchange whose token and userinfo carry no readable roles claim is refused with `403`.
 
@@ -1824,7 +1874,7 @@ curl -X POST "http://localhost:8080/api/v1/auths/oauth/oidc/token/exchange" \
 }
 ```
 
-While [MFA](/features/authentication-access/mfa) is on and [`MFA_ALLOW_OAUTH_BYPASS`](#mfa_allow_oauth_bypass) is off, the endpoint answers with an MFA step (`next_step`, `challenge_token`, `expires_in`) in place of the session token.
+While [MFA](/features/authentication-access/mfa) is on and [`MFA_ALLOW_OAUTH_BYPASS`](#mfa_allow_oauth_bypass) is off, the endpoint answers with an MFA step (`next_step`, `challenge_token`, `expires_in`) in place of the bearer token.
 
 :::danger
 
@@ -1867,7 +1917,7 @@ Empty means the issuing client is not checked at all. Set it whenever the token 
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables OpenID Connect Back-Channel Logout support. When enabled, Open WebUI exposes `POST /oauth/backchannel-logout` so your identity provider can trigger server-side logout without browser redirects. Without Redis, stored OAuth sessions are removed but issued tokens stay valid until they expire, so set `REDIS_URL` with it.
+- Description: Enables OpenID Connect Back-Channel Logout support. When enabled, Open WebUI exposes `POST /oauth/backchannel-logout` so your identity provider can trigger server-side logout without browser redirects. Open WebUI deletes stored OAuth sessions and revokes active Open WebUI sessions in the database.
 - Usage: Set to `true` to enable the endpoint. Your identity provider should send a form-encoded `logout_token` that follows the OpenID Connect Back-Channel Logout 1.0 specification.
 
 #### `OAUTH_CLIENT_INFO_ENCRYPTION_KEY`
@@ -4041,15 +4091,13 @@ Settings for the experimental long-term memory system in **Settings > Personaliz
 - Type: `str` (JSON object)
 - Default: `{}`
 - Alias: `TERMINAL_PROXY_HEADERS`
-- Description: Custom HTTP response headers to inject into responses returned by the terminal proxy. The terminal proxy strips a fixed set of hop-by-hop and security-sensitive headers from the upstream response. Entries in this object are merged in afterward. Names match regardless of letter case and replace the terminal's own header of that name. Repeated headers from the terminal, such as several `Set-Cookie`, are all passed on. Entries here take precedence on conflicts, so admins can set deployment-specific headers on proxied terminal content without touching the application. Invalid JSON falls back to `{}` with no headers added.
+- Description: Custom HTTP response headers to inject into responses returned by the machine proxy. Open WebUI strips a fixed set of transport headers (`transfer-encoding`, `connection`, `content-encoding`, `content-length`, `server` and `date`) from the upstream response, then merges entries from this object in afterward. Names match regardless of letter case and replace the machine's own header of that name. Repeated headers from the machine, such as several `Set-Cookie`, are all passed on. Open WebUI then appends `Content-Security-Policy: sandbox allow-scripts allow-downloads allow-forms` to every proxied response (including browser file previews), so proxied content runs in a unique origin. Any `Content-Security-Policy` set here is sent alongside that built-in sandbox header and only tightens it. Invalid JSON falls back to `{}` with no extra headers added.
 
-  **Security note.** The default of `{}` means the proxy forwards upstream content (HTML, JS, anything) verbatim under the Open WebUI same origin. This is intentional, because many legitimate open-terminal use cases (dev servers, internal tooling, web UIs the admin runs through the terminal) depend on JavaScript executing in the proxy response. For multi-user deployments where mutually-trusted users share a single terminal-server connection, this is fine. For deployments where users in the same trust group should be additionally isolated from each other's proxied content (or where the terminal-server feature is exposed to less-trusted users on top of the documented [multi-user setup tiers](/features/open-terminal/advanced/multi-user)), set this to a sandbox CSP that locks proxied JS into an opaque origin while still allowing it to run for legitimate workflows:
+  **Security note.** Open WebUI blocks proxied access to machine port paths and always appends the sandbox CSP above, so proxied content stays isolated from Open WebUI's origin by default. You can add stricter headers here when needed, for example the policy below.
 
   ```bash
   MACHINE_PROXY_HEADERS='{"Content-Security-Policy": "sandbox allow-scripts; default-src '\''none'\''; img-src '\''self'\'' data:; style-src '\''unsafe-inline'\''", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY"}'
   ```
-
-  Note: do **not** add `allow-same-origin` to the `sandbox` directive. That keyword nullifies the origin-isolation that makes the sandbox effective against `localStorage` exfiltration. The example above intentionally omits it.
 
 #### `ENABLE_TETHER`
 
@@ -5243,6 +5291,18 @@ Strictly return in JSON format:
   - `single`: Combines all pages into one document for better chunking across page boundaries.
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `rag.pdf_loader_mode`.
 - Description: Controls how PDFs are loaded and split into documents when using the **default content extraction engine** (PyPDFLoader). This setting has no effect when using external content extraction engines like Tika, Docling, Document Intelligence, MinerU or Mistral OCR, as those engines have their own document handling logic. Also set as **PDF Loader Mode** in **Settings > Documents** (admin section), shown only with the default engine. In `page` mode the text splitter works on each page separately, so no chunk spans a page break, and each chunk keeps its page number. The citation shows `(page N)` and its link opens the PDF at that page. In `single` mode pages are joined into one text, chunks can run across page breaks, and chunks carry no page number, so citations show neither. The mode is applied when a file is extracted; existing knowledge files change only after **Reindex Vectors**, which extracts them again.
+
+#### `PDF_LOADER_MAX_CONTENT_BYTES`
+
+- Type: `int`
+- Default: Unset (uses pypdf's built-in limits)
+- Description: Caps the total decompressed page content stream bytes read from a single PDF in the built-in PDF loader (excludes embedded images). A PDF that exceeds the limit fails with `PDF content is too large after decompression`.
+
+#### `PDF_LOADER_MAX_TEXT_CHARS`
+
+- Type: `int`
+- Default: Unset (no character limit)
+- Description: Caps the total extracted page text characters from a single PDF in the built-in PDF loader (excludes OCR text from embedded images). A PDF that exceeds the limit fails with `PDF extracted text exceeds limit`.
 
 #### `ENABLE_CSV_SUMMARY`
 

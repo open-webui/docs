@@ -49,7 +49,7 @@ Use the model running in Ollama or LM Studio from your Open WebUI. Bring an inst
 
 For browser work, Open Terminal can use a separate Chrome profile or, with remote debugging enabled and your approval, your running Chrome session. Desktop control is available on supported systems. Both require workspace sandboxing to be off.
 
-Integration keys stay on the Tether computer. Prompts, file content and tool results used in chat still pass through Open WebUI and the model services involved.
+Integration keys stay on the Tether computer. Prompts, file content and tool results used in chat still pass through Open WebUI and the model services involved. Tether machines always have **Open WebUI Access** on so commands and coding agents can reach Open WebUI as your account (see [What `owui` can reach](/features/open-terminal/advanced/security#what-owui-can-reach) for tunnel restrictions).
 
 ## Get Started
 
