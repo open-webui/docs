@@ -26,7 +26,7 @@ WEBUI_SESSION_COOKIE_SAME_SITE=lax
 WEBUI_AUTH_COOKIE_SAME_SITE=lax
 ```
 
-[`WEBUI_URL`](/reference/env-configuration#webui_url) is a persistent setting: once Open WebUI has started, change it in **Settings > General > WebUI URL**, or start once with [`ENABLE_PERSISTENT_CONFIG=false`](/reference/env-configuration#enable_persistent_config). See [`CORS_ALLOW_ORIGIN`](/reference/env-configuration#cors_allow_origin), [`WEBUI_SESSION_COOKIE_SECURE`](/reference/env-configuration#webui_session_cookie_secure) and [`WEBUI_SESSION_COOKIE_SAME_SITE`](/reference/env-configuration#webui_session_cookie_same_site).
+[`WEBUI_URL`](/reference/env-configuration#webui_url) is a persistent setting. Once Open WebUI has started, change it in **Settings > General > WebUI URL**, or keep [`ENABLE_PERSISTENT_CONFIG=false`](/reference/env-configuration#enable_persistent_config) set so Open WebUI reads all settings from environment variables and defaults. See [`CORS_ALLOW_ORIGIN`](/reference/env-configuration#cors_allow_origin), [`WEBUI_SESSION_COOKIE_SECURE`](/reference/env-configuration#webui_session_cookie_secure) and [`WEBUI_SESSION_COOKIE_SAME_SITE`](/reference/env-configuration#webui_session_cookie_same_site).
 
 On the proxy, also set `X-Forwarded-Proto`, redirect HTTP to HTTPS, use TLSv1.2 or TLSv1.3, and renew certificates automatically (for example with Let's Encrypt). A valid certificate with no browser warning is the first thing to check.
 
@@ -39,11 +39,11 @@ Open WebUI sends chat replies and status updates over a WebSocket at `/ws/socket
 3. **Use HTTP/1.1 to the backend.** Some proxies, such as HAProxy 3.x, enable HTTP/2 by default. If the backend doesn't handle WebSockets over HTTP/2 (RFC 8441), the instance can freeze. In HAProxy add `option h2-workaround-bogus-websocket-clients` or force HTTP/1.1 to the backend; in nginx use `proxy_http_version 1.1;`.
 4. **Bypass the proxy** and connect to Open WebUI directly to see whether the proxy is the cause.
 
-If the proxy cannot pass WebSocket upgrades at all, set [`ENABLE_WEBSOCKET_SUPPORT=false`](/reference/env-configuration#enable_websocket_support). Browsers then use HTTP long-polling, which needs sticky sessions when you run several replicas. With several replicas, also set [`WEBSOCKET_MANAGER=redis`](/reference/env-configuration#websocket_manager) and `WEBSOCKET_REDIS_URL=redis://redis:6379/1` (see [Redis WebSocket Support](/tutorials/integrations/redis) and [Scaling Open WebUI](/getting-started/advanced-topics/scaling)). For `403` on the WebSocket with several replicas, see [Multiple Replicas](/troubleshooting/broken-page-or-replies#several-replicas).
+If the proxy cannot pass WebSocket upgrades, browsers fall back to HTTP long-polling automatically. Set [`ENABLE_WEBSOCKET_SUPPORT=false`](/reference/env-configuration#enable_websocket_support) to accept only HTTP long-polling and skip the initial WebSocket attempt. With several replicas, HTTP long-polling needs [sticky sessions](#session-affinity-sticky-sessions). Every multi-replica setup also needs [`WEBSOCKET_MANAGER=redis`](/reference/env-configuration#websocket_manager) and [`REDIS_URL`](/reference/env-configuration#redis_url), or [`WEBSOCKET_REDIS_URL`](/reference/env-configuration#websocket_redis_url) for a separate Redis server or database (see [Redis WebSocket Support](/tutorials/integrations/redis) and [Scaling Open WebUI](/getting-started/advanced-topics/scaling)). For `403` on the WebSocket with several replicas, see [Multiple Replicas](/troubleshooting/broken-page-or-replies#several-replicas).
 
 ## Chat works in one browser but not another {#works-in-one-browser-but-not-another}
 
-With `ENABLE_WEBSOCKET_SUPPORT=true`, the default, the browser connects only over the WebSocket, with no long-polling fallback. A browser that blocks it fails at chat while others work, and logs `connect_error` in its console on each attempt.
+A browser extension or privacy shield can block the live connection to `/ws/socket.io`, so chat fails in that browser while others work and the console logs `connect_error`. When a browser blocks WebSocket alone, it falls back to HTTP long-polling, which still fails across several replicas unless you enable [sticky sessions](#session-affinity-sticky-sessions).
 
 Open Open WebUI in a private window of the failing browser and in another browser. If chat works in either, the server is fine: in the failing browser, turn off privacy shields, ad or tracker blockers and strict tracking protection for your Open WebUI address, clear the site data for it and sign in again. If chat fails in every browser, go through the [WebSocket checks](#websocket-troubleshooting).
 
@@ -151,7 +151,7 @@ A file uploaded on one replica is not on the others' disks. Use object storage o
 
 ## Streamed replies or tool calls break after a network blip (several replicas) {#session-affinity-sticky-sessions}
 
-With Redis and WebSockets on (the default), any replica can serve any request, so sticky sessions are not required. On an unstable network a reconnect can still disturb streaming, and turning them on is worth trying. They are required when `ENABLE_WEBSOCKET_SUPPORT=false`, because long-polling needs every request of a connection on the same replica.
+With Redis configured and every browser on WebSocket (the default transport), any replica can serve a new connection, so sticky sessions are optional. On an unstable network a reconnect can still disturb streaming, and turning them on can help. Every request in a polling session must reach the same replica, so enable sticky sessions whenever browsers use HTTP long-polling. That includes setting [`ENABLE_WEBSOCKET_SUPPORT=false`](/reference/env-configuration#enable_websocket_support) and any setup where browsers can fall back from WebSocket to HTTP long-polling.
 
 - Nginx Ingress: `nginx.ingress.kubernetes.io/affinity: "cookie"`
 - AWS ALB: enable Target Group Stickiness.

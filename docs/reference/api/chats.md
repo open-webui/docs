@@ -110,7 +110,7 @@ The caller. Message IDs are any unique strings, usually UUIDs, created before th
 
 The server inserts both messages and links the tree, so you do not need to create or update the chat first. If you pre-create the assistant placeholder yourself, still send `user_message` with the same `id`: the stored reply's `parentId` is set from it, and without it the reply is saved with no parent and the user message disappears after a reload.
 
-With `chat_id` and `id` but no `session_id`, the call blocks until the reply is finished and returns `null`. The reply is in the chat either way, not in the HTTP body. A `chat_id` of `temporary:<socket id>` runs the same flow without saving anything, and streams only to that socket.
+With `chat_id` and `id` but no `session_id`, the call blocks until the reply is finished and returns `null`. The reply is in the chat either way, not in the HTTP body. A `chat_id` of `temporary:<socket id>` with `session_id` set to that same live, authenticated socket ID runs in the background without saving anything and streams only to that socket.
 
 ## How do I update a chat? {#updating-a-chat}
 
@@ -165,7 +165,7 @@ Reply events go to `user:<id>` in the form:
 | `chat:outlet` | `{"messages": [...]}`, the conversation after `outlet()` filters ran. |
 | `status`, `source`, `files` and others | Events emitted by tools and functions. See [Events](/reference/plugins/events-and-ui). |
 
-For a saved chat, a copy of these events, with `"shared": true` and the sender's `user_id`, also goes to the `chat:<id>` room, except to the socket that started the request.
+For a saved chat, a copy of `chat:completion`, `response:completion`, `chat:active`, `chat:message:error`, `chat:messages` and tool events such as `status`, `source` and `files` (excluding `chat:title`, `chat:tags` and `chat:outlet`), with `"shared": true` and the sender's `user_id`, also goes to the `chat:<id>` room, except to the socket that started the request.
 
 ### Other messages on the `events` channel {#messages-on-the-events-channel}
 
