@@ -12,7 +12,7 @@ Local machines are experimental and can change.
 Let Open WebUI install and run Open Terminal on the server it runs on, with a name and a click. The AI then works with the files and tools of the user that runs Open WebUI, the same as a [bare metal install](./installation.mdx) on that server.
 
 :::warning Who can use it
-Anyone who has access to a local machine can run commands on the Open WebUI server itself, with the same user as the Open WebUI process, and can see every file that user can. Share it only with people you trust that far, and set who gets access with the **Access** button on the machine, as in [Connecting Open Terminal](./connecting.md#6-optional-restrict-access-to-specific-groups).
+Anyone who has access to a local machine can run commands on the Open WebUI server itself, with the same user as the Open WebUI process, and can see every file that user can. Share it only with people you trust that far, and set who gets access with the **Access** button on the machine, as in [Connecting Open Terminal](./connecting.md#6-give-users-access).
 :::
 
 ---
