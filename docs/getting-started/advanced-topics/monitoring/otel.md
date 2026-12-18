@@ -43,15 +43,15 @@ Without them, every `ENABLE_OTEL*` switch is off, the endpoint is `http://localh
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
-| `ENABLE_OTEL` | `false` | Master switch |
+| `ENABLE_OTEL` | `false` | Master switch required by all signals |
 | `ENABLE_OTEL_TRACES` | `false` | Export traces |
 | `ENABLE_OTEL_METRICS` | `false` | Export metrics |
-| `ENABLE_OTEL_LOGS` | `false` | Export logs (also needs `ENABLE_OTEL`) |
+| `ENABLE_OTEL_LOGS` | `false` | Export logs |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://localhost:4317` | OTLP endpoint for traces, and for metrics and logs unless overridden |
 | `OTEL_METRICS_EXPORTER_OTLP_ENDPOINT` | the traces endpoint | OTLP endpoint for metrics |
 | `OTEL_LOGS_EXPORTER_OTLP_ENDPOINT` | the traces endpoint | OTLP endpoint for logs |
-| `OTEL_EXPORTER_OTLP_INSECURE` | `false` | Connect without TLS |
-| `OTEL_SERVICE_NAME` | `open-webui` | Service name on traces and metrics |
+| `OTEL_EXPORTER_OTLP_INSECURE` | `false` | Connect without TLS (gRPC only). `OTEL_METRICS_EXPORTER_OTLP_INSECURE` and `OTEL_LOGS_EXPORTER_OTLP_INSECURE` override it per signal |
+| `OTEL_SERVICE_NAME` | `open-webui` | Service name on traces, metrics and logs |
 | `OTEL_OTLP_SPAN_EXPORTER` | `grpc` | `grpc` (port 4317) or `http` (port 4318, with the signal path in the endpoint, such as `/v1/traces`). `OTEL_METRICS_OTLP_SPAN_EXPORTER` and `OTEL_LOGS_OTLP_SPAN_EXPORTER` override it per signal |
 | `OTEL_METRICS_EXPORT_INTERVAL_MILLIS` | `10000` | Metrics export interval. `60000` sends about one data point per minute |
 | `OTEL_BASIC_AUTH_USERNAME`, `OTEL_BASIC_AUTH_PASSWORD` | empty | Basic auth for the collector |
@@ -61,10 +61,10 @@ Without them, every `ENABLE_OTEL*` switch is off, the endpoint is `http://localh
 Traces cover:
 
 - **FastAPI** routes.
-- **SQLAlchemy** on the sync engine only: the `/ready` and `/health/db` pings, the user-count gauges, and pgvector or openGauss when they share the main database. Request-time queries run on the async engine and are not traced.
+- **SQLAlchemy** on the sync engine only, which covers the `/ready` and `/health/db` pings, the user-count gauges and openGauss when `OPENGAUSS_DB_URL` is set to an empty string. Request-time queries run on the async engine, and PGVector always uses its own engine, so neither is traced.
 - **Redis**.
 - Outgoing calls through **requests**, **httpx**, **httpx2** and **aiohttp**.
-- **logging** (trace and span IDs on log records) and host **system metrics**.
+- **logging** (trace and span IDs on log records).
 
 Spans carry attributes such as `db.statement`, `redis.args`, `http.url`, `http.method`, `http.status_code`, and `error.message` and `error.kind` on exceptions.
 
@@ -78,7 +78,7 @@ Metrics:
 | `webui.users.active` | Gauge | users | none |
 | `webui.users.active.today` | Gauge | users | none |
 
-The user gauges are read from the database at each export: registered users, users active in the last 3 minutes, and users active since midnight **UTC**.
+The user gauges are read from the database at each export and exclude archived users. They count registered users, users active in the last 3 minutes and users active since midnight **UTC**. When both `ENABLE_OTEL_TRACES` and `ENABLE_OTEL_METRICS` are `true`, Open WebUI also exports host system metrics.
 
 To leave routes such as health checks out of traces and HTTP metrics, set `OTEL_PYTHON_FASTAPI_EXCLUDED_URLS` (or `OTEL_PYTHON_EXCLUDED_URLS`) to comma-separated regular expressions. Each matches anywhere in the URL, so `/health,/_app/immutable/.*` also covers `/health/db`.
 
@@ -95,4 +95,4 @@ The exporter protocol does not match the collector's listener. Port `4317` is gR
 
 ### How do I authenticate to the collector?
 
-Set `OTEL_BASIC_AUTH_USERNAME` and `OTEL_BASIC_AUTH_PASSWORD` for basic auth. For other headers, such as an API key, set the standard `OTEL_EXPORTER_OTLP_HEADERS` to comma-separated `key=value` pairs (for example `x-api-key=your-key,x-team-id=your-team`). It is ignored while the basic auth variables are set.
+Set `OTEL_BASIC_AUTH_USERNAME` and `OTEL_BASIC_AUTH_PASSWORD` for basic auth. For other headers, such as an API key, set the standard `OTEL_EXPORTER_OTLP_HEADERS` to comma-separated `key=value` pairs (for example `x-api-key=your-key,x-team-id=your-team`). With gRPC, it is ignored while the basic auth variables are set. With HTTP, it is merged and basic auth overrides only the `authorization` header.

@@ -42,13 +42,13 @@ A built-in tool reaches the model only when every layer allows it:
 | **Artifacts** | `search_artifacts`, `manage_artifact` | `ENABLE_ARTIFACTS` | `features.artifacts` |
 | **Automations** | `manage_automation`, `list_automations` | `ENABLE_AUTOMATIONS` | `features.automations` |
 | **Calendar** | `list_calendars`, `search_calendar_events`, `manage_calendar_event` | `ENABLE_CALENDAR` | `features.calendar` |
-| **Sub-agents** | `delegate_task`, `send_message`, `timer` | `ENABLE_SUBAGENTS` | `features.subagents` |
+| **Subagents** | `delegate_task`, `send_message`, `timer` | `ENABLE_SUBAGENTS` | `features.subagents` |
 | **Skills** | `view_skill`, `read_skill_file`, `grep_skill_files`, `update_skill_files`, `create_skill` | | Skills workspace access for `create_skill` |
 | **Tool Creation** | `manage_tool` | `ENABLE_TOOLS` | **Tools Access** |
 | **Model Creation** | `manage_model` | | **Models Access** |
 | **Visualizations** (off by default) | `render_visualization` | | |
 
-Three tools have no category of their own: `run_program` ([Programmatic Tool Calling](#programmatic-tool-calling)), `search_tools` and `call_tool` ([Tool Search](#tool-search)), and `play_animation` ([voice avatars](#voice-avatar)).
+Four tools have no category of their own, namely `run_program` ([Programmatic Tool Calling](#programmatic-tool-calling)), `search_tools` and `call_tool` ([Tool Search](#tool-search)) and `play_animation` ([voice avatars](#voice-avatar)).
 
 **What it costs.** Every request from the chat interface carries the definitions of all enabled built-in tools, whether the model calls one or not, so they add to the input of every message. To send fewer, turn off categories the model does not need, turn on [Tool Search](/features/tools/#tool-search) with **Defer Built-in Tools**, or turn the **Builtin Tools** capability off. Typical reasons to turn it off: a model that mishandles the `tools` parameter, wanting the model to work only with preloaded context, keeping it away from memories, chats and knowledge, or saving context. A privacy-focused model might drop **Memory** and **Chat History**, and a knowledge bot might keep only **Knowledge Base** and **Time & Calculation**.
 
@@ -161,7 +161,7 @@ The model works the files like a knowledge base: `list_chat_files` to see what i
 
 | Tool | Parameters | Returns |
 | :--- | :--- | :--- |
-| `generate_image`: generate an image from a prompt, or edit source images | `prompt` (required), `size` (optional, `WIDTHxHEIGHT` such as `1536x1024`; omit for the default), `image_urls` (source image URLs, or absolute file paths in the selected machine). `image_urls` is offered when editing is enabled and required when generation is disabled | `{status, message, images}`, shown automatically. With a machine selected, each image also carries `machine_path` |
+| `generate_image`: generate an image from a prompt, or edit source images | `prompt` (required), `size` (optional, `WIDTHxHEIGHT` such as `1536x1024`; omit for the default), `image_urls` (source image URLs, or absolute machine paths up to 50 MiB each). `image_urls` is offered when editing is enabled and required when generation is disabled | `{status, message, images}`, shown automatically. With a machine selected, each image also carries `machine_path` |
 | `generate_video`: generate a video from a prompt, optionally from reference images, videos and audio | `prompt` (required), `seconds` (optional), `size` (optional), `image_urls` (optional list of URLs or absolute machine paths up to 50 MiB each), `video_urls` (optional list of reference video URLs or absolute machine paths up to 50 MiB each), `audio_urls` (optional list of reference audio URLs or absolute machine paths up to 50 MiB each) | `{status, message, videos}`, shown in the chat. With a machine selected, each video also carries `machine_path` |
 
 ## Code interpreter
@@ -182,7 +182,7 @@ Added for every model and user once an administrator turns on [Programmatic Tool
 
 ## Memory
 
-Needs Memory turned on for the instance, the model's **Memory** capability and category, and the user's `features.memories` permission. Sub-agents and internal runs do not get the tools that change memories. See [Memory](/features/memory/).
+Needs Memory turned on for the instance and in **Settings > Personalization > Memory**, the model's **Memory** capability and category and the user's `features.memories` permission. Subagents and internal runs do not get `update_memory`. See [Memory](/features/memory/).
 
 | Tool | Parameters | Returns |
 | :--- | :--- | :--- |
@@ -265,8 +265,8 @@ Needs [`ENABLE_TASKS`](/reference/env-configuration#enable_tasks), folders enabl
 
 | Tool | Parameters | Returns |
 | :--- | :--- | :--- |
-| `search_tasks`: search tasks the user can open by title or number such as `#12` | `query` (optional), `folder` (optional name; empty searches the chat's folder, or every folder outside one), `status` (`backlog`, `todo`, `in_progress`, `waiting`, `done` or `canceled`), `assignee` (name or email of an active editor or an archived user with tasks in that folder (needs `folder` outside a folder chat), `me` or `none` for unassigned), `tag`, `count` (default 10, at most 50) | Array of `{number, folder, title, status, priority, assignee, due_date, tags, url}` |
-| `manage_task`: view, create or update a task; without a number, view and update use the task the chat was started from | `method` (required: `view`, `create` or `update`), `number` (optional), `folder` (optional name; empty means the chat's folder), `task` (`title`, `description`, `status`, `priority` (`urgent`, `high`, `medium` or `low`), `assignee` (an active editor's name or email, or `me`), `due_date` (`YYYY-MM-DD`), comma-separated `tags`). Create needs a title and a writable folder. Updates change only given fields, and an empty value clears priority, assignee, due date or tags | The task summary; view adds `description` |
+| `search_tasks`: search tasks the user can open by title or number such as `#12` | `query` (optional), `folder` (optional name; empty searches the chat's folder, or every folder outside one), `status` (`backlog`, `todo`, `in_progress`, `waiting`, `done` or `canceled`), `assignee` (`me`, `none` for unassigned or the name or email of an active editor or an archived user with tasks in that folder, which needs `folder` outside a folder chat), `tag`, `count` (default 10, at most 50) | Array of `{number, folder, title, status, priority, assignee, due_date, tags, url}` |
+| `manage_task`: view, create or update a task; without a number, view and update use the task the chat was started from | `method` (required: `view`, `create` or `update`), `number` (optional), `folder` (optional name; empty means the chat's folder), `task` (`title`, `description`, `status`, `priority` (`urgent`, `high`, `medium` or `low`), `assignee` (an active editor's name or email, or `me`), `due_date` (`YYYY-MM-DD`), comma-separated `tags`). Create needs a title and a writable folder. Updates change only given fields, and an empty value clears description, priority, assignee, due date or tags | The task summary; view adds `description` |
 
 ## Canvas
 
@@ -349,7 +349,7 @@ Not given to sub-agents, and not available in channels, which have no browser ta
 
 | Tool | Parameters | Returns |
 | :--- | :--- | :--- |
-| `ask_user`: pause the reply and put a question card above the message box. It must be the only tool call in its turn, once per turn | `questions` (required, 1 to 3 `{id, header, question, options}` with 2 to 3 `{label, description}` options and an optional per-question `allow_other`), `allow_other` (default `true`), `timeout_ms` (default `120000`, clamped to 60000 to 240000) | `{status: "answered", answers}` keyed by question ID, or `{status: "cancelled", answers: {}}` on timeout. Dismissing the card returns a rejection error |
+| `ask_user`: pause the reply and put a question card above the message box. It must be the only tool call in its turn, once per turn | `questions` (required, 1 to 3 `{id, header, question, options}` with 2 to 3 `{label, description}` options and an optional per-question `allow_other`), `allow_other` (default `true`), `timeout_ms` (default `120000`, accepts 60000 to 240000 and falls back to `120000` outside that range) | `{status: "answered", answers}` keyed by question ID, or `{status: "cancelled", answers: {}}` on timeout. Dismissing the card returns a rejection error |
 
 ## Sub-agents
 

@@ -49,8 +49,6 @@ Source code and text files open in a code editor with syntax highlighting and li
 ### PDFs
 PDF documents render directly in the browser, so you can read them without downloading. A numbered **thumbnail strip** of the pages runs alongside the document. Click a page to jump to it. It is hidden on a narrow panel.
 
-![File browser with rendered markdown preview](/images/open-terminal-preview-markdown.png)
-
 ### Spreadsheets (CSV, TSV)
 Data files render as **formatted tables** with headers and clean rows, much easier to read than raw comma-separated text.
 
@@ -196,8 +194,6 @@ You can select up to 16 KiB of text at once. If the file has unsaved edits, you 
 
 You can create new files and folders, or delete things you don't need anymore, directly from the file browser. A folder's menu also has **New File** and **New Folder**.
 
-![The Files tab with an image previewed](/images/open-terminal-file-browser-home.png)
-
 ---
 
 ## Read-only files and folders
@@ -230,13 +226,13 @@ The Git panel lets you review, commit and publish what the AI changed in a proje
 
 When the folder open in the file browser is inside a Git repository, a **Git** panel sits at the bottom of the Files tab. It needs tool servers turned on and an Open Terminal that supports Git. Click it to expand. To give it a whole tab, click **Open in tab** on the panel, or pick **Git** in the tab bar's **+** menu (`Ctrl+Shift+G`) when the working folder is inside a repository. A Git tab whose folder is no longer inside a repository says **Not a Git repository**. When Git cannot be detected, the panel says **Git unavailable** with a button to retry.
 
-- **Changes**: unified or split diffs and **Hide whitespace**. Stage, unstage or discard files, commit with a summary and description and **Undo last commit**. When you commit with no files staged, Open WebUI stages all changed and new files first. When the branch tracks an upstream and is not behind it, **Push** beside the commit button commits and pushes in one step. When the branch has a remote with no upstream yet, **Publish** commits and publishes it.
+- **Changes**: unified or split diffs and **Hide whitespace**. Stage, unstage or discard files, commit with a summary and description and **Undo last commit**. When you commit with no files staged, Open WebUI stages all changed and new files first. When the branch tracks an upstream and is not behind it, **Push** beside the commit button commits and pushes in one step. When the repository has an `origin` remote and the branch has no upstream yet, **Publish** commits and publishes it.
   **Discard changes** works for staged, unstaged and new files. Pick several changed files with **Ctrl** or **Shift**-click (**Cmd** on macOS) to discard them together, or use **Discard all changes** in the Changes menu. It drops all changes to a file after a confirmation, and deletes a file that is not in the last commit.
 - **History**: past commits and their diffs.
 - **Issues**, for GitHub, GitLab, Gitea and Forgejo repositories when the machine supports them: search, filter by **Open**, **Closed** or **All**, create, edit, comment, close (with completed or not planned reasons on GitHub) and reopen.
 - **Pull requests**, for GitHub, GitLab, Gitea and Forgejo repositories when the machine supports them: search, filter, create, review, merge and update pull or merge requests, and see whether one has conflicts.
 
-For GitHub repositories, **Issues** and **Pull requests** need the GitHub CLI (`gh`) installed on the machine. GitLab, Gitea and Forgejo support requires Open Terminal 0.19.1 or newer. Manage your accounts and your **Commit as** name and email in the machine's **Settings > Git accounts** (see [Select a machine in chat](/features/open-terminal/setup/connecting#7-select-a-machine-in-chat)), or from **Git accounts** in the Git panel menu when you are signed in to the repository's host.
+For GitHub repositories, **Issues** and **Pull requests** need the GitHub CLI (`gh`) installed on the machine. GitLab, Gitea and Forgejo support needs a recent Open Terminal. Manage your accounts and your **Commit as** name and email in the machine's **Settings > Git accounts** (see [Select a machine in chat](/features/open-terminal/setup/connecting#7-select-a-machine-in-chat)), or from **Git accounts** in the Git panel menu when you are signed in to the repository's host.
 
 **Work on this** on an issue, **Fix** on a failing check, **Address feedback** on a pull request and **Resolve conflicts in chat** on a conflicting one write a request into the message input. **Add to chat** on a comment or review (in a pull request's **Activity** or on an issue) writes that comment's text there. Review it and send it to hand the work to the AI. **Address feedback** shows on an open pull request that has comments or failing checks.
 
@@ -260,17 +256,8 @@ Switching chats opens the Files tab at that chat's working folder. Picking anoth
 On a machine that reports live events, the Git panel and the **Ports** list of the [Browser tab](./use-cases/web-development.md#the-browser-tab) update live, and so does the **Files** tab: the folders it shows refresh in the background without a loading spinner, including after commands run outside the chat. The Files tab pauses this while a file is open in it. Otherwise the Git panel refreshes when expanded and the **Ports** list has a **Refresh** button.
 :::
 
-:::tip If the Issues tab shows `Unknown JSON field: "stateReason"`
-Open Terminal v0.17.8 through v0.19.0 ask the GitHub CLI why each closed issue was closed. Some older GitHub CLI releases can't answer that, such as the one Ubuntu ships. The tab then shows this error instead of the issues.
-
-Install the GitHub CLI from [GitHub's own package repository](https://github.com/cli/cli/blob/trunk/docs/install_linux.md), then check `gh --version`. If it still shows the old version, another repository outranks GitHub's. On Ubuntu with Ubuntu Pro, the ESM repository does. Give GitHub's repository priority for the `gh` package, then install it again:
-
-```bash
-printf 'Package: gh\nPin: origin cli.github.com\nPin-Priority: 600\n' | sudo tee /etc/apt/preferences.d/github-cli
-sudo apt update && sudo apt install gh
-```
-
-Reload the tab when the install is done. Open Terminal releases after v0.19.0 load the tab with an older GitHub CLI as well, but closed issues then show **Closed** instead of **Not planned** or **Duplicate**.
+:::tip Closed issue reasons with an older GitHub CLI
+With an older GitHub CLI (`gh`), closed issues in the **Issues** tab show **Closed** in place of **Not planned** or **Duplicate**. Install the latest `gh` from [GitHub's own package repository](https://github.com/cli/cli/blob/trunk/docs/install_linux.md) and reload the tab to see the specific reason.
 :::
 
 :::tip The terminal sits below it

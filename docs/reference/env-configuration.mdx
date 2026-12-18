@@ -250,7 +250,7 @@ With `*`, any client that reaches the backend directly can set its own address i
 - Type: `str`
 - Default: Not set. The app page (`index.html`) is then sent with `Cache-Control: no-cache`, so browsers check for a newer version on every visit and pick up an upgrade on their next load.
 - Description: Sets the Cache-Control header for all HTTP responses, the app page included. For long-lived caching of static assets, see [Pair It with Static Asset Caching at the Proxy](/getting-started/advanced-topics/scaling#pair-it-with-static-asset-caching-at-the-proxy). Supports standard directives like `public`, `private`, `no-cache`, `no-store`, `must-revalidate`, `max-age=seconds`, etc. If an invalid value is provided, defaults to `"no-store, max-age=0"` (no caching). A value that lets browsers keep the app page, such as `max-age=86400`, keeps serving the old page after an upgrade until the cache expires.
-- Example: s:
+- Examples:
   - `"private, max-age=86400"`: Cache privately for 24 hours
   - `"public, max-age=3600, must-revalidate"`: Cache publicly for 1 hour, then revalidate
   - `"no-cache, no-store, must-revalidate"`: Never cache
@@ -588,7 +588,7 @@ Some installs lack the OpenTelemetry packages. If you see import errors, run `pi
 #### `OTEL_RESOURCE_ATTRIBUTES`
 
 - Type: `str`
-- Default: Empty string (' ')
+- Default: Empty string
 - Description: Allows you to define additional resource attributes to be attached to all telemetry data, in a comma-separated `key1=val1,key2=val2` format.
 
 #### `OTEL_TRACES_SAMPLER`
@@ -601,13 +601,13 @@ Some installs lack the OpenTelemetry packages. If you see import errors, run `pi
 #### `OTEL_BASIC_AUTH_USERNAME`
 
 - Type: `str`
-- Default: Empty string (' ')
+- Default: Empty string
 - Description: Sets the username for basic authentication with the default OTLP endpoint. This applies to traces, and by default, to metrics and logs unless overridden by their specific authentication variables.
 
 #### `OTEL_BASIC_AUTH_PASSWORD`
 
 - Type: `str`
-- Default: Empty string (' ')
+- Default: Empty string
 - Description: Sets the password for basic authentication with the default OTLP endpoint. This applies to traces, and by default, to metrics and logs unless overridden by their specific authentication variables.
 
 #### `OTEL_METRICS_EXPORT_INTERVAL_MILLIS`
@@ -886,7 +886,7 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 
 - Type: `int` (seconds)
 - Default: `300`
-- Description: How long a background task's Redis entry survives without a heartbeat from the worker that owns it. Each worker refreshes its own tasks at a quarter of this interval, so a task is cleaned up only when its worker has gone silent past the full timeout, for example after a crash. This stops tasks from a dead worker blocking a stop request forever. The listing of active tasks keeps entries whose key has already expired. Set `0` to keep task entries indefinitely, which also skips the heartbeat. Values below `60` fall back to the default. Applies only when Redis is in use.
+- Description: How long a background task's Redis entry survives without a heartbeat from the worker that owns it. Each worker refreshes its own tasks at a quarter of this interval, so a task is cleaned up only when its worker has gone silent past the full timeout, for example after a crash. This stops tasks from a dead worker blocking a stop request forever. The listing of active tasks drops entries whose key has already expired and cleans them up. Set `0` to keep task entries indefinitely, which also skips the heartbeat. Values below `60` fall back to the default. Applies only when Redis is in use.
 
 #### `REDIS_SOCKET_CONNECT_TIMEOUT`
 
@@ -930,13 +930,13 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 
 - Type: `bool`
 - Default: `True`
-- Description: Chooses how browsers hold their live connection. When `True`, the server accepts WebSocket and HTTP long-polling. The browser tries WebSocket first and falls back to HTTP long-polling if a connection attempt fails. When `False`, the server accepts only HTTP long-polling and the browser skips the initial WebSocket attempt, for proxies that block WebSocket upgrades. With several workers or replicas, HTTP long-polling needs sticky sessions at the load balancer, including when browsers fall back from WebSocket.
+- Description: Chooses how browsers hold their live connection. When `True`, the server accepts WebSocket and HTTP long-polling. The browser tries WebSocket first and falls back to HTTP long-polling if a connection attempt fails. When `False`, the server accepts only HTTP long-polling and the browser skips the initial WebSocket attempt, for proxies that block WebSocket upgrades. With several workers or replicas, HTTP long-polling needs sticky sessions at the load balancer, including when browsers fall back from WebSocket. Setting it to `False` also turns off Tether and encrypted channels.
 
 #### `WEBSOCKET_MANAGER`
 
 - Type: `str`
 - Default: `"" (empty string)`
-- Description: Specifies the websocket manager to use. Allowed values include: `redis` Required with several replicas, together with `REDIS_URL`.
+- Description: Specifies the websocket manager to use. Allowed values include: `redis`. Required with several replicas, together with `REDIS_URL`.
 
 #### `WEBSOCKET_REDIS_URL`
 
@@ -1029,7 +1029,7 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 #### `STORAGE_PROVIDER`
 
 - Type: `str`
-- Default: empty string (' '), which defaults to `local`
+- Default: `local`
 - Options:
   - `s3`: uses the S3 client library and related environment variables mentioned in [Amazon S3 Storage](#cloud-storage)
   - `gcs`: uses the GCS client library and related environment variables mentioned in [Google Cloud Storage](#google_application_credentials_json)
@@ -2083,7 +2083,7 @@ See [Feishu SSO](https://open.feishu.cn/document/sso/web-application-sso/login-o
 - Type: `str`
 - Default: Empty string
 - Persistence: This environment variable is a `ConfigVar` variable while [`ENABLE_OAUTH_PERSISTENT_CONFIG`](#enable_oauth_persistent_config) is `True`. Stored at config key `oauth.provider_url`.
-- Description: Path to the `.well-known/openid-configuration` endpoint Needed for sign-out with most providers, Google, Microsoft and GitHub included. For a provider without discovery, such as AWS Cognito, set `OPENID_END_SESSION_ENDPOINT` instead.
+- Description: Path to the `.well-known/openid-configuration` endpoint. Needed for sign-out with most providers, Google, Microsoft and GitHub included. For a provider without discovery, such as AWS Cognito, set `OPENID_END_SESSION_ENDPOINT` instead.
 
 #### `OPENID_END_SESSION_ENDPOINT`
 
@@ -2262,7 +2262,7 @@ See [Feishu SSO](https://open.feishu.cn/document/sso/web-application-sso/login-o
 #### `OAUTH_AUDIENCE`
 
 - Type: `str`
-- Default: Empty string (' ')
+- Default: Empty string
 - Persistence: This environment variable is a `ConfigVar` variable while [`ENABLE_OAUTH_PERSISTENT_CONFIG`](#enable_oauth_persistent_config) is `True`. Stored at config key `oauth.audience`.
 - Description: Specifies an audience parameter passed to the OAuth provider's authorization endpoint during login. Some providers (such as Auth0 and Ory) use this value to determine the type of access token returned. Without it, providers typically return an opaque token, while with it, they return a JWT that can be decoded and validated. This parameter is not part of the official OAuth/OIDC spec for authorization endpoints but is widely supported by some providers. For Auth0 this is usually your API identifier.
 
@@ -3118,9 +3118,9 @@ These settings control whether users can share workspace items **publicly**. All
 
 #### `K8S_FLAG`
 
-- Type: `bool`
-- Default: `False`
-- Description: If set, assumes Helm chart deployment and sets [`OLLAMA_BASE_URL`](#ollama_base_url) to `http://ollama-service.open-webui.svc.cluster.local:11434`
+- Type: `str`
+- Default: Empty string
+- Description: When set to any non-empty value (including `false`) with `ENV=prod`, assumes a Helm chart deployment and sets [`OLLAMA_BASE_URL`](#ollama_base_url) to `http://ollama-service.open-webui.svc.cluster.local:11434`. Leave unset to disable it.
 
 ### OpenAI
 
@@ -3166,7 +3166,7 @@ These settings control whether users can share workspace items **publicly**. All
 
 - Type: `str` (JSON)
 - Default: `{}`
-- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `ollama.api_configs`.
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `openai.api_configs`.
 - Description: Per-connection configuration for the OpenAI-compatible backends, as a JSON object keyed by the connection's index in [`OPENAI_API_BASE_URLS`](#openai_api_base_urls) (its URL is also accepted as a legacy key). Each entry mirrors the per-connection settings from the admin UI, for example `enable`, `prefix_id`, `model_ids`, `tags`, and `connection_type`.
 - Example: `{"0": {"enable": true, "prefix_id": "openai", "model_ids": ["gpt-5.6-sol"]}}`
 
@@ -3996,8 +3996,7 @@ Settings for the experimental long-term memory system in **Settings > Personaliz
 - Alias: `TERMINAL_SERVER_CONNECTIONS`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `machines.connections`.
 - Description: Specifies a JSON array of machine configurations. Each machine defines the parameters needed to connect to an [Open Terminal](/features/open-terminal) instance or a [Terminals orchestrator](/features/open-terminal/terminals/). These are admin-configured and proxied through Open WebUI, which means the machine URL and API key are never exposed to the browser. Supports group-based access control via `access_grants`. The Helm chart sets it for you when `terminals.enabled: true`.
-- Example: (direct Open Terminal connection):
-- Example: (Terminals orchestrator connection):
+- Example (direct Open Terminal connection):
 
 ```json
 [
@@ -4013,6 +4012,9 @@ Settings for the experimental long-term memory system in **Settings > Personaliz
   }
 ]
 ```
+
+- Example (Terminals orchestrator connection):
+
 ```json
 [
   {
@@ -5436,9 +5438,7 @@ Strictly return in JSON format:
 - Default: `{}`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `rag.docling_params`.
 - Description: Specifies all Docling processing parameters in JSON format. This is the primary configuration method for Docling processing options. All Docling processing options are set through this JSON object. For Docling v2 and newer, the `dlparse_v4` backend is the usual choice.
-- Example:
 
-  
   **Supported Parameters:**
   - `do_ocr` (bool): Enable OCR processing.
   - `force_ocr` (bool): Force OCR even when text layer exists.
@@ -5454,6 +5454,8 @@ Strictly return in JSON format:
   - `vlm_pipeline_model_api` (str): Vision-language model API configuration. (e.g., `openai://gpt-5.6-sol`).
 
   **Note:** these values are forwarded to the Docling server as form fields exactly as entered, without re-encoding. Parameters whose value is a nested object (such as `picture_description_local` and `picture_description_api`) must therefore be written as JSON strings, for example `"picture_description_api": "{\"url\": \"...\", \"params\": {\"model\": \"llava:7b\"}}"`. Plain values, booleans and lists are entered directly.
+
+- Example:
 
 ```json
 {
@@ -5696,13 +5698,13 @@ See [Configuring OneDrive & SharePoint Integration](/tutorials/integrations/oned
 #### `ONEDRIVE_CLIENT_ID_PERSONAL`
 
 - Type: `str`
-- Default: `None`
+- Default: Value of `ONEDRIVE_CLIENT_ID`, otherwise empty string
 - Description: Specifies the Application (client) ID for the **Personal OneDrive** integration. This requires a separate Azure App Registration configured to support personal Microsoft accounts. **Do not put the business OneDrive client ID here!**
 
 #### `ONEDRIVE_CLIENT_ID_BUSINESS`
 
 - Type: `str`
-- Default: `None`
+- Default: Value of `ONEDRIVE_CLIENT_ID`, otherwise empty string
 - Description: Specifies the Application (client) ID for the **Work/School (Business) OneDrive** integration. This requires a separate Azure App Registration that accepts work and school accounts. **Do not put the personal OneDrive client ID here!** Register the redirect URI of your Open WebUI instance as a **Single-page application** in the app registration.
 
 #### `ONEDRIVE_SHAREPOINT_URL`
@@ -5863,7 +5865,7 @@ On the first start of a new version with `ENABLE_DB_MIGRATIONS` on, every Open W
 - Type: `str`
 - Default: `${DATA_DIR}/vector_db/milvus.db`
 - Description: Specifies the URI for connecting to the Milvus vector database. This can point to a local or remote Milvus server based on the deployment configuration. Leave it unset to use Milvus Lite: a file path, even the default one, fails with `Illegal uri` at startup. Milvus Lite slows down with every stored file, so it is not suited to bulk ingestion.
-- Example: (Remote): `http://your-server-ip:19530`
+- Example (remote): `http://your-server-ip:19530`
 
 #### `MILVUS_DB`
 
@@ -6718,7 +6720,7 @@ In **Settings > Web Search** (admin section), turn on **Web Search** to see **Do
 #### `STAAN_API_KEY`
 
 - Type: `str`
-- Default: `` (empty string)
+- Default: Empty string
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `web.search.staan_api_key`.
 - Description: Sets the API key for [Staan](/features/web-search/#staan), a web search API that keeps its data in the EU.
 
@@ -7591,7 +7593,7 @@ Strictly return in JSON format:
 
 - Type: `bool`
 - Default: `True`
-- Description: Re-encodes JPEG and MPO input images that have an EXIF rotation, several frames or a colour mode other than RGB or greyscale before an edit request goes to an OpenAI-compatible image connection. Disable only if your input images are already in a compatible format.
+- Description: Re-encodes MPO input images, and JPEG input images with an EXIF rotation, several frames or a colour mode other than RGB or greyscale, to RGB JPEG before an edit request goes to an OpenAI-compatible image connection. Disable only if your input images are already in a compatible format.
 
 ### Image Connections Created on First Start
 

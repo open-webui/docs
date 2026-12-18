@@ -171,6 +171,12 @@ The above configuration sets up a Redis container named `redis` and mounts a vol
 
 :::
 
+To create a Docker network for communication between Open WebUI and Redis, run this command.
+
+```bash
+docker network create openwebui-network
+```
+
 ### WebSocket Pub/Sub Buffer Limits
 
 Open WebUI uses Socket.IO over Redis Pub/Sub when `WEBSOCKET_MANAGER=redis` is enabled. Streaming responses and tool events can generate large websocket events because some updates include accumulated message state, not only the newest token delta. If Redis disconnects Pub/Sub clients while delivering these events, users can see stalled streams, missing live updates, or log messages such as:
@@ -204,12 +210,6 @@ If you changed Redis configuration at runtime, verify the active value:
 
 ```bash
 redis-cli CONFIG GET client-output-buffer-limit
-```
-
-To create a Docker network for communication between Open WebUI and Redis, run the following command:
-
-```bash
-docker network create openwebui-network
 ```
 
 ## Configuring Open WebUI
@@ -277,7 +277,7 @@ WEBSOCKET_REDIS_OPTIONS='{"socket_connect_timeout": 5}'
 
 To enhance resilience during Sentinel failover (the window when a new master is being elected and promoted) you can configure retry behavior to prevent the application from exhausting its reconnection attempts too quickly.
 
-- **`REDIS_SENTINEL_MAX_RETRY_COUNT`**: Sets the maximum number of retries for Redis operations when using Sentinel (Default: `2`).
+- **`REDIS_SENTINEL_MAX_RETRY_COUNT`**: Sets the total number of attempts for wrapped Redis operations when using Sentinel (Default: `2`, meaning one initial attempt and one retry). Values below `1` fall back to `2`.
 - **`REDIS_RECONNECT_DELAY`**: Adds an optional delay in **milliseconds** between retry attempts (e.g., `REDIS_RECONNECT_DELAY=500`). This prevents tight retry loops that may otherwise overwhelm the event loop or block the application before a new master is ready.
 
 #### Connection Health Checks
@@ -285,7 +285,7 @@ To enhance resilience during Sentinel failover (the window when a new master is 
 If your Redis server has a `timeout` configured (recommended, see above), pooled connections that sit idle longer than that timeout will be reaped server-side. Without health checks, the next request that grabs one of those dead sockets will fail with `ConnectionError: Connection reset by peer`.
 
 - **`REDIS_HEALTH_CHECK_INTERVAL`**: How often (in seconds) redis-py should PING an idle pooled connection before reusing it (e.g., `REDIS_HEALTH_CHECK_INTERVAL=60`). The value must be **shorter** than your Redis server's `timeout` and any firewall/load balancer idle timeout on the path to Redis. Set to `0` or leave empty to disable.
-- **`REDIS_SOCKET_KEEPALIVE`**: Enables TCP `SO_KEEPALIVE` on all Redis client sockets (e.g., `REDIS_SOCKET_KEEPALIVE=True`). When enabled, the OS kernel sends TCP keepalive probes on idle connections, detecting half-closed sockets caused by silent firewall/load balancer resets or network flaps at the TCP level.
+- **`REDIS_SOCKET_KEEPALIVE`**: Enables TCP `SO_KEEPALIVE` on Redis sockets created from `REDIS_URL` and `WEBSOCKET_REDIS_URL` pools (e.g., `REDIS_SOCKET_KEEPALIVE=True`). When enabled, the OS kernel sends TCP keepalive probes on idle connections, detecting half-closed sockets caused by silent firewall/load balancer resets or network flaps at the TCP level. The Socket.IO Pub/Sub client only reads `health_check_interval` and `socket_keepalive` when you include them in `WEBSOCKET_REDIS_OPTIONS`, and `StarSessionsMiddleware` connects using only `REDIS_URL`.
 
 These two mechanisms are complementary:
 - `REDIS_HEALTH_CHECK_INTERVAL` works at the **application level**. redis-py PINGs idle connections on checkout, validating the socket and resetting the server's idle timer.
@@ -335,7 +335,7 @@ Note the `rediss://` scheme (with double 's') which enables TLS, required for El
 
 #### OpenTelemetry Support
 
-Redis Cluster mode is fully compatible with OpenTelemetry instrumentation. When `ENABLE_OTEL` is enabled, Redis operations are properly traced regardless of whether you're using a single Redis instance, Redis Sentinel or Redis Cluster mode.
+Redis Cluster mode is fully compatible with OpenTelemetry instrumentation. When both `ENABLE_OTEL` and `ENABLE_OTEL_TRACES` are enabled, Redis operations are properly traced regardless of whether you're using a single Redis instance, Redis Sentinel or Redis Cluster mode.
 
 ### Complete Example Configuration
 
@@ -619,8 +619,7 @@ The health check interval should also be shorter than any firewall or load balan
 - [Using Valkey](/tutorials/integrations/valkey): the open-source, drop-in Redis-compatible alternative
 - [Using Dragonfly](/tutorials/integrations/dragonfly): another Redis-compatible server
 - [Docker Compose Documentation](https://docs.docker.com/compose/overview/)
-- [Open WebUI Environment Variables](https://docs.openwebui.com/reference/env-configuration/)
-- [sysctl Documentation](https://man7.org/linux/man-pages/man8/sysctl.8.html)
+- [Open WebUI Environment Variables](/reference/env-configuration)
 
 ### Getting Help
 

@@ -17,7 +17,7 @@ Cloud Run supports WebSockets, but connections remain subject to its request tim
 
 | Component | Prepare before creating the service |
 | :--- | :--- |
-| Image | Mirror `ghcr.io/open-webui/open-webui:v0.13.0` into Artifact Registry and retain its immutable digest. Use the standard image, because the slim image has no Cloud Storage client. |
+| Image | Mirror `ghcr.io/open-webui/open-webui:v0.14.2` into Artifact Registry and retain its immutable digest. Use the standard image, because the slim image has no Cloud Storage client. |
 | Database | Cloud SQL for PostgreSQL, an application database/role, and the `vector` extension enabled by an administrator. This guide uses a private-IP database connection. |
 | Redis | A compatible Memorystore or other Redis endpoint. Match authentication, TLS and cluster settings to the chosen service. |
 | Files | A private Cloud Storage bucket. |
@@ -79,7 +79,7 @@ Use the same pinned application image as the service. Set `ENABLE_DB_MIGRATIONS=
 | Executable / entry point | `python` |
 | Arguments, as two separate values | `-c` and `import open_webui.config` |
 
-Importing this module runs the schema migrations when that flag is true and exits with an error if they fail. It is an internal entry point that can change between versions, so recheck it against the [migration code](https://github.com/open-webui/open-webui/blob/v0.13.0/backend/open_webui/config.py) whenever you change versions. It initializes the schema. Normal application startup then initializes runtime settings and the administrator account.
+Importing this module runs the schema migrations when that flag is true and exits with an error if they fail. It is an internal entry point that can change between versions, so recheck it against the [migration code](https://github.com/open-webui/open-webui/blob/v0.14.2/backend/open_webui/config.py) whenever you change versions. It initializes the schema. Normal application startup then initializes runtime settings and the administrator account.
 
 The migration container needs the same database connection, signing key, network access and image-pull permissions. Run exactly one execution at a time, with automatic retries disabled, while all application instances using that database are stopped. Continue only when it exits successfully and the logs show no migration error.
 
@@ -103,7 +103,7 @@ In the Cloud Run console, deploy `openwebui` with the same image, identity, VPC 
 | Instances | Minimum `1`, maximum `1` until verification passes. |
 | Concurrency | Start at `20` and tune with realistic chat/ingestion traffic. |
 | Request timeout | `3600` seconds. Clients still need to reconnect. |
-| Session affinity | Optional when every browser uses WebSocket. Required whenever browsers use HTTP long-polling, including with `ENABLE_WEBSOCKET_SUPPORT=false` or during fallback from WebSocket. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). |
+| Session affinity | Optional when every browser uses WebSocket. Enable it whenever browsers use HTTP long-polling, including with `ENABLE_WEBSOCKET_SUPPORT=false` or during fallback from WebSocket. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). |
 | Startup probe | HTTP `/ready`, port `8080`, 10-second period, 5-second timeout, failure threshold `24`. |
 | Liveness probe | HTTP `/health`, port `8080`, with a suitable interval and failure threshold. |
 

@@ -8,7 +8,7 @@ title: "Python / Pip on VMs"
 Deploy `open-webui serve` as a systemd-managed process on virtual machines in a cloud auto-scaling group (AWS ASG, Azure VMSS, GCP MIG).
 
 :::info Prerequisites
-Before proceeding, ensure you have configured the [shared infrastructure requirements](/enterprise/deployment#shared-infrastructure-requirements): PostgreSQL, Redis, a vector database, shared storage and content extraction.
+Before proceeding, ensure you have configured the [shared infrastructure requirements](/enterprise/deployment#shared-infrastructure-requirements): PostgreSQL, Redis, a vector database, shared storage, content extraction and an embedding engine.
 :::
 
 ## When to Choose This Pattern
@@ -78,7 +78,7 @@ Place your environment variables in `/etc/open-webui/env` (see [Critical Configu
 - **Horizontal scaling**: Configure your auto-scaling group to add or remove VMs based on CPU utilization or request count.
 - **Health checks**: Point your load balancer health check at `/ready`, which answers once startup has finished and the database and Redis respond. `/health` only shows the process is running.
 - **One process per VM**: Keep `UVICORN_WORKERS=1` and let the auto-scaler manage capacity.
-- **Sticky sessions**: Optional when every browser uses WebSocket. Required whenever browsers use HTTP long-polling, including with `ENABLE_WEBSOCKET_SUPPORT=false` or during fallback from WebSocket. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions).
+- **Sticky sessions**: Optional when every browser uses WebSocket. Enable them whenever browsers use HTTP long-polling, including with `ENABLE_WEBSOCKET_SUPPORT=false` or during fallback from WebSocket. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions).
 
 ## Key Considerations
 

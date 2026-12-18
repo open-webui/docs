@@ -15,7 +15,7 @@ For an overview of the architecture, see the existing [Container Service guide](
 
 | Component | Prepare before creating the service |
 | :--- | :--- |
-| Container image | Mirror `ghcr.io/open-webui/open-webui:v0.13.0-slim` into ECR and use its immutable digest. Slim supports every service in this guide and leaves out the local machine-learning stack. See [slim](/getting-started/quick-start#what-slim-leaves-out). Match the image architecture to the Fargate task. |
+| Container image | Mirror `ghcr.io/open-webui/open-webui:v0.14.2-slim` into ECR and use its immutable digest. Slim supports every service in this guide and leaves out the local machine-learning stack. See [slim](/getting-started/quick-start#what-slim-leaves-out). Match the image architecture to the Fargate task. |
 | ECS and networking | An ECS cluster, private subnets and security groups. Allow image pulls, secret retrieval, log delivery, model APIs and the backing-service connections. Use NAT or appropriate VPC endpoints for these paths. |
 | Database | RDS PostgreSQL or Aurora PostgreSQL, an application database and role and the `vector` extension enabled by a database administrator. |
 | Redis | An ElastiCache Redis-compatible endpoint or another Redis service. Match Open WebUI's Redis mode and TLS settings to the actual service. |
@@ -103,7 +103,7 @@ Use the same pinned application image as the service. Set `ENABLE_DB_MIGRATIONS=
 | Executable / entry point | `python` |
 | Arguments, as two separate values | `-c` and `import open_webui.config` |
 
-Importing this module runs the schema migrations when that flag is true and exits with an error if they fail. It is an internal entry point that can change between releases, so recheck it against the [migration code](https://github.com/open-webui/open-webui/blob/v0.13.0/backend/open_webui/config.py) when you change versions. It initializes the schema. Normal application startup then initializes runtime settings and the administrator account.
+Importing this module runs the schema migrations when that flag is true and exits with an error if they fail. It is an internal entry point that can change between releases, so recheck it against the [migration code](https://github.com/open-webui/open-webui/blob/v0.14.2/backend/open_webui/config.py) when you change versions. It initializes the schema. Normal application startup then initializes runtime settings and the administrator account.
 
 The migration container needs the same database connection, signing key, network access and image-pull permissions. Run exactly one execution at a time, with automatic retries disabled, while all application instances using that database are stopped. Continue only when it exits successfully and the logs show no migration error.
 
@@ -117,7 +117,7 @@ Create an ECS service using the **application** task definition, with `ENABLE_DB
 
 Set the target group's health-check path to `/ready`, which answers once startup has finished and the database and Redis respond. Start with a service health-check grace period of 300 seconds and adjust it to the measured startup time. `/health` serves as a separate process-liveness check. Verify model API access and S3 permissions with the checks under [Verify Before Adding Users](#verify-before-adding-users).
 
-Set ALB idle timeouts for your streaming workload. Target-group stickiness is optional when every browser uses WebSocket. It is required whenever browsers use HTTP long-polling, including with `ENABLE_WEBSOCKET_SUPPORT=false` or during fallback from WebSocket. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). Verify WebSockets and streamed responses through the ALB. Socket.IO is served under `/ws/socket.io/`.
+Set ALB idle timeouts for your streaming workload. Target-group stickiness is optional when every browser uses WebSocket. Enable it whenever browsers use HTTP long-polling, including with `ENABLE_WEBSOCKET_SUPPORT=false` or during fallback from WebSocket. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). Verify WebSockets and streamed responses through the ALB. Socket.IO is served under `/ws/socket.io/`.
 
 Use the AWS CLI to wait and inspect service events, replacing the identifiers:
 

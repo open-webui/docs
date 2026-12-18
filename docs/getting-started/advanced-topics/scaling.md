@@ -211,6 +211,7 @@ location ^~ /_app/immutable/ {
     proxy_cache OPENWEBUI_STATIC;
     proxy_cache_valid 200 7d;
     proxy_cache_lock on;
+    proxy_hide_header Cache-Control;
     add_header Cache-Control "public, max-age=31536000, immutable" always;
 }
 ```
@@ -539,10 +540,10 @@ THREAD_POOL_SIZE=500
 # WEBSOCKET_HEARTBEAT_INTERVAL=60
 
 # Grow streamed responses in place; helps long answers under concurrency
-ENABLE_CHAT_RESPONSE_STREAM_INPLACE_APPEND=True
+# ENABLE_CHAT_RESPONSE_STREAM_INPLACE_APPEND=True
 
 # Faster name lookups; verify your names still resolve after enabling
-AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER=True
+# AIOHTTP_CLIENT_ASYNC_DNS_RESOLVER=True
 ```
 
 :::warning Don't skip THREAD_POOL_SIZE
