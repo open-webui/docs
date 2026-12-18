@@ -19,7 +19,7 @@ It reads scanned and digital PDFs with OCR, Word, PowerPoint, spreadsheets, imag
 
 Nace is a paid service, billed per page, and your uploads leave your server to be parsed. The adapter deletes each upload and its parse job from Nace before it answers Open WebUI. Prices are on Nace's [pricing page](https://console.nace.ai/docs/perception/pricing), and what Nace keeps is on its [data retention page](https://console.nace.ai/docs/perception/data-retention).
 
-The steps below were tested with open-webui-nace 0.2.3 and Open WebUI v0.14.0.
+The steps below were tested with open-webui-nace 0.2.3 and Open WebUI v0.14.2.
 
 ## Step 1: Run the adapter
 
@@ -91,7 +91,7 @@ From now on, every file any user uploads to a chat or a knowledge base goes to N
 The adapter sets the page on every entry, but two Open WebUI settings decide whether a citation keeps it:
 
 - **Full Text Threshold.** A file whose text fits within it (50,000 characters by default) is put into the prompt whole and cited by file name only. To get page citations for short files too, set **Full Text Threshold** to `0` in **Settings > Documents** (admin section), or set [`FULL_TEXT_THRESHOLD=0`](/reference/env-configuration#full_text_threshold).
-- **Preload files.** With **Preload files** off, a model with Default or Native function calling reads attachments with the [Files tools](/features/tools/built-in-tools#files), whose citations carry no page by default and open the file on its first page. Turn **Preload files** on in **Settings > Models** (admin section) under **Model Defaults**, then click **Save**. A model whose own capabilities were saved keeps its own value, so turn it on there too. On a new instance, [`DEFAULT_MODEL_METADATA`](/reference/env-configuration#default_model_metadata) set to `{"capabilities": {"file_context": true}}` does the same.
+- **Preload files.** With **Preload files** off, a model with Default or Native function calling reads attachments with the [Files tools](/features/tools/built-in-tools#files). Its answer then has no page citation: `grep_chat_files` makes no citation at all, and a citation from `view_file`, or by default from `query_chat_files`, opens the file on its first page. In **Settings > Models** (admin section), open **Model Defaults > Model Capabilities > Features**, turn on **Preload files**, then click **Save**. A model whose own capabilities were saved keeps its own value, so turn it on there too. On a new instance, [`DEFAULT_MODEL_METADATA`](/reference/env-configuration#default_model_metadata) set to `{"capabilities": {"file_context": true}}` does the same.
 
 To check it, upload a PDF of a few pages, a scanned one if you have it, and ask about something on its second page. Click the citation next to the answer: the file opens on page 2. The citation's label shows the file name, not the page.
 
@@ -110,7 +110,7 @@ The [README](https://github.com/nace-ai/open-webui-nace/tree/v0.2.3#settings) li
 
 ## Troubleshooting
 
-**Uploads work, but the adapter never logs them.** The **API Key** field is empty. Open WebUI then quietly uses its built-in loaders instead of calling the External engine, as described in [External Extraction API](/features/knowledge/external-extraction#configure-it). The adapter logs one line per upload, so no line means Open WebUI did not call it.
+**The adapter never logs an upload.** The **API Key** field is empty. Open WebUI then quietly uses its built-in loaders instead of calling the External engine, as described in [External Extraction API](/features/knowledge/external-extraction#configure-it). A scanned PDF then fails with `The content provided is empty`, because the built-in loader has no OCR. The adapter logs one line per upload, so no line means Open WebUI did not call it.
 
 **Uploads fail with `Error loading document: 401`.** The **API Key** in Open WebUI does not match `ADAPTER_API_KEY`, or Nace refused the Nace API key.
 
