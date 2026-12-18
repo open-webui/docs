@@ -63,7 +63,7 @@ Traces cover:
 - **FastAPI** routes.
 - **SQLAlchemy** on the sync engine only: the `/ready` and `/health/db` pings, the user-count gauges, and pgvector or openGauss when they share the main database. Request-time queries run on the async engine and are not traced.
 - **Redis**.
-- Outgoing calls through **requests**, **httpx** and **aiohttp**.
+- Outgoing calls through **requests**, **httpx**, **httpx2** and **aiohttp**.
 - **logging** (trace and span IDs on log records) and host **system metrics**.
 
 Spans carry attributes such as `db.statement`, `redis.args`, `http.url`, `http.method`, `http.status_code`, and `error.message` and `error.kind` on exceptions.

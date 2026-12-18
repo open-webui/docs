@@ -5,7 +5,7 @@ title: "HTTPS using Apache, Synology or IIS"
 
 # How do I put Open WebUI behind Apache, Synology DSM or IIS?
 
-Apache httpd, the Synology DSM reverse proxy and IIS each need a setting before they forward the WebSocket upgrade that Open WebUI uses at `/ws/socket.io`. Without it the page loads but replies never arrive: in **DevTools > Network**, `/ws/socket.io/` fails or returns `400` instead of `101 Switching Protocols`, and the console logs `connect_error`.
+Apache httpd, the Synology DSM reverse proxy and IIS each need a setting before they forward the WebSocket upgrade that Open WebUI uses at `/ws/socket.io`. Without it, `/ws/socket.io/` fails or returns `400` in **DevTools > Network** (filter by **WS**), the console logs `connect_error` and the browser falls back to HTTP long-polling.
 
 On Apache 2.4.47 or later, this virtual host is all you need:
 
@@ -90,7 +90,7 @@ Microsoft's ARR walkthrough does not cover WebSocket traffic, so confirm the con
 
 ## What if the proxy cannot forward WebSocket?
 
-Set `ENABLE_WEBSOCKET_SUPPORT=false` and restart Open WebUI. The server then accepts only HTTP long-polling and refuses upgrades, and the browser connects with long-polling, which passes through any proxy that forwards ordinary requests. Two features need the WebSocket transport and stop working: [Tether](/ecosystem/tether) and [encrypted chats](/features/channels/encrypted-chats).
+Browsers fall back to HTTP long-polling automatically when WebSocket fails. Set [`ENABLE_WEBSOCKET_SUPPORT=false`](/reference/env-configuration#enable_websocket_support) and restart Open WebUI to accept only HTTP long-polling and skip the initial WebSocket attempt. With several replicas, enable [sticky sessions](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). [Tether](/ecosystem/tether) and [encrypted chats](/features/channels/encrypted-chats) require WebSocket.
 
 ## How do I check the connection?
 

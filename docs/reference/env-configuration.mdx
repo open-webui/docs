@@ -930,7 +930,7 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 
 - Type: `bool`
 - Default: `True`
-- Description: Chooses how browsers hold their live connection. `True` uses WebSocket only. `False` uses HTTP long-polling, for proxies that block WebSocket upgrades. With several workers or replicas, polling needs sticky sessions at the load balancer.
+- Description: Chooses how browsers hold their live connection. When `True`, the server accepts WebSocket and HTTP long-polling. The browser tries WebSocket first and falls back to HTTP long-polling if a connection attempt fails. When `False`, the server accepts only HTTP long-polling and the browser skips the initial WebSocket attempt, for proxies that block WebSocket upgrades. With several workers or replicas, HTTP long-polling needs sticky sessions at the load balancer, including when browsers fall back from WebSocket.
 
 #### `WEBSOCKET_MANAGER`
 

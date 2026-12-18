@@ -83,7 +83,7 @@ Hover over a machine in the menu, click its **More** button and choose **Setting
 
 - **System info** shows CPU, memory, disk and network use, uptime, top processes and setup script progress or errors. It refreshes every 5 seconds while open.
 - **Sessions** lists shells and commands still running on the machine across all your chats, each with the chat it belongs to. Click a chat to open it. Stop a single shell or command, or stop all of them with **Stop all**.
-- **Git accounts** manages sign-ins for GitHub, GitLab, Gitea and Forgejo, including other public and self-hosted servers added with **Add server**. GitHub needs the GitHub CLI (`gh`) on the machine and accepts a one-time browser code or an access token. GitLab, Gitea and Forgejo accept an access token. Open WebUI saves those sign-ins on the machine so HTTPS clones, pulls, pushes, terminals, agents and the Git panel reuse them. This requires Open Terminal 0.19.1 or newer.
+- **Git accounts** manages sign-ins for GitHub, GitLab, Gitea and Forgejo, including other public and self-hosted servers added with **Add server**. GitHub needs the GitHub CLI (`gh`) on the machine and accepts a one-time browser code or an access token. GitLab, Gitea and Forgejo accept an access token. Open WebUI saves those sign-ins on the machine so HTTPS clones, pulls, pushes, terminals, agents and the Git panel reuse them. This requires Open Terminal 0.19.1 or newer. Under **Commit as**, save the name and email used on commits made on that machine.
 
 ### 8. Enable native function calling
 

@@ -107,7 +107,7 @@ Create `openwebui` in the same environment, using the pinned image and the envir
 
 Configure probes explicitly. A starting startup-probe budget is 60 failures at 10-second intervals. Use a 5-second probe timeout. Tune it after measuring startup and external-service latency.
 
-Container Apps ingress supports WebSockets, while ordinary HTTP requests have a 240-second timeout. Test long streams and document processing through the actual ingress. See [ingress behavior](https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview). Sticky sessions are needed only when WebSockets are turned off (`ENABLE_WEBSOCKET_SUPPORT=false`). See [session affinity requirements](https://learn.microsoft.com/en-us/azure/container-apps/sticky-sessions).
+Container Apps ingress supports WebSockets, while ordinary HTTP requests have a 240-second timeout. Test long streams and document processing through the actual ingress. See [ingress behavior](https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview). Session affinity is optional when every browser uses WebSocket. It is required whenever browsers use HTTP long-polling, including with `ENABLE_WEBSOCKET_SUPPORT=false` or during fallback from WebSocket. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions) and [Azure Container Apps session affinity](https://learn.microsoft.com/en-us/azure/container-apps/sticky-sessions).
 
 Verify the app and follow logs with:
 

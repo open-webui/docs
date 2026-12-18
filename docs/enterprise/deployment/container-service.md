@@ -56,7 +56,7 @@ Avoid the rolling `:main` and `:latest` tags in production. Pin a `v0.x.y` tag f
 - **Platform-native auto-scaling**: Configure your container service to scale on CPU utilization, memory or request count.
 - **Health checks**: Use `/health` for liveness and `/ready` for readiness. `/ready` waits for startup to finish and checks database and Redis connectivity.
 - **Task-level env vars**: Pass all shared infrastructure configuration as environment variables or secrets in your task definition.
-- **Session affinity**: Optional. It is required only with `ENABLE_WEBSOCKET_SUPPORT=false`. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). With `WEBSOCKET_MANAGER=redis`, Redis carries live updates between instances either way.
+- **Session affinity**: Optional when every browser uses WebSocket. Required whenever browsers use HTTP long-polling, including with `ENABLE_WEBSOCKET_SUPPORT=false` or during fallback from WebSocket. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). With `WEBSOCKET_MANAGER=redis`, Redis carries live updates between instances either way.
 
 ## Key Considerations
 
