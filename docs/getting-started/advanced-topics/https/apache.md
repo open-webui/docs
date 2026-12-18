@@ -5,7 +5,7 @@ title: "HTTPS using Apache, Synology or IIS"
 
 # How do I put Open WebUI behind Apache, Synology DSM or IIS?
 
-Apache httpd, the Synology DSM reverse proxy and IIS each need a setting before they forward the WebSocket upgrade that Open WebUI uses at `/ws/socket.io`. Without it the page loads but replies never arrive: in **DevTools > Network**, `/ws/socket.io/` fails or returns `400` instead of `101 Switching Protocols`, and the console logs `connect_error`.
+Apache httpd, the Synology DSM reverse proxy and IIS each need a setting before they forward the WebSocket upgrade that Open WebUI uses at `/ws/socket.io`. Without it, `/ws/socket.io/` fails or returns `400` in **DevTools > Network** (filter by **WS**), the console logs `connect_error` and the browser falls back to HTTP long-polling.
 
 On Apache 2.4.47 or later, this virtual host is all you need:
 
@@ -26,7 +26,7 @@ Serve Open WebUI from the root of its own hostname and forward every path unchan
 
 ## How do I configure Apache httpd?
 
-Load `mod_proxy`, `mod_proxy_http` and `mod_headers`. On Apache 2.4.46 and earlier, also load `mod_proxy_wstunnel`. Set up TLS with `mod_ssl` as described in Apache's [SSL/TLS how-to](https://httpd.apache.org/docs/2.4/ssl/ssl_howto.html).
+Load `mod_proxy`, `mod_proxy_http` and `mod_headers`. On Apache 2.4.46 and earlier, also load `mod_proxy_wstunnel` and `mod_rewrite`. Set up TLS with `mod_ssl` as described in Apache's [SSL/TLS how-to](https://httpd.apache.org/docs/2.4/ssl/ssl_howto.html).
 
 ### Apache 2.4.47 and later
 
@@ -34,7 +34,7 @@ Use the virtual host above. Since 2.4.47, `mod_proxy_http` tunnels a protocol up
 
 ### Apache 2.4.46 and earlier
 
-Use `mod_proxy_wstunnel` with a `ws://` rule for the WebSocket path ([mod_proxy_wstunnel](https://httpd.apache.org/docs/2.4/mod/mod_proxy_wstunnel.html)). Open WebUI serves Socket.IO under `/ws`, so a `/ws/` rule covers `/ws/socket.io`. Place it before the catch-all `/` rule. Apache checks `ProxyPass` rules in the order they appear and the first match wins ([ProxyPass](https://httpd.apache.org/docs/2.4/mod/mod_proxy.html#proxypass)).
+Use `mod_proxy_wstunnel` with a conditional `mod_rewrite` rule ([mod_proxy_wstunnel](https://httpd.apache.org/docs/2.4/mod/mod_proxy_wstunnel.html)). The `RewriteCond` matches WebSocket upgrade requests on any path (including `/ws/socket.io`, Tether, machines and realtime audio) while leaving HTTP long-polling on `/ws/socket.io` routed over `http://`.
 
 ```apache
 <VirtualHost *:443>
@@ -44,7 +44,10 @@ Use `mod_proxy_wstunnel` with a `ws://` rule for the WebSocket path ([mod_proxy_
     RequestHeader set X-Forwarded-Proto "https"
     ProxyTimeout 300
 
-    ProxyPass        "/ws/" "ws://127.0.0.1:8080/ws/"
+    RewriteEngine On
+    RewriteCond %{HTTP:Upgrade} =websocket [NC]
+    RewriteRule ^/(.*) ws://127.0.0.1:8080/$1 [P,L]
+
     ProxyPass        "/"    "http://127.0.0.1:8080/"
     ProxyPassReverse "/"    "http://127.0.0.1:8080/"
 </VirtualHost>
@@ -90,7 +93,7 @@ Microsoft's ARR walkthrough does not cover WebSocket traffic, so confirm the con
 
 ## What if the proxy cannot forward WebSocket?
 
-Set `ENABLE_WEBSOCKET_SUPPORT=false` and restart Open WebUI. The server then accepts only HTTP long-polling and refuses upgrades, and the browser connects with long-polling, which passes through any proxy that forwards ordinary requests. Two features need the WebSocket transport and stop working: [Tether](/ecosystem/tether) and [encrypted chats](/features/channels/encrypted-chats).
+When WebSocket fails, browsers fall back to HTTP long-polling automatically. Set [`ENABLE_WEBSOCKET_SUPPORT=false`](/reference/env-configuration#enable_websocket_support) and restart Open WebUI to accept only HTTP long-polling and skip the initial WebSocket attempt. With several replicas, enable [sticky sessions](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). [Tether](/ecosystem/tether) and [encrypted chats](/features/channels/encrypted-chats) require WebSocket.
 
 ## How do I check the connection?
 

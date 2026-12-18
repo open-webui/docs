@@ -49,7 +49,7 @@ Use the model running in Ollama or LM Studio from your Open WebUI. Bring an inst
 
 For browser work, Open Terminal can use a separate Chrome profile or, with remote debugging enabled and your approval, your running Chrome session. Desktop control is available on supported systems. Both require workspace sandboxing to be off.
 
-Integration keys stay on the Tether computer. Prompts, file content and tool results used in chat still pass through Open WebUI and the model services involved.
+Integration keys stay on the Tether computer. Prompts, file content and tool results used in chat still pass through Open WebUI and the model services involved. Tether machines always have **Open WebUI Access** on so commands and coding agents can reach Open WebUI as your account (see [What `owui` can reach](/features/open-terminal/advanced/security#what-owui-can-reach) for tunnel restrictions).
 
 ## Get Started
 
@@ -83,7 +83,7 @@ If your computer is missing, check that Tether and Open Terminal are running and
 
 For missing models or tools, enable their connections in Tether and confirm the services are reachable from that computer. MCP requires matching relay support and external tools enabled in Open WebUI.
 
-A tool on your computer can return at most 16 MiB. A larger result, such as a big image, fails with `Response too large to buffer`, and the model gets that error instead.
+A tool on your computer can return at most 16 MiB. A larger result, such as a big image, fails with `Response too large to buffer; use streaming.`, and the model receives that error.
 
 </details>
 

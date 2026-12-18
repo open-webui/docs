@@ -110,7 +110,7 @@ The caller. Message IDs are any unique strings, usually UUIDs, created before th
 
 The server inserts both messages and links the tree, so you do not need to create or update the chat first. If you pre-create the assistant placeholder yourself, still send `user_message` with the same `id`: the stored reply's `parentId` is set from it, and without it the reply is saved with no parent and the user message disappears after a reload.
 
-With `chat_id` and `id` but no `session_id`, the call blocks until the reply is finished and returns `null`. The reply is in the chat either way, not in the HTTP body. A `chat_id` of `temporary:<socket id>` runs the same flow without saving anything, and streams only to that socket.
+With `chat_id` and `id` but no `session_id`, the call blocks until the reply is finished and returns `null`. The reply is in the chat either way, not in the HTTP body. A `chat_id` of `temporary:<socket id>` with `session_id` set to that same live, authenticated socket ID runs in the background without saving anything and streams only to that socket.
 
 ## How do I update a chat? {#updating-a-chat}
 
@@ -128,10 +128,10 @@ Open WebUI pushes reply progress, chat changes and notifications over Socket.IO.
 
 ### Connecting {#connecting}
 
-- Connect a Socket.IO client to the root of your Open WebUI host with the path `/ws/socket.io`, and pass `{"token": "<token>"}` as `auth`.
-- The token must be the session token from sign-in. The socket decodes it as a JWT, so an API key (`sk-...`) cannot connect. Only users with the `user` or `admin` role connect.
-- The socket joins the room `user:<user id>`, which receives every event for that user from any of their sessions.
-- After connecting, emit `user-join` with `{"auth": {"token": "<token>"}}`. It returns `{"id", "name"}` and joins the `channel:<channel id>` room for each channel the user belongs to.
+- Connect a Socket.IO client to the root of your Open WebUI host with the path `/ws/socket.io`. Non-browser clients pass `{"token": "<token>"}` as `auth` using a short-lived session access token from a non-browser sign-in or native-client session (requires [`ENABLE_BEARER_SESSIONS`](/reference/env-configuration#enable_bearer_sessions)). Same-origin browser clients omit `auth` and send the `HttpOnly` session cookie automatically.
+- Only an access token or same-origin browser session cookie authenticates a socket. Only active users with the `user` or `admin` role can authenticate.
+- The socket joins `user:<user id>` (every event for that user from any session) and `channel:<channel id>` for each channel the user belongs to.
+- Emit `user-join` to retrieve `{"id", "name"}`, to authenticate an anonymous socket or to supply a refreshed access token with `{"auth": {"token": "<token>"}}`. Already-authenticated clients (cookie or bearer) can omit `auth`.
 - Every 30 seconds the server checks each socket's token and disconnects sockets whose token is no longer valid.
 
 ### Rooms you join on request {#rooms-you-join-on-request}
@@ -139,8 +139,8 @@ Open WebUI pushes reply progress, chat changes and notifications over Socket.IO.
 | Emit | Payload | Room joined | Condition |
 |---|---|---|---|
 | `events:chat` | `{"chat_id": "<id>", "data": {"type": "join"}}` | `chat:<chat id>` | Read access to a saved chat. The acknowledgement is `true` or `false`. Send `{"type": "leave"}` to leave |
-| `note:join` | `{"note_id": "<id>", "auth": {"token": "<token>"}}` | `note:<note id>` | Notes are enabled, the user has the notes feature, and owns or can read the note. Emit `note:leave` with `{"note_id": "<id>"}` to leave |
-| `comments:join` | `{"resource_type": "<type>", "resource_id": "<id>", "subscription_id": "<name>"}` | One comments room for that resource | Comments are enabled and the user can read the resource. `resource_type` is `model`, `knowledge`, `prompt`, `skill`, `tool`, `note` or `chat`. The acknowledgement is `{"ok": true}` or `{"error": "..."}`. A socket can hold up to 10 subscriptions. Emit `comments:leave` with the same `subscription_id` to leave |
+| `note:join` | `{"note_id": "<id>", "auth": {"token": "<token>"}}` (already-authenticated clients, including cookie-authenticated browsers, omit `auth`) | `note:<note id>` | Notes are enabled, the user has the notes feature and owns or can read the note. Emit `note:leave` with `{"note_id": "<id>"}` to leave |
+| `comments:join` | `{"resource_type": "<type>", "resource_id": "<id>", "subscription_id": "<name>"}` | One comments room for that resource | Comments are enabled and the user can read the resource. `resource_type` is `model`, `knowledge`, `prompt`, `skill`, `tool`, `note`, `chat`, `task` or `canvas`. The acknowledgement is `{"ok": true}` or `{"error": "..."}`. A socket can hold up to 10 subscriptions. Emit `comments:leave` with the same `subscription_id` to leave |
 
 ### What does a reply look like on the socket? {#chat-output-events}
 
@@ -165,7 +165,7 @@ Reply events go to `user:<id>` in the form:
 | `chat:outlet` | `{"messages": [...]}`, the conversation after `outlet()` filters ran. |
 | `status`, `source`, `files` and others | Events emitted by tools and functions. See [Events](/reference/plugins/events-and-ui). |
 
-For a saved chat, a copy of these events, with `"shared": true` and the sender's `user_id`, also goes to the `chat:<id>` room, except to the socket that started the request.
+For a saved chat, a copy of `chat:completion`, `response:completion`, `chat:active`, `chat:message:error`, `chat:messages` and tool events such as `status`, `source` and `files` (excluding `chat:title`, `chat:tags` and `chat:outlet`), with `"shared": true` and the sender's `user_id`, also goes to the `chat:<id>` room, except to the socket that started the request.
 
 ### Other messages on the `events` channel {#messages-on-the-events-channel}
 
@@ -175,15 +175,15 @@ Every message on `events` has the form `{"data": {"type": "<type>", "data": {...
 |---|---|---|
 | `chat:presence` | `chat:<id>` | `{"users": [{"id", "name"}]}`, the people with the chat open |
 | `typing` | `chat:<id>`, except the sender | `{"typing": true or false}`. The top level carries `user` with `id` and `name`. Send it yourself with `events:chat` and `{"chat_id": "<id>", "data": {"type": "typing", "data": {"typing": true}}}`, which needs write access and a joined room |
-| `chat:access` | Each socket that has someone else's chat open, when access to it is checked again | `{}`. Fetch the chat again. If access was removed, the socket has already left the room |
-| `chat:list` | `user:<id>` | Sometimes `{"chat_id", "last_read_at", "folder_unread_counts"}`, sometimes nothing. Refresh the chat list |
+| `chat:access` | `chat:<id>`, when access to the chat is checked again | `{}`. Fetch the chat again. If access was removed, the server removes the socket from the room right after sending this message |
+| `chat:list` | `user:<id>` | Sometimes `{"chat_id", "last_read_at", "folder_unread_counts"}`, sometimes `{"chat_id", "folder_id"}` and sometimes nothing. Refresh the chat list |
 | `chat:reload` | `user:<id>` | Nothing. Fetch the chat again |
 | `note:updated` | `note:<id>` | The note. After an edit in the editor, `{"id", "page", "updated_at"}` with only the saved page |
 | `note:presence` | `note:<id>` | `{"note_id", "users": [...]}`. Each user has `id` and `name`, plus `page_id`, `document_id`, `cursor`, `cursor_position` and `updated_at` when known |
 | `comments:changed` | The comments room | `{"resource_type", "resource_id"}`, with no comment text. Fetch `GET /api/v1/comments/?resource_type=<type>&resource_id=<id>` again |
 | `comments:unavailable` | The one socket that lost access | `{"resource_type", "resource_id"}`. The socket has already left the room |
 | `notifications:changed` | `user:<id>` | Nothing. Fetch `GET /api/v1/notifications/inbox` again |
-| `access:updated` | Each socket of users whose groups changed, or every socket when an admin saves the default user permissions | Nothing. After a group change the server disconnects those sockets right after this message, so reconnect and fetch permissions again |
+| `access:updated` | Each socket of affected users when their groups or role change or their account is archived or deleted, or every socket when an admin saves the default user permissions | Nothing. For user-specific changes, the server disconnects those sockets right after this message, so reconnect and fetch permissions again |
 | `machines:changed` | `user:<id>` | Nothing. Fetch machines, models and tools again |
 | `calendar:alert` | `user:<id>` | `{"event_id", "title", "description", "start_at", "minutes_until", "calendar_id", "location"}` for a calendar reminder |
 | `channel:app` | `user:<id>` | `{"app_id", "app_name", "channel_id", "message_id", "parent_id", "reply": {"type": "error", "content"}}` when an app could not reply in a channel |

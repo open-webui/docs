@@ -250,7 +250,7 @@ With `*`, any client that reaches the backend directly can set its own address i
 - Type: `str`
 - Default: Not set. The app page (`index.html`) is then sent with `Cache-Control: no-cache`, so browsers check for a newer version on every visit and pick up an upgrade on their next load.
 - Description: Sets the Cache-Control header for all HTTP responses, the app page included. For long-lived caching of static assets, see [Pair It with Static Asset Caching at the Proxy](/getting-started/advanced-topics/scaling#pair-it-with-static-asset-caching-at-the-proxy). Supports standard directives like `public`, `private`, `no-cache`, `no-store`, `must-revalidate`, `max-age=seconds`, etc. If an invalid value is provided, defaults to `"no-store, max-age=0"` (no caching). A value that lets browsers keep the app page, such as `max-age=86400`, keeps serving the old page after an upgrade until the cache expires.
-- Example: s:
+- Examples:
   - `"private, max-age=86400"`: Cache privately for 24 hours
   - `"public, max-age=3600, must-revalidate"`: Cache publicly for 1 hour, then revalidate
   - `"no-cache, no-store, must-revalidate"`: Never cache
@@ -588,7 +588,7 @@ Some installs lack the OpenTelemetry packages. If you see import errors, run `pi
 #### `OTEL_RESOURCE_ATTRIBUTES`
 
 - Type: `str`
-- Default: Empty string (' ')
+- Default: Empty string
 - Description: Allows you to define additional resource attributes to be attached to all telemetry data, in a comma-separated `key1=val1,key2=val2` format.
 
 #### `OTEL_TRACES_SAMPLER`
@@ -601,13 +601,13 @@ Some installs lack the OpenTelemetry packages. If you see import errors, run `pi
 #### `OTEL_BASIC_AUTH_USERNAME`
 
 - Type: `str`
-- Default: Empty string (' ')
+- Default: Empty string
 - Description: Sets the username for basic authentication with the default OTLP endpoint. This applies to traces, and by default, to metrics and logs unless overridden by their specific authentication variables.
 
 #### `OTEL_BASIC_AUTH_PASSWORD`
 
 - Type: `str`
-- Default: Empty string (' ')
+- Default: Empty string
 - Description: Sets the password for basic authentication with the default OTLP endpoint. This applies to traces, and by default, to metrics and logs unless overridden by their specific authentication variables.
 
 #### `OTEL_METRICS_EXPORT_INTERVAL_MILLIS`
@@ -838,8 +838,8 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 
 - Type: `str`
 - Default: Empty string
-- Description: Specifies the URL of the Redis instance or cluster host for storing application state. A Redis-protocol server such as [Valkey](/tutorials/integrations/valkey) or Dragonfly should work in its place, on the same `redis://` and `rediss://` schemes, though neither is officially supported. Use a recent release of whichever you pick. Required with several replicas, together with `WEBSOCKET_MANAGER=redis`. Without Redis, a signed-out session token stays valid until it expires. On the Redis server, set `maxclients` to `10000` or more and `timeout` to about `1800`: with `timeout 0`, idle connections pile up until sign-ins fail with `500` errors.
-- Example: s:
+- Description: Specifies the URL of the Redis instance or cluster host for storing application state. A Redis-protocol server such as [Valkey](/tutorials/integrations/valkey) or Dragonfly should work in its place, on the same `redis://` and `rediss://` schemes, though neither is officially supported. Use a recent release of whichever you pick. Required with several replicas, together with `WEBSOCKET_MANAGER=redis`. On the Redis server, set `maxclients` to `10000` or more and `timeout` to about `1800`. With `timeout 0`, idle connections pile up until Redis rejects new connections, breaking WebSocket coordination, SAML sign-in, OAuth token refreshes and `owui-session` requests when `ENABLE_STAR_SESSIONS_MIDDLEWARE` is enabled.
+- Examples:
   - `redis://localhost:6379/0`
   - `rediss://:password@localhost:6379/0` *(with password and TLS)*
   - `rediss://redis-cluster.redis.svc.cluster.local:6379/0?ssl_cert_reqs=required&ssl_certfile=/tls/redis/tls.crt&ssl_keyfile=/tls/redis/tls.key&ssl_ca_certs=/tls/redis/ca.crt` *(with mTLS)*
@@ -886,7 +886,7 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 
 - Type: `int` (seconds)
 - Default: `300`
-- Description: How long a background task's Redis entry survives without a heartbeat from the worker that owns it. Each worker refreshes its own tasks at a quarter of this interval, so a task is cleaned up only when its worker has gone silent past the full timeout, for example after a crash. This stops tasks from a dead worker blocking a stop request forever. The listing of active tasks keeps entries whose key has already expired. Set `0` to keep task entries indefinitely, which also skips the heartbeat. Values below `60` fall back to the default. Applies only when Redis is in use.
+- Description: How long a background task's Redis entry survives without a heartbeat from the worker that owns it. Each worker refreshes its own tasks at a quarter of this interval, so a task is cleaned up only when its worker has gone silent past the full timeout, for example after a crash. This stops tasks from a dead worker blocking a stop request forever. The listing of active tasks drops entries whose key has already expired and cleans them up. Set `0` to keep task entries indefinitely, which also skips the heartbeat. Values below `60` fall back to the default. Applies only when Redis is in use.
 
 #### `REDIS_SOCKET_CONNECT_TIMEOUT`
 
@@ -930,13 +930,13 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 
 - Type: `bool`
 - Default: `True`
-- Description: Chooses how browsers hold their live connection. `True` uses WebSocket only. `False` uses HTTP long-polling, for proxies that block WebSocket upgrades. With several workers or replicas, polling needs sticky sessions at the load balancer.
+- Description: Chooses how browsers hold their live connection. When `True`, the server accepts WebSocket and HTTP long-polling. The browser tries WebSocket first and falls back to HTTP long-polling if a connection attempt fails. When `False`, the server accepts only HTTP long-polling and the browser skips the initial WebSocket attempt, for proxies that block WebSocket upgrades. With several workers or replicas, HTTP long-polling needs sticky sessions at the load balancer, including when browsers fall back from WebSocket. Setting it to `False` also turns off Tether and encrypted channels.
 
 #### `WEBSOCKET_MANAGER`
 
 - Type: `str`
 - Default: `"" (empty string)`
-- Description: Specifies the websocket manager to use. Allowed values include: `redis` Required with several replicas, together with `REDIS_URL`.
+- Description: Specifies the websocket manager to use. Allowed values include: `redis`. Required with several replicas, together with `REDIS_URL`.
 
 #### `WEBSOCKET_REDIS_URL`
 
@@ -1029,7 +1029,7 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 #### `STORAGE_PROVIDER`
 
 - Type: `str`
-- Default: empty string (' '), which defaults to `local`
+- Default: `local`
 - Options:
   - `s3`: uses the S3 client library and related environment variables mentioned in [Amazon S3 Storage](#cloud-storage)
   - `gcs`: uses the GCS client library and related environment variables mentioned in [Google Cloud Storage](#google_application_credentials_json)
@@ -1230,7 +1230,7 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 - Type: `bool`
 - Default: `False`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `auth.mfa.enable`.
-- Description: Requires every user to enter a code from an authenticator app after their password, LDAP, OAuth or trusted-header sign-in. Users without an authenticator set one up at their next sign-in. The **Multi-factor authentication** section in **Settings > Profile** only shows to users whose sign-in requires an authenticator, so it is hidden from everyone while this is off. Needs [`WEBUI_AUTH`](#webui_auth) and [`ENABLE_PERSISTENT_CONFIG`](#enable_persistent_config) on. While it is on, Open WebUI refuses to start if either is off or if a stored authenticator secret cannot be decrypted with the current key (see [`MFA_ENCRYPTION_KEY`](#mfa_encryption_key)). See [Two-Factor Sign-In (MFA)](/features/authentication-access/mfa). Changing this setting or either exemption signs every user out of every device.
+- Description: Requires every user to enter a code from an authenticator app after their password, LDAP, OAuth, SAML or trusted-header sign-in. Users without an authenticator set one up at their next sign-in. The **Multi-factor authentication** section in **Settings > Profile** only shows to users whose sign-in requires an authenticator, so it is hidden from everyone while this is off. Needs [`WEBUI_AUTH`](#webui_auth) and [`ENABLE_PERSISTENT_CONFIG`](#enable_persistent_config) on. While it is on, Open WebUI refuses to start if either is off or if a stored authenticator secret cannot be decrypted with the current key (see [`MFA_ENCRYPTION_KEY`](#mfa_encryption_key)). See [Two-Factor Sign-In (MFA)](/features/authentication-access/mfa). Changing this setting or either exemption signs every user out of every device.
 - Also a toggle: **Require an authenticator for all users** in the **Multi-factor authentication** section of **Settings > Authentication** (admin section), which applies immediately and needs no restart.
 
 #### `MFA_ALLOW_OAUTH_BYPASS`
@@ -1238,7 +1238,7 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 - Type: `bool`
 - Default: `False`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `auth.mfa.allow_oauth_bypass`.
-- Description: Lets users who sign in through OAuth or OIDC skip the authenticator code while [`ENABLE_MFA`](#enable_mfa) is on. Use it when your identity provider already enforces its own second factor. It also lets the [OAuth token exchange](#enable_oauth_token_exchange) endpoint return a session token directly.
+- Description: Lets users who sign in through OAuth, OIDC or SAML skip the authenticator code while [`ENABLE_MFA`](#enable_mfa) is on. Use it when your identity provider already enforces its own second factor. It also lets the [OAuth token exchange](#enable_oauth_token_exchange) endpoint return a short-lived bearer token directly.
 - Also a toggle: **Allow OAuth sign-in without an authenticator** in **Settings > Authentication** (admin section), shown while MFA is on. See [Turning It On](/features/authentication-access/mfa#turning-it-on).
 
 #### `MFA_ALLOW_TRUSTED_HEADER_BYPASS`
@@ -1369,35 +1369,78 @@ If the key changes, for example because the container is recreated without the k
 - Default: `24`
 - Description: How much randomness goes into an auto-generated `WEBUI_SECRET_KEY`. Only read on the first start, when no key is set in the environment and no key file exists yet. `start.sh` and `open-webui serve` count bytes (the default gives a 32-character key), `start_windows.bat` counts characters. Avoid values that give a key of exactly 44 characters (`33` or `44` on Windows), which stop startup.
 
+#### `BROWSER_SESSION_MAX_AGE`
+
+- Type: `str`
+- Default: `4w`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `auth.jwt_expiry`.
+- Description: Sets the maximum lifetime of a browser session from sign-in, even while the user is active. Accepts a duration of at least 1 second using `ms`, `s`, `m`, `h`, `d` or `w` (for example `4w` or `12h`), or `-1` or `0` to use [`SESSION_MAX_AGE`](#session_max_age). **Settings > Authentication** rejects a value without a unit, such as `30`, with HTTP 422. Open WebUI does not validate the environment variable at startup, so an invalid value fails during sign-in. Falls back to [`JWT_EXPIRES_IN`](#jwt_expires_in) when unset. Shown as **Browser Session Max Age** in **Settings > Authentication** (admin section). Changes apply to new browser sessions.
+
 #### `JWT_EXPIRES_IN`
 
 - Type: `str`
 - Default: `4w`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `auth.jwt_expiry`.
-- Description: Sets how long a sign-in token stays valid, as a number followed by a unit: `ms`, `s`, `m`, `h`, `d` or `w`, for example `4w` or `12h`. Use `-1` for no expiration. A number without a unit, such as `30`, is not valid, and **Settings > Authentication** (admin section) does not save it.
+- Description: Fallback for [`BROWSER_SESSION_MAX_AGE`](#browser_session_max_age), read only when `BROWSER_SESSION_MAX_AGE` is unset.
 
-To check or change the active lifetime, open **Settings > Authentication** and look for **JWT Expiration**. With persistent configuration enabled, a stored value takes precedence over the environment value. Saving a new lifetime applies to newly issued sign-in tokens. Existing tokens keep their original expiration, so sign out and back in to test the new lifetime.
+#### `SESSION_MAX_AGE`
 
-:::warning
-
-With `-1`, a leaked token stays valid forever. Never use it in production. To invalidate tokens already issued that way, change `WEBUI_SECRET_KEY`.
-
-:::
+- Type: `str`
+- Default: `90d`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `auth.session_expiry`.
+- Description: Sets the maximum lifetime of a renewable bearer session for native apps such as [Tether](/ecosystem/tether) and API clients, and for browser sessions when [`BROWSER_SESSION_MAX_AGE`](#browser_session_max_age) is `-1` or `0`. Accepts a duration of at least 1 second using `ms`, `s`, `m`, `h`, `d` or `w` (for example `90d` or `12h`). Refreshing keeps the deadline set when the session starts. Changes apply to new sessions. Falls back to [`SESSION_EXPIRES_IN`](#session_expires_in) when unset. An invalid value, including `-1` or `0`, fails during sign-in.
 
 #### `SESSION_EXPIRES_IN`
 
 - Type: `str`
 - Default: `90d`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `auth.session_expiry`.
-- Description: Sets how long a renewable session of a native app such as [Tether](/ecosystem/tether) stays valid without use, as a number followed by a unit: `ms`, `s`, `m`, `h`, `d` or `w`, for example `90d` or `12h`. The value must be at least 1 second. Each renewal extends the session by this period.
+- Description: Fallback for [`SESSION_MAX_AGE`](#session_max_age), read only when `SESSION_MAX_AGE` is unset.
+
+#### `BROWSER_SESSION_IDLE_TIMEOUT`
+
+- Type: `str`
+- Default: `-1` (disabled)
+- Description: Signs out inactive browser sessions after the given duration, using `ms`, `s`, `m`, `h`, `d` or `w` (for example `30m` or `8h`), at least 1 second. Only user interaction resets the idle timer. Token refreshes leave that timer unchanged. An invalid value (including `0`) or a duration under 1 second stops Open WebUI from starting.
+
+#### `ACCESS_TOKEN_MAX_AGE`
+
+- Type: `str`
+- Default: `15m`
+- Description: Sets the lifetime of newly issued browser and bearer access tokens, using `ms`, `s`, `m`, `h`, `d` or `w` (for example `5m` or `15m`), at least 1 second. Both initial and refreshed access tokens are capped at the session deadline (including the idle timeout when enabled). An invalid value or a duration under 1 second stops Open WebUI from starting.
+
+#### `ENABLE_BEARER_SESSIONS`
+
+- Type: `bool`
+- Default: `True`
+- Description: Enables renewable bearer sessions for native apps and API clients. When `False`, Open WebUI blocks creating, authorizing, refreshing and using bearer sessions.
+
+#### `ENABLE_BROWSER_SESSION_BINDING`
+
+- Type: `bool`
+- Default: `True`
+- Description: Binds session refresh on new HTTPS browser sign-ins to a non-extractable key stored in the browser. Requires Web Crypto and IndexedDB. Behind a TLS proxy, forward the original HTTPS scheme so Open WebUI recognizes the request as HTTPS. Turning this off leaves existing bound sessions bound until sign-out or expiry.
+
+#### `ENABLE_REAUTHENTICATION`
+
+- Type: `bool`
+- Default: `True`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `auth.enable_reauthentication`.
+- Description: Requires recent authentication within [`REAUTHENTICATION_MAX_AGE`](#reauthentication_max_age) before sensitive actions. Those actions are creating or replacing your own API key, rotating another user's API key as an admin, creating or approving a bearer session, replacing an MFA authenticator, regenerating MFA recovery codes and changing the reauthentication settings. Shown as **Require reauthentication** in **Settings > Authentication** (admin section).
+
+#### `REAUTHENTICATION_MAX_AGE`
+
+- Type: `str`
+- Default: `5m`
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `auth.reauthentication_max_age`.
+- Description: Sets how long a recent authentication stays valid while [`ENABLE_REAUTHENTICATION`](#enable_reauthentication) is on. Accepts a duration of at least 1 second using `ms`, `s`, `m`, `h`, `d` or `w` (for example `5m` or `1h`). Session refreshes leave this window unchanged. Shown as **Reauthentication window** in **Settings > Authentication** (admin section) when **Require reauthentication** is on. An invalid value or a duration under 1 second stops Open WebUI from starting.
 
 #### `WEBUI_SESSION_COOKIE_SAME_SITE`
 
 - Type: `str`
 - Default: `lax`
 - Options:
-  - `lax`: Sets the `SameSite` attribute to lax, allowing session cookies to be sent with
-requests initiated by third-party websites.
+  - `lax`: Sends session cookies on same-site requests and on safe top-level navigations from other sites (such as an OAuth redirect).
   - `strict`: Sets the `SameSite` attribute to strict, blocking session cookies from being sent
 with requests initiated by third-party websites.
   - `none`: Sets the `SameSite` attribute to none, allowing session cookies to be sent with
@@ -1415,8 +1458,7 @@ requests initiated by third-party websites, but only over HTTPS.
 - Type: `str`
 - Default: `lax`
 - Options:
-  - `lax`: Sets the `SameSite` attribute to lax, allowing auth cookies to be sent with
-requests initiated by third-party websites.
+  - `lax`: Sends auth cookies on same-site requests and on safe top-level navigations from other sites (such as an OAuth redirect).
   - `strict`: Sets the `SameSite` attribute to strict, blocking auth cookies from being sent
 with requests initiated by third-party websites.
   - `none`: Sets the `SameSite` attribute to none, allowing auth cookies to be sent with
@@ -1427,7 +1469,7 @@ requests initiated by third-party websites, but only over HTTPS.
 
 - Type: `bool`
 - Default: `False`
-- Description: Sets the `Secure` attribute for auth cookies if set to `True`. Falls back to `WEBUI_SESSION_COOKIE_SECURE` when unset.
+- Description: Sets the `Secure` attribute for auth cookies if set to `True`. Falls back to `WEBUI_SESSION_COOKIE_SECURE` when unset. Browser session cookies and the sign-in device cookie automatically set `Secure` on HTTPS requests even when this variable is `False`. Set this variable to `True` on any HTTPS deployment (direct or behind a TLS proxy) so OAuth and MFA cookies also carry `Secure`, and so session and device cookies stay `Secure` when a proxy does not forward the HTTPS scheme.
 
 #### `ENABLE_VALVE_ENCRYPTION`
 
@@ -1521,7 +1563,7 @@ These settings change what admins see in the product. They are not a security bo
 - Alias: `ENABLE_ADMIN_WORKSPACE_CONTENT_ACCESS`
 - Description: Controls whether admin users see other users' workspace items in **list and selector UI surfaces** (workspace tabs for models / knowledge / prompts / tools / notes / skills, the chat model selector, the **Attach Files** list in the chat input, etc.). When set to `True` (default), those surfaces show every item from every user, convenient for single-admin / small-team deployments. When set to `False`, those same surfaces show only the admin's own items plus items explicitly shared with them, matching what a regular user would see. **Settings > Data Controls > Manage Files** always lists only the admin's own files, whatever this flag is set to.
 
-  The flag governs the list and selector surfaces above. Admins reach a known item by its ID through the matching update, delete and access routes whatever the flag says, as the introduction to this section explains.
+  The flag governs the list and selector surfaces above and all access to skills. An admin who knows the ID of a model, knowledge base, prompt, tool or note can still update, share or delete it whatever the flag says. The admin can also open knowledge bases, prompts and notes this way. With `False`, opening another user's model or seeing a tool's code needs the same grant a regular user would need.
 
   The same flag decides whether admins bypass access grants on admin-configured resources, which are external tool servers, MCP servers and Open Terminal machines. With `True`, admins see and use all of them. With `False`, admins are checked against each resource's access list, except that a resource with no grants at all stays admin-only, since it has no owner to fall back to. See [What Private Means for Each Resource Type](/features/authentication-access/rbac/groups#what-private-means-for-each-resource-type).
 
@@ -1529,7 +1571,7 @@ These settings change what admins see in the product. They are not a security bo
 
 - Type: `bool`
 - Default: `False`
-- Description: Bypasses model access control. When set to `true`, all users (and admins alike) will have access to all models, regardless of the model's privacy setting (Private, Public, Shared with certain groups). This is useful for smaller or individual Open WebUI installations where model access restrictions may not be needed.
+- Description: Bypasses model access control. When set to `true`, all users (and admins alike) will have access to all enabled models, regardless of the model's privacy setting (Private, Public, Shared with certain groups). A custom model also requires its base model to be enabled, unless chat completions fall back to a default model when [`ENABLE_CUSTOM_MODEL_FALLBACK`](#enable_custom_model_fallback) is on. This is useful for smaller or individual Open WebUI installations where model access restrictions may not be needed.
 
 ### CORS
 
@@ -1538,6 +1580,12 @@ These settings change what admins see in the product. They are not a security bo
 - Type: `str`
 - Default: `*`
 - Description: Sets the allowed origins for Cross-Origin Resource Sharing (CORS). Semicolon-separated list of allowed origins. List every origin users open Open WebUI from, for example `https://chat.example.com;http://localhost:3000`. A missing origin breaks WebSocket connections and logs `... is not an accepted origin`.
+
+:::warning
+
+Avoid `*` in production. With `*`, any page on a sibling subdomain or on another port of the same host can read a signed-in user's chats and other data while open in their browser. With `WEBUI_AUTH_COOKIE_SAME_SITE` set to `none`, any website can do the same.
+
+:::
 
 #### `CORS_ALLOW_CUSTOM_SCHEME`
 
@@ -1562,9 +1610,9 @@ Each variable below adds one HTTP security header to every response Open WebUI s
 | `REFERRER_POLICY` | `Referrer-Policy` | `no-referrer`, `no-referrer-when-downgrade`, `origin`, `origin-when-cross-origin`, `same-origin`, `strict-origin`, `strict-origin-when-cross-origin`, `unsafe-url` | `no-referrer` |
 | `XCONTENT_TYPE` | `X-Content-Type-Options` | `nosniff` (any value sends `nosniff`) | `nosniff` |
 | `XDOWNLOAD_OPTIONS` | `X-Download-Options` | `noopen` (any value sends `noopen`) | `noopen` |
-| `XFRAME_OPTIONS` | `X-Frame-Options` | `DENY`, `SAMEORIGIN` | `DENY` |
+| `XFRAME_OPTIONS` | `X-Frame-Options` | `DENY`, `SAMEORIGIN` (omitted on artifact view pages) | `DENY` |
 | `XPERMITTED_CROSS_DOMAIN_POLICIES` | `X-Permitted-Cross-Domain-Policies` | `none`, `master-only`, `by-content-type`, `by-ftp-filename` | `none` |
-| `CONTENT_SECURITY_POLICY` | `Content-Security-Policy` | Any policy string, sent as given | None (not validated) |
+| `CONTENT_SECURITY_POLICY` | `Content-Security-Policy` | Any policy string, sent as given. Appended alongside a route's own policy (such as a machine proxy sandbox) so both apply, except on artifact view pages which keep only their own policy | None (not validated) |
 | `CONTENT_SECURITY_POLICY_REPORT_ONLY` | `Content-Security-Policy-Report-Only` | Any policy string, sent as given | None (not validated) |
 | `CROSS_ORIGIN_EMBEDDER_POLICY` | `Cross-Origin-Embedder-Policy` | `unsafe-none`, `require-corp`, `credentialless` | `require-corp` |
 | `CROSS_ORIGIN_OPENER_POLICY` | `Cross-Origin-Opener-Policy` | `unsafe-none`, `same-origin-allow-popups`, `same-origin` | `same-origin` |
@@ -1590,7 +1638,7 @@ The four **user-info** headers are forwarded to nearly every outbound backend. T
 
 So an OpenAI, Ollama or Pipelines request receives **five** of the six headers (the four user headers plus `X-OpenWebUI-Chat-Id`). Only `X-OpenWebUI-Message-Id` is tool-server-specific, since it is what powers [external tool event emitting](/reference/plugins/events-and-ui#external-tool-events).
 
-`X-OpenWebUI-Auth-Type` says how the caller authenticated to Open WebUI: `jwt` for a browser session, `api_key` for a request made with an API key. An upstream can use it to treat automation differently from a person at the keyboard, refusing a key-driven request to an expensive model, for example. Rename it with [`FORWARD_USER_INFO_HEADER_AUTH_TYPE`](#forward_user_info_header_auth_type).
+`X-OpenWebUI-Auth-Type` says how the caller authenticated to Open WebUI (`jwt` for a browser or bearer session, `api_key` for an API key or `tunnel` for a machine tunnel request). An upstream can use it to treat automation differently from a person at the keyboard, refusing a key-driven request to an expensive model, for example. Rename it with [`FORWARD_USER_INFO_HEADER_AUTH_TYPE`](#forward_user_info_header_auth_type).
 
 It rides along on OpenAI and Ollama connections only, so do not build an authorization rule that expects it from any other backend.
 
@@ -1620,7 +1668,7 @@ To forward **arbitrary custom headers**, including per-request values such as th
 
 - Type: `str`
 - Default: `X-OpenWebUI-Auth-Type`
-- Description: Renames the header carrying how the caller authenticated, `jwt` for a browser session or `api_key` for an API key. Only sent on OpenAI and Ollama connections, and only when `ENABLE_FORWARD_USER_INFO_HEADERS` is on.
+- Description: Renames the header carrying how the caller authenticated, `jwt` for a browser or bearer session, `api_key` for an API key or `tunnel` for a machine tunnel request. Only sent on OpenAI and Ollama connections, and only when `ENABLE_FORWARD_USER_INFO_HEADERS` is on.
 
 #### `FORWARD_USER_INFO_HEADER_USER_ROLE`
 
@@ -1691,7 +1739,7 @@ Available placeholders, substituted at request time (any placeholder that has no
 | `{{USER_NAME}}` | Signed-in user's display name |
 | `{{USER_EMAIL}}` | Signed-in user's email |
 | `{{USER_ROLE}}` | Signed-in user's role |
-| `{{AUTH_TYPE}}` | How the caller authenticated: `jwt` for a browser session, `api_key` for an API key |
+| `{{AUTH_TYPE}}` | How the caller authenticated (`jwt` for a browser or bearer session, `api_key` for an API key or `tunnel` for a machine tunnel request) |
 | `{{USER_GROUPS}}` | Comma-separated names of the groups the user belongs to, including groups inherited through parent groups |
 | `{{USER_GROUP_IDS}}` | Comma-separated IDs of the same groups |
 | `{{USER_AGENT}}` | User-Agent of the originating browser request |
@@ -1797,8 +1845,8 @@ Custom headers are honored by OpenAI and Ollama connections, tool servers (OpenA
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables the OAuth token exchange endpoint, allowing external applications to exchange an OAuth provider's access token for an Open WebUI JWT session token. This enables programmatic authentication for external tools and services that already have OAuth tokens from your identity provider.
-- Usage: Set to `true` to enable the token exchange endpoint at `/api/v1/auths/oauth/{provider}/token/exchange`. When enabled, external applications can POST to this endpoint with an OAuth access token to obtain an Open WebUI session token. Set [`OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS`](#oauth_token_exchange_trusted_client_ids) alongside it: **leaving it empty performs no client check at all**, so any token your provider recognises is accepted. Neither setting is per-provider: the same trusted client list applies whichever provider the request names, so a provider without introspection support is refused entirely once the list is set.
+- Description: Enables the OAuth token exchange endpoint, allowing external applications to exchange an OAuth provider's access token for a short-lived Open WebUI bearer token. This enables programmatic authentication for external tools and services that already have OAuth tokens from your identity provider.
+- Usage: Set to `true` to enable the token exchange endpoint at `/api/v1/auths/oauth/{provider}/token/exchange`. Requires [`ENABLE_BEARER_SESSIONS`](#enable_bearer_sessions) to stay enabled for non-browser clients. When enabled, external applications can POST to this endpoint with an OAuth access token to obtain a short-lived Open WebUI bearer token. Set [`OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS`](#oauth_token_exchange_trusted_client_ids) alongside it. **Leaving it empty performs no client check at all**, so any token your provider recognises is accepted. Neither setting is per-provider. The same trusted client list applies whichever provider the request names, so a provider without introspection support is refused entirely once the list is set.
 
 - Roles and groups: once the provider's userinfo endpoint has accepted the token, Open WebUI decodes the token without verifying its signature and reads the roles and groups claims from it when userinfo lacks them. With [`ENABLE_OAUTH_ROLE_MANAGEMENT`](#enable_oauth_role_management) on and [`OAUTH_ALLOWED_ROLES`](#oauth_allowed_roles) restricting roles (no `*`), an exchange whose token and userinfo carry no readable roles claim is refused with `403`.
 
@@ -1815,16 +1863,16 @@ curl -X POST "http://localhost:8080/api/v1/auths/oauth/oidc/token/exchange" \
   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
   "token_type": "Bearer",
   "expires_at": 1735682400,
-  "id": 1,
+  "id": "00000000-0000-0000-0000-000000000000",
   "email": "user@example.com",
   "name": "John Doe",
   "role": "user",
-  "profile_image_url": "https://...",
+  "profile_image_url": "/api/v1/users/00000000-0000-0000-0000-000000000000/profile/image",
   "permissions": {...}
 }
 ```
 
-While [MFA](/features/authentication-access/mfa) is on and [`MFA_ALLOW_OAUTH_BYPASS`](#mfa_allow_oauth_bypass) is off, the endpoint answers with an MFA step (`next_step`, `challenge_token`, `expires_in`) in place of the session token.
+While [MFA](/features/authentication-access/mfa) is on and [`MFA_ALLOW_OAUTH_BYPASS`](#mfa_allow_oauth_bypass) is off, the endpoint answers with an MFA step (`next_step`, `challenge_token`, `expires_in`) in place of the bearer token.
 
 :::danger
 
@@ -1867,7 +1915,7 @@ Empty means the issuing client is not checked at all. Set it whenever the token 
 
 - Type: `bool`
 - Default: `False`
-- Description: Enables OpenID Connect Back-Channel Logout support. When enabled, Open WebUI exposes `POST /oauth/backchannel-logout` so your identity provider can trigger server-side logout without browser redirects. Without Redis, stored OAuth sessions are removed but issued tokens stay valid until they expire, so set `REDIS_URL` with it.
+- Description: Enables OpenID Connect Back-Channel Logout support. When enabled, Open WebUI exposes `POST /oauth/backchannel-logout` so your identity provider can trigger server-side logout without browser redirects. Open WebUI deletes stored OAuth sessions and revokes active Open WebUI sessions in the database.
 - Usage: Set to `true` to enable the endpoint. Your identity provider should send a form-encoded `logout_token` that follows the OpenID Connect Back-Channel Logout 1.0 specification.
 
 #### `OAUTH_CLIENT_INFO_ENCRYPTION_KEY`
@@ -2083,7 +2131,7 @@ See [Feishu SSO](https://open.feishu.cn/document/sso/web-application-sso/login-o
 - Type: `str`
 - Default: Empty string
 - Persistence: This environment variable is a `ConfigVar` variable while [`ENABLE_OAUTH_PERSISTENT_CONFIG`](#enable_oauth_persistent_config) is `True`. Stored at config key `oauth.provider_url`.
-- Description: Path to the `.well-known/openid-configuration` endpoint Needed for sign-out with most providers, Google, Microsoft and GitHub included. For a provider without discovery, such as AWS Cognito, set `OPENID_END_SESSION_ENDPOINT` instead.
+- Description: Path to the `.well-known/openid-configuration` endpoint. Needed for sign-out with most providers, Google, Microsoft and GitHub included. For a provider without discovery, such as AWS Cognito, set `OPENID_END_SESSION_ENDPOINT` instead.
 
 #### `OPENID_END_SESSION_ENDPOINT`
 
@@ -2262,7 +2310,7 @@ See [Feishu SSO](https://open.feishu.cn/document/sso/web-application-sso/login-o
 #### `OAUTH_AUDIENCE`
 
 - Type: `str`
-- Default: Empty string (' ')
+- Default: Empty string
 - Persistence: This environment variable is a `ConfigVar` variable while [`ENABLE_OAUTH_PERSISTENT_CONFIG`](#enable_oauth_persistent_config) is `True`. Stored at config key `oauth.audience`.
 - Description: Specifies an audience parameter passed to the OAuth provider's authorization endpoint during login. Some providers (such as Auth0 and Ory) use this value to determine the type of access token returned. Without it, providers typically return an opaque token, while with it, they return a JWT that can be decoded and validated. This parameter is not part of the official OAuth/OIDC spec for authorization endpoints but is widely supported by some providers. For Auth0 this is usually your API identifier.
 
@@ -2411,7 +2459,7 @@ environment:
 - Default: Empty string (`''`)
 - Alias: `LDAP_SEARCH_FILTERS`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `ldap.server.search_filter`.
-- Description: Sets additional filter conditions for LDAP user search. This filter is **appended** to the automatically-generated username filter. Open WebUI automatically constructs the username portion of the filter using `LDAP_ATTRIBUTE_FOR_USERNAME`, so you should **not** include user placeholders like `%(user)s` or `%s`. These are not supported. Use this for additional conditions such as group membership restrictions (e.g., `(memberOf=cn=allowed-users,ou=groups,dc=example,dc=com)`). Alternative to `LDAP_SEARCH_FILTER`, and read first when both are set.
+- Description: Sets additional filter conditions for LDAP user search. This filter is **appended** to the automatically-generated username filter. Open WebUI automatically constructs the username portion of the filter using `LDAP_ATTRIBUTE_FOR_USERNAME`, so you should **not** include user placeholders like `%(user)s` or `%s`. These are not supported. Use this for additional conditions such as group membership restrictions (e.g., `(memberOf=cn=allowed-users,ou=groups,dc=example,dc=com)`).
 - Also a field: **Search Filters** in the **LDAP** section of **Settings > Authentication** (admin section). Left empty, users are matched on [`LDAP_ATTRIBUTE_FOR_USERNAME`](#ldap_attribute_for_username) alone. The field's placeholder, `(&(objectClass=inetOrgPerson)(uid=%s))`, is not a working value, because Open WebUI does not replace `%s` and sign-in fails with `User not found in the LDAP server`.
 
 #### `LDAP_USE_TLS`
@@ -3118,9 +3166,9 @@ These settings control whether users can share workspace items **publicly**. All
 
 #### `K8S_FLAG`
 
-- Type: `bool`
-- Default: `False`
-- Description: If set, assumes Helm chart deployment and sets [`OLLAMA_BASE_URL`](#ollama_base_url) to `http://ollama-service.open-webui.svc.cluster.local:11434`
+- Type: `str`
+- Default: Empty string
+- Description: When set to any non-empty value (including `false`) with `ENV=prod`, assumes a Helm chart deployment and sets [`OLLAMA_BASE_URL`](#ollama_base_url) to `http://ollama-service.open-webui.svc.cluster.local:11434`. Leave unset to disable it.
 
 ### OpenAI
 
@@ -3166,7 +3214,7 @@ These settings control whether users can share workspace items **publicly**. All
 
 - Type: `str` (JSON)
 - Default: `{}`
-- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `ollama.api_configs`.
+- Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `openai.api_configs`.
 - Description: Per-connection configuration for the OpenAI-compatible backends, as a JSON object keyed by the connection's index in [`OPENAI_API_BASE_URLS`](#openai_api_base_urls) (its URL is also accepted as a legacy key). Each entry mirrors the per-connection settings from the admin UI, for example `enable`, `prefix_id`, `model_ids`, `tags`, and `connection_type`.
 - Example: `{"0": {"enable": true, "prefix_id": "openai", "model_ids": ["gpt-5.6-sol"]}}`
 
@@ -3996,8 +4044,7 @@ Settings for the experimental long-term memory system in **Settings > Personaliz
 - Alias: `TERMINAL_SERVER_CONNECTIONS`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `machines.connections`.
 - Description: Specifies a JSON array of machine configurations. Each machine defines the parameters needed to connect to an [Open Terminal](/features/open-terminal) instance or a [Terminals orchestrator](/features/open-terminal/terminals/). These are admin-configured and proxied through Open WebUI, which means the machine URL and API key are never exposed to the browser. Supports group-based access control via `access_grants`. The Helm chart sets it for you when `terminals.enabled: true`.
-- Example: (direct Open Terminal connection):
-- Example: (Terminals orchestrator connection):
+- Example (direct Open Terminal connection):
 
 ```json
 [
@@ -4013,6 +4060,9 @@ Settings for the experimental long-term memory system in **Settings > Personaliz
   }
 ]
 ```
+
+- Example (Terminals orchestrator connection):
+
 ```json
 [
   {
@@ -4041,15 +4091,13 @@ Settings for the experimental long-term memory system in **Settings > Personaliz
 - Type: `str` (JSON object)
 - Default: `{}`
 - Alias: `TERMINAL_PROXY_HEADERS`
-- Description: Custom HTTP response headers to inject into responses returned by the terminal proxy. The terminal proxy strips a fixed set of hop-by-hop and security-sensitive headers from the upstream response. Entries in this object are merged in afterward. Names match regardless of letter case and replace the terminal's own header of that name. Repeated headers from the terminal, such as several `Set-Cookie`, are all passed on. Entries here take precedence on conflicts, so admins can set deployment-specific headers on proxied terminal content without touching the application. Invalid JSON falls back to `{}` with no headers added.
+- Description: Custom HTTP response headers to inject into responses returned by the machine proxy. Open WebUI strips a fixed set of transport headers (`transfer-encoding`, `connection`, `content-encoding`, `content-length`, `server` and `date`) from the upstream response, then merges entries from this object in afterward. Names match regardless of letter case and replace the machine's own header of that name. Repeated headers from the machine, such as several `Set-Cookie`, are all passed on. Open WebUI then appends `Content-Security-Policy: sandbox allow-scripts allow-downloads allow-forms` to every proxied response (including browser file previews), so proxied content runs in a unique origin. Any `Content-Security-Policy` set here is sent alongside that built-in sandbox header and only tightens it. Invalid JSON falls back to `{}` with no extra headers added.
 
-  **Security note.** The default of `{}` means the proxy forwards upstream content (HTML, JS, anything) verbatim under the Open WebUI same origin. This is intentional, because many legitimate open-terminal use cases (dev servers, internal tooling, web UIs the admin runs through the terminal) depend on JavaScript executing in the proxy response. For multi-user deployments where mutually-trusted users share a single terminal-server connection, this is fine. For deployments where users in the same trust group should be additionally isolated from each other's proxied content (or where the terminal-server feature is exposed to less-trusted users on top of the documented [multi-user setup tiers](/features/open-terminal/advanced/multi-user)), set this to a sandbox CSP that locks proxied JS into an opaque origin while still allowing it to run for legitimate workflows:
+  **Security note.** Open WebUI blocks proxied access to machine port paths and always appends the sandbox CSP above, so proxied content stays isolated from Open WebUI's origin by default. You can add stricter headers here when needed, for example the policy below.
 
   ```bash
   MACHINE_PROXY_HEADERS='{"Content-Security-Policy": "sandbox allow-scripts; default-src '\''none'\''; img-src '\''self'\'' data:; style-src '\''unsafe-inline'\''", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY"}'
   ```
-
-  Note: do **not** add `allow-same-origin` to the `sandbox` directive. That keyword nullifies the origin-isolation that makes the sandbox effective against `localStorage` exfiltration. The example above intentionally omits it.
 
 #### `ENABLE_TETHER`
 
@@ -4404,19 +4452,19 @@ In a `.env` file, wrap the whole value in double quotes and escape the inner quo
 
 - Type: `bool`
 - Default: `True`
-- Description: Controls whether the user and model profile-image endpoints honor an external `http(s)://` URL stored in `profile_image_url` by issuing a `302 Found` redirect to the original origin. When `False`, the redirect is suppressed and the endpoint falls through to the bundled default image instead. Set to `False` to prevent client-side IP, User-Agent, and Referer leaks to attacker-controlled origins via attacker-stored profile URLs (data URIs and same-origin/static images continue to load normally). Existing deployments that legitimately rely on external profile image URLs (e.g. Gravatar redirects served by upstream identity providers) should keep the default. **This variable is read once at startup. It is not a `ConfigVar` and cannot be changed in **Settings**.**
+- Description: Controls whether the user and model profile-image endpoints honor an external `http(s)://` URL stored in `profile_image_url` by issuing a `302 Found` redirect to the original origin. When `False`, the redirect is suppressed and the endpoint falls through to the bundled default image instead. Set to `False` to prevent client-side IP, User-Agent, and Referer leaks to attacker-controlled origins via attacker-stored profile URLs (data URIs and same-origin/static images continue to load normally). Existing deployments that legitimately rely on external profile image URLs (e.g. Gravatar redirects served by upstream identity providers) should keep the default. **This variable is read once at startup. It is not a `ConfigVar` and cannot be changed in Settings.**
 
 #### `PROFILE_IMAGE_ALLOWED_MIME_TYPES`
 
 - Type: `str` (comma-separated MIME types)
 - Default: `image/png,image/jpeg,image/gif,image/webp`
-- Description: Allowlist of MIME types accepted when serving a base64 `data:` URI as a profile image. The MIME type is parsed from the data URI prefix and checked against this list before the response is streamed. Non-allowlisted types fall through to the bundled default image. Responses also set `X-Content-Type-Options: nosniff` to prevent the browser from sniffing the body into an executable type. SVG is intentionally not in the default list because it can carry inline `<script>`. The same allowlist drives the Pydantic data-URI prefix validator, so adding a type here both serves it on the read path and accepts it on the write path. **This variable is read once at startup. It is not a `ConfigVar` and cannot be changed in **Settings**.**
+- Description: Allowlist of MIME types accepted when serving a base64 `data:` URI as a profile image. The MIME type is parsed from the data URI prefix and checked against this list before the response is streamed. Non-allowlisted types fall through to the bundled default image. Responses also set `X-Content-Type-Options: nosniff` to prevent the browser from sniffing the body into an executable type. SVG is intentionally not in the default list because it can carry inline `<script>`. The same allowlist drives the Pydantic data-URI prefix validator, so adding a type here both serves it on the read path and accepts it on the write path. **This variable is read once at startup. It is not a `ConfigVar` and cannot be changed in Settings.**
 
 #### `PROFILE_IMAGE_MAX_DATA_URI_SIZE`
 
 - Type: `int` (bytes)
 - Default: unset (no limit)
-- Description: Maximum length, in bytes, of an inline `data:image/...;base64,...` profile image. The shared profile-image validator rejects a longer data URI on save, and it applies to both user avatars and model icons sent as a `data:` URI. A picture chosen in the model editor is stored as a file, so this limit does not apply to it. Use it to bound the Postgres/Redis bloat (and the slower model-list responses) that oversized inline images cause. Only `data:` URIs are limited. `http(s)` avatar URLs and the built-in static paths are unaffected. The limit counts the base64-encoded string, which is about a third larger than the raw image, so `262144` (256 KiB) corresponds to roughly 190 KiB of actual image. Unset (the default) leaves inline images uncapped. **Read once at startup, not a `ConfigVar`, so it cannot be changed in **Settings**.**
+- Description: Maximum length, in bytes, of an inline `data:image/...;base64,...` profile image. The shared profile-image validator rejects a longer data URI on save, and it applies to both user avatars and model icons sent as a `data:` URI. A picture chosen in the model editor is stored as a file, so this limit does not apply to it. Use it to bound the Postgres/Redis bloat (and the slower model-list responses) that oversized inline images cause. Only `data:` URIs are limited. `http(s)` avatar URLs and the built-in static paths are unaffected. The limit counts the base64-encoded string, which is about a third larger than the raw image, so `262144` (256 KiB) corresponds to roughly 190 KiB of actual image. Unset (the default) leaves inline images uncapped. **Read once at startup, not a `ConfigVar`, so it cannot be changed in Settings.**
 
 #### `ENABLE_IMAGE_CONTENT_TYPE_EXTENSION_FALLBACK`
 
@@ -5003,7 +5051,7 @@ If the sources don't contain the answer, say so, then answer from your own knowl
 - Type: `bool`
 - Default: `False`
 - Alias: `ENABLE_RAG_LOCAL_WEB_FETCH`
-- Description: The current name of [`ENABLE_LOCAL_WEB_FETCH`](#enable_local_web_fetch), which it overrides when both are set. See that entry for what the gate covers.
+- Description: Controls whether outbound fetches may use single-label hostnames, hostnames only a proxy can resolve or URLs that resolve to non-global addresses such as private, loopback, link-local and shared `100.64.0.0/10` (Tailscale) ranges. When off, Open WebUI refuses those targets and logs `Blocked non-global address:`. This check covers web fetch and retrieval, user and automation webhooks, notifications, admin event webhooks, remote file and image loading, OAuth profile pictures, calendar URLs, skill [Import from URL](/features/skills#importing-from-a-url) and sandboxed tool network requests. Entries in [`WEB_FETCH_FILTER_LIST`](#web_fetch_filter_list) and the built-in blocklist stay blocked even when this is `True`. Read once at startup.
 
 :::warning
 
@@ -5242,7 +5290,19 @@ Strictly return in JSON format:
   - `page`: Creates one document per page (default).
   - `single`: Combines all pages into one document for better chunking across page boundaries.
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `rag.pdf_loader_mode`.
-- Description: Controls how PDFs are loaded and split into documents when using the **default content extraction engine** (PyPDFLoader). This setting has no effect when using external content extraction engines like Tika, Docling, Document Intelligence, MinerU or Mistral OCR, as those engines have their own document handling logic. Also set as **PDF Loader Mode** in **Settings > Documents** (admin section), shown only with the default engine. In `page` mode the text splitter works on each page separately, so no chunk spans a page break, and each chunk keeps its page number. The citation shows `(page N)` and its link opens the PDF at that page. In `single` mode pages are joined into one text, chunks can run across page breaks, and chunks carry no page number, so citations show neither. The mode is applied when a file is extracted; existing knowledge files change only after **Reindex Vectors**, which extracts them again.
+- Description: Controls how PDFs are loaded and split into documents when using the **default content extraction engine** (the built-in `pypdf` loader). This setting has no effect when using external content extraction engines like Tika, Docling, Document Intelligence, MinerU or Mistral OCR, as those engines have their own document handling logic. Also set as **PDF Loader Mode** in **Settings > Documents** (admin section), shown only with the default engine. In `page` mode the text splitter works on each page separately, so no chunk spans a page break, and each chunk keeps its page number. The citation shows `(page N)` and its link opens the PDF at that page. In `single` mode pages are joined into one text, chunks can run across page breaks, and chunks carry no page number, so citations show neither. The mode is applied when a file is extracted; existing knowledge files change only after **Reindex Vectors**, which extracts them again.
+
+#### `PDF_LOADER_MAX_CONTENT_BYTES`
+
+- Type: `int`
+- Default: Unset (uses pypdf's built-in limits)
+- Description: Caps the total decompressed page content stream bytes read from a single PDF in the built-in PDF loader (excludes embedded images). A PDF that exceeds the limit fails with `PDF content is too large after decompression`.
+
+#### `PDF_LOADER_MAX_TEXT_CHARS`
+
+- Type: `int`
+- Default: Unset (no character limit)
+- Description: Caps the total extracted page text characters from a single PDF in the built-in PDF loader (excludes OCR text from embedded images). A PDF that exceeds the limit fails with `PDF extracted text exceeds limit`.
 
 #### `ENABLE_CSV_SUMMARY`
 
@@ -5436,9 +5496,7 @@ Strictly return in JSON format:
 - Default: `{}`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `rag.docling_params`.
 - Description: Specifies all Docling processing parameters in JSON format. This is the primary configuration method for Docling processing options. All Docling processing options are set through this JSON object. For Docling v2 and newer, the `dlparse_v4` backend is the usual choice.
-- Example:
 
-  
   **Supported Parameters:**
   - `do_ocr` (bool): Enable OCR processing.
   - `force_ocr` (bool): Force OCR even when text layer exists.
@@ -5454,6 +5512,8 @@ Strictly return in JSON format:
   - `vlm_pipeline_model_api` (str): Vision-language model API configuration. (e.g., `openai://gpt-5.6-sol`).
 
   **Note:** these values are forwarded to the Docling server as form fields exactly as entered, without re-encoding. Parameters whose value is a nested object (such as `picture_description_local` and `picture_description_api`) must therefore be written as JSON strings, for example `"picture_description_api": "{\"url\": \"...\", \"params\": {\"model\": \"llava:7b\"}}"`. Plain values, booleans and lists are entered directly.
+
+- Example:
 
 ```json
 {
@@ -5696,13 +5756,13 @@ See [Configuring OneDrive & SharePoint Integration](/tutorials/integrations/oned
 #### `ONEDRIVE_CLIENT_ID_PERSONAL`
 
 - Type: `str`
-- Default: `None`
+- Default: Value of `ONEDRIVE_CLIENT_ID`, otherwise empty string
 - Description: Specifies the Application (client) ID for the **Personal OneDrive** integration. This requires a separate Azure App Registration configured to support personal Microsoft accounts. **Do not put the business OneDrive client ID here!**
 
 #### `ONEDRIVE_CLIENT_ID_BUSINESS`
 
 - Type: `str`
-- Default: `None`
+- Default: Value of `ONEDRIVE_CLIENT_ID`, otherwise empty string
 - Description: Specifies the Application (client) ID for the **Work/School (Business) OneDrive** integration. This requires a separate Azure App Registration that accepts work and school accounts. **Do not put the personal OneDrive client ID here!** Register the redirect URI of your Open WebUI instance as a **Single-page application** in the app registration.
 
 #### `ONEDRIVE_SHAREPOINT_URL`
@@ -5863,7 +5923,7 @@ On the first start of a new version with `ENABLE_DB_MIGRATIONS` on, every Open W
 - Type: `str`
 - Default: `${DATA_DIR}/vector_db/milvus.db`
 - Description: Specifies the URI for connecting to the Milvus vector database. This can point to a local or remote Milvus server based on the deployment configuration. Leave it unset to use Milvus Lite: a file path, even the default one, fails with `Illegal uri` at startup. Milvus Lite slows down with every stored file, so it is not suited to bulk ingestion.
-- Example: (Remote): `http://your-server-ip:19530`
+- Example (remote): `http://your-server-ip:19530`
 
 #### `MILVUS_DB`
 
@@ -6718,7 +6778,7 @@ In **Settings > Web Search** (admin section), turn on **Web Search** to see **Do
 #### `STAAN_API_KEY`
 
 - Type: `str`
-- Default: `` (empty string)
+- Default: Empty string
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `web.search.staan_api_key`.
 - Description: Sets the API key for [Staan](/features/web-search/#staan), a web search API that keeps its data in the EU.
 
@@ -7591,7 +7651,7 @@ Strictly return in JSON format:
 
 - Type: `bool`
 - Default: `True`
-- Description: Re-encodes JPEG and MPO input images that have an EXIF rotation, several frames or a colour mode other than RGB or greyscale before an edit request goes to an OpenAI-compatible image connection. Disable only if your input images are already in a compatible format.
+- Description: Re-encodes MPO input images, and JPEG input images with an EXIF rotation, several frames or a colour mode other than RGB or greyscale, to RGB JPEG before an edit request goes to an OpenAI-compatible image connection. Disable only if your input images are already in a compatible format.
 
 ### Image Connections Created on First Start
 

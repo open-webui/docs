@@ -7,7 +7,7 @@ title: "Terminal Pane"
 
 Under the [file browser](./file-browser.md) sits a live view of what the AI is running. Every command the AI starts gets its own tab. For your own interactive shell, pick **New Terminal** from the **+** menu of the **Tabs**. You can open several side by side.
 
-It appears once the AI has run a command, collapsed as a single strip labelled **Sessions**. When commands are running, the strip carries a count of how many. Click the strip, or the chevron at its right, to open it.
+It appears once the AI has run a command, collapsed as a single strip labelled **Sessions**. When commands are running, the strip carries a count of how many. Click the strip, or the chevron at its right, to open it. Drag the top edge of the open pane to resize it.
 
 ---
 
@@ -53,7 +53,7 @@ The command list streams live, and so does the output of the tab on screen while
 :::
 
 :::info Extra keys on touch screens
-On a phone or tablet, a row below the terminal in a **New Terminal** tab adds **Tab**, **Esc**, **Ctrl**, the arrow keys and `| ~ / - _`, the keys a touch keyboard lacks. **Ctrl** applies to the next key you type or tap.
+On a phone or tablet, a row below the terminal in a **New Terminal** tab adds **Tab**, **Esc**, **Ctrl**, **^C**, **Paste** (on HTTPS when the browser supports reading the clipboard), the arrow keys and `| ~ / - _`, the keys a touch keyboard lacks. **Ctrl** applies to the next key you type or tap.
 :::
 
 :::info One terminal at a time

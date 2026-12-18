@@ -55,7 +55,7 @@ Opening an existing chat follows the same rule. The chat's models that were remo
 
 ## Set defaults for every model
 
-**Model Defaults**, below the model list in **Settings > Models** (admin section), sets baseline capabilities and parameters for all models at once. Open it and save with its **Save** button. It uses the same rows as the model editor: **Model Capabilities** holds the **Features**, **Default Features** and **Builtin Tools** rows, a **Tools** picker sets the default tools, **Model Parameters** holds the advanced parameters and **Prompt Suggestions** the starter chips.
+**Model Defaults**, below the model list in **Settings > Models** (admin section), sets baseline capabilities and parameters for all models at once. Open it and save with the **Save** button at the bottom of the tab. It uses the same rows as the model editor. **Model Capabilities** holds the **Features** and **Builtin Tools** rows, a **Tools** picker sets the default tools, **Model Parameters** holds the advanced parameters and **Prompt Suggestions** the starter chips.
 
 - **Capabilities** ([`DEFAULT_MODEL_METADATA`](/reference/env-configuration#default_model_metadata)): baseline capabilities such as vision, web search, preload files, code interpreter and builtin tools.
 - **Parameters** ([`DEFAULT_MODEL_PARAMS`](/reference/env-configuration#default_model_params)): baseline inference parameters such as temperature, top_p, max_tokens and function_calling. The environment value is read as JSON. Invalid JSON is ignored and falls back to `{}`.
@@ -76,7 +76,7 @@ A model's own settings win over Model Defaults, merged like this:
 
 Custom parameters are the ones added with **Add Custom Parameter**, stored under `custom_params`. They are the only group merged entry by entry, so a model that defines one of its own keeps the global ones alongside it.
 
-**Default Features** and **Builtin Tools** work as a whole row. Once a model saves its own choice in either row, that choice replaces the global row. A model can switch off any default feature that Model Defaults turns on, and a built-in tool that Model Defaults turns off stays on for a model that turns it on.
+**Start enabled in new chats** (inside **Features**) and **Builtin Tools** each work as a whole. Once a model saves its own choice in either one, that choice replaces the global setting. A model can switch off any default feature that Model Defaults turns on, and a built-in tool that Model Defaults turns off stays on for a model that turns it on.
 
 Both layers only fill in what the request left out. A parameter sent in the body of a [chat completions](/reference/api/completions#chat-completions) request survives, so an integration that sends its own `temperature` or `max_tokens` gets the value it asked for rather than the model's saved one. The exception is **Stream Chat Response**, which still decides whether the reply streams no matter what the request asked for.
 
@@ -102,10 +102,10 @@ Each row shows **Public**, **Shared** or **Private** next to the model name. **P
 A common setup presents regular users with a curated model, with its own name, icon, system prompt and tools, while keeping the raw base model out of their way. A custom model always needs the user to have read access to its base model, and a base model that was never saved in **Settings > Models** is admin-only (see [Why do users see "Model not found"?](/features/models/#model-not-found)). So:
 
 1. Set the base model (for example "GPT-5.6") to **Public** with **Make Public**, so every intended user passes the base-access check. To limit it to some groups, change its **Access** instead.
-2. **Hide** the base model (ellipsis **...** > **Hide**) so it does not appear in the model selector.
+2. Hide the base model (ellipsis **...** > **Hide Model**) so it does not appear in the model selector.
 3. Create a curated model on top of that base in **Workspace > Models**. Give it its own name, avatar, system prompt, knowledge and tools, then share it with your users or leave it public.
 
-Regular users now see only the curated model in the picker. The base model stays reachable under the hood, which is what lets the curated model run. Admins can still open a hidden base model through its direct URL.
+Regular users see only the curated model in the picker. The base model stays reachable under the hood, which lets the curated model run. Switching off the base model's **Enabled** switch blocks the curated model too, unless chat completions fall back to the first Selected Model when [`ENABLE_CUSTOM_MODEL_FALLBACK`](/reference/env-configuration#enable_custom_model_fallback) is enabled (see [Manage your models](/features/models/#manage-your-models)). Admins can still open a hidden base model through its direct URL.
 
 When you move to a newer LLM, update the base model on the curated model, and re-point anything else built on the old base. **Export** and **Import** help you carry settings across entries.
 
@@ -151,7 +151,7 @@ When neither the task-specific picker nor either system model picker names an av
 
 **System Model Parameters > Configure**, in the **Model** section, opens the advanced parameter controls you know from the model editor and applies them to every background request. The equivalent environment variable is [`SYSTEM_MODEL_PARAMS`](/reference/env-configuration#system_model_params), which takes a JSON object such as `{"max_tokens":4000,"temperature":0.3}`.
 
-Left empty, title calls use the system model's own `max_tokens` from its model editor when one is set, and 1000 output tokens when none is. Tag, follow-up, query and autocomplete requests carry no output limit of their own, and neither do compaction summaries. Setting any parameter here drops the built-in 1000-token title limit, so include `max_tokens` if you still want one. Emoji generation is the one exception: it always asks for 4 tokens and ignores this setting.
+Left empty, title calls use 1000 output tokens, even if the system model sets a different `max_tokens` in its own editor. Tag, follow-up, query and autocomplete requests carry no output limit of their own, and neither do compaction summaries. Setting any parameter here drops the built-in 1000-token title limit, so include `max_tokens` if you still want one. Emoji generation is the one exception: it always asks for 4 tokens and ignores this setting.
 
 Reach for it when:
 

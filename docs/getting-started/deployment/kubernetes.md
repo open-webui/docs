@@ -9,7 +9,7 @@ description: "Deploy Open WebUI on Kubernetes with Helm, from one persistent ins
 
 Use the official Open WebUI Helm chart to deploy on your Kubernetes cluster. This guide covers setup, installation, verification and updates in one place.
 
-For a deployment with an enterprise licence, see the [enterprise Helm deployment guide](/enterprise/deployment/kubernetes-helm).
+For a deployment with an enterprise license, see the [enterprise Helm deployment guide](/enterprise/deployment/kubernetes-helm).
 
 Open WebUI connects to an existing model server or API. The examples deploy only Open WebUI and run its pods without GPUs.
 
@@ -176,7 +176,7 @@ extraEnvVars:
 
 The PVC stores SQLite, local vector data, uploads and model caches at `/app/backend/data`. Keep both the replica count and worker count at one. The keep annotation retains this PVC during Helm uninstall.
 
-Local embedding models may download during the first startup. Allow the necessary model-download access or prepare those assets in advance. Redis is optional for this path. Review [token revocation](/getting-started/advanced-topics/hardening#token-revocation) before using it for production.
+Local embedding models may download during the first startup. Allow the necessary model-download access or prepare those assets in advance. Open WebUI stores session revocation in the database, so Redis is optional for this path.
 
 ### Production {#production}
 
@@ -343,10 +343,10 @@ Configure your controller for WebSockets, streamed responses without buffering, 
 
 Open WebUI enforces a size limit only when **Max Upload Size** (`FILE_MAX_SIZE`) or a knowledge base file limit is set. Its own `413` carries the message `Oops! The file you're trying to upload is too large.` Any other `413` on a knowledge upload comes from the ingress controller or another proxy in front of it, such as a service mesh or CDN. Raise its body size limit as described under [Key configuration notes](/getting-started/advanced-topics/https/requirements#which-open-webui-settings-go-with-the-proxy). On the NGINX Ingress Controller, that is the [`nginx.ingress.kubernetes.io/proxy-body-size`](https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#custom-max-body-size) annotation, or `proxy-body-size` in its ConfigMap for all Ingress rules.
 
-Session affinity is optional with WebSockets on and required with [`ENABLE_WEBSOCKET_SUPPORT=false`](/reference/env-configuration#enable_websocket_support). See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). On the NGINX Ingress Controller, add these annotations to the Ingress resource:
+Session affinity is optional when every browser uses WebSocket. Enable it whenever browsers use HTTP long-polling, including with [`ENABLE_WEBSOCKET_SUPPORT=false`](/reference/env-configuration#enable_websocket_support) or during fallback from WebSocket. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions). On the NGINX Ingress Controller, add these annotations under `ingress` in `values-production.yaml`.
 
 ```yaml
-metadata:
+ingress:
   annotations:
     nginx.ingress.kubernetes.io/affinity: 'cookie'
     nginx.ingress.kubernetes.io/session-cookie-name: 'open-webui-session'

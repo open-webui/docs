@@ -24,7 +24,7 @@ Regardless of which deployment pattern you choose, every scaled Open WebUI deplo
 | Component | Why It's Required | Options |
 | :--- | :--- | :--- |
 | **PostgreSQL** | Multi-instance deployments require a real database. SQLite does not support concurrent writes from multiple processes. | Self-managed, Amazon RDS, Azure Database for PostgreSQL, Google Cloud SQL |
-| **Redis** | WebSocket coordination, token revocation, and shared caches across instances (configuration is shared through PostgreSQL). | Self-managed, Amazon ElastiCache, Azure Cache for Redis, Google Memorystore |
+| **Redis** | WebSocket coordination and shared caches across instances (Open WebUI stores configuration and session revocation in PostgreSQL). | Self-managed, Amazon ElastiCache, Azure Cache for Redis, Google Memorystore |
 | **Vector Database** | The default ChromaDB uses a local SQLite backend that is not safe for multi-process access. | PGVector (shares PostgreSQL), Milvus, Qdrant, or ChromaDB in HTTP server mode |
 | **Shared Storage** | Uploaded files must be accessible from every instance. | Shared filesystem (NFS, EFS, CephFS) or object storage (`S3`, `GCS`, `Azure Blob`) |
 | **Content Extraction** | The default extractor parses documents inside the Open WebUI process, on its CPU and memory. | Apache Tika or Docling as a separate service |
@@ -54,6 +54,8 @@ TIKA_SERVER_URL=http://tika:9998
 
 # Embeddings
 EMBEDDING_ENGINE=openai
+EMBEDDING_MODEL=text-embedding-3-small
+EMBEDDING_OPENAI_API_KEY=your-embedding-api-key
 
 # Storage: choose ONE
 # Option A: shared filesystem (mount the same volume to all instances, no env var needed)
@@ -68,7 +70,7 @@ ENABLE_DB_MIGRATIONS=false
 ```
 
 :::warning Database Migrations
-Set `ENABLE_DB_MIGRATIONS=false` on **all instances except one**. During updates, scale down to a single instance, allow migrations to complete, then scale back up. Concurrent migrations can corrupt your database.
+Set `ENABLE_DB_MIGRATIONS=false` on **all instances except one**. During schema-changing updates, stop all old instances, run migrations once on a single new instance until they finish, then start the remaining instances on the new version with migrations off. Concurrent migrations can corrupt your database.
 
 For a release that changes the schema, move every instance to the new version at once. Old and new instances must never serve traffic against the same database at the same time, whatever rolling-deployment machinery your platform offers. Back the database up before you start. See [Updates and Migrations](/troubleshooting/wont-start#updates-and-migrations).
 :::
@@ -132,7 +134,7 @@ OTEL_EXPORTER_OTLP_INSECURE=true
 OTEL_SERVICE_NAME=open-webui
 ```
 
-This auto-instruments FastAPI, SQLAlchemy, Redis, and HTTP clients, giving visibility into request latency, database query performance, and cross-service traces. `ENABLE_OTEL` alone exports nothing. Each signal has its own switch (`ENABLE_OTEL_LOGS` for logs). The exporter speaks OTLP over gRPC by default, which is why the endpoint uses port 4317. Set `OTEL_EXPORTER_OTLP_INSECURE=true` when the collector's gRPC port has no TLS; Open WebUI passes this flag explicitly, so an `http://` endpoint alone does not disable TLS. To use an HTTP collector instead, set `OTEL_OTLP_SPAN_EXPORTER=http` and give the full signal URL, for example `http://your-collector:4318/v1/traces` (and `OTEL_METRICS_EXPORTER_OTLP_ENDPOINT` and `OTEL_LOGS_EXPORTER_OTLP_ENDPOINT` ending in `/v1/metrics` and `/v1/logs`), because Open WebUI passes the endpoint to the exporter unchanged.
+This auto-instruments FastAPI, the sync SQLAlchemy engine, Redis and HTTP clients for request latency and cross-service traces. Request-time database queries run on the async engine and are not traced. `ENABLE_OTEL` alone exports nothing. Each signal has its own switch (`ENABLE_OTEL_LOGS` for logs). The exporter speaks OTLP over gRPC by default, which is why the endpoint uses port 4317. Set `OTEL_EXPORTER_OTLP_INSECURE=true` when the collector's gRPC port has no TLS; Open WebUI passes this flag explicitly, so an `http://` endpoint alone does not disable TLS. To use an HTTP collector instead, set `OTEL_OTLP_SPAN_EXPORTER=http` and give the full signal URL, for example `http://your-collector:4318/v1/traces` (and `OTEL_METRICS_EXPORTER_OTLP_ENDPOINT` and `OTEL_LOGS_EXPORTER_OTLP_ENDPOINT` ending in `/v1/metrics` and `/v1/logs`), because Open WebUI passes the endpoint to the exporter unchanged.
 
 ### Structured Logging
 

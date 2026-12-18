@@ -9,13 +9,13 @@ description: "Deploy Open WebUI on Azure Container Apps with PostgreSQL, Redis, 
 
 Azure Container Apps runs the application without requiring you to operate Kubernetes. This guide uses the Azure portal to configure an app and a separate manual migration job. For AKS, use [Kubernetes Deployment](./kubernetes).
 
-See the existing [Container Service guide](/enterprise/deployment/container-service) for the shared architecture. The application settings below target **Open WebUI v0.13.0**.
+See the existing [Container Service guide](/enterprise/deployment/container-service) for the shared architecture.
 
 ## 1. Prepare the Azure Services
 
 | Component | Prepare before creating the app |
 | :--- | :--- |
-| Image | Mirror the versioned standard image (`ghcr.io/open-webui/open-webui:v0.13.0`) into Azure Container Registry and retain an immutable digest. The slim image has no Azure Blob client. |
+| Image | Mirror the versioned standard image (`ghcr.io/open-webui/open-webui:v0.14.2`) into Azure Container Registry and retain an immutable digest. The slim image has no Azure Blob client. |
 | Container Apps environment | An environment with the VNet connectivity, DNS, egress and private endpoint access your backing services require. |
 | Database | Azure Database for PostgreSQL Flexible Server, an application database/role and the `vector` extension enabled by an administrator. |
 | Redis | A compatible Redis endpoint, such as [Azure Managed Redis](https://learn.microsoft.com/en-us/azure/redis/overview). Verify its clustering mode, authentication and TLS settings. |
@@ -85,7 +85,7 @@ Use the same pinned application image as the service. Set `ENABLE_DB_MIGRATIONS=
 | Executable / entry point | `python` |
 | Arguments, as two separate values | `-c` and `import open_webui.config` |
 
-Importing this module runs the schema migrations when that flag is true and exits with an error if they fail. It is an internal entry point that can change, so recheck it against the [migration code](https://github.com/open-webui/open-webui/blob/v0.13.0/backend/open_webui/config.py) when you change versions. It initializes the schema. Normal application startup subsequently initializes runtime settings and the administrator account.
+Importing this module runs the schema migrations when that flag is true and exits with an error if they fail. It is an internal entry point that can change, so recheck it against the [migration code](https://github.com/open-webui/open-webui/blob/v0.14.2/backend/open_webui/config.py) when you change versions. It initializes the schema. Normal application startup subsequently initializes runtime settings and the administrator account.
 
 The migration container needs the same database connection, signing key, network access and image-pull permissions. Run exactly one execution at a time, with automatic retries disabled, while all application instances using that database are stopped. Continue only when it exits successfully and the logs show no migration error.
 
@@ -107,7 +107,7 @@ Create `openwebui` in the same environment, using the pinned image and the envir
 
 Configure probes explicitly. A starting startup-probe budget is 60 failures at 10-second intervals. Use a 5-second probe timeout. Tune it after measuring startup and external-service latency.
 
-Container Apps ingress supports WebSockets, while ordinary HTTP requests have a 240-second timeout. Test long streams and document processing through the actual ingress. See [ingress behavior](https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview). Sticky sessions are needed only when WebSockets are turned off (`ENABLE_WEBSOCKET_SUPPORT=false`). See [session affinity requirements](https://learn.microsoft.com/en-us/azure/container-apps/sticky-sessions).
+Container Apps ingress supports WebSockets, while ordinary HTTP requests have a 240-second timeout. Test long streams and document processing through the actual ingress. See [ingress behavior](https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview). Session affinity is optional when every browser uses WebSocket. Enable it whenever browsers use HTTP long-polling, including with `ENABLE_WEBSOCKET_SUPPORT=false` or during fallback from WebSocket. See [Session Affinity](/troubleshooting/broken-page-or-replies#session-affinity-sticky-sessions) and [Azure Container Apps session affinity](https://learn.microsoft.com/en-us/azure/container-apps/sticky-sessions).
 
 Verify the app and follow logs with:
 

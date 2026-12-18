@@ -48,7 +48,7 @@ The response comes back at once with `{"status": true, "run_ids": [...], "chat_i
 
 - `"parent_id": null` with no `chat_id` is what creates a new chat.
 - `session_id` runs the reply in the background. Any unique string works.
-- `title_generation` names the chat from the first exchange. Leave it out to keep "New Chat".
+- `title_generation` names the chat from the opening message. Leave it out to keep "New Chat" (agent models still take the start of the first user message as the title).
 
 ## 2. Wait for the reply {#wait-for-the-reply}
 
@@ -140,7 +140,7 @@ Then start the reply as in step 1, with `"chat_id": "'"$CHAT_ID"'"` in place of 
 
 ## Follow the reply live {#stream-the-reply}
 
-While the reply is generated, Open WebUI pushes it over Socket.IO. The socket needs a session token, not an API key, so sign in first. This sketch uses [python-socketio](https://pypi.org/project/python-socketio/):
+While the reply is generated, Open WebUI pushes it over Socket.IO. The socket needs a session access token, so sign in first. Non-browser sign-in requires [`ENABLE_BEARER_SESSIONS`](/reference/env-configuration#enable_bearer_sessions) (enabled by default) and returns a short-lived session access token ([`ACCESS_TOKEN_MAX_AGE`](/reference/env-configuration#access_token_max_age), default `15m`). The server disconnects the socket shortly after the access token expires, so long-running scripts must sign in again and reconnect (and cannot use this password call directly when MFA is required). This sketch uses [python-socketio](https://pypi.org/project/python-socketio/):
 
 ```python
 import requests
@@ -155,17 +155,18 @@ sio = socketio.Client()
 @sio.on("events")
 def on_event(message):
     event = message["data"]
-    if event["type"] == "chat:completion":
+    if event["type"] == "response:completion":
         data = event["data"]
-        print(data.get("content", ""), end="\r")
-        if data.get("done"):
-            print()
+        if data.get("type") == "response.output_text.delta":
+            print(data.get("delta", ""), end="", flush=True)
+    elif event["type"] == "chat:completion" and event["data"].get("done"):
+        print()
 
 sio.connect(URL, socketio_path="/ws/socket.io", auth={"token": token}, transports=["websocket"])
 sio.wait()
 ```
 
-Each `chat:completion` event carries the reply so far, with `done: true` at the end. Filter on `message["chat_id"]` and `message["message_id"]` when several replies run at once. [What does a reply look like on the socket?](/reference/api/chats#chat-output-events) lists every type.
+Streaming text arrives as `response:completion` deltas, and `chat:completion` carries `output` snapshots and `done: true` when the reply finishes. Filter on `message["chat_id"]` and `message["message_id"]` when several replies run at once. [What does a reply look like on the socket?](/reference/api/chats#chat-output-events) lists every type.
 
 ## Why doesn't my chat show up right? {#troubleshooting}
 
@@ -175,6 +176,6 @@ Each `chat:completion` event carries the reply so far, with `done: true` at the 
 | The chat shows the start screen | `current_id` instead of `currentId` | Use camelCase `currentId` |
 | The question disappears after a reload | `user_message` was missing from the completion request | Send `user_message` with the user message's `id` |
 | The reply only shows as a notification | The assistant message was not in the chat and no `user_message` was sent | Send `user_message` and `id` in the completion request |
-| The response has no `chat_id` | `session_id` was missing, so the call blocked and returned `null` | Send a `session_id` |
+| The response has no `chat_id` | `session_id` was missing, so the call ran synchronously and returned the completion stream or a completion JSON object with no `chat_id` | Send a `session_id` |
 
 To have the model use tools, web search or a machine in the same flow, add the fields from [Tools & Runs](/reference/api/tools-and-runs).

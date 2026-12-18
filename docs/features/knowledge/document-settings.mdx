@@ -101,11 +101,11 @@ The **Files** section limits what can be uploaded. Empty means no limit.
 | **Knowledge Batch Upload Limit** | Files per upload to a knowledge base ([`KNOWLEDGE_MAX_UPLOAD_COUNT`](/reference/env-configuration#knowledge_max_upload_count)). |
 | **Knowledge File Size Limit** | Megabytes per file in a knowledge base ([`KNOWLEDGE_MAX_FILE_SIZE`](/reference/env-configuration#knowledge_max_file_size)). |
 | **Knowledge File Count Limit** | Files per knowledge base ([`KNOWLEDGE_MAX_FILE_COUNT`](/reference/env-configuration#knowledge_max_file_count)). |
-| **Image Compression Width**, **Image Compression Height** | Pixel size uploaded images are compressed to ([`FILE_IMAGE_COMPRESSION_WIDTH`](/reference/env-configuration#file_image_compression_width)). |
+| **Image Compression Width**, **Image Compression Height** | Pixel size uploaded images are compressed to ([`FILE_IMAGE_COMPRESSION_WIDTH`](/reference/env-configuration#file_image_compression_width), [`FILE_IMAGE_COMPRESSION_HEIGHT`](/reference/env-configuration#file_image_compression_height)). |
 
 A knowledge base owner can set lower limits for one knowledge base ([file limits](/features/knowledge/knowledge-bases#file-limits)).
 
-Office and EPUB files are archives, so they are also checked for what they unpack to. One that unpacks to more than 100 times its own size (at least 10 MB, at most **Max Upload Size** or 100 MB when that is empty) fails with `Document archive is too large after decompression`. A genuine document rarely trips this.
+Office and EPUB files are archives, so they are also checked for what they unpack to. One that unpacks to more than 100 times its own size (at least 10 MB, at most **Max Upload Size** or 100 MB when that is empty) fails with `Document archive is too large after decompression`. A genuine document rarely trips this. For per-PDF decompression and text limits on the default engine, see [PDF pages and OCR with the default engine](/features/knowledge/document-extraction#pdf-pages-and-ocr-with-the-default-engine).
 
 ## Re-index after changing settings {#re-index-after-changing-settings}
 

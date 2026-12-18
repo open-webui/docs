@@ -7,7 +7,7 @@ title: "API Keys"
 
 **Programmatic access to Open WebUI, for scripts, bots and integrations.**
 
-An API key is a personal access token that lets external code call the same endpoints the web UI uses. Anything you can do in a browser, such as chat completions, model listing, file uploads and RAG queries, your scripts can do with a single `Authorization: Bearer` header, except the few account-security endpoints listed under [Endpoints that need a signed-in session](#endpoints-that-need-a-signed-in-session). The key acts as the user who created it, so there is no separate permission model to learn.
+An API key is a personal access token that lets external code call the same endpoints the web UI uses. Anything you can do in a browser, such as chat completions, model listing, file uploads and RAG queries, your scripts can do with a single `Authorization: Bearer` header, except the few account-security endpoints covered under [Endpoints that need a signed-in session](#endpoints-that-need-a-signed-in-session). The key acts as the user who created it, so there is no separate permission model to learn.
 
 Each account has exactly **one** API key. Creating a key when you already have one replaces it, and the previous key stops working immediately.
 
@@ -83,9 +83,7 @@ Store the key when you create it. When you reopen the settings, Open WebUI shows
 
 Once a key exists, the menu beside it holds **Create new key**, which replaces it, and **Delete**, which removes it after a confirmation. Deleting leaves the account with no key until you create another, and anything still presenting the old one is refused from that moment.
 
-:::info
-Admins see their current **JWT Token** in the same block. That is the browser session token, not an API key, and it expires with the session.
-:::
+When **Require reauthentication** is on and your last verified sign-in is older than the [reauthentication window](/features/authentication-access#reauthentication), Open WebUI asks you to confirm your identity before creating or replacing a key.
 
 :::warning
 Treat your API key like a password. Store it in a secrets manager, never commit it to version control and never share it in public channels. If it is compromised, create a new key immediately, which overwrites the compromised one.
@@ -95,11 +93,11 @@ Treat your API key like a password. Store it in a secrets manager, never commit 
 
 Admins can replace or remove any user's key. Open the user in **Settings > Users** and use **Rotate** or **Delete** next to **API Key** in the edit dialog.
 
-- **Rotate** issues a new key and shows it once, so copy it before closing the dialog. It needs the global **API Keys** toggle on and an unarchived user who is allowed to have a key.
+- **Rotate** issues a new key and shows it once, so copy it before closing the dialog. It needs the global **API Keys** toggle on, an unarchived user who is allowed to have a key and recent [reauthentication](/features/authentication-access#reauthentication) when enabled.
 - **Delete** removes the key and works even while API keys are turned off or the user is archived.
 - Only the [primary administrator](/features/authentication-access/rbac/roles#the-primary-administrator) can change the primary administrator's key.
 
-Scripts can do the same with an administrator's API key through the users API.
+Scripts can delete a user's key with an administrator's API key through the users API. Rotating a key requires an administrator's signed-in session.
 
 ---
 
@@ -124,11 +122,11 @@ print(response.json())
 
 Keys are issued in the form `sk-` followed by 32 hex characters.
 
-For the full endpoint reference (chat completions, Ollama proxy, RAG, file management and more), see [API Endpoints](/reference/api).
+For common endpoints (chat completions, Ollama proxy, RAG and file management), see [API Quickstart](/reference/api).
 
 ### Behind a reverse proxy that consumes `Authorization`?
 
-If Open WebUI sits behind a gateway that uses the `Authorization` header for its own auth (basic auth, SSO sidecar, corporate API gateway, mutual-TLS adapter, etc.), clients can deliver the API key via a dedicated header instead. The middleware checks, in order: `Authorization: Bearer`, the `token` cookie, and a configurable custom header.
+If Open WebUI sits behind a gateway that uses the `Authorization` header for its own auth (basic auth, SSO sidecar, corporate API gateway, mutual-TLS adapter, etc.), clients can deliver the API key via a dedicated header instead. The middleware checks, in order, any two-part `Authorization` header (including non-Bearer schemes), the `token` cookie and a configurable custom header. Strip the proxy's `Authorization` header before forwarding so the custom header is read.
 
 The custom header defaults to `x-api-key`, and admins can rename it via the [`CUSTOM_API_KEY_HEADER`](/reference/env-configuration#custom_api_key_header) environment variable to avoid collisions with anything else in the request chain.
 
@@ -200,7 +198,7 @@ A key has the full permissions of the user who created it. Endpoint restrictions
 
 ### Endpoints that need a signed-in session
 
-Some account-security routes accept only a browser sign-in. An API key gets `403` with `A human session is required.`, whatever the owner's role or permissions. Point an agent at the backend to read the current routes.
+Some account-security routes accept only a signed-in user session. An API key gets `403` with `A human session is required.` (or `A human administrator session is required to change MFA settings.` when changing MFA settings), whatever the owner's role or permissions. Point an agent at the backend to read the current routes.
 
 ### No automatic expiration
 
