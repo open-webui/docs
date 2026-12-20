@@ -55,7 +55,7 @@ Data files render as **formatted tables** with headers and clean rows, much easi
 ![CSV data rendered as a clean table](/images/open-terminal-preview-csv.png)
 
 ### Excel workbooks (XLSX, XLS)
-`.xlsx` and `.xls` files open as a table, one sheet at a time. A workbook with several sheets shows a picker to switch between them.
+`.xlsx` and `.xls` files open as a table, one sheet at a time. A workbook with several sheets shows a picker to switch between them. A sheet with more than 200,000 cells, or more than 32 MiB uncompressed, shows a notice instead of its cells, and the other sheets still open.
 
 An `.xlsx` file you can write to is editable in the preview. Double-click a cell or start typing to change it, or paste a range of cells. **Save** writes the workbook back to the file. Formula cells, table headers and protected sheets stay read-only. If the file changed on the machine since you opened it, saving stops and asks you to reload it, and your edits stay in the editor.
 
@@ -210,7 +210,7 @@ Being read-only limits changes. You can still browse, preview and download these
 
 ## Working directory
 
-With a machine selected, the **Working Directory** button (folder icon) next to it in the message input picks the folder the chat works in. You can change it at any time except while a reply is generating, in temporary chats too. With a machine that has a separate instance per chat, the button appears once the chat is saved and temporary chats offer only the other machines. Each chat saves its working folder and restores it when reopened. The menu has a search box, **No folder** for the machine's own default, your **Recently Used** folders and **Open folder**, which opens a dialog to browse the machine. In the dialog, **Use this directory** picks the folder you are in. The folder icon on a **Recently Used** row, also labelled **Open folder**, shows that folder in the Files tab.
+With a machine selected, the **Working Directory** button (folder icon) next to it in the message input picks the folder the chat works in. When the message input is too narrow for the machine and folder labels, the **Working Directory** button moves into the chat input's **+** menu, under the machine entry. You can change it at any time except while a reply is generating, in temporary chats too. With a machine that has a separate instance per chat, the button appears once the chat is saved and temporary chats offer only the other machines. Each chat saves its working folder and restores it when reopened. The menu has a search box, **No folder** for the machine's own default, your **Recently Used** folders and **Open folder**, which opens a dialog to browse the machine. In the dialog, **Use this directory** picks the folder you are in. The folder icon on a **Recently Used** row, also labelled **Open folder**, shows that folder in the Files tab.
 
 **Recently Used** lists your last eight folders on that machine. They are stored as files on the machine, under `.open-webui/users/<user id>/folders` in its home folder, so they follow you to other browsers. Anyone who can read that home folder can see them.
 

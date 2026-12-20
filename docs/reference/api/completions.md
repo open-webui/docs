@@ -59,7 +59,7 @@ Any caller with access to the model can pick an option, whatever their chat cont
 
 ## How do I read `usage`?
 
-Open WebUI asks the provider for usage on streamed replies when the model has the **Usage** capability on, by setting `stream_options.include_usage` itself. A reply that used tools spans several model calls: `input_tokens`, `output_tokens`, `total_tokens` and `cost` add up all of them, while `prompt_tokens` and `completion_tokens` hold the latest call only.
+Open WebUI asks the provider for usage on streamed replies when the model has the **Usage** capability on, by setting `stream_options.include_usage` itself. A reply that used tools spans several model calls: `input_tokens`, `output_tokens`, `total_tokens` and `cost` add up all of them, while `prompt_tokens` and `completion_tokens` hold the latest call only. The detail objects split the same way: `input_tokens_details` and `output_tokens_details` add up the whole reply, while `prompt_tokens_details` and `completion_tokens_details` describe the latest call.
 
 When the provider rejects a request, the endpoint returns the provider's status code and error, such as `429` for a rate limit, and passes `Retry-After` and `retry-after-ms` through. The OpenAI, Ollama and Anthropic proxy routes forward those headers too.
 

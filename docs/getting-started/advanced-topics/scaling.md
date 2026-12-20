@@ -221,7 +221,7 @@ location ^~ /_app/immutable/ {
 - `proxy_cache` fetches each asset from a replica once per cache lifetime, for all users together.
 - Nginx compresses on every response (its cache stores the uncompressed body), so use moderate levels: `gzip_comp_level 4;` or brotli quality 4 to 5, plus `gzip_min_length 1000;`.
 
-### Switch the JSON Encoder to orjson
+### Keep the Jiter JSON Parser On {#switch-the-json-encoder-to-orjson}
 
 With several instances, every live update crosses Redis and is serialized and parsed as JSON. [`ENABLE_JITER`](/reference/env-configuration#enable_jiter) (default `True`) parses JSON with the faster [Jiter](https://pypi.org/project/jiter/) library across the app while keeping Python's standard library `json` module for serializing. Keep it on.
 

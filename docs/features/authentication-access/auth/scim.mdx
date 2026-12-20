@@ -128,7 +128,7 @@ Groups created through SCIM start at the top level. A parent group set in **Sett
 
 ## Filtering Support
 
-Users can be filtered with `userName eq` and `externalId eq`, and groups with `displayName eq`. Any other filter returns the unfiltered list.
+Users can be filtered with `userName eq` and `externalId eq`, and groups with `displayName eq`. Any other filter returns the unfiltered list. Put the value in double quotes. A supported filter without exactly one quoted value returns a `400` error with `invalidFilter`.
 
 ```
 GET /api/v1/scim/v2/Users?filter=userName eq "user@example.com"

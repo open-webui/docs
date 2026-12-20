@@ -180,7 +180,7 @@ Set [`GLOBAL_LOG_LEVEL=DEBUG`](/reference/env-configuration#global_log_level), r
 
 ### The same question retrieves different sources each time {#the-same-question-retrieves-different-sources-each-time}
 
-With **Retrieval Query Generation** on (the default), the system model writes the search queries, and they can differ between runs. They appear as chips under **Querying** in each response's status history. If the system model's reply has no JSON object, the whole reply becomes one query. If generation fails or is off, your last message is searched as written.
+With **Retrieval Query Generation** on (the default), the system model writes the search queries, and they can differ between runs. They appear as chips under **Querying** in each response's status history. If the system model's reply has no JSON object, the whole reply becomes one query. If generation fails, is off or returns only blank queries, your last message is searched as written.
 
 Turn off **Retrieval Query Generation** in **Settings > System Model** under **Search**, or set [`ENABLE_RETRIEVAL_QUERY_GENERATION=False`](/reference/env-configuration#enable_retrieval_query_generation). The same message then searches the same way, but a follow-up like "what about the second one?" is searched with those words alone. To keep generation, change **Local System Model** or **External System Model** on the same page.
 

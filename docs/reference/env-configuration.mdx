@@ -44,7 +44,7 @@ Set your variables in one of these ways:
 - Type: `str`
 - Default: Empty string
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `webui.url`.
-- Description: Specifies the URL where your Open WebUI installation is reachable. Needed for search engine support and OAuth/SSO. Set it before you turn on OAuth or SSO, or sign-in fails.
+- Description: Specifies the URL where your Open WebUI installation is reachable. Needed for search engine support and OAuth/SSO. Set it before you turn on OAuth or SSO, or sign-in fails. Timers and automations run without a browser, so they use this address for the links they build. Without it, those links point to `http://127.0.0.1`.
 
 #### `WEBUI_NAME`
 
@@ -241,7 +241,7 @@ With `*`, any client that reaches the backend directly can set its own address i
 
 - Type: `bool`
 - Default: `True`
-- Description: Parses JSON with [Jiter](https://pypi.org/project/jiter/) across HTTP request bodies, upstream responses, Socket.IO payloads and database JSON columns. Serializing uses Python's standard library `json` module either way. Payloads Jiter rejects fall back to Python's standard library `json` module. Set it to `False` to parse with the standard library. Read once at startup, so a restart is required.
+- Description: Parses JSON with [Jiter](https://pypi.org/project/jiter/) across HTTP request bodies, upstream responses, Socket.IO payloads and database JSON columns. Serializing uses Python's standard library `json` module either way. Payloads Jiter rejects fall back to Python's standard library `json` module. Set it to `False` to parse with the standard library. Read once at startup, so a restart is required. It replaces `ENABLE_ORJSON`, which Open WebUI no longer reads since v0.14.1.
 
 - Details: [High CPU on replicas handling live updates](/troubleshooting/slow-or-cut-off#use-the-faster-json-encoder) for replica details, [Scaling](/getting-started/advanced-topics/scaling#switch-the-json-encoder-to-orjson) for scaled rollouts and [Performance Tuning](/getting-started/advanced-topics/performance-tuning#json-encoder) for how it compares with other tuning knobs.
 
@@ -1469,7 +1469,7 @@ requests initiated by third-party websites, but only over HTTPS.
 
 - Type: `bool`
 - Default: `False`
-- Description: Sets the `Secure` attribute for auth cookies if set to `True`. Falls back to `WEBUI_SESSION_COOKIE_SECURE` when unset. Browser session cookies and the sign-in device cookie automatically set `Secure` on HTTPS requests even when this variable is `False`. Set this variable to `True` on any HTTPS deployment (direct or behind a TLS proxy) so OAuth and MFA cookies also carry `Secure`, and so session and device cookies stay `Secure` when a proxy does not forward the HTTPS scheme.
+- Description: Sets the `Secure` attribute for auth cookies if set to `True`. Falls back to `WEBUI_SESSION_COOKIE_SECURE` when unset. Browser session, sign-in device, OAuth and MFA cookies automatically set `Secure` on HTTPS requests even when this variable is `False`. Set this variable to `True` on any HTTPS deployment (direct or behind a TLS proxy) so these cookies stay `Secure` when a proxy does not forward the HTTPS scheme.
 
 #### `ENABLE_VALVE_ENCRYPTION`
 
