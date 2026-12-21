@@ -47,7 +47,7 @@ The top bar shows the word and character counts and **Undo**/**Redo**. In the **
 - **Formatting** decides whether the editor formats as you type and paste. It is on, and needs write access to change. Turned off, Markdown characters stay as characters, a pasted URL stays plain text, and pasting brings plain text without the source's styling. What is already formatted stays formatted.
 - **Markdown** switches the page to its Markdown source for editing as plain text.
 
-The editor also supports collapsible callouts (for example `> [!note]`), inline and block KaTeX math (`$` and `$$`), footnotes (`[^1]`) and inline `#tags` (including nested tags separated by `/`). To add structured metadata to a note, select **Add property** in the **⋯** menu, enter a name and click the property name to change its type (needs write access).
+The editor also supports collapsible callouts (for example `> [!note]`), inline and block KaTeX math (`$` and `$$`), footnotes (`[^1]`) and inline `#tags` (including nested tags separated by `/`). A `mermaid` code block shows its diagram below the code as you edit. To add structured metadata to a note, select **Add property** in the **⋯** menu, enter a name and click the property name to change its type (needs write access).
 
 **Files.** Drop or paste a file into the editor, or pick **Upload files** in the **⋯** menu, and it lands at the cursor. Images show inline. Other files become a file block that you can drag, click to open or remove with its **✕**. Adding and removing files needs write access. Anyone with read access to a shared note can open the files attached to it, and those files stay read-only for them.
 
@@ -69,7 +69,7 @@ Deleting a page moves its subpages up one level. The first page cannot be moved 
 
 Type `[[` to link to a note, page, heading or block. Links track the target's ID, so they keep working if you rename the note or page. Type `![[` to embed a note, page, heading section or block inline.
 
-Open **Graph view** from the **⋯** (**Actions**) menu in the Notes list to browse and search connected pages. Inside a note, press `Ctrl+O` (`Cmd+O` on macOS) to open or switch pages, and `Ctrl+P` (`Cmd+P` on macOS) to open the commands palette.
+Open **Graph view** from the **⋯** (**Actions**) menu in the Notes list to browse and search connected pages. Its filter menu shows **Tags**, **Orphans** (on by default) and **Unresolved links**. Inside a note, press `Ctrl+O` (`Cmd+O` on macOS) to open or switch pages, and `Ctrl+P` (`Cmd+P` on macOS) to open the commands palette.
 
 ## Get AI help inside a note
 
@@ -141,7 +141,7 @@ Use a note when the model must see every line, and a knowledge base when there i
 - **Folders.** Keep notes in a [folder](/features/folders/#notes) next to that project's chats. The owner moves a note with **Move** in its **⋯** menu (**Move > No folder** takes it out).
 - **Tags.** Tag notes in the Notes list with the same tags as your chats, or write inline `#tags` inside a note, then filter by tag or show untagged notes.
 - **Search.** **Search Notes** at the top of the list, or the `/` key, searches titles and text, showing the words around a match. Narrow searches with `[property:value]` (or `[property]`), `tag:x` (which also matches nested tags such as `project/alpha` for `tag:project`) and `folder:"..."`. The search window finds your notes and the notes shared with you as well.
-- **Filter and display.** The **Filter** menu, or the `f` key, narrows the list by owner, access, tag and whether a note is in a folder (**No folder**). Searching always covers every accessible folder. **Display options** sets the layout (**List** or **Grid**) and the ordering.
+- **Filter and display.** The **Filter** menu, or the `f` key, narrows the list by owner, access, tag and whether a note is in no folder you can open (**No folder**), which includes notes shared with you from someone else's private folder. Searching always covers every accessible folder. **Display options** sets the layout (**List** or **Grid**) and the ordering.
 - **Rename.** **Rename** in a note's **⋯** menu renames it when you can edit it.
 - **Pin to Sidebar.** In the **⋯** menu of a note in the list or the editor. Pinned notes appear in the shared **Pinned** sidebar section alongside pinned chats, folders, canvases and artifacts, added at the end and reorderable by dragging. The section appears while at least one item is pinned. Unpin with the **✕** on hover in the sidebar or **Unpin** in the menu. Pins are personal. Collaborators pin and unpin independently, and pinning leaves the note's "Updated" time unchanged.
 

@@ -18,7 +18,7 @@ Creating or updating an artifact opens it beside the chat by default. When you s
 
 To bring a saved artifact into another conversation, click **+**, open **Attachments** and select **Attach from Library**. Clicking an attached artifact, [note](/features/notes/) or [canvas](/features/canvas/) opens it beside the conversation.
 
-In the Artifacts list, switch between **List** and **Grid** layouts under **Display options**, pin items to the sidebar and move artifacts you own into a [folder](/features/folders/). In **Filter > Folder**, choose **No folder** to show only unfiled artifacts. Searching always covers every accessible folder.
+In the Artifacts list, switch between **List** and **Grid** layouts under **Display options**, pin items to the sidebar and move artifacts you own into a [folder](/features/folders/). In **Filter > Folder**, choose **No folder** to show artifacts that are in no folder you can open, including artifacts shared with you from someone else's private folder. Searching always covers every accessible folder.
 
 ## Versions and saved data
 

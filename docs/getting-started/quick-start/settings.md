@@ -48,6 +48,8 @@ User Settings control personal preferences: your default model, interface theme,
 - Interface theme and language
 - Per-feature toggles like autocomplete or rich text input
 
+To find a setting, type its name in **Search** above the list of Settings tabs. The list then shows only the tabs with a matching setting, and **Enter** opens the first one. Search matches setting names in English and in your current language.
+
 **Theme** and **Language** under **Settings > Preferences** are saved in each browser only. A browser that has not opened Open WebUI before starts on the **System** theme and on the language set by [`DEFAULT_LOCALE`](/reference/env-configuration#default_locale), or the browser's own language when the admin has not set one.
 
 For a right-to-left language, **Layout direction** lets you follow the language or choose **Right to left** or **Left to right**. This choice is saved in the browser.

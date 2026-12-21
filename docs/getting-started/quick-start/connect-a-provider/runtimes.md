@@ -33,7 +33,7 @@ The target machine downloads the official release archive, verifies its SHA-256 
 
 Use the switch at the end of a runtime's row to turn it on or off. Turning a runtime off stops its server and removes its connection until you switch it back on.
 
-Open the row's ellipsis (**⋯**) menu to manage the runtime. An **Ollama** runtime must be switched on to open **Models**. **Connection** opens that runtime's connection settings (such as **Prefix ID** or **Model IDs**). **Remove** stops the runtime, deletes its installation folder while keeping downloaded models on disk and removes its connection. If the machine is unreachable, Open WebUI asks whether to remove the entry from Open WebUI anyway.
+Open the row's ellipsis (**⋯**) menu to manage the runtime. An **Ollama** runtime must be switched on to open **Models**. **Connection** opens that runtime's connection settings (such as **Prefix ID** or **Model IDs**). **Update** installs a newer release when there is one, or says the runtime is up to date. **Restart** stops and starts a runtime that is switched on. **Logs** shows the runtime's server output and follows new lines while it is open. **Remove** stops the runtime, deletes its installation folder while keeping downloaded models on disk and removes its connection. If the machine is unreachable, Open WebUI asks whether to remove the entry from Open WebUI anyway.
 
 ## Download models for llama.cpp
 

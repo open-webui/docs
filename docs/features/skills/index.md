@@ -76,7 +76,7 @@ On a machine an admin configured, Open WebUI sends the user's identity with each
 
 ## Create a skill
 
-Navigate to **Workspace > Skills** and click the **+** button (**Create**) at the right of the search row. Use the filter button next to the search box to narrow the list by ownership or access.
+Navigate to **Workspace > Skills** and click the **+** button (**Create**) at the right of the search row. Use the filter button next to the search box, or press `f`, to narrow the list by **Show** (**Created by you** or **Shared with you**), **Access** or **Owner**. **Access** and **Owner** are hidden while **Show** is set to **Created by you**.
 
 | Field | Description |
 | :--- | :--- |
