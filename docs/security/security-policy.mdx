@@ -43,12 +43,11 @@ We develop in the open, and a fix may already be committed there ahead of a rele
 
 ## Good-Faith Reports That Aren't Vulnerabilities
 
-**We truly appreciate every report made in good faith, even when it turns out not to be a vulnerability under our guidelines.** Thank you for taking the time. A good-faith report that we close as out of scope never counts against you.
+**We appreciate every good-faith report, even when it falls outside our policy.** We never hold a closed good-faith report against you.
 
-If you've found something that you know is **not strictly a vulnerability under our policy**, but where public disclosure would still be irresponsible (e.g. an urgent dependency bump needed because of a downstream vuln, or similar), you may **still report it privately** via [GitHub Security Advisories](https://github.com/open-webui/open-webui/security/advisories/new). We will handle it responsibly.
+Some findings do not qualify as an Open WebUI vulnerability under this policy, yet sharing them publicly could still put users at risk. A common example is a dependency pinned to an older version with a known upstream vulnerability. Report these privately through [GitHub Security Advisories](https://github.com/open-webui/open-webui/security/advisories/new). We will review the report, keep it private while we handle it and ship a fix when appropriate (for example, by updating the dependency).
 
-In line with the CVE rules, we will **not** publish an advisory or mint a CVE for these, but we **will** act on them (e.g. ship the bump) and keep the report confidential until handled.
-<ins>**Where a fix lands as a result of your report and you'd like credit, we'll try to acknowledge you (e.g. as a co-author on the change).**</ins>
+Under [CVE Numbering Authority (CNA) Operational Rules](https://www.cve.org/ResourcesSupport/AllResources/CNARules) **Rule 4.1.11**, needing a dependency update does not create a separate vulnerability in the product that uses that dependency. Under **Rule 4.2.13**, products that share the same vulnerable code share one CVE ID. Because of these rules, we do **not** publish a security advisory or request a new CVE ID for a dependency vulnerability, even when it affects Open WebUI. **If we ship a fix from your report and you want credit, we will try to credit you (for example, as a co-author on the fix).**
 
 ## What a Valid Report Gets You
 
@@ -263,4 +262,4 @@ Open WebUI stores sessions in the database, so single-session sign-out, OIDC bac
 
 ---
 
-_Last updated on **2026-12-18**._
+_Last updated on **2026-12-21**._
