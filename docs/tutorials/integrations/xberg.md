@@ -13,9 +13,9 @@ This tutorial is a community contribution and is not supported by the Open WebUI
 
 ## What is Xberg?
 
-[Xberg](https://xberg.io/) ([source on GitHub](https://github.com/xberg-io/xberg)) is an MIT-licensed document extraction engine, and the successor to Kreuzberg. It reads PDFs, Office documents, spreadsheets, images and many other formats, with OCR for scanned pages. Its server answers the same request as Open WebUI's [External extraction engine](/features/knowledge/external-extraction), so Open WebUI can send uploads to it directly, with no adapter in between.
+[Xberg](https://xberg.io/) ([source on GitHub](https://github.com/xberg-io/xberg)) is an MIT-licensed document extraction engine, and the successor to Kreuzberg. It reads PDFs, Office documents, spreadsheets, images and many other formats, with OCR for scanned pages. Its server answers the same requests as Open WebUI's [External extraction engine](/features/knowledge/external-extraction) and, from Xberg 2.0.0, its [Docling](/features/knowledge/docling) engine, so Open WebUI can send uploads to it directly, with no adapter in between.
 
-The steps below were tested with Xberg 1.5.5.
+The External steps below were tested with Xberg 1.5.5. The Docling engine needs Xberg 2.0.0 or later.
 
 ## Step 1: Run Xberg
 
@@ -95,6 +95,15 @@ Click **Save**. To set this up through environment variables instead, use [`CONT
 
 From now on, files uploaded to a chat or a knowledge base go to Xberg, and Open WebUI indexes the text it returns.
 
+### Or use the Docling engine
+
+With Xberg 2.0.0 or later, Open WebUI's Docling engine works with Xberg too. Xberg answers the asynchronous Docling requests that engine sends, and accepts the token in the `X-Api-Key` header the engine uses. Set **Content Extraction Engine** to **Docling** and fill in:
+
+- **Docling Server URL**: `http://xberg:8000`.
+- **API Key**: the same token as `XBERG_API_TOKEN`.
+
+Through environment variables, that's [`CONTENT_EXTRACTION_ENGINE=docling`](/reference/env-configuration#content_extraction_engine), [`DOCLING_SERVER_URL`](/reference/env-configuration#docling_server_url) and [`DOCLING_API_KEY`](/reference/env-configuration#docling_api_key). Both engines return the same text, so pick one. External is the simpler setup.
+
 ## Optional settings
 
 Add these under `environment` in the compose file:
@@ -116,4 +125,4 @@ Add these under `environment` in the compose file:
 
 **Running Xberg without a token.** On a private network you trust, you can start Xberg with `XBERG_ALLOW_UNAUTHENTICATED=true` instead of a token. Open WebUI still needs something in **API Key**, or it skips the External engine as described above. Any value works, because Xberg ignores the header when it has no token.
 
-**Why not the Docling engine?** Xberg also offers a Docling-compatible endpoint, `POST /v1/convert/file`, but Open WebUI's [Docling](/features/knowledge/docling) engine no longer calls it. Since Open WebUI v0.13.5, that engine uses Docling's asynchronous API, starting with `POST /v1/convert/file/async`, which Xberg 1.5.5 does not have, so every upload fails with a `404`. It also sends its key as `X-Api-Key`, while Xberg only accepts `Authorization: Bearer`, so with a token set, even a working endpoint would answer `401`. Use the External engine as shown above.
+**With the Docling engine, every upload fails with `404` or `401`.** Xberg is older than 2.0.0. Since Open WebUI v0.13.5, the Docling engine calls Docling's asynchronous API, starting with `POST /v1/convert/file/async`, and sends its key as `X-Api-Key`. Xberg 1.5.5 and earlier have neither, so uploads fail with `404`, or `401` when a token is set. Update Xberg to 2.0.0 or later, or use the External engine.
