@@ -184,7 +184,7 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   | **Model IDs** | Auto-detected (e.g., `perplexity/glm-5.3`, `anthropic/claude-opus-5-5`) |
 
   :::caution
-  Model access depends on your Perplexity usage tier. OpenAI and Anthropic models need Tier 1 or Tier 2. Below the required tier, Perplexity returns a 402 error. See [Access by Usage Tier](https://docs.perplexity.ai/docs/orchestrator/models#access-by-usage-tier).
+  Model access depends on your Perplexity usage tier. OpenAI and Anthropic chat models need Tier 1 or Tier 2. Below the required tier, Perplexity returns a 402 error. See [Access by Usage Tier](https://docs.perplexity.ai/docs/orchestrator/models#access-by-usage-tier). The API also rejects some parameters, such as `seed` and nonzero `frequency_penalty` or `presence_penalty` values.
   :::
 
   </TabItem>
