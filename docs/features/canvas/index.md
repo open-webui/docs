@@ -13,9 +13,11 @@ Canvas is on by default for the instance and for non-admins. See [Turn Canvas on
 
 Use the bottom toolbar to add shapes, sticky notes, text, groups, arrows, lines and freehand drawings with **Pen** and **Highlighter**, or remove freehand strokes with **Eraser**. You can set colors, adjust **Pen width** for freehand drawings and apply **Dashed** to arrows, lines and freehand drawings.
 
-Drop or paste images onto the canvas, or upload them with the **Image** button. Freehand drawings drawn inside an image move and resize with that image.
+Drop, paste or upload files onto the canvas. Use the **File** button in the bottom toolbar, then **Upload Files**. Images are drawn as they are. Other files, such as PDFs, Word, Excel and PowerPoint files, CSV, Markdown, code, notebooks, audio, video and 3D models, appear as previews. Freehand drawings drawn inside an image move and resize with that image.
 
-Paste a link to a task, note or chat from the same Open WebUI instance to place a reference card showing its live state and a link back to it. Pasting any other text creates a sticky note.
+Paste a link to a task, note, chat or artifact from the same Open WebUI instance to place a reference card showing its live state and a link back to it. Pasting any other text creates a sticky note.
+
+A file taken from an Open Terminal machine stays linked to its place on the machine. Open **File** and choose the machine's name to browse its files, or drag a file from the Files panel onto the canvas. Files from a machine can be up to 50 MiB.
 
 In the Canvas list, switch to **Grid** under **Display options** to browse with previews. You can pin canvases to the sidebar and move canvases you own into a [folder](/features/folders/). In **Filter > Folder**, choose **No folder** to show only unfiled canvases. Searching always covers every accessible folder.
 
@@ -23,7 +25,7 @@ In the Canvas list, switch to **Grid** under **Display options** to browse with 
 
 Attach a canvas to a chat by clicking **+** in the chat input, opening **Attachments** and selecting **Attach from Library**. Clicking an attached canvas, note or artifact opens it beside the conversation.
 
-With [native function calling](/features/tools#tool-calling-modes-default-vs-native) and the model's **Canvas** built-in tool category on, the assistant gets `search_canvases` and [`manage_canvas`](/features/tools/built-in-tools#canvas). See [Built-in tools](/features/tools/built-in-tools) for how built-in tools are controlled. You can ask the assistant to turn a Mermaid flowchart or sequence diagram into editable shapes and arrows, arrange shapes automatically or tidy an existing layout, circle or sketch freehand on the canvas and take a screenshot to inspect the canvas or a specific area. Select elements before sending a message so the assistant knows which part to revise. Canvas screenshots read PNG, JPEG, WebP, GIF, BMP, TIFF, AVIF and ICO images and show a placeholder for other formats.
+With [native function calling](/features/tools#tool-calling-modes-default-vs-native) and the model's **Canvas** built-in tool category on, the assistant gets `search_canvases` and [`manage_canvas`](/features/tools/built-in-tools#canvas). See [Built-in tools](/features/tools/built-in-tools) for how built-in tools are controlled. You can ask the assistant to turn a Mermaid flowchart or sequence diagram into editable shapes and arrows, arrange shapes automatically or tidy an existing layout, circle or sketch freehand on the canvas and take a screenshot to inspect the canvas or a specific area. Select elements before sending a message so the assistant knows which part to revise. Canvas screenshots read PNG, JPEG, WebP, GIF, BMP, TIFF, AVIF and ICO images and show a placeholder for other formats. The assistant can also place a live page on the canvas with no artifact. It is a self-contained HTML page of up to 256 KiB with inline CSS and classic inline scripts, and it has no network access. It also shows an existing artifact as a live card. Live pages and artifacts run only while the canvas is open.
 
 When the assistant creates or updates a canvas, it opens beside the chat by default. When the assistant creates a canvas from a saved chat inside a folder you can edit, the canvas goes into that folder unless the assistant keeps it private. Canvases created from a temporary chat stay private.
 

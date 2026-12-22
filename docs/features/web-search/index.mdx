@@ -55,18 +55,18 @@ DDGS works with no key. [SearXNG](#searxng) is the usual self-hosted pick. For r
 | <Anchor id="brave" />Brave | `brave`, `brave_llm_context` | API key | Free tier: set **Concurrent Requests** to `1`. |
 | <Anchor id="ddgs" />DDGS | `duckduckgo` | Nothing | Built in. Value is `duckduckgo`, not `ddgs`. Not on the slim image. |
 | <Anchor id="exa" />Exa | `exa` | API key | Also a web loader. |
-| <Anchor id="external" />External | `external` | URL, optional API key | Your own service, see [Search Provider](/reference/api/search-provider). Sends user identity headers. |
+| <Anchor id="external" />External | `external` | URL, optional API key | Your own service, see [Search Provider](/reference/api/search-provider). Sends user identity headers when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is `true`. |
 | <Anchor id="firecrawl" />Firecrawl | `firecrawl` | API key | Also a web loader. Self-hostable via **Firecrawl API Base URL**. |
 | <Anchor id="google-pse" /><Anchor id="google-pse-status" />Google PSE | `google_pse` | API key, engine ID | Closed to new customers; existing ones until 1 January 2027. |
 | <Anchor id="jina" />Jina | `jina` | API key | Max 10 results; ignores **Domain Filter List**. |
 | <Anchor id="kagi" />Kagi | `kagi` | API key | Billed separately from Kagi plans. |
 | <Anchor id="linkup" />Linkup | `linkup` | API key | |
-| <Anchor id="microsoft-web-iq" />Microsoft Web IQ | `microsoft_web_iq` | API key | Also a web loader. Sends user identity headers. |
+| <Anchor id="microsoft-web-iq" />Microsoft Web IQ | `microsoft_web_iq` | API key | Also a web loader. Sends user identity headers when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is `true`. |
 | <Anchor id="mojeek" />Mojeek | `mojeek` | API key | Independent index. |
 | <Anchor id="ollama-cloud" />Ollama Cloud | `ollama_cloud` | API key | Variable is `OLLAMA_CLOUD_API_KEY`. Needs internet. |
 | OpenSERP | `openserp` | URL of your instance | Self-hosted, no key. [Setup](#openserp). |
 | <Anchor id="perplexity" />Perplexity | `perplexity` | API key | A Perplexity model answers; its citations become results. |
-| <Anchor id="perplexity-search" />Perplexity Search | `perplexity_search` | API key | Plain results. Sends user identity headers. |
+| <Anchor id="perplexity-search" />Perplexity Search | `perplexity_search` | API key | Plain results. Sends user identity headers when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is `true`. |
 | <Anchor id="searchapi" /><Anchor id="searchapi-and-serpapi" />SearchApi | `searchapi` | API key | |
 | SearXNG | `searxng` | URL of your instance | Self-hosted, no key. [Setup](#searxng). |
 | <Anchor id="serpapi" />SerpApi | `serpapi` | API key | |
@@ -78,10 +78,10 @@ DDGS works with no key. [SearXNG](#searxng) is the usual self-hosted pick. For r
 | <Anchor id="staan" />Staan | `staan` | API key | Data stays in the EU. |
 | <Anchor id="tavily" />Tavily | `tavily` | API key | Also a web loader. |
 | <Anchor id="yacy" />YaCy | `yacy` | Instance URL, username | Self-hosted. Username required by the form even without auth. |
-| <Anchor id="yandex" />Yandex | `yandex` | API key | Sends user identity headers. |
+| <Anchor id="yandex" />Yandex | `yandex` | API key | Sends user identity headers when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is `true`. |
 | <Anchor id="youcom" />You.com | `youcom` | API key | |
 
-"Sends user identity headers" means each search carries the user's name, ID, email and role (`X-OpenWebUI-User-*`).
+"Sends user identity headers" means each search carries the user's name, ID, email and role (`X-OpenWebUI-User-*`) when that setting is `true`.
 
 ## How do I run SearXNG? {#searxng}
 

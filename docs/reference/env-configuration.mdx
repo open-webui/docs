@@ -1632,7 +1632,7 @@ The four **user-info** headers are forwarded to nearly every outbound backend. T
 | Header | Forwarded to |
 |---|---|
 | `X-OpenWebUI-User-Name`, `X-OpenWebUI-User-Id`, `X-OpenWebUI-User-Email`, `X-OpenWebUI-User-Role` | OpenAI, Ollama and Anthropic model connections, tool servers (OpenAPI and MCP), plus external embedding, reranking, web-search, audio, image and document-loader services (including Mistral OCR) and the connection of a [Realtime voice call](/features/voice/realtime-voice) to the realtime provider |
-| `X-OpenWebUI-Chat-Id` | OpenAI and Ollama model connections, and tool servers (not Anthropic) |
+| `X-OpenWebUI-Chat-Id` | OpenAI and Ollama model connections, tool servers (not Anthropic), and the External and Yandex web search engines |
 | `X-OpenWebUI-Message-Id` | Tool servers only (OpenAPI and MCP) |
 | `X-OpenWebUI-Auth-Type` | OpenAI and Ollama model connections only, on model listing and chat requests |
 
