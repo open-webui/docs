@@ -292,7 +292,7 @@ Manage shortcuts in **Settings > Keyboard**. Click a shortcut's keys to record n
 
 `Cmd` below means `Ctrl` on Windows and Linux. On macOS it means `Command`, and `Ctrl` is a separate modifier.
 
-**Enable Keyboard Shortcuts** at the top of **Settings > Keyboard** (on by default) switches all of them off at once. Turn it off when they collide with your browser or operating system, `Cmd+Shift+C` for the browser inspector being a common example. The key combinations then pass through untouched, dictation included, and the hotkey hints disappear. The **Settings > Keyboard** tab keeps working, and the chat input triggers, `Tab` to accept an autocomplete suggestion and `Esc` to stop a reply or close a dialog are unaffected. To stop a single shortcut, unassign it instead. That is the usual fix for **Regenerate Response**, bound by default to the keys browsers use to reload.
+**Enable Keyboard Shortcuts** at the top of **Settings > Keyboard** (on by default) switches all of them off at once. Turn it off when they collide with your browser or operating system, `Cmd+Shift+C` for the browser inspector being a common example. The key combinations then pass through untouched, dictation included, and the hotkey hints disappear. The **Settings > Keyboard** tab keeps working, and the chat input triggers, `Tab` to accept an autocomplete suggestion and `Esc` to stop a reply or close a dialog are unaffected. To stop a single shortcut, unassign it instead. That is the usual fix for **Regenerate Response**, bound by default to the keys browsers use to reload. Two defaults [conflict with Firefox on Linux](#firefox-shortcut-conflicts).
 
 | Action | Default |
 |---|---|
@@ -367,6 +367,15 @@ These cannot be rebound. **Settings > Keyboard** lists the first eight for refer
 | Search this folder | `/` | The [folder page](/features/folders/#the-folder-page) shows its chats and no input field is focused |
 | Filter chats in the folder | `f` | Same as above |
 | New chat in the folder | `c` | Same as above, in a folder you can add chats to |
+
+### Shortcuts that conflict with Firefox {#firefox-shortcut-conflicts}
+
+Open WebUI stops the browser from acting on its shortcuts, but Firefox on Linux still acts on two of the defaults:
+
+| Shortcut | What Firefox does | How to avoid it |
+|---|---|---|
+| **Open Settings**, `Ctrl+.` | Opens the desktop's emoji picker on top of Settings when the cursor is in a text box, such as the message box. | Assign other keys to **Open Settings**, such as `Ctrl+,`. To keep `Ctrl+.`, open `about:config` in Firefox and set `widget.gtk.native-emoji-dialog` to `false`, which turns the emoji picker off on every site. |
+| **Close Tab**, `Ctrl+W` | Closes the browser tab that Open WebUI is in. | Assign other keys to **Close Tab**. |
 
 ### Moving around without a mouse
 
