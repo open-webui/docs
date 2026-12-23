@@ -14,8 +14,8 @@ A `POST` to the URL with these headers:
 - `Content-Type: application/json`
 - `Authorization: Bearer <External Web Search API Key>`
 - `User-Agent: Open WebUI (https://github.com/open-webui/open-webui) RAG Bot`
-- The user's identity: `X-OpenWebUI-User-Name`, `X-OpenWebUI-User-Id`, `X-OpenWebUI-User-Email` and `X-OpenWebUI-User-Role`, or a signed JWT instead when [`FORWARD_USER_INFO_HEADER_JWT_SECRET`](/reference/env-configuration#forward_user_info_header_jwt_secret) is set
-- `X-OpenWebUI-Chat-Id` when the search comes from a chat ([`FORWARD_SESSION_INFO_HEADER_CHAT_ID`](/reference/env-configuration#forward_session_info_header_chat_id) renames it, as the `FORWARD_USER_INFO_HEADER_*` variables rename the identity headers)
+- The user's identity, only when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is `true` (off by default): `X-OpenWebUI-User-Name`, `X-OpenWebUI-User-Id`, `X-OpenWebUI-User-Email` and `X-OpenWebUI-User-Role`, or a signed JWT instead when [`FORWARD_USER_INFO_HEADER_JWT_SECRET`](/reference/env-configuration#forward_user_info_header_jwt_secret) is set
+- `X-OpenWebUI-Chat-Id` when the search comes from a chat and the same setting is `true` ([`FORWARD_SESSION_INFO_HEADER_CHAT_ID`](/reference/env-configuration#forward_session_info_header_chat_id) renames it, as the `FORWARD_USER_INFO_HEADER_*` variables rename the identity headers)
 
 and this body, where `count` is the **Search Result Count**:
 

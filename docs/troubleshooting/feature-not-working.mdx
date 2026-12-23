@@ -431,7 +431,7 @@ If the GPU is very old, switch from `ghcr.io/open-webui/open-webui:cuda` to `ghc
 
 ### `open() got an unexpected keyword argument 'metadata_errors'`
 
-Every local transcription fails on a pip install because PyAV (`av`) is version 19 or newer, which local Whisper cannot use. Open WebUI pins `av` to 14.0.1 and the Docker images ship it. In Open WebUI's Python environment run `pip install av==14.0.1` and restart.
+Every local transcription fails on a pip install because PyAV (`av`) is version 19 or newer, which local Whisper cannot use. Open WebUI pins `av` to 18.1.1 and the Docker images ship it. In Open WebUI's Python environment run `pip install av==18.1.1` and restart.
 
 ### `Couldn't find ffmpeg or avconv - defaulting to ffmpeg, but may not work` {#ffmpeg-missing-on-a-pip-install}
 

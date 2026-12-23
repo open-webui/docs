@@ -198,7 +198,9 @@ Recordings and uploaded audio pass two checks before transcription:
 - **MIME type.** **Supported MIME Types** (shown for every engine except **Web API**), or [`AUDIO_STT_SUPPORTED_CONTENT_TYPES`](/reference/env-configuration#audio_stt_supported_content_types), takes a comma-separated list such as `audio/wav,audio/mpeg,video/*`. Left empty (the default), Open WebUI accepts `audio/*` and `video/webm`.
 - **File extension.** [`AUDIO_STT_ALLOWED_EXTENSIONS`](/reference/env-configuration#audio_stt_allowed_extensions) defaults to `mp3,wav,m4a,webm,ogg,flac,mp4,mpga,mpeg`. Other extensions are rejected with `400 Invalid audio file extension`. Set it empty to skip the check. It has no field in the admin settings.
 
-Then Open WebUI prepares the audio for every engine: formats outside its supported list are converted to MP3, audio over 20 MB is re-encoded to a smaller MP3 and, if still too large, split into pieces of up to 20 MB that are transcribed separately and joined. This step needs `ffmpeg` and `ffprobe`. The standard Docker image includes both. [`BYPASS_PYDUB_PREPROCESSING`](/reference/env-configuration#bypass_pydub_preprocessing) skips this FFmpeg step and sends files as they are. The slim image always skips it.
+Then Open WebUI prepares the audio for every engine: files in a container outside its supported list are refused, and the rest are converted to MP3 when needed, audio over 20 MB is re-encoded to a smaller MP3 and, if still too large, split into pieces of up to 20 MB that are transcribed separately and joined. This step needs `ffmpeg` and `ffprobe`. The standard Docker image includes both. [`BYPASS_PYDUB_PREPROCESSING`](/reference/env-configuration#bypass_pydub_preprocessing) skips this FFmpeg step and sends files as they are. The slim image always skips it.
+
+Each FFmpeg or FFprobe step stops after two minutes. If the limit is reached, transcription fails with `Audio processing timed out.`
 
 ## Recordings kept on the server {#server-side-recording-storage}
 

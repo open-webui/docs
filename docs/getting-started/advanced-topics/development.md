@@ -33,14 +33,14 @@ Run the `:dev` pre-release image instead, with nothing to build. See [Using the 
 
 | Requirement | Version |
 |-------------|---------|
-| **Python** | 3.11 or 3.12 (see note below; 3.13 not supported yet) |
+| **Python** | 3.11, 3.12 or 3.13 |
 | **Node.js** | 20.19+ or 22.13+ (`package.json` allows up to 22.x; the Docker image builds on Node 22) |
 | **Git** | Any recent version |
 
 :::info Python version compatibility
-Open WebUI supports **Python 3.11 and 3.12**. **3.13 is not supported yet.** A few of our dependencies still need to ship 3.13-compatible releases, and until they do, installs on 3.13 will fail or break at runtime.
+Open WebUI supports **Python 3.11, 3.12 and 3.13**.
 
-- **For production**, use the [Docker image](/getting-started/quick-start) or the **latest Python 3.12**. The Docker image runs Python 3.12 on Debian 13.
+- **For production**, use the [Docker image](/getting-started/quick-start) or the **latest Python 3.12 or 3.13**. The Docker image runs Python 3.13 on Debian 13.
 - **3.11 also works** for development and pip installs.
 :::
 

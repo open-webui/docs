@@ -85,7 +85,7 @@ Place your environment variables in `/etc/open-webui/env` (see [Critical Configu
 | Consideration | Detail |
 | :--- | :--- |
 | **OS patching** | You are responsible for OS updates, security patches and Python runtime management. |
-| **Python environment** | Use Python 3.11 or 3.12 (3.12 recommended) in a virtual environment. |
+| **Python environment** | Use Python 3.11, 3.12 or 3.13 (3.12 recommended) in a virtual environment. |
 | **Storage** | Use object storage (such as S3) or a shared filesystem (such as NFS) since VMs in an auto-scaling group do not share a local filesystem. |
 | **Tika sidecar** | Run a Tika server on each VM or as a shared service. A shared instance simplifies management. |
 | **Updates** | Scale the group to one instance, set `ENABLE_DB_MIGRATIONS=true` on it, update the package (`pip install --upgrade "open-webui[postgres]"`) and restart, wait for the migrations to finish, then scale back up with migrations off and the new version on every VM. See [Updates and Migrations](/troubleshooting/wont-start#updates-and-migrations). |
