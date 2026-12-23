@@ -165,6 +165,7 @@ nav.menu::-webkit-scrollbar {
 }
 
 /* ─── Hide external link icons ─── */
+
 /* The class name carries a build-dependent hash, so match its prefix. */
 [class*="iconExternalLink"] {
 	display: none;
