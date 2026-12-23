@@ -182,6 +182,8 @@ Google returns a refresh token only when `access_type` is `offline`. On later si
 GOOGLE_OAUTH_AUTHORIZE_PARAMS={"access_type":"offline","prompt":"consent"}
 ```
 
+Google omits `auth_time` by default, so see [Reauthentication](/features/authentication-access#reauthentication) when using **Require reauthentication** with Google sign-ins.
+
 ### Microsoft
 
 To configure a Microsoft OAuth client, please refer to [Microsoft's documentation](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app) on how to create a Microsoft OAuth client for a **web application**.
