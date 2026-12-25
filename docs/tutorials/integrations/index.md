@@ -14,7 +14,7 @@ These contributed guides cover specific integration scenarios with step-by-step 
 ### LLM Providers
 
 | Tutorial | What you'll achieve | Details |
-|----------|-------------------|-------|
+|----------|-------------------|---------|
 | [Azure OpenAI (Entra ID)](/tutorials/integrations/llm-providers/azure-openai) | Keyless authentication to Azure OpenAI via Entra ID | Admin · 30 to 60 min |
 | [DeepSeek R1 Dynamic](/tutorials/integrations/llm-providers/deepseekr1-dynamic) | Run the full 671B DeepSeek-R1 model via llama.cpp | Developer · 45 min |
 | [Jarbird](/tutorials/integrations/llm-providers/jarbird) | Connect OpenRouter-compatible Claude and GPT models with optional ZDR routing | Admin · 5 min |
@@ -24,7 +24,7 @@ These contributed guides cover specific integration scenarios with step-by-step 
 ### Monitoring & Observability
 
 | Tutorial | What you'll achieve | Details |
-|----------|-------------------|-------|
+|----------|-------------------|---------|
 | [Langfuse](/tutorials/integrations/monitoring/langfuse) | Trace LLM usage and evaluate prompt quality | Admin · 10 min |
 
 ---
@@ -32,7 +32,7 @@ These contributed guides cover specific integration scenarios with step-by-step 
 ### Developer Tools
 
 | Tutorial | What you'll achieve | Details |
-|----------|-------------------|-------|
+|----------|-------------------|---------|
 | [Jupyter Notebooks](/tutorials/integrations/dev-tools/jupyter) | Run code and create notebooks via Open WebUI's code interpreter | Developer · 20 min |
 | [Firefox Sidebar](/tutorials/integrations/dev-tools/firefox-sidebar) | Pin Open WebUI in Firefox's built-in AI sidebar | User · 5 min |
 | [Browser Search Engine](/tutorials/integrations/dev-tools/browser-search-engine) | Add Open WebUI as a custom browser search engine | User · 5 min |
@@ -43,7 +43,7 @@ These contributed guides cover specific integration scenarios with step-by-step 
 ### External Services
 
 | Tutorial | What you'll achieve | Details |
-|----------|-------------------|-------|
+|----------|-------------------|---------|
 | [Notion (MCP)](/tutorials/integrations/mcp-notion) | Connect Notion via Model Context Protocol | User · 5 min |
 | [OneDrive & SharePoint](/tutorials/integrations/onedrive-sharepoint) | Pull Microsoft 365 documents into Open WebUI | Admin · 30 min |
 | [Xberg Document Extraction](/tutorials/integrations/xberg) | Extract text from uploads with a self-hosted Xberg server | Admin · 15 min |
