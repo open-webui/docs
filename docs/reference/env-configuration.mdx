@@ -195,8 +195,8 @@ With `*`, any client that reaches the backend directly can set its own address i
 #### `UVICORN_WS_PER_MESSAGE_DEFLATE`
 
 - Type: `bool`
-- Default: `True`
-- Description: Whether the websocket server negotiates per-message compression with the browser. Chat responses arrive as one very small frame per token, and compressing each of them costs CPU for every subscriber while saving almost nothing. Setting this to `false` declines the compression extension, so frames go out uncompressed. The large frames that did benefit, a finished message or a set of sources, are only a few hundred kilobytes even for a very long reply, which any network carries without a noticeable delay. Worth turning off on instances under heavy streaming load.
+- Default: `False`
+- Description: Whether the websocket server negotiates per-message compression with the browser. It is off by default, so frames go out uncompressed. Chat responses arrive as one very small frame per token, and compressing each of them costs CPU for every subscriber while saving almost nothing. The large frames that would benefit, a finished message or a set of sources, are only a few hundred kilobytes even for a very long reply. Set it to `true` only when bandwidth matters more to you than CPU.
 
 #### `THREAD_POOL_SIZE`
 
@@ -1176,7 +1176,7 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 
 - Type: `bool`
 - Default: `True`
-- Description: This setting enables or disables authentication. It can be turned off only on a fresh install with no users in the database.
+- Description: This setting enables or disables authentication. It can be turned off only on a fresh install with no users in the database. To turn it on for an instance that ran in single-user mode, set a new password for the account first, or Open WebUI stops at startup. See [the startup error and its fix](/troubleshooting/wont-start#single-user-password).
 
 #### `ENABLE_LOGIN_FORM`
 
@@ -1198,6 +1198,7 @@ Each SQLite connection has its own page cache and mmap window, so on a memory-li
 - Default: `True`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `ui.enable_password_change_form`.
 - Description: Controls visibility of the password change UI in **Settings > Profile**. When set to `False`, users do not see the password update form, which is useful for SSO-focused deployments where password changes should not be presented in the UI.
+- Also a toggle: **Password Change Form** in **Settings > Authentication** (admin section), shown while **Login Form** is on. Turning off **Login Form** hides the password change form too.
 
 #### `PASSWORD_HASH_ALGORITHM`
 
@@ -2353,7 +2354,7 @@ environment:
 - Type: `str`
 - Default: Empty string, which uses `<WEBUI_URL>/oauth/saml/metadata`
 - Persistence: This environment variable is a `ConfigVar` variable while [`ENABLE_OAUTH_PERSISTENT_CONFIG`](#enable_oauth_persistent_config) is `True`. Stored at config key `oauth.saml.sp_entity_id`.
-- Description: Entity ID that Open WebUI presents to the identity provider as the service provider.
+- Description: Entity ID that Open WebUI presents to the identity provider as the service provider. Required when [`WEBUI_URL`](#webui_url) is empty. SAML sign-in fails when neither is set.
 
 #### `SAML_SP_CERT`
 
@@ -2450,7 +2451,7 @@ environment:
 - Type: `str`
 - Default: Empty string
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `ldap.server.users_dn`.
-- Description: Sets the base to search for LDAP authentication. A user outside this base gets `User not found in the LDAP server`.
+- Description: Sets the base to search for LDAP authentication. Sign-in for a user outside this base fails with `LDAP authentication failed.`, and the server log shows `User not found in the LDAP server`.
 - Also a field: **Search Base** in the **LDAP** section of **Settings > Authentication** (admin section). The section cannot be saved while it is empty.
 
 #### `LDAP_SEARCH_FILTER`
@@ -2460,7 +2461,7 @@ environment:
 - Alias: `LDAP_SEARCH_FILTERS`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `ldap.server.search_filter`.
 - Description: Sets additional filter conditions for LDAP user search. This filter is **appended** to the automatically-generated username filter. Open WebUI automatically constructs the username portion of the filter using `LDAP_ATTRIBUTE_FOR_USERNAME`, so you should **not** include user placeholders like `%(user)s` or `%s`. These are not supported. Use this for additional conditions such as group membership restrictions (e.g., `(memberOf=cn=allowed-users,ou=groups,dc=example,dc=com)`).
-- Also a field: **Search Filters** in the **LDAP** section of **Settings > Authentication** (admin section). Left empty, users are matched on [`LDAP_ATTRIBUTE_FOR_USERNAME`](#ldap_attribute_for_username) alone. The field's placeholder, `(&(objectClass=inetOrgPerson)(uid=%s))`, is not a working value, because Open WebUI does not replace `%s` and sign-in fails with `User not found in the LDAP server`.
+- Also a field: **Search Filters** in the **LDAP** section of **Settings > Authentication** (admin section). Left empty, users are matched on [`LDAP_ATTRIBUTE_FOR_USERNAME`](#ldap_attribute_for_username) alone. The field's placeholder, `(&(objectClass=inetOrgPerson)(uid=%s))`, is not a working value, because Open WebUI does not replace `%s`. Sign-in then fails with `LDAP authentication failed.`, and the server log shows `User not found in the LDAP server`.
 
 #### `LDAP_USE_TLS`
 
@@ -3575,8 +3576,8 @@ Output:
 #### `CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE`
 
 - Type: `int`
-- Default: Empty string, which disables the limit (equivalent to `None`)
-- Description: Sets the maximum buffer size in bytes for handling stream response chunks. When a single chunk exceeds this limit, the system returns an empty JSON object and skips subsequent oversized data until encountering normally-sized chunks. This prevents memory issues when dealing with extremely large responses from certain providers (e.g., models like gemini-3.1-flash-image or services returning extensive web search data). Set to an empty string, `0` or a negative value to disable chunk size limitations entirely. A value that is not a whole number is treated the same way. With no limit set (the default), a chunk of any size is passed through in full, at the cost of holding it in memory until it is complete. Recommended values are 16-20 MB (`16777216`) or larger depending on the image size of the image generation model (4K images may need even more). This handling applies to chat responses streamed from OpenAI-compatible connections, whichever **API Type** they are set to, and to Ollama chat streams. For busy instances with fast streaming models, `16777216` (16 MB) or more is a good value.
+- Default: Empty string, which uses the `FILE_MAX_SIZE` environment variable plus one third, or no limit when that is unset
+- Description: Sets the maximum size in bytes of a single chunk (one line) in a streamed model response. A chunk over the limit is dropped, the rest of the reply continues, and the server log shows `over max buffer size`. This prevents memory issues when dealing with extremely large responses from certain providers (e.g., models like gemini-3.1-flash-image or services returning extensive web search data). When this is empty, the limit follows the [`FILE_MAX_SIZE`](#file_max_size) environment variable, plus one third because Base64 makes a file about a third larger. `FILE_MAX_SIZE=30` allows chunks of up to 40 MB. Changing **Max Upload Size** in **Settings > Documents** does not change this limit. Set to `0` or a negative value for no limit. A value that is not a whole number is treated the same way. With no limit, a chunk of any size is passed through in full, at the cost of holding it in memory until it is complete. Recommended values are 16-20 MB (`16777216`) or larger depending on the image size of the image generation model (4K images may need even more). This handling applies to chat responses streamed from OpenAI-compatible connections, whichever **API Type** they are set to, and to Ollama chat streams. For busy instances with fast streaming models, `16777216` (16 MB) or more is a good value.
 
 #### `CHAT_RESPONSE_MAX_TOOL_CALL_ITERATIONS`
 
@@ -4012,28 +4013,32 @@ Settings for the experimental long-term memory system in **Settings > Personaliz
 - Type: `bool`
 - Default: `False`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `memories.background_review.enable`.
-- Description: When enabled, Open WebUI periodically reviews recent conversation in the background and updates the user's `context` memories automatically, without waiting for an explicit save. Off by default.
+- Description: When enabled, the chat's own model periodically reviews the recent conversation in the background and updates the user's memories of either type, without waiting for an explicit save. Off by default.
+- Also a toggle: **Background Memory Review** in **Settings > Features** (admin section), shown while **Memories** is on.
 
 #### `MEMORIES_REVIEW_INTERVAL_TURNS`
 
 - Type: `int`
 - Default: `10`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `memories.review_interval_turns`.
-- Description: How many conversation turns elapse between background memory reviews when `ENABLE_MEMORY_BACKGROUND_REVIEW` is enabled.
+- Description: How many user messages in a chat pass between background memory reviews when `ENABLE_MEMORY_BACKGROUND_REVIEW` is enabled.
+- Also a field: **Memory Review Interval** in **Settings > Features** (admin section), shown while **Background Memory Review** is on.
 
 #### `MEMORIES_CONTEXT_CHAR_LIMIT`
 
 - Type: `int`
 - Default: `2000`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `memories.context_char_limit`.
-- Description: Maximum number of characters of `context`-type memories injected into the prompt. In a folder's chat, the folder's memories count against this budget too. Anything beyond this budget is cut off.
+- Description: Maximum number of characters of `context`-type memories injected into the prompt. In a folder's chat, the folder's memories count against this budget too. Memories that do not fit are left out whole, never cut. Values below `250` count as `250`.
+- Also a field: **Context Memory Limit** in **Settings > Features** (admin section), shown while **Memory System Context** is on.
 
 #### `MEMORIES_USER_CHAR_LIMIT`
 
 - Type: `int`
 - Default: `2000`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `memories.user_char_limit`.
-- Description: Maximum number of characters of `user`-type memories injected into the prompt.
+- Description: Maximum number of characters of `user`-type memories injected into the prompt. Memories that do not fit are left out whole, never cut. Values below `250` count as `250`.
+- Also a field: **User Memory Limit** in **Settings > Features** (admin section), shown while **Memory System Context** is on.
 
 ### Machines
 
@@ -4091,7 +4096,7 @@ Settings for the experimental long-term memory system in **Settings > Personaliz
 - Type: `str` (JSON object)
 - Default: `{}`
 - Alias: `TERMINAL_PROXY_HEADERS`
-- Description: Custom HTTP response headers to inject into responses returned by the machine proxy. Open WebUI strips a fixed set of transport headers (`transfer-encoding`, `connection`, `content-encoding`, `content-length`, `server` and `date`) from the upstream response, then merges entries from this object in afterward. Names match regardless of letter case and replace the machine's own header of that name. Repeated headers from the machine, such as several `Set-Cookie`, are all passed on. Open WebUI then appends `Content-Security-Policy: sandbox allow-scripts allow-downloads allow-forms` to every proxied response (including browser file previews), so proxied content runs in a unique origin. Any `Content-Security-Policy` set here is sent alongside that built-in sandbox header and only tightens it. Invalid JSON falls back to `{}` with no extra headers added.
+- Description: Custom HTTP response headers to inject into responses returned by the machine proxy. Open WebUI strips a fixed set of headers (`transfer-encoding`, `connection`, `content-encoding`, `content-length`, `server`, `date`, `strict-transport-security`, `alt-svc`, `nel`, `report-to` and `clear-site-data`) from the upstream response, then merges entries from this object in afterward. Names match regardless of letter case and replace the machine's own header of that name. Repeated headers from the machine, such as several `Set-Cookie`, are all passed on. Open WebUI then appends `Content-Security-Policy: sandbox allow-scripts allow-downloads allow-forms` to every proxied response (including browser file previews), so proxied content runs in a unique origin. Any `Content-Security-Policy` set here is sent alongside that built-in sandbox header and only tightens it. Invalid JSON falls back to `{}` with no extra headers added.
 
   **Security note.** Open WebUI blocks proxied access to machine port paths and always appends the sandbox CSP above, so proxied content stays isolated from Open WebUI's origin by default. You can add stricter headers here when needed, for example the policy below.
 
@@ -5148,7 +5153,8 @@ Turn it on only if you need to fetch internal resources and trust every user of 
 - Default: Empty string
 - Alias: `RAG_EXTERNAL_RERANKER_TIMEOUT`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `rag.external_reranker_timeout`.
-- Description: Sets the timeout in seconds for external reranker API requests during RAG document retrieval. Leave empty to use default timeout behavior.
+- Description: Sets the maximum time in seconds to wait for the `external` or `decisions` reranker. Leave empty for no limit.
+- Also a field: **API Timeout** in **Settings > Documents** (admin section), shown when **Hybrid Search** is on and **Reranking Engine** is **External** or **Decisions API**.
 
 ### Query Generation
 
@@ -5267,7 +5273,8 @@ Strictly return in JSON format:
 - Type: `str`
 - Default: `cl100k_base`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `rag.tiktoken_encoding_name`.
-- Description: Sets the encoding name for TikToken.
+- Description: Sets the Tiktoken encoding used to count tokens for the `token` text splitter and for a full text threshold measured in tokens.
+- Also a field: **Tiktoken Encoding** in **Settings > Documents** (admin section), shown when either one is in use.
 
 #### `PDF_EXTRACT_IMAGES`
 
@@ -5317,7 +5324,7 @@ Strictly return in JSON format:
 - Default: unset (no limit)
 - Alias: `RAG_FILE_MAX_SIZE`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `rag.file.max_size`.
-- Description: Sets the maximum size of a file in megabytes that can be uploaded for document ingestion. The limit applies to documents Open WebUI fetches itself as well, so a page or file retrieved from a URL is rejected once it exceeds the same size. It is also enforced before loading into memory for stored and remote image-edit and video reference images, returning HTTP `413` when oversized. Office and EPUB documents are checked a second time against their contents, since those formats are archives. A file whose contents unpack to far more than the file itself is refused before extraction, which stops a small upload from consuming the whole machine's memory. This value doubles as the default ceiling on extracted metadata, so leaving it unset removes that protection as well. See [`VECTOR_METADATA_MAX_VALUE_CHARS`](#vector_metadata_max_value_chars).
+- Description: Sets the maximum size of a file in megabytes that can be uploaded for document ingestion. The limit applies to documents Open WebUI fetches itself as well, so a page or file retrieved from a URL is rejected once it exceeds the same size. It is also enforced before loading into memory for stored and remote image-edit and video reference images, returning HTTP `413` when oversized. Office and EPUB documents are checked a second time against their contents, since those formats are archives. A file whose contents unpack to far more than the file itself is refused before extraction, which stops a small upload from consuming the whole machine's memory. This value doubles as the default ceiling on extracted metadata, so leaving it unset removes that protection as well. See [`VECTOR_METADATA_MAX_VALUE_CHARS`](#vector_metadata_max_value_chars). Set in the environment, it also limits each chunk of a streamed model reply, so a low value can drop an image that a chat model returns inside its reply. See [`CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE`](#chat_stream_response_chunk_max_buffer_size).
 
 #### `FILE_MAX_COUNT`
 
@@ -6618,7 +6625,7 @@ In **Settings > Web Search** (admin section), turn on **Web Search** to see **Do
 - Type: `bool`
 - Default: `True`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `web.search.trust_env`.
-- Description: Routes the pages fetched after a web search through the proxy set by the http_proxy and https_proxy variables, and honors no_proxy and .netrc. These pages are fetched with aiohttp, which uses the proxy variables only when this setting is on. With the default web loader, pages fetched from a single URL (**Attach Webpage** and the `fetch_url` tool) are fetched with requests, which always follows the proxy variables. The search-engine query request also always follows them. An explicitly configured proxy always wins. For the Firecrawl, Tavily and Playwright loaders, this setting only applies when no proxy is otherwise set.
+- Description: Routes the pages fetched after a web search through the proxy set by the http_proxy and https_proxy variables, and honors no_proxy and .netrc. These pages are fetched with aiohttp, which uses the proxy variables only when this setting is on. With the default web loader, pages fetched from a single URL (**Attach Webpage** and the `fetch_url` tool) are fetched with requests, which always follows the proxy variables. The search-engine query request also always follows them. An explicitly configured proxy always wins. The Playwright loader's page requests use the proxy variables only when this setting is on. For the Firecrawl and Tavily loaders, this setting only applies when no proxy is otherwise set.
 
 #### `BYPASS_WEB_SEARCH_EMBEDDING_AND_RETRIEVAL`
 
@@ -6746,6 +6753,7 @@ In **Settings > Web Search** (admin section), turn on **Web Search** to see **Do
 - Default: `True`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `web.search.serpstack_https`.
 - Description: Configures the use of HTTPS for Serpstack requests. Free tier requests are restricted to HTTP only.
+- Also a toggle: **Serpstack HTTPS** in **Settings > Web Search** (admin section), shown when **Web Search Engine** is `serpstack`.
 
 #### `SERPER_API_KEY`
 
@@ -6892,6 +6900,7 @@ In **Settings > Web Search** (admin section), turn on **Web Search** to see **Do
 - Default: `None`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `web.search.azure_ai_search_api_key`.
 - Description: API key (query key or admin key) for authenticating with Azure AI Search service. Required for using Azure AI Search as a web search provider.
+- Also a field: **Azure AI Search API Key** in **Settings > Web Search** (admin section).
 
 #### `AZURE_AI_SEARCH_ENDPOINT`
 
@@ -6900,6 +6909,7 @@ In **Settings > Web Search** (admin section), turn on **Web Search** to see **Do
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `web.search.azure_ai_search_endpoint`.
 - Description: Azure Search service endpoint URL. Specifies which Azure Search service instance to connect to.
 - Example: `https://myservice.search.windows.net`, `https://company-search.search.windows.net`
+- Also a field: **Azure AI Search Endpoint** in **Settings > Web Search** (admin section).
 
 #### `AZURE_AI_SEARCH_INDEX_NAME`
 
@@ -6908,6 +6918,7 @@ In **Settings > Web Search** (admin section), turn on **Web Search** to see **Do
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `web.search.azure_ai_search_index_name`.
 - Description: Name of the search index to query within your Azure Search service. Different indexes can contain different types of searchable content.
 - Example: `my-search-index`, `documents-index`, `knowledge-base`
+- Also a field: **Azure AI Search Index Name** in **Settings > Web Search** (admin section).
 
 #### `SOUGOU_API_SID`
 
@@ -7358,7 +7369,8 @@ In **Settings > Web Search** (admin section), turn on **Web Search** to see **Do
 - Type: `str`
 - Default: `mp3,wav,m4a,webm,ogg,flac,mp4,mpga,mpeg`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `audio.stt.allowed_extensions`.
-- Description: Comma-separated list of audio file extensions accepted by the Speech-to-Text upload endpoint. Uploads with extensions outside this list are rejected with `400 Invalid audio file extension`. Write the extensions in lowercase, because only the uploaded file's extension is lowercased before the check. Set to an empty value to skip the extension check (MIME-type validation via `AUDIO_STT_SUPPORTED_CONTENT_TYPES` still applies). The admin **Audio** settings do not show this list, and saving them leaves it unchanged.
+- Description: Comma-separated list of audio file extensions accepted by the Speech-to-Text upload endpoint. Uploads with extensions outside this list are rejected with `400 Invalid audio file extension`. Write the extensions in lowercase, because only the uploaded file's extension is lowercased before the check. Set to an empty value to skip the extension check (MIME-type validation via `AUDIO_STT_SUPPORTED_CONTENT_TYPES` still applies).
+- Also a field: **Allowed File Extensions** in **Settings > Audio** (admin section), shown for every engine except **Web API**. Saving there lowercases the entries and removes a leading dot.
 
 ### Text-to-Speech
 

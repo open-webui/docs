@@ -19,4 +19,4 @@ curl -s "$OWUI_URL/api/v1/audio/transcriptions" \
   -F "file=@recording.wav" -F "language=en" | jq -r '.text'
 ```
 
-For images, `model` is an image model `id` or its bare `model` ID. Leaving it out uses the admin's default image model. An unknown model returns `400` with `Image model "<model>" was not found`, and a model that cannot do the job returns `400` with `cannot be used for image generation` (or `image edit`). Image generation turned off, or a missing permission, returns `403`.
+For images, `model` is an image model `id` or its bare `model` ID. Leaving it out uses the admin's default image model. An unknown model returns `400` with `Image model "<model>" was not found`, and a model that cannot do the job returns `400` with `cannot be used for image generation` (or `image edit`). `/images/generations` returns `403` when image generation is off, and `/images/edit` returns `403` when image editing is off. Both return `403` without the image generation permission.

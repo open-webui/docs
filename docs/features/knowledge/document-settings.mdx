@@ -24,6 +24,7 @@ These settings sit under **Content Extraction** and apply to files processed aft
 | Setting | Default | What it does |
 |---|---|---|
 | **Text Splitter** | **Default (Character)** | How chunk size is measured. **Token (Tiktoken)** counts Tiktoken tokens. **Token (Transformers)** counts tokens with the Hugging Face tokenizer in **Tokenizer Model** (for example `bert-base-uncased`), so chunk boundaries match your embedding model's tokenizer. Not available on the slim image. Variables: [`TEXT_SPLITTER`](/reference/env-configuration#text_splitter) and [`TOKENIZER_MODEL`](/reference/env-configuration#tokenizer_model) (older names `RAG_TEXT_SPLITTER` and `RAG_TOKENIZER_MODEL` still work). |
+| **Tiktoken Encoding** | `cl100k_base` | Shown when **Text Splitter** is **Token (Tiktoken)** or **Full Text Threshold Type** counts tokens. The encoding used to count tokens for both. An unknown name is refused with `Unknown Tiktoken encoding.` Variable: [`TIKTOKEN_ENCODING_NAME`](/reference/env-configuration#tiktoken_encoding_name). |
 | **Markdown Header Text Splitter** | On | Splits documents at Markdown headings (H1 to H6) first, so a section stays together, then applies the text splitter. |
 | **Chunk Size** | `1024` | Maximum characters or tokens per chunk. |
 | **Chunk Overlap** | `100` | How much neighboring chunks share, so a sentence cut at a boundary is still found. |
@@ -78,6 +79,8 @@ The three reranking engines differ only in what they call:
 | <Anchor id="reranker-default" />**Default (SentenceTransformers)** | empty | **Reranking Model**: a Hugging Face model ID or a local path | Loaded as a CrossEncoder, or as ColBERT for `jinaai/jina-colbert-v2` (run `pip install colbert-ai==0.2.22` first), so an Ollama model tag does not work. Not available on slim. If it fails to load when you save, hybrid search is turned off again and the log shows `Error loading reranking model:`. |
 | <Anchor id="reranker-external" />**External** | `external` | **API Base URL** as the full rerank endpoint (for example `https://api.yourprovider.com/v1/rerank`), optional **API Key** | Open WebUI posts JSON with `model`, `query`, `documents` and `top_n`, and reads `results[].index` and `results[].relevance_score`. A chat or embeddings endpoint does not answer in that shape. |
 | <Anchor id="reranker-decisions" />**Decisions API** | `decisions` | **API Base URL** as the base URL, **Reranking Model** | Open WebUI appends `/decisions`. Choosing it fills in `https://api.openai.com/v1` and `gpt-6-luna`. It works on the slim image. If the service cannot rank all passages in one question, Open WebUI asks about each passage separately, and a passage it cannot score ranks last. |
+
+**External** and **Decisions API** also show **API Timeout**, the maximum time in seconds to wait for the reranker. Leave it empty for no limit ([`EXTERNAL_RERANKER_TIMEOUT`](/reference/env-configuration#external_reranker_timeout)).
 
 Hybrid search falls back to plain vector search on errors without telling the user, so if it seems to change nothing, check the log at `DEBUG` level ([Hybrid search or the reranker changes nothing](/troubleshooting/feature-not-working#hybrid-search-or-the-reranker-changes-nothing)).
 

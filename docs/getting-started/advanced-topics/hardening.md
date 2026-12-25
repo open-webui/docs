@@ -106,7 +106,7 @@ To hide the password change form in **Settings > Profile**, set this:
 ENABLE_PASSWORD_CHANGE_FORM=false
 ```
 
-This is useful for SSO-focused deployments where local password changes should not be presented to users.
+This is useful for SSO-focused deployments where local password changes should not be presented to users. The same switch is **Password Change Form** in **Settings > Authentication** (admin section), shown while **Login Form** is on. With **Login Form** off, the password change form is already hidden.
 
 ### Two-factor sign-in
 

@@ -97,7 +97,7 @@ This section is labeled **Display** in **Settings > Preferences**.
 | `showUpdateToast` | Toast Notifications for New Updates | `true` |
 | `showChangelog` | Show "What's New" Modal on Login | `true` |
 
-`textScale` is the **UI Scale** slider and `highContrastMode` is **Accessibility Mode**. Accessibility Mode raises the contrast of off switches, empty checkboxes, slider tracks and the outline on your own channel reactions, and underlines the Admin Panel tab you are on. Tooltips also stay open while the pointer is on them, so you can move onto one to read it. With Accessibility Mode on, phones allow pinch zoom up to 5x. With it off, zoom stays locked, so phones do not zoom into small text fields on their own.
+`textScale` is the **UI Scale** slider and `highContrastMode` is **Accessibility Mode**. Accessibility Mode raises the contrast of muted text, placeholders, off switches, empty checkboxes, slider tracks, the outline on your own channel reactions, today's date in the Home calendar and the count badges on the inbox and comment buttons. It also underlines the tab you are on in the Admin Panel, Library, Workspace and Playground. Tooltips also stay open while the pointer is on them, so you can move onto one to read it. With Accessibility Mode on, phones allow pinch zoom up to 5x. With it off, zoom stays locked, so phones do not zoom into small text fields on their own.
 
 With **Copy Formatted Text** enabled, the assistant response's **Copy** action tries to put both HTML and plain text on the clipboard. The app you paste into chooses the format, so a plain-text editor still pastes plain text. If the browser's rich clipboard write fails, Open WebUI tries to copy plain text instead.
 
