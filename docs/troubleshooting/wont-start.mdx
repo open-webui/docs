@@ -109,6 +109,14 @@ SentenceTransformer model name, or configure an external EMBEDDING_ENGINE
 
 Delete the empty `.webui_secret_key` from the `backend` folder and start again. Setting [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key) yourself also works, and is the right setup for anything beyond a personal machine.
 
+## `WEBUI_AUTH is on, but the single-user account still has its built-in password` {#single-user-password}
+
+The instance ran in single-user mode (`WEBUI_AUTH=False`) and now starts with authentication on.
+
+1. Start it with `WEBUI_AUTH=False` again.
+2. Open **Settings > Users**, choose **Edit User** in your account's row menu, set a **New Password** and save.
+3. Restart with [`WEBUI_AUTH=True`](/reference/env-configuration#webui_auth) and sign in as `admin@localhost` with the new password.
+
 ## `Could not parse SQLAlchemy URL from given URL string` {#could-not-parse-sqlalchemy-url-from-given-url-string-at-startup}
 
 `DATABASE_URL` is set but empty (`DATABASE_URL=`). The SQLite default applies only when the variable is unset. A `DATABASE_URL` left in your shell from another project also replaces the default and points Open WebUI at that database.

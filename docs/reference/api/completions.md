@@ -28,7 +28,7 @@ Fields Open WebUI adds to the OpenAI request:
 | :--- | :--- |
 | `POST /api/chat/completions` | Base model, system prompt, parameters and filters apply. Tools, knowledge and default features apply only when the request asks for them. |
 | `POST /openai/chat/completions` | Swaps in the base model and applies the system prompt and parameters. |
-| `POST /openai/responses` | Nothing applies. Send the provider's own model ID. Unlisted model IDs return `404`. |
+| `POST /openai/responses` | Swaps in the base model. The system prompt, parameters and filters do not apply. Unlisted model IDs return `404`. |
 
 On both `/openai` routes, a non-admin asking for a model that has no saved model record gets `403` with `Model not found`, unless [`BYPASS_MODEL_ACCESS_CONTROL`](/reference/env-configuration#bypass_model_access_control) is on.
 
@@ -174,7 +174,7 @@ When the connection itself speaks the Anthropic Messages API, the request is for
 
 ### How is usage reported?
 
-The final `message_delta` carries usage when streaming, and `usage` carries it otherwise. Cache counters (`cache_creation_input_tokens`, `cache_read_input_tokens`), `output_tokens_details`, `server_tool_use` and `service_tier` pass through when the provider sends them. An OpenAI-style provider's `prompt_tokens_details.cached_tokens` becomes `cache_read_input_tokens`, and `input_tokens` counts only the uncached prompt.
+The final `message_delta` carries usage when streaming, and `usage` carries it otherwise. Cache counters (`cache_creation_input_tokens`, `cache_read_input_tokens`), `output_tokens_details`, `server_tool_use` and `service_tier` pass through when the provider sends them. An OpenAI-style provider's `prompt_tokens_details.cached_tokens` becomes `cache_read_input_tokens`, and `input_tokens` counts only the uncached prompt. Cached prompt tokens that Ollama reports are handled the same way.
 
 Provider usage is requested only when the model has the **Usage** capability on in its editor. Without it, counts are what Open WebUI works out itself. Input tokens are counted up front on a best-effort basis: if counting fails, the request still succeeds.
 
@@ -215,7 +215,7 @@ For filters, tools and knowledge, use [`/api/chat/completions`](/reference/api/c
 | `GET /ollama/api/tags` | Any user. Lists models |
 | `POST /ollama/api/generate`, `/api/chat` | Any user with access to the model |
 | `POST /ollama/api/embed`, `/api/embeddings` | Any user with access to the model |
-| `POST /ollama/api/show` | Any user |
+| `POST /ollama/api/show` | Any user with access to the model. With a `/{url_idx}` suffix, admins only |
 | `GET /ollama/api/version` | Any user |
 | `GET /ollama/api/ps`, `POST /api/pull`, `/api/create`, `/api/copy`, `/api/unload`, `DELETE /api/delete`, `/api/push` | Admins only |
 

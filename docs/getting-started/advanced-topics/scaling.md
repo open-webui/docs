@@ -176,13 +176,7 @@ ENABLE_COMPRESSION_MIDDLEWARE=false
 
 Every replica otherwise spends a few percent of its CPU compressing responses. Streaming chat responses and WebSocket traffic are unaffected either way. If nothing in front compresses, the first page load and large JSON responses get bigger. See [`ENABLE_COMPRESSION_MIDDLEWARE`](/reference/env-configuration#enable_compression_middleware).
 
-WebSocket frames are compressed by the WebSocket server itself. Under heavy streaming, turn that off:
-
-```
-UVICORN_WS_PER_MESSAGE_DEFLATE=false
-```
-
-Chat responses stream as one small frame per token, so compressing each frame costs CPU for every subscriber and saves almost nothing. See [`UVICORN_WS_PER_MESSAGE_DEFLATE`](/reference/env-configuration#uvicorn_ws_per_message_deflate).
+WebSocket frames are not compressed by default. Chat responses stream as one small frame per token, so compressing each frame would cost CPU for every subscriber and save almost nothing. Leave [`UVICORN_WS_PER_MESSAGE_DEFLATE`](/reference/env-configuration#uvicorn_ws_per_message_deflate) off.
 
 Two more settings matter at size:
 
@@ -532,9 +526,6 @@ THREAD_POOL_SIZE=500
 
 # Only if your load balancer, ingress or CDN compresses responses
 # ENABLE_COMPRESSION_MIDDLEWARE=false
-
-# Per-token WebSocket compression costs CPU for little gain
-# UVICORN_WS_PER_MESSAGE_DEFLATE=false
 
 # Fewer idle heartbeats; a dropped user lingers longer in the active count
 # WEBSOCKET_HEARTBEAT_INTERVAL=60

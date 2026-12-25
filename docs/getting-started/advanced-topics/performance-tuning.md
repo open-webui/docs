@@ -38,7 +38,7 @@ What to change depends on the deployment. On weak hardware kept fully local (a R
 11. **Redis**: a single instance with `timeout 1800` and `maxclients 10000` or more. See [Tune Redis](#redis-tuning).
 12. **Compression**: `ENABLE_COMPRESSION_MIDDLEWARE=False` if your load balancer, ingress or CDN compresses. See [Turn off app-side compression](#http-response-compression).
 13. **WebSocket heartbeats**: `WEBSOCKET_HEARTBEAT_INTERVAL=60`. See [Lengthen WebSocket heartbeats](#websocket-heartbeats).
-14. **WebSocket compression**: `UVICORN_WS_PER_MESSAGE_DEFLATE=false`. See [Turn off WebSocket frame compression](#websocket-frame-compression).
+14. **WebSocket compression**: `UVICORN_WS_PER_MESSAGE_DEFLATE=False`, the default. See [Leave WebSocket frame compression off](#websocket-frame-compression).
 15. **JSON parser**: `ENABLE_JITER=True`, the default. See [Keep the fast JSON encoder](#json-encoder).
 
 ## Give background tasks a small model {#dedicated-system-models}
@@ -173,9 +173,9 @@ When you move compression to the proxy, also cache static assets there. The bund
 
 By default the whole answer is copied on every chunk, so one very long answer slows every other stream on the worker. [`ENABLE_CHAT_RESPONSE_STREAM_INPLACE_APPEND=true`](/reference/env-configuration#enable_chat_response_stream_inplace_append) grows the text in place and lowers peak memory. Turn it on where long answers (agent transcripts, code dumps, long tool output) stream concurrently; a small instance won't notice. If an allocation is refused during an append, that one message is left empty.
 
-### Turn off WebSocket frame compression {#websocket-frame-compression}
+### Leave WebSocket frame compression off {#websocket-frame-compression}
 
-The WebSocket server compresses each frame on its own, and streaming sends one tiny frame per token per subscriber, with almost nothing to gain. [`UVICORN_WS_PER_MESSAGE_DEFLATE=false`](/reference/env-configuration#uvicorn_ws_per_message_deflate) saves that CPU (enabled by default). Even a very long reply is only a few hundred kilobytes uncompressed.
+WebSocket frames are not compressed by default. Streaming sends one tiny frame per token per subscriber, so compressing each one costs CPU with almost nothing to gain. If your environment sets [`UVICORN_WS_PER_MESSAGE_DEFLATE=true`](/reference/env-configuration#uvicorn_ws_per_message_deflate), remove it. Even a very long reply is only a few hundred kilobytes uncompressed.
 
 ### Lengthen WebSocket heartbeats {#websocket-heartbeats}
 

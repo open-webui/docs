@@ -47,7 +47,7 @@ The top bar shows the word and character counts and **Undo**/**Redo**. In the **
 - **Formatting** decides whether the editor formats as you type and paste. It is on, and needs write access to change. Turned off, Markdown characters stay as characters, a pasted URL stays plain text, and pasting brings plain text without the source's styling. What is already formatted stays formatted.
 - **Markdown** switches the page to its Markdown source for editing as plain text.
 
-The editor also supports collapsible callouts (for example `> [!note]`), inline and block KaTeX math (`$` and `$$`), footnotes (`[^1]`) and inline `#tags` (including nested tags separated by `/`). To add structured metadata to a note, select **Add property** in the **⋯** menu, enter a name and click the property name to change its type (needs write access).
+The editor also supports collapsible callouts (for example `> [!note]`), inline and block KaTeX math (`$` and `$$`), footnotes (`[^1]`) and inline `#tags` (including nested tags separated by `/`). Imported files, chat replies you insert into a note and the **Markdown** view also accept math written as `\(...\)` and `\[...\]`, which the note saves with `$` and `$$`. To add structured metadata to a note, select **Add property** in the **⋯** menu, enter a name and click the property name to change its type (needs write access).
 
 **Files.** Drop or paste a file into the editor, or pick **Upload files** in the **⋯** menu, and it lands at the cursor. Images show inline. Other files become a file block that you can drag, click to open or remove with its **✕**. Adding and removing files needs write access. Anyone with read access to a shared note can open the files attached to it, and those files stay read-only for them.
 
@@ -162,7 +162,7 @@ People with access edit at the same time and see each other's changes as they ty
 
 ### Why did my typing stop being saved or shared?
 
-- **Too many open pages.** Each user can have up to 20 note pages open for live editing at once, counted across all browser tabs and devices, read-only pages included. A page you can edit, opened past the limit, shows an empty editor and ignores what you type. Switching pages, downloading or leaving shows `Tab is not connected. Reconnect before leaving this tab.` Close notes in other tabs or devices, then reload. The server log records `is at the open-document limit. Rejecting join.`
+- **Too many open pages.** Each user can have up to 20 note pages open for live editing at once, counted across all browser tabs and devices, read-only pages included. A page you can edit, opened past the limit, shows an empty editor and ignores what you type. Downloading the note shows `Tab is not connected. Reconnect before leaving this tab.`, but you can still switch pages or close the note. Close notes in other tabs or devices, then reload. The server log records `is at the open-document limit. Rejecting join.`
 - **Too much edit history.** Live editing on one page holds at most 16 MiB of edit history. Past that your edits still save, but others with the page open stop receiving them as you type, and the server log shows `is invalid or over the size limit. Rejecting update.` Have everyone close the page: the history is cleared when the last person leaves, and the page reopens from the saved note.
 
 ## Export, back up or delete notes
