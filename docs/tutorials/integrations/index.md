@@ -1,4 +1,5 @@
 ---
+| [Jarbird](/tutorials/integrations/llm-providers/jarbird) | Connect OpenRouter-compatible Claude and GPT models with optional ZDR routing | Admin · 5 min |
 sidebar_position: 0
 title: "Integrations"
 ---
