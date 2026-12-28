@@ -161,7 +161,7 @@ The view follows a reply down the page while it is generated. Turn **Response Au
 **Fork chat** under an assistant reply, or `/fork` in the message box, copies the conversation from the start up to that point into a new chat titled `<original title> (fork)`, so you can take a different direction without touching the original.
 
 - A fork of your own chat keeps its folder, pin, tags and [chat variables](/features/models/system-prompts-and-parameters#chat-variables).
-- A fork of someone else's chat, opened from a share link, a share granted to you or a shared folder, goes into your own chats outside any folder and leaves out the owner's pin, tags, chat settings and chat variables. See [Clone or fork a shared chat](/features/chat/sharing#cloning-or-forking-a-shared-chat).
+- A fork of someone else's chat leaves out the owner's pin, tags, chat settings and chat variables. It stays in the chat's folder when you have **Write** access to that folder. Otherwise it goes into your own chats outside any folder. See [Clone or fork a shared chat](/features/chat/sharing#cloning-or-forking-a-shared-chat).
 - Forking needs the [Allow Chat Import](/features/authentication-access/rbac/permissions#3-chat-permissions) permission (`chat.import`, on by default, admins always pass). Without it **Fork chat** is not shown and `/fork` is left out of the `/` menu. Typing `/fork` by hand still runs the command, which reports **Access prohibited**.
 - You cannot fork while a reply is still streaming, in a [temporary chat](#temporary-chat) until it is saved (typing `/fork` there answers **No chat to fork**), or in a [note's chat](/features/notes).
 - An admin can hide **Fork chat** under [Visible controls](/features/administration/interface-defaults#hiding-controls).
