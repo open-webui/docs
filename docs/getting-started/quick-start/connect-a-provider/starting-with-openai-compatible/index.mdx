@@ -46,6 +46,7 @@ Saving a connection only stores it. Clicking the **Verify Connection** button be
 | Perplexity | No, endpoint doesn't exist | Add model IDs manually to the whitelist |
 | MiniMax | No, endpoint doesn't exist | Add model IDs manually to the whitelist |
 | OpenRouter | Yes, but returns thousands of models | Strongly recommend adding a filtered allowlist |
+| APIMODELS | Yes | Auto-detection works; optionally filter to specific model IDs |
 | Vercel AI Gateway | Yes | Auto-detection works; filtering is recommended if you only want specific gateway models |
 | Google Gemini | Yes | Auto-detection works |
 | DeepSeek | Yes | Auto-detection works |
@@ -275,6 +276,21 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   OpenRouter exposes **thousands of models**, which will clutter your model selector and slow down Settings. We **strongly recommend**:
   1. **Use an allowlist**: add only the specific model IDs you need (e.g., `anthropic/claude-sonnet-5`, `google/gemini-3.6-flash`).
   2. **Enable model caching** via `Settings > Models > Advanced > Cache Base Model List` (admin section) or `ENABLE_BASE_MODELS_CACHE=True`. Without caching, page loads can take 10-15+ seconds. See the [Performance Guide](/troubleshooting/slow-or-cut-off) for more details.
+  :::
+
+  </TabItem>
+  <TabItem value="apimodels" label="APIMODELS">
+
+  **[APIMODELS](https://apimodels.app)** provides a unified OpenAI-compatible gateway with transparent pay-as-you-go pricing across language, image, and video models, plus a hosted MCP endpoint (`https://api.apimodels.app/mcp`).
+
+  | Setting | Value |
+  |---|---|
+  | **URL** | `https://api.apimodels.app/v1` |
+  | **API Key** | Your API key from [apimodels.app/api-keys](https://apimodels.app/api-keys) |
+  | **Model IDs** | Auto-detected; optionally filter to specific models (e.g., `gpt-6-luna`, `gpt-6.3-astra`, `claude-opus-5-5`, `gemini-4-neon`, `nano-banana-3`) |
+
+  :::tip
+  APIMODELS supports `/v1/chat/completions`, `/v1/responses`, `/v1/embeddings`, and `/v1/images/generations` on `https://api.apimodels.app/v1`, as well as Anthropic-compatible `/v1/messages` on `https://api.apimodels.app`. See the [APIMODELS Documentation](https://apimodels.app/docs) and [Reliability Status](https://apimodels.app/reliability) for the full model catalog and per-second billing details for video models such as `seedance-2.0-mini` and `kling-4.5`.
   :::
 
   </TabItem>
