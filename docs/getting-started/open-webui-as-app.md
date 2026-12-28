@@ -53,4 +53,4 @@ Safari is the only browser that supports PWA installation on iOS. Chrome and Fir
 
 ## Customizing the PWA (Admins)
 
-Admins can white-label the PWA by pointing to a custom manifest with the [`EXTERNAL_PWA_MANIFEST_URL`](/reference/env-configuration#external_pwa_manifest_url) environment variable. This lets you set a custom app name, icon and theme color. The server fetches that URL itself on every `/manifest.json` request, so the URL must be reachable from the server. Without it, the manifest uses `WEBUI_NAME` as the app name (with ` (Open WebUI)` appended when it is not the default) and the Open WebUI logo as its icon.
+Where the [license](/license/) permits, admins can white-label the PWA by pointing to a custom manifest with the [`EXTERNAL_PWA_MANIFEST_URL`](/reference/env-configuration#external_pwa_manifest_url) environment variable. This lets you set a custom app name, icon and theme color. The server fetches that URL itself on every `/manifest.json` request, so the URL must be reachable from the server. Without it, the manifest uses `WEBUI_NAME` as the app name (with ` (Open WebUI)` appended when it is not the default) and the Open WebUI logo as its icon.
