@@ -100,6 +100,7 @@ A skill is a small folder: `SKILL.md` at its root, plus any files the instructio
 | Size of one file | 10 MiB |
 | Size of all files in one skill | 50 MiB |
 | Files per skill | 1,000 |
+| Length of one file path, folders included | 1,024 characters |
 
 Text files are stored as text and any other file as binary. `SKILL.md` stays at the root and must be UTF-8 text. All file changes land together when you click **Save**.
 

@@ -23,7 +23,8 @@ Sign in, manage API keys, and administer users and groups. Admin-only endpoints 
 | `POST /api/v1/groups/create` | Admin. Create a group, body `name`, `description`, optional `permissions`. |
 | `POST /api/v1/groups/id/{id}/users/add` | Admin. Add users, body `{"user_ids": [...]}`. `.../users/remove` takes the same body. |
 | `GET /api/events` and `/api/events/webhooks` | Admin. The event catalog and the webhooks that receive events. `POST`, `PUT /{id}` and `DELETE /{id}` manage webhooks. |
-| `GET /api/version`, `GET /health` | Version and health checks. No key needed. |
+| `GET /health` | Health check. No key needed. |
+| `GET /api/version` | With a key, returns `version`, `deployment_id` and `revision`. Without one, returns only `revision`, an ID that changes when the version or `DEPLOYMENT_ID` changes. |
 
 ## Sign in from a native app {#native-clients}
 

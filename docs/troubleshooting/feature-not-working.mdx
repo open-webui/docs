@@ -87,6 +87,12 @@ Full workflow examples are in the [API Endpoints documentation](/reference/api/f
 
 **Uploading a scanned PDF.** See the next section.
 
+### `Unable to connect to configured vector database` {#vector-database-unreachable}
+
+Open WebUI connects to the vector database the first time it is needed, so it starts even when that database is down or set up wrong. Until the connection works, uploads are marked as failed and document searches return a `503` with this error, followed by the cause.
+
+Check that the database is running and reachable, and that the settings for your [`VECTOR_DB`](/reference/env-configuration#vector_db) are right. Once the database is back, the next request connects without a restart. Upload the failed files again. If you change an environment variable, restart Open WebUI.
+
 ### Text in scanned PDFs is missing {#text-in-scanned-pdfs-is-missing}
 
 The default pypdf extractor reads only each page's text layer, and **PDF Extract Images (OCR)** is off by default, so scanned pages produce no text. If every page is empty, the upload fails with the `The content provided is empty` error above. If at least one page has text, the upload succeeds and the scanned pages are silently absent from search results.

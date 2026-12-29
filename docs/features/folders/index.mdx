@@ -35,6 +35,8 @@ A folder shows a count of the chats inside it, subfolders included, that you hav
 
 Click a folder in the sidebar, or choose **New Chat** in its menu, and new chats you start are created inside it with the folder's default model, machine, working directory, system prompt and knowledge. Each folder in the sidebar is a link to its page, so a middle click or `Ctrl`/`Cmd` click opens it in a new tab.
 
+When you have no machine available, a new chat also has a **Folder** button below the message box. Pick one of your own folders or choose **New Folder**, and the chat is created there.
+
 A folder keeps its own tabs for you, so opening it again brings back the chats, files and terminals you left open there. While you are on a folder's page, clicking one of its chats in the sidebar opens it as a tab on that page. The **Activity** widget on the new chat page lists folders with work in progress at the top, showing those waiting for approval first, then those with a chat running, then the most recently used.
 
 Putting a chat in a folder needs **write access** to it: the folder is yours, or it is shared with you with write access, directly or through a folder above it. The same check applies when creating a chat through the API, moving a chat and sending the first message of a chat started inside a folder. A folder that does not exist is refused the same way.
@@ -133,7 +135,7 @@ Tasks are off by default. An admin turns them on with **Tasks** in **Settings > 
 - Click **New task**, enter a title and a rich-text description and click **Create task**. Each task has a folder-specific number, status, priority, assignee, due date and tags. The due date menu offers **Today**, **Tomorrow**, **End of this week** and **In one week**, or a day picked on the month grid. Open a task to edit it, see its history and [comments](/features/chat/sharing#comments) and start a chat for it. The chat is created in the task's folder with the task number, title and description in the message box, and the task lists the chats started for it.
 - The **Tasks** page in the user menu lists tasks assigned to you and tasks you created, on its **Assigned** and **Created** tabs. It can be pinned to the sidebar.
 
-A task is open to everyone with access to its folder, and edit access lets you change it. An assignee must be able to edit the folder and is removed from the task if they lose that access, and gets an [inbox](/features/chat#inbox) entry when assigned. Only the task's creator, the folder's owner and admins can delete it. Deleting a folder deletes its tasks and those of its subfolders, even when **Delete all contents inside this folder** is not ticked.
+A task is open to everyone with access to its folder, and edit access lets you change it. Moving a task to another folder is narrower: its creator can move it to any folder they can edit, and the folder's owner can move it to their other folders in the same shared tree. An assignee must be able to edit the folder and is removed from the task if they lose that access, and gets an [inbox](/features/chat#inbox) entry when assigned. Only the task's creator, the folder's owner and admins can delete it. Deleting a folder deletes its tasks and those of its subfolders, even when **Delete all contents inside this folder** is not ticked.
 
 With the **Tasks** category of a model's [builtin tools](/features/models#editor-layout) on, the model can search, read, create and update tasks in folders you can open, for example to log follow-up work from a chat.
 

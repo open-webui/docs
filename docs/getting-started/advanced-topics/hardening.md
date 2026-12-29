@@ -106,7 +106,7 @@ To hide the password change form in **Settings > Profile**, set this:
 ENABLE_PASSWORD_CHANGE_FORM=false
 ```
 
-This is useful for SSO-focused deployments where local password changes should not be presented to users.
+This is useful for SSO-focused deployments where local password changes should not be presented to users. The same switch is **Password Change Form** in **Settings > Authentication** (admin section), shown while **Login Form** is on. With **Login Form** off, the password change form is already hidden.
 
 ### Two-factor sign-in
 
@@ -588,7 +588,7 @@ WEB_FETCH_FILTER_LIST=!internal.yourcompany.com,!10.0.0.0/8
 
 Prefix entries with `!` to block them.
 
-Outbound HTTP requests also do not follow `3xx` redirects by default. Without this gate, an attacker-supplied URL can pass the allowlist check on the originally-submitted host and then `302`-redirect to an internal address (RFC 1918, `127.0.0.1`, the cloud-metadata IP) that is reached without re-validation. The default closes that bypass across the RAG web loader, image loading, OAuth pre-flight, code-interpreter login, and tool-server execution. Keep the default unless you have a specific need (e.g. shortlink URLs) and other SSRF protections are in place:
+Requests to URLs that users or models supply also do not follow `3xx` redirects by default, and model connections follow a redirect only when it stays on the same host and does not go from `https` to `http`. Without this gate, an attacker-supplied URL can pass the allowlist check on the originally-submitted host and then `302`-redirect to an internal address (RFC 1918, `127.0.0.1`, the cloud-metadata IP) that is reached without re-validation. The default closes that bypass across the RAG web loader, image loading, OAuth pre-flight, code-interpreter login, and tool-server execution. Keep the default unless you have a specific need (e.g. shortlink URLs) and other SSRF protections are in place:
 
 ```bash
 AIOHTTP_CLIENT_ALLOW_REDIRECTS=false

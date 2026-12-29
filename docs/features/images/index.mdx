@@ -30,7 +30,7 @@ Create an image from a prompt, or upload images and describe the change you want
 To have **Image** on in every new chat with a model, tick **Image Generation** under **Default Features** in the [model editor](/features/models/model-settings).
 
 :::warning Keep your chat model selected
-The model selector at the top of the chat stays on your normal chat model. The image model is never chosen there. Picking an image model as the chat model is the most common setup mistake: everything looks configured, but generation fails or returns nothing useful, because an image model cannot hold a conversation. If image generation stopped working and the settings look right, check the model selector first.
+The model selector below the message box stays on your normal chat model. The image model is never chosen there. Picking an image model as the chat model is the most common setup mistake: everything looks configured, but generation fails or returns nothing useful, because an image model cannot hold a conversation. If image generation stopped working and the settings look right, check the model selector first.
 
 The exception is a chat model that creates images itself on a connection whose **API Type** is `Responses`, such as a Gemini image model through OpenRouter. Its images show in the reply.
 :::

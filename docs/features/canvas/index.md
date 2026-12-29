@@ -17,7 +17,7 @@ Drop, paste or upload files onto the canvas. Use the **File** button in the bott
 
 Paste a link to a task, note, chat or artifact from the same Open WebUI instance to place a reference card showing its live state and a link back to it. Pasting any other text creates a sticky note.
 
-A file taken from an Open Terminal machine stays linked to its place on the machine. Open **File** and choose the machine's name to browse its files, or drag a file from the Files panel onto the canvas. Files from a machine can be up to 50 MiB.
+A file taken from an Open Terminal machine stays linked to its place on the machine. When you edit a file you linked, the change is saved to the machine too. If the file changed on the machine in the meantime, or someone else makes the edit, the change is saved on the canvas only and the file is no longer linked. To add one, open **File** and choose the machine's name to browse its files, or drag a file from the Files panel onto the canvas. Files from a machine can be up to 50 MiB.
 
 In the Canvas list, switch to **Grid** under **Display options** to browse with previews. You can pin canvases to the sidebar and move canvases you own into a [folder](/features/folders/). In **Filter > Folder**, choose **No folder** to show only unfiled canvases. Searching always covers every accessible folder.
 

@@ -44,6 +44,7 @@ An owner nests a team inside another by dragging it onto the parent in the sideb
 
 - Owners of a parent team own all of its sub-teams.
 - Joining a sub-team also joins the teams above it.
+- Adding someone to a sub-team, or moving a team under a new parent, also adds people to the teams above it. For each private team they would newly join, you must be an owner or an admin, or that team must have **Member Management** open to its members.
 - A private team hides everything inside it. People find a sub-team only when it and every team above it is public, or when they are in one of them.
 - Deleting a team moves its sub-teams up one level.
 

@@ -178,7 +178,9 @@ docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -e WEBUI
 ```
 
 :::warning
-You cannot switch between single-user mode and multi-account mode after this change.
+An instance that already has accounts cannot switch to single-user mode.
+
+You can move from single-user mode to accounts once. While still in single-user mode, open **Settings > Users**, choose **Edit User** in your account's row menu and set a **New Password**. Then restart with `WEBUI_AUTH=True` and sign in as `admin@localhost` with that password. Open WebUI does not start with `WEBUI_AUTH=True` until the password is changed, and you cannot go back to single-user mode afterward.
 :::
 
 ---

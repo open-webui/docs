@@ -16,6 +16,8 @@ Open **Library > Artifacts** from the sidebar or **User Menu** (`/library/artifa
 
 Creating or updating an artifact opens it beside the chat by default. When you save a preview or the assistant creates an artifact from a saved chat inside a folder you can edit, the artifact goes into that folder unless the assistant keeps it private. Artifacts created from a temporary chat stay private.
 
+An artifact can hold up to 1,000 files. The path of each file, folders included, can be up to 1,024 characters. When **Max Upload Size** in **Settings > Documents** (admin section) is set, it also limits the size of each file.
+
 To bring a saved artifact into another conversation, click **+**, open **Attachments** and select **Attach from Library**. Clicking an attached artifact, [note](/features/notes/) or [canvas](/features/canvas/) opens it beside the conversation.
 
 In the Artifacts list, switch between **List** and **Grid** layouts under **Display options**, pin items to the sidebar and move artifacts you own into a [folder](/features/folders/). In **Filter > Folder**, choose **No folder** to show only unfiled artifacts. Searching always covers every accessible folder.
