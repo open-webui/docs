@@ -59,6 +59,16 @@ Keep `proxy_http_version 1.1` even when you enable HTTP/2 for browsers: the WebS
 This configuration keeps connections to Open WebUI open, separates streaming routes from cacheable static files and sets timeouts per route. Adapt the upstream address and add your SSL lines.
 
 ```nginx
+# Pass on WebSocket upgrades only
+map $http_upgrade $upgrade {
+    default   "";
+    websocket websocket;
+}
+map $http_upgrade $connection_upgrade {
+    default   "";
+    websocket upgrade;
+}
+
 upstream openwebui {
     server 127.0.0.1:3000;
     keepalive 128;
@@ -86,8 +96,8 @@ server {
     location ~ ^/(api|openai|ollama)/ {
         proxy_pass http://openwebui;
         proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
+        proxy_set_header Upgrade $upgrade;
+        proxy_set_header Connection $connection_upgrade;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -110,8 +120,8 @@ server {
     location ~ ^/(ws/|socket\.io/) {
         proxy_pass http://openwebui;
         proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
+        proxy_set_header Upgrade $upgrade;
+        proxy_set_header Connection $connection_upgrade;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
