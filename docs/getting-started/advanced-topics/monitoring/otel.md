@@ -21,6 +21,21 @@ Open WebUI is at [http://localhost:8088](http://localhost:8088) and Grafana at [
 
 The Docker images include the OpenTelemetry packages. For a `pip` or source install, install the `## Trace` block of `backend/requirements.txt`, which pins the API, SDK, OTLP exporter and the eight `opentelemetry-instrumentation-*` packages.
 
+## What do I look at in Grafana?
+
+Open WebUI has no dashboard file to import. In Grafana, open **Explore**, pick the **Prometheus** data source, switch the query editor to **Code** and paste a query:
+
+| To see | Query |
+| :--- | :--- |
+| Requests per second, by route | `sum by (http_route) (rate(http_server_requests_total[5m]))` |
+| Share of requests that failed with a server error | `(sum(rate(http_server_requests_total{http_status_code=~"5.."}[5m])) or vector(0)) / sum(rate(http_server_requests_total[5m]))` |
+| Response time that 95% of requests stay under, in milliseconds | `histogram_quantile(0.95, sum by (le) (rate(http_server_duration_milliseconds_bucket[5m])))` |
+| Users active in the last 3 minutes | `webui_users_active` |
+
+The same queries work in the panels of a dashboard you build yourself. For traces, pick **Tempo** in **Explore**. For logs, pick **Loki** and use `{service_name="open-webui"}`.
+
+The local stack also comes with a dashboard named **RED Metrics (classic histogram)**. Its request rate is right for Open WebUI, but its **Error Rate** panel stays empty even when requests fail, and it labels response times as seconds when they are milliseconds.
+
 ## How do I point it at my own collector?
 
 ```bash
