@@ -21,20 +21,19 @@ Open WebUI is at [http://localhost:8088](http://localhost:8088) and Grafana at [
 
 The Docker images include the OpenTelemetry packages. For a `pip` or source install, install the `## Trace` block of `backend/requirements.txt`, which pins the API, SDK, OTLP exporter and the eight `opentelemetry-instrumentation-*` packages.
 
-## What do I look at in Grafana?
+## How do I see it in a Grafana dashboard?
 
-Open WebUI has no dashboard file to import. In Grafana, open **Explore**, pick the **Prometheus** data source, switch the query editor to **Code** and paste a query:
+Download the Open WebUI dashboard:
 
-| To see | Query |
-| :--- | :--- |
-| Requests per second, by route | `sum by (http_route) (rate(http_server_requests_total[5m]))` |
-| Share of requests that failed with a server error | `(sum(rate(http_server_requests_total{http_status_code=~"5.."}[5m])) or vector(0)) / sum(rate(http_server_requests_total[5m]))` |
-| Response time that 95% of requests stay under, in milliseconds | `histogram_quantile(0.95, sum by (le) (rate(http_server_duration_milliseconds_bucket[5m])))` |
-| Users active in the last 3 minutes | `webui_users_active` |
+```bash
+curl -fsSLO https://docs.openwebui.com/open-webui-grafana-dashboard.json
+```
 
-The same queries work in the panels of a dashboard you build yourself. For traces, pick **Tempo** in **Explore**. For logs, pick **Loki** and use `{service_name="open-webui"}`.
+In Grafana, go to **Dashboards**, choose **New > Import dashboard** and upload the file. It shows active and registered users, requests by route, failed requests and response times.
 
-The local stack also comes with a dashboard named **RED Metrics (classic histogram)**. Its request rate is right for Open WebUI, but its **Error Rate** panel stays empty even when requests fail, and it labels response times as seconds when they are milliseconds.
+The dashboard reads Prometheus metrics, so it works with the local stack and with any Grafana where Open WebUI's metrics are in Prometheus under names like `http_server_requests_total`. Dashboards made for InfluxDB, such as [this community one](https://grafana.com/grafana/dashboards/22867-grafana-dashboard-for-open-webui/), don't work with the local stack.
+
+For traces, open **Explore** and pick **Tempo**. For logs, pick **Loki** and use the query `{service_name="open-webui"}`.
 
 ## How do I point it at my own collector?
 
