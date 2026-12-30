@@ -133,32 +133,49 @@ Replace everything after `--` with your server's command, the same `command` and
 mcpo --port 8000 --server-type "sse" -- http://127.0.0.1:8001/sse
 ```
 
-Or with `pip install mcpo`, then `mcpo --port 8000 -- your_mcp_server_command`. mcpo generates an endpoint per tool and interactive docs at `http://localhost:8000/docs`, where you can try each one before connecting.
+If you installed mcpo with `pip install mcpo`, leave out the first `uvx`. mcpo generates an endpoint per tool and an interactive API page at `http://localhost:8000/docs`, where you can try each one before connecting.
 
-In Docker, bind to `0.0.0.0` so port publishing reaches it, and protect it with an API key that you enter as **Bearer** in the OpenAPI connection:
+When mcpo serves several servers from a config file, each is mounted under its own path, such as `http://localhost:8000/time` and `http://localhost:8000/memory`. Add each path as its own OpenAPI connection. The root URL alone does not work.
+
+Tools behind mcpo can still post status and notification events through the [event endpoint](/reference/plugins/events-and-ui#external-tool-events) when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is on, which forwards the chat and message IDs. Interactive events that wait for user input are only available to Python tools.
+
+### Run mcpo in Docker {#run-mcpo-in-docker}
+
+The mcpo image already has `uvx` and `npx`, so there is nothing to build or install. This example runs the MCP time server. Save it as `docker-compose.yml` in a new folder and change `top-secret` to your own key:
 
 ```yaml
 services:
   mcpo:
     image: ghcr.io/open-webui/mcpo:main
+    restart: unless-stopped
     ports:
       - "8000:8000"
     command:
-      - --host
-      - 0.0.0.0
-      - --port
-      - "8000"
       - --api-key
       - top-secret
       - --
-      - your_mcp_server_command
+      - uvx
+      - mcp-server-time
+      - --local-timezone=America/New_York
 ```
 
-Add each argument of your server's command as its own `command` list item. The same works with `docker run --rm -p 8000:8000 ghcr.io/open-webui/mcpo:main --host 0.0.0.0 --port 8000 --api-key "top-secret" -- your_mcp_server_command`, or in your own image with `pip install mcpo uv` and `CMD ["uvx", "mcpo", "--host", "0.0.0.0", "--port", "8000", "--", "uvx", "mcp-server-time"]`.
+1. Run `docker compose up -d`.
+2. Add an [OpenAPI connection](/features/tools/openapi-servers#connect-an-openapi-server) in Open WebUI. The **URL** is `http://host.docker.internal:8000` if Open WebUI runs in Docker, or `http://localhost:8000` if it doesn't.
+3. Set **Auth** to **Bearer** and enter your key.
 
-When mcpo serves several servers from a config file, each is mounted under its own path, such as `http://localhost:8000/time` and `http://localhost:8000/memory`. Add each path as its own OpenAPI connection. The root URL alone does not work.
+To use a server you already have in another app, copy it from that app's `mcpServers` entry:
 
-Tools behind mcpo can still post status and notification events through the [event endpoint](/reference/plugins/events-and-ui#external-tool-events) when [`ENABLE_FORWARD_USER_INFO_HEADERS`](/reference/env-configuration#enable_forward_user_info_headers) is on, which forwards the chat and message IDs. Interactive events that wait for user input are only available to Python tools.
+- **`command` and `args`:** replace the lines after `--`, with each argument on its own line.
+- **`env`:** add the values under `environment` in the `mcpo` service.
+- **Files:** if the server reads files from your computer, mount their folder under `volumes` and use the path inside the container.
+
+A server whose `command` is `docker` can't run this way, because the image doesn't include Docker.
+
+To try it once without a file:
+
+```bash
+docker run --rm -p 8000:8000 ghcr.io/open-webui/mcpo:main --api-key top-secret -- uvx mcp-server-time --local-timezone=America/New_York
+```
 
 ## Use Open WebUI as an MCP server {#use-open-webui-as-an-mcp-server}
 
