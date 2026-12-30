@@ -2762,7 +2762,7 @@ environment:
 - Type: `bool`
 - Default: `True`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `user.permissions`.
-- Description: Enables or disables the visibility of the Notes feature to users. Without it, non-admins cannot attach notes from **Attach from Library** in the chat input's **+** menu under **Attachments**.
+- Description: Enables or disables the visibility of the Notes feature to users. Without it, non-admins do not see notes in **Attach from Library** in the chat input's **+** menu under **Attachments**. Who can read a note is set in its [access list](/features/notes#share-a-note-and-edit-it-together).
 
 #### `USER_PERMISSIONS_FEATURES_CANVAS`
 
@@ -4552,7 +4552,7 @@ In a `.env` file, wrap the whole value in double quotes and escape the inner quo
 - Type: `bool`
 - Default: `True`
 - Persistence: This environment variable is a `ConfigVar` variable. Stored at config key `notes.enable`.
-- Description: Enables or disables the [notes feature](/features/notes), allowing users to create and manage personal notes within Open WebUI. Set to `False`, it hides Notes in the interface and the notes API (`/api/v1/notes`) answers every request with a `403` error, for administrators too, so existing notes are also out of reach for scripts and integrations.
+- Description: Enables or disables the [notes feature](/features/notes), allowing users to create and manage personal notes within Open WebUI. Set to `False`, it hides Notes in the interface and the notes API (`/api/v1/notes`) answers every request with a `403` error, for administrators too, so scripts and integrations cannot use it. A model can still [read a note attached to a chat](/features/notes#turn-notes-on-or-off) for users with read access to that note.
 
 #### `ENABLE_CANVAS`
 
