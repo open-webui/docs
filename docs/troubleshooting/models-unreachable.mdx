@@ -77,6 +77,8 @@ podman run -d -p 3000:8080 -e OLLAMA_BASE_URL=http://host.containers.internal:11
 
 An Ollama URL is `http://host:port` with nothing after the port. An OpenAI-compatible URL is the base URL that comes before `/models` and `/chat/completions`. For most providers it ends in `/v1`, as in the suggestions the **URL** field offers.
 
+If the message is `Redirect from <address> to <address> blocked, AIOHTTP_CLIENT_ALLOW_REDIRECTS is false`, the URL redirects to another host or from `https` to `http`. Use the address it redirects to in the connection's **URL** field. See [`AIOHTTP_CLIENT_ALLOW_REDIRECTS`](/reference/env-configuration#aiohttp_client_allow_redirects).
+
 ## `502 Bad Gateway` or `Connect call failed ('127.0.0.1', ...)` on a URL that works elsewhere {#frontend-vs-backend-connections-localhost-confusion}
 
 The same URL can work in [Tether](/ecosystem/tether#bring-your-own-models-and-tools) and fail as an admin connection, because they are resolved on different machines:

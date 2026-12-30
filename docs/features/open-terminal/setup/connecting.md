@@ -74,7 +74,7 @@ A connection to a [Terminals orchestrator](/features/open-terminal/terminals/) h
 
 ### 7. Select a machine in chat
 
-In the chat input area, click the cloud icon. Your machines appear under **Machines**. Select one to activate it for the conversation. As an admin without a machine, you see **This machine** and **Another machine** here, which open the form to add one.
+In the chat input area, click the cloud icon. Your machines appear under **Machines**. Select one to activate it for the conversation. As an admin without a machine, open **Folder** below the message box in a new chat and choose **Machine**. **This machine** and **Another machine** open the form to add one. In a temporary chat, click the cloud icon instead.
 
 ![The machine menu in the chat input listing Open Terminal](/images/open-terminal-chat-dropdown.png)
 

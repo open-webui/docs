@@ -42,7 +42,7 @@ A connection is one provider with a video API. Three kinds work:
 | **Additional Parameters** | Extra JSON passed through to the provider with every request. |
 | **Access** | Which users and groups may use the models of this connection. |
 
-Open WebUI waits up to 15 minutes for a video and checks its progress every 5 seconds. Change both with [`VIDEO_GENERATION_TIMEOUT`](/reference/env-configuration#video_generation_timeout) and [`VIDEO_GENERATION_POLL_INTERVAL`](/reference/env-configuration#video_generation_poll_interval).
+Open WebUI waits up to 15 minutes for a video and checks its progress every 5 seconds. Change both with [`VIDEO_GENERATION_TIMEOUT`](/reference/env-configuration#video_generation_timeout) and [`VIDEO_GENERATION_POLL_INTERVAL`](/reference/env-configuration#video_generation_poll_interval). When a ComfyUI video reaches the limit, Open WebUI also cancels the job in ComfyUI, so raise the limit for workflows that take longer.
 
 ### ComfyUI video connections
 

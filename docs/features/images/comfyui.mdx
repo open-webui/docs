@@ -110,6 +110,8 @@ Qwen-Image loads its diffusion model with **Load Diffusion Model**, so the **Mod
 
 If ComfyUI stalls, check its log and compare the keys and node IDs against the exported JSON.
 
+Clicking **Stop** in the chat also cancels the running or queued job in ComfyUI. An older ComfyUI version may not support this. The job then keeps running, and the Open WebUI log shows `Could not cancel ComfyUI prompt`.
+
 ## Use SwarmUI
 
 SwarmUI runs ComfyUI as its backend. Set up SwarmUI with LAN access, then add a ComfyUI connection with the URL `http://<your_swarmui_address>:7801/ComfyBackendDirect`. Everything else works as above.

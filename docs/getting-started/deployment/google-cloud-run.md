@@ -107,7 +107,7 @@ In the Cloud Run console, deploy `openwebui` with the same image, identity, VPC 
 | Startup probe | HTTP `/ready`, port `8080`, 10-second period, 5-second timeout, failure threshold `24`. |
 | Liveness probe | HTTP `/health`, port `8080`, with a suitable interval and failure threshold. |
 
-Keep startup within Cloud Run's [supported probe budget](https://docs.cloud.google.com/run/docs/configuring/healthchecks). Offloaded embeddings and a separate migration job reduce startup work. A successful probe does not validate the model provider or bucket permissions.
+Keep startup within Cloud Run's [supported probe budget](https://docs.cloud.google.com/run/docs/configuring/healthchecks). A separate migration job reduces startup work, and offloaded embeddings keep the first upload after a start fast. A successful probe does not validate the model provider or bucket permissions.
 
 Instance-based billing and a minimum instance support work outside active requests, but instances can still be terminated. In-process background tasks still need durable job infrastructure to survive an instance stop. See [Cloud Run billing settings](https://docs.cloud.google.com/run/docs/configuring/billing-settings).
 

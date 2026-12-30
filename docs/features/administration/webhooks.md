@@ -212,6 +212,10 @@ On success, the webhook will return:
 }
 ```
 
+#### Request Body Size {#request-body-size}
+
+The JSON body can be up to 1 MiB. A larger one is answered with `401` and `Not authenticated`, even when the webhook URL is correct. Admins can change the limit with [`ANONYMOUS_JSON_MAX_BYTES`](/reference/env-configuration#anonymous_json_max_bytes).
+
 ### Security Considerations
 
 -   **URL Protection:** Webhook URLs contain authentication tokens. Keep them secure and don't expose them in public repositories or logs.

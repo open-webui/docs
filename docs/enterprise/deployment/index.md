@@ -28,7 +28,7 @@ Regardless of which deployment pattern you choose, every scaled Open WebUI deplo
 | **Vector Database** | The default ChromaDB uses a local SQLite backend that is not safe for multi-process access. | PGVector (shares PostgreSQL), Milvus, Qdrant, or ChromaDB in HTTP server mode |
 | **Shared Storage** | Uploaded files must be accessible from every instance. | Shared filesystem (NFS, EFS, CephFS) or object storage (`S3`, `GCS`, `Azure Blob`) |
 | **Content Extraction** | The default extractor parses documents inside the Open WebUI process, on its CPU and memory. | Apache Tika or Docling as a separate service |
-| **Embedding Engine** | The default SentenceTransformers model loads into every worker process at startup and runs on its CPU. | OpenAI Embeddings API, or Ollama running an embedding model |
+| **Embedding Engine** | The default SentenceTransformers model loads into each worker process on first use and runs on its CPU. | OpenAI Embeddings API, or Ollama running an embedding model |
 
 ### Critical Configuration
 

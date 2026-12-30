@@ -147,9 +147,9 @@ Do not reactivate an incompatible old revision after schema migration. Image rol
 | Symptom | Check |
 | :--- | :--- |
 | Image or secret cannot be loaded | Registry pull permissions, managed identity, Key Vault permissions and private DNS/egress. |
-| Revision fails readiness | Port `8080`, application logs, PostgreSQL TLS/login, vector extension and probe budget. |
+| Revision fails readiness | Port `8080`, application logs, PostgreSQL TLS/login and probe budget. |
 | Redis connections fail | TLS, authentication, network reachability and standalone versus cluster mode. |
-| Uploads fail | Blob endpoint/container, storage key or the managed identity's Blob data role, account network rules and Tika/embedding endpoints. |
+| Uploads fail | Blob endpoint/container, storage key or the managed identity's Blob data role, account network rules, Tika/embedding endpoints and the PostgreSQL vector extension. |
 | Streams or requests time out | Ingress request limits, affinity settings and client reconnection behavior. |
 
 Deleting the app or migration job leaves separately provisioned PostgreSQL, Blob Storage and Key Vault resources in place. Keep backups and credentials until your retention policy allows removal.

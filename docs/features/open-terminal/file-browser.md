@@ -144,7 +144,7 @@ Click the **download button** on any file to save it to your computer. This is h
 
 ### Files shown in the chat message
 
-The AI can also show you a file it found or created. Ask for it to be shown and the file opens in a tab of the side panel next to the chat, and the message only notes which file was opened. With **Inline** selected (see below) the message carries a small card instead, with the file's name, a preview of its contents, and buttons to download it or open it in the file browser.
+The AI can also show you a file it found or created. Ask for it to be shown and the file opens in a tab of the side panel next to the chat, and the message keeps a small card with the file's name. Click the card to open the file again while its machine is selected. On a narrow screen, such as a phone, the file does not open by itself, so tap its card. With **Inline** selected (see below) the message carries a larger card instead, with the file's name, a preview of its contents, and buttons to download it or open it in the file browser.
 
 The preview understands the same formats the browser does, so a spreadsheet arrives as a table, an image as a picture, a PDF as pages. An inline card reads the file from the machine each time it is opened, using your own access, so nothing is copied out of the machine and no public link to it exists. It follows that a card only works while the machine it came from is connected and selected, and reports the machine as unavailable otherwise.
 
@@ -164,7 +164,7 @@ A presentation shown inline arrives the same way, with its slide rail, page cont
 
 The card header is a toggle, so a preview can be folded down to just the filename when it is taking up too much of the reply, and image and document previews carry a zoom control and a resize handle.
 
-By default the AI decides, and a file it shows opens in the file browser unless it asks for the card. **Settings > Preferences > Machine File Display** changes which one you get when the AI does not say. Leave it on **Sidebar** for the browser, or set it to **Inline** to have files arrive in the message.
+By default the AI decides, and a file it shows opens in the file browser unless it asks for the inline card. **Settings > Preferences > Machine File Display** changes which one you get when the AI does not say. Leave it on **Sidebar** for the browser, or set it to **Inline** to have files arrive in the message.
 
 ![A Word report opened in the file viewer beside the chat](/images/open-terminal-display-file-report-viewer.png)
 

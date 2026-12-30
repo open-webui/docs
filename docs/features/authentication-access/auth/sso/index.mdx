@@ -36,7 +36,7 @@ Check out our [troubleshooting guide](/troubleshooting/sign-in)
 
 | Environment Variable                  | Default   | Description                                                                                                                             |
 |---------------------------------------|-----------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| `WEBUI_URL`                           | *(none)*           | Your public Open WebUI address, for example `https://chat.example.com`. Set it behind a reverse proxy so post-callback redirects use the public URL. When empty, it falls back to the incoming request URL. |
+| `WEBUI_URL`                           | *(none)*           | Your public Open WebUI address, for example `https://chat.example.com`. Set it behind a reverse proxy so post-callback redirects use the public URL. When empty, it falls back to the incoming request URL. SAML sign-in needs this or `SAML_SP_ENTITY_ID`. |
 | `ENABLE_OAUTH_PERSISTENT_CONFIG`      | `false`            | Load OAuth settings from the database (when persistent config is on). Default `false` keeps environment variables authoritative for OAuth and shows the OAuth section of **Settings > Authentication** read-only. Set `true` to manage OAuth in Settings. |
 | `ENABLE_OAUTH`                        | `true`             | Master switch for interactive OAuth, OIDC and SAML sign-in. Set `false` to turn sign-in off while keeping provider settings configured. Token exchange and back-channel logout stay controlled by their own flags. Also the **OAuth / OIDC** toggle in **Settings > Authentication** (admin section), which is editable when `ENABLE_OAUTH_PERSISTENT_CONFIG=true`. |
 | `ENABLE_OAUTH_SIGNUP`                 | `false`            | Allows account creation upon OAuth login (separate from `ENABLE_SIGNUP`). |
@@ -289,7 +289,9 @@ While creating the provider, note `App-name`, `Client-ID` and `Client-Secret` an
 
 Connect any SAML 2.0 identity provider to sign users in without an OIDC layer. Open WebUI enables SAML only at startup, so set `SAML_IDP_METADATA_URL` in the environment before starting it and leave `ENABLE_OAUTH` set to `true` (the default).
 
-Register Open WebUI as a service provider in your identity provider with these values (when `WEBUI_URL` is empty, Open WebUI uses the incoming request URL).
+Set [`WEBUI_URL`](/reference/env-configuration#webui_url) to your public address first, or **WebUI URL** in **Settings > General** (admin section) after the first start. SAML sign-in needs either that or `SAML_SP_ENTITY_ID` and fails when both are empty. With only `SAML_SP_ENTITY_ID` set, Open WebUI builds the addresses below from the incoming request URL.
+
+Register Open WebUI as a service provider in your identity provider with these values:
 
 - **Service Provider Metadata URL:** `<WEBUI_URL>/oauth/saml/metadata`
 - **Assertion Consumer Service (ACS) URL (HTTP-POST binding):** `<WEBUI_URL>/oauth/saml/acs`
@@ -297,7 +299,7 @@ Register Open WebUI as a service provider in your identity provider with these v
 Configure SAML 2.0 with the environment variables below. See [SAML](/reference/env-configuration#saml) for the full variable reference.
 
 1. `SAML_IDP_METADATA_URL`: **Required at startup.** URL of your identity provider's SAML metadata.
-1. `SAML_SP_ENTITY_ID`: Optional entity ID for Open WebUI. Defaults to `<WEBUI_URL>/oauth/saml/metadata`.
+1. `SAML_SP_ENTITY_ID`: Entity ID for Open WebUI. Defaults to `<WEBUI_URL>/oauth/saml/metadata`. Required when `WEBUI_URL` is empty.
 1. `SAML_SP_CERT`: Optional X.509 certificate for the service provider. Set both `SAML_SP_CERT` and `SAML_SP_PRIVATE_KEY` together when your provider requires signed requests (declared as `WantAuthnRequestsSigned="true"` in its metadata) or encrypted assertions.
 1. `SAML_SP_PRIVATE_KEY`: Optional private key that matches `SAML_SP_CERT` (set together with `SAML_SP_CERT`).
 1. `SAML_PROVIDER_NAME`: Optional name shown on the sign-in button. Defaults to `SSO`.

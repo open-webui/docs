@@ -176,7 +176,7 @@ extraEnvVars:
 
 The PVC stores SQLite, local vector data, uploads and model caches at `/app/backend/data`. Keep both the replica count and worker count at one. The keep annotation retains this PVC during Helm uninstall.
 
-Local embedding models may download during the first startup. Allow the necessary model-download access or prepare those assets in advance. Open WebUI stores session revocation in the database, so Redis is optional for this path.
+Local embedding models may download the first time they are used, for example on the first upload. Allow the necessary model-download access or prepare those assets in advance. Open WebUI stores session revocation in the database, so Redis is optional for this path.
 
 ### Production {#production}
 
@@ -508,8 +508,8 @@ kubectl -n openwebui logs deployment/openwebui -c open-webui --tail=100
 | Pending pod or PVC | Available resources, StorageClass, access mode and scheduler events. The production S3 profile creates no application PVC. |
 | ImagePullBackOff or init-container failure | Image tag, registry access, pull Secret and logs for `copy-app-data`. |
 | Missing Secret or key | Exact Secret and key names in the same namespace. Avoid printing credentials into diagnostics. |
-| Database initialization fails | Database login/TLS, schema permissions, vector extension and exactly one migration-enabled worker. |
-| Failed uploads or retrieval | Bucket permissions, Tika access, embedding model/credentials and vector database connectivity. |
+| Database initialization fails | Database login/TLS, schema permissions and exactly one migration-enabled worker. |
+| Failed uploads or retrieval | Bucket permissions, Tika access, embedding model/credentials, vector database connectivity and the vector extension. |
 | Login loops or inconsistent settings | Shared signing key, database, Redis, public URL and persisted configuration. |
 | Interrupted streaming | Redis connectivity, ingress buffering, WebSocket handling and request/idle timeouts. |
 | License missing | Issued license, Secret reference, pod replacement and license endpoint access. |

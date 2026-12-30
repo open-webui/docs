@@ -38,7 +38,7 @@ What to change depends on the deployment. On weak hardware kept fully local (a R
 11. **Redis**: a single instance with `timeout 1800` and `maxclients 10000` or more. See [Tune Redis](#redis-tuning).
 12. **Compression**: `ENABLE_COMPRESSION_MIDDLEWARE=False` if your load balancer, ingress or CDN compresses. See [Turn off app-side compression](#http-response-compression).
 13. **WebSocket heartbeats**: `WEBSOCKET_HEARTBEAT_INTERVAL=60`. See [Lengthen WebSocket heartbeats](#websocket-heartbeats).
-14. **WebSocket compression**: `UVICORN_WS_PER_MESSAGE_DEFLATE=false`. See [Turn off WebSocket frame compression](#websocket-frame-compression).
+14. **WebSocket compression**: `UVICORN_WS_PER_MESSAGE_DEFLATE=False`, the default. See [Leave WebSocket frame compression off](#websocket-frame-compression).
 15. **JSON parser**: `ENABLE_JITER=True`, the default. See [Keep the fast JSON encoder](#json-encoder).
 
 ## Give background tasks a small model {#dedicated-system-models}
@@ -56,7 +56,7 @@ The model pickers, the parameters for background requests and the switches to tu
 
 With OpenRouter or any provider listing hundreds of models, an uncached page load can take 10 to 15 seconds or more while every model is queried. Turn on **Cache Base Model List** in **Settings > Models > Advanced**, or set [`ENABLE_BASE_MODELS_CACHE=True`](/reference/env-configuration#enable_base_models_cache).
 
-The list is cached in Redis when Redis is configured (shared by all replicas), otherwise in each replica's memory. It refreshes when you click **Save** in **Settings > Connections** or the refresh button next to the toggle, and without Redis also on restart. While it is on, the model selector shows the cached list: models added or removed at the provider don't appear or disappear, and the **Loaded** label on llama.cpp and LM Studio models keeps its cached state. Loading, unloading, downloading or deleting a model from Open WebUI refreshes the list; otherwise click **Refresh** next to **Cache Base Model List**.
+The list is cached in Redis when Redis is configured (shared by all replicas), otherwise in each replica's memory. It refreshes when you click **Save** in **Settings > Connections** or **Refresh** above the model list in **Settings > Models**, and without Redis also on restart. While it is on, the model selector shows the cached list: models added or removed at the provider don't appear or disappear, and the **Loaded** label on llama.cpp and LM Studio models keeps its cached state. Loading, unloading, downloading or deleting a model from Open WebUI refreshes the list; otherwise click **Refresh**.
 
 [`MODELS_CACHE_TTL=300`](/reference/env-configuration#models_cache_ttl) caches each OpenAI and Ollama connection's model list response for 5 minutes. The default is `1` second.
 
@@ -140,7 +140,7 @@ The default extractor uses Python libraries including pypdf that leak memory dur
 
 ## Offload embeddings {#embedding-engine}
 
-The default SentenceTransformers engine (all-MiniLM-L6-v2) loads PyTorch and the model into every replica at startup. Fine for personal use; for multi-user deployments set [`EMBEDDING_ENGINE`](/reference/env-configuration#embedding_engine) to `openai`, `azure_openai` or `ollama` (for example with `nomic-embed-text`), and no embedding model is loaded in Open WebUI. On a Raspberry Pi, the default is still lighter than running a full Ollama on the same device. This is set in **Settings > Documents** under **Embedding Model Engine**.
+The default SentenceTransformers engine (all-MiniLM-L6-v2) loads PyTorch and the model into each replica the first time it is needed, such as for an upload or a document search, and keeps them in memory. Fine for personal use; for multi-user deployments set [`EMBEDDING_ENGINE`](/reference/env-configuration#embedding_engine) to `openai`, `azure_openai` or `ollama` (for example with `nomic-embed-text`), and no embedding model is loaded in Open WebUI. On a Raspberry Pi, the default is still lighter than running a full Ollama on the same device. This is set in **Settings > Documents** under **Embedding Model Engine**.
 
 If you keep the local engine, raise **Embedding Batch Size** in **Settings > Documents** or [`EMBEDDING_BATCH_SIZE`](/reference/env-configuration#embedding_batch_size). The default `1` embeds one chunk at a time, which makes large CSV, XLSX and multi-file uploads slow. Larger batches use more memory.
 
@@ -165,17 +165,17 @@ By default (`1`) every token from the model is sent on, which costs network I/O 
 
 ### Turn off app-side compression {#http-response-compression}
 
-Open WebUI compresses HTTP responses larger than 500 bytes (JSON API responses and static JS/CSS) with ZStd/Brotli/Gzip in-process, about 3 to 4% of worker CPU in py-spy profiles of production deployments. WebSocket and streaming chat responses are not compressed either way. Set [`ENABLE_COMPRESSION_MIDDLEWARE=false`](/reference/env-configuration#enable_compression_middleware) when your proxy, load balancer or CDN compresses instead, or users are on a fast local network. Keep it on when the backend faces the internet directly and users are on slow links: uncompressed, the first page load is several megabytes larger and long chats or big model lists grow 5 to 10 times.
+Open WebUI compresses HTTP responses larger than 500 bytes (JSON API responses and static JS/CSS) with gzip in-process, which takes a few percent of worker CPU. [`COMPRESSION_MIDDLEWARE_ENCODINGS`](/reference/env-configuration#compression_middleware_encodings) can add Brotli and Zstandard, which need more memory for each open download. WebSocket and streaming chat responses are not compressed either way. Set [`ENABLE_COMPRESSION_MIDDLEWARE=false`](/reference/env-configuration#enable_compression_middleware) when your proxy, load balancer or CDN compresses instead, or users are on a fast local network. Keep it on when the backend faces the internet directly and users are on slow links: uncompressed, the first page load is several megabytes larger and long chats or big model lists grow 5 to 10 times.
 
 When you move compression to the proxy, also cache static assets there. The bundles under `/_app/immutable/` have content-hashed names and can be served with `Cache-Control: public, max-age=31536000, immutable`. See [Pair It with Static Asset Caching at the Proxy](/getting-started/advanced-topics/scaling#pair-it-with-static-asset-caching-at-the-proxy).
 
 ### Append streamed text in place {#streamed-response-assembly}
 
-By default the whole answer is copied on every chunk, so one very long answer slows every other stream on the worker. [`ENABLE_CHAT_RESPONSE_STREAM_INPLACE_APPEND=true`](/reference/env-configuration#enable_chat_response_stream_inplace_append) grows the text in place and lowers peak memory. Turn it on where long answers (agent transcripts, code dumps, long tool output) stream concurrently; a small instance won't notice. If an allocation is refused during an append, that one message is left empty.
+By default the text of a streamed answer grows in place, which keeps CPU use and peak memory low when long answers (agent transcripts, code dumps, long tool output) stream concurrently. Leave [`ENABLE_CHAT_RESPONSE_STREAM_INPLACE_APPEND`](/reference/env-configuration#enable_chat_response_stream_inplace_append) on. With `False`, the whole answer is copied on every chunk, so one very long answer slows every other stream on the worker.
 
-### Turn off WebSocket frame compression {#websocket-frame-compression}
+### Leave WebSocket frame compression off {#websocket-frame-compression}
 
-The WebSocket server compresses each frame on its own, and streaming sends one tiny frame per token per subscriber, with almost nothing to gain. [`UVICORN_WS_PER_MESSAGE_DEFLATE=false`](/reference/env-configuration#uvicorn_ws_per_message_deflate) saves that CPU (enabled by default). Even a very long reply is only a few hundred kilobytes uncompressed.
+WebSocket frames are not compressed by default. Streaming sends one tiny frame per token per subscriber, so compressing each one costs CPU with almost nothing to gain. If your environment sets [`UVICORN_WS_PER_MESSAGE_DEFLATE=true`](/reference/env-configuration#uvicorn_ws_per_message_deflate), remove it. Even a very long reply is only a few hundred kilobytes uncompressed.
 
 ### Lengthen WebSocket heartbeats {#websocket-heartbeats}
 

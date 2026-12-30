@@ -49,7 +49,7 @@ DDGS works with no key. [SearXNG](#searxng) is the usual self-hosted pick. For r
 
 | Provider | Engine value | What you need | Notes |
 | --- | --- | --- | --- |
-| <Anchor id="azure" /><Anchor id="azure-ai-search" />Azure AI Search | `azure` | API key, endpoint, index name | Searches your own index, not the web. Environment variables only. |
+| <Anchor id="azure" /><Anchor id="azure-ai-search" />Azure AI Search | `azure` | API key, endpoint, index name | Searches your own index, not the web. |
 | <Anchor id="bing" /><Anchor id="bing-retired" />Bing | `bing` | Subscription key | Retired by Microsoft in August 2025. |
 | <Anchor id="bocha" />Bocha | `bocha` | API key | |
 | <Anchor id="brave" />Brave | `brave`, `brave_llm_context` | API key | Free tier: set **Concurrent Requests** to `1`. |
@@ -73,7 +73,7 @@ DDGS works with no key. [SearXNG](#searxng) is the usual self-hosted pick. For r
 | <Anchor id="serper" />Serper | `serper` | API key | |
 | <Anchor id="serphouse" />SERPHouse | `serphouse` | API key | |
 | <Anchor id="serply" />Serply | `serply` | API key | Paste the key without `X-Api-Key:`. |
-| <Anchor id="serpstack" />Serpstack | `serpstack` | API key | |
+| <Anchor id="serpstack" />Serpstack | `serpstack` | API key | On the free plan, turn off **Serpstack HTTPS**. That plan supports HTTP only. |
 | <Anchor id="sougou" />Sougou | `sougou` | Tencent Cloud SecretId and SecretKey | Needs the `tencentcloud-sdk-python` package, not in the image. |
 | <Anchor id="staan" />Staan | `staan` | API key | Data stays in the EU. |
 | <Anchor id="tavily" />Tavily | `tavily` | API key | Also a web loader. |
