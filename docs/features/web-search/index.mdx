@@ -91,7 +91,14 @@ Start SearXNG once so it writes its default settings:
 docker run -d --name searxng -p 8080:8080 -v "$(pwd)/searxng:/etc/searxng" searxng/searxng:latest
 ```
 
-In `searxng/settings.yml`, add `json` under `search: formats:` (next to `html`), then `docker restart searxng`. Without it, searches fail with `403 Forbidden`.
+The settings file it writes has no list of result formats, and SearXNG then answers in HTML only. Add a list that includes `json`, then restart. Without it, searches fail with `403 Forbidden`.
+
+```bash
+docker exec searxng sh -c "printf '\nsearch:\n  formats:\n    - html\n    - json\n' >> /etc/searxng/settings.yml"
+docker restart searxng
+```
+
+If your `searxng/settings.yml` already has a `search:` section, edit that section instead of running the first command.
 
 Set **Web Search Engine** to `searxng` and **Searxng Query URL** to the `/search` endpoint as Open WebUI's server sees it: `http://searxng:8080/search` on a shared Docker network, `http://host.docker.internal:8080/search` if SearXNG publishes its port on the host. Test from the Open WebUI container, quoting the URL:
 
