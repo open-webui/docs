@@ -184,7 +184,7 @@ Provision these services before installing. The chart configuration below connec
 
 | Service | What to prepare |
 | :--- | :--- |
-| PostgreSQL + PGVector | An application database and role with schema migration permissions. Have the database administrator enable the `vector` extension in that database. |
+| PostgreSQL + PGVector 0.8 or newer | An application database and role with schema migration permissions. Have the database administrator enable the `vector` extension in that database. |
 | Redis | A shared endpoint, with authentication and TLS where configured. |
 | S3-compatible storage | An existing bucket and credentials for the required read, write, list and delete operations. |
 | Embedding API | An OpenAI-compatible embedding endpoint, its API key and a supported embedding model ID. |
