@@ -27,16 +27,13 @@ UPDATE auth SET password='HASH' WHERE email='admin@example.com';
 
 Exit sqlite with `Ctrl+D`.
 
-**Local install:** generate the hash with `htpasswd -bnBC 10 "" your-new-password | tr -d ':\n'`, then find `webui.db`:
+**Local install:** install `htpasswd` and `sqlite3` if you don't have them (on Debian and Ubuntu, `sudo apt install apache2-utils sqlite3`). Generate the hash with `htpasswd -bnBC 10 "" your-new-password | tr -d ':'`, then find `webui.db`:
 
 - `DATA_DIR` set (the uv quick start uses `~/.open-webui`): `webui.db` in that folder.
 - pip without `DATA_DIR`: inside the package. With the same virtual environment active, run `python -c "import open_webui, os; print(os.path.join(os.path.dirname(open_webui.__file__), 'data', 'webui.db'))"`. `No module named 'open_webui'` means the environment is not active.
 - git clone: `backend/data/webui.db`.
 
-```bash
-sqlite3 /path/to/webui.db "SELECT email, role FROM user WHERE role = 'admin';"
-sqlite3 /path/to/webui.db "UPDATE auth SET password='HASH' WHERE email='admin@example.com';"
-```
+Open it with `sqlite3 /path/to/webui.db` and run the same two SQL statements at the `sqlite>` prompt. Don't put the `UPDATE` in double quotes on the `sqlite3` command line: the shell removes the `$` parts of the hash, and the new password won't work.
 
 To start completely fresh instead, delete `webui.db`. That removes every account, setting and chat.
 
