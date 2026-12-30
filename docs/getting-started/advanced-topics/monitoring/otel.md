@@ -29,9 +29,11 @@ Download the Open WebUI dashboard:
 curl -fsSLO https://docs.openwebui.com/open-webui-grafana-dashboard.json
 ```
 
-In Grafana, go to **Dashboards**, choose **New > Import dashboard** and upload the file. It shows active and registered users, requests by route, failed requests and response times.
+In Grafana, go to **Dashboards**, choose **New > Import dashboard** and upload the file. It shows how many chats and users there are, how quickly model servers answer and how often calls to them fail, web requests, and the memory and CPU Open WebUI uses. The panels about model servers, memory and CPU need `ENABLE_OTEL_TRACES` on as well as `ENABLE_OTEL_METRICS`, as the local stack has.
 
-The dashboard reads Prometheus metrics, so it works with the local stack and with any Grafana where Open WebUI's metrics are in Prometheus under names like `http_server_requests_total`. Dashboards made for InfluxDB, such as [this community one](https://grafana.com/grafana/dashboards/22867-grafana-dashboard-for-open-webui/), don't work with the local stack.
+The exported metrics have no model names or token counts. For those, open [Analytics](/features/analytics/) in Open WebUI.
+
+The dashboard reads Prometheus metrics, so it works with the local stack and with any Grafana where Open WebUI's metrics are in Prometheus under names like `http_server_requests_total`. [This community dashboard](https://grafana.com/grafana/dashboards/22867-grafana-dashboard-for-open-webui/) stays empty with the local stack. It reads token counts from InfluxDB, and Open WebUI doesn't send any there.
 
 For traces, open **Explore** and pick **Tempo**. For logs, pick **Loki** and use the query `{service_name="open-webui"}`.
 

@@ -54,8 +54,8 @@
 		{
 			"id": 1,
 			"type": "stat",
-			"title": "Active users",
-			"description": "Users active in the last 3 minutes.",
+			"title": "Chat requests",
+			"description": "Replies asked for in the selected time range, in the interface and through the API. Approximate.",
 			"datasource": {
 				"type": "prometheus",
 				"uid": "${datasource}"
@@ -63,7 +63,51 @@
 			"gridPos": {
 				"x": 0,
 				"y": 0,
-				"w": 8,
+				"w": 6,
+				"h": 4
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"min": 0,
+					"decimals": 0
+				},
+				"overrides": []
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${datasource}"
+					},
+					"expr": "round(sum(increase(http_server_requests_total{job=~\"$job\", http_route=~\"/api(/v1)?/chat/completions\"}[$__range])))",
+					"legendFormat": ""
+				}
+			],
+			"options": {
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				},
+				"colorMode": "none",
+				"graphMode": "none"
+			}
+		},
+		{
+			"id": 2,
+			"type": "stat",
+			"title": "Active users",
+			"description": "Users active in the last 3 minutes.",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${datasource}"
+			},
+			"gridPos": {
+				"x": 6,
+				"y": 0,
+				"w": 6,
 				"h": 4
 			},
 			"fieldConfig": {
@@ -96,7 +140,7 @@
 			}
 		},
 		{
-			"id": 2,
+			"id": 3,
 			"type": "stat",
 			"title": "Active today",
 			"description": "Users active since midnight UTC.",
@@ -105,9 +149,9 @@
 				"uid": "${datasource}"
 			},
 			"gridPos": {
-				"x": 8,
+				"x": 12,
 				"y": 0,
-				"w": 8,
+				"w": 6,
 				"h": 4
 			},
 			"fieldConfig": {
@@ -140,7 +184,7 @@
 			}
 		},
 		{
-			"id": 3,
+			"id": 4,
 			"type": "stat",
 			"title": "Registered users",
 			"description": "All registered users, without archived ones.",
@@ -149,9 +193,9 @@
 				"uid": "${datasource}"
 			},
 			"gridPos": {
-				"x": 16,
+				"x": 18,
 				"y": 0,
-				"w": 8,
+				"w": 6,
 				"h": 4
 			},
 			"fieldConfig": {
@@ -184,7 +228,178 @@
 			}
 		},
 		{
-			"id": 4,
+			"type": "row",
+			"title": "Chats and model servers",
+			"collapsed": false,
+			"panels": [],
+			"id": 5,
+			"gridPos": {
+				"x": 0,
+				"y": 4,
+				"w": 24,
+				"h": 1
+			}
+		},
+		{
+			"type": "timeseries",
+			"title": "Chat requests per minute",
+			"description": "Replies asked for, in the interface and through the API.",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${datasource}"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"min": 0,
+					"custom": {
+						"fillOpacity": 10,
+						"showPoints": "auto"
+					}
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "list",
+					"placement": "bottom"
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${datasource}"
+					},
+					"expr": "60 * sum(rate(http_server_requests_total{job=~\"$job\", http_route=~\"/api(/v1)?/chat/completions\"}[$__rate_interval]))",
+					"legendFormat": "Chat requests"
+				}
+			],
+			"id": 6,
+			"gridPos": {
+				"x": 0,
+				"y": 5,
+				"w": 8,
+				"h": 8
+			}
+		},
+		{
+			"type": "timeseries",
+			"title": "Model server response time",
+			"description": "How long each model server takes to start answering, for 95% of requests. Other services Open WebUI sends data to, such as embedding servers, show up here too. The highest value it can show is 10 seconds.",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${datasource}"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "ms",
+					"min": 0,
+					"custom": {
+						"fillOpacity": 0,
+						"showPoints": "auto"
+					}
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "list",
+					"placement": "bottom"
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${datasource}"
+					},
+					"expr": "histogram_quantile(0.95, sum by (le, net_peer_name) (rate(http_client_duration_milliseconds_bucket{job=~\"$job\", http_method=\"POST\"}[$__rate_interval])))",
+					"legendFormat": "{{net_peer_name}}"
+				}
+			],
+			"id": 7,
+			"gridPos": {
+				"x": 8,
+				"y": 5,
+				"w": 8,
+				"h": 8
+			}
+		},
+		{
+			"type": "timeseries",
+			"title": "Failed calls to other servers",
+			"description": "Share of calls from Open WebUI to model servers and other services that got an error or no answer. With no Ollama running, its default address, host.docker.internal, stays at 100%.",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${datasource}"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "percentunit",
+					"min": 0,
+					"custom": {
+						"fillOpacity": 0,
+						"showPoints": "auto"
+					},
+					"max": 1
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "list",
+					"placement": "bottom"
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${datasource}"
+					},
+					"expr": "(sum by (net_peer_name) (rate(http_client_duration_milliseconds_count{job=~\"$job\", http_status_code!~\"[23]..\"}[$__rate_interval])) or 0 * sum by (net_peer_name) (rate(http_client_duration_milliseconds_count{job=~\"$job\"}[$__rate_interval]))) / sum by (net_peer_name) (rate(http_client_duration_milliseconds_count{job=~\"$job\"}[$__rate_interval]))",
+					"legendFormat": "{{net_peer_name}}"
+				}
+			],
+			"id": 8,
+			"gridPos": {
+				"x": 16,
+				"y": 5,
+				"w": 8,
+				"h": 8
+			}
+		},
+		{
+			"type": "row",
+			"title": "Web requests",
+			"collapsed": false,
+			"panels": [],
+			"id": 9,
+			"gridPos": {
+				"x": 0,
+				"y": 13,
+				"w": 24,
+				"h": 1
+			}
+		},
+		{
+			"id": 10,
 			"type": "timeseries",
 			"title": "Requests by route",
 			"description": "Requests per second, for the 10 busiest routes.",
@@ -194,9 +409,9 @@
 			},
 			"gridPos": {
 				"x": 0,
-				"y": 4,
+				"y": 14,
 				"w": 12,
-				"h": 9
+				"h": 8
 			},
 			"fieldConfig": {
 				"defaults": {
@@ -232,7 +447,7 @@
 			}
 		},
 		{
-			"id": 5,
+			"id": 11,
 			"type": "timeseries",
 			"title": "Failed requests",
 			"description": "Share of requests that returned a server error (5xx).",
@@ -242,9 +457,9 @@
 			},
 			"gridPos": {
 				"x": 12,
-				"y": 4,
+				"y": 14,
 				"w": 12,
-				"h": 9
+				"h": 8
 			},
 			"fieldConfig": {
 				"defaults": {
@@ -280,7 +495,7 @@
 			}
 		},
 		{
-			"id": 6,
+			"id": 12,
 			"type": "timeseries",
 			"title": "Response time",
 			"description": "Half of all requests finish within the median, and 95% within the 95th percentile.",
@@ -290,9 +505,9 @@
 			},
 			"gridPos": {
 				"x": 0,
-				"y": 13,
+				"y": 22,
 				"w": 12,
-				"h": 9
+				"h": 8
 			},
 			"fieldConfig": {
 				"defaults": {
@@ -337,7 +552,7 @@
 			}
 		},
 		{
-			"id": 7,
+			"id": 13,
 			"type": "timeseries",
 			"title": "Slowest routes",
 			"description": "95th percentile response time, for the 10 slowest routes.",
@@ -347,9 +562,9 @@
 			},
 			"gridPos": {
 				"x": 12,
-				"y": 13,
+				"y": 22,
 				"w": 12,
-				"h": 9
+				"h": 8
 			},
 			"fieldConfig": {
 				"defaults": {
@@ -382,6 +597,115 @@
 					"mode": "multi",
 					"sort": "desc"
 				}
+			}
+		},
+		{
+			"type": "row",
+			"title": "Open WebUI process",
+			"collapsed": false,
+			"panels": [],
+			"id": 14,
+			"gridPos": {
+				"x": 0,
+				"y": 30,
+				"w": 24,
+				"h": 1
+			}
+		},
+		{
+			"type": "timeseries",
+			"title": "Memory",
+			"description": "Memory used by each Open WebUI process.",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${datasource}"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "bytes",
+					"min": 0,
+					"custom": {
+						"fillOpacity": 10,
+						"showPoints": "auto"
+					}
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "list",
+					"placement": "bottom"
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${datasource}"
+					},
+					"expr": "process_memory_usage_bytes{job=~\"$job\"}",
+					"legendFormat": "{{service_instance_id}}"
+				}
+			],
+			"id": 15,
+			"gridPos": {
+				"x": 0,
+				"y": 31,
+				"w": 12,
+				"h": 7
+			}
+		},
+		{
+			"type": "timeseries",
+			"title": "CPU",
+			"description": "Processor cores used by each Open WebUI process.",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${datasource}"
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"min": 0,
+					"custom": {
+						"fillOpacity": 10,
+						"showPoints": "auto"
+					}
+				},
+				"overrides": []
+			},
+			"options": {
+				"legend": {
+					"displayMode": "list",
+					"placement": "bottom"
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${datasource}"
+					},
+					"expr": "sum by (service_instance_id) (rate(process_cpu_time_seconds_total{job=~\"$job\"}[$__rate_interval]))",
+					"legendFormat": "{{service_instance_id}}"
+				}
+			],
+			"id": 16,
+			"gridPos": {
+				"x": 12,
+				"y": 31,
+				"w": 12,
+				"h": 7
 			}
 		}
 	]
