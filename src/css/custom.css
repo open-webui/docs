@@ -706,6 +706,22 @@ div.special_table + table tr td {
 	padding-bottom: 0.45rem;
 }
 
+.wide-table {
+	overflow-x: auto;
+}
+
+.markdown .wide-table table {
+	table-layout: auto;
+}
+
+.markdown .wide-table th {
+	overflow-wrap: normal;
+}
+
+.markdown .wide-table code {
+	white-space: nowrap;
+}
+
 @media screen and (width <= 996px) {
 	.responsive-table {
 		overflow-x: auto;
