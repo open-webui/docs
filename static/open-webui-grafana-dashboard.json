@@ -55,7 +55,7 @@
 			"id": 1,
 			"type": "stat",
 			"title": "Chat requests",
-			"description": "Replies asked for in the selected time range, in the interface and through the API. Approximate.",
+			"description": "Replies asked for in the selected time range, in the interface and through the API.",
 			"datasource": {
 				"type": "prometheus",
 				"uid": "${datasource}"
@@ -81,7 +81,7 @@
 						"type": "prometheus",
 						"uid": "${datasource}"
 					},
-					"expr": "round(sum(increase(http_server_requests_total{job=~\"$job\", http_route=~\"/api(/v1)?/chat/completions\"}[$__range])))",
+					"expr": "sum(max_over_time(http_server_requests_total{job=~\"$job\", http_route=~\"/api(/v1)?/chat/completions\"}[$__range]) - (http_server_requests_total{job=~\"$job\", http_route=~\"/api(/v1)?/chat/completions\"} offset $__range or 0 * max_over_time(http_server_requests_total{job=~\"$job\", http_route=~\"/api(/v1)?/chat/completions\"}[$__range])))",
 					"legendFormat": ""
 				}
 			],
@@ -303,7 +303,8 @@
 					"custom": {
 						"fillOpacity": 0,
 						"showPoints": "auto"
-					}
+					},
+					"noValue": "Needs ENABLE_OTEL_TRACES=true"
 				},
 				"overrides": []
 			},
@@ -352,7 +353,8 @@
 						"fillOpacity": 0,
 						"showPoints": "auto"
 					},
-					"max": 1
+					"max": 1,
+					"noValue": "Needs ENABLE_OTEL_TRACES=true"
 				},
 				"overrides": []
 			},
@@ -387,19 +389,230 @@
 		},
 		{
 			"type": "row",
-			"title": "Web requests",
+			"title": "Models and tokens (needs the Token Metrics function)",
 			"collapsed": false,
 			"panels": [],
-			"id": 9,
 			"gridPos": {
 				"x": 0,
 				"y": 13,
 				"w": 24,
 				"h": 1
-			}
+			},
+			"id": 9
 		},
 		{
 			"id": 10,
+			"type": "bargauge",
+			"title": "Tokens by model",
+			"description": "Input and output tokens in the selected time range.",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${datasource}"
+			},
+			"gridPos": {
+				"x": 0,
+				"y": 14,
+				"w": 6,
+				"h": 8
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"min": 0,
+					"noValue": "Install the Token Metrics function to see this",
+					"color": {
+						"mode": "fixed",
+						"fixedColor": "blue"
+					}
+				},
+				"overrides": []
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${datasource}"
+					},
+					"expr": "sort_desc(sum by (model) (max_over_time(webui_model_tokens_total{job=~\"$job\"}[$__range]) - (webui_model_tokens_total{job=~\"$job\"} offset $__range or 0 * max_over_time(webui_model_tokens_total{job=~\"$job\"}[$__range]))))",
+					"legendFormat": "{{model}}",
+					"instant": true
+				}
+			],
+			"options": {
+				"reduceOptions": {
+					"calcs": ["lastNotNull"],
+					"fields": "",
+					"values": false
+				},
+				"orientation": "horizontal",
+				"displayMode": "basic",
+				"namePlacement": "top",
+				"valueMode": "text"
+			}
+		},
+		{
+			"id": 11,
+			"type": "timeseries",
+			"title": "Output tokens per second",
+			"description": "Tokens written per second by each model, for all users together.",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${datasource}"
+			},
+			"gridPos": {
+				"x": 6,
+				"y": 14,
+				"w": 6,
+				"h": 8
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"min": 0,
+					"custom": {
+						"fillOpacity": 0,
+						"showPoints": "auto"
+					},
+					"noValue": "Install the Token Metrics function to see this"
+				},
+				"overrides": []
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${datasource}"
+					},
+					"expr": "sum by (model) (rate(webui_model_tokens_total{job=~\"$job\", direction=\"output\"}[$__rate_interval]))",
+					"legendFormat": "{{model}}"
+				}
+			],
+			"options": {
+				"legend": {
+					"displayMode": "list",
+					"placement": "bottom"
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			}
+		},
+		{
+			"id": 12,
+			"type": "timeseries",
+			"title": "Replies per minute",
+			"description": "Finished replies from each model.",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${datasource}"
+			},
+			"gridPos": {
+				"x": 12,
+				"y": 14,
+				"w": 6,
+				"h": 8
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"min": 0,
+					"custom": {
+						"fillOpacity": 0,
+						"showPoints": "auto"
+					},
+					"noValue": "Install the Token Metrics function to see this"
+				},
+				"overrides": []
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${datasource}"
+					},
+					"expr": "60 * sum by (model) (rate(webui_model_replies_total{job=~\"$job\"}[$__rate_interval]))",
+					"legendFormat": "{{model}}"
+				}
+			],
+			"options": {
+				"legend": {
+					"displayMode": "list",
+					"placement": "bottom"
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			}
+		},
+		{
+			"id": 13,
+			"type": "timeseries",
+			"title": "Average tokens per reply",
+			"description": "Average length of a reply from each model, in output tokens.",
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${datasource}"
+			},
+			"gridPos": {
+				"x": 18,
+				"y": 14,
+				"w": 6,
+				"h": 8
+			},
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"min": 0,
+					"custom": {
+						"fillOpacity": 0,
+						"showPoints": "auto"
+					},
+					"noValue": "Install the Token Metrics function to see this"
+				},
+				"overrides": []
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${datasource}"
+					},
+					"expr": "sum by (model) (rate(webui_model_tokens_total{job=~\"$job\", direction=\"output\"}[$__rate_interval])) / sum by (model) (rate(webui_model_replies_total{job=~\"$job\"}[$__rate_interval]))",
+					"legendFormat": "{{model}}"
+				}
+			],
+			"options": {
+				"legend": {
+					"displayMode": "list",
+					"placement": "bottom"
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			}
+		},
+		{
+			"type": "row",
+			"title": "Web requests",
+			"collapsed": false,
+			"panels": [],
+			"id": 14,
+			"gridPos": {
+				"x": 0,
+				"y": 22,
+				"w": 24,
+				"h": 1
+			}
+		},
+		{
+			"id": 15,
 			"type": "timeseries",
 			"title": "Requests by route",
 			"description": "Requests per second, for the 10 busiest routes.",
@@ -409,7 +622,7 @@
 			},
 			"gridPos": {
 				"x": 0,
-				"y": 14,
+				"y": 23,
 				"w": 12,
 				"h": 8
 			},
@@ -447,7 +660,7 @@
 			}
 		},
 		{
-			"id": 11,
+			"id": 16,
 			"type": "timeseries",
 			"title": "Failed requests",
 			"description": "Share of requests that returned a server error (5xx).",
@@ -457,7 +670,7 @@
 			},
 			"gridPos": {
 				"x": 12,
-				"y": 14,
+				"y": 23,
 				"w": 12,
 				"h": 8
 			},
@@ -495,7 +708,7 @@
 			}
 		},
 		{
-			"id": 12,
+			"id": 17,
 			"type": "timeseries",
 			"title": "Response time",
 			"description": "Half of all requests finish within the median, and 95% within the 95th percentile.",
@@ -505,7 +718,7 @@
 			},
 			"gridPos": {
 				"x": 0,
-				"y": 22,
+				"y": 31,
 				"w": 12,
 				"h": 8
 			},
@@ -552,7 +765,7 @@
 			}
 		},
 		{
-			"id": 13,
+			"id": 18,
 			"type": "timeseries",
 			"title": "Slowest routes",
 			"description": "95th percentile response time, for the 10 slowest routes.",
@@ -562,7 +775,7 @@
 			},
 			"gridPos": {
 				"x": 12,
-				"y": 22,
+				"y": 31,
 				"w": 12,
 				"h": 8
 			},
@@ -604,10 +817,10 @@
 			"title": "Open WebUI process",
 			"collapsed": false,
 			"panels": [],
-			"id": 14,
+			"id": 19,
 			"gridPos": {
 				"x": 0,
-				"y": 30,
+				"y": 39,
 				"w": 24,
 				"h": 1
 			}
@@ -627,7 +840,8 @@
 					"custom": {
 						"fillOpacity": 10,
 						"showPoints": "auto"
-					}
+					},
+					"noValue": "Needs ENABLE_OTEL_TRACES=true"
 				},
 				"overrides": []
 			},
@@ -652,10 +866,10 @@
 					"legendFormat": "{{service_instance_id}}"
 				}
 			],
-			"id": 15,
+			"id": 20,
 			"gridPos": {
 				"x": 0,
-				"y": 31,
+				"y": 40,
 				"w": 12,
 				"h": 7
 			}
@@ -675,7 +889,8 @@
 					"custom": {
 						"fillOpacity": 10,
 						"showPoints": "auto"
-					}
+					},
+					"noValue": "Needs ENABLE_OTEL_TRACES=true"
 				},
 				"overrides": []
 			},
@@ -700,10 +915,10 @@
 					"legendFormat": "{{service_instance_id}}"
 				}
 			],
-			"id": 16,
+			"id": 21,
 			"gridPos": {
 				"x": 12,
-				"y": 31,
+				"y": 40,
 				"w": 12,
 				"h": 7
 			}
