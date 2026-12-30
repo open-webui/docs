@@ -6098,6 +6098,12 @@ MariaDB Vector is maintained outside the core team, so back up before upgrading 
 
 ### PGVector
 
+The database needs pgvector 0.8 or newer, which needs PostgreSQL 13 or newer. With an older version, Open WebUI does not start and the server log names the installed version. Before you update Open WebUI, update pgvector on the database server and run this once in the database that holds the vectors:
+
+```sql
+ALTER EXTENSION vector UPDATE;
+```
+
 Outside the Docker image, install the PostgreSQL extras with `pip install open-webui[postgres]`.
 
 #### `PGVECTOR_DB_URL`
@@ -6150,7 +6156,7 @@ Outside the Docker image, install the PostgreSQL extras with `pip install open-w
 - Type: `str`
 - Default: `relaxed_order`
 - Options: `relaxed_order`, `strict_order`, `off`
-- Description: Lets pgvector keep searching the index until a filtered search has enough matching rows. Without it, a knowledge base that holds a small share of the rows gets few results back. Use `relaxed_order` (the default), `strict_order` (exact distance order, slower) or `off`. Sent only to pgvector 0.8 or newer. `ivfflat` always uses `relaxed_order`.
+- Description: Lets pgvector keep searching the index until a filtered search has enough matching rows. Without it, a knowledge base that holds a small share of the rows gets few results back. Use `relaxed_order` (the default), `strict_order` (exact distance order, slower) or `off`. `ivfflat` always uses `relaxed_order`.
 
 #### `PGVECTOR_USE_HALFVEC`
 
