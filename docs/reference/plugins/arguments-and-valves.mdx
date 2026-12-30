@@ -16,6 +16,8 @@ async def pipe(self, body: dict, __user__: dict, __event_emitter__=None, __metad
 
 A dash means the argument is never passed, even when declared.
 
+<div className="wide-table">
+
 | Argument | Tool | Pipe | Filter `inlet` / `request` | Filter `stream` | Filter `outlet` | Action | Event |
 |---|---|---|---|---|---|---|---|
 | `body` | model's arguments instead | yes | yes | `event` instead | yes | yes | `event` instead |
@@ -34,6 +36,8 @@ A dash means the argument is never passed, even when declared.
 | `__body__` | - | - | - | yes, on chat requests | - | - | - |
 | `__features__` | yes | - | first `request` call only | - | - | - | - |
 | `event`, `__event__`, `__event_id__`, `__event_name__`, `__app__` | - | - | - | - | - | - | yes |
+
+</div>
 
 Two exceptions: when an automation's code action calls a Tool, `__metadata__` holds only `automation_id`, `model_id` and `machine_id`, and the two event helpers are `None`. A Tool in the [Tool Sandbox](/reference/plugins/tools#writing-tools-for-the-tool-sandbox) gets no `__request__`.
 
