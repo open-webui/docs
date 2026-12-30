@@ -41,13 +41,18 @@ In Grafana, go to **Dashboards**, choose **New > Import dashboard** and upload t
 
 ### How do I add models and tokens?
 
-Open WebUI doesn't export model names or token counts by itself. The Token Metrics [filter function](/features/functions/) adds them for finished replies, in the interface and through the API:
+Open WebUI doesn't export model names or token counts by itself. The Token Metrics [filter function](/features/functions/) adds them for finished replies in the interface and through the `/api/chat/completions` and `/api/v1/chat/completions` endpoints:
 
 1. In **Settings > Functions** (admin section), open the menu next to **+** and choose **Import from URL**.
 2. Enter `https://docs.openwebui.com/token_metrics.py`, import it and save.
 3. Turn the function on, then turn on **Global** in its menu.
 
 The dashboard then shows tokens by model, output tokens per second, replies per minute and average tokens per reply. If a model has replies but no tokens, turn on its **Usage** capability in **Settings > Models > Edit** (admin section). That covers streamed API requests too.
+
+The token panels leave out:
+
+- Calls Open WebUI makes in the background, such as the ones that write chat titles.
+- Requests sent to a provider without going through Open WebUI's chat pipeline. These are requests to `/openai` and `/ollama`, and requests to `/api/v1/messages` for models on Anthropic or LiteLLM connections.
 
 For tokens by user, open [Analytics](/features/analytics/) in Open WebUI. It counts saved chats, not requests sent straight to the API. Open WebUI doesn't measure GPU use.
 

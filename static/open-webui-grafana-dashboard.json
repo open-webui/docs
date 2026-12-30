@@ -81,8 +81,10 @@
 						"type": "prometheus",
 						"uid": "${datasource}"
 					},
-					"expr": "sum(max_over_time(http_server_requests_total{job=~\"$job\", http_route=~\"/api(/v1)?/chat/completions\"}[$__range]) - (http_server_requests_total{job=~\"$job\", http_route=~\"/api(/v1)?/chat/completions\"} offset $__range or 0 * max_over_time(http_server_requests_total{job=~\"$job\", http_route=~\"/api(/v1)?/chat/completions\"}[$__range])))",
-					"legendFormat": ""
+					"expr": "sum(max_over_time(http_server_requests_total{job=~\"$job\", http_route=~\"/api(/v1)?/(chat/completions|messages?)|/openai/(chat/completions|responses)|/ollama/(api/chat|v1/chat/completions)(/.*)?\"}[$__range]) - (http_server_requests_total{job=~\"$job\", http_route=~\"/api(/v1)?/(chat/completions|messages?)|/openai/(chat/completions|responses)|/ollama/(api/chat|v1/chat/completions)(/.*)?\"} offset $__range or 0 * max_over_time(http_server_requests_total{job=~\"$job\", http_route=~\"/api(/v1)?/(chat/completions|messages?)|/openai/(chat/completions|responses)|/ollama/(api/chat|v1/chat/completions)(/.*)?\"}[$__range])))",
+					"legendFormat": "",
+					"instant": true,
+					"range": false
 				}
 			],
 			"options": {
@@ -126,7 +128,9 @@
 						"uid": "${datasource}"
 					},
 					"expr": "max(webui_users_active{job=~\"$job\"})",
-					"legendFormat": ""
+					"legendFormat": "",
+					"instant": true,
+					"range": false
 				}
 			],
 			"options": {
@@ -170,7 +174,9 @@
 						"uid": "${datasource}"
 					},
 					"expr": "max(webui_users_active_today{job=~\"$job\"})",
-					"legendFormat": ""
+					"legendFormat": "",
+					"instant": true,
+					"range": false
 				}
 			],
 			"options": {
@@ -214,7 +220,9 @@
 						"uid": "${datasource}"
 					},
 					"expr": "max(webui_users_total{job=~\"$job\"})",
-					"legendFormat": ""
+					"legendFormat": "",
+					"instant": true,
+					"range": false
 				}
 			],
 			"options": {
@@ -276,7 +284,7 @@
 						"type": "prometheus",
 						"uid": "${datasource}"
 					},
-					"expr": "60 * sum(rate(http_server_requests_total{job=~\"$job\", http_route=~\"/api(/v1)?/chat/completions\"}[$__rate_interval]))",
+					"expr": "60 * sum(rate(http_server_requests_total{job=~\"$job\", http_route=~\"/api(/v1)?/(chat/completions|messages?)|/openai/(chat/completions|responses)|/ollama/(api/chat|v1/chat/completions)(/.*)?\"}[$__rate_interval]))",
 					"legendFormat": "Chat requests"
 				}
 			],
@@ -291,7 +299,7 @@
 		{
 			"type": "timeseries",
 			"title": "Model server response time",
-			"description": "How long each model server takes to start answering, for 95% of requests. Other services Open WebUI sends data to, such as embedding servers, show up here too. The highest value it can show is 10 seconds.",
+			"description": "Average time each model server takes to start answering. For replies that aren't streamed, it is the time for the whole reply. Other services Open WebUI sends data to, such as embedding servers, show up here too.",
 			"datasource": {
 				"type": "prometheus",
 				"uid": "${datasource}"
@@ -325,7 +333,7 @@
 						"type": "prometheus",
 						"uid": "${datasource}"
 					},
-					"expr": "histogram_quantile(0.95, sum by (le, net_peer_name) (rate(http_client_duration_milliseconds_bucket{job=~\"$job\", http_method=\"POST\"}[$__rate_interval])))",
+					"expr": "sum by (net_peer_name) (rate(http_client_duration_milliseconds_sum{job=~\"$job\", http_method=\"POST\"}[$__rate_interval])) / sum by (net_peer_name) (rate(http_client_duration_milliseconds_count{job=~\"$job\", http_method=\"POST\"}[$__rate_interval]))",
 					"legendFormat": "{{net_peer_name}}"
 				}
 			],
@@ -404,7 +412,7 @@
 			"id": 10,
 			"type": "bargauge",
 			"title": "Tokens by model",
-			"description": "Input and output tokens in the selected time range.",
+			"description": "Input and output tokens in the selected time range. Background calls, such as the ones that write chat titles, aren't included.",
 			"datasource": {
 				"type": "prometheus",
 				"uid": "${datasource}"
@@ -436,7 +444,8 @@
 					},
 					"expr": "sort_desc(sum by (model) (max_over_time(webui_model_tokens_total{job=~\"$job\"}[$__range]) - (webui_model_tokens_total{job=~\"$job\"} offset $__range or 0 * max_over_time(webui_model_tokens_total{job=~\"$job\"}[$__range]))))",
 					"legendFormat": "{{model}}",
-					"instant": true
+					"instant": true,
+					"range": false
 				}
 			],
 			"options": {
@@ -711,7 +720,7 @@
 			"id": 17,
 			"type": "timeseries",
 			"title": "Response time",
-			"description": "Half of all requests finish within the median, and 95% within the 95th percentile.",
+			"description": "Average time to answer a request, and an estimate of the time within which 95% are answered. The estimate can be far off, because Open WebUI records times in wide ranges. It never goes above 10 seconds.",
 			"datasource": {
 				"type": "prometheus",
 				"uid": "${datasource}"
@@ -740,8 +749,8 @@
 						"type": "prometheus",
 						"uid": "${datasource}"
 					},
-					"expr": "histogram_quantile(0.5, sum by (le) (rate(http_server_duration_milliseconds_bucket{job=~\"$job\", http_route!=\"\"}[$__rate_interval])))",
-					"legendFormat": "Median"
+					"expr": "sum(rate(http_server_duration_milliseconds_sum{job=~\"$job\", http_route!=\"\"}[$__rate_interval])) / sum(rate(http_server_duration_milliseconds_count{job=~\"$job\", http_route!=\"\"}[$__rate_interval]))",
+					"legendFormat": "Average"
 				},
 				{
 					"refId": "B",
@@ -750,7 +759,7 @@
 						"uid": "${datasource}"
 					},
 					"expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_duration_milliseconds_bucket{job=~\"$job\", http_route!=\"\"}[$__rate_interval])))",
-					"legendFormat": "95th percentile"
+					"legendFormat": "95th percentile (estimate)"
 				}
 			],
 			"options": {
@@ -768,7 +777,7 @@
 			"id": 18,
 			"type": "timeseries",
 			"title": "Slowest routes",
-			"description": "95th percentile response time, for the 10 slowest routes.",
+			"description": "Average response time, for the 10 slowest routes. For streamed replies, it is the time until the reply starts.",
 			"datasource": {
 				"type": "prometheus",
 				"uid": "${datasource}"
@@ -797,7 +806,7 @@
 						"type": "prometheus",
 						"uid": "${datasource}"
 					},
-					"expr": "topk(10, histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_duration_milliseconds_bucket{job=~\"$job\", http_route!=\"\"}[$__rate_interval]))))",
+					"expr": "topk(10, sum by (http_route) (rate(http_server_duration_milliseconds_sum{job=~\"$job\", http_route!=\"\"}[$__rate_interval])) / sum by (http_route) (rate(http_server_duration_milliseconds_count{job=~\"$job\", http_route!=\"\"}[$__rate_interval])) > 0)",
 					"legendFormat": "{{http_route}}"
 				}
 			],
