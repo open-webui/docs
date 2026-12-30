@@ -47,7 +47,7 @@ Open WebUI doesn't export model names or token counts by itself. The Token Metri
 2. Enter `https://docs.openwebui.com/token_metrics.py`, import it and save.
 3. Turn the function on, then turn on **Global** in its menu.
 
-The dashboard then shows tokens by model, output tokens per second, replies per minute and average tokens per reply. If a model has replies but no tokens, turn on its **Usage** capability in **Settings > Models > Edit** (admin section). For streamed API requests, send `"stream_options": {"include_usage": true}`.
+The dashboard then shows tokens by model, output tokens per second, replies per minute and average tokens per reply. If a model has replies but no tokens, turn on its **Usage** capability in **Settings > Models > Edit** (admin section). That covers streamed API requests too.
 
 For tokens by user, open [Analytics](/features/analytics/) in Open WebUI. It counts saved chats, not requests sent straight to the API. Open WebUI doesn't measure GPU use.
 
