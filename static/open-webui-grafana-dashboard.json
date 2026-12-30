@@ -203,7 +203,7 @@
 					"unit": "reqps",
 					"min": 0,
 					"custom": {
-						"fillOpacity": 10,
+						"fillOpacity": 0,
 						"showPoints": "auto"
 					}
 				},
@@ -356,7 +356,7 @@
 					"unit": "ms",
 					"min": 0,
 					"custom": {
-						"fillOpacity": 10,
+						"fillOpacity": 0,
 						"showPoints": "auto"
 					}
 				},
