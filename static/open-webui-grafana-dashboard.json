@@ -689,7 +689,8 @@
 					"min": 0,
 					"custom": {
 						"fillOpacity": 10,
-						"showPoints": "auto"
+						"showPoints": "auto",
+						"axisSoftMax": 0.05
 					}
 				},
 				"overrides": []
