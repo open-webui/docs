@@ -18,7 +18,7 @@ OpenClaw provides an **OpenAI-compatible API endpoint**, making Open WebUI a nat
 
 :::info What You'll Need
 - **OpenClaw** installed on your machine ([getting started](https://openclaw.ai))
-- **Node.js 22+** (24 recommended)
+- **Node.js 24.16 or newer in the 24 series**, or **26.1 or newer** (25 isn't supported)
 - **An API key** from a supported LLM provider (Anthropic, OpenAI, etc.)
 - **Open WebUI** running (via Docker, pip, or desktop app)
 - **~15 minutes** to complete this setup
@@ -56,23 +56,13 @@ openclaw onboard
 
 ### Step 2: Enable the OpenAI-Compatible API
 
-By default, the OpenAI-compatible endpoint is **disabled** for security. Enable it in your OpenClaw configuration file:
+By default, the OpenAI-compatible endpoint is **disabled** for security. Enable it with this command, which adds the setting to `~/.openclaw/openclaw.json` for you:
 
-```json title="~/.openclaw/openclaw.json (partial)"
-{
-  "gateway": {
-    "http": {
-      "endpoints": {
-        "chatCompletions": {
-          "enabled": true
-        }
-      }
-    }
-  }
-}
+```bash
+openclaw config set gateway.http.endpoints.chatCompletions.enabled true
 ```
 
-If the gateway is already running, restart it for changes to take effect.
+If the gateway is already running, it applies the change without a restart.
 
 ### Step 3: Start the Gateway
 
