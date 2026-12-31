@@ -86,6 +86,8 @@ A machine a user adds in Tether is listed under **Your devices** and is reached 
 
 When **Open WebUI Access** is on, Open WebUI opens a tunnel to the machine. Commands and coding agents act as that user and follow the same [API key endpoint restrictions](/features/authentication-access/api-keys#endpoint-restrictions), even when `ENABLE_API_KEYS` or that user's API key permission is off. Open WebUI blocks tunnel requests for sign-in, OAuth, account and authentication settings with `403`, even when **Open WebUI Access** is on.
 
+On a machine that several people share, one person's commands can act with another person's Open WebUI account, including an administrator's. This applies to a shared Terminals instance and to [multi-user mode](./multi-user.md). Turn **Open WebUI Access** on only where each user has their own instance, or where you would trust everyone on the machine with each other's accounts. [Creating Machines](/features/open-terminal/terminals/orchestration/creating-terminals#machine-scope) covers how to give each user their own.
+
 Once saved, Open WebUI checks **Open WebUI Access** on every incoming tunnel request across workers and returns `403` on existing tunnels when it is off.
 
 ---
