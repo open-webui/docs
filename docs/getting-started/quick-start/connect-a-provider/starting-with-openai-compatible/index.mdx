@@ -43,7 +43,7 @@ Saving a connection only stores it. Clicking the **Verify Connection** button be
 |---|---|---|
 | Anthropic | Yes, built-in compatibility layer | Auto-detection works |
 | GitHub Models | No, uses non-standard path | Add model IDs manually to the whitelist |
-| Perplexity | No, endpoint doesn't exist | Add model IDs manually to the whitelist |
+| Perplexity | Yes, at `https://api.perplexity.ai/orchestrator/v1` | Auto-detection works |
 | MiniMax | No, endpoint doesn't exist | Add model IDs manually to the whitelist |
 | OpenRouter | Yes, but returns thousands of models | Strongly recommend adding a filtered allowlist |
 | Vercel AI Gateway | Yes | Auto-detection works; filtering is recommended if you only want specific gateway models |
@@ -175,16 +175,16 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   </TabItem>
   <TabItem value="perplexity" label="Perplexity">
 
-  **Perplexity** offers search-augmented AI models via an OpenAI-compatible chat completions endpoint.
+  **Perplexity** offers the Orchestrator API, an OpenAI-compatible chat completions endpoint that serves models from several providers.
 
   | Setting | Value |
   |---|---|
-  | **URL** | `https://api.perplexity.ai` |
-  | **API Key** | Your API key from [perplexity.ai/settings](https://www.perplexity.ai/settings) (under API tab) |
-  | **Model IDs** | **Required**, add manually (e.g., `sonar-pro`, `sonar-reasoning-pro`, `sonar-deep-research`) |
+  | **URL** | `https://api.perplexity.ai/orchestrator/v1` |
+  | **API Key** | Your API key from [console.perplexity.ai](https://console.perplexity.ai) |
+  | **Model IDs** | Auto-detected (e.g., `perplexity/glm-5.3`, `anthropic/claude-opus-5-5`) |
 
   :::caution
-  Perplexity does **not** have a `/models` endpoint. You must manually add model IDs to the allowlist. Some Perplexity models may also reject certain parameters like `stop` or `frequency_penalty`.
+  Model access depends on your Perplexity usage tier. OpenAI and Anthropic chat models need Tier 1 or Tier 2. Below the required tier, Perplexity returns a 402 error. See [Access by Usage Tier](https://docs.perplexity.ai/docs/orchestrator/models#access-by-usage-tier). The API also rejects some parameters, such as `seed` and nonzero `frequency_penalty` or `presence_penalty` values.
   :::
 
   </TabItem>
