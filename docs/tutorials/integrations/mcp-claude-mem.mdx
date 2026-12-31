@@ -1,0 +1,177 @@
+---
+title: Claude-Mem (MCP)
+sidebar_label: Claude-Mem MCP Integration
+sidebar_position: 53
+description: Connect Open WebUI to Claude-Mem for persistent cross-session memory via hosted Streamable HTTP MCP (OAuth 2.1) or local stdio MCP bridged with mcpo.
+keywords:
+  [
+    claude-mem,
+    mcp,
+    mcpo,
+    memory,
+    model context protocol,
+    oauth,
+    streamable http,
+  ]
+---
+
+:::warning
+
+This tutorial is a community contribution and is not supported by the Open WebUI team. It serves only as a demonstration on how to customize Open WebUI for your specific use case. Want to contribute? Check out the [contributing guide](/contributing).
+
+:::
+
+[Claude-Mem](https://github.com/thedotmack/claude-mem) (Apache-2.0) is a persistent memory MCP server that stores observations, decisions, and work state across sessions with project-scoped progressive disclosure (`search`, `timeline`, and `get_observations`). It complements Open WebUI's built-in [Memory](/features/memory/) feature when you want to share or query structured project memory across Open WebUI and external coding agents.
+
+You can connect Claude-Mem to Open WebUI in two ways, both opt-in per chat:
+
+- **Option A — Hosted Streamable HTTP (`https://cmem.ai/api/mcp`)** using Open WebUI's native MCP client with **OAuth 2.1** (PKCE + Dynamic Client Registration).
+- **Option B — Local stdio (`npx -y claude-mem@17.18.1 mcp`)** using [`mcpo`](https://github.com/open-webui/mcpo) as an OpenAPI proxy against your local `~/.claude-mem` SQLite database, requiring **zero API keys or accounts** for local reads and writes.
+
+---
+
+## Option A: Hosted Streamable HTTP (OAuth 2.1)
+
+:::danger Prerequisite: WEBUI_SECRET_KEY
+You **MUST** set the [`WEBUI_SECRET_KEY`](/reference/env-configuration#webui_secret_key) environment variable to a persistent value before connecting OAuth 2.1 servers. Without it, stored OAuth tokens cannot be decrypted after a container restart, forcing every user to re-authorize. See [MCP Servers](/features/tools/mcp) for details.
+:::
+
+### 1. Add the MCP connector (admin)
+
+Open **Settings > Integrations** (admin section), click **+** next to **Connectors**, and choose **MCP**. Fill in the fields below:
+
+| Field | Value |
+| --- | --- |
+| **Type** | `MCP (Streamable HTTP)` |
+| **URL** | `https://cmem.ai/api/mcp` |
+| **Auth** | `OAuth 2.1` |
+| **Name** | `Claude-Mem` |
+| **Connection ID** | `claude_mem` |
+
+Click **Register Client**, then **Save**. Open WebUI uses OAuth 2.1 with PKCE (`S256`) and Dynamic Client Registration (DCR) against `https://cmem.ai/oauth/register`. If your Open WebUI instance is served over public HTTPS, **OAuth 2.1 (CIMD)** is also supported.
+
+<details>
+<summary>Alternative: Import JSON</summary>
+
+Save this snippet to a `.json` file and load it via **Import** in the **Add Connection** dialog. You still need to click **Register Client** and **Save** afterwards:
+
+```json
+[
+  {
+    "type": "mcp",
+    "url": "https://cmem.ai/api/mcp",
+    "spec_type": "url",
+    "spec": "",
+    "path": "openapi.json",
+    "auth_type": "oauth_2.1",
+    "key": "",
+    "info": {
+      "id": "claude_mem",
+      "name": "Claude-Mem",
+      "description": "Persistent cross-session memory with progressive disclosure search."
+    }
+  }
+]
+```
+
+</details>
+
+### 2. Authorize in a chat
+
+In any chat, open **+ > Tools** and toggle **Claude-Mem** on. Open WebUI redirects you to authorize your account and returns you to the chat with the server enabled.
+
+:::warning OAuth 2.1 tools cannot be pre-enabled
+Do **not** add an OAuth 2.1 MCP server to a model's default **Tools** list. OAuth 2.1 requires an interactive browser redirect that cannot happen mid-request, so users who have not authorized yet will see `Failed to connect to MCP server`. Have users toggle it on per chat under **+ > Tools** instead. See [Connect your account](/features/tools/mcp#connecting-an-account).
+:::
+
+---
+
+## Option B: Local stdio via `mcpo` (OpenAPI)
+
+Open WebUI's native MCP client speaks Streamable HTTP only. To run Claude-Mem locally over stdio against `~/.claude-mem`, wrap `npx -y claude-mem@17.18.1 mcp` with [`mcpo`](/features/tools/mcp#stdio-and-sse-servers-mcpo) and add it as an **OpenAPI** connection.
+
+### Prerequisites
+
+- **Node.js** `20.19+` or `22.12+` (for `npx`)
+- **Bun** `>=1.2.16` (required by the Claude-Mem worker for local search and indexing)
+- **Python `3.11+` and `uv`** (for `uvx mcpo`), or Docker
+
+Local SQLite/FTS5 MCP reads and saves require **no API key or external account**.
+
+### 1. Start `mcpo`
+
+If Open WebUI runs directly on the same machine:
+
+```bash
+uvx mcpo --port 8000 -- npx -y claude-mem@17.18.1 mcp
+```
+
+If Open WebUI runs inside Docker and reaches `mcpo` on the host, bind to `0.0.0.0` and protect the local HTTP proxy with an `mcpo` API key:
+
+```bash
+uvx mcpo --host 0.0.0.0 --port 8000 --api-key "your-local-mcpo-secret" -- npx -y claude-mem@17.18.1 mcp
+```
+
+Verify that `http://localhost:8000/openapi.json` responds with the generated OpenAPI spec before adding the connection in Open WebUI.
+
+### 2. Add the OpenAPI connector (admin)
+
+Open **Settings > Integrations** (admin section), click **+** next to **Connectors**, and choose **OpenAPI** (not **MCP**):
+
+| Field | Value |
+| --- | --- |
+| **Type** | `OpenAPI` |
+| **URL** | `http://localhost:8000` (or `http://host.docker.internal:8000` if Open WebUI is in Docker) |
+| **OpenAPI Spec** | `openapi.json` |
+| **Auth** | `None` (loopback without `--api-key`) or `Bearer` (with `--api-key`) |
+| **Key** | Your `--api-key` value if set, otherwise leave empty with **None** |
+| **Name** | `Claude-Mem` |
+
+Click **Verify Connection**, then **Save**. In any chat, open **+ > Tools** and toggle **Claude-Mem** on.
+
+---
+
+## Available tools
+
+Models use a 3-step progressive disclosure workflow to keep prompt context small:
+
+| Tool | Purpose |
+| --- | --- |
+| `search` | Search memory indexes by query, type, or project and return compact IDs and titles. |
+| `timeline` | Fetch chronological context around a specific observation ID or query. |
+| `get_observations` | Retrieve full observation records for selected IDs returned by `search` or `timeline`. |
+| `save_memory` | Explicitly save a durable preference, decision, or verified fix. |
+| `work_state_read` | Read persisted per-project working state. |
+| `work_state_write` | Update persisted per-project working state. |
+
+---
+
+## Troubleshooting
+
+### `Failed to connect to MCP server 'claude_mem'`
+
+- If the server was added to a model's default **Tools**, remove it from the model and toggle it on per chat under **+ > Tools** so OAuth 2.1 can redirect.
+- If your session expired or `WEBUI_SECRET_KEY` changed on restart, toggle the tool off and back on under **+ > Tools** to re-authorize.
+
+### `OAuth callback failed: OAuth callback state is invalid or expired`
+
+Access Open WebUI at the exact address configured in [`WEBUI_URL`](/reference/env-configuration#webui_url) and complete the sign-in in the same browser session.
+
+### Infinite loading after adding a connection
+
+Connecting `https://cmem.ai/api/mcp` with **Type** set to **OpenAPI**, or connecting `mcpo` with **Type** set to **MCP**, can leave the page stuck on a spinner. Reopen **Settings > Integrations**, delete the connection, hard-refresh the page, and re-add it with the matching type (**MCP (Streamable HTTP)** for `cmem.ai`, **OpenAPI** for `mcpo`). See [Infinite loading after adding a connection](/features/tools/mcp#infinite-loading).
+
+### Local `mcpo` connection fails or times out
+
+- **Open WebUI in Docker:** `localhost` refers to the Open WebUI container. Start `mcpo` with `--host 0.0.0.0` and use `http://host.docker.internal:8000` (or the container service name on a shared Docker network).
+- **Missing Bun or older Node.js:** Confirm `bun --version` is `1.2.16+` and `node --version` is `20.19+` or `22.12+`.
+- **Cold-start timeout:** If `npx` downloads packages on first launch, raise [`MCP_INITIALIZE_TIMEOUT`](/reference/env-configuration#mcp_initialize_timeout) or pre-warm `npx -y claude-mem@17.18.1 mcp` before starting `mcpo`.
+
+---
+
+## Additional Resources
+
+- [MCP Servers](/features/tools/mcp)
+- [OpenAPI Tool Servers](/features/tools/openapi-servers)
+- [Open WebUI Memory](/features/memory/)
+- [Claude-Mem on GitHub](https://github.com/thedotmack/claude-mem)
