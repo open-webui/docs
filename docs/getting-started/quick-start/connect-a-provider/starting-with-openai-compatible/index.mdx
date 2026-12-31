@@ -46,6 +46,7 @@ Saving a connection only stores it. Clicking the **Verify Connection** button be
 | Perplexity | No, endpoint doesn't exist | Add model IDs manually to the whitelist |
 | MiniMax | No, endpoint doesn't exist | Add model IDs manually to the whitelist |
 | OpenRouter | Yes, but returns thousands of models | Strongly recommend adding a filtered allowlist |
+| SpicyAPI | Yes | Auto-detection works (`GET /v1/models` with Bearer API key); filtering is optional |
 | Vercel AI Gateway | Yes | Auto-detection works; filtering is recommended if you only want specific gateway models |
 | Google Gemini | Yes | Auto-detection works |
 | DeepSeek | Yes | Auto-detection works |
@@ -275,6 +276,21 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   OpenRouter exposes **thousands of models**, which will clutter your model selector and slow down Settings. We **strongly recommend**:
   1. **Use an allowlist**: add only the specific model IDs you need (e.g., `anthropic/claude-sonnet-5`, `google/gemini-3.6-flash`).
   2. **Enable model caching** via `Settings > Models > Advanced > Cache Base Model List` (admin section) or `ENABLE_BASE_MODELS_CACHE=True`. Without caching, page loads can take 10-15+ seconds. See the [Performance Guide](/troubleshooting/slow-or-cut-off) for more details.
+  :::
+
+  </TabItem>
+  <TabItem value="spicyapi" label="SpicyAPI">
+
+  **[SpicyAPI](https://spicyapi.ai/)** provides a unified OpenAI-compatible API gateway across chat and embedding models from Anthropic, OpenAI, Google, DeepSeek, xAI, Alibaba (Qwen), Z.ai (GLM), and MiniMax with per-key spend caps and pay-as-you-go USD billing.
+
+  | Setting | Value |
+  |---|---|
+  | **URL** | `https://api.spicyapi.ai/v1` |
+  | **API Key** | Your API key (`sk-spicy-...`) from [spicyapi.ai/console/keys](https://spicyapi.ai/console/keys) |
+  | **Model IDs** | Auto-detected via `/v1/models` (e.g., `deepseek/v4.1-flash/chat`, `anthropic/claude-sonnet-5.5/chat`, `openai/gpt-6.2-sol/chat`); optionally filter with an allowlist |
+
+  :::tip
+  SpicyAPI exposes standard `/v1/models` and `/v1/chat/completions` endpoints (see the [OpenAI migration guide](https://docs.spicyapi.ai/docs/migrate-from-openai)). You can also create a dedicated API key with a daily or monthly spend cap specifically for Open WebUI under **Advanced** when creating a key.
   :::
 
   </TabItem>
