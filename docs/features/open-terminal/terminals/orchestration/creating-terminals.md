@@ -49,6 +49,12 @@ See [Environment Variables](/features/open-terminal/terminals/orchestration/envi
 
 People with access to a machine can run commands in it. With **Separate instances** off, everyone with access shares one instance, and with **Model** everyone using the same model shares one. They see that instance's files, so share such a machine only with people who may see those files.
 
+:::warning Share one instance only between people who trust each other
+Sharing one instance is comparable to running Open Terminal with [`OPEN_TERMINAL_MULTI_USER=true`](/features/open-terminal/advanced/multi-user). Use it only where everyone is trusted at the same level. If [**Open WebUI Access**](/features/open-terminal/advanced/security#what-owui-can-reach) is on for the Terminals connection, one person's commands can also act with another person's Open WebUI account, including an administrator's.
+
+To keep people apart, turn **Separate instances** on and pick **User**. If they have to share an instance, keep **Open WebUI Access** off unless you would trust everyone on it with each other's accounts.
+:::
+
 ## Machine Scope
 
 | Separate instances | Result |
