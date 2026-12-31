@@ -278,6 +278,21 @@ On OpenAI-Compatible and Ollama connections, upload a PNG, JPEG, WebP or GIF wit
   :::
 
   </TabItem>
+  <TabItem value="malibu" label="Malibu">
+
+  **Malibu** provides an OpenAI-compatible API for open-weight, frontier, and uncensored models with working `/models` auto-detection.
+
+  | Setting | Value |
+  |---|---|
+  | **URL** | `https://api.malibu.tech/v1` |
+  | **API Key** | Your API key from [malibu.tech/console/keys](https://malibu.tech/console/keys/) |
+  | **Model IDs** | Auto-detected via `/v1/models` (e.g., `deepseek-v4.1-flash-1214`, `glm-5.3-flash-uncensored`) |
+
+  :::tip
+  Malibu supports standard `/v1/models` discovery and OpenAI tool calling. Models ending in `-tee` require client-sealed RFC 9458 EHBP encryption via `npx @malibu-ai/sdk proxy`, pointed at `http://127.0.0.1:8473/v1`. Full Open WebUI setup steps are documented at [malibu.tech/docs/guides/openwebui-librechat](https://malibu.tech/docs/guides/openwebui-librechat).
+  :::
+
+  </TabItem>
   <TabItem value="bedrock" label="Amazon Bedrock">
 
   **Amazon Bedrock** is a fully managed AWS service that provides access to foundation models from leading AI companies (Anthropic, Meta, Mistral, Cohere, Stability AI, Amazon and more) through a single API.
