@@ -21,6 +21,49 @@ Open WebUI is at [http://localhost:8088](http://localhost:8088) and Grafana at [
 
 The Docker images include the OpenTelemetry packages. For a `pip` or source install, install the `## Trace` block of `backend/requirements.txt`, which pins the API, SDK, OTLP exporter and the eight `opentelemetry-instrumentation-*` packages.
 
+## How do I see it in a Grafana dashboard?
+
+Start Open WebUI and Grafana together with the Compose file above, or with [`docker-compose.otel.yaml`](https://github.com/open-webui/open-webui/blob/dev/docker-compose.otel.yaml) from the Open WebUI repository.
+
+If you use the repository's file:
+
+- Add `- ENABLE_OTEL_TRACES=true` under `environment`. The panels about model servers, memory and CPU need it.
+- Add `- lgtm-data:/data` as a volume of the `grafana` service, and `lgtm-data:` under `volumes` at the end. Without it, Grafana loses your dashboard when its container is recreated.
+- Change `container_name: open-webui` if you already have a container with that name.
+
+Download the Open WebUI dashboard:
+
+```bash
+curl -fsSLO https://docs.openwebui.com/open-webui-grafana-dashboard.json
+```
+
+In Grafana, go to **Dashboards**, choose **New > Import dashboard** and upload the file. It shows chats and users, how quickly model servers answer, failed calls, web requests, memory and CPU. The graphs need a few minutes of use before they draw lines.
+
+### How do I add models and tokens?
+
+Open WebUI doesn't export model names or token counts by itself. The Token Metrics [filter function](/features/functions/) adds them for finished replies in the interface and through the `/api/chat/completions` and `/api/v1/chat/completions` endpoints:
+
+1. In **Settings > Functions** (admin section), open the menu next to **+** and choose **Import from URL**.
+2. Enter `https://docs.openwebui.com/token_metrics.py`, import it and save.
+3. Turn the function on, then turn on **Global** in its menu.
+
+The dashboard then shows tokens by model, output tokens per second, replies per minute and average tokens per reply. If a model has replies but no tokens, turn on its **Usage** capability in **Settings > Models > Edit** (admin section). That covers streamed API requests too.
+
+The token panels leave out:
+
+- Calls Open WebUI makes in the background, such as the ones that write chat titles.
+- Requests sent to a provider without going through Open WebUI's chat pipeline. These are requests to `/openai` and `/ollama`, and requests to `/api/v1/messages` for models on Anthropic or LiteLLM connections.
+
+For tokens by user, open [Analytics](/features/analytics/) in Open WebUI. It counts saved chats, not requests sent straight to the API. Open WebUI doesn't measure GPU use.
+
+### Which other setups does it work with?
+
+The dashboard works with any Grafana where Open WebUI's metrics are in Prometheus under names like `http_server_requests_total`. [This community dashboard](https://grafana.com/grafana/dashboards/22867-grafana-dashboard-for-open-webui/) stays empty with the local stack because it reads from InfluxDB, and Open WebUI doesn't send anything there.
+
+### Where are the traces and logs?
+
+For traces, open **Explore** and pick **Tempo**. For logs, pick **Loki** and use the query `{service_name="open-webui"}`.
+
 ## How do I point it at my own collector?
 
 ```bash
