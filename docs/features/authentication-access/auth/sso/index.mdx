@@ -423,6 +423,14 @@ When configured, this header allows clients to set admin-level access via an HTT
 
 :::
 
+### Proxy Session Expiry
+
+If the proxy session expires while a chat is open, the proxy may redirect an API request to a sign-in page on another origin. If the browser blocks the request because of CORS, you may see `Failed to fetch` in Chrome instead of a sign-in prompt.
+
+Copy any unsaved text before reloading the page. Sign in again if prompted, then check whether your message appears in the conversation before resending it.
+
+To diagnose a failed send, inspect `POST /api/chat/completions` in the browser's Network panel. If you see a redirect to sign-in followed by a CORS error, check the proxy's session lifetime and whether activity renews it. [`BROWSER_SESSION_MAX_AGE`](/reference/env-configuration#browser_session_max_age) controls only Open WebUI's browser session.
+
 ### Tailscale Serve
 
 :::tip
