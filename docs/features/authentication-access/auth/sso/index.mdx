@@ -423,6 +423,12 @@ When configured, this header allows clients to set admin-level access via an HTT
 
 :::
 
+### Send fails after a chat has been open for a while
+
+An authenticating proxy and Open WebUI can have separate session lifetimes. If you see `Failed to fetch` when you send a message, copy any unsaved text before reloading. Sign in again if prompted, then check the conversation before resending.
+
+To check for proxy session expiry, open the browser's Network panel and inspect `POST /api/chat/completions`. A redirect to a sign-in page followed by a CORS error can mean the proxy intercepted the request. Check the proxy's session lifetime and whether activity renews it. Changing [`BROWSER_SESSION_MAX_AGE`](/reference/env-configuration#browser_session_max_age) only changes the Open WebUI session.
+
 ### Tailscale Serve
 
 :::tip
